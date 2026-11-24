@@ -131,4 +131,8 @@
     <string name="posts_mute_confirm">Silencia</string>
     <string name="posts_export_markdown">Desa com a Markdown…</string>
     <string name="posts_export_html">Desa com a pàgina imprimible…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="one">%1$d resposta amagada</item>
+        <item quantity="other">%1$d respostes amagades</item>
+    </plurals>
 </resources>

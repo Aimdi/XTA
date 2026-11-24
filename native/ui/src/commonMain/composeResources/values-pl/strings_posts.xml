@@ -137,4 +137,10 @@
     <string name="posts_mute_confirm">Wycisz</string>
     <string name="posts_export_markdown">Zapisz jako Markdown…</string>
     <string name="posts_export_html">Zapisz jako stronę do druku…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="one">%1$d ukryta odpowiedź</item>
+        <item quantity="few">%1$d ukryte odpowiedzi</item>
+        <item quantity="many">%1$d ukrytych odpowiedzi</item>
+        <item quantity="other">%1$d ukrytej odpowiedzi</item>
+    </plurals>
 </resources>

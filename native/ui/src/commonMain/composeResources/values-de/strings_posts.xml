@@ -131,4 +131,8 @@
     <string name="posts_mute_confirm">Stummschalten</string>
     <string name="posts_export_markdown">Als Markdown speichern…</string>
     <string name="posts_export_html">Als druckbare Seite speichern…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="one">%1$d Antwort ausgeblendet</item>
+        <item quantity="other">%1$d Antworten ausgeblendet</item>
+    </plurals>
 </resources>

@@ -131,4 +131,8 @@
     <string name="posts_mute_confirm">Silenciar</string>
     <string name="posts_export_markdown">Guardar como Markdown…</string>
     <string name="posts_export_html">Guardar como página para imprimir…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="one">%1$d respuesta oculta</item>
+        <item quantity="other">%1$d respuestas ocultas</item>
+    </plurals>
 </resources>

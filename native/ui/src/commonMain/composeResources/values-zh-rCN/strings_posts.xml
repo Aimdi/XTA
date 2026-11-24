@@ -128,4 +128,7 @@
     <string name="posts_mute_confirm">屏蔽</string>
     <string name="posts_export_markdown">另存为 Markdown…</string>
     <string name="posts_export_html">另存为可打印页面…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="other">已隐藏 %1$d 条回复</item>
+    </plurals>
 </resources>

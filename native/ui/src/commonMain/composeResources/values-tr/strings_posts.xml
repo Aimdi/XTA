@@ -130,4 +130,8 @@
     <string name="posts_mute_confirm">Sessize al</string>
     <string name="posts_export_markdown">Markdown olarak kaydet…</string>
     <string name="posts_export_html">Yazdırılabilir sayfa olarak kaydet…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="one">%1$d yanıt gizlendi</item>
+        <item quantity="other">%1$d yanıt gizlendi</item>
+    </plurals>
 </resources>

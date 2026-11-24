@@ -131,4 +131,8 @@
     <string name="posts_mute_confirm">Vaigista</string>
     <string name="posts_export_markdown">Salvesta Markdownina…</string>
     <string name="posts_export_html">Salvesta prinditava lehena…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="one">%1$d vastus peidetud</item>
+        <item quantity="other">%1$d vastust peidetud</item>
+    </plurals>
 </resources>

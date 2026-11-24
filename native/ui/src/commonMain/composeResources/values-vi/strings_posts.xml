@@ -129,4 +129,7 @@ Bấm để xem thêm</string>
     <string name="posts_mute_confirm">Ẩn</string>
     <string name="posts_export_markdown">Lưu dạng Markdown…</string>
     <string name="posts_export_html">Lưu dạng trang để in…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="other">Đã ẩn %1$d trả lời</item>
+    </plurals>
 </resources>

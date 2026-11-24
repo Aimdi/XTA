@@ -128,4 +128,7 @@
     <string name="posts_mute_confirm">뮤트</string>
     <string name="posts_export_markdown">Markdown으로 저장…</string>
     <string name="posts_export_html">인쇄용 페이지로 저장…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="other">답글 %1$d개 숨김</item>
+    </plurals>
 </resources>

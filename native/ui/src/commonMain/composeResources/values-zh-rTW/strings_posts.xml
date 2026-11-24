@@ -129,4 +129,7 @@
     <string name="posts_mute_confirm">靜音</string>
     <string name="posts_export_markdown">另存為 Markdown…</string>
     <string name="posts_export_html">另存為可列印頁面…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="other">已隱藏 %1$d 則回覆</item>
+    </plurals>
 </resources>

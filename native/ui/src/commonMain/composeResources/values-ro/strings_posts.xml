@@ -134,4 +134,9 @@
     <string name="posts_mute_confirm">Ignoră</string>
     <string name="posts_export_markdown">Salvează ca Markdown…</string>
     <string name="posts_export_html">Salvează ca pagină de tipărit…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="one">%1$d răspuns ascuns</item>
+        <item quantity="few">%1$d răspunsuri ascunse</item>
+        <item quantity="other">%1$d de răspunsuri ascunse</item>
+    </plurals>
 </resources>
