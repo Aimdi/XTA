@@ -794,7 +794,7 @@ internal fun AccentPicker(
     // Each disc in the colour the app gives that accent on this page, as its links and switches show it.
     val tokens = LocalXLook.current.tokens
     FlowRow(modifier.fillMaxWidth().padding(horizontal = PICKER_EDGE, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(PICKER_GAP)) {
-        XLook.offeredAccents(isDesktop, selected).forEach { accent ->
+        XLook.offeredAccents(isDesktop || desktopAccent != null, selected).forEach { accent ->
             val chosen = normalizedCustom == null && accent == selected
             val argb = XLook.readable(XLook.accentArgb(accent, desktopAccent), tokens)
             val swatch = XLook.accentSwatch(accent, desktopAccent, tokens).map(::Color)
