@@ -336,6 +336,7 @@ private val INDEX = listOf(
     Indexed(SettingsSection.POSTS, PostsPrefs.rememberReadingPosition.key, Res.string.settings_reading_position, Res.string.settings_reading_position_description),
     Indexed(SettingsSection.MEDIA, MediaPrefs.loadManually.key, Res.string.settings_load_manually, GestureWording.loadManuallyDescription),
     Indexed(SettingsSection.MEDIA, MediaPrefs.imageQuality.key, Res.string.settings_image_quality, Res.string.settings_save_bandwidth),
+    Indexed(SettingsSection.MEDIA, MediaPrefs.saveDataOnMobile.key, Res.string.settings_save_data_mobile, Res.string.settings_save_data_mobile_description),
     Indexed(SettingsSection.MEDIA, MediaPrefs.gridColumns.key, Res.string.settings_grid_columns, Res.string.settings_grid_columns_description),
     Indexed(SettingsSection.MEDIA, MediaPrefs.gridLayout.key, Res.string.settings_media_layout, null),
     Indexed(SettingsSection.MEDIA, MediaPrefs.videoQuality.key, Res.string.settings_video_quality, Res.string.settings_video_quality_description),
