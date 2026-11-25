@@ -314,6 +314,7 @@ private val INDEX = listOf(
     Indexed(SettingsSection.GENERAL, DesktopPrefs.proxyMode.key, Res.string.settings_proxy, Res.string.settings_proxy_description),
     Indexed(SettingsSection.GENERAL, GeneralPrefs.cleanLinks.key, Res.string.settings_clean_links, Res.string.settings_clean_links_description),
     Indexed(SettingsSection.GENERAL, GeneralPrefs.disableScreenshots.key, Res.string.settings_disable_screenshots, Res.string.settings_disable_screenshots_hint),
+    Indexed(SettingsSection.GENERAL, GeneralPrefs.appLock.key, Res.string.settings_app_lock, Res.string.settings_app_lock_hint),
     Indexed(SettingsSection.GENERAL, GeneralPrefs.initialTab.key, Res.string.settings_default_tab, Res.string.settings_default_tab_description),
     Indexed(SettingsSection.GENERAL, GeneralPrefs.defaultFeedTab.key, Res.string.settings_default_feed_tab, Res.string.settings_default_feed_tab_description),
     Indexed(SettingsSection.GENERAL, GeneralPrefs.defaultProfileTab.key, Res.string.settings_default_profile_tab, Res.string.settings_default_profile_tab_description),
