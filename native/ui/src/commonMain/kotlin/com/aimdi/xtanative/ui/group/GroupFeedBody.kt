@@ -159,6 +159,7 @@ fun GroupFeedBody(
     toTop: Int = 0,
     keep: ((XThread) -> Boolean)? = null,
 ) {
+    com.aimdi.xtanative.ui.StartSteps.reached("group feed")
     // Also for the place kept as the feed goes, which maps back to the feed's own threads.
     val shaped by rememberUpdatedState(remember(feed, keep) { ShapedFeed.of(feed, keep) })
     val state = shaped.state
