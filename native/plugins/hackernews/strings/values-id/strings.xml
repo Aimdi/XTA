@@ -40,4 +40,7 @@
     </plurals>
     <string name="more_options">Opsi lainnya</string>
     <string name="updated_ago">Diperbarui %1$s lalu</string>
+    <plurals name="accounts_failed">
+        <item quantity="other">%1$d akun tidak dapat dimuat</item>
+    </plurals>
 </resources>

@@ -40,4 +40,7 @@
     </plurals>
     <string name="more_options">옵션 더보기</string>
     <string name="updated_ago">%1$s 전 업데이트</string>
+    <plurals name="accounts_failed">
+        <item quantity="other">계정 %1$d개를 불러오지 못했습니다</item>
+    </plurals>
 </resources>

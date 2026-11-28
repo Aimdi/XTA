@@ -47,4 +47,10 @@
     </plurals>
     <string name="more_options">Dadatkovyja parametry</string>
     <string name="updated_ago">Abnoŭlena %1$s tamu</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Nie ŭdałosia zahruzić %1$d ulikovy zapis</item>
+        <item quantity="few">Nie ŭdałosia zahruzić %1$d ulikovyja zapisy</item>
+        <item quantity="many">Nie ŭdałosia zahruzić %1$d ulikovych zapisaŭ</item>
+        <item quantity="other">Nie ŭdałosia zahruzić %1$d ulikovaha zapisu</item>
+    </plurals>
 </resources>

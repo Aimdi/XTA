@@ -55,4 +55,12 @@
     </plurals>
     <string name="more_options">المزيد من الخيارات</string>
     <string name="updated_ago">حُدِّث قبل %1$s</string>
+    <plurals name="accounts_failed">
+        <item quantity="zero">تعذّر تحميل %1$d حساب</item>
+        <item quantity="one">تعذّر تحميل حساب واحد</item>
+        <item quantity="two">تعذّر تحميل حسابَين</item>
+        <item quantity="few">تعذّر تحميل %1$d حسابات</item>
+        <item quantity="many">تعذّر تحميل %1$d حسابًا</item>
+        <item quantity="other">تعذّر تحميل %1$d حساب</item>
+    </plurals>
 </resources>

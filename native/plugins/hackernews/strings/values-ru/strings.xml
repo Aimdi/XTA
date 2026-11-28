@@ -47,4 +47,10 @@
     </plurals>
     <string name="more_options">Другие параметры</string>
     <string name="updated_ago">Обновлено %1$s назад</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Не удалось загрузить %1$d аккаунт</item>
+        <item quantity="few">Не удалось загрузить %1$d аккаунта</item>
+        <item quantity="many">Не удалось загрузить %1$d аккаунтов</item>
+        <item quantity="other">Не удалось загрузить %1$d аккаунта</item>
+    </plurals>
 </resources>

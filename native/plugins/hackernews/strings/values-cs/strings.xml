@@ -45,4 +45,10 @@
     </plurals>
     <string name="more_options">Další možnosti</string>
     <string name="updated_ago">Aktualizováno před %1$s</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Nepodařilo se načíst %1$d účet</item>
+        <item quantity="few">Nepodařilo se načíst %1$d účty</item>
+        <item quantity="many">Nepodařilo se načíst %1$d účtu</item>
+        <item quantity="other">Nepodařilo se načíst %1$d účtů</item>
+    </plurals>
 </resources>
