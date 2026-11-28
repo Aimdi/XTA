@@ -35,6 +35,7 @@
     <string name="news">News</string>
     <string name="no_price">No price</string>
     <string name="no_price_reason">The data source returns no price</string>
+    <string name="price_stale">Could not update, showing the last price</string>
     <string name="no_results">No results</string>
     <string name="open">Open</string>
     <string name="open_in_browser">Open in browser</string>

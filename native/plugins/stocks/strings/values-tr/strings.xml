@@ -35,6 +35,7 @@
     <string name="news">Haberler</string>
     <string name="no_price">Fiyat yok</string>
     <string name="no_price_reason">Veri kaynağı fiyat vermiyor</string>
+    <string name="price_stale">Güncellenemedi, son fiyat gösteriliyor</string>
     <string name="no_results">Sonuç yok</string>
     <string name="open">Açılış</string>
     <string name="open_in_browser">Tarayıcıda aç</string>

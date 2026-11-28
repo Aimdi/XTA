@@ -124,8 +124,18 @@ internal object PriceHttp {
     suspend fun getJson(http: XHttp, url: HttpUrl, host: String, userAgent: String, timeout: Duration = TIMEOUT): J {
         val response = withTimeoutOrNull(timeout.toMillis()) { http.get(url, mapOf("User-Agent" to userAgent), true) }
             ?: throw InterruptedIOException("${url.host} did not answer within ${timeout.seconds} s")
-        if (response.code != 200) throw NetworkRequestException(host, response.code, "HTTP ${response.code} for ${url.host}${url.encodedPath}")
+        if (response.code != 200) {
+            throw NetworkRequestException(host, response.code, "HTTP ${response.code} for ${url.host}${url.encodedPath}", retryAt(response.header("Retry-After"), Instant.now()))
+        }
         return strictJson(response.body) ?: throw TickerException(TickerErrorKind.BAD_RESPONSE, "Response from ${url.host} was not JSON")
+    }
+
+    /** When a `Retry-After` of [value] (seconds, or an HTTP date) says to ask again, read at [now]; null when it says nothing. */
+    fun retryAt(value: String?, now: Instant): Instant? {
+        val raw = value?.trim().orEmpty()
+        if (raw.isEmpty()) return null
+        raw.toLongOrNull()?.let { return now.plusSeconds(maxOf(0, it)) }
+        return runCatching { java.time.ZonedDateTime.parse(raw, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME).toInstant() }.getOrNull()
     }
 
     /** [text] as JSON, read strictly as XTA's jsonDecode reads it; null when it is not JSON. */

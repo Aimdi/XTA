@@ -35,6 +35,7 @@
     <string name="news">Naviny</string>
     <string name="no_price">Niama koštu</string>
     <string name="no_price_reason">Krynica danych nie daje koštu</string>
+    <string name="price_stale">Nie ŭdałosia abnavić, pakazany apošni košt</string>
     <string name="no_results">Niama vyniku</string>
     <string name="open">Adkryccio</string>
     <string name="open_in_browser">Adčynić u braŭzery</string>

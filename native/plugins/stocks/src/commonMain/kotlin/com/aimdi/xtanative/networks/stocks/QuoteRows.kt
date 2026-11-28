@@ -80,6 +80,9 @@ object QuoteRows {
         else -> StockRowState.LIVE
     }
 
+    /** Whether a row shows a price its last lookup could not bring up to date: the price stays, said to be old, with Retry. */
+    fun stale(quote: TickerQuote?, failed: Boolean): Boolean = failed && quote?.displayPrice != null
+
     /** The close a closed market shows: its regular-session time, else its last bar's. */
     fun closedTag(quote: TickerQuote, now: Instant): ClosedTag {
         val at = quote.regularMarketTime ?: quote.points.lastOrNull()?.at ?: return ClosedTag(null, weekday = false)

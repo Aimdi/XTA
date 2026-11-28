@@ -35,6 +35,7 @@
     <string name="news">Știri</string>
     <string name="no_price">Fără preț</string>
     <string name="no_price_reason">Sursa de date nu oferă niciun preț</string>
+    <string name="price_stale">Nu s-a putut actualiza; se afișează ultimul preț</string>
     <string name="no_results">Niciun rezultat</string>
     <string name="open">Deschidere</string>
     <string name="open_in_browser">Deschide în browser</string>

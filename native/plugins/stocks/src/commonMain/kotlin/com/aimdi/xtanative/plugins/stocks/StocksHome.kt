@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.data.Problem
+import com.aimdi.xtanative.networks.stocks.QuotePoll
 import com.aimdi.xtanative.networks.stocks.TickerQuote
 import com.aimdi.xtanative.networks.stocks.Watchlist
 import com.aimdi.xtanative.networks.stocks.WatchlistEntries
@@ -74,8 +75,6 @@ import com.aimdi.xtanative.ui.plugins.rememberKept
 import com.aimdi.xtanative.ui.post.PostIcons
 import kotlinx.coroutines.delay
 
-/** While a tab is on screen its quotes are asked for this often, the caches answering what is fresh. */
-private const val REFRESH_EVERY_MS = 60_000L
 
 /**
  * Stocks' home tab, as XTA's StocksScreen: Watchlist (the quotes, in the
@@ -96,10 +95,11 @@ internal fun StocksHome(app: StocksApp, frame: PluginFrame) {
     val notices = remember { PluginNotices() }
     // The quotes are read again every so often while this is shown: live, for as many tickers as are watched.
     entries?.let { ShellSubtitle(pluginString(Strings.live_tickers, it.ids.size), ShellStatus.LIVE) }
+    // While a tab is on screen its quotes are asked for every minute, the caches answering what is fresh; longer while the hosts refuse.
     LaunchedEffect(model, view.tab, entries?.ids, view.trending) {
+        val poll = QuotePoll()
         while (true) {
-            model.refreshQuotes()
-            delay(REFRESH_EVERY_MS)
+            delay(poll.next(model.refreshQuotes()).toMillis())
         }
     }
     RefreshesOn(frame.refresh) { model.pull() }

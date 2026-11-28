@@ -35,6 +35,7 @@
     <string name="news">Wiadomości</string>
     <string name="no_price">Brak kursu</string>
     <string name="no_price_reason">Źródło danych nie podaje kursu</string>
+    <string name="price_stale">Nie udało się odświeżyć, pokazano ostatnią cenę</string>
     <string name="no_results">Brak wyników</string>
     <string name="open">Otwarcie</string>
     <string name="open_in_browser">Otwórz w przeglądarce</string>

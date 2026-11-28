@@ -69,6 +69,7 @@ internal fun StocksQuoteRow(
 ) {
     val now = Instant.now()
     val state = QuoteRows.state(quote, failed, now)
+    val stale = QuoteRows.stale(quote, failed)
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f).clickable(onClick = onTap).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
@@ -76,7 +77,11 @@ internal fun StocksQuoteRow(
                     val room = maxWidth
                     val roomy = room >= 280.dp && LocalDensity.current.fontScale * 14 <= 18
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        val reason = if (state == StockRowState.NO_DATA) pluginString(Strings.no_price_reason) else null
+                        val reason = when {
+                            state == StockRowState.NO_DATA -> pluginString(Strings.no_price_reason)
+                            stale -> pluginString(Strings.price_stale)
+                            else -> null
+                        }
                         Identity(title, network, warning ?: reason ?: subtitle, whole = warning != null || reason != null, warning = warning != null, Modifier.weight(1f))
                         if (roomy && warning == null && state == StockRowState.LIVE && quote != null && quote.points.size >= 2) {
                             Spacer(Modifier.width(12.dp))
@@ -97,7 +102,7 @@ internal fun StocksQuoteRow(
                     }
                 }
             }
-            if (state == StockRowState.NO_DATA && onRetry != null) RetryButton(onRetry)
+            if ((state == StockRowState.NO_DATA || stale) && onRetry != null) RetryButton(onRetry)
         }
         choices?.invoke()
     }

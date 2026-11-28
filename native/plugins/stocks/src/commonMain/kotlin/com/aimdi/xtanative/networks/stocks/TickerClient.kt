@@ -122,8 +122,14 @@ class TickerClient(
     private suspend fun get(url: HttpUrl): J = PriceHttp.getJson(http, url, PriceHosts.YAHOO, userAgent(), timeout)
 
     companion object {
-        /** The agent XTA ships for the price hosts. */
-        const val DEFAULT_USER_AGENT = "Mozilla/5.0 (Android) XTA"
+        /**
+         * The agent XTA ships for the price hosts: a current stable desktop
+         * Chrome in its reduced form (Chrome 157, November 2026). Yahoo answers
+         * an agent that is no browser with 429s for the whole address; keep it
+         * and `repairs.json` in step.
+         */
+        const val DEFAULT_USER_AGENT =
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
 
         /** The price hosts' agent as `repairs.json` may replace it; give a reading of [RepairSlot.valueIn] as `userAgent`. */
         val USER_AGENT_SLOT = RepairSlot("stocks.user_agent", DEFAULT_USER_AGENT, RepairKind.HEADER)
