@@ -51,6 +51,7 @@ enum class EhErrorKind {
 /**
  * The site answered, but not with the page asked for: a ban, a content
  * warning, or a page that parsed as nothing. A non-success status is a
- * [NetworkRequestException] instead.
+ * [NetworkRequestException] instead. A ban carries when it ends
+ * ([bannedUntil], epoch milliseconds), until which XTA asks the site nothing.
  */
-class EhException(val kind: EhErrorKind, message: String) : Exception(message)
+class EhException(val kind: EhErrorKind, message: String, val bannedUntil: Long? = null) : Exception(message)

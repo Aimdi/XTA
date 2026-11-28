@@ -28,11 +28,22 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * which ask the site for the larger images and tiles the parser expects. The
  * [settings] are asked for on every read, so a changed setting applies to the
  * next one.
+ *
+ * Once the site answers its ban page, every read is refused here without
+ * asking the site until the ban ends ([bannedUntil]): each page load during a
+ * ban is what makes E-Hentai extend it.
  */
 class EhClient(
     private val http: XHttp,
+    private val clock: () -> Long = System::currentTimeMillis,
     private val settings: () -> EhSettings = { EhSettings() },
 ) {
+    @Volatile
+    private var banEnds = 0L
+
+    /** When the site's ban of this IP ends (epoch milliseconds), while it lasts; null when there is none. */
+    val bannedUntil: Long? get() = banEnds.takeIf { it > clock() }
+
     /** What the reads go by now. */
     val current: EhSettings get() = settings()
 
@@ -137,12 +148,26 @@ class EhClient(
     }
 
     private suspend fun page(url: HttpUrl, now: EhSettings): String {
-        val response = checked(http.get(url, pageHeaders(now), followRedirects = true), url)
-        if (EhParser.isBanned(response.body)) throw EhException(EhErrorKind.BANNED, "Banned for too many page loads: $url")
-        return response.body
+        parkedWhileBanned(url)
+        val response = http.get(url, pageHeaders(now), followRedirects = true)
+        if (EhParser.isBanned(response.body)) throw banned(EhParser.banRemainingMillis(response.body), url)
+        return checked(response, url).body
+    }
+
+    /** Refuses a read while the ban lasts, so no request extends it. */
+    private fun parkedWhileBanned(url: HttpUrl) {
+        bannedUntil?.let { until -> throw EhException(EhErrorKind.BANNED, "Banned until $until, not asked: $url", until) }
+    }
+
+    /** The ban the site just answered, kept for [remaining] milliseconds, or [DEFAULT_BAN_MILLIS] when the page names no time. */
+    private fun banned(remaining: Long?, url: HttpUrl): EhException {
+        val until = clock() + (remaining ?: DEFAULT_BAN_MILLIS)
+        banEnds = maxOf(banEnds, until)
+        return EhException(EhErrorKind.BANNED, "Banned for too many page loads: $url", banEnds)
     }
 
     private suspend fun api(body: JsonObject): String {
+        parkedWhileBanned(API_URL)
         val now = current
         val headers = buildMap {
             put("User-Agent", USER_AGENT)
@@ -178,6 +203,9 @@ class EhClient(
 
         /** A desktop browser, as XTA reads: the parser expects the desktop site's pages. */
         const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+
+        /** How long a ban is waited out when the ban page names no time. */
+        const val DEFAULT_BAN_MILLIS = 60 * 60 * 1000L
 
         val API_URL: HttpUrl = "https://api.e-hentai.org/api.php".toHttpUrl()
     }

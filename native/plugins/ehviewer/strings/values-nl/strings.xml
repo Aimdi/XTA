@@ -31,6 +31,7 @@
     <string name="error_not_found">Die galerij is niet gevonden</string>
     <string name="error_response">De site gaf iets onverwachts terug</string>
     <string name="error_ban">Dit IP-adres is tijdelijk geblokkeerd door de site</string>
+    <string name="error_ban_until">De site heeft dit IP-adres tijdelijk geblokkeerd. XTA laadt er tot %1$s geen pagina\'s van</string>
     <string name="rating">Beoordeling %1$s</string>
     <plurals name="pages">
         <item quantity="one">%1$d pagina</item>

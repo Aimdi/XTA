@@ -32,6 +32,7 @@
     <string name="error_not_found">That gallery was not found</string>
     <string name="error_response">The site returned something unexpected</string>
     <string name="error_ban">This IP is temporarily banned by the site</string>
+    <string name="error_ban_until">The site has temporarily banned this IP. XTA loads no pages from it until %1$s</string>
     <string name="rating">Rating %1$s</string>
     <plurals name="pages">
         <item quantity="one">%1$d page</item>

@@ -39,9 +39,11 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import com.aimdi.xtanative.networks.ehviewer.EhImagePage
+import com.aimdi.xtanative.networks.ehviewer.EhPageResolver
 import com.aimdi.xtanative.networks.ehviewer.EhPageSlot
 import com.aimdi.xtanative.ui.plugins.ZoomableImage
 import com.aimdi.xtanative.ui.plugins.onContextClick
+import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberImageRequest
 
@@ -53,7 +55,9 @@ private val Muted = Color.White.copy(alpha = 0.7f)
 /** One page of the reader (eh_reader_page.dart): its number while it is found, its failure with ways out, then its picture. */
 @Composable
 internal fun ReaderPage(app: EhApp, open: EhOpenReader, page: Int, vertical: Boolean, onTap: (Offset) -> Unit, onHold: (Int) -> Unit) {
-    LaunchedEffect(page) { open.resolver.resolve(page) }
+    val state by open.model.state.collectAsState()
+    val near = EhPageResolver.withinReach(page, state.page)
+    LaunchedEffect(page, near) { if (near) open.resolver.resolve(page) }
     val slots by open.resolver.slots.collectAsState()
     val total = open.model.total
     when (val slot = slots[page]) {
@@ -64,7 +68,7 @@ internal fun ReaderPage(app: EhApp, open: EhOpenReader, page: Int, vertical: Boo
             vertical,
             onTap,
             { onHold(page) },
-            failure = PageFailure(pluginString(EhText.error(slot.error)), onRetry = { open.resolver.retry(page) }),
+            failure = PageFailure(EhText.describe(slot.error, currentLanguage()), onRetry = { open.resolver.retry(page) }),
         )
         else -> PageStatus(page, total, vertical, onTap, { onHold(page) })
     }

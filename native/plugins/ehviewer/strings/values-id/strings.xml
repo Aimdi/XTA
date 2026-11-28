@@ -31,6 +31,7 @@
     <string name="error_not_found">Galeri itu tidak ditemukan</string>
     <string name="error_response">Situs mengembalikan sesuatu yang tidak terduga</string>
     <string name="error_ban">IP ini diblokir sementara oleh situs</string>
+    <string name="error_ban_until">Situs memblokir IP ini untuk sementara. XTA tidak memuat halaman darinya sampai %1$s</string>
     <string name="rating">Rating %1$s</string>
     <plurals name="pages">
         <item quantity="other">%1$d halaman</item>

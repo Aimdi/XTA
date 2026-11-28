@@ -61,7 +61,7 @@ internal class EhGalleryPage(private val app: EhApp, val loader: EhGalleryLoader
         scope.launch {
             loader.load()
             val now = loader.state.value
-            if (now.error != null && now.detail != null) app.notices.tell(EhText.error(now.error).get(language))
+            if (now.error != null && now.detail != null) app.notices.tell(EhText.describe(now.error, language))
         }
     }
 

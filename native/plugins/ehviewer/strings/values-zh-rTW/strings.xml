@@ -31,6 +31,7 @@
     <string name="error_not_found">找不到這個圖庫</string>
     <string name="error_response">網站傳回了非預期的內容</string>
     <string name="error_ban">這個 IP 已被網站暫時封鎖</string>
+    <string name="error_ban_until">這個 IP 已被網站暫時封鎖。在 %1$s 之前，XTA 不會從該網站載入任何頁面</string>
     <string name="rating">評分 %1$s</string>
     <plurals name="pages">
         <item quantity="other">%1$d 頁</item>

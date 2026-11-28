@@ -31,6 +31,7 @@
     <string name="error_not_found">Galeria nu a fost găsită</string>
     <string name="error_response">Site-ul a răspuns cu ceva neașteptat</string>
     <string name="error_ban">Site-ul a blocat temporar acest IP</string>
+    <string name="error_ban_until">Site-ul a blocat temporar acest IP. XTA nu încarcă nicio pagină de pe el până la %1$s</string>
     <string name="rating">Notă %1$s</string>
     <plurals name="pages">
         <item quantity="one">%1$d pagină</item>

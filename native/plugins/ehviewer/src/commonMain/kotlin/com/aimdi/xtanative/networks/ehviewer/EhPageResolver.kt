@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 /** Where one page of the reader stands. A page never asked for has no slot. */
 sealed interface EhPageSlot {
@@ -26,8 +28,9 @@ sealed interface EhPageSlot {
  * neighbouring image page's links), then its image page.
  *
  * Each page is fetched once and shared by everyone who asks; a page that
- * failed stays failed until [retry], so reading ahead never hammers the site.
- * The fetches run on [scope]'s dispatcher and end with it, or with [close].
+ * failed stays failed until [retry], so reading ahead never hammers the site:
+ * at most [MAX_LOADS] of its pages load at once, each such load counting
+ * towards the site's ban. The fetches run on [scope]'s dispatcher and end with it, or with [close].
  */
 class EhPageResolver(
     private val client: EhClient,
@@ -43,6 +46,7 @@ class EhPageResolver(
     private val sheets = HashMap<Int, Deferred<Unit>>()
     private var sheetSize: Int? = sheetSizeFrom(sheet = 0, previews = leadingRun(previews), total = total)
     private var closed = false
+    private val loads = Semaphore(MAX_LOADS)
 
     private val mutableSlots = MutableStateFlow<Map<Int, EhPageSlot>>(emptyMap())
 
@@ -96,7 +100,7 @@ class EhPageResolver(
     private suspend fun fetch(page: Int, reloadKey: String?): EhImagePage? {
         val outcome = try {
             val preview = previewFor(page) ?: throw EhException(EhErrorKind.NOT_FOUND, "No sheet lists page $page of ${gallery.gid}")
-            val image = client.imagePage(gallery.gid, preview.pageToken, page, reloadKey)
+            val image = loads.withPermit { client.imagePage(gallery.gid, preview.pageToken, page, reloadKey) }
             learnNeighbours(image)
             EhPageSlot.Ready(image)
         } catch (cancelled: CancellationException) {
@@ -130,7 +134,7 @@ class EhPageResolver(
         sheets.getOrPut(sheet) {
             work.scope.async {
                 try {
-                    val previews = client.previewSheet(gallery.gid, gallery.token, sheet)
+                    val previews = loads.withPermit { client.previewSheet(gallery.gid, gallery.token, sheet) }
                     synchronized(lock) {
                         previews.associateByTo(known) { it.page }
                         sheetSize = sheetSizeFrom(sheet, previews, total) ?: sheetSize
@@ -178,8 +182,21 @@ class EhPageResolver(
         fun totalOf(gallery: EhGallery, previews: List<EhPreview>, initialPage: Int): Int =
             gallery.pageCount?.takeIf { it > 0 } ?: (previews.map { it.page } + initialPage).max()
 
-        /** The pages worth fetching around [page]: the next three, then the one before. */
+        /** Pages of the site loaded at once by one reader: a ban counts page loads, so the reader never bursts. */
+        const val MAX_LOADS = 2
+
+        /** How far the reader reads ahead of the page it is on. */
+        const val PAGES_AHEAD = 2
+
+        /** The pages worth fetching around [page]: the next [PAGES_AHEAD], then the one before. */
         fun preloadPages(page: Int, total: Int): List<Int> =
-            listOf(page + 1, page + 2, page + 3, page - 1).filter { it in 1..total }
+            ((page + 1)..(page + PAGES_AHEAD)).plus(page - 1).filter { it in 1..total }
+
+        /**
+         * Whether [page] may be fetched while the reader is on [current]: the
+         * one before it up to [PAGES_AHEAD] after it. The column composes
+         * pages beyond those as it scrolls; they wait until the reader nears them.
+         */
+        fun withinReach(page: Int, current: Int): Boolean = page in (current - 1)..(current + PAGES_AHEAD)
     }
 }

@@ -31,6 +31,7 @@
     <string name="error_not_found">找不到该图库</string>
     <string name="error_response">站点返回了意外响应</string>
     <string name="error_ban">此 IP 被站点暂时封禁</string>
+    <string name="error_ban_until">此 IP 被站点暂时封禁。在 %1$s 之前，XTA 不会从该站点加载任何页面</string>
     <string name="rating">评分 %1$s</string>
     <plurals name="pages">
         <item quantity="other">%1$d 页</item>

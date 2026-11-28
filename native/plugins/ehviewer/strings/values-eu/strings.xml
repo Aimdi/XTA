@@ -31,6 +31,7 @@
     <string name="error_not_found">Ez da galeria hori aurkitu</string>
     <string name="error_response">Guneak ustekabeko zerbait itzuli du</string>
     <string name="error_ban">Guneak IP hau aldi baterako blokeatu du</string>
+    <string name="error_ban_until">Guneak IP hau aldi baterako blokeatu du. XTAk ez du orririk kargatuko %1$s arte</string>
     <string name="rating">Balorazioa: %1$s</string>
     <plurals name="pages">
         <item quantity="one">%1$d orri</item>

@@ -31,6 +31,7 @@
     <string name="error_not_found">Tato galerie nebyla nalezena</string>
     <string name="error_response">Stránka vrátila něco neočekávaného</string>
     <string name="error_ban">Stránka tuto IP adresu dočasně zablokovala</string>
+    <string name="error_ban_until">Stránka tuto IP adresu dočasně zablokovala. XTA z ní do %1$s nenačte žádnou stránku</string>
     <string name="rating">Hodnocení %1$s</string>
     <plurals name="pages">
         <item quantity="one">%1$d stránka</item>

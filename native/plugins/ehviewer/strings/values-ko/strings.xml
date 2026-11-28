@@ -31,6 +31,7 @@
     <string name="error_not_found">갤러리를 찾을 수 없습니다</string>
     <string name="error_response">사이트에서 예상치 못한 응답이 왔습니다</string>
     <string name="error_ban">사이트에서 이 IP를 일시적으로 차단했습니다</string>
+    <string name="error_ban_until">사이트에서 이 IP를 일시적으로 차단했습니다. XTA는 %1$s까지 페이지를 불러오지 않습니다</string>
     <string name="rating">평점 %1$s</string>
     <plurals name="pages">
         <item quantity="other">%1$d페이지</item>

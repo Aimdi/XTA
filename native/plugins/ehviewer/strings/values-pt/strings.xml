@@ -31,6 +31,7 @@
     <string name="error_not_found">A galeria não foi encontrada</string>
     <string name="error_response">O site devolveu algo inesperado</string>
     <string name="error_ban">O site bloqueou temporariamente este IP</string>
+    <string name="error_ban_until">O site bloqueou temporariamente este IP. A XTA não carrega páginas dele até às %1$s</string>
     <string name="rating">Classificação %1$s</string>
     <plurals name="pages">
         <item quantity="one">%1$d página</item>

@@ -1,11 +1,16 @@
 package com.aimdi.xtanative.plugins.ehviewer
 
 import com.aimdi.xtanative.networks.ehviewer.EhErrorKind
+import com.aimdi.xtanative.networks.ehviewer.EhException
 import com.aimdi.xtanative.networks.ehviewer.EhNamespace
 import com.aimdi.xtanative.networks.ehviewer.EhSearchLanguage
 import com.aimdi.xtanative.networks.ehviewer.EhToplistPeriod
 import com.aimdi.xtanative.store.settings.EhReadingMode
 import com.aimdi.xtanative.ui.plugins.PluginText
+import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 import java.util.Locale
 
 /** XTA's words for what the EH screens name (eh_errors.dart, eh_ui.dart, eh_tags.dart, eh_reader_sheets.dart). */
@@ -20,6 +25,16 @@ internal object EhText {
         EhErrorKind.BANNED -> Strings.error_ban
         // XTA always answers the content warning, so a page behind one is just a page that did not read.
         EhErrorKind.BAD_RESPONSE, EhErrorKind.CONTENT_WARNING -> Strings.error_response
+    }
+
+    /**
+     * [error] as XTA says it in [language]: a ban the site gave an end for
+     * says until when (the reader's clock time), as no page loads till then.
+     */
+    fun describe(error: Throwable?, language: String, zone: ZoneId = ZoneId.systemDefault()): String {
+        val until = (error as? EhException)?.bannedUntil ?: return error(error).get(language)
+        val time = DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(Locale.forLanguageTag(language)).format(Instant.ofEpochMilli(until).atZone(zone))
+        return Strings.error_ban_until.get(language, time)
     }
 
     fun toplist(period: EhToplistPeriod): PluginText = when (period) {

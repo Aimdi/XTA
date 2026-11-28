@@ -158,7 +158,7 @@ private fun TestConnection(app: EhApp) {
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {
-                    app.notices.tell(Strings.test_failed.get(language, EhText.error(e).get(language)))
+                    app.notices.tell(Strings.test_failed.get(language, EhText.describe(e, language)))
                 } finally {
                     testing = false
                 }

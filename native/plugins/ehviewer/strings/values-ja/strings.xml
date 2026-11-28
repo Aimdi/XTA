@@ -31,6 +31,7 @@
     <string name="error_not_found">ギャラリーが見つかりません</string>
     <string name="error_response">サイトから予期しない応答がありました</string>
     <string name="error_ban">このIPは一時的にBANされています</string>
+    <string name="error_ban_until">このIPはサイトから一時的にBANされています。XTAは%1$sまでページを読み込みません</string>
     <string name="rating">評価 %1$s</string>
     <plurals name="pages">
         <item quantity="other">%1$dページ</item>
