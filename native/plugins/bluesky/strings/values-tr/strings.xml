@@ -150,4 +150,8 @@
     <string name="in_home_feed_description">Takip ettiğin Bluesky hesaplarının gönderilerini Takip ve Sana Özel akışlarına karıştırır</string>
     <string name="media">Medya</string>
     <string name="search_more">Daha fazla sonuç yükle</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">%1$d hesap yüklenemedi</item>
+        <item quantity="other">%1$d hesap yüklenemedi</item>
+    </plurals>
 </resources>

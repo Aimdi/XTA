@@ -150,4 +150,8 @@
     <string name="in_home_feed_description">Mengt berichten van de Bluesky-accounts die je volgt in Volgend en Voor jou</string>
     <string name="media">Media</string>
     <string name="search_more">Meer resultaten laden</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">%1$d account kon niet worden geladen</item>
+        <item quantity="other">%1$d accounts konden niet worden geladen</item>
+    </plurals>
 </resources>

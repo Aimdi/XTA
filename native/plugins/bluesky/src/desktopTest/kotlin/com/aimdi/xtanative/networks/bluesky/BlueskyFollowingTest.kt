@@ -22,8 +22,13 @@ class BlueskyFollowingTest {
     private val http = FakeAppView { url -> answer(url) }
     private val client = BlueskyClient(http) { appView }
 
+    /** Accounts the AppView refuses with a 429, and the headers it sends with it. */
+    private val limited = mutableSetOf<String>()
+    private var limitHeaders = mapOf<String, List<String>>()
+
     private fun answer(url: HttpUrl): XResponse {
         val actor = url.queryParameter("actor")!!
+        if (actor in limited) return XResponse(429, "", limitHeaders)
         if (actor in failing) return XResponse(503, "")
         val id = actor.substringBefore('.')
         val time = written[actor] ?: "2026-08-01T10:00:00Z"
@@ -91,10 +96,13 @@ class BlueskyFollowingTest {
         assertEquals(503, error.code)
         assertEquals(1, feed.pending(listOf("alice.test", "bob.test")))
 
+        assertEquals(1, partial.failed)
+
         failing.clear()
         val recovered = feed.read(listOf("alice.test", "bob.test"))
         assertNull(recovered.error)
-        assertEquals(6, http.asked.size, "a failure makes the next read ask every account again")
+        assertEquals(0, recovered.failed)
+        assertEquals(listOf("bob.test"), asked.drop(4), "only the failed account is asked again; alice's page is fresh")
         assertEquals(0, feed.pending(listOf("alice.test", "bob.test")))
     }
 
@@ -140,5 +148,66 @@ class BlueskyFollowingTest {
         assertEquals(1, feed.pending(listOf("alice.test")))
         feed.read(listOf("alice.test"))
         assertEquals(listOf("public.api.bsky.app", "appview.example"), http.asked.map { it.host })
+    }
+
+    @Test
+    fun aFailingAccountDoesNotMakeTheOthersBeAskedAgain() = runBlocking {
+        val feed = following()
+        failing += "gone.test"
+        val actors = listOf("alice.test", "bob.test", "gone.test")
+        feed.read(actors)
+        feed.read(actors)
+        feed.read(actors)
+        assertEquals(listOf(1, 1, 3), listOf("alice.test", "bob.test", "gone.test").map { actor -> asked.count { it == actor } })
+    }
+
+    @Test
+    fun a429StopsTheReadAndEveryReadUntilTheResetTheAppViewNames() = runBlocking {
+        val actors = (0 until 6).map { "actor$it.test" }
+        limited += "actor0.test"
+        limitHeaders = mapOf("RateLimit-Reset" to listOf("${now / 1000 + 120}"))
+        val feed = following()
+        val first = feed.read(actors)
+        val error = assertIs<NetworkRequestException>(first.error)
+        assertEquals(BlueskyErrorKind.RATE_LIMITED, BlueskyErrorKind.of(error))
+        assertTrue(asked.size <= 2, "only what was already under way when the 429 came: $asked")
+
+        val askedBefore = asked.size
+        limited.clear()
+        now += 60_000
+        val parked = feed.read(actors, force = true)
+        assertEquals(askedBefore, asked.size, "a pull within the reset asks nothing")
+        assertEquals(BlueskyErrorKind.RATE_LIMITED, BlueskyErrorKind.of(parked.error!!))
+
+        now += 61_000
+        val after = feed.read(actors)
+        assertNull(after.error)
+        assertEquals(6, after.posts.size)
+    }
+
+    @Test
+    fun a429WithoutAResetRestsFiveMinutes() = runBlocking {
+        limited += "alice.test"
+        val feed = following()
+        feed.read(listOf("alice.test"))
+        limited.clear()
+        now += BlueskyFollowing.REST_MILLIS - 1
+        feed.read(listOf("alice.test"))
+        assertEquals(1, asked.size)
+        now += 2
+        feed.read(listOf("alice.test"))
+        assertEquals(2, asked.size)
+    }
+
+    @Test
+    fun theRateLimitHeadersSayWhenToAskAgain() {
+        val now = java.time.Instant.ofEpochSecond(1_700_000_000)
+        fun at(vararg headers: Pair<String, String>, code: Int = 429) =
+            BlueskyRateLimit.retryAt(XResponse(code, "", headers.associate { it.first to listOf(it.second) }), now)
+        assertEquals(java.time.Instant.ofEpochSecond(1_700_000_300), at("ratelimit-reset" to "1700000300"))
+        assertEquals(now.plusSeconds(30), at("RateLimit-Reset" to "30"))
+        assertEquals(now.plusSeconds(45), at("Retry-After" to "45"))
+        assertNull(at())
+        assertNull(at("ratelimit-reset" to "1700000300", code = 503))
     }
 }

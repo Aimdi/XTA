@@ -281,7 +281,7 @@ class BlueskyClient(private val http: XHttp, private val appView: () -> String? 
             .apply { query.forEach { (name, value) -> if (value != null) addQueryParameter(name, value) } }
             .build()
         val answer = http.get(url, HEADERS, followRedirects = true)
-        if (answer.code != 200) throw NetworkRequestException(Bluesky.NETWORK, answer.code, "$url: ${answer.code}")
+        if (answer.code != 200) throw NetworkRequestException(Bluesky.NETWORK, answer.code, "$url: ${answer.code}", BlueskyRateLimit.retryAt(answer))
         return J.parse(answer.body).takeIf { it.raw is JsonObject } ?: throw unusable("$url: not JSON")
     }
 

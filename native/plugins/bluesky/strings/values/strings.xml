@@ -153,4 +153,8 @@
     <string name="in_home_feed_description">Mixes posts from the Bluesky accounts you follow into Following and For you</string>
     <string name="media">Media</string>
     <string name="search_more">Load more results</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Could not load %1$d account</item>
+        <item quantity="other">Could not load %1$d accounts</item>
+    </plurals>
 </resources>

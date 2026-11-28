@@ -152,4 +152,10 @@
     <string name="in_home_feed_description">Добавляет записи из аккаунтов Bluesky, на которые вы подписаны, в «Подписки» и «Для вас»</string>
     <string name="media">Медиа</string>
     <string name="search_more">Загрузить ещё результаты</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Не удалось загрузить %1$d аккаунт</item>
+        <item quantity="few">Не удалось загрузить %1$d аккаунта</item>
+        <item quantity="many">Не удалось загрузить %1$d аккаунтов</item>
+        <item quantity="other">Не удалось загрузить %1$d аккаунта</item>
+    </plurals>
 </resources>

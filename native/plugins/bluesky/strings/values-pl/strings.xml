@@ -152,4 +152,10 @@
     <string name="in_home_feed_description">Dodaje wpisy z obserwowanych kont Bluesky do zakładek „Obserwowane” i „Dla Ciebie”</string>
     <string name="media">Multimedia</string>
     <string name="search_more">Wczytaj więcej wyników</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Nie udało się wczytać %1$d konta</item>
+        <item quantity="few">Nie udało się wczytać %1$d kont</item>
+        <item quantity="many">Nie udało się wczytać %1$d kont</item>
+        <item quantity="other">Nie udało się wczytać %1$d konta</item>
+    </plurals>
 </resources>
