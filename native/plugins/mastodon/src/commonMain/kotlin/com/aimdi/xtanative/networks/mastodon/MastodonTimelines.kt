@@ -185,8 +185,8 @@ class MastodonFollowingReader(
 
     override suspend fun first(paint: (List<MastodonPost>) -> Unit): MastodonTimelineState {
         val shown = state.value.posts
-        val posts = following.posts(accts(), force) { partial -> paint(merged(partial + shown)) }
-        return MastodonTimelineState(posts = posts)
+        val read = following.read(accts(), force) { partial -> paint(merged(partial + shown)) }
+        return MastodonTimelineState(posts = read.posts, error = MastodonFollowing.problemOf(read))
     }
 
     override fun forget() {

@@ -117,4 +117,8 @@
     <string name="add_to_group">Afegir al grup</string>
     <string name="in_home_feed">Mostra a la cronologia principal</string>
     <string name="in_home_feed_description">Barreja les publicacions dels comptes de Mastodon que segueixes a «Seguint» i «Per a tu»</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">No s'ha pogut carregar %1$d compte</item>
+        <item quantity="other">No s'han pogut carregar %1$d comptes</item>
+    </plurals>
 </resources>

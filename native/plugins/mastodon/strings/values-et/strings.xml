@@ -117,4 +117,8 @@
     <string name="add_to_group">Lisa gruppi</string>
     <string name="in_home_feed">Näita avalehe voos</string>
     <string name="in_home_feed_description">Lisab jälgitavate Mastodoni kontode postitused voogudesse „Jälgitavad“ ja „Sulle“</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">%1$d kontot ei õnnestunud laadida</item>
+        <item quantity="other">%1$d kontot ei õnnestunud laadida</item>
+    </plurals>
 </resources>

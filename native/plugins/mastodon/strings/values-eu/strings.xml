@@ -117,4 +117,8 @@
     <string name="add_to_group">Gehitu taldera</string>
     <string name="in_home_feed">Erakutsi hasierako denbora-lerroan</string>
     <string name="in_home_feed_description">Jarraitzen dituzun Mastodon kontuen bidalketak «Jarraitzen» eta «Zuretzat» ataletan tartekatzen ditu</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Ezin izan da kontu %1$d kargatu</item>
+        <item quantity="other">Ezin izan dira %1$d kontu kargatu</item>
+    </plurals>
 </resources>

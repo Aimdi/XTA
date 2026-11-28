@@ -133,4 +133,8 @@
     <string name="add_to_group">Add to group</string>
     <string name="in_home_feed">Show in the home timeline</string>
     <string name="in_home_feed_description">Mixes posts from the Mastodon accounts you follow into Following and For you</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Could not load %1$d account</item>
+        <item quantity="other">Could not load %1$d accounts</item>
+    </plurals>
 </resources>

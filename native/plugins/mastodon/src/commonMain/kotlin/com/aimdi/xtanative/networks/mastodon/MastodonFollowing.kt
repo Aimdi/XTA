@@ -1,6 +1,9 @@
 package com.aimdi.xtanative.networks.mastodon
 
+import com.aimdi.xtanative.core.feed.Rotation
+import com.aimdi.xtanative.core.x.http.withRequestBudget
 import java.time.Instant
+import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.cancellation.CancellationException
@@ -16,9 +19,12 @@ import kotlinx.coroutines.sync.withPermit
  * account's first page is read where it lives (its own instance, then the
  * reader's [configured] ones, then one built-in default) and the pages are
  * merged, newest first. An account's page is reused for ten minutes; a load
- * asks at most twelve accounts, two at a time, the rest showing what they
- * said last until a later load reaches them; one account failing leaves the
- * others' posts standing. Following itself stays in XTA Native.
+ * asks at most twelve accounts, two at a time, those never asked first and
+ * then those asked longest ago, so every follow is reached over a few loads;
+ * the rest show what they said last. Each account's read has its share of
+ * one load's time ([Rotation.memberBudgetMillis]). One account failing
+ * leaves the others' posts standing, and is counted. Following itself stays
+ * in XTA Native.
  */
 class MastodonFollowing(
     private val client: MastodonClient,
@@ -26,10 +32,12 @@ class MastodonFollowing(
     private val configured: () -> List<String> = { emptyList() },
     private val clock: () -> Long = System::currentTimeMillis,
 ) {
+    /** A read's timeline, how many accounts it could not read, and the first of their failures. */
+    data class Result(val posts: List<MastodonPost>, val failed: Int = 0, val error: Throwable? = null)
+
     private val lock = Any()
     private var cache = newCache()
     private var cachedFor: List<String>? = null
-    private val active = HashSet<AccountPostCache<MastodonPost>>()
 
     @Volatile
     private var epoch = 0
@@ -42,20 +50,23 @@ class MastodonFollowing(
      * A read overtaken by [forget], or by a change of the [configured]
      * instances, delivers nothing.
      */
-    suspend fun posts(accts: List<String>, forceRefresh: Boolean = false, onPartial: ((List<MastodonPost>) -> Unit)? = null): List<MastodonPost> {
+    suspend fun read(accts: List<String>, forceRefresh: Boolean = false, onPartial: ((List<MastodonPost>) -> Unit)? = null): Result {
         val instances = configured()
         val (cache, started) = begin(instances)
         val current = { epoch == started }
-        try {
-            val partial = onPartial?.let { emit -> { posts: List<MastodonPost> -> if (current()) emit(timeline(posts)) } }
-            val posts = cache.merge(accts, forceRefresh, MAX_FETCHES, partial) { acct ->
+        val partial = onPartial?.let { emit -> { posts: List<MastodonPost> -> if (current()) emit(timeline(posts)) } }
+        val budget = Rotation.memberBudgetMillis(MAX_FETCHES, CONCURRENCY)
+        val read = cache.merge(cache.prioritize(accts), forceRefresh, MAX_FETCHES, partial) { acct ->
+            withRequestBudget(budget, "Mastodon $acct") {
                 client.accountPostsAnywhere(MastodonInstances.feedCandidates(acct, instances), acct, PER_ACCOUNT)
             }
-            return if (current()) timeline(posts) else emptyList()
-        } finally {
-            synchronized(lock) { active -= cache }
         }
+        return if (current()) Result(timeline(read.posts), read.failed.size, read.failed.values.firstOrNull()) else Result(emptyList())
     }
+
+    /** As [read], for the shared feeds: the timeline only. */
+    suspend fun posts(accts: List<String>, forceRefresh: Boolean = false, onPartial: ((List<MastodonPost>) -> Unit)? = null): List<MastodonPost> =
+        read(accts, forceRefresh, onPartial).posts
 
     /** Forgets every account's posts; reads still under way deliver nothing. */
     fun forget() {
@@ -66,19 +77,16 @@ class MastodonFollowing(
     }
 
     /**
-     * The cache a read fills: a new one when the instances changed, and when
-     * another read is still filling the current one, so a slower, older read
-     * cannot overwrite what a newer one found.
+     * The cache a read fills, and the era it belongs to: a new one only when
+     * the instances changed. Reads that overlap share it; an older read's
+     * late answer does not replace a newer one's ([AccountPostCache]).
      */
     private fun begin(instances: List<String>): Pair<AccountPostCache<MastodonPost>, Int> = synchronized(lock) {
         if (cachedFor != instances) {
             cachedFor = instances
             epoch++
             cache = newCache()
-        } else if (cache in active) {
-            cache = newCache()
         }
-        active += cache
         cache to epoch
     }
 
@@ -88,6 +96,9 @@ class MastodonFollowing(
         MastodonFeeds.unique(emptyList(), posts).sortedByDescending { it.timelineDate ?: Instant.MIN }
 
     companion object {
+        /** [result] as the Following tab states it: a count of the accounts that failed beside the posts the rest gave. */
+        fun problemOf(result: Result): Throwable? = result.error?.let { MastodonPartialFailure(result.failed, it) }
+
         /** How many statuses each account gives the merged feed. */
         const val PER_ACCOUNT = 20
 
@@ -111,16 +122,26 @@ internal class AccountPostCache<T>(
     private val ttlMillis: Long,
     private val clock: () -> Long,
 ) {
+    /** One merge's timeline, and the keys it could not read with why. */
+    class Read<T>(val posts: List<T>, val failed: Map<String, Throwable>)
+
     private class Entry<T>(val at: Long, val posts: List<T>)
 
     private val entries = ConcurrentHashMap<String, Entry<T>>()
+    private val attemptedAt = ConcurrentHashMap<String, Long>()
+
+    /** How many times each key was asked: an answer to an ask overtaken by a later one is not kept. */
+    private val asks = ConcurrentHashMap<String, Int>()
+
+    /** [keys], the never asked first, then the longest unasked; ties keep their order. */
+    fun prioritize(keys: List<String>): List<String> = Rotation.prioritizeByAttempt(keys) { attemptedAt[it] }
 
     /**
      * [keys]' pages merged, newest first, at most [perAccount] posts each.
      * A key read within the time to live is not asked again unless
      * [forceRefresh]; past [maxFetches] asks, a key gives what it said last,
-     * however old. A failed key gives what it said last too; the failure is
-     * thrown only when nothing at all was read.
+     * however old. A failed key gives what it said last too, and is named in
+     * [Read.failed]; the failure is thrown only when nothing at all was read.
      */
     suspend fun merge(
         keys: List<String>,
@@ -128,26 +149,28 @@ internal class AccountPostCache<T>(
         maxFetches: Int?,
         onPartial: ((List<T>) -> Unit)?,
         fetch: suspend (String) -> List<T>,
-    ): List<T> {
-        if (keys.isEmpty()) return emptyList()
+    ): Read<T> {
+        if (keys.isEmpty()) return Read(emptyList(), emptyMap())
         val run = Run(maxFetches ?: keys.size, onPartial, if (onPartial == null) emptyMap() else heldFor(keys))
         val gate = Semaphore(concurrency.coerceAtLeast(1))
         val pages = coroutineScope { keys.map { key -> async { gate.withPermit { read(key, forceRefresh, run, fetch) } } }.awaitAll() }
-        run.failure?.let { if (!run.readAnything) throw it }
-        return merged(pages)
+        run.failed.values.firstOrNull()?.let { if (!run.readAnything) throw it }
+        return Read(merged(pages), run.failed.toMap())
     }
 
     private suspend fun read(key: String, forceRefresh: Boolean, run: Run, fetch: suspend (String) -> List<T>): List<T> {
         if (!forceRefresh) fresh(key)?.let { return run.answer(key, it, counts = true) }
         if (!run.takeFetch()) return run.answer(key, entries[key]?.posts.orEmpty(), counts = true)
         run.showHeld()
+        val ask = asks.merge(key, 1) { old, one -> old + one }
+        attemptedAt[key] = clock()
         return try {
             val posts = fetch(key)
-            entries[key] = Entry(clock(), posts)
+            if (asks[key] == ask) entries[key] = Entry(clock(), posts)
             run.answer(key, posts, counts = true)
         } catch (failure: Exception) {
             if (failure is CancellationException) throw failure
-            run.failed(failure)
+            run.failed[key] = failure
             run.answer(key, entries[key]?.posts.orEmpty(), counts = false)
         }
     }
@@ -160,7 +183,7 @@ internal class AccountPostCache<T>(
 
     private fun merged(pages: List<List<T>>): List<T> = pages.flatMap { it.take(perAccount) }.sortedByDescending { dateOf(it) ?: Instant.MIN }
 
-    /** One merge: its budget of asks, what it read, and the timeline painted as keys answer. */
+    /** One merge: its budget of asks, what it read and failed, and the timeline painted as keys answer. */
     private inner class Run(budget: Int, private val emit: ((List<T>) -> Unit)?, held: Map<String, List<T>>) {
         private val budget = AtomicInteger(budget)
         private val held = LinkedHashMap(held)
@@ -171,9 +194,8 @@ internal class AccountPostCache<T>(
         var readAnything = false
             private set
 
-        @Volatile
-        var failure: Exception? = null
-            private set
+        /** The keys whose read failed, in the order they failed. */
+        val failed: MutableMap<String, Throwable> = Collections.synchronizedMap(LinkedHashMap())
 
         /** Takes one ask from the budget; false once it is spent. */
         fun takeFetch(): Boolean = budget.getAndDecrement() > 0
@@ -198,12 +220,11 @@ internal class AccountPostCache<T>(
             paint()
         }
 
-        fun failed(error: Exception) {
-            failure = error
-        }
-
         private fun paint() {
             emit?.invoke(merged(done + held.values))
         }
     }
 }
+
+/** Some followed accounts could not be read; the others' posts are shown. */
+class MastodonPartialFailure(val failed: Int, cause: Throwable) : Exception("$failed Mastodon accounts could not be read", cause)

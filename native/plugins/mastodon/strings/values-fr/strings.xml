@@ -117,4 +117,8 @@
     <string name="add_to_group">Ajouter au groupe</string>
     <string name="in_home_feed">Afficher dans le fil principal</string>
     <string name="in_home_feed_description">Intègre les publications des comptes Mastodon que vous suivez dans « Abonnements » et « Pour vous »</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Impossible de charger %1$d compte</item>
+        <item quantity="other">Impossible de charger %1$d comptes</item>
+    </plurals>
 </resources>

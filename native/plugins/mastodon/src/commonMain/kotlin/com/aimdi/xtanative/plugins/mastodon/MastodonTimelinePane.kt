@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.mastodon.MastodonFollowingReader
+import com.aimdi.xtanative.networks.mastodon.MastodonPartialFailure
 import com.aimdi.xtanative.networks.mastodon.MastodonTag
 import com.aimdi.xtanative.networks.mastodon.MastodonTimeline
 import com.aimdi.xtanative.networks.mastodon.MastodonTimelineFilter
@@ -52,6 +53,7 @@ import com.aimdi.xtanative.ui.plugins.RefreshesOn
 import com.aimdi.xtanative.ui.plugins.RetryMessage
 import com.aimdi.xtanative.ui.plugins.RetryRow
 import com.aimdi.xtanative.ui.plugins.ScrollsToTop
+import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import kotlinx.coroutines.delay
@@ -96,7 +98,7 @@ internal fun TimelinePane(app: MastodonApp, timeline: MastodonTimeline, slot: St
 @Composable
 private fun TimelineRowView(app: MastodonApp, reader: MastodonTimelineReader, row: TimelineRow, tags: List<MastodonTag>, empty: @Composable () -> Unit, onReset: () -> Unit) {
     when (row) {
-        is TimelineRow.RefreshFailed -> RetryRow(pluginString(Strings.refresh_failed), { refresh(reader) })
+        is TimelineRow.RefreshFailed -> RetryRow(refreshFailedText(row.error), { refresh(reader) })
         TimelineRow.Trending -> TrendingTags(app, tags)
         TimelineRow.Loading -> PluginFeedSkeleton()
         is TimelineRow.Problem -> RetryMessage(pluginString(problemText(row.error)), { refresh(reader) })
@@ -220,3 +222,8 @@ private fun ReadsMore(list: LazyListState, state: MastodonTimelineState, reader:
 private const val OPEN_WAIT_MS = 4_000L
 private const val SETTLE_MS = 600L
 private const val NEAR_END = 5
+
+/** A refresh that failed for some followed accounts says how many; one that failed whole, that the posts shown are older. */
+@Composable
+private fun refreshFailedText(error: Throwable): String =
+    if (error is MastodonPartialFailure) pluginPlural(Strings.accounts_failed, error.failed, error.failed) else pluginString(Strings.refresh_failed)
