@@ -3,8 +3,10 @@ package com.aimdi.xtanative.plugins.instagram
 import com.aimdi.xtanative.core.feed.MemberCache
 import com.aimdi.xtanative.networks.instagram.InstagramAuthor
 import com.aimdi.xtanative.networks.instagram.InstagramClient
+import com.aimdi.xtanative.networks.instagram.InstagramGuardKept
 import com.aimdi.xtanative.networks.instagram.InstagramPost
 import com.aimdi.xtanative.networks.instagram.InstagramProfile
+import com.aimdi.xtanative.networks.instagram.InstagramReadGuard
 import com.aimdi.xtanative.networks.instagram.InstagramRepairs
 import com.aimdi.xtanative.store.backup.InstagramSubscriptionRow
 import com.aimdi.xtanative.store.backup.XtaTime
@@ -61,6 +63,9 @@ internal class InstagramApp(val host: PluginHost) {
 
     val following = MergedFeed(scope) { force, partial -> readFollowing(force, partial) }
 
+    /** Where the rests and the session's budgets are kept between starts; no cookie is in it. */
+    private val guardFile = host.store.file("guard.json")
+
     val prefs: StateFlow<Settings> = host.settings.state.map { it ?: Settings() }.stateIn(scope, SharingStarted.Eagerly, Settings())
 
     fun current(): Settings = host.settings.state.value ?: Settings()
@@ -74,7 +79,21 @@ internal class InstagramApp(val host: PluginHost) {
             cookies = settings()[InstagramPrefs.cookies].also { keptCookies = it },
             onCookies = ::keepCookies,
             repairs = { InstagramRepairs.published(host.repairs.value) },
+            guard = guard(),
         ).also { made = it }
+    }
+
+    private suspend fun guard(): InstagramReadGuard {
+        val kept = try {
+            InstagramGuardKept.decode(guardFile.read())
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            InstagramGuardKept()
+        }
+        lateinit var guard: InstagramReadGuard
+        guard = InstagramReadGuard(kept, onChange = { launch { guardFile.write(guard.kept.encode()) } })
+        return guard
     }
 
     /** Whether a whole session is held, read from the cookies kept. */
@@ -104,12 +123,17 @@ internal class InstagramApp(val host: PluginHost) {
 
     fun close() = scope.cancel()
 
-    /** Following: the accounts asked least recently first, so every followed account gets its turn, at most [FOLLOWS_PER_LOAD] asked. */
+    /**
+     * Following: the accounts asked least recently first, so every followed
+     * account gets its turn; at most [FOLLOWS_PER_LOAD] asked, fewer with a
+     * session, whose reads are budgeted.
+     */
     private suspend fun readFollowing(force: Boolean, onPartial: (List<InstagramPost>) -> Unit): List<InstagramPost> {
         val keys = follows.load().map { it.id }
         val client = client()
+        val perLoad = if (client.hasSession) SESSION_FOLLOWS_PER_LOAD else FOLLOWS_PER_LOAD
         val ordered = InstagramRotation.ordered(keys, emptySet(), members::prioritize)
-        return members.merge(ordered, forceRefresh = force, maxFetches = FOLLOWS_PER_LOAD, onPartial = onPartial) { key -> client.profileMedia(key).items }
+        return members.merge(ordered, forceRefresh = force, maxFetches = perLoad, onPartial = onPartial) { key -> client.profileMedia(key).items }
     }
 
     fun follow(profile: InstagramProfile) = launch {
@@ -230,5 +254,8 @@ internal class InstagramApp(val host: PluginHost) {
 
         /** How many followed accounts one load asks (instagramMaxFollowsPerLoad). */
         const val FOLLOWS_PER_LOAD = 20
+
+        /** With a session each account read is a signed-in read: fewer per load, so a load stays well inside the session's five-minute budget. */
+        const val SESSION_FOLLOWS_PER_LOAD = 10
     }
 }

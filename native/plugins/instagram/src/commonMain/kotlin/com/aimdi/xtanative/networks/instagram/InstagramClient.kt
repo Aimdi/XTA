@@ -36,12 +36,15 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
  * @param cookies the Cookie header kept from an earlier start, or pasted; empty reads as a new guest.
  * @param onCookies hears the Cookie header whenever it changes, to keep it for the next start.
  * @param repairs the app id and user agent in force, which XTA's published repairs can replace.
+ * @param guard what may leave: a 429 rests the client instead of being asked again elsewhere, and a session reads within its budgets.
  */
 class InstagramClient(
     private val http: XHttp,
     cookies: String = "",
     private val onCookies: (String) -> Unit = {},
     private val repairs: () -> InstagramRepairs = { InstagramRepairs() },
+    private val guard: InstagramReadGuard = InstagramReadGuard(),
+    private val clock: () -> Long = System::currentTimeMillis,
 ) {
     @Volatile
     private var jar: Map<String, String> = pastedCookies(cookies)
@@ -105,13 +108,13 @@ class InstagramClient(
         }
     }
 
-    /** Explore for a session: the web grid, or `topical_explore` when the grid is refused. */
+    /** Explore for a session: the web grid, or `topical_explore` when the grid is refused other than by a limit. */
     suspend fun exploreFeed(cursor: String? = null): Page<InstagramPost> {
         warmGuest()
         return try {
             explore(WEB_URL, "api/v1/discover/web/explore_grid", cursor)
         } catch (refused: NetworkRequestException) {
-            if (refused.code == NOT_FOUND) throw refused
+            if (refused.code == NOT_FOUND || refused.code == RATE_LIMITED) throw refused
             explore(API, "api/v1/discover/topical_explore", cursor)
         }
     }
@@ -152,13 +155,13 @@ class InstagramClient(
         get(WEB_URL, html = true)
     }
 
-    /** `web_profile_info` from the API host, or from www when the API host is rate-limited or wants a login. */
+    /** `web_profile_info` from the API host, or from www when the API host wants a login or hides the account; a 429 is not asked again. */
     private suspend fun <T> webProfile(username: String, parse: (J) -> T): T {
         warmGuest()
         return try {
             webProfileAt(API, username, parse)
         } catch (refused: NetworkRequestException) {
-            if (!isWallOrLimit(refused.code)) throw refused
+            if (!isWall(refused.code)) throw refused
             webProfileAt(WEB_URL, username, parse)
         }
     }
@@ -196,9 +199,15 @@ class InstagramClient(
     }
 
     private suspend fun get(url: HttpUrl, referer: String? = null, html: Boolean = false): XResponse {
+        val session = hasSession
+        guard.depart(session)?.let { throw it }
         val response = http.get(url, headers(referer, html), followRedirects = true)
         // Every Set-Cookie line, not only the first: OkHttp keeps them apart.
         remember(response.headers("set-cookie").joinToString(",").ifEmpty { null })
+        if (isLimit(response)) {
+            val until = guard.limited(session, InstagramReadGuard.retryAfter(response.header("Retry-After"), clock()))
+            throw NetworkRequestException(NETWORK, RATE_LIMITED, "Instagram limited ${url.encodedPath}; resting until $until", retryAt = until)
+        }
         refusalOf(response, url, html)?.let { throw it }
         return response
     }
@@ -290,7 +299,11 @@ class InstagramClient(
 
         private fun refusal(code: Int, message: String) = NetworkRequestException(NETWORK, code, message)
 
-        private fun isWallOrLimit(code: Int): Boolean = code == 401 || code == 403 || code == RATE_LIMITED || code == HIDDEN
+        private fun isWall(code: Int): Boolean = code == 401 || code == 403 || code == HIDDEN
+
+        /** A 429, or Instagram's "Please wait a few minutes" that it also sends with a 400. */
+        private fun isLimit(response: XResponse): Boolean =
+            response.code == RATE_LIMITED || (response.code == 400 && "Please wait a few minutes" in response.body)
 
         private fun isWebPage(body: String): Boolean = !body.startsWith("{") && !body.startsWith("[") && "<html" in body
 
