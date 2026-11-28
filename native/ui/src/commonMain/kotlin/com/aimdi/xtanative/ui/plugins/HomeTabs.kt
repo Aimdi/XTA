@@ -51,6 +51,7 @@ import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 
@@ -233,20 +234,25 @@ fun PluginCompactTabs(tabs: List<PluginHomeTab>, color: Color, modifier: Modifie
         }
         Row(Modifier.fillMaxWidth()) {
             tabs.forEach { tab ->
-                Box(
-                    Modifier
-                        .weight(1f)
-                        .heightIn(min = PluginTabFit.TARGET.dp)
-                        .clickable(onClick = tab.onSelect)
-                        .semantics {
-                            role = Role.Tab
-                            selected = tab.selected
-                            contentDescription = tab.label
+                // An icon alone: its name shows as the pointer rests on it, the whole tab wide.
+                Box(Modifier.weight(1f)) {
+                    IconTip(tab.label) {
+                        Box(
+                            Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = PluginTabFit.TARGET.dp)
+                                .clickable(onClick = tab.onSelect)
+                                .semantics {
+                                    role = Role.Tab
+                                    selected = tab.selected
+                                    contentDescription = tab.label
+                                }
+                                .underlined(tab.selected, color),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            Icon(tab.icon, contentDescription = null, tint = if (tab.selected) color else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
                         }
-                        .underlined(tab.selected, color),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    Icon(tab.icon, contentDescription = null, tint = if (tab.selected) color else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+                    }
                 }
             }
         }
@@ -264,6 +270,8 @@ fun PluginSectionPicker(tabs: List<PluginHomeTab>, color: Color, modifier: Modif
     var open by remember { mutableStateOf(false) }
     val current = tabs.firstOrNull { it.selected }
     Box(modifier) {
+        // As an icon alone, the section shown is named as the pointer rests on it.
+        IconTip(if (iconOnly) current?.label.orEmpty() else "") {
         Row(
             Modifier
                 .defaultMinSize(minWidth = PluginTabFit.TARGET.dp, minHeight = PluginTabFit.TARGET.dp)
@@ -290,6 +298,7 @@ fun PluginSectionPicker(tabs: List<PluginHomeTab>, color: Color, modifier: Modif
                 Spacer(Modifier.width(4.dp))
             }
             Icon(GroupIcons.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(if (iconOnly) 16.dp else 20.dp))
+        }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             tabs.forEach { tab ->

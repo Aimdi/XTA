@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -72,6 +73,7 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aimdi.xtanative.ui.common.Hairline
+import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
@@ -334,10 +336,30 @@ private fun RowScope.BarItem(
     menu: @Composable () -> Unit = {},
     icon: @Composable (Boolean) -> Unit,
 ) {
+    // Without its label (a network's sections, a bar set to icons), its name shows as the pointer rests on it.
+    if (!labels) {
+        return Box(Modifier.weight(1f).fillMaxHeight()) {
+            IconTip(label) { BarItemBody(Modifier.fillMaxSize(), label, selected, labels, onClick, onHold, tint, menu, icon) }
+        }
+    }
+    BarItemBody(Modifier.weight(1f).fillMaxHeight(), label, selected, labels, onClick, onHold, tint, menu, icon)
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun BarItemBody(
+    modifier: Modifier,
+    label: String,
+    selected: Boolean,
+    labels: Boolean,
+    onClick: () -> Unit,
+    onHold: (() -> Unit)?,
+    tint: Color?,
+    menu: @Composable () -> Unit,
+    icon: @Composable (Boolean) -> Unit,
+) {
     Column(
-        Modifier
-            .weight(1f)
-            .fillMaxHeight()
+        modifier
             .onSecondaryClickIf(onHold)
             .combinedClickable(role = Role.Tab, onClick = onClick, onLongClick = onHold)
             .semantics(mergeDescendants = true) {
