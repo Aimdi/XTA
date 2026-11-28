@@ -116,7 +116,8 @@ class ThreadsRefetchTest {
                 else -> second
             }
         }
-        val client = direct(meta)
+        val time = FakeTime()
+        val client = direct(meta, time = time)
         client.guestProfile("zuck")
         val cursor = client.profileNext("zuck")!!
 
@@ -125,6 +126,8 @@ class ThreadsRefetchTest {
             val more = client.moreThreads("zuck", cursor)
             assertTrue(more.refused, "today's answer: the rest is at threads.com (${said.code})")
             assertEquals(emptyList(), more.items)
+            // A guest throttle rests guest reads for a while.
+            time.now += 15 * 60 * 1000L
         }
         assertEquals(10, posts(meta).size, "the refetch is asked once a page, never again for it")
     }

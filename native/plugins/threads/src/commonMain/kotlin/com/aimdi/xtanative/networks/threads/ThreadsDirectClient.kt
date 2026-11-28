@@ -80,6 +80,10 @@ class ThreadsDirectClient(
     /** The line [ThreadsBackground] reads take, one at a time, before they queue for a departure. */
     private val backgroundLane = Mutex()
     private var lastDeparture: Long? = null
+
+    /** Until when guest reads rest after Meta limited one: nothing leaves as a guest before it. */
+    @Volatile
+    private var guestRestUntil: Long? = null
     private val keeping = Any()
 
     /** What every session read asks first, and what Settings shows of the account. */
@@ -963,7 +967,7 @@ class ThreadsDirectClient(
                 }
             }
             404 -> throw ThreadsException(NO_SUCH_FEED, "$url: 404", 404)
-            429 -> throw guestThrottled(url)
+            429 -> throw guestThrottled(url, response)
             else -> throw ThreadsException(UNREACHABLE, "$url: ${response.code}", response.code)
         }
     }
@@ -995,7 +999,7 @@ class ThreadsDirectClient(
         val url = ThreadsLinks.web(GRAPHQL)
         val query = GuestQuery(values.guestDocId, values.guestQueryName, buildJsonObject { put("userID", userId) })
         val response = guestQuery(query, lsd, "/@$handle")
-        if (response.code == 429) throw guestThrottled(url)
+        if (response.code == 429) throw guestThrottled(url, response)
         if (response.code != 200) throw ThreadsException(UNREACHABLE, "$url: ${response.code}", response.code)
         // Guest GraphQL sometimes answers with the HTML shell when its headers are off; a post may well mention `<html>`.
         if (response.body.trimStart().startsWith("<")) throw ThreadsException(UNREACHABLE, "$url: HTML instead of JSON", response.code)
@@ -1103,7 +1107,7 @@ class ThreadsDirectClient(
         val url = ThreadsLinks.web(GRAPHQL)
         val response = guestQuery(query, lsd, referer)
         return when {
-            response.code == 429 -> throw guestThrottled(url)
+            response.code == 429 -> throw guestThrottled(url, response)
             response.code >= 500 -> throw ThreadsException(UNREACHABLE, "$url: ${response.code}", response.code)
             response.code != 200 -> null
             else -> ThreadsNextPages.answer(response.body)
@@ -1240,15 +1244,23 @@ class ThreadsDirectClient(
      * answered: one slow answer must not hold every request behind it.
      */
     private suspend fun depart(asGuest: Boolean) = departures.withLock {
-        if (!asGuest) guard.refusal()?.let { throw it }
+        refusal(asGuest)?.let { throw it }
         lastDeparture?.let { last ->
             val wait = pacing.gap(asGuest) - (clock() - last)
             if (wait > 0) pacing.sleep(wait)
         }
         // A warning that came in while this one waited its turn holds it too.
-        if (!asGuest) guard.refusal()?.let { throw it }
+        refusal(asGuest)?.let { throw it }
         lastDeparture = clock()
         if (!asGuest) guard.departed()
+    }
+
+    /** Why a request may not leave now: the session guard's word for a session read, a guest rest for a guest one. */
+    private fun refusal(asGuest: Boolean): ThreadsException? = when {
+        !asGuest -> guard.refusal()
+        else -> guestRestUntil?.takeIf { it > clock() }?.let { until ->
+            Instant.ofEpochMilli(until).let { ThreadsException(THROTTLED, "guest reads rest until $it", 429, retryAt = it) }
+        }
     }
 
     /**
@@ -1292,9 +1304,16 @@ class ThreadsDirectClient(
     private fun decodeJson(response: XResponse, url: HttpUrl): J =
         ThreadsJson.decode(response.body)?.let { J(it) } ?: throw ThreadsException(UNREACHABLE, "$url: not JSON", response.code)
 
-    /** A guest read Meta refused for now: it has no session to park, so it waits as long as any limit without a stated reset. */
-    private fun guestThrottled(url: HttpUrl) =
-        ThreadsException(THROTTLED, "$url: 429", 429, retryAt = Instant.ofEpochMilli(clock() + GUEST_THROTTLE_MILLIS))
+    /**
+     * A guest read Meta refused for now: every guest read rests until Meta's
+     * Retry-After, else as long as any limit without a stated reset, so the
+     * next one does not leave into the same limit.
+     */
+    private fun guestThrottled(url: HttpUrl, response: XResponse): ThreadsException {
+        val rest = retryAfter(response)?.coerceAtMost(GUEST_LONGEST_REST_MILLIS) ?: GUEST_THROTTLE_MILLIS
+        val until = synchronized(keeping) { maxOf(clock() + rest, guestRestUntil ?: 0L).also { guestRestUntil = it } }
+        return ThreadsException(THROTTLED, "$url: 429", 429, retryAt = Instant.ofEpochMilli(until))
+    }
 
     private fun requireCookies(): ThreadsSession =
         session().takeIf { it.hasCookies } ?: throw ThreadsException(NOT_CONFIGURED, "incomplete cookies")
@@ -1410,6 +1429,9 @@ class ThreadsDirectClient(
 
         /** XTA's rateLimitFallback: how long a limit without a stated reset is waited out. */
         private const val GUEST_THROTTLE_MILLIS = 15 * 60 * 1000L
+
+        /** The longest a guest rest is taken at, whatever Retry-After says. */
+        private const val GUEST_LONGEST_REST_MILLIS = 24 * 60 * 60 * 1000L
         private const val LSD_TTL_MILLIS = 10 * 60 * 1000L
         private const val CONVERSATION_TTL_MILLIS = 10 * 60 * 1000L
         private const val CONVERSATIONS_KEPT = 40

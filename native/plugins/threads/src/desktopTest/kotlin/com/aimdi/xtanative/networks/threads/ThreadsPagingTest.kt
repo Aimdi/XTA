@@ -114,11 +114,14 @@ class ThreadsPagingTest {
     fun metaRefusingForNowIsRetriedButAnAnswerInAnotherShapeEndsTheListHere(): Unit = runBlocking {
         var answer = XResponse(429, "")
         val meta = FakeMeta { asked -> if (asked.method == "GET") ok(fixture("paging_profile_page.html")) else answer }
-        val client = direct(meta)
+        val time = FakeTime()
+        val client = direct(meta, time = time)
         client.guestProfile("zuck")
         val cursor = client.profileNext("zuck")!!
 
         assertEquals(ThreadsFailure.THROTTLED, runCatching { client.moreThreads("zuck", cursor) }.exceptionOrNull()?.let { (it as ThreadsException).failure })
+        // A guest throttle rests every guest read for a while; past it, the page is asked again.
+        time.now += 15 * 60 * 1000L
         answer = XResponse(502, "")
         assertEquals(ThreadsFailure.UNREACHABLE, (runCatching { client.moreThreads("zuck", cursor) }.exceptionOrNull() as ThreadsException).failure)
         listOf(XResponse(400, "{}"), ok("<!DOCTYPE html><html></html>"), ok("""{"errors":[{"code":1675030}],"data":null}""")).forEach {

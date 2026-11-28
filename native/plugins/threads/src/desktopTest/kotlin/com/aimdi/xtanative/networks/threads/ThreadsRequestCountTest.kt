@@ -140,11 +140,30 @@ class ThreadsRequestCountTest {
         val refusing = FakeMeta { answer }
         val client = ThreadsDirectClient(refusing, pacing = ThreadsPacing.NONE, clock = time.clock)
         runCatching { client.searchFound("kiln") }
-        runCatching { withContext(ThreadsBackground) { client.searchFound("kiln") } }
-        assertEquals(2, refusing.asked.size, "a 429 is not an answer to share")
+        val parked = runCatching { withContext(ThreadsBackground) { client.searchFound("kiln") } }.exceptionOrNull() as ThreadsException
+        assertEquals(ThreadsFailure.THROTTLED, parked.failure)
+        assertEquals(1, refusing.asked.size, "a 429 is not an answer to share, and the guest rests after it")
+        time.now += 15 * 60 * 1000L
         answer = ok(fixture("search_page.html"))
         client.searchFound("kiln")
-        assertEquals(3, refusing.asked.size)
+        assertEquals(2, refusing.asked.size, "the rest ended, and the throttle was not reused")
+    }
+
+    @Test
+    fun aGuestThrottleRestsEveryGuestReadForAsLongAsRetryAfterSays() = runBlocking {
+        var answer = XResponse(429, "", mapOf("Retry-After" to listOf("120")))
+        val meta = FakeMeta { answer }
+        val client = ThreadsDirectClient(meta, pacing = ThreadsPacing.NONE, clock = time.clock)
+        val first = runCatching { client.searchFound("kiln") }.exceptionOrNull() as ThreadsException
+        assertEquals(time.now + 120_000L, first.retryAt?.toEpochMilli())
+        answer = ok(fixture("search_page.html"))
+        val held = runCatching { client.searchFound("pottery") }.exceptionOrNull() as ThreadsException
+        assertEquals(ThreadsFailure.THROTTLED, held.failure)
+        assertEquals(first.retryAt, held.retryAt)
+        assertEquals(1, meta.asked.size, "nothing left while the guest rests")
+        time.now += 120_000L
+        client.searchFound("pottery")
+        assertEquals(2, meta.asked.size)
     }
 
     @Test
