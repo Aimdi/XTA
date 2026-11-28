@@ -378,9 +378,15 @@ class PluginManager(
         privateHidden = hidesPrivate(catalogue, installed, host.platform, api, showPrivate),
     )
 
-    /** What is under way, or went wrong last, wins over where the plugin otherwise stands. */
+    /**
+     * What is under way, or went wrong last, wins over where the plugin
+     * otherwise stands. A plugin the store lists as on offer is offered now,
+     * whatever an earlier install found (a private one asked for while
+     * private plugins were hidden, or before the catalogue came): that
+     * failure no longer holds, and the row offers Install.
+     */
     private fun PluginState.over(busy: PluginStatus?, failure: PluginFailure?) =
-        copy(status = busy ?: failure?.let { PluginStatus.Failed(it, installed?.version, (status as? PluginStatus.UpdateAvailable)?.available) } ?: status)
+        copy(status = busy ?: failure?.takeUnless { it == PluginFailure.NotOffered && installed == null }?.let { PluginStatus.Failed(it, installed?.version, (status as? PluginStatus.UpdateAvailable)?.available) } ?: status)
 
     /** Whether [block] went through; what it threw, cancellation aside, is only a false. */
     private suspend fun quietly(block: suspend () -> Unit): Boolean = try {

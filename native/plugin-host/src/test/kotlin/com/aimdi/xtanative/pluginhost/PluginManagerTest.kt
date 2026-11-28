@@ -212,6 +212,20 @@ class PluginManagerTest {
     }
 
     @Test
+    fun aPrivatePluginAskedForWhileHiddenIsOfferedForInstallOnceShown() = runBlocking {
+        catalogue = catalogueJson(entryJson("stocks", "2.0.0", stocks, private = true))
+        val manager = manager()
+        manager.refresh()
+        assertFalse(manager.install("stocks"))
+        assertNull(manager.state.value["stocks"], "not listed while private plugins are hidden")
+
+        manager.showPrivate(true)
+        // Listed now, so on offer: Install, not "no longer offered".
+        assertEquals(PluginStatus.Available, manager.status("stocks"))
+        assertTrue(manager.install("stocks"))
+    }
+
+    @Test
     fun anUpdateReplacesTheVersionBeforeIt() = runBlocking {
         val manager = manager()
         manager.refresh()
