@@ -221,7 +221,7 @@ read again, the desktop's F5: `RefreshesOn`).
 
 | Member | What it is |
 |---|---|
-| `http` | HTTP through the app's client and connection pool |
+| `http` | HTTP through the app's client and connection pool, at most 4 requests to one host at a time; a host that answered 429 (or 503 with Retry-After) rests until it said, and meanwhile the app answers a 429 of its own with `Retry-After` (and `X-XTA-Resting: 1`) without sending |
 | `store` | its own `StoreDir` (`plugin-data/<id>/`), erased on uninstall |
 | `language` | the reader's language, a BCP 47 tag |
 | `online` | whether there is a connection |

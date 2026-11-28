@@ -130,6 +130,9 @@ class AppPlugins(
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     internal val http: XHttp = OkHttpXHttp()
+
+    /** What the plugins ask the network through: [http] with per-host limits and rests ([PluginHttpGuard]). */
+    internal val pluginHttp = PluginHttpGuard(http)
     internal val x: XClient = graph.client
     internal val sessions: SessionStore = graph.sessions
     internal val online: Flow<Boolean> = graph.online
@@ -677,7 +680,7 @@ class AppPlugins(
     }
 
     private class AppPluginHost(private val id: String, private val plugins: AppPlugins) : PluginHost {
-        override val http: XHttp get() = plugins.http
+        override val http: XHttp = plugins.pluginHttp.of(id)
         override val store: StoreDir = StoreDir(plugins.dataOf(id))
         override val settings = PluginSettings(id, plugins.settings.state) { change -> plugins.settings.update(change) }
         override val language: String get() = plugins.language.value
