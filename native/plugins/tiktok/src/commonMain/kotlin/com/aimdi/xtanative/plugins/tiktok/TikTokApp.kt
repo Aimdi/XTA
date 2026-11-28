@@ -64,7 +64,20 @@ internal class TikTokApp(val host: PluginHost, private val playsHere: Boolean) {
      * accounts followed here, painted as each account answers, kept while the
      * plugin runs.
      */
-    val feed = MergedFeed<TikTokPost>(scope) { force, onPartial -> following.timeline(follows.load().map { it.secUid }, force, onPartial) }
+    val feed = MergedFeed<TikTokPost>(scope) { force, onPartial ->
+        following.read(follows.load().map { it.secUid }, force, onPartial, failedFirst = retrying.getAndSet(false)) { followingFailed.value = it }.posts
+    }
+
+    private val retrying = java.util.concurrent.atomic.AtomicBoolean(false)
+
+    /** How many followed accounts the Following tab's last read could not read, shown with Retry while the others' videos are. */
+    val followingFailed = MutableStateFlow(0)
+
+    /** Following read again, the accounts that failed asked first. */
+    fun retryFollowing() {
+        retrying.set(true)
+        feed.refresh()
+    }
     val shelf = PluginShelf()
     val notices = PluginNotices()
     private val drawn = TikTokDrawn()

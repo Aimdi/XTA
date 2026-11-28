@@ -9,6 +9,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl
 
@@ -206,5 +207,41 @@ class RssClientTest {
         assertEquals(1, timeline.failed)
         assertEquals(listOf("First story", "Second story", "Hello"), timeline.items.map { it.title })
         assertEquals(Instant.parse("2026-10-29T08:00:00Z"), timeline.items.first().publishedAt)
+    }
+
+    @Test
+    fun aStalledFeedIsCountedFailedWithinTheReadsBudgetAndTheRestStillShow() = runBlocking<Unit> {
+        val asked = java.util.concurrent.atomic.AtomicInteger()
+        val web = object : XHttp {
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse {
+                asked.incrementAndGet()
+                if (url.host == "stalled.example") kotlinx.coroutines.awaitCancellation()
+                return XResponse(200, fixture("rdf.xml"))
+            }
+        }
+        val feeds = listOf(
+            RssFeed(id = "stalled", feedUrl = "https://stalled.example/feed", name = "Stalled"),
+            RssFeed(id = "news", feedUrl = "https://news.example/index.rdf", name = "News"),
+        )
+        val started = System.nanoTime()
+        val timeline = RssClient(web).timeline(feeds, budgetMillis = 300)
+        assertEquals(1, timeline.failed)
+        assertTrue(timeline.items.isNotEmpty())
+        assertTrue((System.nanoTime() - started) / 1_000_000 < 5_000, "the stalled feed holds nothing up past the budget")
+    }
+
+    @Test
+    fun feedsStillWaitingWhenTheBudgetIsSpentFailWithoutBeingAsked() = runBlocking<Unit> {
+        val asked = java.util.concurrent.atomic.AtomicInteger()
+        val web = object : XHttp {
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse {
+                asked.incrementAndGet()
+                kotlinx.coroutines.awaitCancellation()
+            }
+        }
+        val feeds = (1..20).map { RssFeed(id = "f$it", feedUrl = "https://f$it.example/feed", name = "F$it") }
+        val timeline = RssClient(web).timeline(feeds, budgetMillis = 200)
+        assertEquals(20, timeline.failed)
+        assertTrue(asked.get() < 20, "only the first wave was asked: ${asked.get()}")
     }
 }
