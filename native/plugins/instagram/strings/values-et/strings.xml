@@ -65,4 +65,8 @@
     <string name="show_tab">Näita Instagrami vahekaarti</string>
     <string name="show_tab_description">Lisab Instagrami alumisse navigeerimisse, kui plugin on sisse lülitatud</string>
     <string name="error_hidden">Instagram ei näidanud seda profiili sinu võrgust tulnud külalisele. Kleebi küpsised või kopeeri need Threadsist, või proovi hiljem uuesti.</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">1 kontot ei õnnestunud lugeda</item>
+        <item quantity="other">%1$d kontot ei õnnestunud lugeda</item>
+    </plurals>
 </resources>

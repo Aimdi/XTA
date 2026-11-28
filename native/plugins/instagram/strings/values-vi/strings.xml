@@ -65,4 +65,7 @@
     <string name="show_tab">Hiện thẻ Instagram</string>
     <string name="show_tab_description">Thêm Instagram vào thanh điều hướng dưới khi plugin được bật</string>
     <string name="error_hidden">Instagram không hiển thị hồ sơ này cho khách từ mạng của bạn. Hãy dán cookie hoặc sao chép từ Threads, hoặc thử lại sau.</string>
+    <plurals name="accounts_failed">
+        <item quantity="other">Không đọc được %1$d tài khoản</item>
+    </plurals>
 </resources>

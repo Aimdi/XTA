@@ -65,4 +65,12 @@
     <string name="show_tab">إظهار تبويب إنستغرام</string>
     <string name="show_tab_description">يضيف إنستغرام إلى شريط التنقل السفلي عند تفعيل الإضافة</string>
     <string name="error_hidden">رفض Instagram عرض هذا الملف الشخصي لزائر من شبكتك. الصق ملفات تعريف الارتباط أو انسخها من Threads، أو حاول لاحقًا.</string>
+    <plurals name="accounts_failed">
+        <item quantity="zero">تعذّرت قراءة %1$d حساب</item>
+        <item quantity="one">تعذّرت قراءة حساب واحد</item>
+        <item quantity="two">تعذّرت قراءة حسابين</item>
+        <item quantity="few">تعذّرت قراءة %1$d حسابات</item>
+        <item quantity="many">تعذّرت قراءة %1$d حسابًا</item>
+        <item quantity="other">تعذّرت قراءة %1$d حساب</item>
+    </plurals>
 </resources>

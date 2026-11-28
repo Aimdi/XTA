@@ -65,4 +65,8 @@
     <string name="show_tab">Vis Instagram-fane</string>
     <string name="show_tab_description">Legger Instagram til i bunnnavigasjonen når programtillegget er slått på</string>
     <string name="error_hidden">Instagram ville ikke vise denne profilen til en gjest fra nettverket ditt. Lim inn informasjonskapsler eller kopier dem fra Threads, eller prøv igjen senere.</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">1 konto kunne ikke leses</item>
+        <item quantity="other">%1$d kontoer kunne ikke leses</item>
+    </plurals>
 </resources>

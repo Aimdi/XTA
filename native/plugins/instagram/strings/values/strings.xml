@@ -67,4 +67,8 @@
     <string name="show_tab">Show Instagram tab</string>
     <string name="show_tab_description">Adds Instagram to the bottom navigation when the plugin is enabled</string>
     <string name="error_hidden">Instagram would not show this profile to a guest from your network. Paste cookies or copy them from Threads, or try again later.</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">1 account could not be read</item>
+        <item quantity="other">%1$d accounts could not be read</item>
+    </plurals>
 </resources>

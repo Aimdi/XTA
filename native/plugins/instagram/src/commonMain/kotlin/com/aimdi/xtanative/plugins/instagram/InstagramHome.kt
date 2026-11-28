@@ -80,6 +80,7 @@ import com.aimdi.xtanative.ui.plugins.ScrollsToTop
 import com.aimdi.xtanative.ui.plugins.ShellFeeds
 import com.aimdi.xtanative.ui.plugins.ShellMenuButton
 import com.aimdi.xtanative.ui.plugins.SwipeToUnfollow
+import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberKept
 import com.aimdi.xtanative.ui.post.PostIcons
@@ -251,12 +252,17 @@ private fun EmptyForYou(onRefresh: () -> Unit, onSearch: () -> Unit) {
 private fun Following(app: InstagramApp, frame: PluginFrame, onSearch: () -> Unit) {
     val state by app.following.state.collectAsState()
     val rows by app.follows.state.collectAsState()
+    val failedKeys by app.followingFailed.collectAsState()
+    val failed = remember(failedKeys, rows) { rows.orEmpty().count { it.id in failedKeys } }
     LaunchedEffect(app) { app.following.refresh() }
     val list = rememberLazyListState()
     ScrollsToTop(list, frame.toTop)
     PullToRefreshBox(isRefreshing = state.loading && state.items.isNotEmpty(), onRefresh = { app.following.refresh(force = true) }, modifier = Modifier.fillMaxSize()) {
         PluginReadingColumn(frame.padding, list) { column -> LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = column) {
             val problem = state.problem
+            if (state.items.isNotEmpty() && failed > 0 && !state.loading) {
+                item(key = "failed") { RetryRow(pluginPlural(Strings.accounts_failed, failed, failed), onRetry = app::retryFailed) }
+            }
             when {
                 state.items.isNotEmpty() -> items(state.items.distinctBy { it.id }, key = { "post:" + it.id }, contentType = { "post" }) { InstagramPostCard(app, it) }
                 problem != null -> item(key = "problem") { RetryMessage(pluginString(InstagramFailures.of(problem)), onRetry = { app.following.refresh(force = true) }) }
