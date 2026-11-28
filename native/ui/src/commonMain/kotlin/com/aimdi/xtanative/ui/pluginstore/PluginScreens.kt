@@ -49,6 +49,7 @@ import com.aimdi.xtanative.ui.generated.resources.plugin_not_running
 import com.aimdi.xtanative.ui.generated.resources.search
 import com.aimdi.xtanative.ui.generated.resources.settings
 import com.aimdi.xtanative.ui.home.foundWithKeys
+import com.aimdi.xtanative.ui.home.answersOwnKeys
 import com.aimdi.xtanative.ui.plugins.LocalMediaSave
 import com.aimdi.xtanative.ui.plugins.LocalPluginClientBar
 import com.aimdi.xtanative.ui.plugins.LocalPluginSurface
@@ -139,7 +140,7 @@ fun PluginClientScreen(id: String, onBack: () -> Unit, onSearch: () -> Unit, onS
         },
     ) { padding ->
         val body = plugin?.clientTab ?: plugin?.homeTab
-        Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+        Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()).answersOwnKeys()) {
             if (body != null) {
                 CompositionLocalProvider(LocalPluginClientBar provides bar) {
                     SavesMediaOf(id) { body(PluginFrame(PaddingValues(bottom = padding.calculateBottomPadding()))) }

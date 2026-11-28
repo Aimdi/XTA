@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.ui.home
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.verticalScroll
@@ -19,6 +20,8 @@ import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -476,8 +479,60 @@ class DesktopActions(
         pointer = at
         if (pointed !== list) markedPost = null
         pointed = list
+        pointedOwn = null
         if (listColumns[list] != chosenColumn) chosenColumn = null
         if (listColumns[list] != opened) opened = null
+    }
+
+    /**
+     * The places on screen that answer the reading keys themselves ([OwnKeys]:
+     * a plugin's page, whose grid has keys of its own), and the one the
+     * pointer was last over, off any of the app's lists in it.
+     */
+    private val ownKeys = mutableListOf<OwnKeys>()
+    private var pointedOwn: OwnKeys? = null
+
+    internal fun addOwnKeys(place: OwnKeys) {
+        ownKeys += place
+    }
+
+    internal fun removeOwnKeys(place: OwnKeys) {
+        ownKeys -= place
+        if (pointedOwn === place) pointedOwn = null
+    }
+
+    /**
+     * The pointer over [place], [at] that place in the window, and over none
+     * of the app's lists in it (each of those had the move first, [point]):
+     * the reading keys go to the place's own handling, not to a list the
+     * pointer was over before (another column, Home's timeline).
+     */
+    internal fun pointOwnKeys(place: OwnKeys, at: Offset?) {
+        if (!DesktopKeys.pointerMoved(pointer, at)) return
+        pointer = at
+        markedPost = null
+        pointed = null
+        pointedOwn = place
+        if (place.column != chosenColumn) chosenColumn = null
+        if (place.column != opened) opened = null
+    }
+
+    /**
+     * The place answering its own keys that the reading keys go to now: the
+     * chosen column's, while that shows none of the app's lists; else the
+     * one the pointer was last over; else, while the pointer chose nothing,
+     * the one holding the keyboard's focus. Null while the keys go to a list
+     * of the app's ([readList]).
+     */
+    internal fun ownKeysPlace(): OwnKeys? {
+        chosen()?.let { column ->
+            if (lists.any { listColumns[it] == column }) return null
+            return ownKeys.lastOrNull { it.column == column }
+        }
+        if (opened?.takeIf { it in columnOrder() } != null) return null
+        pointedOwn?.let { return it.takeIf { place -> place in ownKeys } }
+        if (pointed != null) return null
+        return ownKeys.lastOrNull { it.holds() }
     }
 
     /** The page's columns side by side ([ReadColumns]), in their order on screen, and the page that shows them. */
@@ -532,7 +587,7 @@ class DesktopActions(
      */
     fun stepColumn(by: Int): Boolean {
         val order = columnOrder()
-        val current = chosen() ?: readList()?.let { listColumns[it] }
+        val current = chosen() ?: ownKeysPlace()?.column ?: readList()?.let { listColumns[it] }
         val index = DesktopKeys.columnStep(order.size, order.indexOf(current).takeIf { it >= 0 }, by) ?: return false
         chosenColumn = order[index]
         opened = null
@@ -638,11 +693,14 @@ class DesktopActions(
      * ([readOpened]) once its list is shown, else the one the pointer was
      * last over, else the first on screen (the page's own, before any column
      * beside it). A column gone from the page (the Deck's detail closed)
-     * counts as none chosen or opened.
+     * counts as none chosen or opened. None while the keys go to a place
+     * answering its own ([ownKeysPlace]), so a key it leaves unused never
+     * moves another column's list.
      */
     internal fun readList(): ScrollableState? {
         chosen()?.let { column -> return lists.lastOrNull { listColumns[it] == column } }
         opened?.takeIf { it in columnOrder() }?.let { column -> lists.lastOrNull { listColumns[it] == column }?.let { return it } }
+        if (pointed == null && ownKeysPlace() != null) return null
         return pointed ?: lists.firstOrNull()
     }
 }
@@ -697,6 +755,59 @@ private fun Modifier.keyMoved(list: ScrollableState): Modifier {
             }
         }
     }
+}
+
+/**
+ * A place that answers the reading keys itself ([answersOwnKeys]), in
+ * [column] of a page of columns, if any: [holds] says whether the keyboard's
+ * focus is inside it, [enter] puts it there (where it last was inside, else
+ * on the first thing that takes it), true once it is.
+ */
+internal class OwnKeys(val column: Any?, val holds: () -> Boolean, val enter: () -> Boolean)
+
+/**
+ * What is drawn here (a plugin's page) answers the reading keys itself
+ * before the window does: j and k, the arrows, Page Up and Down, Home, End,
+ * Enter go first to what in it holds the focus (a plugin's grid), while the
+ * pointer rests on it or its column is chosen, and never move a list of
+ * another column or of Home under it ([DesktopActions.ownKeysPlace]). The
+ * app's own lists inside it still take them as anywhere. Nothing off the
+ * desktop.
+ */
+@Composable
+internal fun Modifier.answersOwnKeys(): Modifier {
+    val actions = LocalDesktopActions.current ?: return this
+    val column = LocalReadColumn.current
+    val focused = remember { booleanArrayOf(false) }
+    val requester = remember { FocusRequester() }
+    val place = remember(column) {
+        OwnKeys(
+            column,
+            holds = { focused[0] },
+            enter = { runCatching { requester.requestFocus(FocusDirection.Enter) }.getOrDefault(false) && focused[0] },
+        )
+    }
+    DisposableEffect(actions, place) {
+        actions.addOwnKeys(place)
+        onDispose { actions.removeOwnKeys(place) }
+    }
+    val origin = remember { arrayOf(Offset.Zero) }
+    return onGloballyPositioned { origin[0] = it.positionInWindow() }
+        .pointerInput(actions, place) {
+            awaitPointerEventScope {
+                while (true) {
+                    // After the app's lists inside had the move first ([keyMoved], at the Initial pass).
+                    val event = awaitPointerEvent(PointerEventPass.Main)
+                    if (event.type == PointerEventType.Enter || event.type == PointerEventType.Move) {
+                        actions.pointOwnKeys(place, event.changes.firstOrNull()?.let { origin[0] + it.position })
+                    }
+                }
+            }
+        }
+        .onFocusChanged { focused[0] = it.hasFocus }
+        .focusRequester(requester)
+        .focusRestorer()
+        .focusGroup()
 }
 
 /** The column of a page of columns ([ReadColumn]) that what is drawn here is in; null outside one. */

@@ -26,6 +26,7 @@ import com.aimdi.xtanative.ui.generated.resources.settings
 import com.aimdi.xtanative.ui.home.HomeNetworks
 import com.aimdi.xtanative.ui.home.NetworkOption
 import com.aimdi.xtanative.ui.home.StripNetwork
+import com.aimdi.xtanative.ui.home.answersOwnKeys
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -57,7 +58,10 @@ internal class PluginHomeNetworks(private val plugins: AppPlugins) : HomeNetwork
     override fun Page(id: String, contentPadding: PaddingValues, toTop: Int) {
         val body = runningPlugin(id)?.plugin?.homeTab ?: return Unavailable()
         val refreshed by refreshes.collectAsState()
-        SavesMediaOf(id) { body(PluginFrame(contentPadding, toTop, refreshed[id] ?: 0)) }
+        // Its own keys (a grid's j and k) before the window's, which would move another column's list.
+        Box(Modifier.fillMaxSize().answersOwnKeys()) {
+            SavesMediaOf(id) { body(PluginFrame(contentPadding, toTop, refreshed[id] ?: 0)) }
+        }
     }
 
     @Composable

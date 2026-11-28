@@ -72,6 +72,7 @@ import com.aimdi.xtanative.ui.saved.KeepNotices
 import com.aimdi.xtanative.ui.saved.LocalKeeper
 import com.aimdi.xtanative.ui.settings.SettingsChoices
 import java.awt.event.MouseEvent
+import javax.swing.SwingUtilities
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -99,6 +100,8 @@ actual fun DesktopNavigation(nav: NavHostController, openSearch: () -> Unit, ope
     var keyTaken by remember { mutableStateOf(false) }
     // The page's scroll for the key pressed, once the clicked control under it has left the key unused ([DesktopKeys.controlFirst]).
     val afterControl = remember { arrayOfNulls<DeskAction>(1) }
+    // The key sent once more after the keys went into a place answering its own ([sendAgain]), so it is never sent a third time.
+    val sentAgain = remember { arrayOfNulls<Any>(1) }
     var showKeys by remember { mutableStateOf(false) }
     // The Tab step being taken, until the next key: should it wrap to the frame, the frame hands it on ([DesktopKeys.tabStep]).
     val tabbing = remember { arrayOfNulls<TabStep>(1) }
@@ -338,6 +341,21 @@ actual fun DesktopNavigation(nav: NavHostController, openSearch: () -> Unit, ope
             keyTaken = false
             return false
         }
+        // A plugin's page the keys go to answers them first (its grid's j and k); what it leaves unused comes back ([onTyped]).
+        // Not inside it yet: the keys go into it, and the key is sent again, for it to answer.
+        val own = actions.ownKeysPlace()?.takeIf { !actions.overlayHoldsKeys() && DesktopKeys.ownKeysFirst(action) }
+        if (own != null) {
+            if (own.holds()) {
+                afterControl[0] = action
+                keyTaken = false
+                return false
+            }
+            if (event.nativeKeyEvent !== sentAgain[0] && own.enter()) {
+                sentAgain[0] = sendAgain(event)
+                keyTaken = true
+                return true
+            }
+        }
         // The media viewer's Esc closes it at once, rather than first taking the focus from it as from a field; Ctrl+Q still quits.
         keyTaken = DesktopKeys.windowActs(action, actions.overlayHoldsKeys()) && act(action)
         return keyTaken
@@ -476,6 +494,19 @@ actual fun DesktopNavigation(nav: NavHostController, openSearch: () -> Unit, ope
             if (!hasFocus) runCatching { focus.requestFocus() }
         }
     }
+}
+
+/**
+ * [event] sent to the window once more, after this one is done: the focus
+ * moved meanwhile, and what has it now answers it. The copy sent; null when
+ * [event] came from no window.
+ */
+private fun sendAgain(event: KeyEvent): Any? {
+    val awt = event.nativeKeyEvent as? java.awt.event.KeyEvent ?: return null
+    val source = awt.component ?: return null
+    val copy = java.awt.event.KeyEvent(source, awt.id, awt.`when`, awt.modifiersEx, awt.keyCode, awt.keyChar, awt.keyLocation)
+    SwingUtilities.invokeLater { source.dispatchEvent(copy) }
+    return copy
 }
 
 /** The keys' changes of the interface size rather than the text's. */

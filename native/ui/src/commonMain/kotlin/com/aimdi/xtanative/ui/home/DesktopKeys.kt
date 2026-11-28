@@ -373,6 +373,21 @@ object DesktopKeys {
     fun controlFirst(action: DeskAction, focusHeld: Boolean, wholePage: Boolean): Boolean =
         focusHeld && wholePage && action in PAGE_SCROLLS
 
+    /**
+     * Whether [action], a reading key's, goes first to a place that answers
+     * its own keys ([DesktopActions.ownKeysPlace]: a plugin's grid) while the
+     * keys go to it: the moves through a list, the turns, and what the keys
+     * do to the post they are on. Esc, Tab, the F keys and everything with
+     * Ctrl or Alt stay the window's.
+     */
+    fun ownKeysFirst(action: DeskAction): Boolean = action in PAGE_SCROLLS || action in OWN_KEYS_TOO
+
+    private val OWN_KEYS_TOO = setOf(
+        DeskAction.NEXT_ITEM, DeskAction.PREVIOUS_ITEM, DeskAction.NEXT_PAGE, DeskAction.PREVIOUS_PAGE,
+        DeskAction.OPEN_POST, DeskAction.POST_MENU, DeskAction.LIKE_POST, DeskAction.SAVE_POST,
+        DeskAction.POST_AUTHOR, DeskAction.POST_MEDIA, DeskAction.TRANSLATE_POST,
+    )
+
     private val PAGE_SCROLLS = setOf(
         DeskAction.LINE_UP, DeskAction.LINE_DOWN, DeskAction.SCREEN_UP, DeskAction.SCREEN_DOWN, DeskAction.TO_TOP, DeskAction.TO_END,
     )
