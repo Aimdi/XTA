@@ -1,6 +1,8 @@
 package com.aimdi.xtanative.networks.substack
 
 import com.aimdi.xtanative.core.json.J
+import com.aimdi.xtanative.core.repairs.RepairKind
+import com.aimdi.xtanative.core.repairs.RepairSlot
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.networks.NetworkRequestException
@@ -28,8 +30,12 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * 429 [NetworkRequestException]. When no host answered at all, the caller
  * gets the [IOException] instead of "not a publication".
  */
-class SubstackClient(val transport: SubstackTransport) {
-    constructor(http: XHttp) : this(SubstackTransport(http))
+class SubstackClient(
+    val transport: SubstackTransport,
+    /** The browser every read presents: [USER_AGENT], or `substack.user_agent` as XTA's published repairs replace it, read at each request. */
+    private val userAgent: () -> String = { USER_AGENT },
+) {
+    constructor(http: XHttp, userAgent: () -> String = { USER_AGENT }) : this(SubstackTransport(http), userAgent)
 
     private val rssPages = LinkedHashMap<String, List<SubstackPost>>()
 
@@ -629,7 +635,7 @@ class SubstackClient(val transport: SubstackTransport) {
     private suspend fun get(url: HttpUrl, accept: String, followRedirects: Boolean = true): XResponse {
         val reach = coroutineContext[Reach]
         try {
-            return transport.get(url, mapOf("Accept" to accept, "User-Agent" to USER_AGENT), followRedirects).also { reach?.heard(url, it) }
+            return transport.get(url, mapOf("Accept" to accept, "User-Agent" to userAgent()), followRedirects).also { reach?.heard(url, it) }
         } catch (e: IOException) {
             reach?.offline = e
             reach?.trail?.note(url, e.javaClass.simpleName)
@@ -694,7 +700,18 @@ class SubstackClient(val transport: SubstackTransport) {
     private val Exception.isNotAPublication: Boolean get() = this is NetworkRequestException && code == 404
 
     companion object {
-        const val USER_AGENT = "Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+        /**
+         * The browser Substack is asked as: a current stable desktop Chrome in
+         * its reduced form (Chrome 157, November 2026), since one years out of
+         * date is itself a tell; keep it and `repairs.json` in step.
+         */
+        const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+
+        /** The agent as `repairs.json` may replace it; give [RepairSlot.valueIn]'s answer as `userAgent`. */
+        val USER_AGENT_SLOT = RepairSlot("substack.user_agent", USER_AGENT, RepairKind.HEADER)
+
+        /** Every Substack value `repairs.json` may replace. */
+        val REPAIR_SLOTS = listOf(USER_AGENT_SLOT)
         private const val JSON = "application/json"
         private const val HTML = "text/html,application/xhtml+xml"
         private const val RSS = "application/rss+xml, application/xml, text/xml, */*"

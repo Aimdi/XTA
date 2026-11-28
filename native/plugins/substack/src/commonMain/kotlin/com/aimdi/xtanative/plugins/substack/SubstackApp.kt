@@ -63,7 +63,7 @@ internal class SubstackApp(val host: PluginHost) {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val settings = host.settings
 
-    val client = SubstackClient(host.http)
+    val client = SubstackClient(host.http) { SubstackClient.USER_AGENT_SLOT.valueIn(host.repairs.value) }
 
     /** The pane last chosen, kept while the plugin runs as XTA keeps it for the session ('substack/view'). */
     val pane = MutableStateFlow(HomePane.HOME)

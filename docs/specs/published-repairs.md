@@ -65,6 +65,8 @@ From the survey, those that have rotated or that a service checks:
 | `pixiv.web_user_agent` | header | the browser user agent Pixiv's image server and Pixivision are asked with |
 | `reddit.web_user_agent` | header | the browser user agent Reddit's website requires |
 | `stocks.user_agent` | header | the quote host's user agent |
+| `substack.user_agent` | header | the browser user agent Substack is read with |
+| `ehviewer.user_agent` | header | the browser user agent E-Hentai and ExHentai are read with, also their images |
 
 ## Code
 

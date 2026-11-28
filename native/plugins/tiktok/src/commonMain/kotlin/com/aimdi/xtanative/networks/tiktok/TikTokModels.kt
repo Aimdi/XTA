@@ -2,7 +2,6 @@ package com.aimdi.xtanative.networks.tiktok
 
 import com.aimdi.xtanative.core.repairs.RepairKind
 import com.aimdi.xtanative.core.repairs.RepairSlot
-import com.aimdi.xtanative.networks.DESKTOP_CHROME
 import com.aimdi.xtanative.networks.Page
 import java.time.Instant
 
@@ -148,7 +147,14 @@ data class TikTokRepairs(
 ) {
     companion object {
         val AID = RepairSlot("tiktok.aid", "1988", RepairKind.DIGITS)
-        val USER_AGENT = RepairSlot("tiktok.user_agent", DESKTOP_CHROME, RepairKind.HEADER)
+        /**
+         * A current stable desktop Chrome in its reduced form (Chrome 157,
+         * November 2026), kept here rather than as :networks' DESKTOP_CHROME,
+         * which Instagram shares; keep it and `repairs.json` in step.
+         */
+        const val CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+
+        val USER_AGENT = RepairSlot("tiktok.user_agent", CHROME, RepairKind.HEADER)
 
         /** Every TikTok value `repairs.json` may replace. */
         val SLOTS = listOf(AID, USER_AGENT)

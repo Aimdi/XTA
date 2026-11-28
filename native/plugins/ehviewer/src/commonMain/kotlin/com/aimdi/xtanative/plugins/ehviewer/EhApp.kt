@@ -36,7 +36,7 @@ internal class EhApp(val host: PluginHost) {
     private var ready = false
 
     val cookies = EhCookies(host.store.file("cookies.json"))
-    val client = EhClient(host.http) { EhConfig.client(current(), cookies.now) }
+    val client = EhClient(host.http) { EhConfig.client(current(), cookies.now, host.repairs.value) }
     val favorites = EhFavorites(host.store.file("favorites.json"))
     val history = EhHistory(host.store.file("history.json"))
     val shelf = PluginShelf()

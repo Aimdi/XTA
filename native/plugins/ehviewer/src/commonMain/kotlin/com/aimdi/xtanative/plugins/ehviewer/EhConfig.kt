@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.plugins.ehviewer
 
 import com.aimdi.xtanative.networks.ehviewer.EhCategory
+import com.aimdi.xtanative.networks.ehviewer.EhClient
 import com.aimdi.xtanative.networks.ehviewer.EhSettings
 import com.aimdi.xtanative.store.settings.EhReadingMode
 import com.aimdi.xtanative.store.settings.EhViewerPrefs
@@ -20,11 +21,12 @@ internal object EhConfig {
      * nothing before a gallery, and the plugin itself is offered only with
      * the store's private plugins.
      */
-    fun client(settings: Settings, cookies: String): EhSettings = EhSettings(
+    fun client(settings: Settings, cookies: String, repairs: Map<String, String> = emptyMap()): EhSettings = EhSettings(
         cookies = cookies,
         useExhentai = settings[EhViewerPrefs.useExhentai],
         categories = categories(settings),
         adultConsent = true,
+        userAgent = EhClient.USER_AGENT_SLOT.valueIn(repairs),
     )
 
     /** The front page's categories; none stored is every one. */
