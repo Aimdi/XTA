@@ -25,17 +25,36 @@ object VideoMute {
 /**
  * One video plays at a time, as XTA's pool pauses the others when one starts
  * (VideoControllerPool.pauseOthers); GIFs and silent previews loop on and are
- * not counted. Players tell it on the main thread.
+ * not counted. A video paused so, which gave a way to play it again, plays
+ * again once the one that paused it is gone ([gone]: the Deck's detail
+ * closed with the post whose video played in it), unless another plays by
+ * then. Players tell it on the main thread.
  */
 internal object OneVideo {
     private var owner: Any? = null
     private var pauseIt: (() -> Unit)? = null
+    private var resumeIt: (() -> Unit)? = null
 
-    /** [owner] started playing: the one playing before it is paused with what it gave. */
-    fun started(owner: Any, pause: () -> Unit) {
-        if (this.owner !== owner) pauseIt?.invoke()
+    /** The videos paused as another started: what plays each again, and the one that paused it. */
+    private val waiting = mutableListOf<Waiting>()
+
+    private class Waiting(val paused: Any, val resume: () -> Unit, val by: Any)
+
+    /**
+     * [owner] started playing: the one playing before it is paused with what
+     * it gave, and played again with its [resume] (none: it stays paused)
+     * once [owner] is [gone].
+     */
+    fun started(owner: Any, resume: (() -> Unit)? = null, pause: () -> Unit) {
+        waiting.removeAll { it.paused === owner }
+        val before = this.owner
+        if (before != null && before !== owner) {
+            pauseIt?.invoke()
+            resumeIt?.let { waiting += Waiting(before, it, owner) }
+        }
         this.owner = owner
         pauseIt = pause
+        resumeIt = resume
     }
 
     /** [owner] paused, stopped or let go: nothing is left to pause for it. */
@@ -43,6 +62,20 @@ internal object OneVideo {
         if (this.owner !== owner) return
         this.owner = null
         pauseIt = null
+        resumeIt = null
+    }
+
+    /**
+     * [owner] is gone (let go, or its video stopped): the video it paused as
+     * it started plays again, while no other plays. One that is gone itself
+     * waits no more.
+     */
+    fun gone(owner: Any) {
+        stopped(owner)
+        waiting.removeAll { it.paused === owner }
+        val resumed = waiting.lastOrNull { it.by === owner } ?: return
+        waiting.removeAll { it.by === owner }
+        if (this.owner == null) resumed.resume()
     }
 }
 

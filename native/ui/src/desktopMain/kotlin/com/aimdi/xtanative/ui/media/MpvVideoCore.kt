@@ -146,13 +146,13 @@ internal class MpvVideoCore<P : MpvPictures>(
             current.value = VideoState()
         }
         player?.stop()
-        OneVideo.stopped(this)
+        OneVideo.gone(this)
         tellControls()
     }
 
     override fun release() {
         released = true
-        OneVideo.stopped(this)
+        OneVideo.gone(this)
         tellControls()
         IdleInhibit.letGo(this)
         pictures?.close() ?: player?.close()
@@ -233,7 +233,22 @@ internal class MpvVideoCore<P : MpvPictures>(
         }
         tellControls()
         if (gif || after.playing == before.playing) return
-        onMain { if (after.playing && !released) OneVideo.started(this) { setActive(false) } else OneVideo.stopped(this) }
+        val playingNow = after.load
+        onMain { if (after.playing && !released) OneVideo.started(this, resume = { playAgain(playingNow) }) { setActive(false) } else OneVideo.stopped(this) }
+    }
+
+    /** Whether its feed is out of sight now ([PlayerTurns]); never for the viewer's own player. */
+    @Volatile
+    private var away: () -> Boolean = { false }
+
+    override fun staysPausedWhile(away: () -> Boolean) {
+        this.away = away
+    }
+
+    /** Plays again what another video paused as it started, if this still plays the same source ([load]), is not let go, and is in sight. */
+    private fun playAgain(paused: Long) {
+        if (released || playing != paused || away()) return
+        setActive(true)
     }
 
     /**
