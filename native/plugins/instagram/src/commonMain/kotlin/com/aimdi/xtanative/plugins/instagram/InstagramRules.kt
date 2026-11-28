@@ -79,3 +79,12 @@ internal object InstagramMedia {
 internal object InstagramThreadsSession {
     fun of(settings: Settings): String? = settings[ThreadsPrefs.directCookies].trim().ifEmpty { null }
 }
+
+/** The order Following asks its accounts in. */
+internal object InstagramRotation {
+    /** [keys] that failed last time first, in follow order, then the rest as [prioritize] puts them (never asked, then the longest unasked). */
+    fun ordered(keys: List<String>, failed: Set<String>, prioritize: (List<String>) -> List<String>): List<String> {
+        val (again, rest) = keys.distinct().partition { it in failed }
+        return again + prioritize(rest)
+    }
+}

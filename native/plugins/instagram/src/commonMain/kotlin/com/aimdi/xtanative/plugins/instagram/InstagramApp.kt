@@ -104,10 +104,12 @@ internal class InstagramApp(val host: PluginHost) {
 
     fun close() = scope.cancel()
 
+    /** Following: the accounts asked least recently first, so every followed account gets its turn, at most [FOLLOWS_PER_LOAD] asked. */
     private suspend fun readFollowing(force: Boolean, onPartial: (List<InstagramPost>) -> Unit): List<InstagramPost> {
         val keys = follows.load().map { it.id }
         val client = client()
-        return members.merge(keys, forceRefresh = force, maxFetches = FOLLOWS_PER_LOAD, onPartial = onPartial) { key -> client.profileMedia(key).items }
+        val ordered = InstagramRotation.ordered(keys, emptySet(), members::prioritize)
+        return members.merge(ordered, forceRefresh = force, maxFetches = FOLLOWS_PER_LOAD, onPartial = onPartial) { key -> client.profileMedia(key).items }
     }
 
     fun follow(profile: InstagramProfile) = launch {
