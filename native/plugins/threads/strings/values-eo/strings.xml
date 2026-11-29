@@ -301,4 +301,16 @@
     <string name="song_explicit">Eksplicita enhavo</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Ĉi tiu kanto nun ne ludeblas</string>
+    <string name="import_follows">Importi sekvatojn el Threads</string>
+    <string name="imported_follows">Importis %1$d kontojn</string>
+    <string name="imported_follows_none">Neniuj novaj kontoj por importi</string>
+    <string name="max_posts_per_account">Maks. afiŝoj por konto</string>
+    <string name="max_posts_per_account_description">Malhelpas, ke unu konto plenigu la ĉefan fluon.</string>
+    <string name="mute_forever">Por ĉiam</string>
+    <string name="mute_24h">24 h</string>
+    <string name="mute_7d">7 t</string>
+    <string name="mute_30d">30 t</string>
+    <string name="song_search">Serĉi kanton</string>
+    <string name="song_lyrics">Kantoteksto</string>
+    <string name="song_hide_lyrics">Kaŝi kantotekston</string>
 </resources>

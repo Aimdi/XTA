@@ -301,4 +301,16 @@
     <string name="song_explicit">Vulgaarne</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Seda lugu ei saa praegu esitada</string>
+    <string name="import_follows">Impordi jälgitavad Threadsist</string>
+    <string name="imported_follows">Imporditi %1$d kontot</string>
+    <string name="imported_follows_none">Uusi kontosid pole importida</string>
+    <string name="max_posts_per_account">Max postitusi konto kohta</string>
+    <string name="max_posts_per_account_description">Hoiab ära, et üks konto ujutaks avalehe voo üle.</string>
+    <string name="mute_forever">Igaveseks</string>
+    <string name="mute_24h">24 t</string>
+    <string name="mute_7d">7 p</string>
+    <string name="mute_30d">30 p</string>
+    <string name="song_search">Otsi lugu</string>
+    <string name="song_lyrics">Laulusõnad</string>
+    <string name="song_hide_lyrics">Peida sõnad</string>
 </resources>

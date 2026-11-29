@@ -140,12 +140,16 @@ enum class ThreadsAccountState {
     SIGNED_OUT,
 }
 
-/** The account's state, when a rest ends, and the reads of the last 24 hours against the day's budget. */
+/** The account's state, when a rest ends, and the reads of the last 5 minutes, hour and 24 hours against the budgets. */
 data class ThreadsAccountStatus(
     val state: ThreadsAccountState = ThreadsAccountState.READY,
     val until: Instant? = null,
     val usedToday: Int = 0,
     val dailyBudget: Int = ThreadsGuardLimits().perDay,
+    val usedFiveMinutes: Int = 0,
+    val fiveMinuteBudget: Int = ThreadsGuardLimits().perFiveMinutes,
+    val usedHour: Int = 0,
+    val hourlyBudget: Int = ThreadsGuardLimits().perHour,
 )
 
 /** What a session answer, or a redirect it was sent, says about the account. */
@@ -322,13 +326,25 @@ class ThreadsAccountGuard(
     private fun statusNow(): ThreadsAccountStatus {
         val now = clock()
         val kept = memory.kept
+        val usedFive = kept.guard.sent.count { now - it < 5 * ThreadsGuardLimits.MINUTE }
+        val usedHour = kept.guard.sent.count { now - it < ThreadsGuardLimits.HOUR }
         val used = kept.guard.sent.count { now - it < ThreadsGuardLimits.DAY }
         val resting = listOfNotNull(kept.cooldownUntil?.takeIf { it > now }, budgetSpentUntil(kept.guard.sent, now)).maxOrNull()
-        return when {
-            kept.guard.signedOut -> ThreadsAccountStatus(ThreadsAccountState.SIGNED_OUT, null, used, limits.perDay)
-            resting != null -> ThreadsAccountStatus(ThreadsAccountState.RESTING, Instant.ofEpochMilli(resting), used, limits.perDay)
-            else -> ThreadsAccountStatus(ThreadsAccountState.READY, null, used, limits.perDay)
+        val state = when {
+            kept.guard.signedOut -> ThreadsAccountState.SIGNED_OUT
+            resting != null -> ThreadsAccountState.RESTING
+            else -> ThreadsAccountState.READY
         }
+        return ThreadsAccountStatus(
+            state = state,
+            until = resting?.takeIf { state == ThreadsAccountState.RESTING }?.let(Instant::ofEpochMilli),
+            usedToday = used,
+            dailyBudget = limits.perDay,
+            usedFiveMinutes = usedFive,
+            fiveMinuteBudget = limits.perFiveMinutes,
+            usedHour = usedHour,
+            hourlyBudget = limits.perHour,
+        )
     }
 
     /** When the next read may leave, if a rolling budget is spent at [now]: once the read that filled it ages out of its window. */

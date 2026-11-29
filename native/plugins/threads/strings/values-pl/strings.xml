@@ -315,4 +315,16 @@
     <string name="song_explicit">Treści dosadne</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Tego utworu nie można teraz odtworzyć</string>
+    <string name="import_follows">Importuj obserwowanych z Threads</string>
+    <string name="imported_follows">Zaimportowano kont: %1$d</string>
+    <string name="imported_follows_none">Brak nowych kont do zaimportowania</string>
+    <string name="max_posts_per_account">Maks. wpisów na konto</string>
+    <string name="max_posts_per_account_description">Zapobiega zdominowaniu głównego kanału przez jedno konto.</string>
+    <string name="mute_forever">Na zawsze</string>
+    <string name="mute_24h">24 godz.</string>
+    <string name="mute_7d">7 dni</string>
+    <string name="mute_30d">30 dni</string>
+    <string name="song_search">Szukaj utworu</string>
+    <string name="song_lyrics">Tekst utworu</string>
+    <string name="song_hide_lyrics">Ukryj tekst</string>
 </resources>

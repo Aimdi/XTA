@@ -307,4 +307,16 @@
     <string name="song_explicit">Esplicito</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Al momento non è possibile riprodurre questo brano</string>
+    <string name="import_follows">Importa i seguiti da Threads</string>
+    <string name="imported_follows">%1$d account importati</string>
+    <string name="imported_follows_none">Nessun nuovo account da importare</string>
+    <string name="max_posts_per_account">Max post per account</string>
+    <string name="max_posts_per_account_description">Evita che un solo account affolli la cronologia Home.</string>
+    <string name="mute_forever">Per sempre</string>
+    <string name="mute_24h">24 h</string>
+    <string name="mute_7d">7 g</string>
+    <string name="mute_30d">30 g</string>
+    <string name="song_search">Cerca brano</string>
+    <string name="song_lyrics">Testo</string>
+    <string name="song_hide_lyrics">Nascondi testo</string>
 </resources>

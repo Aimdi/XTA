@@ -2,14 +2,16 @@ package com.aimdi.xtanative.networks.threads
 
 import com.aimdi.xtanative.core.json.J
 import kotlinx.serialization.json.JsonObject
+import java.net.URLEncoder
 
 /**
  * The song a post plays, as Meta names it: its title and artists, its cover
  * small ([imageUrl]) and large ([largeImageUrl]), the file its preview plays
  * from ([audioUrl]: one audio file, never a manifest), how long the song is
  * ([durationMs]), where its preview starts ([startMs]) and how long it lasts
- * ([lengthMs]), whether it is explicit, and its own page ([pageUrl]). Every
- * address is https; a song without [audioUrl] is named and not played.
+ * ([lengthMs]), whether it is explicit, its own page ([pageUrl]), and any
+ * lyrics lines Meta included ([lyrics]). Every address is https; a song
+ * without [audioUrl] is named and not played.
  */
 data class ThreadsMusic(
     val title: String,
@@ -22,6 +24,7 @@ data class ThreadsMusic(
     val lengthMs: Long? = null,
     val explicit: Boolean = false,
     val pageUrl: String? = null,
+    val lyrics: List<String> = emptyList(),
 ) {
     /** "Title · Artist", or the title alone. */
     val line: String get() = listOfNotNull(title, artist).joinToString(" · ")
@@ -30,6 +33,10 @@ data class ThreadsMusic(
     val cover: String? get() = largeImageUrl ?: imageUrl
 
     val playable: Boolean get() = audioUrl != null
+
+    /** A fallback search link when Meta did not give a direct [pageUrl]. */
+    fun searchUrl(): String =
+        "https://music.youtube.com/search?q=" + URLEncoder.encode(listOfNotNull(title, artist).joinToString(" "), Charsets.UTF_8.name())
 }
 
 /**
@@ -75,7 +82,32 @@ object ThreadsMusicReader {
             lengthMs = whole(consumption["overlap_duration_in_ms"]) ?: whole(consumable["audio_clip_duration_in_ms"]),
             explicit = asset["is_explicit"].boolean == true,
             pageUrl = PAGE_KEYS.firstNotNullOfOrNull { https(asset[it]) ?: https(info[it]) },
+            lyrics = lyrics(asset, info),
         )
+    }
+
+    /** Lyrics lines from Meta's `lyrics` / `lyrics_info` payload when present, capped at [MAX_LYRICS_LINES]. */
+    private fun lyrics(asset: J, info: J): List<String> {
+        val listNodes = listOf(
+            asset["lyrics"]["lines"],
+            asset["lyrics"]["phrases"],
+            asset["lyrics_info"]["phrases"],
+            asset["lyrics"],
+            info["lyrics"]["lines"],
+            info["lyrics"]["phrases"],
+            info["lyrics"],
+        )
+        for (node in listNodes) {
+            val items = node.list
+            if (items.isNotEmpty()) {
+                val lines = items.mapNotNull { item ->
+                    (item.string ?: item["text"].string ?: item["phrase"].string ?: item["line"].string)?.trim()?.ifEmpty { null }
+                }.take(MAX_LYRICS_LINES)
+                if (lines.isNotEmpty()) return lines
+            }
+        }
+        val raw = asset["lyrics"].string ?: asset["lyrics"]["text"].string ?: info["lyrics"].string
+        return raw?.lines()?.map { it.trim() }?.filter { it.isNotEmpty() }?.take(MAX_LYRICS_LINES).orEmpty()
     }
 
     /** A file the app's players take: Meta's progressive download first, else the one audio file the DASH manifest names. */
@@ -100,6 +132,7 @@ object ThreadsMusicReader {
     /** A day: no song is longer, so a longer time is no time. */
     private const val MAX_MS = 24L * 60 * 60 * 1000
     private const val MAX_URL = 4096
+    const val MAX_LYRICS_LINES = 80
 }
 
 /**

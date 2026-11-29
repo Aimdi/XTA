@@ -294,4 +294,16 @@
     <string name="song_explicit">청소년 유해</string>
     <string name="song_explicit_mark">19</string>
     <string name="song_unavailable">이 노래는 지금 재생할 수 없습니다</string>
+    <string name="import_follows">Threads에서 팔로잉 가져오기</string>
+    <string name="imported_follows">계정 %1$d개를 가져왔습니다</string>
+    <string name="imported_follows_none">가져올 새 계정이 없습니다</string>
+    <string name="max_posts_per_account">계정당 최대 게시물 수</string>
+    <string name="max_posts_per_account_description">한 계정이 홈 타임라인을 가득 채우지 않도록 제한합니다.</string>
+    <string name="mute_forever">영구</string>
+    <string name="mute_24h">24시간</string>
+    <string name="mute_7d">7일</string>
+    <string name="mute_30d">30일</string>
+    <string name="song_search">노래 검색</string>
+    <string name="song_lyrics">가사</string>
+    <string name="song_hide_lyrics">가사 숨기기</string>
 </resources>

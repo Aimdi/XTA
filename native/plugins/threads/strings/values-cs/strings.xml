@@ -315,4 +315,16 @@
     <string name="song_explicit">Explicitní obsah</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Tuto skladbu teď nelze přehrát</string>
+    <string name="import_follows">Importovat sledované z Threads</string>
+    <string name="imported_follows">Importováno účtů: %1$d</string>
+    <string name="imported_follows_none">Žádné nové účty k importu</string>
+    <string name="max_posts_per_account">Max. příspěvků na účet</string>
+    <string name="max_posts_per_account_description">Zabrání jednomu účtu zaplnit hlavní přehled.</string>
+    <string name="mute_forever">Navždy</string>
+    <string name="mute_24h">24 h</string>
+    <string name="mute_7d">7 d</string>
+    <string name="mute_30d">30 d</string>
+    <string name="song_search">Vyhledat skladbu</string>
+    <string name="song_lyrics">Text písně</string>
+    <string name="song_hide_lyrics">Skrýt text</string>
 </resources>

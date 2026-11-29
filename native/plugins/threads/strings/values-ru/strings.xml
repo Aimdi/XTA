@@ -315,4 +315,16 @@
     <string name="song_explicit">Ненормативный контент</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Эту песню сейчас нельзя воспроизвести</string>
+    <string name="import_follows">Импортировать подписки из Threads</string>
+    <string name="imported_follows">Импортировано аккаунтов: %1$d</string>
+    <string name="imported_follows_none">Нет новых аккаунтов для импорта</string>
+    <string name="max_posts_per_account">Макс. постов на аккаунт</string>
+    <string name="max_posts_per_account_description">Не даёт одному аккаунту заполнить главную ленту.</string>
+    <string name="mute_forever">Навсегда</string>
+    <string name="mute_24h">24 ч</string>
+    <string name="mute_7d">7 дн</string>
+    <string name="mute_30d">30 дн</string>
+    <string name="song_search">Найти трек</string>
+    <string name="song_lyrics">Текст песни</string>
+    <string name="song_hide_lyrics">Скрыть текст</string>
 </resources>

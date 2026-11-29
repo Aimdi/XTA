@@ -90,6 +90,7 @@ internal fun ThreadsSettingsBody(app: ThreadsApp, frame: PluginFrame) {
                 Toggle(Strings.use_session, Strings.use_session_description, settings[ThreadsPrefs.useSessionApis]) { on -> app.update { it.with(ThreadsPrefs.useSessionApis, on) } }
             }
             if (app.direct.isSessionParked) item(key = "parked") { Parked() }
+            app.direct.guestRestingUntil?.let { until -> item(key = "guest-resting") { GuestResting(until) } }
             if (ThreadsSessions.of(settings).hasDirectAuth) item(key = "guard") { Section(Strings.account_guard) { AccountProtection(app) } }
             item(key = "accounts") { Section(Strings.accounts) { Accounts(app) } }
             if (loaded) {
@@ -140,6 +141,19 @@ private fun Toggle(title: PluginText, detail: PluginText, on: Boolean, onChange:
     )
 }
 
+/** That guest reads are resting after a 429, and until when. */
+@Composable
+private fun GuestResting(untilMillis: Long) {
+    val language = currentLanguage()
+    val until = java.time.Instant.ofEpochMilli(untilMillis)
+    ListItem(
+        leadingContent = { Icon(ThreadsIcons.PauseCircle, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+        headlineContent = { Text(Strings.account_resting_until.get(language, ThreadsFailures.time(until, language))) },
+        supportingContent = { Text(pluginString(Strings.guest_card)) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    )
+}
+
 /** A divided section: its title when it has one, then its rows. */
 @Composable
 private fun Section(title: PluginText?, content: @Composable () -> Unit) {
@@ -154,7 +168,32 @@ private fun Section(title: PluginText?, content: @Composable () -> Unit) {
 @Composable
 private fun Accounts(app: ThreadsApp) {
     val rows by app.accounts.state.collectAsState()
+    val settings by app.prefs.collectAsState()
     val accounts = ThreadsAccounts.accounts(rows)
+    val scope = rememberCoroutineScope()
+    val language = currentLanguage()
+    var importing by remember { mutableStateOf(false) }
+    if (ThreadsSessions.of(settings).hasCookies) {
+        TextButton(
+            enabled = !importing,
+            onClick = {
+                importing = true
+                scope.launch {
+                    val result = try {
+                        val added = app.importFollows()
+                        if (added > 0) Strings.imported_follows.get(language, added) else Strings.imported_follows_none.get(language)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        ThreadsFailures.settings(e).get(language)
+                    }
+                    app.notices.tell(result)
+                    importing = false
+                }
+            },
+            modifier = Modifier.padding(horizontal = 8.dp),
+        ) { Text(pluginString(Strings.import_follows)) }
+    }
     if (accounts.isEmpty()) {
         Text(pluginString(Strings.no_accounts), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(16.dp))
         return

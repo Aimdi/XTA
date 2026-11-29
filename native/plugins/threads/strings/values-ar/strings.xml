@@ -329,4 +329,16 @@
     <string name="song_explicit">محتوى صريح</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">لا يمكن تشغيل هذه الأغنية الآن</string>
+    <string name="import_follows">استيراد المتابَعات من Threads</string>
+    <string name="imported_follows">تم استيراد %1$d حسابات</string>
+    <string name="imported_follows_none">لا توجد حسابات جديدة للاستيراد</string>
+    <string name="max_posts_per_account">الحد الأقصى للمنشورات لكل حساب</string>
+    <string name="max_posts_per_account_description">منع أي حساب واحد من ملء الخلاصة الرئيسية.</string>
+    <string name="mute_forever">دائمًا</string>
+    <string name="mute_24h">24 ساعة</string>
+    <string name="mute_7d">7 أيام</string>
+    <string name="mute_30d">30 يومًا</string>
+    <string name="song_search">البحث عن الأغنية</string>
+    <string name="song_lyrics">كلمات الأغنية</string>
+    <string name="song_hide_lyrics">إخفاء الكلمات</string>
 </resources>

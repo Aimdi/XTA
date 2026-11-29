@@ -301,4 +301,16 @@
     <string name="song_explicit">Eksplisitt</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Denne sangen kan ikke spilles av nå</string>
+    <string name="import_follows">Importer fulgte fra Threads</string>
+    <string name="imported_follows">Importerte %1$d kontoer</string>
+    <string name="imported_follows_none">Ingen nye kontoer å importere</string>
+    <string name="max_posts_per_account">Maks innlegg per konto</string>
+    <string name="max_posts_per_account_description">Hindre at én konto dominerer Hjem-tidslinjen.</string>
+    <string name="mute_forever">For alltid</string>
+    <string name="mute_24h">24 t</string>
+    <string name="mute_7d">7 d</string>
+    <string name="mute_30d">30 d</string>
+    <string name="song_search">Søk etter sang</string>
+    <string name="song_lyrics">Sangtekst</string>
+    <string name="song_hide_lyrics">Skjul sangtekst</string>
 </resources>

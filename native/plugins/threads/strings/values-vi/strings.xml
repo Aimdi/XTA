@@ -294,4 +294,16 @@
     <string name="song_explicit">Nội dung nhạy cảm</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Không thể phát bài hát này lúc này</string>
+    <string name="import_follows">Nhập danh sách theo dõi từ Threads</string>
+    <string name="imported_follows">Đã nhập %1$d tài khoản</string>
+    <string name="imported_follows_none">Không có tài khoản mới để nhập</string>
+    <string name="max_posts_per_account">Số bài tối đa mỗi tài khoản</string>
+    <string name="max_posts_per_account_description">Tránh để một tài khoản chiếm hết dòng thời gian Trang chủ.</string>
+    <string name="mute_forever">Mãi mãi</string>
+    <string name="mute_24h">24 giờ</string>
+    <string name="mute_7d">7 ngày</string>
+    <string name="mute_30d">30 ngày</string>
+    <string name="song_search">Tìm bài hát</string>
+    <string name="song_lyrics">Lời bài hát</string>
+    <string name="song_hide_lyrics">Ẩn lời</string>
 </resources>

@@ -47,6 +47,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -58,13 +59,17 @@ import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.threads.ThreadsPerson
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.plugins.PluginAvatar
+import com.aimdi.xtanative.ui.plugins.PluginFilterChip
 import com.aimdi.xtanative.ui.plugins.PluginSheet
 import com.aimdi.xtanative.ui.plugins.PluginText
+import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberPluginSheetState
 import com.aimdi.xtanative.ui.plugins.rememberSheetClose
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.common.XIcons
+import kotlinx.coroutines.launch
+import kotlin.math.ceil
 
 /** Who is followed (a sheet of them) and the filters, as the tab's bar holds them in Home's strip. */
 @Composable
@@ -93,7 +98,12 @@ internal fun DockRow(app: ThreadsApp, options: ThreadsFeedOptions, onAdd: () -> 
 @Composable
 private fun FollowingSheet(app: ThreadsApp, onAdd: () -> Unit, onDismiss: () -> Unit) {
     val rows by app.accounts.state.collectAsState()
+    val prefs by app.prefs.collectAsState()
+    val signedIn = ThreadsPeopleView.signedIn(ThreadsSessions.of(prefs))
     var unfollowing by remember { mutableStateOf<String?>(null) }
+    var importing by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val lang = currentLanguage()
     PluginSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDismiss) {
         val closeSheet = rememberSheetClose()
         LazyColumn(Modifier.navigationBarsPadding().padding(horizontal = 8.dp)) {
@@ -112,6 +122,25 @@ private fun FollowingSheet(app: ThreadsApp, onAdd: () -> Unit, onDismiss: () -> 
                 )
             }
             item(key = "add") { SheetRow(ThreadsIcons.PersonAdd, pluginString(Strings.add_account)) { closeSheet { onAdd() } } }
+            if (signedIn && !importing) {
+                item(key = "import") {
+                    SheetRow(PostIcons.People, pluginString(Strings.import_follows)) {
+                        importing = true
+                        scope.launch {
+                            try {
+                                val added = app.importFollows()
+                                app.host.tell(
+                                    if (added > 0) Strings.imported_follows.get(lang, added) else Strings.imported_follows_none.get(lang),
+                                )
+                            } catch (e: Exception) {
+                                app.host.tell(ThreadsFailures.profile(e, lang))
+                            } finally {
+                                importing = false
+                            }
+                        }
+                    }
+                }
+            }
         }
     }
     unfollowing?.let { handle -> UnfollowDialog(handle, onConfirm = { app.unfollow(handle) }) { unfollowing = null } }
@@ -154,6 +183,7 @@ private fun FilterSheet(app: ThreadsApp, onDismiss: () -> Unit) {
             }
             SwitchRow(Strings.hide_replies, options.hideReplies) { on -> app.changeOptions { it.copy(hideReplies = on) } }
             SwitchRow(Strings.hide_reposts, options.hideReposts) { on -> app.changeOptions { it.copy(hideReposts = on) } }
+            MaxPostsPerAccount(options.maxPostsPerAccount) { cap -> app.changeOptions { it.copy(maxPostsPerAccount = cap) } }
             MutedWords(options) { app.setOptions(it) }
             MutedAccounts(options.mutedAccounts) { app.muteAccount(it, muted = false) }
             if (options.hiddenPosts.isNotEmpty()) {
@@ -181,20 +211,63 @@ private fun SegmentIcon(content: ThreadsFeedContent) {
     }
 }
 
+/** Limits how many posts any one account can place into the merged Home feed, keeping loud accounts from crowding it. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun MaxPostsPerAccount(selected: Int, onChange: (Int) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+        Text(pluginString(Strings.max_posts_per_account), style = MaterialTheme.typography.titleSmall)
+        Text(pluginString(Strings.max_posts_per_account_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
+        FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            CAP_OPTIONS.forEach { cap ->
+                PluginFilterChip(
+                    label = if (cap == 0) pluginString(Strings.all) else cap.toString(),
+                    selected = selected == cap,
+                    onClick = { onChange(cap) },
+                )
+            }
+        }
+    }
+}
+
+private val CAP_OPTIONS = listOf(0, 1, 2, 3, 5)
+
+private enum class MuteDuration(val label: PluginText, val millis: Long?) {
+    FOREVER(Strings.mute_forever, null),
+    DAY(Strings.mute_24h, 24L * 60 * 60 * 1000),
+    WEEK(Strings.mute_7d, 7L * 24 * 60 * 60 * 1000),
+    MONTH(Strings.mute_30d, 30L * 24 * 60 * 60 * 1000),
+}
+
+private fun remainingMuteLabel(expiresAt: Long, now: Long): String {
+    val leftMs = (expiresAt - now).coerceAtLeast(1L)
+    val hourMs = 60L * 60 * 1000
+    val dayMs = 24L * hourMs
+    return if (leftMs >= dayMs) "${ceil(leftMs.toDouble() / dayMs).toLong()}d" else "${ceil(leftMs.toDouble() / hourMs).toLong()}h"
+}
+
 /**
  * The words muted on this device, as the groups' muted words are written
- * (custom_feed_muted_keywords): a field to add some, and a chip for each,
+ * (custom_feed_muted_keywords): a field to add some, an optional mute
+ * duration (forever, 24h, 7d or 30d), and a chip for each active word,
  * whose cross takes it out. They hide a post in Home and in For you.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MutedWords(options: ThreadsFeedOptions, onChange: (ThreadsFeedOptions) -> Unit) {
     var typed by rememberSaveable { mutableStateOf("") }
+    var duration by rememberSaveable { mutableStateOf(MuteDuration.FOREVER) }
     val add = {
-        if (typed.isNotBlank()) onChange(options.muting(typed))
+        if (typed.isNotBlank()) {
+            val now = System.currentTimeMillis()
+            val expiresAt = duration.millis?.let { now + it }
+            onChange(options.muting(typed, expiresAt = expiresAt, now = now))
+        }
         typed = ""
     }
     val hint = pluginString(Strings.muted_words_hint)
+    val now = System.currentTimeMillis()
+    val active = options.activeMutedWords(now)
     Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
         Text(pluginString(Strings.muted_words), style = MaterialTheme.typography.titleSmall)
         Text(pluginString(Strings.muted_words_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
@@ -210,9 +283,17 @@ private fun MutedWords(options: ThreadsFeedOptions, onChange: (ThreadsFeedOption
             )
             IconTip(hint) { IconButton(onClick = add) { Icon(Icons.Filled.Add, contentDescription = hint, tint = MaterialTheme.colorScheme.primary) } }
         }
-        if (options.mutedWords.isNotEmpty()) {
+        FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MuteDuration.entries.forEach { choice ->
+                PluginFilterChip(label = pluginString(choice.label), selected = duration == choice, onClick = { duration = choice })
+            }
+        }
+        if (active.isNotEmpty()) {
             FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                options.mutedWords.forEach { word -> MutedChip(word) { onChange(options.unmuting(word)) } }
+                active.forEach { word ->
+                    val label = options.expiryOf(word)?.let { "$word · ${remainingMuteLabel(it, now)}" } ?: word
+                    MutedChip(label) { onChange(options.unmuting(word)) }
+                }
             }
         }
     }

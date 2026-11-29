@@ -62,6 +62,10 @@ internal object ThreadsAccountView {
 
     /** Today's reads against the day's budget, as Settings shows them. */
     fun usage(status: ThreadsAccountStatus, language: String): String = Strings.account_usage.get(language, status.usedToday, status.dailyBudget)
+
+    /** Shorter rolling budgets (5 min and 1 hour) beside the day's count. */
+    fun windowUsage(status: ThreadsAccountStatus): String =
+        "5m: ${status.usedFiveMinutes}/${status.fiveMinuteBudget} · 1h: ${status.usedHour}/${status.hourlyBudget}"
 }
 
 /** The account's state as it changes, brought up to date when a rest it shows ends. */
@@ -108,6 +112,12 @@ internal fun AccountProtection(app: ThreadsApp) {
         supportingContent = {
             Column {
                 Text(ThreadsAccountView.usage(status, language))
+                Text(
+                    ThreadsAccountView.windowUsage(status),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp),
+                )
                 Text(pluginString(Strings.account_guard_detail), modifier = Modifier.padding(top = 4.dp))
             }
         },

@@ -1,21 +1,31 @@
 package com.aimdi.xtanative.plugins.threads
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.TextStyle
@@ -23,11 +33,17 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aimdi.xtanative.networks.threads.ThreadsConversation
 import com.aimdi.xtanative.networks.threads.ThreadsPost
+import com.aimdi.xtanative.services.ai.TranslationStatus
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.fullTimeText
+import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.plugins.PluginAvatar
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
+import com.aimdi.xtanative.ui.plugins.currentLanguage
+import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.post.AuthorLine
+import com.aimdi.xtanative.ui.post.PostIcons
+import com.aimdi.xtanative.ui.post.PostPrefs
 
 /**
  * An author's own thread as one piece of writing: the posts they chained,
@@ -39,6 +55,10 @@ import com.aimdi.xtanative.ui.post.AuthorLine
 internal data class ThreadsArticle(val posts: List<ThreadsPost>) {
     /** The post the thread starts with: whose it is and when it was written. */
     val first: ThreadsPost get() = posts.first()
+
+    /** Every post's words joined for copying, using [translated] where a post is shown translated. */
+    fun copyText(translated: Map<String, String> = emptyMap()): String =
+        posts.map { post -> translated[ThreadsTranslations.key(post)] ?: post.text }.filter { it.isNotBlank() }.joinToString("\n\n")
 
     /** What reading it aloud says: its author once, then every post's words. */
     fun spokenText(): String = (listOf(first.authorName) + posts.map { it.text }).filter { it.isNotBlank() }.joinToString("\n\n")
@@ -80,11 +100,84 @@ internal fun ThreadsArticleView(app: ThreadsApp, article: ThreadsArticle) {
     CompositionLocalProvider(LocalThreadsGallery provides article.posts) {
         PluginReadingColumn(PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 32.dp), list) { column -> LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
             item(key = "author") { ArticleAuthor(app, article.first) }
+            item(key = "actions") { ArticleActions(app, article) }
             items(article.posts, key = { "part:" + it.id }, contentType = { "part" }) { post -> ArticlePart(app, post) }
             item(key = "end") { Hairline(Modifier.padding(top = 20.dp)) }
         } }
     }
 }
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun ArticleActions(app: ThreadsApp, article: ThreadsArticle) {
+    val settings by app.prefs.collectAsState()
+    val states by app.translations.state.collectAsState()
+    val available by app.translations.available.collectAsState()
+    val service by app.host.translator.collectAsState()
+    val appTarget = PostPrefs.of(settings).translationTarget(currentLanguage())
+    val signedIn = ThreadsPeopleView.signedIn(ThreadsSessions.of(settings))
+    val copy = rememberCopyText()
+    val textCopied = pluginString(Strings.text_copied)
+
+    val plans = article.posts.map { post ->
+        val via = ThreadsTranslationRules.translator(post, appTarget, signedIn, available, service?.target)
+        val viaService = via == ThreadsTranslator.SERVICE
+        val target = service?.target?.takeIf { viaService } ?: appTarget
+        val current = states[ThreadsTranslations.key(post)]?.takeIf { it.target == target }
+        ArticleTranslationPlan(post, via != null, viaService, target, current)
+    }
+    val anyOffered = plans.any { it.offered }
+    val anyTranslating = plans.any { it.state?.status == TranslationStatus.TRANSLATING }
+    val anyTranslated = plans.any { it.state?.status == TranslationStatus.TRANSLATED }
+    val translatedMap = plans.mapNotNull { plan -> plan.state?.shown?.let { ThreadsTranslations.key(plan.post) to it } }.toMap()
+    val combined = article.copyText(translatedMap)
+    if (!anyOffered && !anyTranslated && !anyTranslating && combined.isBlank()) return
+
+    FlowRow(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        when {
+            anyTranslating -> Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
+                Spacer(Modifier.width(8.dp))
+                Text(pluginString(Strings.translating), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            anyTranslated -> TextButton(
+                onClick = { plans.forEach { app.translations.showOriginal(it.post) } },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Icon(PostIcons.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(pluginString(Strings.show_original), modifier = Modifier.padding(start = 8.dp))
+            }
+            anyOffered -> TextButton(
+                onClick = {
+                    plans.filter { it.offered }.forEach { plan ->
+                        app.translations.translate(plan.post, plan.target, plan.viaService, service?.name)
+                    }
+                },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Icon(PostIcons.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(pluginString(Strings.translate), modifier = Modifier.padding(start = 8.dp))
+            }
+        }
+        if (combined.isNotBlank()) {
+            TextButton(
+                onClick = { copy(combined); app.host.tell(textCopied) },
+                modifier = Modifier.heightIn(min = 48.dp),
+            ) {
+                Icon(PostIcons.TextSnippet, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(pluginString(Strings.copy_text), modifier = Modifier.padding(start = 8.dp))
+            }
+        }
+    }
+}
+
+private data class ArticleTranslationPlan(
+    val post: ThreadsPost,
+    val offered: Boolean,
+    val viaService: Boolean,
+    val target: String,
+    val state: ThreadsTranslated?,
+)
 
 @Composable
 private fun ArticleAuthor(app: ThreadsApp, post: ThreadsPost) {
@@ -98,12 +191,17 @@ private fun ArticleAuthor(app: ThreadsApp, post: ThreadsPost) {
     }
 }
 
-/** One post of the article: what it says and carries, nothing about it. */
+/** One post of the article: what it says (translated when requested) and carries, nothing about it. */
 @Composable
 private fun ArticlePart(app: ThreadsApp, post: ThreadsPost) {
+    val translation = rememberThreadsTranslation(app, post)
     Column(Modifier.fillMaxWidth().padding(top = 14.dp)) {
-        ThreadsCaptionText(app, post, Modifier, style = ArticleStyle, selectable = true)
+        ThreadsCaptionText(app, translation.applied(post), Modifier, style = ArticleStyle, selectable = true)
+        if (translation.state?.status == TranslationStatus.FAILED) {
+            TranslationLine(translation, focal = false)
+        }
         post.facts.attachment?.let { TextAttachmentBlock(app, post, it, focal = true, Modifier.partGap()) }
+        ThreadsSongCard(app, post, focal = true, Modifier.partGap())
         post.facts.poll?.let { ThreadsPollView(it, Modifier.partGap()) }
         ThreadsPostMedia(app, post, Modifier.partGap(), opens = false)
         post.linkCard?.let { ThreadsLink(app, post, it, Modifier.partGap(), opens = false) }

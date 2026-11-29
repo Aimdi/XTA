@@ -301,4 +301,16 @@
     <string name="song_explicit">Esplizitua</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Abesti hau ezin da orain erreproduzitu</string>
+    <string name="import_follows">Inportatu Threadsen jarraitutakoak</string>
+    <string name="imported_follows">%1$d kontu inportatu dira</string>
+    <string name="imported_follows_none">Ez dago inportatzeko kontu berririk</string>
+    <string name="max_posts_per_account">Gehieneko argitalpenak kontuko</string>
+    <string name="max_posts_per_account_description">Kontu bakar batek Hasiera jarioa betetzea eragozten du.</string>
+    <string name="mute_forever">Betiko</string>
+    <string name="mute_24h">24 o</string>
+    <string name="mute_7d">7 e</string>
+    <string name="mute_30d">30 e</string>
+    <string name="song_search">Bilatu abestia</string>
+    <string name="song_lyrics">Letra</string>
+    <string name="song_hide_lyrics">Ezkutatu letra</string>
 </resources>

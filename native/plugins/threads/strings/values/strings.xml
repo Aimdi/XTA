@@ -303,4 +303,16 @@
     <string name="song_explicit">Explicit</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">This song can’t be played right now</string>
+    <string name="import_follows">Import follows from Threads</string>
+    <string name="imported_follows">Imported %1$d accounts</string>
+    <string name="imported_follows_none">No new accounts to import</string>
+    <string name="max_posts_per_account">Max posts per account</string>
+    <string name="max_posts_per_account_description">Keep any single account from crowding the Home timeline.</string>
+    <string name="mute_forever">Forever</string>
+    <string name="mute_24h">24h</string>
+    <string name="mute_7d">7d</string>
+    <string name="mute_30d">30d</string>
+    <string name="song_search">Search song</string>
+    <string name="song_lyrics">Lyrics</string>
+    <string name="song_hide_lyrics">Hide lyrics</string>
 </resources>

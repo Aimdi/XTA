@@ -301,4 +301,16 @@
     <string name="song_explicit">Explizit</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Dieser Song kann gerade nicht abgespielt werden</string>
+    <string name="import_follows">Gefolgte Konten aus Threads importieren</string>
+    <string name="imported_follows">%1$d Konten importiert</string>
+    <string name="imported_follows_none">Keine neuen Konten zum Importieren</string>
+    <string name="max_posts_per_account">Max. Beiträge pro Konto</string>
+    <string name="max_posts_per_account_description">Verhindert, dass ein einzelnes Konto den Start-Feed überflutet.</string>
+    <string name="mute_forever">Dauerhaft</string>
+    <string name="mute_24h">24 Std.</string>
+    <string name="mute_7d">7 Tage</string>
+    <string name="mute_30d">30 Tage</string>
+    <string name="song_search">Song suchen</string>
+    <string name="song_lyrics">Songtext</string>
+    <string name="song_hide_lyrics">Songtext ausblenden</string>
 </resources>

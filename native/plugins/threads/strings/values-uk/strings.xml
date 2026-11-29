@@ -315,4 +315,16 @@
     <string name="song_explicit">Відвертий вміст</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Цю пісню зараз не можна відтворити</string>
+    <string name="import_follows">Імпортувати підписки з Threads</string>
+    <string name="imported_follows">Імпортовано акаунтів: %1$d</string>
+    <string name="imported_follows_none">Немає нових акаунтів для імпорту</string>
+    <string name="max_posts_per_account">Макс. дописів на акаунт</string>
+    <string name="max_posts_per_account_description">Не дає одному акаунту заповнити головну стрічку.</string>
+    <string name="mute_forever">Назавжди</string>
+    <string name="mute_24h">24 г</string>
+    <string name="mute_7d">7 д</string>
+    <string name="mute_30d">30 д</string>
+    <string name="song_search">Шукати пісню</string>
+    <string name="song_lyrics">Текст пісні</string>
+    <string name="song_hide_lyrics">Сховати текст</string>
 </resources>

@@ -503,7 +503,7 @@ class ThreadsAccountGuardTest {
         repeat(3) { guard.departed() }
         assertEquals(3, guard.status.value.usedToday)
         val until = guard.warned()
-        assertEquals(ThreadsAccountStatus(ThreadsAccountState.RESTING, until, 3, 300), guard.status.value)
+        assertEquals(ThreadsAccountStatus(ThreadsAccountState.RESTING, until, 3, 300, usedFiveMinutes = 3, usedHour = 3), guard.status.value)
         guard.signedOut()
         assertEquals(ThreadsAccountState.SIGNED_OUT, guard.status.value.state)
         time.now += 25 * hours

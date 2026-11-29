@@ -71,6 +71,7 @@ data class ThreadsKept(
     val guestLsdAt: Long? = null,
     val cooldownUntil: Long? = null,
     val guard: ThreadsGuardKept = ThreadsGuardKept(),
+    val guestRestUntil: Long? = null,
 )
 
 /** Where [ThreadsKept] lives: the app's own storage, or memory alone. */

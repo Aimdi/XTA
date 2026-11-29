@@ -301,4 +301,16 @@
     <string name="song_explicit">Expliciet</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Dit nummer kan nu niet worden afgespeeld</string>
+    <string name="import_follows">Gevolgde accounts uit Threads importeren</string>
+    <string name="imported_follows">%1$d accounts geïmporteerd</string>
+    <string name="imported_follows_none">Geen nieuwe accounts om te importeren</string>
+    <string name="max_posts_per_account">Max. berichten per account</string>
+    <string name="max_posts_per_account_description">Voorkom dat één account de starttijdlijn overheerst.</string>
+    <string name="mute_forever">Altijd</string>
+    <string name="mute_24h">24 u</string>
+    <string name="mute_7d">7 d</string>
+    <string name="mute_30d">30 d</string>
+    <string name="song_search">Nummer zoeken</string>
+    <string name="song_lyrics">Songtekst</string>
+    <string name="song_hide_lyrics">Songtekst verbergen</string>
 </resources>

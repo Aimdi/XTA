@@ -294,4 +294,16 @@
     <string name="song_explicit">含露骨內容</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">目前無法播放這首歌</string>
+    <string name="import_follows">從 Threads 匯入追蹤名單</string>
+    <string name="imported_follows">已匯入 %1$d 個帳號</string>
+    <string name="imported_follows_none">沒有可匯入的新帳號</string>
+    <string name="max_posts_per_account">每個帳號最多顯示貼文數</string>
+    <string name="max_posts_per_account_description">避免單一帳號洗版首頁動態。</string>
+    <string name="mute_forever">永久</string>
+    <string name="mute_24h">24小時</string>
+    <string name="mute_7d">7天</string>
+    <string name="mute_30d">30天</string>
+    <string name="song_search">搜尋歌曲</string>
+    <string name="song_lyrics">歌詞</string>
+    <string name="song_hide_lyrics">隱藏歌詞</string>
 </resources>

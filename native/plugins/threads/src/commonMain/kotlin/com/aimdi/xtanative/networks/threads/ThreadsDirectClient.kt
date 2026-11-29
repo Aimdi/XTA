@@ -81,9 +81,8 @@ class ThreadsDirectClient(
     private val backgroundLane = Mutex()
     private var lastDeparture: Long? = null
 
-    /** Until when guest reads rest after Meta limited one: nothing leaves as a guest before it. */
-    @Volatile
-    private var guestRestUntil: Long? = null
+    /** Until when guest reads rest after Meta limited one: kept in [memory] so restarts do not walk back into the limit. */
+    val guestRestingUntil: Long? get() = synchronized(keeping) { memory.kept.guestRestUntil?.takeIf { it > clock() } }
     private val keeping = Any()
 
     /** What every session read asks first, and what Settings shows of the account. */
@@ -1258,7 +1257,7 @@ class ThreadsDirectClient(
     /** Why a request may not leave now: the session guard's word for a session read, a guest rest for a guest one. */
     private fun refusal(asGuest: Boolean): ThreadsException? = when {
         !asGuest -> guard.refusal()
-        else -> guestRestUntil?.takeIf { it > clock() }?.let { until ->
+        else -> guestRestingUntil?.let { until ->
             Instant.ofEpochMilli(until).let { ThreadsException(THROTTLED, "guest reads rest until $it", 429, retryAt = it) }
         }
     }
@@ -1311,7 +1310,12 @@ class ThreadsDirectClient(
      */
     private fun guestThrottled(url: HttpUrl, response: XResponse): ThreadsException {
         val rest = retryAfter(response)?.coerceAtMost(GUEST_LONGEST_REST_MILLIS) ?: GUEST_THROTTLE_MILLIS
-        val until = synchronized(keeping) { maxOf(clock() + rest, guestRestUntil ?: 0L).also { guestRestUntil = it } }
+        val until = synchronized(keeping) {
+            val current = memory.kept
+            val next = maxOf(clock() + rest, current.guestRestUntil ?: 0L)
+            memory.kept = current.copy(guestRestUntil = next)
+            next
+        }
         return ThreadsException(THROTTLED, "$url: 429", 429, retryAt = Instant.ofEpochMilli(until))
     }
 

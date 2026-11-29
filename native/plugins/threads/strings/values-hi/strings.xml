@@ -301,4 +301,16 @@
     <string name="song_explicit">अश्लील</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">यह गाना अभी नहीं चल सकता</string>
+    <string name="import_follows">Threads से फ़ॉलो आयात करें</string>
+    <string name="imported_follows">%1$d खाते आयात किए गए</string>
+    <string name="imported_follows_none">आयात करने के लिए कोई नए खाते नहीं</string>
+    <string name="max_posts_per_account">प्रति खाता अधिकतम पोस्ट</string>
+    <string name="max_posts_per_account_description">किसी एक खाते को होम टाइमलाइन भरने से रोकें।</string>
+    <string name="mute_forever">हमेशा</string>
+    <string name="mute_24h">24 घंटे</string>
+    <string name="mute_7d">7 दिन</string>
+    <string name="mute_30d">30 दिन</string>
+    <string name="song_search">गाना खोजें</string>
+    <string name="song_lyrics">बोल</string>
+    <string name="song_hide_lyrics">बोल छिपाएँ</string>
 </resources>

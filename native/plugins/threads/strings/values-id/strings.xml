@@ -294,4 +294,16 @@
     <string name="song_explicit">Eksplisit</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Lagu ini tidak dapat diputar sekarang</string>
+    <string name="import_follows">Impor daftar mengikuti dari Threads</string>
+    <string name="imported_follows">%1$d akun diimpor</string>
+    <string name="imported_follows_none">Tidak ada akun baru untuk diimpor</string>
+    <string name="max_posts_per_account">Maks. postingan per akun</string>
+    <string name="max_posts_per_account_description">Cegah satu akun membanjiri linimasa Beranda.</string>
+    <string name="mute_forever">Selamanya</string>
+    <string name="mute_24h">24j</string>
+    <string name="mute_7d">7h</string>
+    <string name="mute_30d">30h</string>
+    <string name="song_search">Cari lagu</string>
+    <string name="song_lyrics">Lirik</string>
+    <string name="song_hide_lyrics">Sembunyikan lirik</string>
 </resources>

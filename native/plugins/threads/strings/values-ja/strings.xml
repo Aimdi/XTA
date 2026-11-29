@@ -294,4 +294,16 @@
     <string name="song_explicit">露骨な表現</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">この曲は現在再生できません</string>
+    <string name="import_follows">Threadsからフォロー中をインポート</string>
+    <string name="imported_follows">%1$d件のアカウントをインポートしました</string>
+    <string name="imported_follows_none">インポートする新しいアカウントはありません</string>
+    <string name="max_posts_per_account">アカウントごとの最大投稿数</string>
+    <string name="max_posts_per_account_description">1つのアカウントでホームタイムラインが埋まるのを防ぎます。</string>
+    <string name="mute_forever">無期限</string>
+    <string name="mute_24h">24時間</string>
+    <string name="mute_7d">7日</string>
+    <string name="mute_30d">30日</string>
+    <string name="song_search">曲を検索</string>
+    <string name="song_lyrics">歌詞</string>
+    <string name="song_hide_lyrics">歌詞を隠す</string>
 </resources>

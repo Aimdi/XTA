@@ -307,4 +307,16 @@
     <string name="song_explicit">Explícita</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Não dá para tocar esta música agora</string>
+    <string name="import_follows">Importar seguidos do Threads</string>
+    <string name="imported_follows">%1$d contas importadas</string>
+    <string name="imported_follows_none">Nenhuma conta nova para importar</string>
+    <string name="max_posts_per_account">Máx. de posts por conta</string>
+    <string name="max_posts_per_account_description">Evita que uma única conta domine a timeline inicial.</string>
+    <string name="mute_forever">Para sempre</string>
+    <string name="mute_24h">24 h</string>
+    <string name="mute_7d">7 d</string>
+    <string name="mute_30d">30 d</string>
+    <string name="song_search">Buscar música</string>
+    <string name="song_lyrics">Letra</string>
+    <string name="song_hide_lyrics">Ocultar letra</string>
 </resources>

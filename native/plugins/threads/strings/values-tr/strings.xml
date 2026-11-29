@@ -301,4 +301,16 @@
     <string name="song_explicit">Müstehcen</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Bu şarkı şu anda çalınamıyor</string>
+    <string name="import_follows">Threads’ten takip edilenleri içe aktar</string>
+    <string name="imported_follows">%1$d hesap içe aktarıldı</string>
+    <string name="imported_follows_none">İçe aktarılacak yeni hesap yok</string>
+    <string name="max_posts_per_account">Hesap başına maks. gönderi</string>
+    <string name="max_posts_per_account_description">Tek bir hesabın Ana akışı doldurmasını önler.</string>
+    <string name="mute_forever">Süresiz</string>
+    <string name="mute_24h">24 sa</string>
+    <string name="mute_7d">7 g</string>
+    <string name="mute_30d">30 g</string>
+    <string name="song_search">Şarkıyı ara</string>
+    <string name="song_lyrics">Şarkı sözleri</string>
+    <string name="song_hide_lyrics">Sözleri gizle</string>
 </resources>

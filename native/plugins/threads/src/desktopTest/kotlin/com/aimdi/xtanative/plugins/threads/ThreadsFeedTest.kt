@@ -84,4 +84,49 @@ class ThreadsFeedTest {
         assertTrue(ThreadsFeedOptions.hasLink(post("3").copy(text = "see HTTPS://example.com")))
         assertEquals(false, ThreadsFeedOptions.hasLink(post("4")))
     }
+
+    @Test
+    fun maxPostsPerAccountCapsLoudAccountsInOrderAndResets() {
+        val options = ThreadsFeedOptions(maxPostsPerAccount = 2)
+        assertEquals(1, options.activeCount)
+        assertTrue(options.resettable)
+        assertEquals(options, ThreadsFeedOptions.decode(options.encode()))
+
+        val posts = listOf(
+            post("1", handle = "alice"),
+            post("2", handle = "alice"),
+            post("3", handle = "bob"),
+            post("4", handle = "alice"),
+            post("5", handle = "charlie").repostedBy("rp1", "bob", "Bob"),
+            post("6", handle = "dave").repostedBy("rp2", "bob", "Bob"),
+        )
+        assertEquals(listOf("1", "2", "3", "rp1"), options.shown(posts).map { it.id })
+        assertEquals(0, options.reset().maxPostsPerAccount)
+    }
+
+    @Test
+    fun expiringMutedWordsStopFilteringOnceTheirTimePasses() {
+        val t0 = 1_700_000_000_000L
+        val t1 = t0 + 10_000L
+        val t2 = t0 + 20_000L
+        val options = ThreadsFeedOptions()
+            .muting("spoiler", expiresAt = t1, now = t0)
+            .muting("forever", expiresAt = null, now = t0)
+
+        assertEquals(options, ThreadsFeedOptions.decode(options.encode()))
+        assertEquals(t1, options.expiryOf("SPOILER"))
+        assertEquals(null, options.expiryOf("forever"))
+
+        val posts = listOf(
+            post("1").copy(text = "big spoiler alert"),
+            post("2").copy(text = "forever mood"),
+            post("3").copy(text = "plain post"),
+        )
+        assertEquals(listOf("3"), options.shown(posts, now = t0).map { it.id })
+        assertEquals(listOf("3"), options.unmuted(posts, now = t0).map { it.id })
+        assertEquals(listOf("1", "3"), options.shown(posts, now = t2).map { it.id })
+        assertEquals(listOf("1", "3"), options.unmuted(posts, now = t2).map { it.id })
+        assertEquals(listOf("forever"), options.pruningExpired(now = t2).mutedWords)
+        assertEquals(emptyMap(), options.unmuting("spoiler").mutedWordExpiries)
+    }
 }

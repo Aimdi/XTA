@@ -315,4 +315,16 @@
     <string name="song_explicit">Ненарматыўны змест</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Гэтую песню зараз немагчыма прайграць</string>
+    <string name="import_follows">Імпартаваць падпіскі з Threads</string>
+    <string name="imported_follows">Імпартавана акаўнтаў: %1$d</string>
+    <string name="imported_follows_none">Няма новых акаўнтаў для імпарту</string>
+    <string name="max_posts_per_account">Макс. допісаў на акаўнт</string>
+    <string name="max_posts_per_account_description">Не дазваляе аднаму акаўнту запаўняць галоўную стужку.</string>
+    <string name="mute_forever">Назаўжды</string>
+    <string name="mute_24h">24 г</string>
+    <string name="mute_7d">7 д</string>
+    <string name="mute_30d">30 д</string>
+    <string name="song_search">Шукаць песню</string>
+    <string name="song_lyrics">Тэкст песні</string>
+    <string name="song_hide_lyrics">Схаваць тэкст</string>
 </resources>

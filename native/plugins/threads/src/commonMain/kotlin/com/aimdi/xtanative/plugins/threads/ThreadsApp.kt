@@ -10,8 +10,10 @@ import com.aimdi.xtanative.networks.threads.ThreadsFeedMix
 import com.aimdi.xtanative.networks.threads.ThreadsForYou
 import com.aimdi.xtanative.networks.threads.ThreadsForYouFeed
 import com.aimdi.xtanative.networks.threads.ThreadsForYouSource
+import com.aimdi.xtanative.networks.threads.ThreadsGuardLimits
 import com.aimdi.xtanative.networks.threads.ThreadsLinks
 import com.aimdi.xtanative.networks.threads.ThreadsPeople
+import com.aimdi.xtanative.networks.threads.ThreadsPeopleList
 import com.aimdi.xtanative.networks.threads.ThreadsPost
 import com.aimdi.xtanative.networks.threads.ThreadsProfile
 import com.aimdi.xtanative.networks.threads.ThreadsProfilePage
@@ -470,6 +472,37 @@ internal class ThreadsApp(val host: PluginHost) {
      * Follows [account] on this device, says so, and has the feed read for it:
      * the new account is asked, the others give what was read within their ten minutes.
      */
+    /**
+     * Imports accounts the signed-in reader follows on Threads into local
+     * follows (capped at [ThreadsGuardLimits.AUTO_PAGES] + 1 pages to stay
+     * safely within the session guard's rolling budgets), returning how many
+     * new accounts were added.
+     */
+    suspend fun importFollows(): Int {
+        ready()
+        val handle = ownHandle() ?: return 0
+        val existing = ThreadsAccounts.handles(accounts.load()).map { it.lowercase() }.toHashSet()
+        val found = LinkedHashMap<String, ThreadsAccount>()
+        var cursor: String? = null
+        for (pageIndex in 0..ThreadsGuardLimits.AUTO_PAGES) {
+            val page = direct.people(ThreadsPeopleList.FOLLOWING, handle, cursor = cursor)
+            page.items.forEach { profile ->
+                val key = profile.username.trim().lowercase()
+                if (key.isNotEmpty() && key !in existing && key !in found) {
+                    found[key] = ThreadsAccount.of(profile)
+                }
+            }
+            val next = page.next?.takeIf { it.isNotEmpty() } ?: break
+            if (next == cursor) break
+            cursor = next
+        }
+        if (found.isNotEmpty()) {
+            accounts.addAll(found.values.toList())
+            feed.refresh()
+        }
+        return found.size
+    }
+
     fun follow(account: ThreadsAccount) = launch { followed(listOf(account)) }
 
     /** Follows [profile] from its page, says so, and has the feed read for it. */

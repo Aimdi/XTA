@@ -41,8 +41,15 @@ object ThreadsSessionCheck {
     /** Whether [raw] is no Bearer: something typed that is not an `IGT:2` token. */
     fun badBearer(raw: String): Boolean = raw.isNotBlank() && ThreadsSession.normaliseBearer(raw) == null
 
-    /** [text] as one `name=value; …` header: its `Cookie:` name dropped, a cookie table's rows read as name and value. */
+    /**
+     * [text] as one `name=value; …` header: extracts cookies from a browser's
+     * "Copy as cURL" command (`-H 'cookie: …'` or `-b '…'`), a pasted block of
+     * HTTP request headers containing a `Cookie:` line, a plain `Cookie:` header,
+     * or a DevTools cookie table's tab-separated rows.
+     */
     private fun header(text: String): String {
+        extractFromCurl(text)?.let { return it }
+        extractCookieLine(text)?.let { return it }
         val bare = text.replaceFirst(COOKIE_NAME, "")
         if ('\t' !in bare) return bare.replace('\n', ';')
         return bare.lines().mapNotNull { row ->
@@ -51,5 +58,24 @@ object ThreadsSessionCheck {
         }.joinToString("; ")
     }
 
+    private fun extractFromCurl(text: String): String? {
+        if (!CURL_START.containsMatchIn(text)) return null
+        val flat = text.replace(CURL_CONTINUATION, " ")
+        CURL_COOKIE_HEADER.find(flat)?.let { return it.groupValues[2].trim() }
+        CURL_COOKIE_FLAG.find(flat)?.let { return it.groupValues[2].trim() }
+        return null
+    }
+
+    private fun extractCookieLine(text: String): String? {
+        if ('\n' !in text) return null
+        return text.lines()
+            .firstNotNullOfOrNull { line -> COOKIE_LINE.matchEntire(line.trim())?.groupValues?.get(1)?.trim()?.ifEmpty { null } }
+    }
+
     private val COOKIE_NAME = Regex("^cookie:\\s*", RegexOption.IGNORE_CASE)
+    private val COOKIE_LINE = Regex("^cookie:\\s*(.+)$", RegexOption.IGNORE_CASE)
+    private val CURL_START = Regex("^curl\\b", RegexOption.IGNORE_CASE)
+    private val CURL_CONTINUATION = Regex("""\\\r?\n""")
+    private val CURL_COOKIE_HEADER = Regex("""(?:-H|--header)\s+(['"])cookie:\s*([^'"]+)\1""", RegexOption.IGNORE_CASE)
+    private val CURL_COOKIE_FLAG = Regex("""(?:-b|--cookie)\s+(['"])([^'"]+)\1""")
 }

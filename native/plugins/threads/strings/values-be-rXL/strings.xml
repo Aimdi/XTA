@@ -315,4 +315,16 @@
     <string name="song_explicit">Nienarmatyŭny zmiest</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Hetuju piesniu zaraz niemahčyma prajhrać</string>
+    <string name="import_follows">Impartavać padpiski z Threads</string>
+    <string name="imported_follows">Impartavana akaŭntaŭ: %1$d</string>
+    <string name="imported_follows_none">Niama novych akaŭntaŭ dlia impartu</string>
+    <string name="max_posts_per_account">Maks. dopisaŭ na akaŭnt</string>
+    <string name="max_posts_per_account_description">Nie dazvaliaje adnamu akaŭntu zapaŭniać haloŭnuju stužku.</string>
+    <string name="mute_forever">Nazaŭždy</string>
+    <string name="mute_24h">24 h</string>
+    <string name="mute_7d">7 d</string>
+    <string name="mute_30d">30 d</string>
+    <string name="song_search">Šukać pieśniu</string>
+    <string name="song_lyrics">Tekst pieśni</string>
+    <string name="song_hide_lyrics">Schavać tekst</string>
 </resources>

@@ -44,6 +44,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.threads.ThreadsDiscovery
 import com.aimdi.xtanative.networks.threads.ThreadsException
@@ -89,8 +97,19 @@ internal fun ThreadsHome(app: ThreadsApp, frame: PluginFrame) {
     var searching by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
     LaunchedEffect(app) { app.restoreForYou() }
-    RefreshesOn(frame.refresh) { app.feed.refresh(force = true) }
-    Box(Modifier.fillMaxSize()) {
+    val keyShortcuts = Modifier.onPreviewKeyEvent { event ->
+        if (searching || adding || event.type != KeyEventType.KeyDown || event.isCtrlPressed || event.isAltPressed || event.isMetaPressed) {
+            return@onPreviewKeyEvent false
+        }
+        when (event.key) {
+            Key.One -> { app.show(ThreadsSection.HOME); true }
+            Key.Two -> { app.show(ThreadsSection.FOR_YOU); true }
+            Key.Three -> { app.show(ThreadsSection.LIKED); true }
+            Key.Slash -> { searching = true; true }
+            else -> false
+        }
+    }
+    Box(Modifier.fillMaxSize().then(keyShortcuts)) {
         Column(Modifier.fillMaxSize()) {
             ReadingControlsBar { HomeBar(app, section, onSearch = { searching = true }, onAdd = { adding = true }) }
             Hairline()
@@ -184,6 +203,7 @@ private fun HomePane(app: ThreadsApp, frame: PluginFrame, onAdd: () -> Unit, onS
     val options by app.options.collectAsState()
     DisposableEffect(app) { onDispose(app.homeLoads.show()) }
     // Read when Home is the section shown: a reader on For you does not pay for the followed accounts' pages.
+    RefreshesOn(frame.refresh) { app.feed.refresh(force = true) }
     LaunchedEffect(app) {
         app.restoreFeed()
         app.feed.refresh()

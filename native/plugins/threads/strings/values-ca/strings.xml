@@ -307,4 +307,16 @@
     <string name="song_explicit">Explícita</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Ara no es pot reproduir aquesta cançó</string>
+    <string name="import_follows">Importa els comptes seguits de Threads</string>
+    <string name="imported_follows">S’han importat %1$d comptes</string>
+    <string name="imported_follows_none">No hi ha comptes nous per importar</string>
+    <string name="max_posts_per_account">Màxim de publicacions per compte</string>
+    <string name="max_posts_per_account_description">Evita que un sol compte ompli la cronologia d’Inici.</string>
+    <string name="mute_forever">Per sempre</string>
+    <string name="mute_24h">24 h</string>
+    <string name="mute_7d">7 d</string>
+    <string name="mute_30d">30 d</string>
+    <string name="song_search">Cerca la cançó</string>
+    <string name="song_lyrics">Lletra</string>
+    <string name="song_hide_lyrics">Amaga la lletra</string>
 </resources>
