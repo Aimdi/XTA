@@ -329,4 +329,10 @@
     <string name="muted_badge">Sessize alındı</string>
     <string name="retry_all">Tümünü yeniden dene</string>
     <string name="search_replies_hint">Yanıtlarda ara</string>
+    <string name="copy_handles">Kullanıcı adlarını kopyala</string>
+    <string name="handles_copied">%1$d kullanıcı adı kopyalandı</string>
+    <string name="clear_cache">Önbelleği temizle</string>
+    <string name="clear_cache_description">Bir sonraki yenilemede taze gönderilerin yüklenmesi için önbellekteki Threads akışlarını temizler. Takipler, beğeniler, konular, notlar ve oturumunuz korunur.</string>
+    <string name="cache_cleared">Threads önbelleği temizlendi</string>
+    <string name="not_followed_only">Takip edilmeyenler</string>
 </resources>

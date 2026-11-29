@@ -343,4 +343,10 @@
     <string name="muted_badge">Заглушаны</string>
     <string name="retry_all">Паўтарыць усе</string>
     <string name="search_replies_hint">Пошук сярод адказаў</string>
+    <string name="copy_handles">Скапіраваць імёны</string>
+    <string name="handles_copied">Скапіравана акаўнтаў: %1$d</string>
+    <string name="clear_cache">Ачысціць кэш</string>
+    <string name="clear_cache_description">Ачышчае закэшаваныя стужкі Threads, каб наступнае абнаўленне загрузіла свежыя допісы. Падпіскі, упадабанні, тэмы, нататкі і сесія застануцца некранутымі.</string>
+    <string name="cache_cleared">Кэш Threads ачышчаны</string>
+    <string name="not_followed_only">Не падпісаны</string>
 </resources>

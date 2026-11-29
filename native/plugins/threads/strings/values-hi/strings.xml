@@ -329,4 +329,10 @@
     <string name="muted_badge">म्यूट</string>
     <string name="retry_all">सभी पुनः प्रयास करें</string>
     <string name="search_replies_hint">जवाब खोजें</string>
+    <string name="copy_handles">हैंडल कॉपी करें</string>
+    <string name="handles_copied">%1$d हैंडल कॉपी किए गए</string>
+    <string name="clear_cache">कैश डेटा साफ़ करें</string>
+    <string name="clear_cache_description">कैश किए गए Threads फ़ीड साफ़ करता है ताकि अगली बार ताज़ा पोस्ट लोड हों। फ़ॉलो, लाइक, विषय, नोट्स और आपका सत्र सुरक्षित रहते हैं।</string>
+    <string name="cache_cleared">Threads कैश साफ़ किया गया</string>
+    <string name="not_followed_only">फ़ॉलो नहीं किए गए</string>
 </resources>

@@ -322,4 +322,10 @@
     <string name="muted_badge">뮤트됨</string>
     <string name="retry_all">모두 다시 시도</string>
     <string name="search_replies_hint">답글 검색</string>
+    <string name="copy_handles">핸들 복사</string>
+    <string name="handles_copied">핸들 %1$d개를 복사했습니다</string>
+    <string name="clear_cache">캐시 지우기</string>
+    <string name="clear_cache_description">캐시된 Threads 피드를 지워 다음 새로고침에서 최신 게시물을 불러옵니다. 팔로우, 좋아요, 토픽, 메모 및 세션은 유지됩니다.</string>
+    <string name="cache_cleared">Threads 캐시를 지웠습니다</string>
+    <string name="not_followed_only">팔로우하지 않음</string>
 </resources>

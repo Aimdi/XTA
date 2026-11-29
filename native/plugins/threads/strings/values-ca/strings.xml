@@ -335,4 +335,10 @@
     <string name="muted_badge">Silenciat</string>
     <string name="retry_all">Reintenta-ho tot</string>
     <string name="search_replies_hint">Cerca a les respostes</string>
+    <string name="copy_handles">Copia els noms d’usuari</string>
+    <string name="handles_copied">S’han copiat %1$d noms d’usuari</string>
+    <string name="clear_cache">Esborra la memòria cau</string>
+    <string name="clear_cache_description">Esborra els canals de Threads a la memòria cau perquè la propera actualització carregui publicacions noves. Els seguits, m’agrada, temes, notes i la sessió es mantenen intactes.</string>
+    <string name="cache_cleared">Memòria cau de Threads esborrada</string>
+    <string name="not_followed_only">No seguits</string>
 </resources>

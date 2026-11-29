@@ -329,4 +329,10 @@
     <string name="muted_badge">Gedempt</string>
     <string name="retry_all">Alles opnieuw proberen</string>
     <string name="search_replies_hint">Zoeken in antwoorden</string>
+    <string name="copy_handles">Gebruikersnamen kopiëren</string>
+    <string name="handles_copied">%1$d gebruikersnamen gekopieerd</string>
+    <string name="clear_cache">Cache wissen</string>
+    <string name="clear_cache_description">Wist gecachete Threads-feeds zodat de volgende vernieuwing nieuwe berichten laadt. Gevolgde accounts, likes, onderwerpen, notities en je sessie blijven behouden.</string>
+    <string name="cache_cleared">Threads-cache gewist</string>
+    <string name="not_followed_only">Niet gevolgd</string>
 </resources>

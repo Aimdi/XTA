@@ -335,4 +335,10 @@
     <string name="muted_badge">Masqué</string>
     <string name="retry_all">Tout réessayer</string>
     <string name="search_replies_hint">Rechercher dans les réponses</string>
+    <string name="copy_handles">Copier les identifiants</string>
+    <string name="handles_copied">%1$d identifiants copiés</string>
+    <string name="clear_cache">Vider le cache</string>
+    <string name="clear_cache_description">Efface les fils Threads en cache afin que la prochaine actualisation charge des publications fraîches. Vos abonnements, mentions J’aime, sujets, notes et session restent intacts.</string>
+    <string name="cache_cleared">Cache Threads vidé</string>
+    <string name="not_followed_only">Non suivis</string>
 </resources>

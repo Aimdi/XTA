@@ -331,4 +331,10 @@
     <string name="muted_badge">Muted</string>
     <string name="retry_all">Retry all</string>
     <string name="search_replies_hint">Search replies</string>
+    <string name="copy_handles">Copy handles</string>
+    <string name="handles_copied">Copied %1$d handles</string>
+    <string name="clear_cache">Clear cached data</string>
+    <string name="clear_cache_description">Clears cached Threads feeds so the next refresh loads fresh posts. Follows, likes, topics, notes and your session stay untouched.</string>
+    <string name="cache_cleared">Threads cache cleared</string>
+    <string name="not_followed_only">Not followed</string>
 </resources>

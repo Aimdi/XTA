@@ -329,4 +329,10 @@
     <string name="muted_badge">Vaigistatud</string>
     <string name="retry_all">Proovi kõiki uuesti</string>
     <string name="search_replies_hint">Otsi vastustest</string>
+    <string name="copy_handles">Kopeeri kasutajanimed</string>
+    <string name="handles_copied">Kopeeriti %1$d kasutajanime</string>
+    <string name="clear_cache">Tühjenda vahemälu</string>
+    <string name="clear_cache_description">Kustutab vahemällu salvestatud Threadsi vood, et järgmine värskendus laeks uued postitused. Jälgitavad, meeldimised, teemad, märkmed ja seanss jäävad alles.</string>
+    <string name="cache_cleared">Threadsi vahemälu tühjendatud</string>
+    <string name="not_followed_only">Ei jälgi</string>
 </resources>

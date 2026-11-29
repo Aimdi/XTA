@@ -357,4 +357,10 @@
     <string name="muted_badge">مكتوم</string>
     <string name="retry_all">إعادة المحاولة للكل</string>
     <string name="search_replies_hint">البحث في الردود</string>
+    <string name="copy_handles">نسخ أسماء المستخدمين</string>
+    <string name="handles_copied">تم نسخ %1$d اسم مستخدم</string>
+    <string name="clear_cache">مسح البيانات المخزنة مؤقتًا</string>
+    <string name="clear_cache_description">يمسح خلاصات Threads المخزنة مؤقتًا لتحميل منشورات جديدة عند التحديث التالي. تبقى المتابعات والإعجابات والمواضيع والملاحظات والجلسة دون تغيير.</string>
+    <string name="cache_cleared">تم مسح ذاكرة التخزين المؤقت لـ Threads</string>
+    <string name="not_followed_only">غير متابَع</string>
 </resources>

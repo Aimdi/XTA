@@ -335,4 +335,10 @@
     <string name="muted_badge">Silenciado</string>
     <string name="retry_all">Tentar tudo novamente</string>
     <string name="search_replies_hint">Pesquisar nas respostas</string>
+    <string name="copy_handles">Copiar nomes de utilizador</string>
+    <string name="handles_copied">%1$d nomes de utilizador copiados</string>
+    <string name="clear_cache">Limpar cache</string>
+    <string name="clear_cache_description">Limpa os feeds de Threads em cache para que a próxima atualização carregue publicações recentes. Seguidos, gostos, tópicos, notas e a sessão ficam intactos.</string>
+    <string name="cache_cleared">Cache do Threads limpa</string>
+    <string name="not_followed_only">Não seguidos</string>
 </resources>

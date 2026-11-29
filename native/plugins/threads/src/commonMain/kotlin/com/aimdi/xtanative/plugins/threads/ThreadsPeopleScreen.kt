@@ -62,6 +62,7 @@ import com.aimdi.xtanative.ui.plugins.Fetch
 import com.aimdi.xtanative.ui.plugins.MessageText
 import com.aimdi.xtanative.ui.plugins.NoticeHost
 import com.aimdi.xtanative.ui.plugins.PluginAvatar
+import com.aimdi.xtanative.ui.plugins.PluginFilterChip
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.PluginText
@@ -168,12 +169,23 @@ private fun emptyLabel(list: ThreadsPeopleList): PluginText = when (list) {
 private fun PeopleList(app: ThreadsApp, list: ThreadsPeopleList, key: String, signedIn: Boolean, target: suspend () -> String) {
     var typed by rememberSaveable(list) { mutableStateOf("") }
     var searched by rememberSaveable(list) { mutableStateOf<String?>(null) }
+    var notFollowedOnly by rememberSaveable(list) { mutableStateOf(false) }
+    val followedRows by app.accounts.state.collectAsState()
     LaunchedEffect(list, typed) {
         delay(SEARCH_AFTER_MILLIS)
         searched = ThreadsPeopleView.serverQuery(list, typed)
     }
     Column(Modifier.fillMaxSize()) {
-        if (signedIn) SearchBox(typed) { typed = it }
+        if (signedIn) {
+            SearchBox(typed) { typed = it }
+            Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 2.dp)) {
+                PluginFilterChip(
+                    label = pluginString(Strings.not_followed_only),
+                    selected = notFollowedOnly,
+                    onClick = { notFollowedOnly = !notFollowedOnly },
+                )
+            }
+        }
         if (!signedIn) {
             SignedOut(app)
             return@Column
@@ -184,8 +196,12 @@ private fun PeopleList(app: ThreadsApp, list: ThreadsPeopleList, key: String, si
         val first by model.first.state.collectAsState()
         val more by model.more.state.collectAsState()
         LaunchedEffect(first.value) { first.value?.let { model.more.start(it.items, it.next) } }
-        val people = remember(first.value, more.items, typed) { ThreadsPeopleView.shown(first.value?.items.orEmpty(), more.items, typed) }
-        val body = ThreadsPeopleView.body(signedIn, read = first.value != null, problem = first.problem != null, people = people.size, typed = typed)
+        val people = remember(first.value, more.items, typed, notFollowedOnly, followedRows) {
+            val base = ThreadsPeopleView.shown(first.value?.items.orEmpty(), more.items, typed)
+            if (notFollowedOnly) base.filterNot { ThreadsAccounts.follows(followedRows, it.username) } else base
+        }
+        val effectiveTyped = if (notFollowedOnly && typed.isBlank()) " " else typed
+        val body = ThreadsPeopleView.body(signedIn, read = first.value != null, problem = first.problem != null, people = people.size, typed = effectiveTyped)
         val state = rememberLazyListState()
         ReadsMoreNear(state, model.more, more)
         PluginReadingColumn(PaddingValues(), state) { column -> LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = column) {

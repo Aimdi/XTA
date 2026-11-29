@@ -67,6 +67,21 @@ internal object ThreadsSongRules {
     /** Whether the preview is over at [positionMs]: its end reached, or the file's. */
     fun ended(positionMs: Long, window: SongWindow, completed: Boolean): Boolean = completed || positionMs >= window.endMs
 
+    /** Fraction of [window] elapsed at [positionMs], clamped to 0..1. */
+    fun progress(positionMs: Long, window: SongWindow): Float {
+        val span = (window.endMs - window.startMs).coerceAtLeast(1L)
+        return ((positionMs - window.startMs).toFloat() / span.toFloat()).coerceIn(0f, 1f)
+    }
+
+    /** Formats a song duration in milliseconds as `m:ss` (or `h:mm:ss`), or null when unavailable. */
+    fun durationLabel(durationMs: Long?): String? {
+        val totalSeconds = durationMs?.takeIf { it > 0L }?.div(1_000L) ?: return null
+        val hours = totalSeconds / 3_600
+        val minutes = (totalSeconds % 3_600) / 60
+        val seconds = totalSeconds % 60
+        return if (hours > 0) "%d:%02d:%02d".format(hours, minutes, seconds) else "%d:%02d".format(minutes, seconds)
+    }
+
     /** Whether the feed's video waits: while a song is heard, nothing else plays. */
     fun holdsVideo(turn: SongTurn): Boolean = turn.key != null && turn.playing
 
@@ -101,6 +116,10 @@ internal class ThreadsSongs(
 ) {
     private val turns = MutableStateFlow(SongTurn())
     val turn: StateFlow<SongTurn> = turns.asStateFlow()
+
+    private val progressFlow = MutableStateFlow(0f)
+    /** Fraction of the active song preview played so far (0..1). */
+    val progress: StateFlow<Float> = progressFlow.asStateFlow()
 
     private val lock = Mutex()
     private var player: ContinuityPlayer? = null
@@ -158,6 +177,7 @@ internal class ThreadsSongs(
             when {
                 frame.failed -> change { ThreadsSongRules.failed(it, key) }
                 ThreadsSongRules.ended(frame.positionMs, window, frame.completed) -> change { ThreadsSongRules.stopped(it, key) }
+                else -> progressFlow.value = ThreadsSongRules.progress(frame.positionMs, window)
             }
         }
     }
@@ -170,6 +190,7 @@ internal class ThreadsSongs(
     private suspend fun release() {
         watch?.cancel()
         watch = null
+        progressFlow.value = 0f
         val gone = player
         player = null
         opened = null

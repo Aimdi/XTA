@@ -329,4 +329,10 @@
     <string name="muted_badge">Stummgeschaltet</string>
     <string name="retry_all">Alle wiederholen</string>
     <string name="search_replies_hint">Antworten durchsuchen</string>
+    <string name="copy_handles">Handles kopieren</string>
+    <string name="handles_copied">%1$d Handles kopiert</string>
+    <string name="clear_cache">Cache leeren</string>
+    <string name="clear_cache_description">Löscht zwischengespeicherte Threads-Feeds, damit die nächste Aktualisierung frische Beiträge lädt. Gefolgte Konten, Likes, Themen, Notizen und deine Sitzung bleiben erhalten.</string>
+    <string name="cache_cleared">Threads-Cache geleert</string>
+    <string name="not_followed_only">Nicht gefolgt</string>
 </resources>

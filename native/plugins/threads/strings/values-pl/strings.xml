@@ -343,4 +343,10 @@
     <string name="muted_badge">Wyciszone</string>
     <string name="retry_all">Ponów wszystkie</string>
     <string name="search_replies_hint">Szukaj w odpowiedziach</string>
+    <string name="copy_handles">Kopiuj nazwy kont</string>
+    <string name="handles_copied">Skopiowano kont: %1$d</string>
+    <string name="clear_cache">Wyczyść pamięć podręczną</string>
+    <string name="clear_cache_description">Czyści zapisane kanały Threads, aby następne odświeżenie pobrało świeże wpisy. Obserwowani, polubienia, tematy, notatki i sesja pozostają nienaruszone.</string>
+    <string name="cache_cleared">Wyczyszczono pamięć podręczną Threads</string>
+    <string name="not_followed_only">Nieobserwowani</string>
 </resources>

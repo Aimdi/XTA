@@ -343,4 +343,10 @@
     <string name="muted_badge">Zahlušany</string>
     <string name="retry_all">Paŭtaryć usie</string>
     <string name="search_replies_hint">Pošuk siarod adkazaŭ</string>
+    <string name="copy_handles">Skapiravać imiony</string>
+    <string name="handles_copied">Skapiravana akaŭntaŭ: %1$d</string>
+    <string name="clear_cache">Ačyścić keš</string>
+    <string name="clear_cache_description">Ačyščaje zakešavanyja stužki Threads, kab nastupnaje abnaŭliennie zahruzila śviežyja dopisy. Padpiski, uppadabanni, temy, natatki i siesija zastanucca niekrnutymi.</string>
+    <string name="cache_cleared">Keš Threads ačyščany</string>
+    <string name="not_followed_only">Nie padpisany</string>
 </resources>

@@ -343,4 +343,10 @@
     <string name="muted_badge">Заглушено</string>
     <string name="retry_all">Повторити всі</string>
     <string name="search_replies_hint">Пошук серед відповідей</string>
+    <string name="copy_handles">Копіювати імена</string>
+    <string name="handles_copied">Скопійовано акаунтів: %1$d</string>
+    <string name="clear_cache">Очистити кеш</string>
+    <string name="clear_cache_description">Очищує кешовані стрічки Threads, щоб наступне оновлення завантажило свіжі дописи. Підписки, вподобання, теми, нотатки та сесія залишаться недоторканими.</string>
+    <string name="cache_cleared">Кеш Threads очищено</string>
+    <string name="not_followed_only">Не відстежувані</string>
 </resources>

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -26,6 +27,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -84,6 +86,8 @@ internal fun ThreadsSongCard(app: ThreadsApp, post: ThreadsPost, focal: Boolean,
     val key = post.id
     val players = rememberContinuityPlayers()
     val turn by app.songs.turn.collectAsState()
+    val songProgress by app.songs.progress.collectAsState()
+    val active = turn.key == key
     val playing = turn.plays(key)
     val offers = ThreadsSongRules.offersPlay(music, players != null)
     val focused = LocalWindowInfo.current.isWindowFocused
@@ -93,7 +97,7 @@ internal fun ThreadsSongCard(app: ThreadsApp, post: ThreadsPost, focal: Boolean,
     val openPage: () -> Unit = { app.host.openLink(music.pageUrl ?: music.searchUrl()) }
     SongCard(
         music,
-        SongCardState(playing = playing, offers = offers, failed = turn.failed(key)),
+        SongCardState(playing = playing, offers = offers, failed = turn.failed(key), progress = if (active) songProgress else 0f),
         focal,
         modifier.onGloballyPositioned { if (it.boundsInWindow().height <= 0f) app.songs.pause(key) },
         press,
@@ -101,8 +105,8 @@ internal fun ThreadsSongCard(app: ThreadsApp, post: ThreadsPost, focal: Boolean,
     )
 }
 
-/** What a song's card shows besides its song: whether it plays, whether it has a button, and whether its file failed. */
-internal data class SongCardState(val playing: Boolean = false, val offers: Boolean = false, val failed: Boolean = false)
+/** What a song's card shows besides its song: whether it plays, whether it has a button, whether its file failed, and its preview progress. */
+internal data class SongCardState(val playing: Boolean = false, val offers: Boolean = false, val failed: Boolean = false, val progress: Float = 0f)
 
 /** The song's card as drawn ([ThreadsSongCard] keeps its state): a tap is [onPress] where it [SongCardState.offers] play, a long press [onPage]. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -155,9 +159,10 @@ internal fun SongCard(music: ThreadsMusic, state: SongCardState, focal: Boolean,
                 )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (music.explicit) ExplicitMark()
-                    music.artist?.let {
+                    val subtitle = listOfNotNull(music.artist, ThreadsSongRules.durationLabel(music.durationMs)).joinToString(" · ")
+                    if (subtitle.isNotEmpty()) {
                         Text(
-                            it,
+                            subtitle,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 2,
@@ -173,6 +178,13 @@ internal fun SongCard(music: ThreadsMusic, state: SongCardState, focal: Boolean,
                 Spacer(Modifier.width(8.dp))
                 PlayButton(state.playing, label, onPress)
             }
+        }
+        if (state.playing || state.progress > 0f) {
+            LinearProgressIndicator(
+                progress = { state.progress.coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth().height(2.5.dp),
+                drawStopIndicator = {},
+            )
         }
         if (music.lyrics.isNotEmpty()) {
             SongLyricsSection(music.lyrics, open = lyricsOpen, onToggle = { lyricsOpen = !lyricsOpen })

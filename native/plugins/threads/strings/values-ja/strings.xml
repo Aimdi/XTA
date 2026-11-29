@@ -322,4 +322,10 @@
     <string name="muted_badge">ミュート中</string>
     <string name="retry_all">すべて再試行</string>
     <string name="search_replies_hint">返信を検索</string>
+    <string name="copy_handles">ハンドルをコピー</string>
+    <string name="handles_copied">%1$d件のハンドルをコピーしました</string>
+    <string name="clear_cache">キャッシュをクリア</string>
+    <string name="clear_cache_description">キャッシュ済みのThreadsフィードを消去し、次回の更新で最新の投稿を読み込みます。フォロー、いいね、トピック、メモ、セッションは保持されます。</string>
+    <string name="cache_cleared">Threadsのキャッシュをクリアしました</string>
+    <string name="not_followed_only">未フォロー</string>
 </resources>

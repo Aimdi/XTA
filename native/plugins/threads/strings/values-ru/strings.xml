@@ -343,4 +343,10 @@
     <string name="muted_badge">Скрыт</string>
     <string name="retry_all">Повторить все</string>
     <string name="search_replies_hint">Поиск по ответам</string>
+    <string name="copy_handles">Копировать имена</string>
+    <string name="handles_copied">Скопировано аккаунтов: %1$d</string>
+    <string name="clear_cache">Очистить кэш</string>
+    <string name="clear_cache_description">Очищает кэшированные ленты Threads, чтобы следующее обновление загрузило свежие посты. Подписки, лайки, темы, заметки и сессия останутся на месте.</string>
+    <string name="cache_cleared">Кэш Threads очищен</string>
+    <string name="not_followed_only">Не в подписках</string>
 </resources>

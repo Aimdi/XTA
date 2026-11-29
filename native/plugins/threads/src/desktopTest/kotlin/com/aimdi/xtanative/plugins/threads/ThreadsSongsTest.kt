@@ -128,6 +128,30 @@ class ThreadsSongsTest {
         assertEquals(ThreadsMusic("T", imageUrl = "https://x/i.jpg"), older.music, "a kept song of an older reader, or a damaged one, reads as much as it can")
     }
 
+    @Test
+    fun previewProgressTracksWindowAndDurationFormatsCleanly() = runBlocking {
+        assertEquals("0:30", ThreadsSongRules.durationLabel(30_000L))
+        assertEquals("3:05", ThreadsSongRules.durationLabel(185_000L))
+        assertEquals("1:02:03", ThreadsSongRules.durationLabel(3_723_000L))
+        assertEquals(null, ThreadsSongRules.durationLabel(0L))
+        assertEquals(null, ThreadsSongRules.durationLabel(null))
+
+        val window = SongWindow(startMs = 10_000L, endMs = 30_000L)
+        assertEquals(0f, ThreadsSongRules.progress(10_000L, window))
+        assertEquals(0.5f, ThreadsSongRules.progress(20_000L, window))
+        assertEquals(1f, ThreadsSongRules.progress(40_000L, window))
+
+        val made = FakePlayer()
+        val songs = ThreadsSongs(main = Dispatchers.Unconfined)
+        songs.press("a", song, { made })
+        until { made.playing }
+        made.reach(37_500L)
+        until { songs.progress.value == 0.5f }
+        songs.stop("a")
+        until { made.disposed }
+        assertEquals(0f, songs.progress.value)
+    }
+
     private suspend fun until(check: () -> Boolean) = withTimeout(5_000) { while (!check()) delay(5) }
 
     private class FakePlayer : ContinuityPlayer {

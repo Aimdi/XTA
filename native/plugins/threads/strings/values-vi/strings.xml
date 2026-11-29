@@ -322,4 +322,10 @@
     <string name="muted_badge">Đã tắt tiếng</string>
     <string name="retry_all">Thử lại tất cả</string>
     <string name="search_replies_hint">Tìm trong phản hồi</string>
+    <string name="copy_handles">Sao chép tên tài khoản</string>
+    <string name="handles_copied">Đã sao chép %1$d tài khoản</string>
+    <string name="clear_cache">Xóa bộ nhớ đệm</string>
+    <string name="clear_cache_description">Xóa bảng tin Threads đã lưu đệm để lần làm mới tiếp theo tải bài viết mới. Danh sách theo dõi, lượt thích, chủ đề, ghi chú và phiên đăng nhập vẫn được giữ nguyên.</string>
+    <string name="cache_cleared">Đã xóa bộ nhớ đệm Threads</string>
+    <string name="not_followed_only">Chưa theo dõi</string>
 </resources>

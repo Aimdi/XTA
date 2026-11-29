@@ -343,4 +343,10 @@
     <string name="muted_badge">Ztlumený</string>
     <string name="retry_all">Zkusit vše znovu</string>
     <string name="search_replies_hint">Hledat v odpovědích</string>
+    <string name="copy_handles">Kopírovat uživatelská jména</string>
+    <string name="handles_copied">Zkopírováno účtů: %1$d</string>
+    <string name="clear_cache">Vymazat mezipaměť</string>
+    <string name="clear_cache_description">Vymaže uložené přehledy Threads, aby příští obnovení načetlo čerstvé příspěvky. Sledované účty, lajky, témata, poznámky ani relace se neztratí.</string>
+    <string name="cache_cleared">Mezipaměť Threads vymazána</string>
+    <string name="not_followed_only">Nesledované</string>
 </resources>

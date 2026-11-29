@@ -336,4 +336,10 @@
     <string name="muted_badge">Ignorat</string>
     <string name="retry_all">Reîncearcă toate</string>
     <string name="search_replies_hint">Caută în răspunsuri</string>
+    <string name="copy_handles">Copiază numele de utilizator</string>
+    <string name="handles_copied">S-au copiat %1$d nume de utilizator</string>
+    <string name="clear_cache">Golește memoria cache</string>
+    <string name="clear_cache_description">Șterge fluxurile Threads din cache pentru ca următoarea reîmprospătare să încarce postări noi. Conturile urmărite, aprecierile, subiectele, notele și sesiunea rămân neschimbate.</string>
+    <string name="cache_cleared">Memoria cache Threads a fost golită</string>
+    <string name="not_followed_only">Neurmarit</string>
 </resources>

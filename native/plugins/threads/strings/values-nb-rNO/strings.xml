@@ -329,4 +329,10 @@
     <string name="muted_badge">Dempet</string>
     <string name="retry_all">Prøv alle på nytt</string>
     <string name="search_replies_hint">Søk i svar</string>
+    <string name="copy_handles">Kopier brukernavn</string>
+    <string name="handles_copied">Kopierte %1$d brukernavn</string>
+    <string name="clear_cache">Tøm hurtigbuffer</string>
+    <string name="clear_cache_description">Tømmer hurtigbufrede Threads-strømmer slik at neste oppdatering henter ferske innlegg. Fulgte, likerklikk, emner, notater og økten beholdes.</string>
+    <string name="cache_cleared">Threads-hurtigbuffer tømt</string>
+    <string name="not_followed_only">Ikke fulgt</string>
 </resources>

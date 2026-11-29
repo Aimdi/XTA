@@ -322,4 +322,10 @@
     <string name="muted_badge">已屏蔽</string>
     <string name="retry_all">全部重试</string>
     <string name="search_replies_hint">搜索回复</string>
+    <string name="copy_handles">复制账号列表</string>
+    <string name="handles_copied">已复制 %1$d 个账号</string>
+    <string name="clear_cache">清除缓存数据</string>
+    <string name="clear_cache_description">清除已缓存的 Threads 信息流，以便下次刷新加载最新帖子。关注、点赞、话题、备注和登录会话均不受影响。</string>
+    <string name="cache_cleared">已清除 Threads 缓存</string>
+    <string name="not_followed_only">未关注</string>
 </resources>

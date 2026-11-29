@@ -335,4 +335,10 @@
     <string name="muted_badge">Silenziato</string>
     <string name="retry_all">Riprova tutto</string>
     <string name="search_replies_hint">Cerca nelle risposte</string>
+    <string name="copy_handles">Copia handle</string>
+    <string name="handles_copied">%1$d handle copiati</string>
+    <string name="clear_cache">Svuota cache</string>
+    <string name="clear_cache_description">Elimina i feed di Threads nella cache così il prossimo aggiornamento carica post recenti. Seguiti, Mi piace, argomenti, note e sessione restano intatti.</string>
+    <string name="cache_cleared">Cache di Threads svuotata</string>
+    <string name="not_followed_only">Non seguiti</string>
 </resources>

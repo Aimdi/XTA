@@ -660,6 +660,14 @@ internal class ThreadsApp(val host: PluginHost) {
         accountNotes.import(text)
     }
 
+    /** Clears cached feeds and in-memory reader caches without touching follows, likes, topics, notes or session. */
+    suspend fun clearCache() {
+        reader.forget()
+        failedNow.value = emptyList()
+        attemptKept { forYouFile.delete() }
+        attemptKept { host.settings.update { it.with(ThreadsPrefs.feedSnapshot, "") } }
+    }
+
     // ---- The app's timelines, Saved and the post sheet ----
 
     /** [post] as the app's shared row draws it, kept (its quote with it) so that its taps, bookmark and menu find it again. */

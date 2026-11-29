@@ -322,4 +322,10 @@
     <string name="muted_badge">已靜音</string>
     <string name="retry_all">全部重試</string>
     <string name="search_replies_hint">搜尋回覆</string>
+    <string name="copy_handles">複製帳號清單</string>
+    <string name="handles_copied">已複製 %1$d 個帳號</string>
+    <string name="clear_cache">清除快取資料</string>
+    <string name="clear_cache_description">清除已快取的 Threads 動態，讓下次重新整理載入最新貼文。追蹤、按讚、主題、備註和登入階段都不受影響。</string>
+    <string name="cache_cleared">已清除 Threads 快取</string>
+    <string name="not_followed_only">未追蹤</string>
 </resources>

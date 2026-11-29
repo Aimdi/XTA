@@ -329,4 +329,10 @@
     <string name="muted_badge">Isilduta</string>
     <string name="retry_all">Saiatu denak berriro</string>
     <string name="search_replies_hint">Bilatu erantzunetan</string>
+    <string name="copy_handles">Kopiatu erabiltzaile-izenak</string>
+    <string name="handles_copied">%1$d erabiltzaile-izen kopiatuta</string>
+    <string name="clear_cache">Garbitu cachea</string>
+    <string name="clear_cache_description">Cachean gordetako Threads jarioak garbitzen ditu hurrengo freskatzean argitalpen berriak kargatzeko. Jarraitutakoak, atseginak, gaiak, oharrak eta saioa ukitu gabe geratzen dira.</string>
+    <string name="cache_cleared">Threads cachea garbituta</string>
+    <string name="not_followed_only">Jarraitu gabe</string>
 </resources>

@@ -329,4 +329,10 @@
     <string name="muted_badge">Silentigita</string>
     <string name="retry_all">Reprovi ĉion</string>
     <string name="search_replies_hint">Serĉi en respondoj</string>
+    <string name="copy_handles">Kopii nomojn</string>
+    <string name="handles_copied">Kopiis %1$d nomojn</string>
+    <string name="clear_cache">Malplenigi kaŝmemoron</string>
+    <string name="clear_cache_description">Forigas kaŝmemoritajn fluojn de Threads por ke la sekva refreŝigo ŝargu freŝajn afiŝojn. Sekvatoj, ŝatoj, temoj, notoj kaj via seanco restas netuŝitaj.</string>
+    <string name="cache_cleared">Kaŝmemoro de Threads malplenigita</string>
+    <string name="not_followed_only">Ne sekvataj</string>
 </resources>
