@@ -1,5 +1,7 @@
 package com.aimdi.xtanative.ui.theme
 
+import com.aimdi.xtanative.store.settings.DesignPalette
+import com.aimdi.xtanative.store.settings.DesignPrefs
 import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.store.settings.ThemeAccent
 import com.aimdi.xtanative.store.settings.ThemeBackground
@@ -182,7 +184,52 @@ object XLook {
             XLookMode.LIGHT -> false
             XLookMode.DARK -> true
         }
-        return if (dark) darkTokensFor(background, accent, systemAccent) else tokensFor(ThemeBackground.LIGHT, accent, systemAccent)
+        val base = if (dark) darkTokensFor(background, accent, systemAccent) else tokensFor(ThemeBackground.LIGHT, accent, systemAccent)
+        val palette = settings[DesignPrefs.palette]
+        val styled = applyPalette(base, palette, isLight = !dark, isLightsOut = isLightsOut(base))
+        val customAccent = DesignPrefs.parseHexColor(settings[DesignPrefs.customAccent])
+        return if (customAccent != null) styled.copy(accent = customAccent) else styled
+    }
+
+    /** Applies an optional surface [palette] while preserving Lights out's pure black OLED background and the active accent. */
+    fun applyPalette(base: XLookTokens, palette: DesignPalette, isLight: Boolean, isLightsOut: Boolean): XLookTokens {
+        if (palette == DesignPalette.DEFAULT) return base
+        val mapped = when (palette) {
+            DesignPalette.DEFAULT -> base
+            DesignPalette.SEPIA -> when {
+                isLight -> XLookTokens(base.accent, 0xFFFAF6EE, 0xFF2A241E, 0xFF6B5E50, 0xFFE8E0D0, 0xFFFAF6EE, 0xFFDFD5C2, 0xFF7E7060)
+                isLightsOut -> XLookTokens(base.accent, 0xFF000000, 0xFFF1EAE0, 0xFF998D80, 0xFF2F2923, 0xFF000000, 0xFF2F2923, 0xFF998D80)
+                else -> XLookTokens(base.accent, 0xFF1F1A15, 0xFFF3ECE2, 0xFFA99B8C, 0xFF3A3128, 0xFF26201A, 0xFF3A3128, 0xFFA99B8C)
+            }
+            DesignPalette.SLATE -> when {
+                isLight -> XLookTokens(base.accent, 0xFFF4F7FA, 0xFF0F172A, 0xFF475569, 0xFFE2E8F0, 0xFFFFFFFF, 0xFFCBD5E1, 0xFF64748B)
+                isLightsOut -> XLookTokens(base.accent, 0xFF000000, 0xFFE2E8F0, 0xFF8A99AD, 0xFF232B38, 0xFF000000, 0xFF232B38, 0xFF8A99AD)
+                else -> XLookTokens(base.accent, 0xFF0F172A, 0xFFF1F5F9, 0xFF94A3B8, 0xFF1E293B, 0xFF1E293B, 0xFF334155, 0xFF94A3B8)
+            }
+            DesignPalette.FOREST -> when {
+                isLight -> XLookTokens(base.accent, 0xFFF3F7F4, 0xFF122118, 0xFF466152, 0xFFDDE8E0, 0xFFFFFFFF, 0xFFC9DCD0, 0xFF567363)
+                isLightsOut -> XLookTokens(base.accent, 0xFF000000, 0xFFE4EFE7, 0xFF829B8C, 0xFF1E2D24, 0xFF000000, 0xFF1E2D24, 0xFF829B8C)
+                else -> XLookTokens(base.accent, 0xFF0E1A14, 0xFFE6F2EA, 0xFF88A896, 0xFF20362B, 0xFF15251D, 0xFF243D30, 0xFF88A896)
+            }
+            DesignPalette.ROSE -> when {
+                isLight -> XLookTokens(base.accent, 0xFFFDF6F8, 0xFF26131A, 0xFF704C59, 0xFFF0DFE5, 0xFFFFFFFF, 0xFFE4CCD4, 0xFF845D6B)
+                isLightsOut -> XLookTokens(base.accent, 0xFF000000, 0xFFF2E7EC, 0xFF9F8490, 0xFF302028, 0xFF000000, 0xFF302028, 0xFF9F8490)
+                else -> XLookTokens(base.accent, 0xFF1B1117, 0xFFF6EBF0, 0xFFB291A0, 0xFF38232E, 0xFF24171F, 0xFF3C2632, 0xFFB291A0)
+            }
+            DesignPalette.NORD -> when {
+                isLight -> XLookTokens(base.accent, 0xFFECEFF4, 0xFF2E3440, 0xFF4C566A, 0xFFD8DEE9, 0xFFF8F9FB, 0xFFCBD2DF, 0xFF5E6B80)
+                isLightsOut -> XLookTokens(base.accent, 0xFF000000, 0xFFE5E9F0, 0xFF8E99AB, 0xFF2B303B, 0xFF000000, 0xFF2B303B, 0xFF8E99AB)
+                else -> XLookTokens(base.accent, 0xFF2E3440, 0xFFECEFF4, 0xFF9AA5B8, 0xFF434C5E, 0xFF3B4252, 0xFF4C566A, 0xFF9AA5B8)
+            }
+        }
+        return mapped
+    }
+
+    /** Preview pair (light background, dark dim background) for a surface palette tile. */
+    fun palettePreview(palette: DesignPalette): Pair<Long, Long> {
+        val light = applyPalette(XLookTokens.LIGHT, palette, isLight = true, isLightsOut = false)
+        val dark = applyPalette(XLookTokens.DIM, palette, isLight = false, isLightsOut = false)
+        return light.background to dark.background
     }
 
     /**

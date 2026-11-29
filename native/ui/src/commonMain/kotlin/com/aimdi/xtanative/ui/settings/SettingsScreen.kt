@@ -44,6 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.settings.AccessibilityPrefs
+import com.aimdi.xtanative.store.settings.DesignPrefs
 import com.aimdi.xtanative.store.settings.StocksPrefs
 import com.aimdi.xtanative.store.settings.DesktopPrefs
 import com.aimdi.xtanative.store.settings.GeneralPrefs
@@ -175,7 +176,15 @@ private fun SettingsHome(onOpen: (String) -> Unit, onIntroAgain: () -> Unit, sna
         SettingsIcons.ExtensionOutlined,
     ) { onOpen(SettingsRoutes.PLUGINS) }
     SettingsDivider()
-    SectionRow(SettingsSection.DATA, onOpen)
+    val dataSyncSummary = syncSummaryText(vm)
+    NavigationRow(
+        stringResource(sectionTitle(SettingsSection.DATA)),
+        dataSyncSummary ?: stringResource(sectionHint(SettingsSection.DATA)),
+        sectionIcon(SettingsSection.DATA),
+        trailing = { SyncStatusBadge(vm) },
+    ) {
+        onOpen(SettingsRoutes.of(SettingsSection.DATA))
+    }
     // On the desktop listed as the two panes' list has them, at any width; a phone folds them away.
     if (isDesktop) {
         SettingsSection.advanced.forEach { SectionRow(it, onOpen) }
@@ -341,7 +350,14 @@ private val INDEX = listOf(
     Indexed(SettingsSection.MEDIA, MediaPrefs.downloadPath.key, Res.string.settings_download_path, null),
     Indexed(SettingsSection.MEDIA, MediaPrefs.downloadConcurrency.key, Res.string.settings_download_concurrency, Res.string.settings_download_concurrency_description),
     Indexed(SettingsSection.THEME, ThemePrefs.background.key, Res.string.settings_background, Res.string.settings_background_description),
+    Indexed(SettingsSection.THEME, DesignPrefs.palette.key, Res.string.settings_design_palette, Res.string.settings_design_palette_description),
     Indexed(SettingsSection.THEME, ThemePrefs.accent.key, Res.string.settings_accent, Res.string.settings_accent_description),
+    Indexed(SettingsSection.THEME, DesignPrefs.highContrast.key, Res.string.settings_design_high_contrast, Res.string.settings_design_high_contrast_description),
+    Indexed(SettingsSection.THEME, DesignPrefs.font.key, Res.string.settings_design_font, Res.string.settings_design_font_description),
+    Indexed(SettingsSection.THEME, DesignPrefs.corners.key, Res.string.settings_design_corners, Res.string.settings_design_corners_description),
+    Indexed(SettingsSection.THEME, DesignPrefs.avatarShape.key, Res.string.settings_design_avatar_shape, Res.string.settings_design_avatar_shape_description),
+    Indexed(SettingsSection.THEME, DesignPrefs.density.key, Res.string.settings_design_density, Res.string.settings_design_density_description),
+    Indexed(SettingsSection.THEME, DesignPrefs.columnWidth.key, Res.string.settings_design_column_width, Res.string.settings_design_column_width_description),
     Indexed(SettingsSection.THEME, ThemePrefs.showNavigationLabels.key, Res.string.settings_navigation_labels, null),
     Indexed(SettingsSection.THEME, ThemePrefs.hideNavigationOnScroll.key, Res.string.settings_hide_navigation, null),
     Indexed(SettingsSection.THEME, ThemePrefs.hideStatusBar.key, Res.string.settings_hide_status_bar, Res.string.settings_hide_status_bar_description),

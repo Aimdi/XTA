@@ -17,16 +17,20 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -50,6 +54,13 @@ import com.aimdi.xtanative.store.crash.CrashReporter
 import com.aimdi.xtanative.store.downloads.DownloadDestination
 import com.aimdi.xtanative.store.settings.AccessibilityPrefs
 import com.aimdi.xtanative.store.settings.CrashReportPrefs
+import com.aimdi.xtanative.store.settings.DesignAvatarShape
+import com.aimdi.xtanative.store.settings.DesignColumnWidth
+import com.aimdi.xtanative.store.settings.DesignCorners
+import com.aimdi.xtanative.store.settings.DesignDensity
+import com.aimdi.xtanative.store.settings.DesignFont
+import com.aimdi.xtanative.store.settings.DesignPalette
+import com.aimdi.xtanative.store.settings.DesignPrefs
 import com.aimdi.xtanative.store.settings.DesktopPrefs
 import com.aimdi.xtanative.store.settings.DownloadType
 import com.aimdi.xtanative.store.settings.GeneralPrefs
@@ -80,9 +91,11 @@ import com.aimdi.xtanative.ui.links.BrowserPickerRow
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.speech.VoiceSettingsSheet
 import com.aimdi.xtanative.ui.theme.Contrast
+import com.aimdi.xtanative.ui.theme.LocalDesignStyle
 import com.aimdi.xtanative.ui.theme.LocalXLook
 import com.aimdi.xtanative.ui.theme.XLook
 import com.aimdi.xtanative.ui.theme.XLookTokens
+import com.aimdi.xtanative.ui.theme.edgeColor
 import com.aimdi.xtanative.ui.theme.systemAccent
 import java.util.Locale
 import kotlin.math.roundToInt
@@ -511,16 +524,215 @@ private fun DownloadRows(settings: Settings, vm: SettingsViewModel, focus: Strin
 @Composable
 internal fun ThemeSettings(title: String, vm: SettingsViewModel, focus: String?, onBack: () -> Unit) {
     val settings by vm.settings.collectAsStateWithLifecycle()
+    val customAccent = settings[DesignPrefs.customAccent]
+    val locale = Locale.forLanguageTag(currentLanguage())
+    val customized = DesignPrefs.hasCustomizations(settings) ||
+        settings[ThemePrefs.background] != ThemeBackground.SYSTEM ||
+        settings[ThemePrefs.accent] != ThemeAccent.BLUE
     SettingsPage(title, onBack) { padding ->
         SettingsList(padding) {
+            DesignPreviewCard()
+
             SettingsHeader(stringResource(Res.string.settings_background), stringResource(Res.string.settings_background_description))
             BackgroundPicker(settings[ThemePrefs.background], Modifier.focusedSetting(focus == ThemePrefs.background.key)) { vm.set(ThemePrefs.background, it) }
+
+            SettingsHeader(stringResource(Res.string.settings_design_palette), stringResource(Res.string.settings_design_palette_description))
+            PalettePicker(settings[DesignPrefs.palette], Modifier.focusedSetting(focus == DesignPrefs.palette.key)) { vm.set(DesignPrefs.palette, it) }
+
             SettingsHeader(stringResource(Res.string.settings_accent), stringResource(Res.string.settings_accent_description))
-            AccentPicker(settings[ThemePrefs.accent], Modifier.focusedSetting(focus == ThemePrefs.accent.key)) { vm.set(ThemePrefs.accent, it) }
+            AccentPicker(
+                selected = settings[ThemePrefs.accent],
+                modifier = Modifier.focusedSetting(focus == ThemePrefs.accent.key || focus == DesignPrefs.customAccent.key),
+                customAccentHex = customAccent,
+                onSelectCustom = { hex -> vm.set(DesignPrefs.customAccent, hex) },
+            ) { accent ->
+                vm.update { it.with(ThemePrefs.accent, accent).without(DesignPrefs.customAccent) }
+            }
+            CustomAccentHexRow(customAccent) { hex -> vm.set(DesignPrefs.customAccent, hex) }
+
+            PrefSwitch(
+                settings,
+                DesignPrefs.highContrast,
+                stringResource(Res.string.settings_design_high_contrast),
+                stringResource(Res.string.settings_design_high_contrast_description),
+                vm,
+                focus,
+            )
+
+            SettingsDivider()
+            SettingsHeader(stringResource(Res.string.settings_design_typography))
+            ChoiceRow(
+                stringResource(Res.string.settings_design_font),
+                stringResource(Res.string.settings_design_font_description),
+                DesignFont.entries,
+                settings[DesignPrefs.font],
+                label = { fontLabel(it) },
+                focused = focus == DesignPrefs.font.key,
+            ) { vm.set(DesignPrefs.font, it) }
+            SliderRow(
+                stringResource(Res.string.settings_text_scale),
+                stringResource(Res.string.settings_text_scale_description),
+                settings[AccessibilityPrefs.textScale].toFloat(),
+                SettingsChoices.TEXT_SCALE_MIN..SettingsChoices.TEXT_SCALE_MAX,
+                SettingsChoices.TEXT_SCALE_STEPS,
+                label = { SettingsChoices.percent(it.toDouble(), locale) },
+                focused = focus == AccessibilityPrefs.textScale.key,
+            ) { vm.set(AccessibilityPrefs.textScale, (it * 100).roundToInt() / 100.0) }
+            if (isDesktop) {
+                ChoiceRow(
+                    stringResource(Res.string.settings_interface_scale),
+                    stringResource(Res.string.settings_interface_scale_description),
+                    DesktopPrefs.UI_SCALES,
+                    settings[DesktopPrefs.uiScale],
+                    label = { SettingsChoices.percent(it, locale) },
+                    focused = focus == DesktopPrefs.uiScale.key,
+                ) {
+                    SettingsPanes.changing = DesktopPrefs.uiScale.key
+                    vm.set(DesktopPrefs.uiScale, it)
+                }
+            }
+
+            SettingsDivider()
+            SettingsHeader(stringResource(Res.string.settings_design_layout))
+            ChoiceRow(
+                stringResource(Res.string.settings_design_corners),
+                stringResource(Res.string.settings_design_corners_description),
+                DesignCorners.entries,
+                settings[DesignPrefs.corners],
+                label = { cornersLabel(it) },
+                focused = focus == DesignPrefs.corners.key,
+            ) { vm.set(DesignPrefs.corners, it) }
+            ChoiceRow(
+                stringResource(Res.string.settings_design_avatar_shape),
+                stringResource(Res.string.settings_design_avatar_shape_description),
+                DesignAvatarShape.entries,
+                settings[DesignPrefs.avatarShape],
+                label = { avatarShapeLabel(it) },
+                focused = focus == DesignPrefs.avatarShape.key,
+            ) { vm.set(DesignPrefs.avatarShape, it) }
+            ChoiceRow(
+                stringResource(Res.string.settings_design_density),
+                stringResource(Res.string.settings_design_density_description),
+                DesignDensity.entries,
+                settings[DesignPrefs.density],
+                label = { densityLabel(it) },
+                focused = focus == DesignPrefs.density.key,
+            ) { vm.set(DesignPrefs.density, it) }
+            ChoiceRow(
+                stringResource(Res.string.settings_design_column_width),
+                stringResource(Res.string.settings_design_column_width_description),
+                DesignColumnWidth.entries,
+                settings[DesignPrefs.columnWidth],
+                label = { columnWidthLabel(it) },
+                focused = focus == DesignPrefs.columnWidth.key,
+            ) { vm.set(DesignPrefs.columnWidth, it) }
+
             SettingsDivider()
             PrefSwitch(settings, ThemePrefs.showNavigationLabels, stringResource(Res.string.settings_navigation_labels), null, vm, focus)
             PrefSwitch(settings, ThemePrefs.hideNavigationOnScroll, stringResource(Res.string.settings_hide_navigation), null, vm, focus)
             PrefSwitch(settings, ThemePrefs.hideStatusBar, stringResource(Res.string.settings_hide_status_bar), stringResource(Res.string.settings_hide_status_bar_description), vm, focus)
+
+            if (customized) {
+                SettingsDivider()
+                TextButton(
+                    onClick = { vm.update(DesignPrefs::resetAll) },
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                ) { Text(stringResource(Res.string.settings_design_reset)) }
+            }
+        }
+    }
+}
+
+/** Live mini-post preview reflecting active background, palette, accent, font, corners, avatar shape, and density. */
+@Composable
+private fun DesignPreviewCard() {
+    val design = LocalDesignStyle.current
+    val shape = RoundedCornerShape(design.cardCorner)
+    Surface(
+        shape = shape,
+        color = MaterialTheme.colorScheme.surface,
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp)
+            .border(1.dp, edgeColor(), shape),
+    ) {
+        Row(
+            modifier = Modifier.padding(
+                start = 14.dp,
+                end = 14.dp,
+                top = design.postTopPadding,
+                bottom = design.postBottomPadding,
+            ),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalAlignment = Alignment.Top,
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(40.dp)
+                    .clip(design.avatarClipShape)
+                    .background(MaterialTheme.colorScheme.primaryContainer),
+                contentAlignment = Alignment.Center,
+            ) {
+                Text("X", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+            }
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(Res.string.settings_design_preview_author), style = MaterialTheme.typography.titleMedium)
+                    Text("@xta · 2m", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                Text(stringResource(Res.string.settings_design_preview_body), style = MaterialTheme.typography.bodyMedium)
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(Res.string.settings_design_preview_tag), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                    Surface(
+                        shape = RoundedCornerShape(design.cardCorner),
+                        color = MaterialTheme.colorScheme.primaryContainer,
+                    ) {
+                        Text(
+                            fontLabel(design.font),
+                            style = MaterialTheme.typography.labelMedium,
+                            color = MaterialTheme.colorScheme.primary,
+                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Curated surface palettes, each shown as a split Light/Dark swatch tile. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun PalettePicker(selected: DesignPalette, modifier: Modifier = Modifier, onSelect: (DesignPalette) -> Unit) {
+    FlowRow(
+        modifier.fillMaxWidth().padding(horizontal = PICKER_EDGE, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(PICKER_GAP),
+        verticalArrangement = Arrangement.spacedBy(PICKER_GAP),
+    ) {
+        DesignPalette.entries.forEach { palette ->
+            val chosen = palette == selected
+            val (lightBg, darkBg) = XLook.palettePreview(palette)
+            Column(
+                Modifier.width(ACCENT_TILE + 8.dp).clip(RoundedCornerShape(12.dp)).clickable { onSelect(palette) }.padding(4.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+            ) {
+                Box(
+                    Modifier.size(width = 52.dp, height = 38.dp).clip(RoundedCornerShape(10.dp))
+                        .border(if (chosen) 2.dp else 1.dp, if (chosen) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline, RoundedCornerShape(10.dp)),
+                ) {
+                    Row(Modifier.fillMaxSize()) {
+                        Box(Modifier.weight(1f).fillMaxSize().background(Color(lightBg)))
+                        Box(Modifier.weight(1f).fillMaxSize().background(Color(darkBg)))
+                    }
+                    if (chosen) {
+                        Icon(
+                            Icons.Outlined.Check, null, tint = MaterialTheme.colorScheme.onPrimary,
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(3.dp).size(16.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
+                        )
+                    }
+                }
+                Text(paletteLabel(palette), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+            }
         }
     }
 }
@@ -566,18 +778,24 @@ internal fun BackgroundPicker(selected: ThemeBackground, modifier: Modifier = Mo
 }
 
 /**
- * X's six accents, each a disc, and on the desktop System, drawn in the
- * desktop's accent colour as it is now; the chosen one carries a check.
+ * X's six accents (plus System on desktop) and optional curated extra accents when [onSelectCustom] is given.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-internal fun AccentPicker(selected: ThemeAccent, modifier: Modifier = Modifier, onSelect: (ThemeAccent) -> Unit) {
+internal fun AccentPicker(
+    selected: ThemeAccent,
+    modifier: Modifier = Modifier,
+    customAccentHex: String = "",
+    onSelectCustom: ((String) -> Unit)? = null,
+    onSelect: (ThemeAccent) -> Unit,
+) {
     val desktopAccent = systemAccent()
+    val normalizedCustom = DesignPrefs.normalizeHexColor(customAccentHex)
     // Each disc in the colour the app gives that accent on this page, as its links and switches show it.
     val tokens = LocalXLook.current.tokens
     FlowRow(modifier.fillMaxWidth().padding(horizontal = PICKER_EDGE, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(PICKER_GAP)) {
         XLook.offeredAccents(isDesktop, selected).forEach { accent ->
-            val chosen = accent == selected
+            val chosen = normalizedCustom == null && accent == selected
             val argb = XLook.readable(XLook.accentArgb(accent, desktopAccent), tokens)
             val swatch = XLook.accentSwatch(accent, desktopAccent, tokens).map(::Color)
             Column(
@@ -595,8 +813,132 @@ internal fun AccentPicker(selected: ThemeAccent, modifier: Modifier = Modifier, 
                 Text(accentLabel(accent), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp), maxLines = 1)
             }
         }
+        if (onSelectCustom != null) {
+            DesignPrefs.extraAccents.forEachIndexed { index, preset ->
+                val chosen = normalizedCustom == preset.hex
+                val argb = XLook.readable(preset.argb, tokens)
+                Column(
+                    Modifier.width(ACCENT_TILE).clip(RoundedCornerShape(12.dp)).clickable { onSelectCustom(preset.hex) }.padding(vertical = 6.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(
+                        Modifier.size(32.dp).clip(CircleShape)
+                            .background(Color(argb))
+                            .border(if (chosen) 2.dp else 0.dp, if (chosen) MaterialTheme.colorScheme.onBackground else Color.Transparent, CircleShape),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        if (chosen) Icon(Icons.Outlined.Check, null, tint = Color(Contrast.foreground(argb)), modifier = Modifier.size(18.dp))
+                    }
+                    Text(extraAccentLabel(index), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp), maxLines = 1)
+                }
+            }
+        }
     }
 }
+
+@Composable
+private fun CustomAccentHexRow(savedHex: String, onApply: (String) -> Unit) {
+    var input by rememberSaveable(savedHex) { mutableStateOf(savedHex) }
+    val parsed = DesignPrefs.parseHexColor(input)
+    val normalized = DesignPrefs.normalizeHexColor(input)
+    val tokens = LocalXLook.current.tokens
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        Box(
+            modifier = Modifier
+                .size(28.dp)
+                .clip(CircleShape)
+                .background(if (parsed != null) Color(XLook.readable(parsed, tokens)) else MaterialTheme.colorScheme.surfaceVariant)
+                .border(1.dp, MaterialTheme.colorScheme.outline, CircleShape),
+        )
+        OutlinedTextField(
+            value = input,
+            onValueChange = { if (it.length <= 7) input = it },
+            label = { Text(stringResource(Res.string.settings_design_custom_accent)) },
+            placeholder = { Text(stringResource(Res.string.settings_design_custom_accent_hint)) },
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+            modifier = Modifier.weight(1f),
+        )
+        TextButton(
+            onClick = { normalized?.let(onApply) },
+            enabled = normalized != null && normalized != DesignPrefs.normalizeHexColor(savedHex),
+        ) { Text(stringResource(Res.string.settings_design_apply)) }
+    }
+}
+
+@Composable
+private fun paletteLabel(palette: DesignPalette): String = stringResource(
+    when (palette) {
+        DesignPalette.DEFAULT -> Res.string.settings_design_palette_default
+        DesignPalette.SEPIA -> Res.string.settings_design_palette_sepia
+        DesignPalette.SLATE -> Res.string.settings_design_palette_slate
+        DesignPalette.FOREST -> Res.string.settings_design_palette_forest
+        DesignPalette.ROSE -> Res.string.settings_design_palette_rose
+        DesignPalette.NORD -> Res.string.settings_design_palette_nord
+    },
+)
+
+@Composable
+private fun extraAccentLabel(index: Int): String = stringResource(
+    when (index) {
+        0 -> Res.string.settings_design_accent_coral
+        1 -> Res.string.settings_design_accent_teal
+        2 -> Res.string.settings_design_accent_indigo
+        3 -> Res.string.settings_design_accent_crimson
+        4 -> Res.string.settings_design_accent_cyan
+        else -> Res.string.settings_design_accent_amber
+    },
+)
+
+@Composable
+private fun fontLabel(font: DesignFont): String = stringResource(
+    when (font) {
+        DesignFont.SYSTEM -> Res.string.settings_design_font_system
+        DesignFont.SERIF -> Res.string.settings_design_font_serif
+        DesignFont.MONOSPACE -> Res.string.settings_design_font_monospace
+    },
+)
+
+@Composable
+private fun cornersLabel(corners: DesignCorners): String = stringResource(
+    when (corners) {
+        DesignCorners.ROUNDED -> Res.string.settings_design_corners_rounded
+        DesignCorners.PILL -> Res.string.settings_design_corners_pill
+        DesignCorners.SHARP -> Res.string.settings_design_corners_sharp
+    },
+)
+
+@Composable
+private fun avatarShapeLabel(shape: DesignAvatarShape): String = stringResource(
+    when (shape) {
+        DesignAvatarShape.CIRCLE -> Res.string.settings_design_avatar_circle
+        DesignAvatarShape.SQUIRCLE -> Res.string.settings_design_avatar_squircle
+        DesignAvatarShape.SQUARE -> Res.string.settings_design_avatar_square
+    },
+)
+
+@Composable
+private fun densityLabel(density: DesignDensity): String = stringResource(
+    when (density) {
+        DesignDensity.COMPACT -> Res.string.settings_design_density_compact
+        DesignDensity.COMFORTABLE -> Res.string.settings_design_density_comfortable
+        DesignDensity.SPACIOUS -> Res.string.settings_design_density_spacious
+    },
+)
+
+@Composable
+private fun columnWidthLabel(width: DesignColumnWidth): String = stringResource(
+    when (width) {
+        DesignColumnWidth.NARROW -> Res.string.settings_design_column_narrow
+        DesignColumnWidth.STANDARD -> Res.string.settings_design_column_standard
+        DesignColumnWidth.WIDE -> Res.string.settings_design_column_wide
+        DesignColumnWidth.FULL -> Res.string.settings_design_column_full
+    },
+)
 
 /** How far the Design page's pickers stand in from the page's edge. */
 private val PICKER_EDGE = 12.dp

@@ -22,6 +22,7 @@ import coil3.compose.AsyncImage
 import com.aimdi.xtanative.core.x.XClient
 import com.aimdi.xtanative.data.SessionStore
 import com.aimdi.xtanative.store.settings.SettingsStore
+import com.aimdi.xtanative.ui.theme.LocalDesignStyle
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
@@ -44,13 +45,14 @@ val LocalSessions = staticCompositionLocalOf<SessionStore> { error("No session p
 /** A round picture of someone, asked for as its server wants it ([pictureModel]: Pixiv's with its Referer). */
 @Composable
 fun Avatar(url: String?, size: Dp, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    val clipShape = LocalDesignStyle.current.avatarClipShape
     AsyncImage(
         model = url?.let { rememberPicture(it) },
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = modifier
             .size(size)
-            .clip(CircleShape)
+            .clip(clipShape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .let { if (onClick != null) it.clickable(onClick = onClick) else it },
     )

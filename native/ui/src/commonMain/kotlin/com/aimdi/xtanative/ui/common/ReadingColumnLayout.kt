@@ -20,6 +20,7 @@ import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.ui.home.ReadList
 import com.aimdi.xtanative.ui.home.movedByKeys
 import com.aimdi.xtanative.ui.home.verticalScrollByKeys
+import com.aimdi.xtanative.ui.theme.LocalDesignStyle
 
 /**
  * [content] given [padding] with the room on either side that keeps a list
@@ -33,8 +34,9 @@ import com.aimdi.xtanative.ui.home.verticalScrollByKeys
 @Composable
 fun WithReadingColumn(padding: PaddingValues, list: LazyListState? = null, content: @Composable (PaddingValues) -> Unit) {
     val direction = LocalLayoutDirection.current
+    val columnMax = LocalDesignStyle.current.columnWidth.maxDp
     BoxWithConstraints(if (list != null) Modifier.movedByKeys(list) else Modifier) {
-        val inset = ReadingColumn.inset(maxWidth.value).dp
+        val inset = ReadingColumn.inset(maxWidth.value, columnMax).dp
         val column = PaddingValues(
             start = padding.calculateStartPadding(direction) + inset,
             top = padding.calculateTopPadding(),
@@ -62,21 +64,24 @@ fun WithReadingColumn(padding: PaddingValues, list: LazyListState? = null, conte
 @Composable
 fun ReadingPage(padding: PaddingValues, inner: PaddingValues, content: @Composable ColumnScope.() -> Unit) {
     val scroll = rememberScrollState()
+    val columnMax = LocalDesignStyle.current.columnWidth.maxDp
     BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
-        val inset = ReadingColumn.inset(maxWidth.value).dp
+        val inset = ReadingColumn.inset(maxWidth.value, columnMax).dp
         Column(Modifier.fillMaxSize().verticalScrollByKeys(scroll).padding(horizontal = inset).padding(inner), content = content)
         ColumnScrollbar(scroll, Modifier.align(Alignment.TopEnd))
     }
 }
 
 /**
- * [content] no wider than [ReadingColumn.MAX_WIDTH] plus [extra], centred in a
+ * [content] no wider than the active reading column plus [extra], centred in a
  * wide window: for a page that is a list of rows with its own bars, such as
  * Discover, whose search and rows would otherwise run across the screen.
  */
 @Composable
 fun CenteredPage(extra: Dp = 0.dp, content: @Composable () -> Unit) {
+    val columnMax = LocalDesignStyle.current.columnWidth.maxDp
     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
-        Box(Modifier.widthIn(max = ReadingColumn.MAX_WIDTH.dp + extra).fillMaxSize()) { content() }
+        val widthModifier = if (columnMax.isFinite()) Modifier.widthIn(max = columnMax.dp + extra) else Modifier
+        Box(widthModifier.fillMaxSize()) { content() }
     }
 }

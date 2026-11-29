@@ -184,7 +184,7 @@ internal fun SettingsTwoPanes(
                             modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 8.dp).foundWithKeys(),
                         )
                         if (query.isBlank()) {
-                            SectionList(marked, rows, ::keys, pick)
+                            SectionList(vm, marked, rows, ::keys, pick)
                         } else {
                             SearchResults(query, open)
                         }
@@ -219,7 +219,7 @@ internal fun SettingsTwoPanes(
 
 /** The list's rows ([SettingsPanes.rows]) in the settings home's groups, [marked] the one whose page stands beside it. */
 @Composable
-private fun SectionList(marked: String, rows: Map<String, FocusRequester>, keys: (String, KeyEvent) -> Boolean, pick: (String) -> Unit) {
+private fun SectionList(vm: SettingsViewModel, marked: String, rows: Map<String, FocusRequester>, keys: (String, KeyEvent) -> Boolean, pick: (String) -> Unit) {
     val groups = listOf(
         SettingsSection.everyday.map { it.id },
         listOf(SettingsSection.ACCOUNT.id, SettingsPanes.PLUGIN_STORE),
@@ -236,7 +236,10 @@ private fun SectionList(marked: String, rows: Map<String, FocusRequester>, keys:
                 else -> stringResource(Res.string.settings_app_info) to GroupIcons.InfoOutline
             }
             PaneRow(
-                title, icon, marked = id == marked,
+                title,
+                icon,
+                marked = id == marked,
+                trailing = if (id == SettingsSection.DATA.id) ({ SyncStatusBadge(vm, size = 16.dp) }) else null,
                 modifier = Modifier.focusRequester(rows.getValue(id)).onPreviewKeyEvent { keys(id, it) },
             ) { pick(id) }
         }
@@ -250,11 +253,19 @@ private fun SectionList(marked: String, rows: Map<String, FocusRequester>, keys:
  * the keyboard's focus a ring, so neither passes for the row picked.
  */
 @Composable
-private fun PaneRow(title: String, icon: ImageVector, marked: Boolean, modifier: Modifier, onClick: () -> Unit) {
+private fun PaneRow(
+    title: String,
+    icon: ImageVector,
+    marked: Boolean,
+    modifier: Modifier,
+    trailing: (@Composable () -> Unit)? = null,
+    onClick: () -> Unit,
+) {
     val colors = MaterialTheme.colorScheme
     NavRowFrame(marked, onClick, modifier.padding(vertical = 1.dp), shape = RoundedCornerShape(12.dp), minHeight = 44.dp) {
         Icon(icon, null, tint = if (marked) colors.primary else colors.onSurfaceVariant, modifier = Modifier.size(22.dp))
         Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = NavRowLook.weight(marked), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        if (trailing != null) trailing()
     }
 }
 

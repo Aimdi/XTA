@@ -1,6 +1,14 @@
 package com.aimdi.xtanative.ui.theme
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontFamily
+import com.aimdi.xtanative.store.settings.DesignAvatarShape
+import com.aimdi.xtanative.store.settings.DesignColumnWidth
+import com.aimdi.xtanative.store.settings.DesignCorners
+import com.aimdi.xtanative.store.settings.DesignDensity
+import com.aimdi.xtanative.store.settings.DesignFont
+import com.aimdi.xtanative.store.settings.DesignPalette
+import com.aimdi.xtanative.store.settings.DesignPrefs
 import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.store.settings.ThemeAccent
 import com.aimdi.xtanative.store.settings.ThemeBackground
@@ -9,6 +17,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class XLookTest {
@@ -200,5 +209,52 @@ class XLookTest {
         // Dividers keep X's faint line; only what frames a card or a control is darker.
         val colors = colorSchemeOf(XLook.scheme(XLookTokens.LIGHT))
         assertEquals(Color(XLookTokens.LIGHT.divider), colors.outlineVariant)
+    }
+
+    @Test
+    fun everyDesignPaletteMeetsContrastAndKeepsLightsOutBlack() {
+        for (palette in DesignPalette.entries) {
+            for (bg in listOf(ThemeBackground.LIGHT, ThemeBackground.DIM, ThemeBackground.LIGHTS_OUT)) {
+                val s = Settings().with(ThemePrefs.background, bg).with(DesignPrefs.palette, palette)
+                val tokens = XLook.tokens(s, systemDark = bg != ThemeBackground.LIGHT)
+                val scheme = XLook.scheme(tokens)
+                val label = "$palette/$bg"
+                assertTrue(Contrast.ratio(scheme.primary, tokens.background) >= 4.5, "primary on $label")
+                assertTrue(Contrast.ratio(scheme.outline, tokens.background) >= XLook.NON_TEXT, "outline on $label")
+                assertTrue(Contrast.ratio(scheme.edge, tokens.background) >= XLook.EDGE, "edge on $label")
+                if (bg == ThemeBackground.LIGHTS_OUT) {
+                    assertEquals(0xFF000000L, tokens.background, "Lights out keeps pure black on $palette")
+                    assertTrue(XLook.isLightsOut(tokens))
+                }
+            }
+        }
+    }
+
+    @Test
+    fun customAccentHexParsingAndResetWork() {
+        assertEquals(0xFFFF5A5FL, DesignPrefs.parseHexColor("#ff5a5f"))
+        assertEquals(0xFF0D9488L, DesignPrefs.parseHexColor("0d9488"))
+        assertEquals("#FF5A5F", DesignPrefs.normalizeHexColor("ff5a5f"))
+        assertNull(DesignPrefs.parseHexColor("#12345"))
+        assertNull(DesignPrefs.parseHexColor("nothex"))
+
+        val customized = Settings()
+            .with(DesignPrefs.palette, DesignPalette.NORD)
+            .with(DesignPrefs.customAccent, "#0D9488")
+            .with(DesignPrefs.font, DesignFont.SERIF)
+            .with(DesignPrefs.corners, DesignCorners.SHARP)
+            .with(DesignPrefs.avatarShape, DesignAvatarShape.SQUIRCLE)
+            .with(DesignPrefs.density, DesignDensity.COMPACT)
+            .with(DesignPrefs.columnWidth, DesignColumnWidth.WIDE)
+            .with(DesignPrefs.highContrast, true)
+        assertTrue(DesignPrefs.hasCustomizations(customized))
+        assertEquals(0xFF0D9488L, XLook.tokens(customized, systemDark = true).accent)
+        assertEquals(FontFamily.Serif, typographyOf(DesignFont.SERIF).bodyMedium.fontFamily)
+        assertEquals(FontFamily.Monospace, typographyOf(DesignFont.MONOSPACE).bodyMedium.fontFamily)
+
+        val reset = DesignPrefs.resetAll(customized)
+        assertFalse(DesignPrefs.hasCustomizations(reset))
+        assertEquals(ThemeBackground.SYSTEM, reset[ThemePrefs.background])
+        assertEquals(ThemeAccent.BLUE, reset[ThemePrefs.accent])
     }
 }

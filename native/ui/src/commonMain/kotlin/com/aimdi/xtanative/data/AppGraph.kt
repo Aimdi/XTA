@@ -20,6 +20,7 @@ import com.aimdi.xtanative.store.antenna.AntennaStore
 import com.aimdi.xtanative.store.backup.BackupRotation
 import com.aimdi.xtanative.store.history.ViewHistory
 import com.aimdi.xtanative.store.backup.StoredWebDavBaselines
+import com.aimdi.xtanative.store.backup.WebDavSyncStateStore
 import com.aimdi.xtanative.store.crash.CrashReport
 import com.aimdi.xtanative.store.crash.CrashReporter
 import com.aimdi.xtanative.store.crash.CrashReports
@@ -60,6 +61,7 @@ import com.aimdi.xtanative.ui.settings.LocalBackups
 import com.aimdi.xtanative.ui.settings.MainThreadStalls
 import com.aimdi.xtanative.ui.settings.PluginBackups
 import com.aimdi.xtanative.ui.settings.SettingsStart
+import com.aimdi.xtanative.ui.settings.WebDavSyncCoordinator
 import com.aimdi.xtanative.ui.signin.forgetLeftWebSessionsOnce
 import java.io.File
 import kotlinx.coroutines.CompletableDeferred
@@ -166,6 +168,8 @@ class AppGraph(
     /** The running plugins' sections of the full backup, which the screens attach as the plugins run. */
     val pluginBackups = PluginBackups(kept, sessions)
     val webDavBaselines = StoredWebDavBaselines(store)
+    val webDavSyncState = WebDavSyncStateStore(store)
+    val webDavSync: WebDavSyncCoordinator by lazy { WebDavSyncCoordinator(this) }
 
     /** Crash reports, written down on the device only while the reader has them on, and filed on GitHub with their token. */
     val crashReports = CrashReports(File(files, "crash-reports"))
@@ -292,9 +296,11 @@ class AppGraph(
                 DeviceBackup(this@AppGraph).adoptKeptGroups()
             }
             scope.launch { LocalBackups.keepDaily(DeviceBackup(this@AppGraph)) }
+            scope.launch { webDavSyncState.load() }
             if (mockX == null) {
                 scope.launch { SettingsStart.refreshEndpoints(settings, client) }
                 scope.launch { crashReporter.sendKept() }
+                scope.launch { webDavSync.keepAutoSynced() }
             }
         }
         scope.launch {

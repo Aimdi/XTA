@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.ui.theme
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.Shapes
@@ -11,16 +12,63 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aimdi.xtanative.store.settings.DesignAvatarShape
+import com.aimdi.xtanative.store.settings.DesignColumnWidth
+import com.aimdi.xtanative.store.settings.DesignCorners
+import com.aimdi.xtanative.store.settings.DesignDensity
+import com.aimdi.xtanative.store.settings.DesignFont
 
 val XBlue = Color(0xFF1D9BF0)
 
 /** The X Look colours the screens are drawn with now, for what a ColorScheme has no name for. */
 val LocalXLook = staticCompositionLocalOf { XLook.scheme(XLookTokens.LIGHTS_OUT) }
+
+/** Active visual design choices from Settings › Design, applied live across the app. */
+data class DesignStyle(
+    val font: DesignFont = DesignFont.SYSTEM,
+    val corners: DesignCorners = DesignCorners.ROUNDED,
+    val avatarShape: DesignAvatarShape = DesignAvatarShape.CIRCLE,
+    val density: DesignDensity = DesignDensity.COMFORTABLE,
+    val columnWidth: DesignColumnWidth = DesignColumnWidth.STANDARD,
+) {
+    val avatarClipShape: Shape
+        get() = when (avatarShape) {
+            DesignAvatarShape.CIRCLE -> CircleShape
+            DesignAvatarShape.SQUIRCLE -> RoundedCornerShape(percent = 28)
+            DesignAvatarShape.SQUARE -> RoundedCornerShape(6.dp)
+        }
+
+    val postTopPadding: Dp
+        get() = when (density) {
+            DesignDensity.COMPACT -> 6.dp
+            DesignDensity.COMFORTABLE -> 12.dp
+            DesignDensity.SPACIOUS -> 16.dp
+        }
+
+    val postBottomPadding: Dp
+        get() = when (density) {
+            DesignDensity.COMPACT -> 8.dp
+            DesignDensity.COMFORTABLE -> 12.dp
+            DesignDensity.SPACIOUS -> 18.dp
+        }
+
+    val cardCorner: Dp
+        get() = when (corners) {
+            DesignCorners.ROUNDED -> 12.dp
+            DesignCorners.PILL -> 18.dp
+            DesignCorners.SHARP -> 4.dp
+        }
+}
+
+val LocalDesignStyle = staticCompositionLocalOf { DesignStyle() }
 
 /**
  * XTA's type scale, which [XtaTheme] gives Material. Every style takes its
@@ -52,6 +100,50 @@ private fun Typography.directedByContent(): Typography {
 
 /** XTA's corners: a sheet's and a dialog's top is rounded as the app's own sheets are, not as wide as Material's. */
 internal val XtaShapes = Shapes(extraLarge = RoundedCornerShape(20.dp))
+
+internal fun shapesOf(corners: DesignCorners): Shapes = when (corners) {
+    DesignCorners.ROUNDED -> XtaShapes
+    DesignCorners.PILL -> Shapes(
+        extraSmall = RoundedCornerShape(8.dp),
+        small = RoundedCornerShape(14.dp),
+        medium = RoundedCornerShape(18.dp),
+        large = RoundedCornerShape(22.dp),
+        extraLarge = RoundedCornerShape(26.dp),
+    )
+    DesignCorners.SHARP -> Shapes(
+        extraSmall = RoundedCornerShape(2.dp),
+        small = RoundedCornerShape(4.dp),
+        medium = RoundedCornerShape(6.dp),
+        large = RoundedCornerShape(8.dp),
+        extraLarge = RoundedCornerShape(10.dp),
+    )
+}
+
+internal fun typographyOf(font: DesignFont): Typography {
+    val family = when (font) {
+        DesignFont.SYSTEM -> return XtaTypography
+        DesignFont.SERIF -> FontFamily.Serif
+        DesignFont.MONOSPACE -> FontFamily.Monospace
+    }
+    fun TextStyle.withFamily() = copy(fontFamily = family)
+    return Typography(
+        displayLarge = XtaTypography.displayLarge.withFamily(),
+        displayMedium = XtaTypography.displayMedium.withFamily(),
+        displaySmall = XtaTypography.displaySmall.withFamily(),
+        headlineLarge = XtaTypography.headlineLarge.withFamily(),
+        headlineMedium = XtaTypography.headlineMedium.withFamily(),
+        headlineSmall = XtaTypography.headlineSmall.withFamily(),
+        titleLarge = XtaTypography.titleLarge.withFamily(),
+        titleMedium = XtaTypography.titleMedium.withFamily(),
+        titleSmall = XtaTypography.titleSmall.withFamily(),
+        bodyLarge = XtaTypography.bodyLarge.withFamily(),
+        bodyMedium = XtaTypography.bodyMedium.withFamily(),
+        bodySmall = XtaTypography.bodySmall.withFamily(),
+        labelLarge = XtaTypography.labelLarge.withFamily(),
+        labelMedium = XtaTypography.labelMedium.withFamily(),
+        labelSmall = XtaTypography.labelSmall.withFamily(),
+    )
+}
 
 /** [scheme] as Material 3 names its colours; nothing is washed with a tonal tint, as in X Look. */
 fun colorSchemeOf(scheme: XLookScheme): ColorScheme {

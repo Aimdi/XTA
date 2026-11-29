@@ -69,6 +69,7 @@ import com.aimdi.xtanative.ui.media.LiveRooms
 import com.aimdi.xtanative.ui.media.LocalLivePlayer
 import com.aimdi.xtanative.ui.saved.KeepNotices
 import com.aimdi.xtanative.ui.saved.LocalKeeper
+import com.aimdi.xtanative.ui.theme.LocalDesignStyle
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -218,7 +219,11 @@ fun PostCard(
                 if (midThread) drawLine(railColor, Offset(x, 0f), Offset(x, top), width)
                 if (continues) drawLine(railColor, Offset(x, top + AvatarSize.toPx()), Offset(x, size.height), width)
             }
-            .padding(start = RailStart, top = PostGeometry.COLUMN_TOP.dp, bottom = if (continues) 4.dp else 12.dp),
+            .padding(
+                start = RailStart,
+                top = LocalDesignStyle.current.postTopPadding,
+                bottom = if (continues) 4.dp else LocalDesignStyle.current.postBottomPadding,
+            ),
     ) {
         Column(Modifier.padding(end = PostGeometry.END_PADDING.dp)) { ContextLines(post, actions, pinned, firstOfThread) }
         Row {

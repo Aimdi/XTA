@@ -28,15 +28,19 @@ import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,6 +58,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -67,11 +73,14 @@ import com.aimdi.xtanative.store.backup.BackupDocument
 import com.aimdi.xtanative.store.backup.ExportChoice
 import com.aimdi.xtanative.store.backup.LocalBackup
 import com.aimdi.xtanative.store.backup.LocalBackupKind
-import com.aimdi.xtanative.store.backup.OkHttpWebDav
 import com.aimdi.xtanative.store.backup.WebDavConfig
 import com.aimdi.xtanative.store.backup.WebDavOutcome
+import com.aimdi.xtanative.store.backup.WebDavProbe
 import com.aimdi.xtanative.store.backup.WebDavResult
 import com.aimdi.xtanative.store.backup.WebDavSync
+import com.aimdi.xtanative.store.backup.WebDavSyncAction
+import com.aimdi.xtanative.store.backup.WebDavSyncLogEntry
+import com.aimdi.xtanative.store.backup.WebDavSyncState
 import com.aimdi.xtanative.store.backup.WebDavVersion
 import com.aimdi.xtanative.store.backup.XtaTime
 import com.aimdi.xtanative.store.crash.CrashReport
@@ -243,7 +252,13 @@ internal fun DataSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
             NavigationRow(stringResource(Res.string.settings_export), stringResource(Res.string.settings_export_description), Icons.AutoMirrored.Outlined.ExitToApp) {
                 onOpen(SettingsRoutes.BACKUP)
             }
-            NavigationRow(stringResource(Res.string.settings_sync), stringResource(Res.string.settings_sync_description), Icons.Outlined.Refresh) {
+            val syncSummary = syncSummaryText(vm)
+            NavigationRow(
+                stringResource(Res.string.settings_sync),
+                syncSummary ?: stringResource(Res.string.settings_sync_description),
+                Icons.Outlined.Refresh,
+                trailing = { SyncStatusBadge(vm) },
+            ) {
                 onOpen(SettingsRoutes.section(SettingsSection.SYNC.id))
             }
             LocalBackupRows(vm.graph, copies) { offered = it }
@@ -390,25 +405,51 @@ fun BackupScreen(onBack: () -> Unit) {
 @Composable
 internal fun SyncSettings(title: String, vm: SettingsViewModel, onBack: () -> Unit) {
     val settings by vm.settings.collectAsStateWithLifecycle()
+    val syncState by vm.graph.webDavSyncState.state.collectAsStateWithLifecycle()
+    val coordinator = vm.graph.webDavSync
+    val syncing by coordinator.syncing.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
-    val sync = remember { WebDavSync(OkHttpWebDav(), vm.graph.webDavBaselines) }
+    LaunchedEffect(Unit) { vm.graph.webDavSyncState.load() }
+
     var url by rememberSaveable { mutableStateOf(vm.settings.value[DataPrefs.webDavUrl]) }
     var username by rememberSaveable { mutableStateOf(vm.settings.value[DataPrefs.webDavUsername]) }
     var password by remember { mutableStateOf(vm.settings.value[DataPrefs.webDavPassword]) }
-    var busy by remember { mutableStateOf(false) }
+    var passwordHidden by rememberSaveable { mutableStateOf(true) }
+    var localBusy by remember { mutableStateOf(false) }
+    var testing by remember { mutableStateOf(false) }
+    var probe by remember { mutableStateOf<WebDavProbe?>(null) }
+    var conflictOpen by remember { mutableStateOf(false) }
     var offered by remember { mutableStateOf<Pair<BackupDocument, WebDavResult?>?>(null) }
     var versions by remember { mutableStateOf<List<WebDavVersion>?>(null) }
     var message by remember { mutableStateOf<WebDavResult?>(null) }
+    var smartNotice by remember { mutableStateOf<SmartSyncResult?>(null) }
+    var savedNotice by remember { mutableStateOf(false) }
     var problem by remember { mutableStateOf<BackupRead?>(null) }
-    val config = WebDavConfig(url, username, password)
+
+    val trimmedUrl = url.trim()
+    val trimmedUser = username.trim()
+    val config = WebDavConfig(trimmedUrl, trimmedUser, password)
+    val dirty = trimmedUrl != settings[DataPrefs.webDavUrl] ||
+        trimmedUser != settings[DataPrefs.webDavUsername] ||
+        password != settings[DataPrefs.webDavPassword]
+    val nextcloudSuggestion = remember(trimmedUrl, trimmedUser) { WebDavConfig.nextcloudSuggestion(trimmedUrl, trimmedUser) }
+    val busy = localBusy || syncing
     val locale = currentLocale()
 
+    suspend fun saveCredentials() {
+        vm.update {
+            it.with(DataPrefs.webDavUrl, url.trim())
+                .with(DataPrefs.webDavUsername, username.trim())
+                .with(DataPrefs.webDavPassword, password)
+        }
+    }
+
     fun act(action: suspend () -> WebDavResult?) {
-        if (busy) return
-        busy = true
+        if (busy || testing) return
+        localBusy = true
         scope.launch {
-            vm.update { it.with(DataPrefs.webDavUrl, url.trim()).with(DataPrefs.webDavUsername, username).with(DataPrefs.webDavPassword, password) }
+            saveCredentials()
             val result = try {
                 action()
             } catch (error: CancellationException) {
@@ -416,8 +457,30 @@ internal fun SyncSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
             } catch (_: Exception) {
                 WebDavResult(WebDavOutcome.NETWORK_ERROR)
             }
-            busy = false
+            localBusy = false
             if (result != null) message = result
+        }
+    }
+
+    fun runSmartSync() {
+        if (busy || testing) return
+        localBusy = true
+        scope.launch {
+            saveCredentials()
+            val outcome = try {
+                coordinator.syncNow(config, settings[DataPrefs.webDavIncludeAccounts])
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                SmartSyncResult.Failed(WebDavResult(WebDavOutcome.NETWORK_ERROR))
+            }
+            localBusy = false
+            when (outcome) {
+                is SmartSyncResult.Failed -> {
+                    if (outcome.backupProblem != null) problem = outcome.backupProblem else message = outcome.result
+                }
+                else -> smartNotice = outcome
+            }
         }
     }
 
@@ -429,24 +492,38 @@ internal fun SyncSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
     }
 
     SayOnce(snackbar, message?.let { webDavMessage(it) }) { message = null }
+    SayOnce(snackbar, smartNotice?.let { smartSyncMessage(it) }) { smartNotice = null }
+    SayOnce(snackbar, if (savedNotice) stringResource(Res.string.settings_saved) else null) { savedNotice = false }
     SayOnce(snackbar, problem?.let { backupProblem(it) }) { problem = null }
 
     SettingsPage(title, onBack, snackbar) { padding ->
         SettingsList(padding) {
-            Column(Modifier.padding(16.dp), verticalArrangement = FormSpacing) {
-                Text(stringResource(Res.string.settings_sync_description), style = MaterialTheme.typography.bodyMedium)
+            val last = XtaTime.parse(settings[DataPrefs.webDavLastSyncAt]) ?: XtaTime.parse(syncState.lastSuccessAt)
+            SyncStatusCard(busy = busy, lastSynced = last, state = syncState, host = config.address?.host, locale = locale)
+
+            Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = FormSpacing) {
+                Text(stringResource(Res.string.settings_sync_nextcloud_tip), style = MaterialTheme.typography.bodyMedium)
                 OutlinedTextField(
                     value = url,
-                    onValueChange = { url = it },
+                    onValueChange = { url = it; probe = null },
                     label = { Text(stringResource(Res.string.settings_sync_url)) },
                     placeholder = { Text(stringResource(Res.string.settings_sync_url_hint)) },
+                    supportingText = if (config.resolvesFolderToDefaultFile && config.address != null) {
+                        { Text(stringResource(Res.string.settings_sync_resolved_url, config.address.toString())) }
+                    } else null,
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (nextcloudSuggestion != null) {
+                    AssistChip(
+                        onClick = { url = nextcloudSuggestion; probe = null },
+                        label = { Text(stringResource(Res.string.settings_sync_nextcloud_fill)) },
+                    )
+                }
                 OutlinedTextField(
                     value = username,
-                    onValueChange = { username = it },
+                    onValueChange = { username = it; probe = null },
                     label = { Text(stringResource(Res.string.settings_sync_username)) },
                     singleLine = true,
                     keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
@@ -454,58 +531,138 @@ internal fun SyncSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
                 )
                 OutlinedTextField(
                     value = password,
-                    onValueChange = { password = it },
+                    onValueChange = { password = it; probe = null },
                     label = { Text(stringResource(Res.string.settings_sync_password)) },
                     singleLine = true,
-                    visualTransformation = PasswordVisualTransformation(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
+                    visualTransformation = if (passwordHidden) PasswordVisualTransformation() else VisualTransformation.None,
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, autoCorrectEnabled = false),
+                    trailingIcon = {
+                        TextButton(onClick = { passwordHidden = !passwordHidden }) {
+                            Text(stringResource(if (passwordHidden) Res.string.settings_show else Res.string.settings_hide))
+                        }
+                    },
                     modifier = Modifier.fillMaxWidth(),
                 )
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    OutlinedButton(
+                        onClick = {
+                            if (busy || testing) return@OutlinedButton
+                            testing = true
+                            probe = null
+                            scope.launch {
+                                saveCredentials()
+                                probe = try {
+                                    coordinator.testConnection(config)
+                                } catch (error: CancellationException) {
+                                    throw error
+                                } catch (_: Exception) {
+                                    WebDavProbe(WebDavResult(WebDavOutcome.NETWORK_ERROR))
+                                }
+                                testing = false
+                            }
+                        },
+                        enabled = !busy && !testing,
+                    ) { Text(stringResource(Res.string.settings_sync_test)) }
+                    TextButton(
+                        onClick = {
+                            scope.launch {
+                                saveCredentials()
+                                savedNotice = true
+                            }
+                        },
+                        enabled = dirty && !busy && !testing,
+                    ) { Text(stringResource(Res.string.settings_save)) }
+                }
+                if (testing) {
+                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp)
+                        Text(stringResource(Res.string.settings_sync_testing), style = MaterialTheme.typography.bodySmall)
+                    }
+                } else {
+                    probe?.let { tested ->
+                        val (text, color) = when {
+                            tested.notBackupDocument -> stringResource(Res.string.settings_sync_test_not_backup) to MaterialTheme.colorScheme.error
+                            tested.isSuccess && tested.remoteFound -> {
+                                val label = tested.remoteExportedAt?.let {
+                                    stringResource(Res.string.settings_sync_test_found, shortDateTime(it, locale))
+                                } ?: stringResource(Res.string.settings_sync_test_found_plain)
+                                label to MaterialTheme.colorScheme.primary
+                            }
+                            tested.isSuccess -> stringResource(Res.string.settings_sync_test_ready) to MaterialTheme.colorScheme.primary
+                            else -> webDavMessage(tested.result) to MaterialTheme.colorScheme.error
+                        }
+                        Text(text, style = MaterialTheme.typography.bodySmall, color = color)
+                    }
+                }
+            }
+
+            SwitchRow(
+                stringResource(Res.string.settings_sync_auto),
+                stringResource(Res.string.settings_sync_auto_description),
+                syncState.autoSync,
+            ) { enabled ->
+                scope.launch {
+                    if (enabled && dirty) saveCredentials()
+                    coordinator.setAutoSync(enabled)
+                }
             }
             SwitchRow(
                 stringResource(Res.string.settings_sync_include_accounts),
                 stringResource(Res.string.settings_sync_include_accounts_description),
                 settings[DataPrefs.webDavIncludeAccounts],
             ) { vm.set(DataPrefs.webDavIncludeAccounts, it) }
-            val last = XtaTime.parse(settings[DataPrefs.webDavLastSyncAt])
-            Text(
-                if (last == null) stringResource(Res.string.settings_sync_never) else stringResource(Res.string.settings_sync_last, shortDateTime(last, locale)),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-            )
+
             if (busy) {
                 LoadingRow()
             } else {
-                Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                    Button(onClick = {
-                        act {
-                            val body = DeviceBackup(vm.graph).export(ExportChoice.everything(includeAccounts = settings[DataPrefs.webDavIncludeAccounts]))
-                            // Leaving the page must not drop the new baseline of an upload already sent.
-                            withContext(NonCancellable) {
-                                sync.upload(config, body).also { result ->
-                                    if (result.isSuccess) vm.set(DataPrefs.webDavLastSyncAt, XtaTime.iso(Instant.now()))
+                Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(
+                        onClick = { runSmartSync() },
+                        enabled = !testing,
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(Res.string.settings_sync_now)) }
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        TextButton(
+                            onClick = {
+                                act {
+                                    val result = coordinator.uploadOnly(config, settings[DataPrefs.webDavIncludeAccounts])
+                                    if (result.outcome == WebDavOutcome.CONFLICT) {
+                                        conflictOpen = true
+                                        null
+                                    } else {
+                                        result
+                                    }
                                 }
-                            }
-                        }
-                    }, modifier = Modifier.weight(1f)) { Text(stringResource(Res.string.settings_sync_upload)) }
-                    TextButton(onClick = {
-                        act {
-                            val result = sync.download(config)
-                            if (result.isSuccess) {
-                                offer(result, acknowledge = true)
-                                null
-                            } else {
-                                result
-                            }
-                        }
-                    }, modifier = Modifier.weight(1f)) { Text(stringResource(Res.string.settings_sync_download)) }
+                            },
+                            enabled = !testing,
+                            modifier = Modifier.weight(1f),
+                        ) { Text(stringResource(Res.string.settings_sync_upload)) }
+                        TextButton(
+                            onClick = {
+                                act {
+                                    val result = coordinator.download(config)
+                                    if (result.isSuccess) {
+                                        offer(result, acknowledge = true)
+                                        null
+                                    } else {
+                                        result
+                                    }
+                                }
+                            },
+                            enabled = !testing,
+                            modifier = Modifier.weight(1f),
+                        ) { Text(stringResource(Res.string.settings_sync_download)) }
+                    }
                 }
             }
             TextButton(
                 onClick = {
                     act {
-                        val current = sync.download(config)
+                        val current = coordinator.download(config)
                         if (current.isSuccess) {
                             versions = withContext(Dispatchers.Default) { WebDavSync.versionsIn(current.body) }
                             null
@@ -514,10 +671,60 @@ internal fun SyncSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
                         }
                     }
                 },
-                enabled = !busy,
+                enabled = !busy && !testing,
                 modifier = Modifier.padding(horizontal = 8.dp),
             ) { Text(stringResource(Res.string.settings_sync_history)) }
+
+            if (syncState.history.isNotEmpty()) {
+                SettingsHeader(stringResource(Res.string.settings_sync_activity))
+                syncState.history.forEach { entry ->
+                    SyncActivityRow(entry, locale)
+                }
+            }
         }
+    }
+
+    if (conflictOpen) {
+        AlertDialog(
+            onDismissRequest = { conflictOpen = false },
+            title = { Text(stringResource(Res.string.settings_sync_conflict_title)) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(stringResource(Res.string.settings_sync_conflict_body))
+                    TextButton(
+                        onClick = {
+                            conflictOpen = false
+                            act {
+                                val result = coordinator.download(config)
+                                if (result.isSuccess) {
+                                    offer(result, acknowledge = true)
+                                    null
+                                } else {
+                                    result
+                                }
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(Res.string.settings_sync_download)) }
+                    TextButton(
+                        onClick = {
+                            conflictOpen = false
+                            act { coordinator.uploadOnly(config, settings[DataPrefs.webDavIncludeAccounts], force = true) }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(Res.string.settings_sync_conflict_overwrite), color = MaterialTheme.colorScheme.error) }
+                }
+            },
+            confirmButton = {
+                Button(onClick = {
+                    conflictOpen = false
+                    runSmartSync()
+                }) { Text(stringResource(Res.string.settings_sync_conflict_merge)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { conflictOpen = false }) { Text(stringResource(Res.string.settings_cancel)) }
+            },
+        )
     }
 
     versions?.let { list ->
@@ -532,7 +739,7 @@ internal fun SyncSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
                         TextButton(onClick = {
                             versions = null
                             act {
-                                val result = sync.downloadVersion(config, version)
+                                val result = coordinator.downloadVersion(config, version)
                                 if (result.isSuccess) {
                                     offer(result, acknowledge = false)
                                     null
@@ -551,9 +758,188 @@ internal fun SyncSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
 
     val downloaded = offered?.second
     RestoreDialog(offered?.first, vm.graph, snackbar, onClose = { offered = null }) {
-        // Only a confirmed restore becomes the baseline the next upload is checked against.
-        if (downloaded != null) sync.acknowledge(config, downloaded)
+        // Only a confirmed restore becomes the baseline the next upload is checked against, and updates sync telemetry.
+        coordinator.recordRestore(config, downloaded, settings[DataPrefs.webDavIncludeAccounts])
     }
+}
+
+/** Compact live sync indicator shown on Settings › Data and the main Settings list once WebDAV is configured. */
+@Composable
+internal fun SyncStatusBadge(vm: SettingsViewModel, size: Dp = 18.dp) {
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val syncState by vm.graph.webDavSyncState.state.collectAsStateWithLifecycle()
+    val syncing by vm.graph.webDavSync.syncing.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { vm.graph.webDavSyncState.load() }
+    val configured = WebDavConfig(
+        settings[DataPrefs.webDavUrl],
+        settings[DataPrefs.webDavUsername],
+        settings[DataPrefs.webDavPassword],
+    ).let { it.isComplete && it.address != null }
+    if (!configured) return
+    val last = XtaTime.parse(settings[DataPrefs.webDavLastSyncAt]) ?: XtaTime.parse(syncState.lastSuccessAt)
+    val failed = !syncing && syncState.lastAction == WebDavSyncAction.FAILED && syncState.lastError != null
+    when {
+        syncing -> CircularProgressIndicator(Modifier.size(size), strokeWidth = 2.dp)
+        failed -> Icon(Icons.Outlined.Warning, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(size))
+        last != null -> Icon(Icons.Outlined.CheckCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(size))
+    }
+}
+
+/** One-line live sync status summary for Settings rows when WebDAV is configured; null when not configured. */
+@Composable
+internal fun syncSummaryText(vm: SettingsViewModel): String? {
+    val settings by vm.settings.collectAsStateWithLifecycle()
+    val syncState by vm.graph.webDavSyncState.state.collectAsStateWithLifecycle()
+    val syncing by vm.graph.webDavSync.syncing.collectAsStateWithLifecycle()
+    LaunchedEffect(Unit) { vm.graph.webDavSyncState.load() }
+    val configured = WebDavConfig(
+        settings[DataPrefs.webDavUrl],
+        settings[DataPrefs.webDavUsername],
+        settings[DataPrefs.webDavPassword],
+    ).let { it.isComplete && it.address != null }
+    if (!configured) return null
+    val locale = currentLocale()
+    if (syncing) return stringResource(Res.string.settings_sync_syncing)
+    if (syncState.lastAction == WebDavSyncAction.FAILED && syncState.lastError != null) {
+        return stringResource(Res.string.settings_sync_failed_short, webDavMessage(WebDavResult(syncState.lastError!!, detail = syncState.lastDetail)))
+    }
+    val last = XtaTime.parse(settings[DataPrefs.webDavLastSyncAt]) ?: XtaTime.parse(syncState.lastSuccessAt)
+    if (last != null) {
+        val base = stringResource(Res.string.settings_sync_last, shortDateTime(last, locale))
+        return if (syncState.autoSync) "$base · ${stringResource(Res.string.settings_sync_auto_on)}" else base
+    }
+    return stringResource(Res.string.settings_sync_never)
+}
+
+@Composable
+private fun SyncStatusCard(
+    busy: Boolean,
+    lastSynced: Instant?,
+    state: WebDavSyncState,
+    host: String?,
+    locale: Locale,
+) {
+    val failed = !busy && state.lastAction == WebDavSyncAction.FAILED && state.lastError != null
+    Surface(
+        tonalElevation = 1.dp,
+        shape = MaterialTheme.shapes.medium,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+    ) {
+        Row(
+            modifier = Modifier.padding(14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            when {
+                busy -> CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                failed -> Icon(Icons.Outlined.Warning, null, tint = MaterialTheme.colorScheme.error)
+                lastSynced != null -> Icon(Icons.Outlined.CheckCircle, null, tint = MaterialTheme.colorScheme.primary)
+                else -> Icon(Icons.Outlined.Info, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    when {
+                        busy -> stringResource(Res.string.settings_sync_syncing)
+                        lastSynced != null -> stringResource(Res.string.settings_sync_last, shortDateTime(lastSynced, locale))
+                        else -> stringResource(Res.string.settings_sync_never)
+                    },
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                val subtitle = when {
+                    busy -> null
+                    failed -> webDavMessage(WebDavResult(state.lastError!!, detail = state.lastDetail))
+                    state.lastAction != null -> syncActionLabel(state.lastAction!!)
+                    else -> null
+                }
+                if (subtitle != null) {
+                    Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                val metaParts = buildList {
+                    if (!host.isNullOrBlank()) add(host)
+                    if (state.autoSync) add(stringResource(Res.string.settings_sync_auto_on))
+                }
+                if (metaParts.isNotEmpty()) {
+                    Text(
+                        metaParts.joinToString(" · "),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                val subs = state.lastSubscriptions
+                val groups = state.lastGroups
+                val saved = state.lastSavedPosts
+                val bytes = state.lastBytes
+                if (subs != null && groups != null && saved != null && bytes != null) {
+                    Text(
+                        stringResource(Res.string.settings_sync_summary_counts, subs, groups, saved, formatByteSize(bytes)),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SyncActivityRow(entry: WebDavSyncLogEntry, locale: Locale) {
+    val failed = entry.action == WebDavSyncAction.FAILED
+    val whenText = XtaTime.parse(entry.at)?.let { shortDateTime(it, locale) } ?: entry.at
+    val label = if (failed && entry.error != null) {
+        webDavMessage(WebDavResult(entry.error!!, detail = entry.detail))
+    } else {
+        syncActionLabel(entry.action)
+    }
+    val details = buildList {
+        add(whenText)
+        entry.bytes?.let { add(formatByteSize(it)) }
+    }.joinToString(" · ")
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        Icon(
+            if (failed) Icons.Outlined.Warning else Icons.Outlined.CheckCircle,
+            contentDescription = null,
+            tint = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+            modifier = Modifier.size(18.dp),
+        )
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+            Text(
+                label,
+                style = MaterialTheme.typography.bodyMedium,
+                color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
+            )
+            Text(
+                details,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun syncActionLabel(action: WebDavSyncAction): String = when (action) {
+    WebDavSyncAction.UP_TO_DATE -> stringResource(Res.string.settings_sync_up_to_date)
+    WebDavSyncAction.MERGED -> stringResource(Res.string.settings_sync_merged)
+    WebDavSyncAction.UPLOADED -> stringResource(Res.string.settings_sync_uploaded)
+    WebDavSyncAction.DOWNLOADED -> stringResource(Res.string.settings_sync_downloaded)
+    WebDavSyncAction.FAILED -> stringResource(Res.string.settings_sync_server_error)
+}
+
+@Composable
+private fun smartSyncMessage(result: SmartSyncResult): String = when (result) {
+    SmartSyncResult.UpToDate -> stringResource(Res.string.settings_sync_up_to_date)
+    SmartSyncResult.Uploaded -> stringResource(Res.string.settings_sync_uploaded)
+    SmartSyncResult.Downloaded -> stringResource(Res.string.settings_sync_downloaded)
+    SmartSyncResult.Merged -> stringResource(Res.string.settings_sync_merged)
+    is SmartSyncResult.Failed -> webDavMessage(result.result)
 }
 
 @Composable
