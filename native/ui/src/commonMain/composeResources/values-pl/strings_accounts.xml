@@ -15,4 +15,5 @@
     <string name="settings_diagnostics_paused">X uznał żądania za zautomatyzowane, przerwa do %1$s</string>
     <string name="home_notice_signed_out">%1$s wygląda na wylogowane — zaloguj się ponownie</string>
     <string name="home_notice_reads_paused">X uznał żądania za zautomatyzowane: wczytywanie z X wstrzymane do %1$s</string>
+    <string name="account_requests_only">Ukryte w kanałach · używane do zapytań</string>
 </resources>

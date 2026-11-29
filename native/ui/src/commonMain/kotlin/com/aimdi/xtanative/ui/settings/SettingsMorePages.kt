@@ -284,7 +284,9 @@ private fun AccountRow(account: XAccount, on: Boolean, locked: Boolean, rest: St
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             TipText(account.screenName ?: stringResource(Res.string.settings_unknown_username), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (locked) {
+            if (!on) {
+                TipText(stringResource(Res.string.account_requests_only), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            } else if (locked) {
                 TipText(stringResource(Res.string.home_filter_keep_one), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             if (rest != null) {

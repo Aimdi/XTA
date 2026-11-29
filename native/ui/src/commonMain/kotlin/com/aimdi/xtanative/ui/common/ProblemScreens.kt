@@ -69,8 +69,11 @@ import com.aimdi.xtanative.ui.generated.resources.retry
 import com.aimdi.xtanative.ui.generated.resources.settings_diagnostics
 import com.aimdi.xtanative.ui.generated.resources.signin_add_account
 import com.aimdi.xtanative.ui.search.DiscoverIcons
-import com.aimdi.xtanative.ui.settings.shortDateTime
 import java.time.Instant
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
+import java.util.Locale
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -89,7 +92,7 @@ val LocalProblemActions = staticCompositionLocalOf<ProblemActions?> { null }
 fun problemText(problem: Problem): String = when (problem) {
     Problem.NoAccount -> stringResource(Res.string.problem_no_account_title)
     Problem.RateLimited, is Problem.RateLimitedUntil -> stringResource(Res.string.problem_rate_limited)
-    is Problem.ReadsPaused -> stringResource(Res.string.home_notice_reads_paused, shortDateTime(Instant.ofEpochMilli(problem.until), currentLocale()))
+    is Problem.ReadsPaused -> stringResource(Res.string.home_notice_reads_paused, formatPauseUntil(problem.until, currentLocale()))
     Problem.Offline -> stringResource(Res.string.problem_offline)
     Problem.Signing -> stringResource(Res.string.problem_signing)
     is Problem.Refused -> stringResource(Res.string.problem_refused, problem.code)
@@ -121,7 +124,7 @@ fun ProblemView(problem: Problem, onRetry: () -> Unit, modifier: Modifier = Modi
         if (answered == null) {
             val paused = problem as? Problem.ReadsPaused
             StateBody(
-                if (paused != null) stringResource(Res.string.home_notice_reads_paused, shortDateTime(Instant.ofEpochMilli(paused.until), currentLocale()))
+                if (paused != null) stringResource(Res.string.home_notice_reads_paused, formatPauseUntil(paused.until, currentLocale()))
                 else detailsOf(look),
             )
         }
@@ -243,3 +246,6 @@ private fun detailsOf(look: ProblemLook): String = when (look) {
     ProblemLook.REQUEST_UNAVAILABLE, ProblemLook.HTTP -> stringResource(Res.string.problem_request_unavailable_text)
     ProblemLook.OTHER -> stringResource(Res.string.problem_other)
 }
+
+private fun formatPauseUntil(epochMillis: Long, locale: Locale): String =
+    DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(locale).withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(epochMillis))

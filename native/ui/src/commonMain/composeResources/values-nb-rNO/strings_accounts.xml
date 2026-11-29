@@ -15,4 +15,5 @@
     <string name="settings_diagnostics_paused">X anså forespørslene som automatiserte, pause til %1$s</string>
     <string name="home_notice_signed_out">%1$s ser ut til å være logget ut — logg inn på nytt</string>
     <string name="home_notice_reads_paused">X anså forespørslene som automatiserte: lesing fra X er satt på pause til %1$s</string>
+    <string name="account_requests_only">Skjult i strømmer · brukt til forespørsler</string>
 </resources>

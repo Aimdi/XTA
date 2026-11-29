@@ -53,6 +53,7 @@ import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.account_requests_only
 import com.aimdi.xtanative.ui.generated.resources.close
 import com.aimdi.xtanative.ui.generated.resources.home_feed_accounts
 import com.aimdi.xtanative.ui.generated.resources.home_feed_accounts_empty
@@ -154,11 +155,12 @@ internal fun HomeFilterSheet(ui: HomeUi, onApply: (HomeFilterDraft) -> Unit, onD
                     }
                 } else {
                     items(shownAccounts, key = { "a-" + it.id }) { account ->
+                        val on = account.id !in draft.accountsOff
                         FilterRow(
                             title = "@" + (account.screenName ?: account.id),
-                            subtitle = null,
-                            on = account.id !in draft.accountsOff,
-                            onToggle = { on -> draft = draft.toggled(groups = false, account.id, on) },
+                            subtitle = if (on) null else stringResource(Res.string.account_requests_only),
+                            on = on,
+                            onToggle = { next -> draft = draft.toggled(groups = false, account.id, next) },
                             onOnly = { draft = draft.only(groups = false, account.id, ids) },
                         ) {
                             Box(Modifier.size(32.dp).clip(CircleShape), contentAlignment = Alignment.Center) {

@@ -15,4 +15,5 @@
     <string name="settings_diagnostics_paused">X палічыў запыты аўтаматызаванымі, паўза да %1$s</string>
     <string name="home_notice_signed_out">%1$s, падобна, выйшаў з уліковага запісу — увайдзіце зноў</string>
     <string name="home_notice_reads_paused">X палічыў запыты аўтаматызаванымі: загрузка з X прыпынена да %1$s</string>
+    <string name="account_requests_only">Схавана ў стужках · выкарыстоўваецца для запытаў</string>
 </resources>

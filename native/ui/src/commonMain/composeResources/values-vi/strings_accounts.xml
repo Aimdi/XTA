@@ -15,4 +15,5 @@
     <string name="settings_diagnostics_paused">X cho rằng các yêu cầu là tự động, tạm nghỉ đến %1$s</string>
     <string name="home_notice_signed_out">%1$s có vẻ đã đăng xuất — hãy đăng nhập lại</string>
     <string name="home_notice_reads_paused">X cho rằng các yêu cầu là tự động: việc đọc X tạm dừng đến %1$s</string>
+    <string name="account_requests_only">Ẩn khỏi bảng tin · dùng cho yêu cầu</string>
 </resources>

@@ -10,9 +10,11 @@ import com.aimdi.xtanative.core.feed.KeywordAction
 import com.aimdi.xtanative.core.feed.LanguageAction
 import com.aimdi.xtanative.core.feed.MutedKeyword
 import com.aimdi.xtanative.core.session.Session
+import com.aimdi.xtanative.core.x.XAccount
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.core.x.model.XUser
 import com.aimdi.xtanative.store.saved.ProfileFilters
+import com.aimdi.xtanative.store.settings.AccountPrefs
 import com.aimdi.xtanative.store.settings.LanguageFilterAction
 import com.aimdi.xtanative.store.settings.PostsPrefs
 import com.aimdi.xtanative.store.settings.Settings
@@ -65,6 +67,22 @@ class GroupFeedRulesTest {
         assertEquals(rules, plan.shaping.rules)
         assertEquals(listOf("en"), plan.shaping.language.allowed)
         assertEquals("following", plan.key)
+    }
+
+    @Test
+    fun followingHidesTurnedOffSignedInAccountsByHandleWhileGroupsStayExplicit() {
+        val withAccounts = session.copy(
+            accounts = listOf(
+                XAccount("ct0-1", "User1", emptyMap()),
+                XAccount("ct0-2", "User2", emptyMap()),
+            ),
+        )
+        val settings = Settings().with(AccountPrefs.disabledAccountIds, listOf("ct0-1"))
+        val prefs = FeedPrefs.of(settings)
+        val followingPlan = GroupFeedRules.plan(withAccounts, prefs, null, emptySet())
+        assertEquals(listOf("2"), followingPlan.members.map { it.id }, "turned-off X account is hidden from Following")
+        val groupPlan = GroupFeedRules.plan(withAccounts, prefs, "g", emptySet())
+        assertEquals(listOf("1"), groupPlan.members.map { it.id }, "explicit group members stay visible")
     }
 
     @Test

@@ -265,7 +265,9 @@ class GroupFeedViewModel(
     private fun build(session: Session, settings: Settings, combined: CombinedGroups, plugins: Set<String>): GroupFeedUi {
         val feedSettings = session.settingsOf(key)
         val alsoRead = alsoReadOf(combined)
-        val memberIds = (if (groupId == null) session.feedMembers else session.membersOf(groupId, alsoRead)).mapTo(HashSet()) { it.id }
+        val prefs = FeedPrefs.of(settings)
+        val memberIds = (if (groupId == null) GroupFeedRules.visibleFollowingMembers(session, prefs.disabledAccountIds) else session.membersOf(groupId, alsoRead))
+            .mapTo(HashSet()) { it.id }
         val pluginMembers = groupId?.let { PluginMembers.of(session, it, alsoRead, plugins).values.sumOf { members -> members.size } } ?: 0
         return GroupFeedUi(
             loaded = true,
@@ -275,7 +277,7 @@ class GroupFeedViewModel(
             settings = feedSettings,
             includeReplies = feedSettings.includeReplies ?: session.includeReplies,
             includeReposts = feedSettings.includeReposts ?: session.includeReposts,
-            prefs = FeedPrefs.of(settings),
+            prefs = prefs,
             inDeck = groupId != null && groupId in session.deck,
             alsoRead = alsoRead,
             groups = GroupBoardModel.ordered(session.groups, settings[SubscriptionPrefs.groupsOrder], settings[SubscriptionPrefs.groupsAscending]),

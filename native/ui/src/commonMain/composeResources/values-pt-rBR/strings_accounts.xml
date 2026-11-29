@@ -15,4 +15,5 @@
     <string name="settings_diagnostics_paused">O X considerou as solicitações automatizadas, em pausa até %1$s</string>
     <string name="home_notice_signed_out">%1$s parece ter saído da conta — entre novamente</string>
     <string name="home_notice_reads_paused">O X considerou as solicitações automatizadas: a leitura do X está pausada até %1$s</string>
+    <string name="account_requests_only">Oculto nos feeds · usado para requisições</string>
 </resources>

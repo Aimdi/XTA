@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.ui.group
 
 import com.aimdi.xtanative.core.feed.ContentFilter
+import com.aimdi.xtanative.core.feed.FeedMember
 import com.aimdi.xtanative.core.feed.FeedProgress
 import com.aimdi.xtanative.core.feed.FeedSettings
 import com.aimdi.xtanative.core.feed.FeedSort
@@ -14,6 +15,7 @@ import com.aimdi.xtanative.core.feed.PostFacts
 import com.aimdi.xtanative.core.session.Session
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.store.saved.ProfileFilters
+import com.aimdi.xtanative.store.settings.AccountPrefs
 import com.aimdi.xtanative.store.settings.PostsPrefs
 import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.ui.feed.HiddenPosts
@@ -28,6 +30,7 @@ data class FeedPrefs(
     val zenPageCap: Int = 5,
     val readingPosition: Boolean = true,
     val hideUnrelatedWarning: Boolean = false,
+    val disabledAccountIds: Set<String> = emptySet(),
 ) {
     /** The zen feed's pages per session; null without zen mode. */
     val pageCap: Int? get() = zenPageCap.takeIf { zen }
@@ -40,6 +43,7 @@ data class FeedPrefs(
             zenPageCap = settings[PostsPrefs.zenPageCap],
             readingPosition = settings[PostsPrefs.rememberReadingPosition],
             hideUnrelatedWarning = settings[PostsPrefs.hideUnrelatedPostWarnings],
+            disabledAccountIds = settings[AccountPrefs.disabledAccountIds].toSet(),
         )
     }
 }
@@ -53,6 +57,18 @@ object GroupFeedRules {
     /** The thresholds offered for likes and reposts; 0 is off. */
     val THRESHOLDS = listOf(0, 10, 50, 100, 500, 1000)
 
+    /** Following members excluding any signed-in X accounts hidden from feeds ([disabledAccountIds]). */
+    fun visibleFollowingMembers(session: Session, disabledAccountIds: Set<String>): List<FeedMember> {
+        if (disabledAccountIds.isEmpty()) return session.feedMembers
+        val hiddenHandles = session.accounts
+            .filter { it.id in disabledAccountIds }
+            .mapNotNull { it.screenName?.trim()?.lowercase()?.ifEmpty { null } }
+            .toSet()
+        return session.feedMembers.filterNot { member ->
+            member.id in disabledAccountIds || member.screenName.lowercase() in hiddenHandles
+        }
+    }
+
     /**
      * [groupId]'s plan (the Following feed's for null, as XTA's Following is
      * its group `-1`), with [alsoRead] read alongside a group, the language
@@ -60,7 +76,12 @@ object GroupFeedRules {
      * ([hidden]) added, and the rules reading what X says of each post.
      */
     fun plan(session: Session, prefs: FeedPrefs, groupId: String?, alsoRead: Set<String>, hidden: ProfileFilters = ProfileFilters()): GroupFeedPlan {
-        val plan = session.feedPlan(groupId, groupId?.let { alsoRead - it }.orEmpty())
+        val base = session.feedPlan(groupId, groupId?.let { alsoRead - it }.orEmpty())
+        val plan = if (groupId == null && prefs.disabledAccountIds.isNotEmpty()) {
+            base.copy(members = visibleFollowingMembers(session, prefs.disabledAccountIds))
+        } else {
+            base
+        }
         val language = LanguageFilter(LanguageFilter.parseLanguages(prefs.languages), prefs.languageAction)
         return plan.copy(shaping = HiddenPosts.shaping(hidden, plan.shaping.copy(language = language, zen = prefs.zen, facts = XPostFacts)))
     }

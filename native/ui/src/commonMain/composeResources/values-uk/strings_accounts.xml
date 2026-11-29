@@ -15,4 +15,5 @@
     <string name="settings_diagnostics_paused">X визнав запити автоматизованими, пауза до %1$s</string>
     <string name="home_notice_signed_out">%1$s, схоже, вийшов з облікового запису — увійдіть знову</string>
     <string name="home_notice_reads_paused">X визнав запити автоматизованими: завантаження з X призупинено до %1$s</string>
+    <string name="account_requests_only">Приховано у стрічках · використовується для запитів</string>
 </resources>

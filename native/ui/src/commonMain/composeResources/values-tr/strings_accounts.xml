@@ -15,4 +15,5 @@
     <string name="settings_diagnostics_paused">X istekleri otomatik saydı; bekleme bitişi: %1$s</string>
     <string name="home_notice_signed_out">%1$s oturumu kapanmış görünüyor — yeniden giriş yapın</string>
     <string name="home_notice_reads_paused">X istekleri otomatik saydı: X okuması duraklatıldı, bitiş: %1$s</string>
+    <string name="account_requests_only">Akışlarda gizli · istekler için kullanılır</string>
 </resources>

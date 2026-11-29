@@ -15,7 +15,7 @@ fun AppGraph.feedConcurrency(): Int {
     return ChunkConcurrency.forAccounts(
         ChunkConcurrency.usableAccounts(
             accounts = sessions.state.value?.accounts.orEmpty(),
-            disabledIds = accountsOff,
+            disabledIds = emptySet(),
             broken = { accountHealth.read(it.id).resting(now) },
             searchLimited = { client.rateLimits.isLimited(it.id, searchPath, now) },
         ),

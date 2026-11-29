@@ -191,7 +191,7 @@
     <string name="settings_swipe_back_tilt_description">Ein Beitrag, den du zurückziehst, dreht sich um deinen Finger und schwingt mit deinem Tempo.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Ein Beitrag, den du zurückziehst, dreht sich um den Mauszeiger und schwingt mit deinem Tempo.</string>
     <string name="settings_accounts_empty">Konto hinzufügen, um Für dich zu laden.</string>
-    <string name="settings_accounts_description">Schalte Reservekonten aus, die du nur für höhere Ratenlimits behältst. „Für dich“ führt die Timelines eingeschalteter Konten zusammen; „Folge ich“ und Gruppen bevorzugen eingeschaltete Konten und greifen nur auf Reservekonten zurück, wenn die anderen gedrosselt oder pausiert sind. Kommentare und Profile können bei Bedarf ebenfalls jedes Konto nutzen.</string>
+    <string name="settings_accounts_description">Schalte Konten aus, die du in „Für dich“ und „Folge ich“ nicht sehen möchtest. Ausgeschaltete Konten bleiben aus deinen Feeds ausgeblendet, liefern aber weiterhin voll ihre Anfragen und Ratenlimits.</string>
     <string name="settings_account_delete_confirm">Von @%1$s abmelden? XTA vergisst die Sitzung auf diesem Gerät – das lässt sich nicht rückgängig machen.</string>
     <string name="settings_delete">Löschen</string>
     <string name="settings_unknown_username">Unbekannter Benutzername</string>

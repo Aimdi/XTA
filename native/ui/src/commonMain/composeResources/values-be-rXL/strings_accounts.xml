@@ -15,4 +15,5 @@
     <string name="settings_diagnostics_paused">X paličyŭ zapyty aŭtamatyzavanymi, paŭza da %1$s</string>
     <string name="home_notice_signed_out">%1$s, padobna, vyjšaŭ z ulikovaha zapisu — uvajdzicie znoŭ</string>
     <string name="home_notice_reads_paused">X paličyŭ zapyty aŭtamatyzavanymi: zahruzka z X prypyniena da %1$s</string>
+    <string name="account_requests_only">Schavana ŭ stužkach · vykarystoŭvajecca dlia zapytaŭ</string>
 </resources>

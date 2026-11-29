@@ -15,4 +15,5 @@
     <string name="settings_diagnostics_paused">O X considerou os pedidos automatizados, em pausa até %1$s</string>
     <string name="home_notice_signed_out">%1$s parece ter terminado sessão — inicie sessão novamente</string>
     <string name="home_notice_reads_paused">O X considerou os pedidos automatizados: a leitura do X está em pausa até %1$s</string>
+    <string name="account_requests_only">Oculto nos feeds · usado para pedidos</string>
 </resources>

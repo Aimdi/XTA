@@ -15,4 +15,5 @@
     <string name="settings_diagnostics_paused">اعتبر X طلباته آلية، متوقف حتى %1$s</string>
     <string name="home_notice_signed_out">يبدو أن %1$s سجّل الخروج — سجّل الدخول مجددًا</string>
     <string name="home_notice_reads_paused">اعتبر X الطلبات آلية: القراءة من X متوقفة حتى %1$s</string>
+    <string name="account_requests_only">مخفي من الخلاصات · يُستخدم للطلبات</string>
 </resources>

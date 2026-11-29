@@ -15,4 +15,5 @@
     <string name="settings_diagnostics_paused">X taksis la petojn aŭtomataj, paŭzo ĝis %1$s</string>
     <string name="home_notice_signed_out">%1$s ŝajne elsalutis — ensalutu denove</string>
     <string name="home_notice_reads_paused">X taksis la petojn aŭtomataj: legado de X paŭzas ĝis %1$s</string>
+    <string name="account_requests_only">Kaŝita en fluoj · uzata por petoj</string>
 </resources>

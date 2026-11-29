@@ -15,4 +15,5 @@
     <string name="settings_diagnostics_paused">X ने इसके अनुरोधों को स्वचालित माना, %1$s तक विराम</string>
     <string name="home_notice_signed_out">%1$s साइन आउट लगता है — फिर से साइन इन करें</string>
     <string name="home_notice_reads_paused">X ने अनुरोधों को स्वचालित माना: X से पढ़ना %1$s तक रुका है</string>
+    <string name="account_requests_only">फ़ीड से छिपाया गया · अनुरोधों के लिए उपयोग</string>
 </resources>

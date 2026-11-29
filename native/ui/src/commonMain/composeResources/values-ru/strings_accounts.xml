@@ -15,4 +15,5 @@
     <string name="settings_diagnostics_paused">X счёл запросы автоматическими, пауза до %1$s</string>
     <string name="home_notice_signed_out">%1$s, похоже, вышел из аккаунта — войдите снова</string>
     <string name="home_notice_reads_paused">X счёл запросы автоматическими: загрузка из X приостановлена до %1$s</string>
+    <string name="account_requests_only">Скрыт в лентах · используется для запросов</string>
 </resources>
