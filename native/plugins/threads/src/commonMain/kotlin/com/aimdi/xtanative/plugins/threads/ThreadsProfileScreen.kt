@@ -177,8 +177,9 @@ internal fun ThreadsProfileScreen(app: ThreadsApp, username: String) {
                 ProfileActions(app, url, onSearch = { searching = true })
             }
         },
+        modifier = shortcuts,
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).then(shortcuts)) {
+        Box(Modifier.fillMaxSize().padding(padding)) {
             val showingKept = state.value == null && page != null
             val problem = state.problem?.let { ThreadsFailures.profile(it, currentLanguage()) }
             when {
@@ -196,7 +197,13 @@ internal fun ThreadsProfileScreen(app: ThreadsApp, username: String) {
                 )
             }
             if (page?.profile != null) {
-                ReloadStatus(state.loading && showingKept, problem, onRetry = { model.page.load(force = true) }, updating = state.value == null && kept != null)
+                ReloadStatus(
+                    state.loading && showingKept,
+                    problem,
+                    onRetry = { model.page.load(force = true) },
+                    updating = state.value == null && kept != null,
+                    retryAfter = state.problem?.let(ThreadsFailures::retryBlockedUntil),
+                )
             }
             NoticeHost(app.notices)
         }
@@ -308,6 +315,7 @@ private fun ProfileBody(
         Unit
     }
     val firstPage = when {
+        tab == ProfileTab.REPLIES -> replies.value?.items?.size ?: 0
         tab == ProfileTab.REPOSTS -> reposts.value?.items?.size ?: 0
         mediaTab && ownMedia.isNotEmpty() -> media.value?.items?.size ?: 0
         else -> read.posts.size

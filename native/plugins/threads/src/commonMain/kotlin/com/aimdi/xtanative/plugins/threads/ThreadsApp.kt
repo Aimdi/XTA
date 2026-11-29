@@ -663,6 +663,8 @@ internal class ThreadsApp(val host: PluginHost) {
     /** Clears cached feeds, profiles, conversations and in-memory reader caches without touching follows, likes, topics, notes or session. */
     suspend fun clearCache() {
         reader.forget()
+        forYou.forget()
+        forYouPlace = ThreadsPlace()
         failedNow.value = emptyList()
         attemptKept { profiles.clear() }
         attemptKept { conversations.clear() }

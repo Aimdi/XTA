@@ -189,10 +189,10 @@ object ThreadsParser {
         val url = when {
             rawUrl.isNotEmpty() -> ThreadsLinks.unwrapOutbound(rawUrl)
             display == null -> ""
-            display.startsWith("http") -> display
+            display.startsWith("https://", ignoreCase = true) || display.startsWith("http://", ignoreCase = true) -> display
             else -> "https://$display"
         }
-        if (url.isEmpty()) return null
+        if (url.isEmpty() || (!url.startsWith("https://", ignoreCase = true) && !url.startsWith("http://", ignoreCase = true))) return null
         return ThreadsLinkCard(
             url = url,
             title = title,
@@ -314,7 +314,8 @@ object ThreadsParser {
 
     private fun linkTarget(uri: String?): String? {
         val value = uri?.trim()?.ifEmpty { null } ?: return null
-        return ThreadsLinks.unwrapOutbound(value).takeIf(ThreadsLinks::hasScheme)
+        val target = ThreadsLinks.unwrapOutbound(value)
+        return target.takeIf { it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true) }
     }
 
     private fun tagTarget(tag: J, text: String): String? =

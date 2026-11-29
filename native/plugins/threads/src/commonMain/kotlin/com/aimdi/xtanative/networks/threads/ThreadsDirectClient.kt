@@ -125,7 +125,7 @@ class ThreadsDirectClient(
         val current = session()
         if (!current.hasDirectAuth) throw ThreadsException(NOT_CONFIGURED, "no direct session")
         if (current.hasCookies) return currentUser().username
-        return followingTimeline(limit = 1).items.firstOrNull()?.handle ?: "ok"
+        return followingTimeline(limit = 1, fresh = true).items.firstOrNull()?.handle ?: "ok"
     }
 
     /** The account the pasted cookies sign in as. */
@@ -133,7 +133,7 @@ class ThreadsDirectClient(
         val current = requireCookies()
         val url = ThreadsLinks.web("/api/v1/accounts/current_user/", listOf("edit" to "true"))
         return ThreadsParser.profile(sessionRead(url, cookieHeaders(current))["user"])
-            ?: throw ThreadsException(UNREACHABLE, "current_user missing user")
+            ?: throw ThreadsException(UNREACHABLE, "current_user missing user", manual = true)
     }
 
     /**
@@ -272,17 +272,19 @@ class ThreadsDirectClient(
         guestPage(url)
     } catch (e: ThreadsException) {
         if (e.failure != SIGN_IN_REQUIRED || !session().hasCookies || coroutineContext[ThreadsBackground.Key] != null) throw e
-        sessionPage(url)
+        sessionPage(url, followSafeRedirects = true)
     }
 
     /**
      * A page of threads.com as the signed-in reader's browser is shown it:
      * a session read, through the guard, sent as a browser opens a page
      * (the cookies, no API header). A redirect to a challenge parks the
-     * session and one to sign-in signs it out; any other is a page Meta
-     * does not have for this account.
+     * session and one to sign-in signs it out; when [followSafeRedirects] is
+     * true (e.g. short `/t/CODE` links), same-host HTTPS redirects to non-root
+     * paths are followed; any other redirect is a page Meta does not have for
+     * this account.
      */
-    private suspend fun sessionPage(url: HttpUrl): String {
+    private suspend fun sessionPage(url: HttpUrl, followSafeRedirects: Boolean = false): String {
         val current = requireCookies()
         val headers = mapOf(
             "User-Agent" to pinned().webUserAgent,
@@ -290,13 +292,29 @@ class ThreadsDirectClient(
             "Accept-Language" to ACCEPT_LANGUAGE,
             "Cookie" to ThreadsSession.REQUIRED_COOKIES.joinToString("; ") { "$it=${current.cookies[it]}" },
         )
-        val response = sendSession(url, paging = false) { http.get(url, headers, followRedirects = false) }
-        if (response.code in REDIRECTS) {
-            when (response.header("Location")?.let(url::resolve)?.let(ThreadsAccountSignals::ofRedirect)) {
-                ThreadsSignal.CHALLENGE -> throw parked(url, response)
-                ThreadsSignal.SIGNED_OUT -> throw signedOut(url, response.code)
-                else -> throw ThreadsException(NO_SUCH_FEED, "$url: sent elsewhere", response.code, manual = true)
+        val response = sendSession(url, paging = false) {
+            var at = url
+            var answer: XResponse? = null
+            val maxHops = if (followSafeRedirects) MAX_REDIRECTS else 0
+            for (hop in 0..maxHops) {
+                val res = http.get(at, headers, followRedirects = false)
+                if (res.code !in REDIRECTS) {
+                    answer = res
+                    break
+                }
+                val next = res.header("Location")?.let(at::resolve)
+                when (next?.let(ThreadsAccountSignals::ofRedirect)) {
+                    ThreadsSignal.CHALLENGE -> throw parked(url, res)
+                    ThreadsSignal.SIGNED_OUT -> throw signedOut(url, res.code)
+                    else -> {
+                        val safeHop = followSafeRedirects && next != null && next.scheme == "https" &&
+                            next.host.equals(url.host, ignoreCase = true) && next.pathSegments.any { it.isNotEmpty() }
+                        if (!safeHop) throw ThreadsException(NO_SUCH_FEED, "$url: sent elsewhere", res.code, manual = true)
+                        at = next
+                    }
+                }
             }
+            answer ?: throw ThreadsException(UNREACHABLE, "$url: too many redirects", manual = true)
         }
         return when (response.code) {
             200 -> response.body
@@ -382,7 +400,7 @@ class ThreadsDirectClient(
             }
         }
         checkSession(response, url)
-        return decodeJson(response, url)
+        return decodeJson(response, url, manual = true)
     }
 
     /**
@@ -435,7 +453,7 @@ class ThreadsDirectClient(
                     current.hasCookies -> sessionRead(ThreadsLinks.web(path, params), inLanguage(cookieHeaders(current)), paging)
                     else -> sessionRead(ThreadsLinks.address(INSTAGRAM, path, params), inLanguage(bearerHeaders(checkNotNull(token), deviceId())), paging)
                 }
-                if (!accepts(body)) throw ThreadsException(NO_SUCH_FEED, "$path: not $kind")
+                if (!accepts(body)) throw ThreadsException(NO_SUCH_FEED, "$path: not $kind", manual = true)
                 synchronized(keeping) { answeringPaths[kind] = index }
                 return body
             } catch (e: ThreadsException) {
@@ -511,7 +529,7 @@ class ThreadsDirectClient(
         val id = resolveUserId(handle)
         val url = ThreadsLinks.web("/api/v1/users/$id/info/")
         return ThreadsParser.profile(sessionRead(url, cookieHeaders(current))["user"])
-            ?: throw ThreadsException(NO_SUCH_FEED, "profile missing: @$handle")
+            ?: throw ThreadsException(NO_SUCH_FEED, "profile missing: @$handle", manual = true)
     }
 
     /**
@@ -769,8 +787,9 @@ class ThreadsDirectClient(
     suspend fun guestMedia(handle: String): Page<ThreadsPost> {
         val key = handle.trim().lowercase()
         val page = openedPage(profileUrl(key, "media"))
-        val posts = withContext(Dispatchers.Default) { ThreadsPages.media(ThreadsPages.chains(page), key) }
-        return Page(posts, ThreadsNextPages.first(page) { "MediaTab" in it.query.orEmpty() }?.encoded())
+        return withContext(Dispatchers.Default) {
+            Page(ThreadsPages.media(ThreadsPages.chains(page), key), ThreadsNextPages.first(page) { "MediaTab" in it.query.orEmpty() }?.encoded())
+        }
     }
 
     /**
@@ -1167,7 +1186,7 @@ class ThreadsDirectClient(
     private suspend fun sessionRead(url: HttpUrl, headers: Map<String, String>, paging: Boolean = false): J {
         val response = sendSession(url, paging) { sessionFollowed(url, headers) }
         checkSession(response, url)
-        return decodeJson(response, url)
+        return decodeJson(response, url, manual = true)
     }
 
     /** [url]'s answer with its redirects followed; one to a challenge parks the session, one to the sign-in page signs it out. */
@@ -1180,7 +1199,12 @@ class ThreadsDirectClient(
             when (ThreadsAccountSignals.ofRedirect(next)) {
                 ThreadsSignal.CHALLENGE -> throw parked(url, response)
                 ThreadsSignal.SIGNED_OUT -> throw signedOut(url, response.code)
-                else -> at = next
+                else -> {
+                    if (next.scheme != "https" || !next.host.equals(url.host, ignoreCase = true)) {
+                        throw ThreadsException(UNREACHABLE, "$url: unsafe redirect", response.code, manual = true)
+                    }
+                    at = next
+                }
             }
         }
         throw ThreadsException(UNREACHABLE, "$url: too many redirects", manual = true)
@@ -1270,14 +1294,12 @@ class ThreadsDirectClient(
      * tried again on its own.
      */
     private fun checkSession(response: XResponse, url: HttpUrl) {
-        val body = response.body
-        val loginRequired = "login_required" in body || "logout_reason" in body
-        val signal = ThreadsAccountSignals.ofAnswer(response.code, body)
+        val signal = ThreadsAccountSignals.ofAnswer(response.code, response.body)
         when {
-            response.code == 429 || "Please wait a few minutes" in body || signal == ThreadsSignal.THROTTLE ->
+            response.code == 429 || signal == ThreadsSignal.THROTTLE ->
                 throw ThreadsException(THROTTLED, "$url: rate limited", response.code, retryAt = guard.warned(retryAfter(response)))
             signal == ThreadsSignal.CHALLENGE -> throw parked(url, response)
-            loginRequired -> {
+            signal == ThreadsSignal.LOGIN_REQUIRED -> {
                 guard.warned(retryAfter(response))
                 throw ThreadsException(SESSION_SUSPENDED, "$url: ${response.code}", response.code)
             }
@@ -1300,8 +1322,8 @@ class ThreadsDirectClient(
 
     private fun retryAfter(response: XResponse): Long? = ThreadsAccountSignals.retryAfter(response.header("Retry-After"), clock())
 
-    private fun decodeJson(response: XResponse, url: HttpUrl): J =
-        ThreadsJson.decode(response.body)?.let { J(it) } ?: throw ThreadsException(UNREACHABLE, "$url: not JSON", response.code)
+    private fun decodeJson(response: XResponse, url: HttpUrl, manual: Boolean = false): J =
+        ThreadsJson.decode(response.body)?.let { J(it) } ?: throw ThreadsException(UNREACHABLE, "$url: not JSON", response.code, manual = manual)
 
     /**
      * A guest read Meta refused for now: every guest read rests until Meta's
@@ -1325,7 +1347,7 @@ class ThreadsDirectClient(
     private suspend fun searchUserId(handle: String): String = searchUsers(handle).items
         .filter { it.username.lowercase() == handle.lowercase() }
         .firstNotNullOfOrNull { it.pk.ifEmpty { null } ?: it.id.ifEmpty { null } }
-        ?: throw ThreadsException(NO_SUCH_FEED, "user not found: $handle")
+        ?: throw ThreadsException(NO_SUCH_FEED, "user not found: $handle", manual = true)
 
     /** The headers this session was first sent, kept for its life ([ThreadsAccountGuard.headers]). */
     private fun pinned(): ThreadsSessionHeaders = guard.headers { ThreadsSessionHeaders.of(repairs()) }

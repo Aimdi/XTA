@@ -85,4 +85,16 @@ class ThreadsPeopleViewTest {
         assertEquals(ThreadsRoute.Likers("181", post.url), ThreadsRoutes.parse(ThreadsRoutes.likers("181", post.url)))
         assertNull(ThreadsRoutes.parse("likers?id=abc"))
     }
+
+    @Test
+    fun notFollowedFilterWithEmptySearchShowsNoMatchRatherThanEmpty() {
+        assertEquals(
+            ThreadsPeopleView.Body.NO_MATCH,
+            ThreadsPeopleView.body(signedIn = true, read = true, problem = false, people = 0, typed = "", filtered = true),
+        )
+        assertEquals(
+            ThreadsPeopleView.Body.EMPTY,
+            ThreadsPeopleView.body(signedIn = true, read = true, problem = false, people = 0, typed = "", filtered = false),
+        )
+    }
 }

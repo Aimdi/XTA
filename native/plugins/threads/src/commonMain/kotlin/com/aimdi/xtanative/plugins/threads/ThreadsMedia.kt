@@ -152,7 +152,7 @@ private fun StripDots(shown: Int, count: Int) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MediaTile(item: MediaItem, place: Int, count: Int, modifier: Modifier, onHold: () -> Unit, onClick: () -> Unit) {
-    if (item.kind != MediaItem.Kind.PHOTO) return MediaTiles(listOf(item), onOpen = { onClick() }, modifier = modifier, playing = true)
+    if (item.kind != MediaItem.Kind.PHOTO) return MediaTiles(listOf(item), onOpen = { onClick() }, modifier = modifier.onContextClick(onHold), playing = true)
     var describing by remember { mutableStateOf(false) }
     val description = item.description
     val named = description ?: if (count > 1) pluginString(Strings.media_picture_of, place, count) else pluginString(Strings.media_picture)

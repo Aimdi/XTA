@@ -150,4 +150,20 @@ class ThreadsLinksTest {
         assertEquals("https://example.org/m", ThreadsLinks.unwrapOutbound("https://lm.threads.net/?u=https%3A%2F%2Fexample.org%2Fm"))
         assertEquals("https://l.threads.com/?u=javascript%3Aalert(1)", ThreadsLinks.unwrapOutbound("https://l.threads.com/?u=javascript%3Aalert(1)"))
     }
+
+    @Test
+    fun schemelessProfileLinksOpenProfileWhileSiteAndCommunityLinksDoNot() {
+        assertEquals(ThreadsQuery.Profile("zuck"), ThreadsQuery.of("threads.com/@zuck"))
+        assertEquals("zuck", ThreadsLinks.normaliseHandle("threads.com/@zuck"))
+        assertNull(ThreadsLinks.normaliseHandle("https://www.threads.com/communities/123"))
+        assertNull(ThreadsLinks.normaliseHandle("https://www.threads.com/settings"))
+        assertNull(ThreadsLinks.shortcode("https://mythreads.example.com/@a/post/ABC"))
+        assertNull(ThreadsLinks.canonicalPostUrl("https://mythreads.example.com/@a/post/ABC"))
+        val community = ThreadsQuery.of("https://www.threads.com/communities/123")
+        assertIs<ThreadsQuery.Words>(community)
+        assertNull(community.profile)
+        val settings = ThreadsQuery.of("https://www.threads.com/settings")
+        assertIs<ThreadsQuery.Words>(settings)
+        assertNull(settings.profile)
+    }
 }

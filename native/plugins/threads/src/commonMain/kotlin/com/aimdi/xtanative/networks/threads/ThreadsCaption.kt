@@ -14,7 +14,7 @@ object ThreadsCaption {
     private val mention = Regex("""(?<![A-Za-z0-9_])@([A-Za-z0-9._]{0,29}[A-Za-z0-9_])""")
     private val address = Regex("""https?://[^\s\p{Z}<>]+""", RegexOption.IGNORE_CASE)
     private val tag = Regex("""(?<![\p{L}\p{N}_&/#])#([\p{L}\p{N}_]{1,50})""")
-    private const val trailingPunctuation = ".,);]!?\"'"
+    private const val trailingPunctuation = ".,;!?\"'"
 
     /** The caption as runs to draw: [fragments] when Meta sent them, else plain text around the hits a pattern finds. */
     fun runs(text: String, fragments: List<ThreadsTextFragment>): List<ThreadsTextFragment> {
@@ -39,8 +39,22 @@ object ThreadsCaption {
             tag.findAll(text).map { Hit(it.range.first, it.range.last + 1, it.groupValues[1], Kind.TAG) }
         ).sortedBy { it.start }.toList()
 
-    /** [raw] without the punctuation a sentence puts after an address. */
-    fun trimUrl(raw: String): String = raw.trimEnd { it in trailingPunctuation }
+    /** [raw] without the punctuation a sentence puts after an address, keeping balanced `()` / `[]` inside URLs. */
+    fun trimUrl(raw: String): String {
+        var end = raw.length
+        while (end > 0) {
+            val ch = raw[end - 1]
+            val drop = when (ch) {
+                in trailingPunctuation -> true
+                ')' -> raw.take(end).count { it == ')' } > raw.take(end).count { it == '(' }
+                ']' -> raw.take(end).count { it == ']' } > raw.take(end).count { it == '[' }
+                else -> false
+            }
+            if (!drop) break
+            end--
+        }
+        return raw.substring(0, end)
+    }
 
     private fun linkHit(start: Int, url: String) = Hit(start, start + url.length, url, Kind.LINK)
 }

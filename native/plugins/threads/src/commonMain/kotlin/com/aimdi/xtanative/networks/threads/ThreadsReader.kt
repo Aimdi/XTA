@@ -116,11 +116,12 @@ class ThreadsReader(
         force: Boolean = false,
         onPartial: ((List<ThreadsPost>) -> Unit)? = null,
     ): List<ThreadsPost> {
-        if (handles.isEmpty()) return emptyList()
+        val keys = handles.map(::normalHandle).filter { it.isNotEmpty() }.distinct()
+        if (keys.isEmpty()) return emptyList()
         forgetOnCredentialChange()
         val current = direct.currentSession
         return accounts.merge(
-            accounts.prioritize(handles),
+            accounts.prioritize(keys),
             fetcher(current),
             forceRefresh = force,
             maxFetches = if (current.useSessionApis) SESSION_ACCOUNTS_PER_LOAD else ACCOUNTS_PER_LOAD,
@@ -190,11 +191,12 @@ class ThreadsReader(
     suspend fun repostsPage(handle: String): Page<ThreadsPost> = attempt { direct.guestReposts(handle) } ?: Page(emptyList(), null)
 
     /** How many of [handles] a load would still have to ask Meta for; an account found missing or private is not among them. */
-    fun pending(handles: List<String>): Int = accounts.pendingCount(handles)
+    fun pending(handles: List<String>): Int = accounts.pendingCount(handles.map(::normalHandle).filter { it.isNotEmpty() }.distinct())
 
     /** [handles] whose last read failed, in their order, with why. */
     fun failures(handles: List<String>): List<ThreadsAccountFailure> =
-        accounts.failures(handles).map { (handle, failure) -> ThreadsAccountFailure.of(handle, failure.error, Instant.ofEpochMilli(failure.at)) }
+        accounts.failures(handles.map(::normalHandle).filter { it.isNotEmpty() }.distinct())
+            .map { (handle, failure) -> ThreadsAccountFailure.of(handle, failure.error, Instant.ofEpochMilli(failure.at)) }
 
     /**
      * [handle] read again now, past its ten minutes and what it failed with
@@ -202,9 +204,10 @@ class ThreadsReader(
      * spacing paces it as any read.
      */
     suspend fun retry(handle: String): List<ThreadsPost> {
+        val key = normalHandle(handle)
         forgetOnCredentialChange()
-        accounts.forgetFailure(handle)
-        return accounts.merge(listOf(handle), fetcher(direct.currentSession), forceRefresh = true)
+        accounts.forgetFailure(key)
+        return accounts.merge(listOf(key), fetcher(direct.currentSession), forceRefresh = true)
     }
 
     /** When each account last answered, to keep beside a saved feed. */
@@ -215,8 +218,10 @@ class ThreadsReader(
      * says: within ten minutes of [at] it is not asked again.
      */
     fun remember(handle: String, posts: List<ThreadsPost>, at: Instant) {
+        val key = normalHandle(handle)
+        if (key.isEmpty()) return
         forgetOnCredentialChange()
-        accounts.seed(handle, posts, at.toEpochMilli())
+        accounts.seed(key, posts, at.toEpochMilli())
     }
 
     /** Forgets every account's threads, and their reposts and the topics' posts. */
@@ -224,6 +229,8 @@ class ThreadsReader(
         accounts.clear()
         extras.clear()
     }
+
+    private fun normalHandle(handle: String): String = handle.trim().removePrefix("@").lowercase()
 
     /**
      * [handle]'s card and threads, read together. The card comes from the public
@@ -233,18 +240,19 @@ class ThreadsReader(
      * it is known, so a screen draws the header while the threads still come.
      */
     suspend fun profile(handle: String, force: Boolean = false, onCard: ((ThreadsProfile) -> Unit)? = null): ThreadsProfilePage {
-        if (handle.isEmpty()) throw ThreadsException(ThreadsFailure.NO_SUCH_FEED, "empty handle")
+        val key = normalHandle(handle)
+        if (key.isEmpty()) throw ThreadsException(ThreadsFailure.NO_SUCH_FEED, "empty handle")
         return coroutineScope {
-            val card = async { resolveProfile(handle, force)?.also { onCard?.invoke(it) } }
-            val read = async { readPosts(handle, force) }
+            val card = async { resolveProfile(key, force)?.also { onCard?.invoke(it) } }
+            val read = async { readPosts(key, force) }
             val profile = card.await()
             val (guest, error) = read.await()
-            val posts = guest.ifEmpty { followedPrivately(handle, error) }
+            val posts = guest.ifEmpty { followedPrivately(key, error) }
             // A card alone, its threads lost to a throttle or the network, is a read that failed: what was kept stays, and says why.
             if (posts.isEmpty() && error != null && !ThreadsTrouble.settles(error)) throw error
-            val resolved = profile ?: ThreadsProfile.fromPosts(handle, posts)
+            val resolved = profile ?: ThreadsProfile.fromPosts(key, posts)
             if (resolved == null && posts.isEmpty()) throw error ?: ThreadsException(ThreadsFailure.NO_SUCH_FEED, "profile missing")
-            ThreadsProfilePage(resolved, posts, next = direct.profileNext(handle))
+            ThreadsProfilePage(resolved, posts, next = direct.profileNext(key))
         }
     }
 

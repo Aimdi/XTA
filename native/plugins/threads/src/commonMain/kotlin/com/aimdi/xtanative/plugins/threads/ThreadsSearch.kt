@@ -46,6 +46,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.threads.ThreadsDiscovery
@@ -202,7 +204,11 @@ internal fun ThreadsSearchSheet(app: ThreadsApp, initial: String?, onDismiss: ()
             }
         }
     }
-    LaunchedEffect(Unit) { if (initial?.isNotBlank() == true) search(initial) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        if (initial?.isNotBlank() == true) search(initial)
+        runCatching { focus.requestFocus() }
+    }
     PluginSheet(onDismissRequest = onDismiss, sheetState = rememberPluginSheetState(alwaysFull = true)) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.7f).imePadding()) {
             OutlinedTextField(
@@ -211,10 +217,17 @@ internal fun ThreadsSearchSheet(app: ThreadsApp, initial: String?, onDismiss: ()
                 singleLine = true,
                 placeholder = { Text(pluginString(Strings.search_posts_hint)) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = { IconTip(pluginString(Strings.search)) { IconButton(onClick = { search(text) }) { Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = pluginString(Strings.search)) } } },
+                trailingIcon = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (text.isNotEmpty()) {
+                            IconTip(pluginString(Strings.clear)) { IconButton(onClick = { text = ""; listed = null }) { Icon(Icons.Filled.Close, contentDescription = pluginString(Strings.clear)) } }
+                        }
+                        IconTip(pluginString(Strings.search)) { IconButton(onClick = { search(text) }) { Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = pluginString(Strings.search)) } }
+                    }
+                },
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { search(text) }),
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp).focusRequester(focus),
             )
             if (!withSession) NoteText(pluginString(Strings.search_guest_posts_hint), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
             Box(Modifier.weight(1f)) {

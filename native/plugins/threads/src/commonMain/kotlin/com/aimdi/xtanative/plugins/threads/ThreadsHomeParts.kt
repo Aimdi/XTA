@@ -29,6 +29,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -68,6 +69,7 @@ import com.aimdi.xtanative.ui.plugins.rememberPluginSheetState
 import com.aimdi.xtanative.ui.plugins.rememberSheetClose
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.common.XIcons
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import kotlin.math.ceil
 
@@ -133,7 +135,7 @@ private fun FollowingSheet(app: ThreadsApp, onAdd: () -> Unit, onDismiss: () -> 
     val rows by app.accounts.state.collectAsState()
     val topics by app.topics.state.collectAsState()
     val prefs by app.prefs.collectAsState()
-    val signedIn = ThreadsPeopleView.signedIn(ThreadsSessions.of(prefs))
+    val hasCookies = ThreadsSessions.of(prefs).hasCookies
     val accounts = remember(rows) { ThreadsAccounts.accounts(rows) }
     val followedTopics = topics.orEmpty()
     var filter by rememberSaveable { mutableStateOf("") }
@@ -218,20 +220,30 @@ private fun FollowingSheet(app: ThreadsApp, onAdd: () -> Unit, onDismiss: () -> 
                 }
             }
             item(key = "add") { SheetRow(ThreadsIcons.PersonAdd, pluginString(Strings.add_account)) { closeSheet { onAdd() } } }
-            if (signedIn && !importing) {
+            if (hasCookies) {
                 item(key = "import") {
-                    SheetRow(PostIcons.People, pluginString(Strings.import_follows)) {
-                        importing = true
-                        scope.launch {
-                            try {
-                                val added = app.importFollows()
-                                app.host.tell(
-                                    if (added > 0) Strings.imported_follows.get(lang, added) else Strings.imported_follows_none.get(lang),
-                                )
-                            } catch (e: Exception) {
-                                app.host.tell(ThreadsFailures.profile(e, lang))
-                            } finally {
-                                importing = false
+                    if (importing) {
+                        ListItem(
+                            leadingContent = { CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp) },
+                            headlineContent = { Text(pluginString(Strings.import_follows)) },
+                            colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        )
+                    } else {
+                        SheetRow(PostIcons.People, pluginString(Strings.import_follows)) {
+                            importing = true
+                            scope.launch {
+                                try {
+                                    val added = app.importFollows()
+                                    app.host.tell(
+                                        if (added > 0) Strings.imported_follows.get(lang, added) else Strings.imported_follows_none.get(lang),
+                                    )
+                                } catch (e: CancellationException) {
+                                    throw e
+                                } catch (e: Exception) {
+                                    app.host.tell(ThreadsFailures.profile(e, lang))
+                                } finally {
+                                    importing = false
+                                }
                             }
                         }
                     }
@@ -261,26 +273,28 @@ internal fun UnfollowDialog(handle: String, onConfirm: () -> Unit, onDismiss: ()
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun FilterSheet(app: ThreadsApp, onDismiss: () -> Unit) {
+internal fun FilterSheet(app: ThreadsApp, mutedOnly: Boolean = false, onDismiss: () -> Unit) {
     val options by app.options.collectAsState()
     PluginSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDismiss) {
         Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
             Text(pluginString(Strings.filters), style = MaterialTheme.typography.titleLarge)
-            val contents = listOf(ThreadsFeedContent.ALL to Strings.all, ThreadsFeedContent.MEDIA to Strings.media, ThreadsFeedContent.LINKS to Strings.links)
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-                contents.forEachIndexed { index, (content, label) ->
-                    SegmentedButton(
-                        selected = options.content == content,
-                        onClick = { app.changeOptions { it.copy(content = content) } },
-                        shape = SegmentedButtonDefaults.itemShape(index, contents.size),
-                        icon = { SegmentIcon(content) },
-                    ) { Text(pluginString(label), maxLines = 1) }
+            if (!mutedOnly) {
+                val contents = listOf(ThreadsFeedContent.ALL to Strings.all, ThreadsFeedContent.MEDIA to Strings.media, ThreadsFeedContent.LINKS to Strings.links)
+                SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                    contents.forEachIndexed { index, (content, label) ->
+                        SegmentedButton(
+                            selected = options.content == content,
+                            onClick = { app.changeOptions { it.copy(content = content) } },
+                            shape = SegmentedButtonDefaults.itemShape(index, contents.size),
+                            icon = { SegmentIcon(content) },
+                        ) { Text(pluginString(label), maxLines = 1) }
+                    }
                 }
+                SwitchRow(Strings.hide_replies, options.hideReplies) { on -> app.changeOptions { it.copy(hideReplies = on) } }
+                SwitchRow(Strings.hide_reposts, options.hideReposts) { on -> app.changeOptions { it.copy(hideReposts = on) } }
+                FeedSortOrder(options.sort) { sort -> app.changeOptions { it.copy(sort = sort) } }
+                MaxPostsPerAccount(options.maxPostsPerAccount) { cap -> app.changeOptions { it.copy(maxPostsPerAccount = cap) } }
             }
-            SwitchRow(Strings.hide_replies, options.hideReplies) { on -> app.changeOptions { it.copy(hideReplies = on) } }
-            SwitchRow(Strings.hide_reposts, options.hideReposts) { on -> app.changeOptions { it.copy(hideReposts = on) } }
-            FeedSortOrder(options.sort) { sort -> app.changeOptions { it.copy(sort = sort) } }
-            MaxPostsPerAccount(options.maxPostsPerAccount) { cap -> app.changeOptions { it.copy(maxPostsPerAccount = cap) } }
             MutedWords(options) { app.setOptions(it) }
             MutedAccounts(options.mutedAccounts) { app.muteAccount(it, muted = false) }
             if (options.hiddenPosts.isNotEmpty()) {
@@ -289,7 +303,7 @@ internal fun FilterSheet(app: ThreadsApp, onDismiss: () -> Unit) {
                     Text(pluginString(Strings.show_hidden_posts), modifier = Modifier.padding(start = 8.dp))
                 }
             }
-            if (options.resettable) {
+            if (!mutedOnly && options.resettable) {
                 TextButton(onClick = { app.setOptions(options.reset()) }) {
                     Icon(Icons.Filled.Clear, contentDescription = null, modifier = Modifier.size(18.dp))
                     Text(pluginString(Strings.reset_filters), modifier = Modifier.padding(start = 8.dp))

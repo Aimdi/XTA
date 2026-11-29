@@ -48,10 +48,10 @@ internal fun KeepsPlace(list: LazyListState, onPlace: (ThreadsPlace) -> Unit) {
  * and reaching it any way puts the pill away.
  */
 @Composable
-internal fun FreshPill(list: LazyListState, shown: List<String>, padding: PaddingValues, modifier: Modifier = Modifier) {
-    var before by remember { mutableStateOf<List<String>?>(null) }
-    var fresh by remember { mutableStateOf(emptySet<String>()) }
-    LaunchedEffect(shown) {
+internal fun FreshPill(list: LazyListState, shown: List<String>, padding: PaddingValues, modifier: Modifier = Modifier, resetKey: Any? = null) {
+    var before by remember(resetKey) { mutableStateOf<List<String>?>(null) }
+    var fresh by remember(resetKey) { mutableStateOf(emptySet<String>()) }
+    LaunchedEffect(shown, resetKey) {
         fresh = fresh + ThreadsFresh.arrived(before, shown)
         before = shown
     }

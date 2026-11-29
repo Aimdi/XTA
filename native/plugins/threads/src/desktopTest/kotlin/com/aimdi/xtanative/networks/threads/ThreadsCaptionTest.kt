@@ -32,6 +32,14 @@ class ThreadsCaptionTest {
         assertEquals("https://a.co/x", ThreadsCaption.trimUrl("https://a.co/x."))
         assertEquals("https://a.co/x", ThreadsCaption.trimUrl("https://a.co/x)"))
         assertEquals("https://a.co/x", ThreadsCaption.trimUrl("https://a.co/x!?\"'"))
+        assertEquals(
+            "https://en.wikipedia.org/wiki/Threads_(social_network)",
+            ThreadsCaption.trimUrl("https://en.wikipedia.org/wiki/Threads_(social_network)"),
+        )
+        assertEquals(
+            "https://en.wikipedia.org/wiki/Threads_(social_network)",
+            ThreadsCaption.trimUrl("https://en.wikipedia.org/wiki/Threads_(social_network))."),
+        )
     }
 
     @Test

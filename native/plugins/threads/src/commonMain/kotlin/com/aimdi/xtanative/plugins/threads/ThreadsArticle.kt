@@ -103,8 +103,14 @@ internal data class ThreadsArticle(val posts: List<ThreadsPost>) {
         }
     }
 
-    /** What reading it aloud says: its author once, then every post's words. */
-    fun spokenText(): String = (listOf(first.authorName) + posts.map { it.text }).filter { it.isNotBlank() }.joinToString("\n\n")
+    /** What reading it aloud says: its author once, then every post's caption and attached text. */
+    fun spokenText(): String = (listOf(first.authorName) + posts.flatMap { post ->
+        listOfNotNull(
+            post.text.trim().ifEmpty { null },
+            post.facts.attachment?.title?.trim()?.ifEmpty { null },
+            post.facts.attachment?.text?.trim()?.ifEmpty { null },
+        )
+    }).filter { it.isNotBlank() }.joinToString("\n\n")
 
     private fun wordCount(text: String): Int = text.trim().takeIf { it.isNotEmpty() }?.split(Regex("\\s+"))?.size ?: 0
 }
@@ -172,7 +178,7 @@ private fun ArticleActions(app: ThreadsApp, article: ThreadsArticle) {
         val current = states[ThreadsTranslations.key(post)]?.takeIf { it.target == target }
         ArticleTranslationPlan(post, via != null, viaService, target, current)
     }
-    val anyOffered = plans.any { it.offered }
+    val anyOffered = plans.any { it.offered && it.state?.status != TranslationStatus.TRANSLATED }
     val anyTranslating = plans.any { it.state?.status == TranslationStatus.TRANSLATING }
     val anyTranslated = plans.any { it.state?.status == TranslationStatus.TRANSLATED }
     val translatedMap = plans.mapNotNull { plan -> plan.state?.shown?.let { ThreadsTranslations.key(plan.post) to it } }.toMap()
@@ -180,29 +186,34 @@ private fun ArticleActions(app: ThreadsApp, article: ThreadsArticle) {
     if (!anyOffered && !anyTranslated && !anyTranslating && combined.isBlank()) return
 
     FlowRow(Modifier.fillMaxWidth().padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-        when {
-            anyTranslating -> Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (anyTranslating) {
+            Row(Modifier.heightIn(min = 48.dp).padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 CircularProgressIndicator(Modifier.size(14.dp), strokeWidth = 2.dp)
                 Spacer(Modifier.width(8.dp))
                 Text(pluginString(Strings.translating), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            anyTranslated -> TextButton(
-                onClick = { plans.forEach { app.translations.showOriginal(it.post) } },
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) {
-                Icon(PostIcons.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(pluginString(Strings.show_original), modifier = Modifier.padding(start = 8.dp))
+        } else {
+            if (anyOffered) {
+                TextButton(
+                    onClick = {
+                        plans.filter { it.offered && it.state?.status != TranslationStatus.TRANSLATED }.forEach { plan ->
+                            app.translations.translate(plan.post, plan.target, plan.viaService, service?.name)
+                        }
+                    },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Icon(PostIcons.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(pluginString(Strings.translate), modifier = Modifier.padding(start = 8.dp))
+                }
             }
-            anyOffered -> TextButton(
-                onClick = {
-                    plans.filter { it.offered }.forEach { plan ->
-                        app.translations.translate(plan.post, plan.target, plan.viaService, service?.name)
-                    }
-                },
-                modifier = Modifier.heightIn(min = 48.dp),
-            ) {
-                Icon(PostIcons.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
-                Text(pluginString(Strings.translate), modifier = Modifier.padding(start = 8.dp))
+            if (anyTranslated) {
+                TextButton(
+                    onClick = { plans.forEach { app.translations.showOriginal(it.post) } },
+                    modifier = Modifier.heightIn(min = 48.dp),
+                ) {
+                    Icon(PostIcons.Translate, contentDescription = null, modifier = Modifier.size(18.dp))
+                    Text(pluginString(Strings.show_original), modifier = Modifier.padding(start = 8.dp))
+                }
             }
         }
         if (combined.isNotBlank()) {

@@ -80,6 +80,8 @@ internal class ThreadsLikes(
                 post.handle.lowercase().contains(needle) ||
                     post.authorName.lowercase().contains(needle) ||
                     post.text.lowercase().contains(needle) ||
+                    post.facts.attachment?.title?.lowercase()?.contains(needle) == true ||
+                    post.facts.attachment?.text?.lowercase()?.contains(needle) == true ||
                     post.topicTag?.lowercase()?.contains(needle) == true ||
                     post.linkCard?.title?.lowercase()?.contains(needle) == true ||
                     post.linkCard?.url?.lowercase()?.contains(needle) == true ||

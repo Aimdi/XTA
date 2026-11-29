@@ -35,22 +35,23 @@ object ThreadsLinks {
     fun normaliseHandle(input: String): String? {
         val trimmed = input.trim()
         if (trimmed.isEmpty()) return null
-        val link = trimmed.toHttpUrlOrNull()?.takeIf { it.host.contains("threads.") }
-        val value = (if (link != null) segments(link).firstOrNull().orEmpty() else trimmed)
-            .trimStart('@').trim().lowercase()
+        val link = webUrl(trimmed)?.takeIf { hostIs(it.host, "threads.net", "threads.com") }
+        val first = if (link != null) segments(link).firstOrNull().orEmpty() else trimmed
+        if (link != null && !first.startsWith("@") && (first.lowercase() in SITE_PAGES || first.lowercase() in COMMUNITY_PAGES)) return null
+        val value = first.trimStart('@').trim().lowercase()
         return value.takeIf { it.isNotEmpty() && handleShape.matches(it) }
     }
 
     /** The short code in a post link, `/@x/post/CODE` or `/t/CODE`, on either host and whatever its query. */
     fun shortcode(url: String?): String? {
-        val link = url?.trim()?.toHttpUrlOrNull()?.takeIf { it.host.contains("threads.") } ?: return null
+        val link = url?.trim()?.toHttpUrlOrNull()?.takeIf { hostIs(it.host, "threads.net", "threads.com") } ?: return null
         return segments(link).zipWithNext().firstOrNull { (segment, _) -> segment == "post" || segment == "t" }?.second
     }
 
     /** A post link as `www.threads.com` serves it, without the share sheet's query; null when it is not one. */
     fun canonicalPostUrl(postUrl: String): HttpUrl? {
         val link = postUrl.trim().toHttpUrlOrNull() ?: return null
-        if (!link.host.contains("threads.") || segments(link).isEmpty()) return null
+        if (!hostIs(link.host, "threads.net", "threads.com") || segments(link).isEmpty()) return null
         return "$WEB${link.encodedPath}".toHttpUrlOrNull()
     }
 

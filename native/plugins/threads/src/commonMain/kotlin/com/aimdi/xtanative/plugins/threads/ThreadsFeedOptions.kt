@@ -246,9 +246,11 @@ internal data class ThreadsFeedOptions(
         fun hasLink(post: ThreadsPost): Boolean =
             post.linkCard != null || post.fragments.any { it.kind == ThreadsTextFragment.Kind.LINK } || address.containsMatchIn(post.text)
 
-        /** What a muted word is looked for in: the words on screen, the quote's and the link card's included, and the topic. */
+        /** What a muted word is looked for in: the words on screen, attached text, the quote's and the link card's included, and the topic. */
         private fun readable(post: ThreadsPost): String = listOfNotNull(
             post.text,
+            post.facts.attachment?.title,
+            post.facts.attachment?.text,
             post.topicTag,
             post.linkCard?.title,
             post.linkCard?.description,

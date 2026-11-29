@@ -406,7 +406,9 @@ internal fun ThreadsQuote(app: ThreadsApp, quote: ThreadsPost, modifier: Modifie
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 4.dp),
+                modifier = Modifier
+                    .padding(top = 4.dp)
+                    .clickable(role = Role.Button) { ThreadsTopics.of(quote)?.let(app::openTopic) ?: app.openTag(tag) },
             )
         }
         ThreadsCaptionText(app, quote, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium, selectable = false, maxLines = 6)

@@ -40,8 +40,10 @@ data class ThreadsConversation(
 ) {
     val replyCount: Int get() = replies.sumOf { it.size }
 
-    /** A link stub carries no words or pictures: there is nothing to draw yet. */
-    val focusIsStub: Boolean get() = focus.text.isEmpty() && !focus.hasMedia && focus.linkCard == null && focus.quoted == null
+    /** A link stub carries no words, media or attachments: there is nothing to draw yet. */
+    val focusIsStub: Boolean get() = focus.text.isEmpty() && !focus.hasStickers && !focus.hasMedia && focus.linkCard == null &&
+        focus.quoted == null && !focus.facts.quoteUnavailable && focus.facts.music == null && focus.facts.poll == null &&
+        focus.facts.attachment == null
 
     /** The reply threads the post's author took part in. */
     val authorReplies: List<List<ThreadsPost>> get() = replies.filter { chain -> chain.any(::byAuthor) }
@@ -57,7 +59,9 @@ data class ThreadsConversation(
             chain.any { post ->
                 post.handle.lowercase().contains(needle) ||
                     post.authorName.lowercase().contains(needle) ||
-                    post.text.lowercase().contains(needle)
+                    post.text.lowercase().contains(needle) ||
+                    post.facts.attachment?.title.orEmpty().lowercase().contains(needle) ||
+                    post.facts.attachment?.text.orEmpty().lowercase().contains(needle)
             }
         }
         return when (order) {
@@ -83,7 +87,7 @@ data class ThreadsConversation(
     /** The conversation with [more] reply threads after its own, as later pages brought them. */
     fun withMore(more: List<ThreadsReplyThread>): ThreadsConversation {
         if (more.isEmpty()) return this
-        val shown = replies.flatten().mapTo(HashSet()) { it.id }.apply { add(focus.id) }
+        val shown = HashSet(shownIds())
         val fresh = more.map { thread -> thread.copy(posts = thread.posts.filter { shown.add(it.id) }) }.filter { it.posts.isNotEmpty() }
         return copy(
             replies = replies + fresh.map { it.posts },
@@ -97,11 +101,12 @@ data class ThreadsConversation(
      * reply threads ([ThreadsDirectClient.deeperReplies]), each by its
      * thread's first post's id: the posts not shown yet go on the end of
      * their thread, which is unfinished from then on only if Meta holds
-     * still more. A thread that brought nothing new stays as it was.
+     * still more. A thread that brought nothing new stays as it was, while
+     * one Meta says is finished drops its unfinished mark.
      */
     fun withDeeper(deeper: Map<String, ThreadsReplyThread>): ThreadsConversation {
         if (deeper.isEmpty()) return this
-        val shown = replies.flatten().mapTo(HashSet()) { it.id }.apply { add(focus.id) }
+        val shown = HashSet(shownIds())
         val fresh = deeper.mapValues { (_, thread) -> thread.copy(posts = thread.posts.filter { shown.add(it.id) }) }.filterValues { it.posts.isNotEmpty() }
         if (fresh.isEmpty()) return this
         return copy(
@@ -113,7 +118,7 @@ data class ThreadsConversation(
 
     /** Whether [thread] holds a post this conversation does not show yet. */
     fun brings(thread: ThreadsReplyThread): Boolean {
-        val shown = replies.flatten().mapTo(HashSet()) { it.id }.apply { add(focus.id) }
+        val shown = shownIds()
         return thread.posts.any { it.id !in shown }
     }
 
@@ -122,8 +127,15 @@ data class ThreadsConversation(
 
     /** What reading the conversation aloud says: each post's author and words, the post first, then every reply. */
     fun spokenText(): String = (ancestors + focus + continuation + replies.flatten())
-        .filter { it.text.isNotBlank() }
-        .joinToString("\n\n") { "${it.authorName}. ${it.text}" }
+        .mapNotNull { post ->
+            val words = listOfNotNull(
+                post.text.trim().ifEmpty { null },
+                post.facts.attachment?.title?.trim()?.ifEmpty { null },
+                post.facts.attachment?.text?.trim()?.ifEmpty { null },
+            ).joinToString("\n\n").ifEmpty { null }
+            words?.let { "${post.authorName}. $it" }
+        }
+        .joinToString("\n\n")
 
     private fun chainRows(chain: List<ThreadsPost>, expanded: Boolean): List<ThreadsReplyRow> {
         val shown = if (expanded) chain else chain.take(REPLY_CHAIN_PREVIEW)

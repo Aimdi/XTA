@@ -11,6 +11,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.aimdi.xtanative.networks.threads.ThreadsLinks
 import com.aimdi.xtanative.networks.threads.ThreadsPost
 import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.plugins.MediaItem
@@ -47,8 +48,8 @@ internal fun ThreadsMediaSheet(app: ThreadsApp, post: ThreadsPost, index: Int, i
                     ThreadsMediaAction.DOWNLOAD -> PluginMenuRow(ThreadsMediaIcons.Download, pluginString(Strings.media_download), done { app.saveMedia(post, index, item) })
                     ThreadsMediaAction.DOWNLOAD_ALL -> PluginMenuRow(ThreadsMediaIcons.Collections, pluginString(Strings.media_download_all), done { app.saveAllMedia(post, items) })
                     ThreadsMediaAction.OPEN_POST -> PluginMenuRow(PostIcons.Forum, pluginString(Strings.open_post), done { app.openPost(post) })
-                    ThreadsMediaAction.COPY_LINK -> PluginMenuRow(ThreadsMediaIcons.Copy, pluginString(Strings.media_copy_link), done { post.url?.let { copy(it); app.host.tell(copied) } })
-                    ThreadsMediaAction.SHARE_LINK -> PluginMenuRow(Icons.Filled.Share, pluginString(Strings.share_link), done { post.url?.let { if (!share(it)) app.host.tell(copied) } })
+                    ThreadsMediaAction.COPY_LINK -> PluginMenuRow(ThreadsMediaIcons.Copy, pluginString(Strings.media_copy_link), done { post.url?.let { copy(ThreadsLinks.cleanShareUrl(it)); app.host.tell(copied) } })
+                    ThreadsMediaAction.SHARE_LINK -> PluginMenuRow(Icons.Filled.Share, pluginString(Strings.share_link), done { post.url?.let { if (!share(ThreadsLinks.cleanShareUrl(it))) app.host.tell(copied) } })
                 }
             }
         }

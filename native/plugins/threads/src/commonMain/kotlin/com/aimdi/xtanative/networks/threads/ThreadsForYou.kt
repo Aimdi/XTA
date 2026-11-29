@@ -174,7 +174,9 @@ data class ThreadsForYouState(
     val needsSignIn: Boolean get() = loaded && posts.isEmpty() && problem == null && source == ThreadsForYouSource.GUEST
 
     /** Meta is refusing for now, and until when it said so. */
-    val throttledUntil: Instant? get() = (problem as? ThreadsException)?.takeIf { it.failure == ThreadsFailure.THROTTLED }?.retryAt
+    val throttledUntil: Instant? get() =
+        ((problem as? ThreadsException)?.takeIf { it.failure == ThreadsFailure.THROTTLED }?.retryAt)
+            ?: ((moreProblem as? ThreadsException)?.takeIf { it.failure == ThreadsFailure.THROTTLED }?.retryAt)
 }
 
 /**
@@ -248,33 +250,38 @@ class ThreadsForYouFeed(
 
     /** Asks again for the page that failed. */
     suspend fun retryMore() {
+        if (waitsForMeta()) return
         mutable.update { it.copy(moreProblem = null) }
         nextPage()
     }
 
     private suspend fun nextPage() {
         val cursor = mutable.value.next ?: return
-        if (!reading.tryLock()) return
+        if (waitsForMeta() || !reading.tryLock()) return
+        var asked = cursor
         try {
             mutable.update { it.copy(loadingMore = true, moreProblem = null) }
-            var asked = cursor
             repeat(EMPTY_PAGES_PASSED + 1) {
                 val page = read(asked)
                 val known = mutable.value.posts.mapTo(HashSet(), ThreadsPost::id)
                 val fresh = page.posts.distinctBy(ThreadsPost::id).filter { it.id !in known }
                 val next = page.next?.takeIf { it.isNotEmpty() && it != asked }
                 if (fresh.isNotEmpty() || next == null) {
-                    mutable.update { it.copy(posts = it.posts + fresh, next = next.takeIf { fresh.isNotEmpty() }, loadingMore = false) }
+                    mutable.update {
+                        val combined = it.posts + fresh
+                        val capped = combined.size >= MAX_ITEMS
+                        it.copy(posts = combined, next = next.takeIf { fresh.isNotEmpty() && !capped }, loadingMore = false)
+                    }
                     return
                 }
                 asked = next
             }
             mutable.update { it.copy(next = null, loadingMore = false) }
         } catch (e: CancellationException) {
-            mutable.update { it.copy(loadingMore = false) }
+            mutable.update { it.copy(next = asked, loadingMore = false) }
             throw e
         } catch (e: Exception) {
-            mutable.update { it.copy(loadingMore = false, moreProblem = e) }
+            mutable.update { it.copy(next = asked, loadingMore = false, moreProblem = e) }
         } finally {
             reading.unlock()
         }
@@ -290,6 +297,9 @@ class ThreadsForYouFeed(
     companion object {
         /** How many posts a guest's selection keeps as it grows over refreshes. */
         const val KEPT = 300
+
+        /** Upper bound on posts kept in memory during infinite scrolling. */
+        const val MAX_ITEMS = ThreadsPaging.MAX_ITEMS
 
         /** How many pages with nothing new a read for more passes over before the feed ends. */
         const val EMPTY_PAGES_PASSED = 2

@@ -185,4 +185,18 @@ class ThreadsConversationTest {
         assertEquals(listOf("b", "b2"), shownIds(conv.replyRows(ThreadsThreadView(query = "compose"))))
         assertEquals(listOf("a"), shownIds(conv.replyRows(ThreadsThreadView(query = "alice"))))
     }
+
+    @Test
+    fun attachmentAndMusicOnlyPostsAreNotStubsAndAncestorsAreNotDuplicatedInReplies() {
+        val withAttachment = post("1").copy(text = "", facts = ThreadsPostFacts(attachment = ThreadsTextAttachment("Note", "Body")))
+        val withMusic = post("2").copy(text = "", facts = ThreadsPostFacts(music = ThreadsMusic("Song", "Artist")))
+        assertFalse(ThreadsConversation(focus = withAttachment).focusIsStub)
+        assertFalse(ThreadsConversation(focus = withMusic).focusIsStub)
+
+        val ancestor = post("anc").copy(text = "parent")
+        val reply = post("r1").copy(text = "reply")
+        val conv = ThreadsConversation(ancestors = listOf(ancestor), focus = post("1"), replies = listOf(listOf(reply)), unfinished = setOf("r1"), loaded = true)
+        assertFalse(conv.brings(ThreadsReplyThread(listOf(ancestor))), "ancestor is already shown")
+        assertEquals(conv.replies, conv.withMore(listOf(ThreadsReplyThread(listOf(ancestor)))).replies, "ancestor is not duplicated into replies")
+    }
 }

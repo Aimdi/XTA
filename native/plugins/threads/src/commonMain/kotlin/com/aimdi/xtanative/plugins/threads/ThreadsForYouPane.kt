@@ -137,13 +137,20 @@ private fun ForYouList(app: ThreadsApp, frame: PluginFrame, read: ThreadsForYouS
                 }
             }
         }
-        if (filteredPosts.isEmpty() && unmuted.isNotEmpty()) {
+        if (filteredPosts.isEmpty()) {
             ForYouRefreshable(app, frame, state, list) {
                 item(key = "filtered") {
                     EmptyPane(PostIcons.Tune, pluginString(Strings.empty_filter)) {
-                        TextButton(onClick = { content = ThreadsFeedContent.ALL }) {
-                            Icon(Icons.Filled.Clear, contentDescription = null, modifier = Modifier.size(18.dp))
-                            Text(pluginString(Strings.reset_filters), modifier = Modifier.padding(start = 8.dp))
+                        if (content != ThreadsFeedContent.ALL) {
+                            TextButton(onClick = { content = ThreadsFeedContent.ALL }) {
+                                Icon(Icons.Filled.Clear, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Text(pluginString(Strings.reset_filters), modifier = Modifier.padding(start = 8.dp))
+                            }
+                        } else {
+                            TextButton(onClick = { filtering = true }) {
+                                Icon(PostIcons.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Text(pluginString(Strings.filters), modifier = Modifier.padding(start = 8.dp))
+                            }
                         }
                     }
                 }
@@ -165,7 +172,7 @@ private fun ForYouList(app: ThreadsApp, frame: PluginFrame, read: ThreadsForYouS
             }
         }
     }
-    if (filtering) FilterSheet(app) { filtering = false }
+    if (filtering) FilterSheet(app, onDismiss = { filtering = false }, mutedOnly = true)
 }
 
 

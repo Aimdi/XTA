@@ -45,6 +45,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -169,7 +171,14 @@ internal fun ThreadsConversationScreen(app: ThreadsApp, route: ThreadsRoute.Post
     }
     PluginScaffold(
         title = pluginString(Strings.thread),
-        onBack = app.host::back,
+        onBack = {
+            if (searchingReplies) {
+                searchingReplies = false
+                replyQuery = ""
+            } else {
+                app.host.back()
+            }
+        },
         actions = {
             if (article != null) ArticleSwitch(reading) { asked = !reading }
             if (conversation.loaded) {
@@ -177,8 +186,9 @@ internal fun ThreadsConversationScreen(app: ThreadsApp, route: ThreadsRoute.Post
             }
             conversation.focus.url?.let { url -> ThreadActions(app, url) }
         },
+        modifier = shortcuts,
     ) { padding ->
-        Box(Modifier.fillMaxSize().padding(padding).then(shortcuts)) {
+        Box(Modifier.fillMaxSize().padding(padding)) {
             if (reading && article != null) {
                 ThreadsArticleView(app, article)
             } else {
@@ -248,12 +258,20 @@ private fun ConversationList(
     var expanded by rememberSaveable { mutableStateOf(emptyList<String>()) }
     // The replies read in place under an unfinished thread, by the thread: only once Threads' own read of them is known.
     var deeper by remember(read.focus.id) { mutableStateOf(emptyMap<String, ThreadsReplyThread>()) }
+    var loadingDeeper by remember(read.focus.id) { mutableStateOf(emptySet<String>()) }
     val conversation = remember(read, deeper) { read.withDeeper(deeper) }
     val scope = rememberCoroutineScope()
     val view = ThreadsThreadView(authorOnly, expanded.toSet(), order, query = replyQuery)
     val rows = remember(conversation, view) { conversation.replyRows(view) }
     val gallery = remember(conversation, rows) { conversation.ancestors + conversation.focus + conversation.continuation + rows.mapNotNull { (it as? ThreadsReplyRow.Post)?.post } }
     val list = rememberLazyListState()
+    val searchFocus = remember { FocusRequester() }
+    LaunchedEffect(searchingReplies) {
+        if (!searchingReplies) return@LaunchedEffect
+        val headerIndex = conversation.ancestors.size + 1 + conversation.continuation.size
+        list.animateScrollToItem(headerIndex)
+        runCatching { searchFocus.requestFocus() }
+    }
     LandsOnFocus(list, conversation)
     ReadsMoreNear(list, more.paging, more.state)
     val scrolled = rememberReaderScrolled()
@@ -263,6 +281,8 @@ private fun ConversationList(
             app, conversation, state, more, onTopic, list, Modifier.nestedScroll(scrolled.connection), view, rows, onRetry,
             onAuthorOnly = onAuthorOnly,
             searchingReplies = searchingReplies,
+            searchFocus = searchFocus,
+            loadingDeeper = loadingDeeper,
             onSearchToggle = onSearchToggle,
             onReplyQuery = onReplyQuery,
             onExpand = { chain -> expanded = expanded + chain.first().id },
@@ -271,16 +291,23 @@ private fun ConversationList(
                 val last = row.continuesAt
                 val under = row.chain.first().id
                 when {
-                    last == null -> Unit
+                    last == null || under in loadingDeeper -> Unit
                     !app.direct.readsDeeperReplies -> app.openPost(last)
-                    else -> scope.launch {
-                        val brought = attempt { app.nextPage { app.direct.deeperReplies(last) } }
-                        val all = brought?.let { deeper[under]?.then(it) ?: it }
-                        if (all != null && read.withDeeper(deeper).brings(all)) {
-                            deeper = deeper + (under to all)
-                            expanded = expanded + under
-                        } else {
-                            app.openPost(last)
+                    else -> {
+                        loadingDeeper = loadingDeeper + under
+                        scope.launch {
+                            try {
+                                val brought = attempt { app.nextPage { app.direct.deeperReplies(last) } }
+                                val all = brought?.let { deeper[under]?.then(it) ?: it }
+                                if (all != null && read.withDeeper(deeper).brings(all)) {
+                                    deeper = deeper + (under to all)
+                                    expanded = expanded + under
+                                } else {
+                                    app.openPost(last)
+                                }
+                            } finally {
+                                loadingDeeper = loadingDeeper - under
+                            }
                         }
                     }
                 }
@@ -304,6 +331,8 @@ private fun RefreshableConversation(
     onRetry: () -> Unit,
     onAuthorOnly: () -> Unit,
     searchingReplies: Boolean,
+    searchFocus: FocusRequester,
+    loadingDeeper: Set<String>,
     onSearchToggle: () -> Unit,
     onReplyQuery: (String) -> Unit,
     onExpand: (List<ThreadsPost>) -> Unit,
@@ -333,14 +362,14 @@ private fun RefreshableConversation(
                                     }
                                 }
                             },
-                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).focusRequester(searchFocus),
                         )
                     }
                 }
                 if (rows.isEmpty() && view.query.isNotBlank()) {
                     item(key = "replies-no-match") { MessageText(pluginString(Strings.empty_filter)) }
                 } else {
-                    replyRows(app, rows, onExpand, onCollapse, byAuthor = conversation::byAuthor, onContinue = onContinue)
+                    replyRows(app, rows, onExpand, onCollapse, byAuthor = conversation::byAuthor, onContinue = onContinue, loadingDeeper = loadingDeeper)
                 }
             }
             moreFoot("replies", more.state) { more.paging.retry() }
@@ -351,7 +380,13 @@ private fun RefreshableConversation(
             }
         } }
         if (conversation.replies.isNotEmpty()) {
-            ReloadStatus(state.loading, state.problem?.let { ThreadsFailures.post(it, currentLanguage()) }, onRetry, updating = !fresh)
+            ReloadStatus(
+                state.loading,
+                state.problem?.let { ThreadsFailures.post(it, currentLanguage()) },
+                onRetry,
+                updating = !fresh,
+                retryAfter = state.problem?.let(ThreadsFailures::retryBlockedUntil),
+            )
         }
     }
 }

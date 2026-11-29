@@ -1,7 +1,5 @@
 package com.aimdi.xtanative.networks.threads
 
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
-
 /** A search the results page runs: [query] is the words or the tag (without its `#`); [profile] a handle the words also spell. */
 data class ThreadsSearchTerms(val query: String, val tag: Boolean, val profile: String? = null) {
     /** The terms as the search field shows them: a tag with its `#`. */
@@ -47,13 +45,15 @@ sealed interface ThreadsQuery {
             if (query.isEmpty()) return null
             when (val link = ThreadsLinks.parse(query)) {
                 is ThreadsLink.Post -> return Post(link)
+                is ThreadsLink.Profile -> return Profile(link.handle)
                 is ThreadsLink.Search -> return if (link.terms.tag) Tag(link.terms.query) else Words(link.terms.query)
-                else -> Unit
+                is ThreadsLink.Community -> return Words(query, null)
+                null -> Unit
             }
             val tag = if (query.startsWith("#")) query.substring(1).trim() else ""
             if (tag.isNotEmpty()) return Tag(tag)
             val handle = ThreadsLinks.normaliseHandle(query)
-            val named = query.startsWith("@") || query.toHttpUrlOrNull()?.host?.contains("threads.") == true
+            val named = query.startsWith("@")
             return if (named && handle != null) Profile(handle) else Words(query, handle)
         }
     }

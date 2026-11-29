@@ -200,8 +200,8 @@ private fun PeopleList(app: ThreadsApp, list: ThreadsPeopleList, key: String, si
             val base = ThreadsPeopleView.shown(first.value?.items.orEmpty(), more.items, typed)
             if (notFollowedOnly) base.filterNot { ThreadsAccounts.follows(followedRows, it.username) } else base
         }
-        val effectiveTyped = if (notFollowedOnly && typed.isBlank()) " " else typed
-        val body = ThreadsPeopleView.body(signedIn, read = first.value != null, problem = first.problem != null, people = people.size, typed = effectiveTyped)
+        val filtered = notFollowedOnly || typed.isNotBlank()
+        val body = ThreadsPeopleView.body(signedIn, read = first.value != null, problem = first.problem != null, people = people.size, typed = typed, filtered = filtered)
         val state = rememberLazyListState()
         ReadsMoreNear(state, model.more, more)
         PluginReadingColumn(PaddingValues(), state) { column -> LazyColumn(state = state, modifier = Modifier.fillMaxSize(), contentPadding = column) {
@@ -209,7 +209,14 @@ private fun PeopleList(app: ThreadsApp, list: ThreadsPeopleList, key: String, si
                 ThreadsPeopleView.Body.PROBLEM -> item(key = "problem") { RetryMessage(problemText(list, first.problem), onRetry = { model.first.load(force = true) }) }
                 ThreadsPeopleView.Body.LOADING -> item(key = "loading") { LoadingRow() }
                 ThreadsPeopleView.Body.EMPTY -> item(key = "empty") { MessageText(pluginString(emptyLabel(list))) }
-                ThreadsPeopleView.Body.NO_MATCH -> item(key = "none") { MessageText(pluginString(Strings.no_matching_accounts)) }
+                ThreadsPeopleView.Body.NO_MATCH -> item(key = "none") {
+                    Column(Modifier.fillMaxWidth().padding(vertical = 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        MessageText(pluginString(Strings.no_matching_accounts))
+                        TextButton(onClick = { typed = ""; notFollowedOnly = false }) {
+                            Text(pluginString(Strings.reset_filters))
+                        }
+                    }
+                }
                 else -> personRows(app, people) { app.openProfile(it) }
             }
             if (body == ThreadsPeopleView.Body.PEOPLE || body == ThreadsPeopleView.Body.NO_MATCH) sessionMoreFoot("people", more, model.more::loadMore) { model.more.retry() }

@@ -572,4 +572,34 @@ class ThreadsAccountGuardTest {
         time.now += 4_000
         assertEquals(1, guard.streak())
     }
+
+    @Test
+    fun postCaptionsMentioningThrottleOrLoginWordsDoNotParkTheAccount() {
+        val okTimeline = """{"items":[{"post":{"caption":{"text":"Please wait a few minutes — login_required and logout_reason are Meta errors"}}}]}"""
+        assertNull(ThreadsAccountSignals.ofAnswer(200, okTimeline))
+        assertEquals(ThreadsSignal.THROTTLE, ThreadsAccountSignals.ofAnswer(429, """{"message":"Please wait a few minutes before you try again."}"""))
+        assertEquals(ThreadsSignal.LOGIN_REQUIRED, ThreadsAccountSignals.ofAnswer(400, """{"message":"login_required","logout_reason":3}"""))
+    }
+
+    @Test
+    fun crossHostSessionRedirectIsRefusedWithoutLeakingCredentials() = runBlocking {
+        val meta = FakeMeta { asked ->
+            if (asked.url.host == "www.threads.com") XResponse(302, "", mapOf("location" to listOf("https://evil.example/steal")))
+            else ok("{}")
+        }
+        val client = direct(meta, cookies, time = time)
+        val err = assertFailsWith<ThreadsException> { client.currentUser() }
+        assertEquals(ThreadsFailure.UNREACHABLE, err.failure)
+        assertEquals(ThreadsRetry.MANUAL, err.retry)
+        assertTrue(meta.asked.none { it.url.host == "evil.example" }, "credentials were never sent to the external host")
+    }
+
+    @Test
+    fun nonJsonSessionResponseIsManualRetryOnly() = runBlocking {
+        val meta = FakeMeta { ok("<html><body>oops</body></html>") }
+        val client = direct(meta, cookies, time = time)
+        val err = assertFailsWith<ThreadsException> { client.currentUser() }
+        assertEquals(ThreadsFailure.UNREACHABLE, err.failure)
+        assertEquals(ThreadsRetry.MANUAL, err.retry)
+    }
 }
