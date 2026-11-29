@@ -101,6 +101,9 @@ internal class ThreadsConversationShelf(file: (String) -> StoreFile, clock: () -
         shelf.keep(ThreadsConversationsKept.key(url), kept, at)
     }
 
+    /** Removes every cached conversation from disk. */
+    suspend fun clear() = shelf.clear()
+
     companion object {
         const val CAP = 50
         const val MAX_AGE_DAYS = 7L

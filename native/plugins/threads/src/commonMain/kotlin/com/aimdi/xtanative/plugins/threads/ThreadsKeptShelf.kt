@@ -72,6 +72,14 @@ internal class ThreadsKeptShelf<T>(
         save(emptyList(), bounded(written))
     }
 
+    /** Deletes every cached entry and the index file on disk. */
+    suspend fun clear() = lock.withLock {
+        val before = loaded()
+        before.forEach { file(path(it.name)).delete() }
+        file(path(INDEX)).delete()
+        rows = emptyList()
+    }
+
     private fun fresh(row: Row): Boolean = clock().toEpochMilli() - row.at.toEpochMilli() <= maxAgeMillis
 
     private fun bounded(candidates: List<Row>): List<Row> {

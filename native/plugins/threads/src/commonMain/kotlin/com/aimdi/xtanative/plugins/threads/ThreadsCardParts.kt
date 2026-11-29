@@ -55,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.aimdi.xtanative.core.x.model.XCard
 import com.aimdi.xtanative.networks.threads.ThreadsCaption
+import com.aimdi.xtanative.networks.threads.ThreadsLinks
 import com.aimdi.xtanative.networks.threads.ThreadsPeople
 import com.aimdi.xtanative.networks.threads.ThreadsReplyAudience
 import com.aimdi.xtanative.networks.threads.ThreadsPoll
@@ -260,7 +261,7 @@ internal fun ThreadsPostSheetRows(app: ThreadsApp, post: ThreadsPost, onPicture:
             ThreadsSheetRow.TRANSLATE -> PluginMenuRow(PostIcons.Translate, pluginString(Strings.translate), then { translation.translate() })
             ThreadsSheetRow.SHOW_ORIGINAL -> PluginMenuRow(PostIcons.Translate, pluginString(Strings.show_original), then(translation.showOriginal))
             ThreadsSheetRow.COPY_TEXT -> PluginMenuRow(PostIcons.TextSnippet, pluginString(Strings.copy_text), then { copy(translation.shown ?: post.text); app.host.tell(textCopied) })
-            ThreadsSheetRow.COPY_LINK -> PluginMenuRow(XIcons.Link, pluginString(Strings.copy_link), then { post.url?.let { copy(it); app.host.tell(linkCopied) } })
+            ThreadsSheetRow.COPY_LINK -> PluginMenuRow(XIcons.Link, pluginString(Strings.copy_link), then { post.url?.let { copy(ThreadsLinks.cleanShareUrl(it)); app.host.tell(linkCopied) } })
             ThreadsSheetRow.SHARE_IMAGE -> PluginMenuRow(PostIcons.Screenshot, pluginString(Strings.share_image), then { onPicture?.invoke() })
             ThreadsSheetRow.LIKED_BY -> PluginMenuRow(ThreadsHeart.Outlined, pluginString(Strings.show_liked_by), then { app.host.open(ThreadsRoutes.likers(id, post.url)) })
             ThreadsSheetRow.REPOSTED_BY -> PluginMenuRow(XIcons.Repost, pluginString(Strings.show_reposted_by), then { app.host.open(ThreadsRoutes.reposters(id, post.url)) })

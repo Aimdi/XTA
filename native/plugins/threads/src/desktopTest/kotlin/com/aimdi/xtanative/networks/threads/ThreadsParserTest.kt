@@ -274,4 +274,39 @@ class ThreadsParserTest {
         assertNull(ThreadsParser.post(j("a string")))
         assertTrue(ThreadsParser.media(j(mapOf("carousel_media" to listOf("x", 1)))).isEmpty())
     }
+
+    @Test
+    fun musicOnlyPollOnlyAndAttachedTextOnlyPostsAreKeptAndProfileShimLinksUnwrapped() {
+        val musicOnly = ThreadsParser.post(j(postJson("10", text = "", extra = mapOf("text_app_music_info" to mapOf("music_asset_info" to mapOf("title" to "Midnight"))))))
+        assertNotNull(musicOnly, "a song-only post with no caption must not be dropped")
+        assertEquals("Midnight", musicOnly.facts.music?.title)
+
+        val pollOnly = ThreadsParser.post(
+            j(
+                postJson(
+                    "11",
+                    text = "",
+                    info = mapOf(
+                        "poll_attachment" to mapOf(
+                            "tallies" to listOf(
+                                mapOf("text" to "Yes", "count" to 4),
+                                mapOf("text" to "No", "count" to 2),
+                            ),
+                        ),
+                    ),
+                ),
+            ),
+        )
+        assertNotNull(pollOnly, "a poll-only post with no caption must not be dropped")
+        assertEquals(2, pollOnly.facts.poll?.options?.size)
+
+        val attachedOnly = ThreadsParser.post(
+            j(postJson("12", text = "", info = mapOf("text_attachment" to mapOf("plaintext" to "Long attached essay")))),
+        )
+        assertNotNull(attachedOnly, "a text-attachment-only post must not be dropped")
+        assertEquals("Long attached essay", attachedOnly.facts.attachment?.text)
+
+        val profile = ThreadsParser.profile(j(mapOf("username" to "alice", "external_url" to "https://l.instagram.com/?u=https%3A%2F%2Falice.dev%2F&e=AT")))!!
+        assertEquals("https://alice.dev/", profile.externalUrl)
+    }
 }

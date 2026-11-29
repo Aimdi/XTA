@@ -660,10 +660,12 @@ internal class ThreadsApp(val host: PluginHost) {
         accountNotes.import(text)
     }
 
-    /** Clears cached feeds and in-memory reader caches without touching follows, likes, topics, notes or session. */
+    /** Clears cached feeds, profiles, conversations and in-memory reader caches without touching follows, likes, topics, notes or session. */
     suspend fun clearCache() {
         reader.forget()
         failedNow.value = emptyList()
+        attemptKept { profiles.clear() }
+        attemptKept { conversations.clear() }
         attemptKept { forYouFile.delete() }
         attemptKept { host.settings.update { it.with(ThreadsPrefs.feedSnapshot, "") } }
     }

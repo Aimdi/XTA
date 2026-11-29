@@ -61,6 +61,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.threads.ThreadsBeside
 import com.aimdi.xtanative.networks.threads.ThreadsConversation
+import com.aimdi.xtanative.networks.threads.ThreadsLinks
 import com.aimdi.xtanative.networks.threads.ThreadsPaging
 import com.aimdi.xtanative.networks.threads.ThreadsPagingState
 import com.aimdi.xtanative.networks.threads.ThreadsPost
@@ -222,8 +223,9 @@ private fun ThreadActions(app: ThreadsApp, url: String) {
     val share = rememberShareText()
     val outside = rememberOpenOutside()
     val copied = Strings.link_copied.get(currentLanguage())
-    IconTip(pluginString(Strings.share_link)) { IconButton(onClick = { if (!share(url)) app.notices.tell(copied) }) { Icon(Icons.Filled.Share, contentDescription = pluginString(Strings.share_link)) } }
-    IconTip(pluginString(Strings.open_in_browser)) { IconButton(onClick = { outside(url) }) { Icon(PostIcons.OpenInNew, contentDescription = pluginString(Strings.open_in_browser)) } }
+    val clean = ThreadsLinks.cleanShareUrl(url)
+    IconTip(pluginString(Strings.share_link)) { IconButton(onClick = { if (!share(clean)) app.notices.tell(copied) }) { Icon(Icons.Filled.Share, contentDescription = pluginString(Strings.share_link)) } }
+    IconTip(pluginString(Strings.open_in_browser)) { IconButton(onClick = { outside(clean) }) { Icon(PostIcons.OpenInNew, contentDescription = pluginString(Strings.open_in_browser)) } }
 }
 
 /** The conversation's list; a picture opened in it is viewed among all the pictures shown in it. */

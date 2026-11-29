@@ -62,8 +62,9 @@ internal object ThreadsProfileHeader {
      * its own Threads page, which the bar already opens.
      */
     fun links(profile: ThreadsProfile): List<ThreadsBioLink> {
-        val site = profile.externalUrl?.trim()?.ifEmpty { null }?.let { ThreadsBioLink(it) }
-        return (listOfNotNull(site) + profile.facts.links)
+        val site = profile.externalUrl?.trim()?.ifEmpty { null }?.let { ThreadsBioLink(ThreadsLinks.unwrapOutbound(it)) }
+        val unwrapped = profile.facts.links.map { it.copy(url = ThreadsLinks.unwrapOutbound(it.url)) }
+        return (listOfNotNull(site) + unwrapped)
             .filter { (ThreadsLinks.parse(it.url) as? ThreadsLink.Profile)?.handle != profile.username.lowercase() }
             .distinctBy { ThreadsProfiles.linkLabel(it.url).lowercase() }
     }

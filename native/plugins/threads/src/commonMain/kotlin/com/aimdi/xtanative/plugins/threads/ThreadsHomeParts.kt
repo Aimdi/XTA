@@ -261,7 +261,7 @@ internal fun UnfollowDialog(handle: String, onConfirm: () -> Unit, onDismiss: ()
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun FilterSheet(app: ThreadsApp, onDismiss: () -> Unit) {
+internal fun FilterSheet(app: ThreadsApp, onDismiss: () -> Unit) {
     val options by app.options.collectAsState()
     PluginSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDismiss) {
         Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
