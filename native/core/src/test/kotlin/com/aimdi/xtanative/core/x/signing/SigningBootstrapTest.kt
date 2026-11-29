@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.core.x.signing
 
 import com.aimdi.xtanative.core.x.XClient
+import com.aimdi.xtanative.core.x.XSigners
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import kotlin.test.Test
@@ -39,6 +40,18 @@ class SigningBootstrapTest {
         assertEquals(listOf("https://x.com/i/jf/", bundle), x.asked)
         assertEquals(listOf<String?>(null), x.cookies)
         assertEquals(48, signer.keyBytes.size)
+    }
+
+    @Test
+    fun anAnonymousJfSignerIsSharedAcrossAllAccounts() = runBlocking {
+        val x = FakeX { url, _ -> if (url.host == "x.com") XResponse(200, page) else XResponse(200, script) }
+        val signers = XSigners(SigningBootstrap(x))
+        val first = signers.forSession("auth_token=a; ct0=1")
+        val second = signers.forSession("auth_token=b; ct0=2")
+        val third = signers.forSession("auth_token=c; ct0=3")
+        assertEquals(first, second)
+        assertEquals(first, third)
+        assertEquals(listOf("https://x.com/i/jf/", bundle), x.asked, "one anonymous bootstrap serves every account")
     }
 
     @Test

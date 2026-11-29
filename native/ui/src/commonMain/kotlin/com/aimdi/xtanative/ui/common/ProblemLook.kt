@@ -11,6 +11,7 @@ import com.aimdi.xtanative.data.Problem
 enum class ProblemLook(val emoji: String?, val addAccount: Boolean = false, val diagnostics: Boolean = false, val raisedRetry: Boolean = false) {
     NO_ACCOUNT("🔑", addAccount = true),
     RATE_LIMITED("⏳", addAccount = true),
+    READS_PAUSED("⏸️"),
     NO_WORKING_ACCOUNT("🤷", addAccount = true),
     ENDPOINT_REFUSED("🚧"),
     SIGNING("🧾", diagnostics = true),
@@ -26,6 +27,7 @@ enum class ProblemLook(val emoji: String?, val addAccount: Boolean = false, val 
         fun of(problem: Problem): ProblemLook = when (problem) {
             Problem.NoAccount -> NO_ACCOUNT
             Problem.RateLimited, is Problem.RateLimitedUntil -> RATE_LIMITED
+            is Problem.ReadsPaused -> READS_PAUSED
             Problem.NoWorkingAccount -> NO_WORKING_ACCOUNT
             Problem.EndpointRefused -> ENDPOINT_REFUSED
             Problem.Signing -> SIGNING
@@ -55,6 +57,10 @@ object RetryCountdown {
     /** `m:ss`, as XTA's formatRetryCountdown writes a wait. */
     fun format(seconds: Int): String = "${seconds / 60}:${(seconds % 60).toString().padStart(2, '0')}"
 
-    /** When [problem] can be retried: its reset for a rate limit X dated, else null (now). */
-    fun resetOf(problem: Problem): Long? = (problem as? Problem.RateLimitedUntil)?.resetsAt
+    /** When [problem] can be retried: its reset for a rate limit or global pause X dated, else null (now). */
+    fun resetOf(problem: Problem): Long? = when (problem) {
+        is Problem.RateLimitedUntil -> problem.resetsAt
+        is Problem.ReadsPaused -> problem.until
+        else -> null
+    }
 }

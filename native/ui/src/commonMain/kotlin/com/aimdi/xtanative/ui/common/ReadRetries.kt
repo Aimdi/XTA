@@ -21,7 +21,7 @@ enum class ReadFailureKind {
             Problem.Offline -> CONNECTION
             Problem.TimedOut -> TIMED_OUT
             Problem.NoAccount, Problem.NoWorkingAccount -> SESSION
-            Problem.RateLimited, is Problem.RateLimitedUntil -> RATE_LIMITED
+            Problem.RateLimited, is Problem.RateLimitedUntil, is Problem.ReadsPaused -> RATE_LIMITED
             Problem.EndpointRefused -> ENDPOINT_REFUSED
             Problem.Signing -> TRANSACTION_UNAVAILABLE
             is Problem.Refused -> when (problem.code) {

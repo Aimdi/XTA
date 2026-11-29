@@ -232,8 +232,9 @@ class XTransportTest {
     fun aCodeInA200CountsToo() {
         val x = FakeX { _, account -> if (account == "a") XResponse(200, xError(326)) else ok() }
         val reader = client(x, listOf(account("a"), account("b")))
-        repeat(3) { runCatching { read(reader) } }
-        assertTrue(health.read("id-a").paused(now))
+        repeat(3) { read(reader) }
+        assertTrue(health.read("id-a").locked(now), "326 locks the account and rotates cleanly to b")
+        assertFalse(health.read("id-a").paused(now))
         assertEquals(1, x.asked.count { it == "a" })
     }
 
@@ -244,8 +245,8 @@ class XTransportTest {
         val x = FakeX { _, _ -> XResponse(200, partial) }
         val reader = client(x, listOf(account("a"), account("b")))
         repeat(3) { runCatching { read(reader) } }
-        assertFalse(health.read("id-a").paused(now), "a")
-        assertFalse(health.read("id-b").paused(now), "b")
+        assertFalse(health.read("id-a").resting(now), "a")
+        assertFalse(health.read("id-b").resting(now), "b")
         assertEquals(null, reader.readsPausedUntil.value, "no pause on every read")
     }
 
@@ -253,13 +254,69 @@ class XTransportTest {
     fun aCodeInA200WithEmptyDataStillCounts() {
         val x = FakeX { _, account -> if (account == "a") XResponse(200, """{"data":{},"errors":[{"message":"locked","code":326}]}""") else ok() }
         val reader = client(x, listOf(account("a"), account("b")))
+        repeat(3) { read(reader) }
+        assertTrue(health.read("id-a").locked(now))
+        assertEquals(null, reader.readsPausedUntil.value)
+    }
+
+    @Test
+    fun aGraphQlErrorWithAPathNeverBlamesTheAccount() {
+        val targetLocked = """{"data":{},"errors":[{"message":"locked","code":326,"path":["user"]}]}"""
+        val x = FakeX { _, _ -> XResponse(200, targetLocked) }
+        val reader = client(x, listOf(account("a"), account("b")))
         repeat(3) { runCatching { read(reader) } }
-        assertTrue(health.read("id-a").paused(now))
+        assertFalse(health.read("id-a").resting(now))
+        assertFalse(health.read("id-b").resting(now))
+        assertEquals(null, reader.readsPausedUntil.value)
+    }
+
+    @Test
+    fun code344IsADailyRateLimitThatRotatesAndNeverPausesEveryRead() {
+        val x = FakeX { _, account -> if (account == "c") ok() else XResponse(403, xError(344)) }
+        val reader = client(x, listOf(account("a"), account("b"), account("c")))
+        read(reader)
+        assertEquals(null, reader.readsPausedUntil.value, "344 is a daily quota cap, never a global automation pause")
+        val path = "/i/api/graphql/AMIBMjtxEEATh4z8V9GtRg/UserByScreenName"
+        assertTrue(reader.rateLimits.isRefused("id-a", path, now))
+        assertTrue(reader.rateLimits.isRefused("id-b", path, now))
+        assertFalse(health.read("id-a").paused(now))
+        assertFalse(health.read("id-b").paused(now))
+    }
+
+    @Test
+    fun code326LocksTheAccountLongerRotatesAndNeverPausesEveryRead() {
+        val x = FakeX { _, account -> if (account == "c") ok() else XResponse(403, xError(326)) }
+        val reader = client(x, listOf(account("a"), account("b"), account("c")))
+        read(reader)
+        assertEquals(null, reader.readsPausedUntil.value, "locked accounts must not trigger a global blackout")
+        assertTrue(health.read("id-a").locked(now))
+        assertTrue(health.read("id-b").locked(now))
+        now += 6 * 60 * 60_000L
+        assertTrue(health.read("id-a").locked(now), "still resting after 6h")
+        now += 6 * 60 * 60_000L
+        assertFalse(health.read("id-a").locked(now), "ready for one probe after 12h")
+        assertTrue(health.read("id-a").needsProbe(now))
+    }
+
+    @Test
+    fun aProbeFailureNeverFailsTheReadOrTripsGlobalPause() {
+        health.write("id-a", XAccountHealth(3, now - cooldown))
+        val serverErr = FakeX { _, account -> if (account == "a") XResponse(500, "") else ok() }
+        read(client(serverErr, listOf(account("a"), account("b"))))
+        assertEquals(listOf("a", "a", "b"), serverErr.asked, "500 on probe retries once then falls through to healthy b")
+
+        health.write("id-c", XAccountHealth(lockedAt = now - XAccountPolicy.LOCKED_COOLDOWN_MILLIS))
+        val automatedProbe = FakeX { _, account -> if (account == "c") XResponse(403, xError(226)) else ok() }
+        val reader = client(automatedProbe, listOf(account("c"), account("b")))
+        read(reader)
+        assertTrue(health.read("id-c").paused(now), "the probed account rests")
+        assertEquals(null, reader.readsPausedUntil.value, "a probe never trips the global pause")
+        assertEquals("b", automatedProbe.asked.last())
     }
 
     @Test
     fun twoAccountsCalledAutomatedWithinTenMinutesPauseEveryRead() {
-        val x = FakeX { _, account -> if (account == "c") ok() else XResponse(403, xError(if (account == "a") 226 else 344)) }
+        val x = FakeX { _, account -> if (account == "c") ok() else XResponse(403, xError(226)) }
         val reader = client(x, listOf(account("a"), account("b"), account("c")))
         health.write("id-c", XAccountHealth(pausedUntil = now + 20 * 60_000))
         assertFailsWith<XAutomationSuspectedException> { read(reader) }
@@ -391,19 +448,39 @@ class XTransportTest {
     }
 
     @Test
-    fun a429IsTriedOnOneMoreAccountOnly() {
+    fun a429RotatesPastUpToFourAccountsBeforeGivingUp() {
         val x = FakeX { _, _ -> XResponse(429, "", resetIn5Minutes) }
-        val reader = client(x, listOf(account("a"), account("b"), account("c"), account("d")))
+        val reader = client(x, listOf(account("a"), account("b"), account("c"), account("d"), account("e"), account("f")))
         val error = assertFailsWith<XRateLimitedException> { read(reader) }
-        assertEquals(2, x.asked.size, "one read never walks every account on X's limits")
+        assertEquals(4, x.asked.size, "rotates past up to 4 limited accounts without walking an entire large pool")
         assertEquals(null, error.resetsAt, "two accounts are still free here")
+
+        // When a third account is healthy, the read succeeds instead of failing after two 429s.
+        val recovers = FakeX { call, _ -> if (call <= 2) XResponse(429, "", resetIn5Minutes) else ok() }
+        read(client(recovers, listOf(account("a"), account("b"), account("c"), account("d"))))
+        assertEquals(3, recovers.asked.size)
     }
 
     @Test
-    fun a429ThenARefusalEndsTheRead() {
-        val x = FakeX { call, _ -> if (call == 1) XResponse(429, "", resetIn5Minutes) else XResponse(403, "") }
-        assertEquals(403, assertFailsWith<XRequestException> { read(client(x, listOf(account("a"), account("b"), account("c")))) }.code)
-        assertEquals(2, x.asked.size)
+    fun a429ThenARefusalStillReachesAHealthyAccountAndBlamesTheBrokenOne() {
+        val x = FakeX { call, _ ->
+            when (call) {
+                1 -> XResponse(429, "", resetIn5Minutes)
+                2 -> XResponse(403, "")
+                else -> ok()
+            }
+        }
+        read(client(x, listOf(account("a"), account("b"), account("c"))))
+        assertEquals(3, x.asked.size)
+        assertEquals(1, health.read("id-${x.asked[1]}").consecutiveNotFound, "the answering account proves the 403 account was broken")
+    }
+
+    @Test
+    fun earliestResetIgnoresRestingAccounts() {
+        health.write("id-a", XAccountHealth(3, now - 60_000))
+        val x = FakeX { _, _ -> XResponse(429, "", resetIn5Minutes) }
+        val error = assertFailsWith<XRateLimitedException> { read(client(x, listOf(account("a"), account("b")))) }
+        assertEquals((now + 300_000) / 1000 * 1000, error.resetsAt, "resting account a does not blank out b's reset countdown")
     }
 
     @Test
@@ -506,10 +583,20 @@ class XTransportTest {
     }
 
     @Test
-    fun theFeedsKeepToTheAccountsLeftOnForThem() {
+    fun theFeedsPreferEnabledAccountsAndFallBackToSparesWhenLimited() {
         val x = FakeX { _, account -> if (account == "a") XResponse(429, "", resetIn5Minutes) else XResponse(200, noQuotes) }
         val reader = client(x, listOf(account("a"), account("b")), disabled = setOf("id-b"))
-        assertFailsWith<XRateLimitedException> { runBlocking { reader.feedReads().search("from:a", null, includeReplies = true) } }
-        assertEquals(listOf("a"), x.asked, "the Following feed never reads with an account turned off for it")
+        runBlocking { reader.feedReads().search("from:a", null, includeReplies = true) }
+        assertEquals(listOf("a", "b"), x.asked, "spare account stands in once every enabled account is rate-limited")
+    }
+
+    @Test
+    fun feedReadsSpreadAcrossHealthyAccountsInsteadOfHammeringOne() {
+        val x = FakeX { _, _ -> XResponse(200, noQuotes, quota(49, limit = 50)) }
+        val reader = client(x, listOf(account("a"), account("b"), account("c"), account("d")))
+        runBlocking {
+            repeat(4) { reader.feedReads().search("from:user$it", null, includeReplies = true) }
+        }
+        assertEquals(4, x.asked.toSet().size, "bulk feed searches spread evenly across accounts: ${x.asked}")
     }
 }

@@ -303,6 +303,10 @@ private fun accountRest(health: XAccountHealth): String? {
     val locale = currentLocale()
     return when {
         health.paused(now) -> stringResource(Res.string.settings_diagnostics_paused, shortDateTime(Instant.ofEpochMilli(health.pausedUntil!!), locale))
+        health.locked(now) -> stringResource(
+            Res.string.settings_diagnostics_locked,
+            shortDateTime(Instant.ofEpochMilli(health.lockedAt!! + XAccountPolicy.LOCKED_COOLDOWN_MILLIS), locale),
+        )
         health.flagged(now) -> stringResource(
             Res.string.settings_diagnostics_sign_in_broken,
             shortDateTime(Instant.ofEpochMilli(health.notFoundAt!! + XAccountPolicy.NOT_FOUND_COOLDOWN_MILLIS), locale),

@@ -4,6 +4,7 @@ import com.aimdi.xtanative.core.feed.EarlyReads
 import com.aimdi.xtanative.core.feed.feedReads
 import com.aimdi.xtanative.core.session.Session
 import com.aimdi.xtanative.core.x.FileAccountHealthStore
+import com.aimdi.xtanative.core.x.FileRateLimitStore
 import com.aimdi.xtanative.core.x.XAccountHealthStore
 import com.aimdi.xtanative.core.x.XClient
 import com.aimdi.xtanative.core.x.XGuest
@@ -214,6 +215,7 @@ class AppGraph(
         health = accountHealth,
         disabledAccounts = { accountsOff },
         requestGapMillis = XPacer.PEOPLE_PACE,
+        rateLimitStore = FileRateLimitStore(File(files, "rate-limits.json")),
     )
 
     /** X's reads for the feeds, with those of the feed the app opens on made ahead as it starts ([EarlyReads]). */

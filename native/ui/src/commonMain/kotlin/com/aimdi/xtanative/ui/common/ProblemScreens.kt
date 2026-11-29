@@ -32,6 +32,7 @@ import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.data.XAnswers
 import com.aimdi.xtanative.data.isRateLimit
 import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.home_notice_reads_paused
 import com.aimdi.xtanative.ui.generated.resources.problem_endpoint_refused_text
 import com.aimdi.xtanative.ui.generated.resources.problem_endpoint_refused_title
 import com.aimdi.xtanative.ui.generated.resources.problem_http_text
@@ -68,6 +69,8 @@ import com.aimdi.xtanative.ui.generated.resources.retry
 import com.aimdi.xtanative.ui.generated.resources.settings_diagnostics
 import com.aimdi.xtanative.ui.generated.resources.signin_add_account
 import com.aimdi.xtanative.ui.search.DiscoverIcons
+import com.aimdi.xtanative.ui.settings.shortDateTime
+import java.time.Instant
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -86,6 +89,7 @@ val LocalProblemActions = staticCompositionLocalOf<ProblemActions?> { null }
 fun problemText(problem: Problem): String = when (problem) {
     Problem.NoAccount -> stringResource(Res.string.problem_no_account_title)
     Problem.RateLimited, is Problem.RateLimitedUntil -> stringResource(Res.string.problem_rate_limited)
+    is Problem.ReadsPaused -> stringResource(Res.string.home_notice_reads_paused, shortDateTime(Instant.ofEpochMilli(problem.until), currentLocale()))
     Problem.Offline -> stringResource(Res.string.problem_offline)
     Problem.Signing -> stringResource(Res.string.problem_signing)
     is Problem.Refused -> stringResource(Res.string.problem_refused, problem.code)
@@ -114,7 +118,13 @@ fun ProblemView(problem: Problem, onRetry: () -> Unit, modifier: Modifier = Modi
         // X's answer's own mark where it has one, else the look's: a null here had hidden every look's mark behind the warning sign.
         ProblemMark(look, answered?.let(XAnswers::emoji) ?: look.emoji)
         StateTitle(answered?.let { xAnswerText(it) } ?: stringResource(titleOf(look)))
-        if (answered == null) StateBody(detailsOf(look))
+        if (answered == null) {
+            val paused = problem as? Problem.ReadsPaused
+            StateBody(
+                if (paused != null) stringResource(Res.string.home_notice_reads_paused, shortDateTime(Instant.ofEpochMilli(paused.until), currentLocale()))
+                else detailsOf(look),
+            )
+        }
         // The status X answered with, for whoever reports it: under the words, small, not the message itself.
         if (look == ProblemLook.HTTP) StateBody(stringResource(Res.string.problem_http_text, (problem as? Problem.Refused)?.code ?: 0), small = true)
         if (context != null && look == ProblemLook.OTHER) StateBody(context)
@@ -208,7 +218,7 @@ private fun xAnswerText(code: Int): String = when (code) {
 
 private fun titleOf(look: ProblemLook): StringResource = when (look) {
     ProblemLook.NO_ACCOUNT -> Res.string.problem_no_account_title
-    ProblemLook.RATE_LIMITED -> Res.string.problem_rate_limited_title
+    ProblemLook.RATE_LIMITED, ProblemLook.READS_PAUSED -> Res.string.problem_rate_limited_title
     ProblemLook.NO_WORKING_ACCOUNT -> Res.string.problem_no_working_account_title
     ProblemLook.ENDPOINT_REFUSED -> Res.string.problem_endpoint_refused_title
     ProblemLook.SIGNING -> Res.string.problem_signing_title
@@ -223,7 +233,7 @@ private fun titleOf(look: ProblemLook): StringResource = when (look) {
 @Composable
 private fun detailsOf(look: ProblemLook): String = when (look) {
     ProblemLook.NO_ACCOUNT -> stringResource(Res.string.problem_no_account_text)
-    ProblemLook.RATE_LIMITED -> stringResource(Res.string.problem_rate_limited_text)
+    ProblemLook.RATE_LIMITED, ProblemLook.READS_PAUSED -> stringResource(Res.string.problem_rate_limited_text)
     ProblemLook.NO_WORKING_ACCOUNT -> stringResource(Res.string.problem_no_working_account_text)
     ProblemLook.ENDPOINT_REFUSED -> stringResource(Res.string.problem_endpoint_refused_text)
     ProblemLook.SIGNING -> stringResource(Res.string.problem_signing_text)

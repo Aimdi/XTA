@@ -11,11 +11,20 @@ object XErrorCodes {
     /** "Rate limit exceeded": a 429 by another name. */
     const val RATE_LIMITED = 88
 
+    /** Daily read limit exceeded for this account: a per-account rate limit, not an automation block. */
+    const val DAILY_LIMIT = 344
+
+    /** Account temporarily locked by X (verification/captcha needed): parked longer, never trips the global pause. */
+    const val ACCOUNT_LOCKED = 326
+
+    /** X took the request itself for automation: rests the account, and two accounts in a window pause every read. */
+    const val AUTOMATION_SUSPECTED = 226
+
     /** The session's csrf cookie and header do not match: its sign-in is broken, like a 401. */
     const val CSRF_MISMATCH = 353
 
-    /** X took the requests for automation (226), locked the account (326), or ended its day of reading (344). */
-    val AUTOMATION = setOf(226, 326, 344)
+    /** Codes that signal X flagged the request as automated (226). */
+    val AUTOMATION = setOf(AUTOMATION_SUSPECTED)
 
     /** The codes in X's `errors` list, empty when the body carries none. */
     fun of(response: XResponse): Set<Int> {
@@ -25,16 +34,21 @@ object XErrorCodes {
     }
 
     /**
-     * The codes that speak of the account that asked: all of them on a failed
-     * answer or one that carries no `data`; none on a successful answer with
-     * data, whose `errors` are GraphQL's partial errors about something in it
-     * (a quoted post whose author is locked reads 326 there). Taking those for
-     * the account paused every read when one locked author was in a feed.
+     * The codes that speak of the account that asked: root-level errors (no
+     * GraphQL `path`) on a failed answer or one that carries no `data`; none on
+     * a successful answer with data, and never errors carrying a GraphQL `path`
+     * (which describe a target post or author inside the response, such as a
+     * quoted post or profile whose author is locked with 326).
      */
     fun ofAccount(response: XResponse): Set<Int> {
-        val codes = of(response)
+        if (!response.body.contains("\"errors\"")) return emptySet()
+        val parsed = runCatching { J.parse(response.body) }.getOrNull() ?: return emptySet()
+        val codes = parsed["errors"].list
+            .filter { it["path"].list.isEmpty() }
+            .mapNotNull { it["code"].int }
+            .toSet()
         if (codes.isEmpty() || !response.isSuccessful) return codes
-        val data = runCatching { J.parse(response.body)["data"] }.getOrNull() ?: return codes
+        val data = parsed["data"]
         return if (data.keys.isEmpty()) codes else emptySet()
     }
 }

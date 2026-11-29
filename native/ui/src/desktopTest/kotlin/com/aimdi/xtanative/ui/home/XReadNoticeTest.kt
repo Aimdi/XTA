@@ -39,4 +39,14 @@ class XReadNoticeTest {
     fun anAccountPausedOnItsOwnIsShownInSettingsNotHere() {
         assertNull(XReadNotice.of(accounts, { XAccountHealth(pausedUntil = now + 1) }, null, now))
     }
+
+    @Test
+    fun aLockedAccountIsNamedInTheHomeNotice() {
+        val health = mapOf(
+            "a" to XAccountHealth(lockedAt = now - 60_000, lastCode = 326),
+            "b" to XAccountHealth(),
+            "c" to XAccountHealth(),
+        )
+        assertEquals(XReadNotice.SignedOut(listOf("@amy")), XReadNotice.of(accounts, { health.getValue(it) }, null, now))
+    }
 }

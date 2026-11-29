@@ -2,6 +2,7 @@ package com.aimdi.xtanative.core.x
 
 import com.aimdi.xtanative.core.x.http.XRequestBudget
 import com.aimdi.xtanative.core.x.http.withRequestBudget
+import com.aimdi.xtanative.core.x.signing.DerivedSigner
 import com.aimdi.xtanative.core.x.signing.SignerStore
 import com.aimdi.xtanative.core.x.signing.SigningBootstrap
 import com.aimdi.xtanative.core.x.signing.SigningUnavailableException
@@ -27,17 +28,53 @@ import kotlinx.coroutines.sync.withLock
  * network's nor the clock's is a [SigningUnavailableException], as XTA's
  * TransactionIdUnavailableException.
  */
-class XSigners(
-    private val derive: suspend (cookie: String?) -> TransactionSigner,
-    private val clock: () -> Long = System::currentTimeMillis,
-    private val lifetimeMillis: Long = 6 * 60 * 60 * 1000L,
-    private val cooldownMillis: Long = 30 * 1000L,
-    private val store: SignerStore? = null,
-    private val timeoutMillis: Long = XRequestBudget.SIGNING_MILLIS,
-    private val jitterMillis: Long = 60 * 60 * 1000L,
-    private val networkPauseMillis: Long = 5 * 1000L,
+class XSigners private constructor(
+    private val deriveScoped: suspend (cookie: String?) -> DerivedSigner,
+    private val shareAnonymous: Boolean,
+    private val clock: () -> Long,
+    private val lifetimeMillis: Long,
+    private val cooldownMillis: Long,
+    private val store: SignerStore?,
+    private val timeoutMillis: Long,
+    private val jitterMillis: Long,
+    private val networkPauseMillis: Long,
 ) {
-    constructor(bootstrap: SigningBootstrap, store: SignerStore? = null) : this({ cookie -> bootstrap.derive(cookie) }, store = store)
+    constructor(
+        derive: suspend (cookie: String?) -> TransactionSigner,
+        clock: () -> Long = System::currentTimeMillis,
+        lifetimeMillis: Long = 6 * 60 * 60 * 1000L,
+        cooldownMillis: Long = 30 * 1000L,
+        store: SignerStore? = null,
+        timeoutMillis: Long = XRequestBudget.SIGNING_MILLIS,
+        jitterMillis: Long = 60 * 60 * 1000L,
+        networkPauseMillis: Long = 5 * 1000L,
+    ) : this(
+        deriveScoped = { cookie -> DerivedSigner(derive(cookie), anonymous = false) },
+        shareAnonymous = false,
+        clock = clock,
+        lifetimeMillis = lifetimeMillis,
+        cooldownMillis = cooldownMillis,
+        store = store,
+        timeoutMillis = timeoutMillis,
+        jitterMillis = jitterMillis,
+        networkPauseMillis = networkPauseMillis,
+    )
+
+    constructor(
+        bootstrap: SigningBootstrap,
+        store: SignerStore? = null,
+        clock: () -> Long = System::currentTimeMillis,
+    ) : this(
+        deriveScoped = { cookie -> bootstrap.deriveWithScope(cookie) },
+        shareAnonymous = true,
+        clock = clock,
+        lifetimeMillis = 6 * 60 * 60 * 1000L,
+        cooldownMillis = 30 * 1000L,
+        store = store,
+        timeoutMillis = XRequestBudget.SIGNING_MILLIS,
+        jitterMillis = 60 * 60 * 1000L,
+        networkPauseMillis = 5 * 1000L,
+    )
 
     private class Failure(val error: Throwable, val until: Long)
 
@@ -49,7 +86,15 @@ class XSigners(
 
     suspend fun forSession(cookie: String?): TransactionSigner {
         // Only a digest is kept as the key, never the session itself.
-        val key = cookie?.let { digest(it) } ?: "anonymous"
+        val key = cookie?.let { digest(it) } ?: ANONYMOUS
+        if (shareAnonymous) {
+            knownOrNull(ANONYMOUS)?.let { return it }
+            known(key)?.let { return it }
+            return lockOf(ANONYMOUS).withLock {
+                knownOrNull(ANONYMOUS)?.let { return@withLock it }
+                known(key) ?: derived(key, cookie)
+            }
+        }
         known(key)?.let { return it }
         return lockOf(key).withLock { known(key) ?: derived(key, cookie) }
     }
@@ -62,15 +107,23 @@ class XSigners(
         null
     }
 
+    /** [key]'s trusted signer without throwing on cooldown, so a shared anonymous check falls through to a session key. */
+    private fun knownOrNull(key: String): TransactionSigner? = synchronized(state) {
+        val now = clock()
+        loaded()[key]?.takeIf { now - it.derivedAt in 0 until lifetimeOf(key) }?.signer
+    }
+
     private suspend fun derived(key: String, cookie: String?): TransactionSigner = try {
-        withRequestBudget(timeoutMillis, "Deriving the transaction signer") { derive(cookie) }.also { signer ->
+        withRequestBudget(timeoutMillis, "Deriving the transaction signer") { deriveScoped(cookie) }.also { result ->
+            val storeKey = if (shareAnonymous && result.anonymous) ANONYMOUS else key
             synchronized(state) {
                 val known = loaded()
-                known[key] = StoredSigner(signer, clock())
+                known[storeKey] = StoredSigner(result.signer, clock())
                 failures.remove(key)
+                failures.remove(storeKey)
                 store?.write(known.filterValues { stored -> clock() - stored.derivedAt < lifetimeMillis })
             }
-        }
+        }.signer
     } catch (error: CancellationException) {
         throw error
     } catch (error: InterruptedIOException) {
@@ -103,4 +156,8 @@ class XSigners(
 
     private fun digest(value: String): String =
         MessageDigest.getInstance("SHA-256").digest(value.toByteArray()).joinToString("") { "%02x".format(it) }
+
+    private companion object {
+        const val ANONYMOUS = "anonymous"
+    }
 }

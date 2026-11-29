@@ -35,7 +35,7 @@ class FileAccountHealthStore(private val file: File) : XAccountHealthStore {
         val accounts = root["accounts"]
         return accounts.keys.associateWith { key ->
             val row = accounts[key]
-            XAccountHealth(row["refusals"].int ?: 0, row["flaggedAt"].long, row["status"].int, row["code"].int, row["pausedUntil"].long)
+            XAccountHealth(row["refusals"].int ?: 0, row["flaggedAt"].long, row["status"].int, row["code"].int, row["pausedUntil"].long, row["lockedAt"].long)
         }.filterValues { !it.isClean }
     }
 
@@ -52,26 +52,79 @@ class FileAccountHealthStore(private val file: File) : XAccountHealthStore {
                             health.lastStatus?.let { put("status", it) }
                             health.lastCode?.let { put("code", it) }
                             health.pausedUntil?.let { put("pausedUntil", it) }
+                            health.lockedAt?.let { put("lockedAt", it) }
                         })
                     }
                 },
             )
         }.toString()
-        runCatching {
-            file.parentFile?.mkdirs()
-            val partial = File(file.parentFile, file.name + ".part")
-            partial.writeText(text)
-            if (!partial.renameTo(file)) {
-                file.delete()
-                partial.renameTo(file)
-            }
-        }
+        writeAtomically(file, text)
     }
 
     private companion object {
         const val VERSION = 1
+    }
+}
 
-        fun digest(accountId: String): String =
-            MessageDigest.getInstance("SHA-256").digest(accountId.toByteArray()).joinToString("") { "%02x".format(it) }.take(32)
+/**
+ * Persists dated 429 refusals per account (by SHA-256 digest of its id, so no
+ * session token is stored) in one small JSON file alongside `account-health.json`.
+ */
+class FileRateLimitStore(private val file: File) : XRateLimitStore {
+    private val kept: ConcurrentHashMap<String, Map<String, Long>> by lazy { ConcurrentHashMap(load()) }
+
+    override fun read(accountId: String): Map<String, Long> = kept[digest(accountId)].orEmpty()
+
+    @Synchronized
+    override fun write(accountId: String, refusals: Map<String, Long>) {
+        val key = digest(accountId)
+        val current = kept[key].orEmpty()
+        if (current == refusals) return
+        if (refusals.isEmpty()) kept.remove(key) else kept[key] = refusals
+        save()
+    }
+
+    private fun load(): Map<String, Map<String, Long>> {
+        val root = runCatching { if (file.isFile) J.parse(file.readText()) else null }.getOrNull() ?: return emptyMap()
+        if (root["v"].int != VERSION) return emptyMap()
+        val accounts = root["accounts"]
+        return accounts.keys.associateWith { key ->
+            val row = accounts[key]
+            row.keys.mapNotNull { path -> row[path].long?.let { path to it } }.toMap()
+        }.filterValues { it.isNotEmpty() }
+    }
+
+    private fun save() {
+        val text = buildJsonObject {
+            put("v", VERSION)
+            put(
+                "accounts",
+                buildJsonObject {
+                    kept.forEach { (key, limits) ->
+                        put(key, buildJsonObject { limits.forEach { (path, resetAt) -> put(path, resetAt) } })
+                    }
+                },
+            )
+        }.toString()
+        writeAtomically(file, text)
+    }
+
+    private companion object {
+        const val VERSION = 1
+    }
+}
+
+private fun digest(accountId: String): String =
+    MessageDigest.getInstance("SHA-256").digest(accountId.toByteArray()).joinToString("") { "%02x".format(it) }.take(32)
+
+private fun writeAtomically(file: File, text: String) {
+    runCatching {
+        file.parentFile?.mkdirs()
+        val partial = File(file.parentFile, file.name + ".part")
+        partial.writeText(text)
+        if (!partial.renameTo(file)) {
+            file.delete()
+            partial.renameTo(file)
+        }
     }
 }

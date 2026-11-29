@@ -20,12 +20,14 @@ data class AccountDiagnostics(
     val screenName: String?,
     val rateLimited: Map<String, Instant>,
     val signInBrokenUntil: Instant? = null,
-    /** Until when it rests because X called its requests automated (or locked it). */
+    /** Until when it rests because X called its requests automated (code 226). */
     val pausedUntil: Instant? = null,
     /** The last refusal or pause, as "HTTP 403, X code 353", for the copied report. */
     val lastRefusal: String? = null,
+    /** Until when it rests because X temporarily locked the account (code 326). */
+    val lockedUntil: Instant? = null,
 ) {
-    val isHealthy: Boolean get() = rateLimited.isEmpty() && signInBrokenUntil == null && pausedUntil == null
+    val isHealthy: Boolean get() = rateLimited.isEmpty() && signInBrokenUntil == null && pausedUntil == null && lockedUntil == null
 }
 
 /** One of X's operations: the query id asked with, and whether it came from the published list rather than this build. */
@@ -66,6 +68,7 @@ data class DiagnosticsReport(
         accounts.forEach { account ->
             val state = listOfNotNull(
                 account.signInBrokenUntil?.let { "auth broken until $it" },
+                account.lockedUntil?.let { "locked until $it" },
                 account.pausedUntil?.let { "paused (automation) until $it" },
                 account.lastRefusal?.let { "last refusal $it" },
             ) +
@@ -111,7 +114,14 @@ data class DiagnosticsReport(
                         limits.resetAt(account.id, path, now.toEpochMilli())?.let { name to Instant.ofEpochMilli(it) }
                     }.toMap()
                     val state = health.read(account.id)
-                    AccountDiagnostics(account.screenName, limited, signInBrokenUntil(state, now), pausedUntil(state, now), lastRefusal(state))
+                    AccountDiagnostics(
+                        account.screenName,
+                        limited,
+                        signInBrokenUntil(state, now),
+                        pausedUntil(state, now),
+                        lastRefusal(state),
+                        lockedUntil(state, now),
+                    )
                 },
                 endpoints = XEndpoints.shipped.values.map { EndpointDiagnostics(it.name, it.host, endpoints.queryId(it.name), endpoints.isOverridden(it.name)) },
                 registryEnabled = settings[DataPrefs.endpointRegistryEnabled],
@@ -124,6 +134,9 @@ data class DiagnosticsReport(
 
         private fun pausedUntil(health: XAccountHealth, now: Instant): Instant? =
             health.pausedUntil?.let(Instant::ofEpochMilli)?.takeIf { it.isAfter(now) }
+
+        private fun lockedUntil(health: XAccountHealth, now: Instant): Instant? =
+            health.lockedAt?.let { Instant.ofEpochMilli(it + XAccountPolicy.LOCKED_COOLDOWN_MILLIS) }?.takeIf { it.isAfter(now) }
 
         private fun lastRefusal(health: XAccountHealth): String? =
             listOfNotNull(health.lastStatus?.let { "HTTP $it" }, health.lastCode?.let { "X code $it" }).joinToString(", ").ifEmpty { null }

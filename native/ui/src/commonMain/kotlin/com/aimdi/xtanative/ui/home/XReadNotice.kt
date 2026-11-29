@@ -51,7 +51,7 @@ sealed interface XReadNotice {
         /** The notice for now, or none: [health] is each account's, by id. */
         fun of(accounts: List<XAccount>, health: (String) -> XAccountHealth, pausedUntil: Long?, now: Long): XReadNotice? {
             if (pausedUntil != null && pausedUntil > now) return Paused(pausedUntil)
-            val out = accounts.filter { health(it.id).let { state -> state.flagged(now) || state.needsProbe(now) } }
+            val out = accounts.filter { health(it.id).let { state -> state.flagged(now) || state.locked(now) || state.needsProbe(now) } }
             return if (out.isEmpty()) null else SignedOut(out.map { "@" + (it.screenName ?: "?") })
         }
 

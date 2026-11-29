@@ -17,19 +17,25 @@ import org.jsoup.nodes.Document
  */
 class SigningUnavailableException(message: String, cause: Throwable? = null) : IllegalStateException(message, cause)
 
+/** A derived [TransactionSigner] and whether it came from an anonymous page (reusable across all accounts). */
+data class DerivedSigner(val signer: TransactionSigner, val anonymous: Boolean)
+
 /**
  * Derives a [TransactionSigner] from what x.com serves, as XTA's
  * ClientTransaction.initialize does (docs/fix-x-signing.md): a page with the
  * key and the loading animations, then the signing script it names.
  */
 class SigningBootstrap(private val http: XHttp) {
-    suspend fun derive(cookie: String?): TransactionSigner {
+    suspend fun derive(cookie: String?): TransactionSigner = deriveWithScope(cookie).signer
+
+    /** Derives a signer and reports whether it came from a cookieless page (`/i/jf/` or login) that every session can share. */
+    suspend fun deriveWithScope(cookie: String?): DerivedSigner {
         val assets = SigningAssets(http)
-        val (page, signer) = bootstrapPage(assets, cookie)
-        return TransactionSigner.derive(page, signer.source ?: assets.read(signer.url))
+        val (page, signer, anonymous) = bootstrapPage(assets, cookie)
+        return DerivedSigner(TransactionSigner.derive(page, signer.source ?: assets.read(signer.url)), anonymous)
     }
 
-    private suspend fun bootstrapPage(assets: SigningAssets, cookie: String?): Pair<Document, SigningScript> {
+    private suspend fun bootstrapPage(assets: SigningAssets, cookie: String?): Triple<Document, SigningScript, Boolean> {
         // Since late September 2026 the logged-out pages are X's new web app,
         // whose bundles carry no names; /i/jf/ still serves the older one, with
         // its signer in the chunk map, signed in or not. Since October X answers
@@ -57,7 +63,7 @@ class SigningBootstrap(private val http: XHttp) {
                 continue
             }
             val signer = ondemandUrlOf(response.body, document)?.let(::SigningScript) ?: assets.discover(document)
-            if (signer != null) return document to signer
+            if (signer != null) return Triple(document, signer, pageCookie == null)
             lacked += "${url.encodedPath}: no signing script"
         }
         throw SigningUnavailableException("X pages did not contain transaction signing data: ${lacked.joinToString("; ")}")

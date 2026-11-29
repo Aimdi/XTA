@@ -191,7 +191,7 @@
     <string name="settings_swipe_back_tilt_description">A post you drag back turns around your finger and swings with your speed.</string>
     <string name="settings_swipe_back_tilt_description_desktop">A post you drag back turns around the pointer and swings with your speed.</string>
     <string name="settings_accounts_empty">Add an account to load For you.</string>
-    <string name="settings_accounts_description">Turn off spare accounts you only keep for higher rate limits. For you merges Home timelines from accounts left on; Following still uses your local subscriptions but skips turned-off accounts when fetching. Comments and profiles can still use any account if needed.</string>
+    <string name="settings_accounts_description">Turn off spare accounts you only keep for higher rate limits. For you merges Home timelines from accounts left on; Following and groups prefer turned-on accounts and only fall back to spare accounts when the others are rate-limited or resting. Comments and profiles can also use spare accounts if needed.</string>
     <string name="settings_account_delete_confirm">Sign out of @%1$s? XTA will forget its session on this device, and this can't be undone.</string>
     <string name="settings_delete">Delete</string>
     <string name="settings_unknown_username">Unknown username</string>

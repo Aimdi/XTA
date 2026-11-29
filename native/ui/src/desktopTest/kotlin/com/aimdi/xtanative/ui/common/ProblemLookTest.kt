@@ -5,6 +5,7 @@ import com.aimdi.xtanative.core.x.XEndpointRefusedException
 import com.aimdi.xtanative.core.x.XNoAccountException
 import com.aimdi.xtanative.core.x.XNoWorkingAccountException
 import com.aimdi.xtanative.core.x.XRateLimitedException
+import com.aimdi.xtanative.core.x.XReadsPausedException
 import com.aimdi.xtanative.core.x.XRequestException
 import com.aimdi.xtanative.core.x.XUserUnavailableException
 import com.aimdi.xtanative.core.x.signing.SigningUnavailableException
@@ -29,6 +30,7 @@ class ProblemLookTest {
         assertEquals(Problem.NoAccount, Problem.of(XNoAccountException()))
         assertEquals(Problem.RateLimitedUntil(5_000), Problem.of(XRateLimitedException(5_000)))
         assertEquals(Problem.RateLimited, Problem.of(XRateLimitedException()), "another account can still be tried: no countdown")
+        assertEquals(Problem.ReadsPaused(9_000), Problem.of(XReadsPausedException(9_000)))
         assertEquals(Problem.EndpointRefused, Problem.of(XEndpointRefusedException("UserTweets")))
         assertEquals(Problem.Refused(404), Problem.of(XUserUnavailableException("gone", null)))
         assertEquals(Problem.Signing, Problem.of(SigningUnavailableException("")))
@@ -56,6 +58,7 @@ class ProblemLookTest {
     @Test
     fun pluginsKeepTheKindsTheirApiWasBuiltWith() {
         assertEquals(Problem.RateLimited, Problem.RateLimitedUntil(4_000).inFirstKinds)
+        assertEquals(Problem.RateLimited, Problem.ReadsPaused(4_000).inFirstKinds)
         assertEquals(Problem.NoAccount, Problem.NoWorkingAccount.inFirstKinds)
         assertEquals(Problem.Refused(404), Problem.EndpointRefused.inFirstKinds)
         assertEquals(Problem.Offline, Problem.TimedOut.inFirstKinds)
@@ -67,6 +70,9 @@ class ProblemLookTest {
     fun theScreensAreXtas() {
         assertEquals(ProblemLook.NO_ACCOUNT, ProblemLook.of(Problem.NoAccount))
         assertEquals(ProblemLook.RATE_LIMITED, ProblemLook.of(Problem.RateLimitedUntil(1)))
+        assertEquals(ProblemLook.READS_PAUSED, ProblemLook.of(Problem.ReadsPaused(1)))
+        assertEquals(ReadRetry.AT_RESET, ReadRetries.of(Problem.ReadsPaused(1)))
+        assertEquals(1L, RetryCountdown.resetOf(Problem.ReadsPaused(1)))
         assertEquals(ProblemLook.NO_WORKING_ACCOUNT, ProblemLook.of(Problem.Refused(401)), "a sign-in X no longer takes")
         assertEquals(ProblemLook.SERVICE_UNAVAILABLE, ProblemLook.of(Problem.Refused(503)))
         assertEquals(ProblemLook.REQUEST_UNAVAILABLE, ProblemLook.of(Problem.Refused(403)))
