@@ -9,9 +9,11 @@ import com.aimdi.xtanative.core.x.model.XThread
 import com.aimdi.xtanative.core.x.model.XTimelinePage
 import com.aimdi.xtanative.core.x.model.XUser
 import com.aimdi.xtanative.data.AppGraph
+import com.aimdi.xtanative.store.settings.AccountPrefs
 import com.aimdi.xtanative.store.settings.PostsPrefs
 import java.nio.file.Files
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlinx.coroutines.CompletableDeferred
@@ -130,5 +132,36 @@ class ForYouNewPostsTest {
     fun theCountIsOfThePostsNotShownYet() {
         assertEquals(2, ForYouRules.newCount(listOf(thread(2), thread(1)), listOf(thread(4), thread(3), thread(2))))
         assertEquals(0, ForYouRules.newCount(listOf(thread(2)), listOf(thread(2))))
+    }
+
+    @Test
+    fun rapidAccountTogglesCoalesceIntoASingleReload() = runBlocking {
+        val dir = Files.createTempDirectory("for-you-debounce").toFile()
+        val calls = AtomicInteger()
+        val countedReads = HomeReads { account, _, _ ->
+            calls.incrementAndGet()
+            XTimelinePage(listOf(thread(if (account.id == "a") 10 else 20)), null, null)
+        }
+        try {
+            val graph = AppGraph(dir, flowOf(true), "test")
+            graph.sessions.update {
+                Session(accounts = listOf(XAccount("a", "alice", emptyMap()), XAccount("b", "bob", emptyMap()), XAccount("c", "carol", emptyMap())))
+            }
+            val vm = withContext(Dispatchers.Main) { ForYouViewModel(graph, countedReads) }
+            try {
+                vm.until { it.threads.isNotEmpty() && !it.refreshing }
+                val afterFirst = calls.get()
+                graph.settings.set(AccountPrefs.disabledAccountIds, listOf("b"))
+                graph.settings.set(AccountPrefs.disabledAccountIds, listOf("b", "c"))
+                graph.settings.set(AccountPrefs.disabledAccountIds, listOf("c"))
+                graph.settings.set(AccountPrefs.disabledAccountIds, listOf("b", "c"))
+                vm.until { calls.get() > afterFirst && !it.refreshing }
+                assertEquals(1, calls.get() - afterFirst, "four rapid toggles trigger only one reload for the remaining enabled account")
+            } finally {
+                vm.viewModelScope.cancel()
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 }

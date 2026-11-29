@@ -26,11 +26,13 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.core.x.XAccount
 import com.aimdi.xtanative.core.x.XAccountHealth
+import com.aimdi.xtanative.core.x.XAccountPolicy
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.close
+import com.aimdi.xtanative.ui.generated.resources.home_notice_locked
 import com.aimdi.xtanative.ui.generated.resources.home_notice_reads_paused
 import com.aimdi.xtanative.ui.generated.resources.home_notice_signed_out
 import com.aimdi.xtanative.ui.generated.resources.settings_account
@@ -47,12 +49,23 @@ sealed interface XReadNotice {
     /** These accounts' sign-ins look broken: their reads were refused again and again. */
     data class SignedOut(val names: List<String>) : XReadNotice
 
+    /** X temporarily locked these accounts (code 326): they are resting rather than signed out. */
+    data class Locked(val names: List<String>) : XReadNotice
+
     companion object {
         /** The notice for now, or none: [health] is each account's, by id. */
         fun of(accounts: List<XAccount>, health: (String) -> XAccountHealth, pausedUntil: Long?, now: Long): XReadNotice? {
             if (pausedUntil != null && pausedUntil > now) return Paused(pausedUntil)
-            val out = accounts.filter { health(it.id).let { state -> state.flagged(now) || state.locked(now) || state.needsProbe(now) } }
-            return if (out.isEmpty()) null else SignedOut(out.map { "@" + (it.screenName ?: "?") })
+            val signedOut = accounts.filter {
+                val state = health(it.id)
+                state.flagged(now) || (state.notFoundAt != null && state.consecutiveNotFound >= XAccountPolicy.NOT_FOUND_THRESHOLD)
+            }
+            if (signedOut.isNotEmpty()) return SignedOut(signedOut.map { "@" + (it.screenName ?: "?") })
+            val locked = accounts.filter {
+                val state = health(it.id)
+                state.locked(now) || (state.lockedAt != null && state.consecutiveNotFound < XAccountPolicy.NOT_FOUND_THRESHOLD)
+            }
+            return if (locked.isEmpty()) null else Locked(locked.map { "@" + (it.screenName ?: "?") })
         }
 
         /** When [notice] changes on its own, with nothing read: a pause ends. */
@@ -85,12 +98,13 @@ internal fun XReadNoticeBar(onAccounts: (() -> Unit)?) {
     val text = when (notice) {
         is XReadNotice.Paused -> stringResource(Res.string.home_notice_reads_paused, shortDateTime(Instant.ofEpochMilli(notice.until), currentLocale()))
         is XReadNotice.SignedOut -> stringResource(Res.string.home_notice_signed_out, notice.names.joinToString(", "))
+        is XReadNotice.Locked -> stringResource(Res.string.home_notice_locked, notice.names.joinToString(", "))
     }
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.Warning, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
             Text(text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 8.dp))
-            if (notice is XReadNotice.SignedOut && onAccounts != null) TextButton(onClick = onAccounts) { Text(stringResource(Res.string.settings_account)) }
+            if ((notice is XReadNotice.SignedOut || notice is XReadNotice.Locked) && onAccounts != null) TextButton(onClick = onAccounts) { Text(stringResource(Res.string.settings_account)) }
             IconTip(stringResource(Res.string.close)) {
                 IconButton(onClick = { dismissed = notice }) { Icon(Icons.Filled.Close, stringResource(Res.string.close), modifier = Modifier.size(18.dp)) }
             }

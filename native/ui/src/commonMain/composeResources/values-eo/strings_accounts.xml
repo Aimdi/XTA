@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s ŝajne elsalutis — ensalutu denove</string>
     <string name="home_notice_reads_paused">X taksis la petojn aŭtomataj: legado de X paŭzas ĝis %1$s</string>
     <string name="account_requests_only">Kaŝita en fluoj · uzata por petoj</string>
+    <string name="home_notice_locked">%1$s ŝajnas ŝlosita ĉe X — kontrolu en X aŭ atendu</string>
+    <string name="account_recheck_pending">Atendas rekontrolon — reprovu por testi nun</string>
 </resources>

@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s parece haber cerrado sesión: vuelve a iniciarla</string>
     <string name="home_notice_reads_paused">X consideró automatizadas las solicitudes: la lectura de X está en pausa hasta %1$s</string>
     <string name="account_requests_only">Oculto en los feeds · usado para solicitudes</string>
+    <string name="home_notice_locked">%1$s parece bloqueada en X — compruébalo en X o espera</string>
+    <string name="account_recheck_pending">Esperando nueva comprobación — reintenta para probar ahora</string>
 </resources>

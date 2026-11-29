@@ -8,6 +8,7 @@ import com.aimdi.xtanative.core.x.FileRateLimitStore
 import com.aimdi.xtanative.core.x.XAccountHealthStore
 import com.aimdi.xtanative.core.x.XClient
 import com.aimdi.xtanative.core.x.XGuest
+import com.aimdi.xtanative.core.x.XObservedHealthStore
 import com.aimdi.xtanative.core.x.XPacer
 import com.aimdi.xtanative.core.x.XSigners
 import com.aimdi.xtanative.core.x.http.OkHttpXHttp
@@ -205,7 +206,7 @@ class AppGraph(
     var accountsOff: Set<String> = emptySet()
         private set
     /** Each account's sign-in health, kept across launches as XTA's accounts table keeps it: Diagnostics shows it. */
-    val accountHealth: XAccountHealthStore = FileAccountHealthStore(File(files, "account-health.json"))
+    val accountHealth: XAccountHealthStore = XObservedHealthStore(FileAccountHealthStore(File(files, "account-health.json")))
 
     val client = XClient(
         http,

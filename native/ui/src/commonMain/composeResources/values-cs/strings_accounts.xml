@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s se zdá být odhlášen — přihlaste se znovu</string>
     <string name="home_notice_reads_paused">X považuje požadavky za automatizované: načítání z X je pozastaveno do %1$s</string>
     <string name="account_requests_only">Skryto ve feedech · používá se pro požadavky</string>
+    <string name="home_notice_locked">%1$s na X vypadá uzamčený — zkontrolujte to na X nebo počkejte</string>
+    <string name="account_recheck_pending">Čeká na opětovnou kontrolu — zkuste to znovu hned</string>
 </resources>

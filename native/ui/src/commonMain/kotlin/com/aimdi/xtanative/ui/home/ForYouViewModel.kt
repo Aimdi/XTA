@@ -19,6 +19,7 @@ import com.aimdi.xtanative.ui.group.GroupFeedPaging
 import com.aimdi.xtanative.ui.group.ReadMarks
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -83,6 +84,7 @@ class ForYouViewModel(
     private var cursor: String? = null
     private var stops = FeedStops()
     private var refreshJob: Job? = null
+    private var pending: Job? = null
     private var resets = 0
 
     /** The divider is placed once per visit, on the first page that has posts above the last read one. */
@@ -105,10 +107,19 @@ class ForYouViewModel(
                     tracks = settings[PostsPrefs.rememberReadingPosition],
                 )
             }.distinctUntilChanged().collect { next ->
+                val first = shape == null
                 shape = next
                 state.update { it.copy(tracks = next.tracks) }
-                // What the reader changed (an account off, zen mode's pages) applies at once, never held.
-                reload(byReader = false, mayHold = false)
+                // A burst of toggles (disabling/enabling several accounts) makes one reload, never held.
+                if (first) {
+                    reload(byReader = false, mayHold = false)
+                } else {
+                    pending?.cancel()
+                    pending = viewModelScope.launch {
+                        delay(CHANGE_DEBOUNCE_MILLIS)
+                        reload(byReader = false, mayHold = false)
+                    }
+                }
             }
         }
     }
@@ -138,6 +149,7 @@ class ForYouViewModel(
      */
     private fun reload(byReader: Boolean, mayHold: Boolean) {
         val shape = shape ?: return
+        pending?.cancel()
         refreshJob?.cancel()
         held = null
         state.update { it.copy(newPosts = 0) }
@@ -270,5 +282,10 @@ class ForYouViewModel(
     private suspend fun read(shape: Shape, cursor: String?): ForYouPage {
         val page = ForYou.page(shape.accounts, shape.off, cursor, reads, ForYouRules.PAGE_SIZE, shape.excluded)
         return page.copy(threads = ForYouRules.withoutReplies(page.threads))
+    }
+
+    companion object {
+        /** Coalesces rapid account or settings toggles into a single For you reload. */
+        const val CHANGE_DEBOUNCE_MILLIS = 600L
     }
 }

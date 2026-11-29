@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s 로그아웃된 것 같습니다 — 다시 로그인하세요</string>
     <string name="home_notice_reads_paused">X가 요청을 자동화로 판단했습니다: %1$s까지 X 읽기를 일시 중지합니다</string>
     <string name="account_requests_only">피드에서 숨김 · 요청에 사용됨</string>
+    <string name="home_notice_locked">%1$s 계정이 X에서 잠긴 것 같습니다 — X에서 확인하거나 기다려 주세요</string>
+    <string name="account_recheck_pending">재확인 대기 중 — 다시 시도하여 지금 확인</string>
 </resources>

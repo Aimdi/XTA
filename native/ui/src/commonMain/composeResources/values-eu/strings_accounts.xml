@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s saioa itxita dagoela dirudi — hasi saioa berriro</string>
     <string name="home_notice_reads_paused">X-ek eskaerak automatikotzat jo ditu: X irakurtzea pausan dago %1$s arte</string>
     <string name="account_requests_only">Jarioetan ezkutatuta · eskaeretarako erabilia</string>
+    <string name="home_notice_locked">%1$s X-en blokeatuta dagoela dirudi — egiaztatu X-en edo itxaron</string>
+    <string name="account_recheck_pending">Berriro egiaztatzeko zain — saiatu berriro orain probatzeko</string>
 </resources>

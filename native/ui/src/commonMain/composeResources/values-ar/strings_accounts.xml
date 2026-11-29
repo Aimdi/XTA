@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">يبدو أن %1$s سجّل الخروج — سجّل الدخول مجددًا</string>
     <string name="home_notice_reads_paused">اعتبر X الطلبات آلية: القراءة من X متوقفة حتى %1$s</string>
     <string name="account_requests_only">مخفي من الخلاصات · يُستخدم للطلبات</string>
+    <string name="home_notice_locked">يبدو أن %1$s مقفل على X — تحقّق في X أو انتظر</string>
+    <string name="account_recheck_pending">بانتظار إعادة الفحص — أعد المحاولة للاختبار الآن</string>
 </resources>

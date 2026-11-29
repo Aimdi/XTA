@@ -41,12 +41,23 @@ class XReadNoticeTest {
     }
 
     @Test
-    fun aLockedAccountIsNamedInTheHomeNotice() {
+    fun aLockedAccountGetsALockedNoticeRatherThanSignedOut() {
         val health = mapOf(
             "a" to XAccountHealth(lockedAt = now - 60_000, lastCode = 326),
             "b" to XAccountHealth(),
+            "c" to XAccountHealth(lockedAt = now - XAccountPolicy.LOCKED_COOLDOWN_MILLIS - 1, lastCode = 326),
+        )
+        assertEquals(XReadNotice.Locked(listOf("@amy", "@?")), XReadNotice.of(accounts, { health.getValue(it) }, null, now))
+        assertNull(XReadNotice.endsAt(XReadNotice.Locked(listOf("@amy"))))
+    }
+
+    @Test
+    fun signedOutTakesPriorityOverLocked() {
+        val health = mapOf(
+            "a" to XAccountHealth(lockedAt = now - 60_000, lastCode = 326),
+            "b" to XAccountHealth(3, now - 60_000),
             "c" to XAccountHealth(),
         )
-        assertEquals(XReadNotice.SignedOut(listOf("@amy")), XReadNotice.of(accounts, { health.getValue(it) }, null, now))
+        assertEquals(XReadNotice.SignedOut(listOf("@bo")), XReadNotice.of(accounts, { health.getValue(it) }, null, now))
     }
 }

@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s wygląda na wylogowane — zaloguj się ponownie</string>
     <string name="home_notice_reads_paused">X uznał żądania za zautomatyzowane: wczytywanie z X wstrzymane do %1$s</string>
     <string name="account_requests_only">Ukryte w kanałach · używane do zapytań</string>
+    <string name="home_notice_locked">%1$s wygląda na zablokowane na X — sprawdź na X lub poczekaj</string>
+    <string name="account_recheck_pending">Oczekuje na ponowne sprawdzenie — ponów, aby sprawdzić teraz</string>
 </resources>

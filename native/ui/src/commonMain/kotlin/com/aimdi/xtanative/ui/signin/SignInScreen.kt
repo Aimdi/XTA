@@ -30,7 +30,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.core.x.XAccount
+import com.aimdi.xtanative.core.x.XAccountHealth
 import com.aimdi.xtanative.data.LocalGraph
+import com.aimdi.xtanative.store.settings.AccountPrefs
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.settings_no
 import com.aimdi.xtanative.ui.generated.resources.settings_save
@@ -66,7 +68,21 @@ fun SignInScreen(onBack: () -> Unit, onImportFollowing: () -> Unit) {
         return
     }
     XSignInPage(onBack) { account ->
-        graph.keep { graph.sessions.update { XSignIn.signedIn(it, account) } }
+        graph.keep {
+            var replaced: String? = null
+            graph.sessions.update { current ->
+                replaced = XSignIn.replacedId(current, account)
+                XSignIn.signedIn(current, account)
+            }
+            graph.accountHealth.write(account.id, XAccountHealth())
+            replaced?.let { oldId ->
+                graph.accountHealth.write(oldId, XAccountHealth())
+                graph.settings.update { current ->
+                    val off = current[AccountPrefs.disabledAccountIds]
+                    if (oldId in off) current.with(AccountPrefs.disabledAccountIds, (off - oldId + account.id).distinct()) else current
+                }
+            }
+        }
         if (signInOffersImport) signedIn = account.screenName.orEmpty() else onBack()
     }
 }

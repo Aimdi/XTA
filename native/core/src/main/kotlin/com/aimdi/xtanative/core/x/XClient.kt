@@ -64,7 +64,7 @@ class XClient(
     /** Persists dated 429 refusals across restarts when provided. */
     rateLimitStore: XRateLimitStore? = null,
 ) {
-    private val health = XObservedHealthStore(health)
+    private val health = health as? XObservedHealthStore ?: XObservedHealthStore(health)
     private val transport = XTransport(http, accounts, signers, endpoints, clock, guest, this.health, disabledAccounts, requestTimeoutMillis, XPacer(requestGapMillis), rateLimitStore)
 
     /** Counts the reads' changes to the accounts' health: a notice of signed-out accounts reads it again on each. */

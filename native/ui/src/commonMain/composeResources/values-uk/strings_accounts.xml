@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s, схоже, вийшов з облікового запису — увійдіть знову</string>
     <string name="home_notice_reads_paused">X визнав запити автоматизованими: завантаження з X призупинено до %1$s</string>
     <string name="account_requests_only">Приховано у стрічках · використовується для запитів</string>
+    <string name="home_notice_locked">Схоже, %1$s заблоковано на X — перевірте в X або зачекайте</string>
+    <string name="account_recheck_pending">Очікує повторної перевірки — повторіть, щоб перевірити зараз</string>
 </resources>

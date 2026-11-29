@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s näib olevat välja logitud — logi uuesti sisse</string>
     <string name="home_notice_reads_paused">X pidas päringuid automatiseerituks: X-i lugemine on peatatud kuni %1$s</string>
     <string name="account_requests_only">Voogudes peidetud · kasutusel päringuteks</string>
+    <string name="home_notice_locked">%1$s paistab X-is lukus olevat — kontrolli X-is või oota</string>
+    <string name="account_recheck_pending">Ootab uuesti kontrollimist — proovi kohe uuesti</string>
 </resources>

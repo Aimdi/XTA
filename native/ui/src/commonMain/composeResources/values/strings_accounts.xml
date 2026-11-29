@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s looks signed out — sign in again</string>
     <string name="home_notice_reads_paused">X took the requests for automated ones: reading X is paused until %1$s</string>
     <string name="account_requests_only">Hidden from feeds · used for requests</string>
+    <string name="home_notice_locked">%1$s looks locked on X — check in X or wait</string>
+    <string name="account_recheck_pending">Waiting to recheck — retry to test now</string>
 </resources>

@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s lijkt afgemeld — meld je opnieuw aan</string>
     <string name="home_notice_reads_paused">X vond de verzoeken geautomatiseerd: lezen van X is gepauzeerd tot %1$s</string>
     <string name="account_requests_only">Verborgen in feeds · gebruikt voor verzoeken</string>
+    <string name="home_notice_locked">%1$s lijkt vergrendeld op X — controleer op X of wacht</string>
+    <string name="account_recheck_pending">Wacht op nieuwe controle — probeer opnieuw om nu te testen</string>
 </resources>

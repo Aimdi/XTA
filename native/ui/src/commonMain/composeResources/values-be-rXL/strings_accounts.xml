@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s, padobna, vyjšaŭ z ulikovaha zapisu — uvajdzicie znoŭ</string>
     <string name="home_notice_reads_paused">X paličyŭ zapyty aŭtamatyzavanymi: zahruzka z X prypyniena da %1$s</string>
     <string name="account_requests_only">Schavana ŭ stužkach · vykarystoŭvajecca dlia zapytaŭ</string>
+    <string name="home_notice_locked">Zdajecca, %1$s zablakavany na X — praviercie ŭ X abo pačakajcie</string>
+    <string name="account_recheck_pending">Čakaje paŭtornaj pravierki — paŭtarycie, kab pravieryć zaraz</string>
 </resources>

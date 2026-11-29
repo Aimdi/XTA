@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s 似乎已登出——請重新登入</string>
     <string name="home_notice_reads_paused">X 認為請求是自動化的：X 的讀取已暫停至 %1$s</string>
     <string name="account_requests_only">在動態中隱藏 · 僅用於請求</string>
+    <string name="home_notice_locked">%1$s 在 X 上似乎已被鎖定 — 請在 X 上查看或稍候</string>
+    <string name="account_recheck_pending">等待重新檢查 — 重試以立即測試</string>
 </resources>

@@ -3,9 +3,11 @@ package com.aimdi.xtanative.ui.settings
 import com.aimdi.xtanative.core.x.FileAccountHealthStore
 import com.aimdi.xtanative.core.x.XAccount
 import com.aimdi.xtanative.core.x.XAccountHealth
+import com.aimdi.xtanative.core.x.XAccountHealthStore
 import com.aimdi.xtanative.core.x.XAccountPolicy
 import com.aimdi.xtanative.core.x.XClient
 import com.aimdi.xtanative.core.x.XEndpoints
+import com.aimdi.xtanative.core.x.XObservedHealthStore
 import com.aimdi.xtanative.core.x.XRateLimits
 import com.aimdi.xtanative.core.x.XSigners
 import com.aimdi.xtanative.core.x.http.XHttp
@@ -191,5 +193,21 @@ class DiagnosticsHealthTest {
         assertTrue("@locked: locked until ${locked.lockedUntil}; last refusal HTTP 403, X code 326" in text, text)
         assertTrue(text.endsWith("recent reads (local timing, no request content):\n2026-11-03T09:59:00Z UserTweets failed (unavailable 404) 120ms"), text)
         assertFalse("made-up-ct0" in text)
+    }
+
+    @Test
+    fun directHealthResetNotifiesClientObservers() {
+        val observed = XObservedHealthStore(XAccountHealthStore.inMemory())
+        val client = XClient(
+            http = XHttp { _, _, _ -> XResponse(200, "{}") },
+            accounts = { emptyList() },
+            signers = XSigners({ TransactionSigner(IntArray(48) { it }, "animation") }),
+            health = observed,
+        )
+        val before = client.accountHealthChanges.value
+        observed.write("a", XAccountHealth(lockedAt = 1_000L, lastCode = 326))
+        assertEquals(before + 1, client.accountHealthChanges.value)
+        observed.write("a", XAccountHealth())
+        assertEquals(before + 2, client.accountHealthChanges.value)
     }
 }

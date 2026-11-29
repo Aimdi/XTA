@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s 似乎已退出登录——请重新登录</string>
     <string name="home_notice_reads_paused">X 认为请求是自动化的：X 的读取已暂停至 %1$s</string>
     <string name="account_requests_only">在信息流中隐藏 · 仅用于请求</string>
+    <string name="home_notice_locked">%1$s 在 X 上似乎已被锁定 — 请在 X 上查看或稍后再试</string>
+    <string name="account_recheck_pending">等待重新检查 — 重试以立即测试</string>
 </resources>

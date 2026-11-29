@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s semble déconnecté — reconnectez-vous</string>
     <string name="home_notice_reads_paused">X a jugé les requêtes automatisées : la lecture de X est en pause jusqu’à %1$s</string>
     <string name="account_requests_only">Masqué des fils · utilisé pour les requêtes</string>
+    <string name="home_notice_locked">%1$s semble verrouillé sur X — vérifiez sur X ou patientez</string>
+    <string name="account_recheck_pending">En attente de nouvelle vérification — réessayez pour tester maintenant</string>
 </resources>

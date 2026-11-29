@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">Sembla que %1$s ha tancat la sessió: torna a iniciar-la</string>
     <string name="home_notice_reads_paused">X ha considerat automatitzades les sol·licituds: la lectura d’X està en pausa fins a %1$s</string>
     <string name="account_requests_only">Amagat dels canals · usat per a peticions</string>
+    <string name="home_notice_locked">%1$s sembla bloquejat a X — comprova-ho a X o espera</string>
+    <string name="account_recheck_pending">Esperant una nova comprovació — torna-ho a provar ara</string>
 </resources>

@@ -163,6 +163,7 @@ internal fun HomeSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
 internal fun AccountSettings(title: String, vm: SettingsViewModel, onBack: () -> Unit, onOpen: (String) -> Unit, onStartOver: () -> Unit) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val session by vm.session.collectAsStateWithLifecycle()
+    val healthChanges by vm.graph.client.accountHealthChanges.collectAsStateWithLifecycle()
     var deleting by remember { mutableStateOf<String?>(null) }
     var clearing by remember { mutableStateOf(false) }
     var avatar by remember { mutableStateOf(false) }
@@ -189,8 +190,16 @@ internal fun AccountSettings(title: String, vm: SettingsViewModel, onBack: () ->
                 )
                 session.accounts.forEach { account ->
                     val on = ForYouAccounts.isOn(account.id, hidden)
-                    val rest = accountRest(vm.graph.accountHealth.read(account.id))
-                    AccountRow(account, on, locked = on && !ForYouAccounts.canTurnOff(account.id, ids, hidden), rest, onDelete = { deleting = account.id }) { next ->
+                    val health = remember(account.id, healthChanges) { vm.graph.accountHealth.read(account.id) }
+                    val rest = accountRest(health)
+                    AccountRow(
+                        account = account,
+                        on = on,
+                        locked = on && !ForYouAccounts.canTurnOff(account.id, ids, hidden),
+                        rest = rest,
+                        onRetry = if (rest != null) { { vm.graph.keep { vm.graph.accountHealth.write(account.id, XAccountHealth()) } } } else null,
+                        onDelete = { deleting = account.id },
+                    ) { next ->
                         vm.update { current ->
                             ForYouAccounts.toggled(current[AccountPrefs.disabledAccountIds], account.id, next, ids)
                                 ?.let { current.with(AccountPrefs.disabledAccountIds, it) } ?: current
@@ -271,7 +280,15 @@ private fun AvatarRow(account: XAccount?, revision: Int, onClick: () -> Unit) {
  * then the way to remove it.
  */
 @Composable
-private fun AccountRow(account: XAccount, on: Boolean, locked: Boolean, rest: String?, onDelete: () -> Unit, onToggle: (Boolean) -> Unit) {
+private fun AccountRow(
+    account: XAccount,
+    on: Boolean,
+    locked: Boolean,
+    rest: String?,
+    onRetry: (() -> Unit)?,
+    onDelete: () -> Unit,
+    onToggle: (Boolean) -> Unit,
+) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp)
             .selectable(selected = on, enabled = !locked, role = Role.Checkbox) { onToggle(!on) }
@@ -293,12 +310,15 @@ private fun AccountRow(account: XAccount, on: Boolean, locked: Boolean, rest: St
                 TipText(rest, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
+        if (onRetry != null) {
+            IconTip(stringResource(Res.string.retry)) { IconButton(onClick = onRetry) { Icon(Icons.Outlined.Refresh, stringResource(Res.string.retry)) } }
+        }
         Checkbox(checked = on, onCheckedChange = null, enabled = !locked)
         IconTip(stringResource(Res.string.settings_delete)) { IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, stringResource(Res.string.settings_delete)) } }
     }
 }
 
-/** Why an account gets no reads now, and until when: X called it automated, or its sign-in looks broken. */
+/** Why an account gets no reads now, and until when: X called it automated, locked it, or its sign-in looks broken. */
 @Composable
 private fun accountRest(health: XAccountHealth): String? {
     val now = System.currentTimeMillis()
@@ -313,6 +333,7 @@ private fun accountRest(health: XAccountHealth): String? {
             Res.string.settings_diagnostics_sign_in_broken,
             shortDateTime(Instant.ofEpochMilli(health.notFoundAt!! + XAccountPolicy.NOT_FOUND_COOLDOWN_MILLIS), locale),
         )
+        health.needsProbe(now) -> stringResource(Res.string.account_recheck_pending)
         else -> null
     }
 }

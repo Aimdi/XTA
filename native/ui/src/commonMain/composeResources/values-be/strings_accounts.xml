@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s, падобна, выйшаў з уліковага запісу — увайдзіце зноў</string>
     <string name="home_notice_reads_paused">X палічыў запыты аўтаматызаванымі: загрузка з X прыпынена да %1$s</string>
     <string name="account_requests_only">Схавана ў стужках · выкарыстоўваецца для запытаў</string>
+    <string name="home_notice_locked">Здаецца, %1$s заблакаваны на X — праверце ў X або пачакайце</string>
+    <string name="account_recheck_pending">Чакае паўторнай праверкі — паўтарыце, каб праверыць зараз</string>
 </resources>

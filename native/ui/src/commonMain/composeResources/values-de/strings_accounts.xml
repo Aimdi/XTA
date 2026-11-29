@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s scheint abgemeldet zu sein – bitte neu anmelden</string>
     <string name="home_notice_reads_paused">X hält die Anfragen für automatisiert: Laden von X pausiert bis %1$s</string>
     <string name="account_requests_only">In Feeds ausgeblendet · für Anfragen aktiv</string>
+    <string name="home_notice_locked">%1$s scheint auf X gesperrt zu sein – auf X prüfen oder warten</string>
+    <string name="account_recheck_pending">Wartet auf erneute Prüfung – zum Testen erneut versuchen</string>
 </resources>

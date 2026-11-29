@@ -16,4 +16,6 @@
     <string name="home_notice_signed_out">%1$s pare deconectat — conectează-te din nou</string>
     <string name="home_notice_reads_paused">X a considerat cererile automatizate: citirea din X e în pauză până la %1$s</string>
     <string name="account_requests_only">Ascuns din fluxuri · folosit pentru cereri</string>
+    <string name="home_notice_locked">%1$s pare blocat pe X — verifică pe X sau așteaptă</string>
+    <string name="account_recheck_pending">Așteaptă o nouă verificare — reîncearcă pentru a testa acum</string>
 </resources>
