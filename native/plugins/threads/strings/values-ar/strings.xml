@@ -341,4 +341,20 @@
     <string name="song_search">البحث عن الأغنية</string>
     <string name="song_lyrics">كلمات الأغنية</string>
     <string name="song_hide_lyrics">إخفاء الكلمات</string>
+    <string name="sort_most_liked">الأكثر إعجابًا</string>
+    <string name="sort_most_discussed">الأكثر نقاشًا</string>
+    <string name="filter_following_hint">تصفية الحسابات</string>
+    <string name="search_liked_hint">البحث في المنشورات المعجب بها</string>
+    <string name="copy_markdown">نسخ بصيغة Markdown</string>
+    <string name="markdown_copied">تم نسخ Markdown</string>
+    <string name="article_read_time">%1$d د للقراءة</string>
+    <plurals name="article_posts">
+        <item quantity="one">منشور واحد</item>
+        <item quantity="other">%1$d منشورات</item>
+    </plurals>
+    <string name="clear_all">مسح الكل</string>
+    <string name="max_posts_chip">الحد %1$d / حساب</string>
+    <string name="muted_badge">مكتوم</string>
+    <string name="retry_all">إعادة المحاولة للكل</string>
+    <string name="search_replies_hint">البحث في الردود</string>
 </resources>

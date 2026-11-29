@@ -327,4 +327,20 @@
     <string name="song_search">Шукати пісню</string>
     <string name="song_lyrics">Текст пісні</string>
     <string name="song_hide_lyrics">Сховати текст</string>
+    <string name="sort_most_liked">Найпопулярніші</string>
+    <string name="sort_most_discussed">Найбільш обговорювані</string>
+    <string name="filter_following_hint">Фільтр акаунтів</string>
+    <string name="search_liked_hint">Пошук серед вподобаних</string>
+    <string name="copy_markdown">Копіювати Markdown</string>
+    <string name="markdown_copied">Markdown скопійовано</string>
+    <string name="article_read_time">%1$d хв читання</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d допис</item>
+        <item quantity="other">%1$d дописів</item>
+    </plurals>
+    <string name="clear_all">Очистити все</string>
+    <string name="max_posts_chip">Макс. %1$d / акаунт</string>
+    <string name="muted_badge">Заглушено</string>
+    <string name="retry_all">Повторити всі</string>
+    <string name="search_replies_hint">Пошук серед відповідей</string>
 </resources>

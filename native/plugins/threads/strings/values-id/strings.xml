@@ -306,4 +306,20 @@
     <string name="song_search">Cari lagu</string>
     <string name="song_lyrics">Lirik</string>
     <string name="song_hide_lyrics">Sembunyikan lirik</string>
+    <string name="sort_most_liked">Paling disukai</string>
+    <string name="sort_most_discussed">Paling banyak dibahas</string>
+    <string name="filter_following_hint">Filter akun</string>
+    <string name="search_liked_hint">Cari postingan disukai</string>
+    <string name="copy_markdown">Salin Markdown</string>
+    <string name="markdown_copied">Markdown disalin</string>
+    <string name="article_read_time">%1$d mnt baca</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d postingan</item>
+        <item quantity="other">%1$d postingan</item>
+    </plurals>
+    <string name="clear_all">Hapus semua</string>
+    <string name="max_posts_chip">Maks. %1$d / akun</string>
+    <string name="muted_badge">Dibisukan</string>
+    <string name="retry_all">Coba lagi semua</string>
+    <string name="search_replies_hint">Cari balasan</string>
 </resources>

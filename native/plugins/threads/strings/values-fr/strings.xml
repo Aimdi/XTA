@@ -319,4 +319,20 @@
     <string name="song_search">Rechercher le titre</string>
     <string name="song_lyrics">Paroles</string>
     <string name="song_hide_lyrics">Masquer les paroles</string>
+    <string name="sort_most_liked">Les plus aimés</string>
+    <string name="sort_most_discussed">Les plus discutés</string>
+    <string name="filter_following_hint">Filtrer les comptes</string>
+    <string name="search_liked_hint">Rechercher dans les publications aimées</string>
+    <string name="copy_markdown">Copier en Markdown</string>
+    <string name="markdown_copied">Markdown copié</string>
+    <string name="article_read_time">%1$d min de lecture</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d publication</item>
+        <item quantity="other">%1$d publications</item>
+    </plurals>
+    <string name="clear_all">Tout effacer</string>
+    <string name="max_posts_chip">Max. %1$d / compte</string>
+    <string name="muted_badge">Masqué</string>
+    <string name="retry_all">Tout réessayer</string>
+    <string name="search_replies_hint">Rechercher dans les réponses</string>
 </resources>

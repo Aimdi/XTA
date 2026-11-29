@@ -76,6 +76,7 @@ import com.aimdi.xtanative.networks.threads.attempt
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.XIcons
+import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.plugins.AddToGroupIcon
 import com.aimdi.xtanative.ui.plugins.MediaItem
 import com.aimdi.xtanative.ui.plugins.PluginAvatar
@@ -252,7 +253,11 @@ private fun MenuItem(icon: ImageVector, label: String, onClick: () -> Unit) {
 @Composable
 internal fun ProfileHandleLine(app: ThreadsApp, handle: String) {
     val notes by app.accountNotes.state.collectAsState()
+    val options by app.options.collectAsState()
     val note = notes[ThreadsAccountNotes.key(handle)]
+    val mutedAccount = options.mutes(handle)
+    val copy = rememberCopyText()
+    val copied = pluginString(Strings.text_copied)
     var editing by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { app.accountNotes.load() }
     if (editing) NoteDialog(note.orEmpty(), onSave = { text -> app.launch { app.accountNotes.keep(handle, text) } }) { editing = false }
@@ -262,7 +267,35 @@ internal fun ProfileHandleLine(app: ThreadsApp, handle: String) {
     val color = if (empty) muted else MaterialTheme.colorScheme.primary
     val label = if (empty) pluginString(Strings.profile_note_add) else pluginString(Strings.profile_note_title) + ": " + note
     Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("@$handle", style = style, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Text(
+            "@$handle",
+            style = style,
+            color = muted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .clickable(onClickLabel = pluginString(Strings.copy_text)) {
+                    copy("@$handle")
+                    app.host.tell(copied)
+                },
+        )
+        if (mutedAccount) {
+            Text(
+                pluginString(Strings.muted_badge),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                maxLines = 1,
+                modifier = Modifier
+                    .padding(start = 6.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(MaterialTheme.colorScheme.errorContainer)
+                    .clickable(role = Role.Button, onClickLabel = pluginString(Strings.unmute_account, "@$handle")) {
+                        app.muteAccount(handle, muted = false)
+                    }
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+            )
+        }
         Text(" · ", style = style, color = muted)
         // "+ Note" is short and keeps its width, so a long handle has the rest of the line; a note written shares it.
         Row(
@@ -420,6 +453,9 @@ internal fun ProfileFiltersSheet(
     onDismiss: () -> Unit,
 ) {
     val outside = rememberOpenOutside()
+    val optionsState by app.options.collectAsState()
+    val mutedAccount = optionsState.mutes(profile.username)
+    val handle = "@" + profile.username
     PluginSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDismiss) {
         val closeSheet = rememberSheetClose()
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
@@ -431,6 +467,11 @@ internal fun ProfileFiltersSheet(
                 }
             }
             PluginMenuRow(AddToGroupIcon, addToGroupText(), onClick = { closeSheet { app.addToGroup(ThreadsAccount.of(profile)) } })
+            PluginMenuRow(
+                ThreadsIcons.PersonOff,
+                pluginString(if (mutedAccount) Strings.unmute_account else Strings.mute_account, handle),
+                onClick = { closeSheet { app.muteAccount(profile.username, muted = !mutedAccount) } },
+            )
             PluginMenuRow(PostIcons.OpenInNew, pluginString(Strings.open_in_browser), onClick = { closeSheet { outside("${ThreadsLinks.WEB}/@${profile.username}") } })
         }
     }

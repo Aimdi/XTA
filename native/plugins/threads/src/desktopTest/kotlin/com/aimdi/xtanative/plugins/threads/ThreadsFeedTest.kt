@@ -129,4 +129,61 @@ class ThreadsFeedTest {
         assertEquals(listOf("forever"), options.pruningExpired(now = t2).mutedWords)
         assertEquals(emptyMap(), options.unmuting("spoiler").mutedWordExpiries)
     }
+
+    @Test
+    fun homeFeedSortOrdersByLikesOrDiscussionBeforeApplyingAccountCap() {
+        val posts = listOf(
+            post("1", handle = "alice").copy(likeCount = 10, replyCount = 2),
+            post("2", handle = "alice").copy(likeCount = 500, replyCount = 5),
+            post("3", handle = "bob").copy(likeCount = 100, replyCount = 80, quoteCount = 30),
+        )
+        val byLikes = ThreadsFeedOptions(sort = ThreadsFeedSort.MOST_LIKED, maxPostsPerAccount = 1)
+        assertEquals(2, byLikes.activeCount)
+        assertEquals(byLikes, ThreadsFeedOptions.decode(byLikes.encode()))
+        assertEquals(listOf("2", "3"), byLikes.shown(posts).map { it.id })
+        assertEquals(ThreadsFeedSort.RECENT, byLikes.reset().sort)
+
+        val byDiscussion = ThreadsFeedOptions(sort = ThreadsFeedSort.MOST_DISCUSSED)
+        assertEquals(listOf("3", "2", "1"), byDiscussion.shown(posts).map { it.id })
+    }
+
+    @Test
+    fun likedPostsFilterMatchesTextAuthorTopicLinkAndContent() {
+        val posts = listOf(
+            post("1", handle = "alice").copy(text = "Kotlin multiplatform notes", media = listOf(ThreadsMedia("https://cdn/1.jpg"))),
+            post("2", handle = "bob").copy(text = "Weekend read", linkCard = ThreadsLinkCard("https://example.org/post", title = "Rust guide")),
+            post("3", handle = "carol").copy(text = "Hi", topicTag = "Photography"),
+        )
+        assertEquals(listOf("1"), ThreadsLikes.filter(posts, "kotlin", ThreadsFeedContent.ALL).map { it.id })
+        assertEquals(listOf("2"), ThreadsLikes.filter(posts, "rust", ThreadsFeedContent.LINKS).map { it.id })
+        assertEquals(listOf("3"), ThreadsLikes.filter(posts, "photo", ThreadsFeedContent.ALL).map { it.id })
+        assertEquals(listOf("1"), ThreadsLikes.filter(posts, "", ThreadsFeedContent.MEDIA).map { it.id })
+    }
+
+    @Test
+    fun articleReadingTimeAndMarkdownPreserveStructureAndTranslations() {
+        val longBody = List(220) { "word" }.joinToString(" ")
+        val first = post("1", handle = "alice").copy(
+            authorName = "Alice",
+            url = "https://www.threads.com/@alice/post/ABC",
+            text = longBody,
+            media = listOf(ThreadsMedia("https://cdn/pic.jpg", alt = "Sunset")),
+        )
+        val second = post("2", handle = "alice").copy(
+            authorName = "Alice",
+            url = "https://www.threads.com/@alice/post/DEF",
+            text = "Second part",
+            linkCard = ThreadsLinkCard("https://example.org", title = "Example"),
+            quoted = post("q", handle = "bob").copy(text = "Quoted line"),
+        )
+        val article = ThreadsArticle(listOf(first, second))
+        assertEquals(2, article.readingMinutes())
+
+        val md = article.markdown(mapOf(ThreadsTranslations.key(second) to "Zweiter Teil"))
+        assertTrue(md.startsWith("**Alice** (@alice) — [Threads](https://www.threads.com/@alice/post/ABC)"), md)
+        assertTrue("![Sunset](https://cdn/pic.jpg)" in md, md)
+        assertTrue("Zweiter Teil" in md, md)
+        assertTrue("[Example](https://example.org)" in md, md)
+        assertTrue("> **@bob**: Quoted line" in md, md)
+    }
 }

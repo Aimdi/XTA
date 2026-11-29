@@ -315,4 +315,20 @@
     <string name="song_search">Search song</string>
     <string name="song_lyrics">Lyrics</string>
     <string name="song_hide_lyrics">Hide lyrics</string>
+    <string name="sort_most_liked">Most liked</string>
+    <string name="sort_most_discussed">Most discussed</string>
+    <string name="filter_following_hint">Filter accounts</string>
+    <string name="search_liked_hint">Search liked posts</string>
+    <string name="copy_markdown">Copy Markdown</string>
+    <string name="markdown_copied">Markdown copied</string>
+    <string name="article_read_time">%1$d min read</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d post</item>
+        <item quantity="other">%1$d posts</item>
+    </plurals>
+    <string name="clear_all">Clear all</string>
+    <string name="max_posts_chip">Max %1$d / account</string>
+    <string name="muted_badge">Muted</string>
+    <string name="retry_all">Retry all</string>
+    <string name="search_replies_hint">Search replies</string>
 </resources>

@@ -126,8 +126,6 @@ data class ThreadsGuardKept(
     }
 }
 
-private val J.long: Long? get() = (raw as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toLongOrNull()
-
 /** Where the reader's account stands, as Settings and the screens that use it say it. */
 enum class ThreadsAccountState {
     /** It may be read now, when a screen needs it. */

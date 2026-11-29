@@ -327,4 +327,20 @@
     <string name="song_search">Шукаць песню</string>
     <string name="song_lyrics">Тэкст песні</string>
     <string name="song_hide_lyrics">Схаваць тэкст</string>
+    <string name="sort_most_liked">Найбольш упадабаныя</string>
+    <string name="sort_most_discussed">Найбольш абмяркоўваемыя</string>
+    <string name="filter_following_hint">Фільтраваць акаўнты</string>
+    <string name="search_liked_hint">Пошук сярод упадабаных</string>
+    <string name="copy_markdown">Скапіраваць Markdown</string>
+    <string name="markdown_copied">Markdown скапіраваны</string>
+    <string name="article_read_time">%1$d хв чытання</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d допіс</item>
+        <item quantity="other">%1$d допісаў</item>
+    </plurals>
+    <string name="clear_all">Ачысціць усё</string>
+    <string name="max_posts_chip">Макс. %1$d / акаўнт</string>
+    <string name="muted_badge">Заглушаны</string>
+    <string name="retry_all">Паўтарыць усе</string>
+    <string name="search_replies_hint">Пошук сярод адказаў</string>
 </resources>

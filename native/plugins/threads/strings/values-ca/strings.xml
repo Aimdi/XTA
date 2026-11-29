@@ -319,4 +319,20 @@
     <string name="song_search">Cerca la cançó</string>
     <string name="song_lyrics">Lletra</string>
     <string name="song_hide_lyrics">Amaga la lletra</string>
+    <string name="sort_most_liked">Més m’agrada</string>
+    <string name="sort_most_discussed">Més comentats</string>
+    <string name="filter_following_hint">Filtra comptes</string>
+    <string name="search_liked_hint">Cerca a les publicacions amb m’agrada</string>
+    <string name="copy_markdown">Copia Markdown</string>
+    <string name="markdown_copied">Markdown copiat</string>
+    <string name="article_read_time">%1$d min de lectura</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d publicació</item>
+        <item quantity="other">%1$d publicacions</item>
+    </plurals>
+    <string name="clear_all">Esborra-ho tot</string>
+    <string name="max_posts_chip">Màx. %1$d / compte</string>
+    <string name="muted_badge">Silenciat</string>
+    <string name="retry_all">Reintenta-ho tot</string>
+    <string name="search_replies_hint">Cerca a les respostes</string>
 </resources>

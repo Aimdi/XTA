@@ -40,10 +40,12 @@ import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.plugins.PluginAvatar
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.currentLanguage
+import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.post.AuthorLine
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.post.PostPrefs
+import kotlin.math.ceil
 
 /**
  * An author's own thread as one piece of writing: the posts they chained,
@@ -60,8 +62,51 @@ internal data class ThreadsArticle(val posts: List<ThreadsPost>) {
     fun copyText(translated: Map<String, String> = emptyMap()): String =
         posts.map { post -> translated[ThreadsTranslations.key(post)] ?: post.text }.filter { it.isNotBlank() }.joinToString("\n\n")
 
+    /** Estimated reading time in minutes (at 200 words per minute, at least 1). */
+    fun readingMinutes(translated: Map<String, String> = emptyMap()): Int {
+        val words = posts.sumOf { post ->
+            val body = translated[ThreadsTranslations.key(post)] ?: post.text
+            val attached = post.facts.attachment?.text.orEmpty()
+            wordCount(body) + wordCount(attached)
+        }
+        return ceil(words / 200.0).toInt().coerceAtLeast(1)
+    }
+
+    /** Formats the whole thread as clean Markdown for notes or sharing, preserving links, quotes and media. */
+    fun markdown(translated: Map<String, String> = emptyMap()): String = buildString {
+        append("**").append(first.authorName).append("** (@").append(first.handle).append(")")
+        first.url?.let { append(" — [Threads](").append(it).append(")") }
+        posts.forEach { post ->
+            val body = (translated[ThreadsTranslations.key(post)] ?: post.text).trim()
+            if (body.isNotEmpty()) append("\n\n").append(body)
+            post.facts.attachment?.let { att ->
+                att.title?.takeIf { it.isNotBlank() }?.let { append("\n\n### ").append(it.trim()) }
+                att.text.trim().takeIf { it.isNotEmpty() }?.let { append("\n\n").append(it) }
+            }
+            post.linkCard?.let { card ->
+                val label = card.title?.takeIf { it.isNotBlank() } ?: card.url
+                append("\n\n[").append(label).append("](").append(card.url).append(")")
+            }
+            post.media.forEach { media ->
+                val target = media.videoUrl ?: media.url
+                if (media.isVideo) {
+                    append("\n\n[Video](").append(target).append(")")
+                } else {
+                    val alt = media.alt?.replace("\n", " ")?.trim().orEmpty()
+                    append("\n\n![").append(alt).append("](").append(target).append(")")
+                }
+            }
+            post.quoted?.let { q ->
+                val qText = q.text.trim().replace("\n", "\n> ")
+                if (qText.isNotEmpty()) append("\n\n> **@").append(q.handle).append("**: ").append(qText)
+            }
+        }
+    }
+
     /** What reading it aloud says: its author once, then every post's words. */
     fun spokenText(): String = (listOf(first.authorName) + posts.map { it.text }).filter { it.isNotBlank() }.joinToString("\n\n")
+
+    private fun wordCount(text: String): Int = text.trim().takeIf { it.isNotEmpty() }?.split(Regex("\\s+"))?.size ?: 0
 }
 
 /** When a conversation reads as an article, and which of its posts make it. */
@@ -99,7 +144,7 @@ internal fun ThreadsArticleView(app: ThreadsApp, article: ThreadsArticle) {
     val list = rememberLazyListState()
     CompositionLocalProvider(LocalThreadsGallery provides article.posts) {
         PluginReadingColumn(PaddingValues(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 32.dp), list) { column -> LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
-            item(key = "author") { ArticleAuthor(app, article.first) }
+            item(key = "author") { ArticleAuthor(app, article) }
             item(key = "actions") { ArticleActions(app, article) }
             items(article.posts, key = { "part:" + it.id }, contentType = { "part" }) { post -> ArticlePart(app, post) }
             item(key = "end") { Hairline(Modifier.padding(top = 20.dp)) }
@@ -118,6 +163,7 @@ private fun ArticleActions(app: ThreadsApp, article: ThreadsArticle) {
     val signedIn = ThreadsPeopleView.signedIn(ThreadsSessions.of(settings))
     val copy = rememberCopyText()
     val textCopied = pluginString(Strings.text_copied)
+    val markdownCopied = pluginString(Strings.markdown_copied)
 
     val plans = article.posts.map { post ->
         val via = ThreadsTranslationRules.translator(post, appTarget, signedIn, available, service?.target)
@@ -168,6 +214,13 @@ private fun ArticleActions(app: ThreadsApp, article: ThreadsArticle) {
                 Text(pluginString(Strings.copy_text), modifier = Modifier.padding(start = 8.dp))
             }
         }
+        TextButton(
+            onClick = { copy(article.markdown(translatedMap)); app.host.tell(markdownCopied) },
+            modifier = Modifier.heightIn(min = 48.dp),
+        ) {
+            Icon(PostIcons.Article, contentDescription = null, modifier = Modifier.size(18.dp))
+            Text(pluginString(Strings.copy_markdown), modifier = Modifier.padding(start = 8.dp))
+        }
     }
 }
 
@@ -180,13 +233,19 @@ private data class ArticleTranslationPlan(
 )
 
 @Composable
-private fun ArticleAuthor(app: ThreadsApp, post: ThreadsPost) {
+private fun ArticleAuthor(app: ThreadsApp, article: ThreadsArticle) {
+    val post = article.first
+    val meta = listOfNotNull(
+        fullTimeText(post.publishedAt).ifBlank { null },
+        pluginPlural(Strings.article_posts, article.posts.size, article.posts.size),
+        pluginString(Strings.article_read_time, article.readingMinutes()),
+    ).joinToString(" · ")
     Row(Modifier.fillMaxWidth().clickable(onClickLabel = post.authorName) { app.openProfile(post.handle) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         PluginAvatar(post.avatarUrl, post.authorName, post.handle, 40.dp)
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f)) {
             AuthorLine(post.authorName, post.handle, "", verified = post.isVerified)
-            Text(fullTimeText(post.publishedAt), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -306,4 +306,20 @@
     <string name="song_search">搜索歌曲</string>
     <string name="song_lyrics">歌词</string>
     <string name="song_hide_lyrics">隐藏歌词</string>
+    <string name="sort_most_liked">最多赞</string>
+    <string name="sort_most_discussed">最多讨论</string>
+    <string name="filter_following_hint">筛选账号</string>
+    <string name="search_liked_hint">搜索已赞帖子</string>
+    <string name="copy_markdown">复制 Markdown</string>
+    <string name="markdown_copied">已复制 Markdown</string>
+    <string name="article_read_time">阅读约 %1$d 分钟</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d 篇帖子</item>
+        <item quantity="other">%1$d 篇帖子</item>
+    </plurals>
+    <string name="clear_all">全部清除</string>
+    <string name="max_posts_chip">每账号最多 %1$d 条</string>
+    <string name="muted_badge">已屏蔽</string>
+    <string name="retry_all">全部重试</string>
+    <string name="search_replies_hint">搜索回复</string>
 </resources>

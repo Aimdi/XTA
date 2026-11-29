@@ -306,4 +306,20 @@
     <string name="song_search">曲を検索</string>
     <string name="song_lyrics">歌詞</string>
     <string name="song_hide_lyrics">歌詞を隠す</string>
+    <string name="sort_most_liked">いいね順</string>
+    <string name="sort_most_discussed">話題順</string>
+    <string name="filter_following_hint">アカウントを絞り込む</string>
+    <string name="search_liked_hint">いいねした投稿を検索</string>
+    <string name="copy_markdown">Markdownをコピー</string>
+    <string name="markdown_copied">Markdownをコピーしました</string>
+    <string name="article_read_time">読了目安 %1$d分</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d件の投稿</item>
+        <item quantity="other">%1$d件の投稿</item>
+    </plurals>
+    <string name="clear_all">すべて消去</string>
+    <string name="max_posts_chip">最大 %1$d件 / アカウント</string>
+    <string name="muted_badge">ミュート中</string>
+    <string name="retry_all">すべて再試行</string>
+    <string name="search_replies_hint">返信を検索</string>
 </resources>

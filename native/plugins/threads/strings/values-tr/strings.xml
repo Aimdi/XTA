@@ -313,4 +313,20 @@
     <string name="song_search">Şarkıyı ara</string>
     <string name="song_lyrics">Şarkı sözleri</string>
     <string name="song_hide_lyrics">Sözleri gizle</string>
+    <string name="sort_most_liked">En çok beğenilen</string>
+    <string name="sort_most_discussed">En çok konuşulan</string>
+    <string name="filter_following_hint">Hesapları filtrele</string>
+    <string name="search_liked_hint">Beğenilen gönderilerde ara</string>
+    <string name="copy_markdown">Markdown kopyala</string>
+    <string name="markdown_copied">Markdown kopyalandı</string>
+    <string name="article_read_time">%1$d dk okuma</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d gönderi</item>
+        <item quantity="other">%1$d gönderi</item>
+    </plurals>
+    <string name="clear_all">Tümünü temizle</string>
+    <string name="max_posts_chip">Hesap başına maks. %1$d</string>
+    <string name="muted_badge">Sessize alındı</string>
+    <string name="retry_all">Tümünü yeniden dene</string>
+    <string name="search_replies_hint">Yanıtlarda ara</string>
 </resources>

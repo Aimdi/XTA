@@ -7,7 +7,7 @@ import java.time.Instant
  * order its page sends; the others are sorted here, each reply thread moving
  * whole by its first reply.
  */
-enum class ThreadsReplyOrder { TOP, NEWEST, OLDEST }
+enum class ThreadsReplyOrder { TOP, NEWEST, OLDEST, MOST_LIKED }
 
 /**
  * A post page arranged the way the Threads app reads it: what the post
@@ -49,13 +49,25 @@ data class ThreadsConversation(
     /** Whether [post] is the opened post's author's, which a reply marks "Author". */
     fun byAuthor(post: ThreadsPost): Boolean = focus.handle.isNotEmpty() && post.handle == focus.handle
 
-    /** The reply threads in [order], the author's alone with [authorOnly]. */
-    fun orderedReplies(order: ThreadsReplyOrder, authorOnly: Boolean = false): List<List<ThreadsPost>> {
-        val chains = if (authorOnly) authorReplies else replies
+    /** The reply threads in [order], the author's alone with [authorOnly], and narrowed to [query] when non-blank. */
+    fun orderedReplies(order: ThreadsReplyOrder, authorOnly: Boolean = false, query: String = ""): List<List<ThreadsPost>> {
+        val base = if (authorOnly) authorReplies else replies
+        val needle = query.trim().lowercase()
+        val chains = if (needle.isEmpty()) base else base.filter { chain ->
+            chain.any { post ->
+                post.handle.lowercase().contains(needle) ||
+                    post.authorName.lowercase().contains(needle) ||
+                    post.text.lowercase().contains(needle)
+            }
+        }
         return when (order) {
             ThreadsReplyOrder.TOP -> chains
             ThreadsReplyOrder.NEWEST -> chains.sortedWith { a, b -> compareTimes(a.firstOrNull()?.publishedAt, b.firstOrNull()?.publishedAt, newestFirst = true) }
             ThreadsReplyOrder.OLDEST -> chains.sortedWith { a, b -> compareTimes(a.firstOrNull()?.publishedAt, b.firstOrNull()?.publishedAt, newestFirst = false) }
+            ThreadsReplyOrder.MOST_LIKED -> chains.sortedWith(
+                compareByDescending<List<ThreadsPost>> { it.firstOrNull()?.likeCount ?: -1L }
+                    .thenComparator { a, b -> compareTimes(a.firstOrNull()?.publishedAt, b.firstOrNull()?.publishedAt, newestFirst = true) },
+            )
         }
     }
 
@@ -64,7 +76,9 @@ data class ThreadsConversation(
      * until it is opened, and an opened one ending in the row that cuts it again.
      */
     fun replyRows(view: ThreadsThreadView = ThreadsThreadView()): List<ThreadsReplyRow> =
-        orderedReplies(view.order, view.authorOnly).flatMap { chain -> chainRows(chain, view.isExpanded(chain)) }
+        orderedReplies(view.order, view.authorOnly, view.query).flatMap { chain ->
+            chainRows(chain, view.isExpanded(chain) || view.query.isNotBlank())
+        }
 
     /** The conversation with [more] reply threads after its own, as later pages brought them. */
     fun withMore(more: List<ThreadsReplyThread>): ThreadsConversation {
@@ -218,6 +232,8 @@ data class ThreadsThreadView(
     /** Reply threads opened past their first few posts, by their first post's id. */
     val expanded: Set<String> = emptySet(),
     val order: ThreadsReplyOrder = ThreadsReplyOrder.TOP,
+    /** Optional case-insensitive text/author filter over loaded reply chains. */
+    val query: String = "",
 ) {
     fun isExpanded(chain: List<ThreadsPost>): Boolean = chain.isNotEmpty() && chain.first().id in expanded
 }

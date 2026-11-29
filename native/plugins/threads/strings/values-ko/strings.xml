@@ -306,4 +306,20 @@
     <string name="song_search">노래 검색</string>
     <string name="song_lyrics">가사</string>
     <string name="song_hide_lyrics">가사 숨기기</string>
+    <string name="sort_most_liked">좋아요 많은 순</string>
+    <string name="sort_most_discussed">대화 많은 순</string>
+    <string name="filter_following_hint">계정 필터링</string>
+    <string name="search_liked_hint">좋아요한 게시물 검색</string>
+    <string name="copy_markdown">Markdown 복사</string>
+    <string name="markdown_copied">Markdown이 복사되었습니다</string>
+    <string name="article_read_time">읽기 %1$d분</string>
+    <plurals name="article_posts">
+        <item quantity="one">게시물 %1$d개</item>
+        <item quantity="other">게시물 %1$d개</item>
+    </plurals>
+    <string name="clear_all">모두 지우기</string>
+    <string name="max_posts_chip">계정당 최대 %1$d개</string>
+    <string name="muted_badge">뮤트됨</string>
+    <string name="retry_all">모두 다시 시도</string>
+    <string name="search_replies_hint">답글 검색</string>
 </resources>

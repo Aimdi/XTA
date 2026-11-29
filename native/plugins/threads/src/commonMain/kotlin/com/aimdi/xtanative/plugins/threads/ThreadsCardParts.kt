@@ -259,7 +259,7 @@ internal fun ThreadsPostSheetRows(app: ThreadsApp, post: ThreadsPost, onPicture:
         when (entry) {
             ThreadsSheetRow.TRANSLATE -> PluginMenuRow(PostIcons.Translate, pluginString(Strings.translate), then { translation.translate() })
             ThreadsSheetRow.SHOW_ORIGINAL -> PluginMenuRow(PostIcons.Translate, pluginString(Strings.show_original), then(translation.showOriginal))
-            ThreadsSheetRow.COPY_TEXT -> PluginMenuRow(PostIcons.TextSnippet, pluginString(Strings.copy_text), then { copy(post.text); app.host.tell(textCopied) })
+            ThreadsSheetRow.COPY_TEXT -> PluginMenuRow(PostIcons.TextSnippet, pluginString(Strings.copy_text), then { copy(translation.shown ?: post.text); app.host.tell(textCopied) })
             ThreadsSheetRow.COPY_LINK -> PluginMenuRow(XIcons.Link, pluginString(Strings.copy_link), then { post.url?.let { copy(it); app.host.tell(linkCopied) } })
             ThreadsSheetRow.SHARE_IMAGE -> PluginMenuRow(PostIcons.Screenshot, pluginString(Strings.share_image), then { onPicture?.invoke() })
             ThreadsSheetRow.LIKED_BY -> PluginMenuRow(ThreadsHeart.Outlined, pluginString(Strings.show_liked_by), then { app.host.open(ThreadsRoutes.likers(id, post.url)) })

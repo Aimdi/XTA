@@ -76,21 +76,54 @@ import kotlin.math.ceil
 internal fun DockRow(app: ThreadsApp, options: ThreadsFeedOptions, onAdd: () -> Unit) {
     var following by remember { mutableStateOf(false) }
     var filtering by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        TextButton(onClick = { following = true }) {
-            Icon(PostIcons.People, contentDescription = null, modifier = Modifier.size(18.dp))
-            Text(pluginString(Strings.following), modifier = Modifier.padding(start = 8.dp))
-        }
-        Spacer(Modifier.weight(1f))
-        TextButton(onClick = { filtering = true }) {
-            BadgedBox(badge = { if (options.filtered) Badge { Text("${options.activeCount}") } }) {
-                Icon(PostIcons.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+    Column(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { following = true }) {
+                Icon(PostIcons.People, contentDescription = null, modifier = Modifier.size(18.dp))
+                Text(pluginString(Strings.following), modifier = Modifier.padding(start = 8.dp))
             }
-            Text(pluginString(Strings.filters), modifier = Modifier.padding(start = 8.dp))
+            Spacer(Modifier.weight(1f))
+            TextButton(onClick = { filtering = true }) {
+                BadgedBox(badge = { if (options.filtered) Badge { Text("${options.activeCount}") } }) {
+                    Icon(PostIcons.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                }
+                Text(pluginString(Strings.filters), modifier = Modifier.padding(start = 8.dp))
+            }
         }
+        if (options.resettable) ActiveFiltersStrip(app, options)
     }
     if (following) FollowingSheet(app, onAdd) { following = false }
     if (filtering) FilterSheet(app) { filtering = false }
+}
+
+/** Shows active Home feed filters/sort as one-tap removable chips right under [DockRow]. */
+@Composable
+private fun ActiveFiltersStrip(app: ThreadsApp, options: ThreadsFeedOptions) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 12.dp, end = 12.dp, bottom = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (options.content != ThreadsFeedContent.ALL) {
+            val label = if (options.content == ThreadsFeedContent.MEDIA) Strings.media else Strings.links
+            MutedChip(pluginString(label)) { app.changeOptions { it.copy(content = ThreadsFeedContent.ALL) } }
+        }
+        if (options.sort != ThreadsFeedSort.RECENT) {
+            val label = if (options.sort == ThreadsFeedSort.MOST_LIKED) Strings.sort_most_liked else Strings.sort_most_discussed
+            MutedChip(pluginString(label)) { app.changeOptions { it.copy(sort = ThreadsFeedSort.RECENT) } }
+        }
+        if (options.hideReplies) {
+            MutedChip(pluginString(Strings.hide_replies)) { app.changeOptions { it.copy(hideReplies = false) } }
+        }
+        if (options.hideReposts) {
+            MutedChip(pluginString(Strings.hide_reposts)) { app.changeOptions { it.copy(hideReposts = false) } }
+        }
+        if (options.maxPostsPerAccount > 0) {
+            MutedChip(pluginString(Strings.max_posts_chip, options.maxPostsPerAccount)) {
+                app.changeOptions { it.copy(maxPostsPerAccount = 0) }
+            }
+        }
+    }
 }
 
 /** Every account followed here: each opens its profile and can be unfollowed, and one more can be added. */
@@ -98,20 +131,58 @@ internal fun DockRow(app: ThreadsApp, options: ThreadsFeedOptions, onAdd: () -> 
 @Composable
 private fun FollowingSheet(app: ThreadsApp, onAdd: () -> Unit, onDismiss: () -> Unit) {
     val rows by app.accounts.state.collectAsState()
+    val topics by app.topics.state.collectAsState()
     val prefs by app.prefs.collectAsState()
     val signedIn = ThreadsPeopleView.signedIn(ThreadsSessions.of(prefs))
+    val accounts = remember(rows) { ThreadsAccounts.accounts(rows) }
+    val followedTopics = topics.orEmpty()
+    var filter by rememberSaveable { mutableStateOf("") }
     var unfollowing by remember { mutableStateOf<String?>(null) }
     var importing by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     val lang = currentLanguage()
+    val shownAccounts = remember(accounts, filter) {
+        val needle = filter.trim().removePrefix("@").lowercase()
+        if (needle.isEmpty()) accounts else accounts.filter { it.handle.lowercase().contains(needle) || it.name.lowercase().contains(needle) }
+    }
     PluginSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDismiss) {
         val closeSheet = rememberSheetClose()
         LazyColumn(Modifier.navigationBarsPadding().padding(horizontal = 8.dp)) {
-            item(key = "title") { Text(pluginString(Strings.following), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp)) }
-            items(ThreadsAccounts.accounts(rows), key = { it.handle }) { account ->
+            item(key = "title") {
+                val heading = if (accounts.isEmpty()) pluginString(Strings.following) else "${pluginString(Strings.following)} (${accounts.size})"
+                Text(heading, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp))
+            }
+            if (accounts.size >= 6) {
+                item(key = "filter") {
+                    OutlinedTextField(
+                        value = filter,
+                        onValueChange = { filter = it },
+                        singleLine = true,
+                        placeholder = { Text(pluginString(Strings.filter_following_hint)) },
+                        trailingIcon = if (filter.isEmpty()) null else {
+                            { IconButton(onClick = { filter = "" }) { Icon(Icons.Filled.Clear, contentDescription = pluginString(Strings.clear)) } }
+                        },
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+            }
+            if (shownAccounts.isEmpty() && filter.isNotBlank()) {
+                item(key = "no-match") {
+                    Text(
+                        pluginString(Strings.no_matching_accounts),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(16.dp),
+                    )
+                }
+            }
+            items(shownAccounts, key = { it.handle }) { account ->
                 ListItem(
                     leadingContent = { PluginAvatar(account.avatarUrl, account.name, account.handle, 40.dp) },
                     headlineContent = { Text("@" + account.handle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    supportingContent = account.name.takeIf { it.isNotBlank() && !it.equals(account.handle, ignoreCase = true) }?.let { name ->
+                        { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    },
                     trailingContent = {
                         IconTip(pluginString(Strings.unfollow)) { IconButton(onClick = { unfollowing = account.handle }) {
                             Icon(ThreadsIcons.PersonRemove, contentDescription = pluginString(Strings.unfollow))
@@ -120,6 +191,31 @@ private fun FollowingSheet(app: ThreadsApp, onAdd: () -> Unit, onDismiss: () -> 
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.clickable { closeSheet { app.openProfile(account.handle) } },
                 )
+            }
+            if (followedTopics.isNotEmpty() && filter.isBlank()) {
+                item(key = "topics-title") {
+                    Text(
+                        "${pluginString(Strings.search_topics)} (${followedTopics.size})",
+                        style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+                    )
+                }
+                items(followedTopics, key = { "topic:" + it.key }) { topic ->
+                    ListItem(
+                        headlineContent = {
+                            val prefix = topic.emoji?.let { "$it " } ?: "#"
+                            Text(prefix + topic.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        },
+                        trailingContent = {
+                            IconTip(pluginString(Strings.unfollow)) { IconButton(onClick = { app.unfollowTopic(topic.name) }) {
+                                Icon(Icons.Filled.Close, contentDescription = pluginString(Strings.unfollow))
+                            } }
+                        },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.clickable { closeSheet { app.openTopic(topic) } },
+                    )
+                }
             }
             item(key = "add") { SheetRow(ThreadsIcons.PersonAdd, pluginString(Strings.add_account)) { closeSheet { onAdd() } } }
             if (signedIn && !importing) {
@@ -183,6 +279,7 @@ private fun FilterSheet(app: ThreadsApp, onDismiss: () -> Unit) {
             }
             SwitchRow(Strings.hide_replies, options.hideReplies) { on -> app.changeOptions { it.copy(hideReplies = on) } }
             SwitchRow(Strings.hide_reposts, options.hideReposts) { on -> app.changeOptions { it.copy(hideReposts = on) } }
+            FeedSortOrder(options.sort) { sort -> app.changeOptions { it.copy(sort = sort) } }
             MaxPostsPerAccount(options.maxPostsPerAccount) { cap -> app.changeOptions { it.copy(maxPostsPerAccount = cap) } }
             MutedWords(options) { app.setOptions(it) }
             MutedAccounts(options.mutedAccounts) { app.muteAccount(it, muted = false) }
@@ -208,6 +305,29 @@ private fun SegmentIcon(content: ThreadsFeedContent) {
         ThreadsFeedContent.ALL -> Unit
         ThreadsFeedContent.MEDIA -> Icon(PostIcons.Image, contentDescription = null, modifier = Modifier.size(18.dp))
         ThreadsFeedContent.LINKS -> Icon(XIcons.Link, contentDescription = null, modifier = Modifier.size(18.dp))
+    }
+}
+
+/** How the merged Home feed orders posts: newest first, most liked, or most discussed. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun FeedSortOrder(selected: ThreadsFeedSort, onChange: (ThreadsFeedSort) -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
+        Text(pluginString(Strings.sort_order), style = MaterialTheme.typography.titleSmall)
+        FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            val choices = listOf(
+                ThreadsFeedSort.RECENT to Strings.recent,
+                ThreadsFeedSort.MOST_LIKED to Strings.sort_most_liked,
+                ThreadsFeedSort.MOST_DISCUSSED to Strings.sort_most_discussed,
+            )
+            choices.forEach { (choice, label) ->
+                PluginFilterChip(
+                    label = pluginString(label),
+                    selected = selected == choice,
+                    onClick = { onChange(choice) },
+                )
+            }
+        }
     }
 }
 

@@ -313,4 +313,20 @@
     <string name="song_search">Nummer zoeken</string>
     <string name="song_lyrics">Songtekst</string>
     <string name="song_hide_lyrics">Songtekst verbergen</string>
+    <string name="sort_most_liked">Meest geliket</string>
+    <string name="sort_most_discussed">Meest besproken</string>
+    <string name="filter_following_hint">Accounts filteren</string>
+    <string name="search_liked_hint">Zoeken in gelikete berichten</string>
+    <string name="copy_markdown">Markdown kopiëren</string>
+    <string name="markdown_copied">Markdown gekopieerd</string>
+    <string name="article_read_time">%1$d min leestijd</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d bericht</item>
+        <item quantity="other">%1$d berichten</item>
+    </plurals>
+    <string name="clear_all">Alles wissen</string>
+    <string name="max_posts_chip">Max. %1$d / account</string>
+    <string name="muted_badge">Gedempt</string>
+    <string name="retry_all">Alles opnieuw proberen</string>
+    <string name="search_replies_hint">Zoeken in antwoorden</string>
 </resources>

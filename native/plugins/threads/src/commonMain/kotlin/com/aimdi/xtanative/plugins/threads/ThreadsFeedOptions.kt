@@ -11,6 +11,9 @@ import kotlinx.serialization.json.JsonPrimitive
 /** Which posts of the merged feed the tab shows. */
 internal enum class ThreadsFeedContent { ALL, MEDIA, LINKS }
 
+/** How the merged Home feed orders the posts it keeps. */
+internal enum class ThreadsFeedSort { RECENT, MOST_LIKED, MOST_DISCUSSED }
+
 /**
  * What the reader chose to see in the tab (threads_feed_options.dart),
  * applied to what is loaded: nothing here changes what Meta is asked. Kept
@@ -32,6 +35,8 @@ internal data class ThreadsFeedOptions(
     val mutedWordExpiries: Map<String, Long> = emptyMap(),
     /** Maximum posts kept per account in the merged feed; 0 leaves every post shown. */
     val maxPostsPerAccount: Int = 0,
+    /** Ordering applied to the merged Home feed. */
+    val sort: ThreadsFeedSort = ThreadsFeedSort.RECENT,
     /** The handles muted on this device, lower case, in the order they were muted. */
     val mutedAccounts: List<String> = emptyList(),
     /** The ids of the posts hidden one by one, the newest last; at most [HIDDEN_LIMIT]. */
@@ -55,6 +60,7 @@ internal data class ThreadsFeedOptions(
         hideReplies,
         hideReposts,
         maxPostsPerAccount > 0,
+        sort != ThreadsFeedSort.RECENT,
         activeMutedWords().isNotEmpty(),
         mutedAccounts.isNotEmpty(),
     ).count { it }
@@ -79,7 +85,12 @@ internal data class ThreadsFeedOptions(
         val kept = if (unfiltered) posts else posts.filter { post ->
             !(hideReplies && post.isReply) && !(hideReposts && post.isRepost) && matches(post) && !muted(post, activeWords) && !hides(post)
         }
-        return capPerAccount(kept)
+        val ordered = when (sort) {
+            ThreadsFeedSort.RECENT -> kept
+            ThreadsFeedSort.MOST_LIKED -> kept.sortedByDescending { it.likeCount ?: -1L }
+            ThreadsFeedSort.MOST_DISCUSSED -> kept.sortedByDescending { (it.replyCount ?: 0L) + (it.quoteCount ?: 0L) + (it.repostCount ?: 0L) }
+        }
+        return capPerAccount(ordered)
     }
 
     /** [posts] without those an active muted word, a muted account or the reader hides, as For you shows them. */
@@ -157,6 +168,7 @@ internal data class ThreadsFeedOptions(
     fun encode(): String = JsonObject(
         mapOf("content" to JsonPrimitive(content.name.lowercase()), "hideReplies" to JsonPrimitive(hideReplies), "hideReposts" to JsonPrimitive(hideReposts)) +
             (if (maxPostsPerAccount > 0) mapOf("maxPostsPerAccount" to JsonPrimitive(maxPostsPerAccount)) else emptyMap()) +
+            (if (sort != ThreadsFeedSort.RECENT) mapOf("sort" to JsonPrimitive(sort.name.lowercase())) else emptyMap()) +
             (if (mutedWords.isEmpty()) emptyMap() else mapOf("mutedWords" to JsonArray(mutedWords.map(::JsonPrimitive)))) +
             (if (mutedWordExpiries.isEmpty()) emptyMap() else mapOf("mutedWordExpiries" to JsonObject(mutedWordExpiries.mapValues { JsonPrimitive(it.value) }))) +
             (if (mutedAccounts.isEmpty()) emptyMap() else mapOf("mutedAccounts" to JsonArray(mutedAccounts.map(::JsonPrimitive)))) +
@@ -224,6 +236,7 @@ internal data class ThreadsFeedOptions(
                 mutedWords = words,
                 mutedWordExpiries = expiries,
                 maxPostsPerAccount = root["maxPostsPerAccount"].long?.toInt()?.coerceIn(0, MAX_CAP) ?: 0,
+                sort = ThreadsFeedSort.entries.firstOrNull { it.name.lowercase() == root["sort"].string } ?: ThreadsFeedSort.RECENT,
                 mutedAccounts = root["mutedAccounts"].list.mapNotNull { normalised(it.string).ifEmpty { null } }.distinct(),
                 hiddenPosts = root["hiddenPosts"].list.mapNotNull { it.string?.trim()?.ifEmpty { null } }.distinct().takeLast(HIDDEN_LIMIT),
             )

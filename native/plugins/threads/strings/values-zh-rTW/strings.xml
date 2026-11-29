@@ -306,4 +306,20 @@
     <string name="song_search">搜尋歌曲</string>
     <string name="song_lyrics">歌詞</string>
     <string name="song_hide_lyrics">隱藏歌詞</string>
+    <string name="sort_most_liked">最多讚</string>
+    <string name="sort_most_discussed">最多討論</string>
+    <string name="filter_following_hint">篩選帳號</string>
+    <string name="search_liked_hint">搜尋已讚貼文</string>
+    <string name="copy_markdown">複製 Markdown</string>
+    <string name="markdown_copied">已複製 Markdown</string>
+    <string name="article_read_time">閱讀約 %1$d 分鐘</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d 則貼文</item>
+        <item quantity="other">%1$d 則貼文</item>
+    </plurals>
+    <string name="clear_all">全部清除</string>
+    <string name="max_posts_chip">每帳號最多 %1$d 則</string>
+    <string name="muted_badge">已靜音</string>
+    <string name="retry_all">全部重試</string>
+    <string name="search_replies_hint">搜尋回覆</string>
 </resources>

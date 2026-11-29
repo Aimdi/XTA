@@ -306,4 +306,20 @@
     <string name="song_search">Tìm bài hát</string>
     <string name="song_lyrics">Lời bài hát</string>
     <string name="song_hide_lyrics">Ẩn lời</string>
+    <string name="sort_most_liked">Nhiều lượt thích nhất</string>
+    <string name="sort_most_discussed">Thảo luận nhiều nhất</string>
+    <string name="filter_following_hint">Lọc tài khoản</string>
+    <string name="search_liked_hint">Tìm trong bài đã thích</string>
+    <string name="copy_markdown">Sao chép Markdown</string>
+    <string name="markdown_copied">Đã sao chép Markdown</string>
+    <string name="article_read_time">%1$d phút đọc</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d bài viết</item>
+        <item quantity="other">%1$d bài viết</item>
+    </plurals>
+    <string name="clear_all">Xóa tất cả</string>
+    <string name="max_posts_chip">Tối đa %1$d / tài khoản</string>
+    <string name="muted_badge">Đã tắt tiếng</string>
+    <string name="retry_all">Thử lại tất cả</string>
+    <string name="search_replies_hint">Tìm trong phản hồi</string>
 </resources>

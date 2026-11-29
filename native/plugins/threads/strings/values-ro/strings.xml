@@ -320,4 +320,20 @@
     <string name="song_search">Caută melodia</string>
     <string name="song_lyrics">Versuri</string>
     <string name="song_hide_lyrics">Ascunde versurile</string>
+    <string name="sort_most_liked">Cele mai apreciate</string>
+    <string name="sort_most_discussed">Cele mai discutate</string>
+    <string name="filter_following_hint">Filtrează conturi</string>
+    <string name="search_liked_hint">Caută în postările apreciate</string>
+    <string name="copy_markdown">Copiază Markdown</string>
+    <string name="markdown_copied">Markdown copiat</string>
+    <string name="article_read_time">%1$d min de citit</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d postare</item>
+        <item quantity="other">%1$d postări</item>
+    </plurals>
+    <string name="clear_all">Șterge tot</string>
+    <string name="max_posts_chip">Max. %1$d / cont</string>
+    <string name="muted_badge">Ignorat</string>
+    <string name="retry_all">Reîncearcă toate</string>
+    <string name="search_replies_hint">Caută în răspunsuri</string>
 </resources>

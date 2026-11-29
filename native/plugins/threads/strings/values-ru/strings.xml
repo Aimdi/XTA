@@ -327,4 +327,20 @@
     <string name="song_search">Найти трек</string>
     <string name="song_lyrics">Текст песни</string>
     <string name="song_hide_lyrics">Скрыть текст</string>
+    <string name="sort_most_liked">Самые популярные</string>
+    <string name="sort_most_discussed">Самые обсуждаемые</string>
+    <string name="filter_following_hint">Фильтр аккаунтов</string>
+    <string name="search_liked_hint">Поиск по понравившимся</string>
+    <string name="copy_markdown">Копировать Markdown</string>
+    <string name="markdown_copied">Markdown скопирован</string>
+    <string name="article_read_time">%1$d мин чтения</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d пост</item>
+        <item quantity="other">%1$d постов</item>
+    </plurals>
+    <string name="clear_all">Очистить всё</string>
+    <string name="max_posts_chip">Макс. %1$d / аккаунт</string>
+    <string name="muted_badge">Скрыт</string>
+    <string name="retry_all">Повторить все</string>
+    <string name="search_replies_hint">Поиск по ответам</string>
 </resources>

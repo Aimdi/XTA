@@ -327,4 +327,20 @@
     <string name="song_search">Šukać pieśniu</string>
     <string name="song_lyrics">Tekst pieśni</string>
     <string name="song_hide_lyrics">Schavać tekst</string>
+    <string name="sort_most_liked">Najbolš uppadabanyja</string>
+    <string name="sort_most_discussed">Najbolš abmiarkoŭvajemyja</string>
+    <string name="filter_following_hint">Filtravać akaŭnty</string>
+    <string name="search_liked_hint">Pošuk siarod uppadabanych</string>
+    <string name="copy_markdown">Skapiravać Markdown</string>
+    <string name="markdown_copied">Markdown skapiravany</string>
+    <string name="article_read_time">%1$d chv čytannia</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d dopis</item>
+        <item quantity="other">%1$d dopisaŭ</item>
+    </plurals>
+    <string name="clear_all">Ačyścić usio</string>
+    <string name="max_posts_chip">Maks. %1$d / akaŭnt</string>
+    <string name="muted_badge">Zahlušany</string>
+    <string name="retry_all">Paŭtaryć usie</string>
+    <string name="search_replies_hint">Pošuk siarod adkazaŭ</string>
 </resources>

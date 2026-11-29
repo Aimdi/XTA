@@ -28,6 +28,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -39,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -369,21 +371,52 @@ private fun NothingYet(app: ThreadsApp, onAdd: () -> Unit, onSearch: () -> Unit)
     }
 }
 
-/** The posts liked on this device, newest like first. */
+/** The posts liked on this device, newest like first, with local search and media/link filters. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun LikedPane(app: ThreadsApp, frame: PluginFrame) {
     val settings by app.prefs.collectAsState()
     val ids by app.likes.state.collectAsState()
     // Read again only when the kept posts or the likes change, not at every setting written.
-    val posts = remember(settings[ThreadsPrefs.likedPosts], ids) { ThreadsLikes.liked(settings, ids).distinctBy { it.id } }
+    val all = remember(settings[ThreadsPrefs.likedPosts], ids) { ThreadsLikes.liked(settings, ids).distinctBy { it.id } }
+    var query by rememberSaveable { mutableStateOf("") }
+    var content by rememberSaveable { mutableStateOf(ThreadsFeedContent.ALL) }
+    val posts = remember(all, query, content) { ThreadsLikes.filter(all, query, content) }
     val scope = rememberCoroutineScope()
     val list = rememberLazyListState()
     ScrollsToTop(list, frame.toTop)
     PullToRefreshBox(isRefreshing = false, onRefresh = { scope.launch { app.likes.load() } }, modifier = Modifier.fillMaxSize()) {
         PluginReadingColumn(frame.padding, list) { column -> LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = column) {
-            if (posts.isEmpty()) item(key = "empty") { EmptyPane(ThreadsHeart.Outlined, pluginString(Strings.liked_empty)) }
-            items(posts, key = { "liked:" + it.id }, contentType = { "post" }) { ThreadsPostCard(app, it) }
+            if (all.isNotEmpty()) {
+                item(key = "liked-search") {
+                    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                        OutlinedTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            singleLine = true,
+                            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                            placeholder = { Text(pluginString(Strings.search_liked_hint)) },
+                            trailingIcon = if (query.isEmpty()) null else {
+                                { IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Clear, contentDescription = pluginString(Strings.clear)) } }
+                            },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+                        )
+                        ContentFilterStrip(content) { content = it }
+                    }
+                }
+            }
+            when {
+                all.isEmpty() -> item(key = "empty") { EmptyPane(ThreadsHeart.Outlined, pluginString(Strings.liked_empty)) }
+                posts.isEmpty() -> item(key = "filtered") {
+                    EmptyPane(PostIcons.Tune, pluginString(Strings.empty_filter)) {
+                        TextButton(onClick = { query = ""; content = ThreadsFeedContent.ALL }) {
+                            Icon(Icons.Filled.Clear, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text(pluginString(Strings.reset_filters), modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+                else -> items(posts, key = { "liked:" + it.id }, contentType = { "post" }) { ThreadsPostCard(app, it) }
+            }
         } }
     }
 }

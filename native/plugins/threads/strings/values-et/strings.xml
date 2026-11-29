@@ -313,4 +313,20 @@
     <string name="song_search">Otsi lugu</string>
     <string name="song_lyrics">Laulusõnad</string>
     <string name="song_hide_lyrics">Peida sõnad</string>
+    <string name="sort_most_liked">Kõige meeldinumad</string>
+    <string name="sort_most_discussed">Kõige arutatumad</string>
+    <string name="filter_following_hint">Filtreeri kontosid</string>
+    <string name="search_liked_hint">Otsi meeldinud postitustest</string>
+    <string name="copy_markdown">Kopeeri Markdown</string>
+    <string name="markdown_copied">Markdown kopeeritud</string>
+    <string name="article_read_time">%1$d min lugemist</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d postitus</item>
+        <item quantity="other">%1$d postitust</item>
+    </plurals>
+    <string name="clear_all">Tühjenda kõik</string>
+    <string name="max_posts_chip">Max %1$d / konto</string>
+    <string name="muted_badge">Vaigistatud</string>
+    <string name="retry_all">Proovi kõiki uuesti</string>
+    <string name="search_replies_hint">Otsi vastustest</string>
 </resources>

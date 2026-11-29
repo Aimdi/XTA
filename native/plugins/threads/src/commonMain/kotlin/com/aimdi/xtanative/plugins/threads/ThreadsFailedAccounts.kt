@@ -1,7 +1,9 @@
 package com.aimdi.xtanative.plugins.threads
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -20,6 +22,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -27,6 +30,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
@@ -66,12 +70,31 @@ internal fun FailedAccountsRow(app: ThreadsApp) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun FailedAccountsSheet(app: ThreadsApp, failures: List<ThreadsAccountFailure>, onDismiss: () -> Unit) {
+    val retrying by app.retrying.collectAsState()
     var unfollowing by remember { mutableStateOf<String?>(null) }
+    val now = Instant.now()
+    val retryable = failures.filter { it.handle !in retrying && it.retryAt?.isAfter(now) != true }.map { it.handle }
     PluginSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDismiss) {
         val closeSheet = rememberSheetClose()
         LazyColumn(Modifier.navigationBarsPadding().padding(horizontal = 8.dp)) {
             item(key = "title") {
-                Text(pluginPlural(Strings.accounts_failed, failures.size, failures.size), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp))
+                Row(
+                    Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                ) {
+                    Text(
+                        pluginPlural(Strings.accounts_failed, failures.size, failures.size),
+                        style = MaterialTheme.typography.titleLarge,
+                        modifier = Modifier.weight(1f),
+                    )
+                    if (retryable.size >= 2) {
+                        TextButton(onClick = { app.retryFailedAccounts(retryable) }) {
+                            Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text(pluginString(Strings.retry_all), modifier = Modifier.padding(start = 6.dp))
+                        }
+                    }
+                }
             }
             items(failures, key = { it.handle }) { failure ->
                 FailedAccount(app, failure, onOpen = { closeSheet { app.openProfile(failure.handle) } }, onUnfollow = { unfollowing = failure.handle })

@@ -34,6 +34,12 @@ internal class ThreadsTopics(private val file: StoreFile) {
 
     suspend fun unfollow(name: String) = change { without(it, name) }
 
+    suspend fun export(): String? = mutex.withLock { loaded().takeIf { it.isNotEmpty() }?.let(::encode) }
+
+    suspend fun import(text: String) = change { existing ->
+        decode(text).fold(existing) { acc, topic -> with(acc, topic) }
+    }
+
     private suspend fun change(edit: (List<ThreadsTopic>) -> List<ThreadsTopic>) = mutex.withLock {
         val next = edit(loaded())
         file.write(encode(next))

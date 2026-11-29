@@ -313,4 +313,20 @@
     <string name="song_search">Bilatu abestia</string>
     <string name="song_lyrics">Letra</string>
     <string name="song_hide_lyrics">Ezkutatu letra</string>
+    <string name="sort_most_liked">Atsegite gehien</string>
+    <string name="sort_most_discussed">Eztabaidatuenak</string>
+    <string name="filter_following_hint">Iragazi kontuak</string>
+    <string name="search_liked_hint">Bilatu atsegin dituzunetan</string>
+    <string name="copy_markdown">Kopiatu Markdown</string>
+    <string name="markdown_copied">Markdown kopiatuta</string>
+    <string name="article_read_time">%1$d min irakurtzeko</string>
+    <plurals name="article_posts">
+        <item quantity="one">Argitalpen %1$d</item>
+        <item quantity="other">%1$d argitalpen</item>
+    </plurals>
+    <string name="clear_all">Garbitu dena</string>
+    <string name="max_posts_chip">Geh. %1$d / kontu</string>
+    <string name="muted_badge">Isilduta</string>
+    <string name="retry_all">Saiatu denak berriro</string>
+    <string name="search_replies_hint">Bilatu erantzunetan</string>
 </resources>

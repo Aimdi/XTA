@@ -313,4 +313,20 @@
     <string name="song_search">Serĉi kanton</string>
     <string name="song_lyrics">Kantoteksto</string>
     <string name="song_hide_lyrics">Kaŝi kantotekston</string>
+    <string name="sort_most_liked">Plej ŝatataj</string>
+    <string name="sort_most_discussed">Plej diskutataj</string>
+    <string name="filter_following_hint">Filtri kontojn</string>
+    <string name="search_liked_hint">Serĉi ŝatatajn afiŝojn</string>
+    <string name="copy_markdown">Kopii Markdown</string>
+    <string name="markdown_copied">Markdown kopiita</string>
+    <string name="article_read_time">%1$d min legado</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d afiŝo</item>
+        <item quantity="other">%1$d afiŝoj</item>
+    </plurals>
+    <string name="clear_all">Forviŝi ĉion</string>
+    <string name="max_posts_chip">Maks. %1$d / konto</string>
+    <string name="muted_badge">Silentigita</string>
+    <string name="retry_all">Reprovi ĉion</string>
+    <string name="search_replies_hint">Serĉi en respondoj</string>
 </resources>

@@ -71,6 +71,22 @@ internal class ThreadsLikes(
 
         fun liked(settings: Settings, ids: Set<String>?): List<ThreadsPost> = posts(settings).filter { ids.orEmpty().contains(it.id) }
 
+        /** [posts] narrowed by a local search [query] (author, handle, caption, topic, link or quote) and [content]. */
+        fun filter(posts: List<ThreadsPost>, query: String, content: ThreadsFeedContent): List<ThreadsPost> {
+            val byContent = if (content == ThreadsFeedContent.ALL) posts else ThreadsFeedOptions(content = content).shown(posts)
+            val needle = query.trim().lowercase()
+            if (needle.isEmpty()) return byContent
+            return byContent.filter { post ->
+                post.handle.lowercase().contains(needle) ||
+                    post.authorName.lowercase().contains(needle) ||
+                    post.text.lowercase().contains(needle) ||
+                    post.topicTag?.lowercase()?.contains(needle) == true ||
+                    post.linkCard?.title?.lowercase()?.contains(needle) == true ||
+                    post.linkCard?.url?.lowercase()?.contains(needle) == true ||
+                    post.quoted?.text?.lowercase()?.contains(needle) == true
+            }
+        }
+
         /** [posts] without [post] when it [wasLiked], else with it first. */
         fun toggled(posts: List<ThreadsPost>, post: ThreadsPost, wasLiked: Boolean): List<ThreadsPost> {
             val others = posts.filter { it.id != post.id }
