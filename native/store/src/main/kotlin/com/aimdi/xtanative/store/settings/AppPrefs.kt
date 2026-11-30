@@ -252,6 +252,18 @@ object UpdatePrefs : PrefSection() {
 }
 
 /**
+ * XTA Native's own Deck workspaces and auto-refresh cadence: outside [XtaPrefs],
+ * as [UpdatePrefs] and [DesktopPrefs] are.
+ */
+object DeckPrefs : PrefSection() {
+    /** Saved named Deck layouts (columns + per-column options), stored as JSON. */
+    val presets = text("home.deck_presets.v1", "", seeded = false)
+
+    /** Automatic Deck refresh interval in minutes (0 = off). */
+    val autoRefreshMinutes = whole("home.deck_auto_refresh_minutes", 0, choices = setOf(0, 5, 15, 30), seeded = false)
+}
+
+/**
  * The desktop app's own settings, which XTA never had: kept beside XTA's in
  * the same store, but outside [XtaPrefs] (no XTA backup or seed knows them).
  */

@@ -97,4 +97,17 @@
     <string name="home_deck_add_to">Lisa veergudesse</string>
     <string name="home_deck_show_in">Näita veergudes</string>
     <string name="home_deck_added">Lisatud veergudesse</string>
+    <string name="home_deck_layouts">Paigutused</string>
+    <string name="home_deck_layout_save">Salvesta praegune paigutus</string>
+    <string name="home_deck_layout_update">Uuenda „%1$s”</string>
+    <string name="home_deck_layout_name">Paigutuse nimi</string>
+    <string name="home_deck_layout_saved">Paigutus salvestatud: %1$s</string>
+    <string name="home_deck_layout_loaded">Paigutus laaditud: %1$s</string>
+    <string name="home_deck_layout_empty">Salvestatud paigutusi pole veel</string>
+    <string name="home_deck_refresh_all">Värskenda kõiki veerge</string>
+    <string name="home_deck_scroll_top_all">Keri kõik üles</string>
+    <string name="home_deck_auto_refresh">Automaatne värskendamine</string>
+    <string name="home_deck_auto_refresh_off">Väljas</string>
+    <string name="home_deck_auto_refresh_minutes">Iga %1$d min järel</string>
+    <string name="home_deck_clear_all">Tühjenda kõik veerud</string>
 </resources>

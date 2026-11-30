@@ -61,4 +61,24 @@
     <string name="keys_post_translate">उस पोस्ट का अनुवाद करें या मूल दिखाएँ</string>
     <string name="keys_quick_switch">किसी स्क्रीन, टाइमलाइन, समूह या सेटिंग पर जाएँ</string>
     <string name="keys_reopen_window">पिछली बंद की गई विंडो फिर से खोलें</string>
+    <string name="keys_command_palette">कमांड पैलेट खोलें</string>
+    <string name="palette_hint">किसी पेज, @खाते या &gt; कमांड पर जाएँ</string>
+    <string name="palette_mode_all">सभी</string>
+    <string name="palette_mode_commands">कमांड</string>
+    <string name="palette_mode_people">लोग</string>
+    <string name="palette_recent">हाल के</string>
+    <string name="palette_kind_action">कमांड</string>
+    <string name="palette_kind_account">फ़ॉलो किए गए</string>
+    <string name="palette_action_cycle_theme">थीम बदलें</string>
+    <string name="palette_action_retry_accounts">रुके हुए X खाते फिर से आज़माएँ</string>
+    <string name="palette_action_clear_image_cache">इमेज कैश साफ़ करें</string>
+    <string name="palette_state_on">चालू</string>
+    <string name="palette_state_off">बंद</string>
+    <string name="palette_accounts_resting">%1$d रुके हुए</string>
+    <string name="palette_accounts_all_healthy">सभी ठीक हैं</string>
+    <string name="palette_accounts_retried">%1$d X खाते फिर से आज़माए जा रहे हैं</string>
+    <string name="palette_image_cache_cleared">इमेज कैश साफ़ किया गया</string>
+    <string name="palette_theme_set">थीम: %1$s</string>
+    <string name="palette_toggle_state">%1$s: %2$s</string>
+    <string name="palette_footer_hints">↑↓ नेविगेट · Enter खोलें · &gt; कमांड · @ लोग · Esc बंद करें</string>
 </resources>

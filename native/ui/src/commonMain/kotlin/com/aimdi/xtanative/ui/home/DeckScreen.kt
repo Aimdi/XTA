@@ -34,6 +34,10 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.KeyboardArrowDown
+import androidx.compose.material.icons.outlined.KeyboardArrowUp
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -42,8 +46,10 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
@@ -84,6 +90,7 @@ import com.aimdi.xtanative.core.session.DeckColumnOptions
 import com.aimdi.xtanative.core.session.DeckColumns
 import com.aimdi.xtanative.core.session.Session
 import com.aimdi.xtanative.data.LocalGraph
+import com.aimdi.xtanative.store.settings.DeckPrefs
 import com.aimdi.xtanative.store.settings.DeckWidth
 import com.aimdi.xtanative.store.settings.HomePrefs
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
@@ -97,17 +104,36 @@ import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
+import com.aimdi.xtanative.ui.generated.resources.cancel
 import com.aimdi.xtanative.ui.generated.resources.following
 import com.aimdi.xtanative.ui.generated.resources.home_deck
 import com.aimdi.xtanative.ui.generated.resources.home_deck_add
+import com.aimdi.xtanative.ui.generated.resources.home_deck_auto_refresh
+import com.aimdi.xtanative.ui.generated.resources.home_deck_auto_refresh_minutes
+import com.aimdi.xtanative.ui.generated.resources.home_deck_auto_refresh_off
+import com.aimdi.xtanative.ui.generated.resources.home_deck_clear_all
 import com.aimdi.xtanative.ui.generated.resources.home_deck_empty
+import com.aimdi.xtanative.ui.generated.resources.home_deck_layout_empty
+import com.aimdi.xtanative.ui.generated.resources.home_deck_layout_loaded
+import com.aimdi.xtanative.ui.generated.resources.home_deck_layout_name
+import com.aimdi.xtanative.ui.generated.resources.home_deck_layout_save
+import com.aimdi.xtanative.ui.generated.resources.home_deck_layout_saved
+import com.aimdi.xtanative.ui.generated.resources.home_deck_layout_update
+import com.aimdi.xtanative.ui.generated.resources.home_deck_layouts
 import com.aimdi.xtanative.ui.generated.resources.home_deck_move_left
 import com.aimdi.xtanative.ui.generated.resources.home_deck_move_right
+import com.aimdi.xtanative.ui.generated.resources.home_deck_refresh_all
 import com.aimdi.xtanative.ui.generated.resources.home_deck_remove
+import com.aimdi.xtanative.ui.generated.resources.home_deck_scroll_top_all
 import com.aimdi.xtanative.ui.generated.resources.home_deck_width
 import com.aimdi.xtanative.ui.generated.resources.home_deck_width_medium
 import com.aimdi.xtanative.ui.generated.resources.home_deck_width_narrow
 import com.aimdi.xtanative.ui.generated.resources.home_deck_width_wide
+import com.aimdi.xtanative.ui.generated.resources.settings_save
+import com.aimdi.xtanative.ui.generated.resources.settings_delete
+import com.aimdi.xtanative.ui.saved.KeepNotice
+import com.aimdi.xtanative.ui.saved.KeepNotices
+import org.jetbrains.compose.resources.getString
 import com.aimdi.xtanative.ui.generated.resources.home_more_options
 import com.aimdi.xtanative.ui.generated.resources.home_refresh
 import com.aimdi.xtanative.ui.generated.resources.home_column_for_you
@@ -174,9 +200,19 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
     val names = rememberColumnNames()
     val settings = LocalSettingsStore.current
     val width by remember(settings) { settings.observe(HomePrefs.deckColumnWidth) }.collectAsStateWithLifecycle(DeckWidth.MEDIUM)
+    val rawPresets by remember(settings) { settings.observe(DeckPrefs.presets) }.collectAsStateWithLifecycle("")
+    val autoRefreshMinutes by remember(settings) { settings.observe(DeckPrefs.autoRefreshMinutes) }.collectAsStateWithLifecycle(0)
+    val presets = remember(rawPresets) { DeckPresets.decode(rawPresets) }
+    val columnIds = remember(columns) { columns.map { it.id } }
     val scope = rememberCoroutineScope()
     val edit: (change: (List<String>) -> List<String>) -> Unit = { change -> scope.launch { graph.sessions.update { it.copy(deck = change(it.deck)) } } }
     val options = deck.options
+    val activePreset = remember(presets, columnIds, options) { DeckPresets.matching(presets, columnIds, options) }
+    var lastLoadedPresetId by remember { mutableStateOf<String?>(null) }
+    val updateTarget = remember(presets, activePreset, lastLoadedPresetId) {
+        if (activePreset != null) null else presets.firstOrNull { it.id == lastLoadedPresetId }
+    }
+    var savingLayout by remember { mutableStateOf(false) }
     val setOptions: (String, DeckColumnOptions) -> Unit = { id, chosen -> scope.launch { graph.sessions.update { it.withDeckOptions(id, chosen) } } }
     val detail = remember { DeckDetail() }
     val columnActions = remember(actions, detail) { detail.actionsOver(actions) }
@@ -184,6 +220,13 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
     var refreshedAll by remember { mutableIntStateOf(0) }
     var adding by remember { mutableStateOf(false) }
     var asking by remember { mutableStateOf<DeckAsk?>(null) }
+    LaunchedEffect(autoRefreshMinutes, columns.isNotEmpty()) {
+        if (autoRefreshMinutes <= 0 || columns.isEmpty()) return@LaunchedEffect
+        while (true) {
+            delay(autoRefreshMinutes * 60_000L)
+            refreshedAll++
+        }
+    }
     // The desktop's Add column drops down under the + (or the empty deck's button) that opened it, as Home's switcher does.
     val addAnchor = remember(scope) { SwitcherAnchor(scope) }
     val barAdd = addAnchor.button(ADD_IN_BAR)
@@ -226,8 +269,68 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
                     TopBarBack(onBack)
                 },
                 actions = {
+                    LayoutsMenu(
+                        presets = presets,
+                        active = activePreset,
+                        updateTarget = updateTarget,
+                        canSave = columns.isNotEmpty(),
+                        onLoad = { preset ->
+                            lastLoadedPresetId = preset.id
+                            scope.launch {
+                                graph.sessions.update { DeckPresets.apply(it, preset) }
+                                KeepNotices.say(getString(Res.string.home_deck_layout_loaded, preset.name))
+                            }
+                        },
+                        onUpdate = { preset ->
+                            scope.launch {
+                                val next = DeckPresets.update(presets, preset.id, columnIds, options)
+                                settings.set(DeckPrefs.presets, DeckPresets.encode(next))
+                                KeepNotices.say(getString(Res.string.home_deck_layout_saved, preset.name))
+                            }
+                        },
+                        onSaveNew = { savingLayout = true },
+                        onDelete = { preset ->
+                            if (lastLoadedPresetId == preset.id) lastLoadedPresetId = null
+                            scope.launch {
+                                settings.set(DeckPrefs.presets, DeckPresets.encode(DeckPresets.remove(presets, preset.id)))
+                            }
+                        },
+                    )
+                    if (columns.isNotEmpty()) {
+                        IconTip(stringResource(Res.string.home_deck_scroll_top_all)) {
+                            IconButton(onClick = { columns.forEach { col -> toTop[col.id] = (toTop[col.id] ?: 0) + 1 } }) {
+                                Icon(Icons.Outlined.KeyboardArrowUp, stringResource(Res.string.home_deck_scroll_top_all))
+                            }
+                        }
+                        IconTip(stringResource(Res.string.home_deck_refresh_all)) {
+                            IconButton(onClick = { refreshedAll++ }) {
+                                Icon(Icons.Filled.Refresh, stringResource(Res.string.home_deck_refresh_all))
+                            }
+                        }
+                    }
                     IconTip(stringResource(Res.string.home_deck_add)) { IconButton(onClick = { openAdd(barAdd) }, modifier = Modifier.anchoring(barAdd)) { Icon(Icons.Filled.Add, stringResource(Res.string.home_deck_add)) } }
-                    WidthMenu(width) { chosen -> scope.launch { settings.set(HomePrefs.deckColumnWidth, chosen) } }
+                    WidthMenu(
+                        current = width,
+                        autoRefreshMinutes = autoRefreshMinutes,
+                        canClear = columns.isNotEmpty(),
+                        onPick = { chosen -> scope.launch { settings.set(HomePrefs.deckColumnWidth, chosen) } },
+                        onAutoRefresh = { mins -> scope.launch { settings.set(DeckPrefs.autoRefreshMinutes, mins) } },
+                        onClearAll = {
+                            val previousDeck = columnIds
+                            val previousOptions = options
+                            scope.launch {
+                                graph.sessions.update { it.copy(deck = emptyList(), deckOptions = emptyMap()) }
+                                KeepNotices.show(
+                                    KeepNotice.ChangesSaved(
+                                        undo = {
+                                            graph.sessions.update { it.copy(deck = previousDeck, deckOptions = previousOptions) }
+                                            true
+                                        },
+                                    ),
+                                )
+                            }
+                        },
+                    )
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
@@ -311,6 +414,21 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
             edit { DeckColumns.added(it, column) }
             DeckRequests.show(column.id)
         }
+    }
+    if (savingLayout) {
+        SaveLayoutDialog(
+            initial = activePreset?.name.orEmpty(),
+            onDismiss = { savingLayout = false },
+            onSave = { name ->
+                savingLayout = false
+                scope.launch {
+                    val next = DeckPresets.save(presets, name, columnIds, options)
+                    settings.set(DeckPrefs.presets, DeckPresets.encode(next))
+                    next.firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }?.let { lastLoadedPresetId = it.id }
+                    KeepNotices.say(getString(Res.string.home_deck_layout_saved, name.trim()))
+                }
+            },
+        )
     }
 }
 
@@ -538,9 +656,107 @@ private fun ColumnMark(column: DeckColumn) {
     }
 }
 
-/** The top bar's ⋮: the columns' width, the one in use ticked. */
+/** Deck workspace layouts dropdown in the top bar: switch, save, update, or delete saved column sets. */
 @Composable
-private fun WidthMenu(current: DeckWidth, onPick: (DeckWidth) -> Unit) {
+private fun LayoutsMenu(
+    presets: List<DeckPreset>,
+    active: DeckPreset?,
+    updateTarget: DeckPreset?,
+    canSave: Boolean,
+    onLoad: (DeckPreset) -> Unit,
+    onUpdate: (DeckPreset) -> Unit,
+    onSaveNew: () -> Unit,
+    onDelete: (DeckPreset) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    Box {
+        TextButton(onClick = { open = true }) {
+            Text(active?.name ?: stringResource(Res.string.home_deck_layouts), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp))
+        }
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            if (presets.isEmpty()) {
+                Text(
+                    stringResource(Res.string.home_deck_layout_empty),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
+                )
+            } else {
+                presets.forEach { preset ->
+                    DropdownMenuItem(
+                        text = {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Text(preset.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (preset.id == active?.id) {
+                                    Spacer(Modifier.width(8.dp))
+                                    Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
+                                }
+                            }
+                        },
+                        trailingIcon = {
+                            IconTip(stringResource(Res.string.settings_delete)) {
+                                IconButton(
+                                    onClick = { onDelete(preset) },
+                                    modifier = Modifier.size(32.dp),
+                                ) {
+                                    Icon(Icons.Outlined.Delete, stringResource(Res.string.settings_delete), modifier = Modifier.size(16.dp))
+                                }
+                            }
+                        },
+                        onClick = { open = false; onLoad(preset) },
+                    )
+                }
+            }
+            if (canSave) {
+                HorizontalDivider()
+                if (updateTarget != null) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(Res.string.home_deck_layout_update, updateTarget.name)) },
+                        onClick = { open = false; onUpdate(updateTarget) },
+                    )
+                }
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.home_deck_layout_save)) },
+                    leadingIcon = { Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                    onClick = { open = false; onSaveNew() },
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SaveLayoutDialog(initial: String, onDismiss: () -> Unit, onSave: (String) -> Unit) {
+    var name by remember { mutableStateOf(initial) }
+    val valid = name.trim().isNotEmpty()
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(Res.string.home_deck_layout_save)) },
+        text = {
+            OutlinedTextField(
+                value = name,
+                onValueChange = { name = it },
+                label = { Text(stringResource(Res.string.home_deck_layout_name)) },
+                singleLine = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } },
+        confirmButton = { TextButton(onClick = { onSave(name) }, enabled = valid) { Text(stringResource(Res.string.settings_save)) } },
+    )
+}
+
+/** The top bar's ⋮: column width, auto-refresh cadence, and Clear all columns. */
+@Composable
+private fun WidthMenu(
+    current: DeckWidth,
+    autoRefreshMinutes: Int,
+    canClear: Boolean,
+    onPick: (DeckWidth) -> Unit,
+    onAutoRefresh: (Int) -> Unit,
+    onClearAll: () -> Unit,
+) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconTip(stringResource(Res.string.home_more_options)) { IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, stringResource(Res.string.home_more_options)) } }
@@ -556,6 +772,33 @@ private fun WidthMenu(current: DeckWidth, onPick: (DeckWidth) -> Unit) {
                     text = { Text(stringResource(widthName(choice))) },
                     trailingIcon = { if (choice == current) Icon(Icons.Filled.Check, contentDescription = null) },
                     onClick = { open = false; onPick(choice) },
+                )
+            }
+            HorizontalDivider()
+            Text(
+                stringResource(Res.string.home_deck_auto_refresh),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            )
+            DeckPresets.AUTO_REFRESH_MINUTES.forEach { minutes ->
+                val label = if (minutes == 0) {
+                    stringResource(Res.string.home_deck_auto_refresh_off)
+                } else {
+                    stringResource(Res.string.home_deck_auto_refresh_minutes, minutes)
+                }
+                DropdownMenuItem(
+                    text = { Text(label) },
+                    trailingIcon = { if (minutes == autoRefreshMinutes) Icon(Icons.Filled.Check, contentDescription = null) },
+                    onClick = { open = false; onAutoRefresh(minutes) },
+                )
+            }
+            if (canClear) {
+                HorizontalDivider()
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.home_deck_clear_all), color = MaterialTheme.colorScheme.error) },
+                    leadingIcon = { Icon(Icons.Outlined.Delete, contentDescription = null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp)) },
+                    onClick = { open = false; onClearAll() },
                 )
             }
         }

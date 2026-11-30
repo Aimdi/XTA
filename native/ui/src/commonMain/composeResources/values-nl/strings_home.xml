@@ -97,4 +97,17 @@
     <string name="home_deck_add_to">Toevoegen aan Deck</string>
     <string name="home_deck_show_in">Tonen in Deck</string>
     <string name="home_deck_added">Toegevoegd aan Deck</string>
+    <string name="home_deck_layouts">Indelingen</string>
+    <string name="home_deck_layout_save">Huidige indeling opslaan</string>
+    <string name="home_deck_layout_update">"%1$s" bijwerken</string>
+    <string name="home_deck_layout_name">Naam van indeling</string>
+    <string name="home_deck_layout_saved">Indeling opgeslagen: %1$s</string>
+    <string name="home_deck_layout_loaded">Indeling geladen: %1$s</string>
+    <string name="home_deck_layout_empty">Nog geen opgeslagen indelingen</string>
+    <string name="home_deck_refresh_all">Alle kolommen vernieuwen</string>
+    <string name="home_deck_scroll_top_all">Alle kolommen naar boven</string>
+    <string name="home_deck_auto_refresh">Automatisch vernieuwen</string>
+    <string name="home_deck_auto_refresh_off">Uit</string>
+    <string name="home_deck_auto_refresh_minutes">Elke %1$d min</string>
+    <string name="home_deck_clear_all">Alle kolommen wissen</string>
 </resources>

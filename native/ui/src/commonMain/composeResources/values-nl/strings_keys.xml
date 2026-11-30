@@ -61,4 +61,24 @@
     <string name="keys_post_translate">Die post vertalen, of het origineel tonen</string>
     <string name="keys_quick_switch">Naar een scherm, tijdlijn, groep of instelling gaan</string>
     <string name="keys_reopen_window">Het laatst gesloten venster opnieuw openen</string>
+    <string name="keys_command_palette">Opdrachtenpalet openen</string>
+    <string name="palette_hint">Ga naar pagina, @account of &gt; opdracht</string>
+    <string name="palette_mode_all">Alles</string>
+    <string name="palette_mode_commands">Opdrachten</string>
+    <string name="palette_mode_people">Personen</string>
+    <string name="palette_recent">Recent</string>
+    <string name="palette_kind_action">Opdracht</string>
+    <string name="palette_kind_account">Volgend</string>
+    <string name="palette_action_cycle_theme">Thema wisselen</string>
+    <string name="palette_action_retry_accounts">Gepauzeerde X-accounts opnieuw proberen</string>
+    <string name="palette_action_clear_image_cache">Afbeeldingscache wissen</string>
+    <string name="palette_state_on">Aan</string>
+    <string name="palette_state_off">Uit</string>
+    <string name="palette_accounts_resting">%1$d gepauzeerd</string>
+    <string name="palette_accounts_all_healthy">Allemaal actief</string>
+    <string name="palette_accounts_retried">%1$d X-accounts opnieuw proberen</string>
+    <string name="palette_image_cache_cleared">Afbeeldingscache gewist</string>
+    <string name="palette_theme_set">Thema: %1$s</string>
+    <string name="palette_toggle_state">%1$s: %2$s</string>
+    <string name="palette_footer_hints">↑↓ Navigeren · Enter Openen · &gt; Opdrachten · @ Personen · Esc Sluiten</string>
 </resources>

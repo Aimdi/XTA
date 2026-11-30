@@ -97,4 +97,17 @@
     <string name="home_deck_add_to">Aggiungi al Deck</string>
     <string name="home_deck_show_in">Mostra nel Deck</string>
     <string name="home_deck_added">Aggiunto al Deck</string>
+    <string name="home_deck_layouts">Layout</string>
+    <string name="home_deck_layout_save">Salva layout attuale</string>
+    <string name="home_deck_layout_update">Aggiorna "%1$s"</string>
+    <string name="home_deck_layout_name">Nome layout</string>
+    <string name="home_deck_layout_saved">Layout salvato: %1$s</string>
+    <string name="home_deck_layout_loaded">Layout caricato: %1$s</string>
+    <string name="home_deck_layout_empty">Nessun layout salvato</string>
+    <string name="home_deck_refresh_all">Aggiorna tutte le colonne</string>
+    <string name="home_deck_scroll_top_all">Torna in cima in tutte le colonne</string>
+    <string name="home_deck_auto_refresh">Aggiornamento automatico</string>
+    <string name="home_deck_auto_refresh_off">Disattivo</string>
+    <string name="home_deck_auto_refresh_minutes">Ogni %1$d min</string>
+    <string name="home_deck_clear_all">Svuota tutte le colonne</string>
 </resources>

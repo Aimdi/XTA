@@ -35,7 +35,16 @@ class FileAccountHealthStore(private val file: File) : XAccountHealthStore {
         val accounts = root["accounts"]
         return accounts.keys.associateWith { key ->
             val row = accounts[key]
-            XAccountHealth(row["refusals"].int ?: 0, row["flaggedAt"].long, row["status"].int, row["code"].int, row["pausedUntil"].long, row["lockedAt"].long)
+            XAccountHealth(
+                row["refusals"].int ?: 0,
+                row["flaggedAt"].long,
+                row["status"].int,
+                row["code"].int,
+                row["pausedUntil"].long,
+                row["lockedAt"].long,
+                row["signedOutDismissed"].boolean ?: false,
+                row["lockedDismissed"].boolean ?: false,
+            )
         }.filterValues { !it.isClean }
     }
 
@@ -53,6 +62,8 @@ class FileAccountHealthStore(private val file: File) : XAccountHealthStore {
                             health.lastCode?.let { put("code", it) }
                             health.pausedUntil?.let { put("pausedUntil", it) }
                             health.lockedAt?.let { put("lockedAt", it) }
+                            if (health.signedOutNoticeDismissed) put("signedOutDismissed", true)
+                            if (health.lockedNoticeDismissed) put("lockedDismissed", true)
                         })
                     }
                 },

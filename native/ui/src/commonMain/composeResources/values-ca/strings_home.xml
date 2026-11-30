@@ -97,4 +97,17 @@
     <string name="home_deck_add_to">Afegeix al Deck</string>
     <string name="home_deck_show_in">Mostra al Deck</string>
     <string name="home_deck_added">S\'ha afegit al Deck</string>
+    <string name="home_deck_layouts">Dissenys</string>
+    <string name="home_deck_layout_save">Desa el disseny actual</string>
+    <string name="home_deck_layout_update">Actualitza «%1$s»</string>
+    <string name="home_deck_layout_name">Nom del disseny</string>
+    <string name="home_deck_layout_saved">Disseny desat: %1$s</string>
+    <string name="home_deck_layout_loaded">Disseny carregat: %1$s</string>
+    <string name="home_deck_layout_empty">Encara no hi ha dissenys desats</string>
+    <string name="home_deck_refresh_all">Actualitza totes les columnes</string>
+    <string name="home_deck_scroll_top_all">Desplaça-ho tot a dalt</string>
+    <string name="home_deck_auto_refresh">Actualització automàtica</string>
+    <string name="home_deck_auto_refresh_off">Desactivada</string>
+    <string name="home_deck_auto_refresh_minutes">Cada %1$d min</string>
+    <string name="home_deck_clear_all">Neteja totes les columnes</string>
 </resources>

@@ -96,4 +96,17 @@
     <string name="home_deck_add_to">デッキに追加</string>
     <string name="home_deck_show_in">デッキで表示</string>
     <string name="home_deck_added">デッキに追加しました</string>
+    <string name="home_deck_layouts">レイアウト</string>
+    <string name="home_deck_layout_save">現在のレイアウトを保存</string>
+    <string name="home_deck_layout_update">「%1$s」を更新</string>
+    <string name="home_deck_layout_name">レイアウト名</string>
+    <string name="home_deck_layout_saved">レイアウトを保存しました: %1$s</string>
+    <string name="home_deck_layout_loaded">レイアウトを読み込みました: %1$s</string>
+    <string name="home_deck_layout_empty">保存されたレイアウトはまだありません</string>
+    <string name="home_deck_refresh_all">すべての列を更新</string>
+    <string name="home_deck_scroll_top_all">すべての列を先頭へ</string>
+    <string name="home_deck_auto_refresh">自動更新</string>
+    <string name="home_deck_auto_refresh_off">オフ</string>
+    <string name="home_deck_auto_refresh_minutes">%1$d分ごと</string>
+    <string name="home_deck_clear_all">すべての列をクリア</string>
 </resources>

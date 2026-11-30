@@ -96,4 +96,17 @@
     <string name="home_deck_add_to">Thêm vào Cột</string>
     <string name="home_deck_show_in">Hiện trong Cột</string>
     <string name="home_deck_added">Đã thêm vào Cột</string>
+    <string name="home_deck_layouts">Bố cục</string>
+    <string name="home_deck_layout_save">Lưu bố cục hiện tại</string>
+    <string name="home_deck_layout_update">Cập nhật "%1$s"</string>
+    <string name="home_deck_layout_name">Tên bố cục</string>
+    <string name="home_deck_layout_saved">Đã lưu bố cục: %1$s</string>
+    <string name="home_deck_layout_loaded">Đã tải bố cục: %1$s</string>
+    <string name="home_deck_layout_empty">Chưa có bố cục đã lưu</string>
+    <string name="home_deck_refresh_all">Làm mới tất cả cột</string>
+    <string name="home_deck_scroll_top_all">Cuộn tất cả lên đầu</string>
+    <string name="home_deck_auto_refresh">Tự động làm mới</string>
+    <string name="home_deck_auto_refresh_off">Tắt</string>
+    <string name="home_deck_auto_refresh_minutes">Mỗi %1$d phút</string>
+    <string name="home_deck_clear_all">Xóa tất cả cột</string>
 </resources>

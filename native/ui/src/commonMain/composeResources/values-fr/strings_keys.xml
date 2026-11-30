@@ -61,4 +61,24 @@
     <string name="keys_post_translate">Traduire cette publication ou afficher l'original</string>
     <string name="keys_quick_switch">Aller à un écran, un fil, un groupe ou un réglage</string>
     <string name="keys_reopen_window">Rouvrir la dernière fenêtre fermée</string>
+    <string name="keys_command_palette">Ouvrir la palette de commandes</string>
+    <string name="palette_hint">Aller à une page, un @compte ou une &gt; commande</string>
+    <string name="palette_mode_all">Tout</string>
+    <string name="palette_mode_commands">Commandes</string>
+    <string name="palette_mode_people">Comptes</string>
+    <string name="palette_recent">Récent</string>
+    <string name="palette_kind_action">Commande</string>
+    <string name="palette_kind_account">Abonnements</string>
+    <string name="palette_action_cycle_theme">Changer de thème</string>
+    <string name="palette_action_retry_accounts">Réessayer les comptes X en pause</string>
+    <string name="palette_action_clear_image_cache">Vider le cache d'images</string>
+    <string name="palette_state_on">Activé</string>
+    <string name="palette_state_off">Désactivé</string>
+    <string name="palette_accounts_resting">%1$d en pause</string>
+    <string name="palette_accounts_all_healthy">Tous sains</string>
+    <string name="palette_accounts_retried">Nouvelle tentative pour %1$d comptes X</string>
+    <string name="palette_image_cache_cleared">Cache d'images vidé</string>
+    <string name="palette_theme_set">Thème : %1$s</string>
+    <string name="palette_toggle_state">%1$s : %2$s</string>
+    <string name="palette_footer_hints">↑↓ Naviguer · Entrée Ouvrir · &gt; Commandes · @ Comptes · Échap Fermer</string>
 </resources>

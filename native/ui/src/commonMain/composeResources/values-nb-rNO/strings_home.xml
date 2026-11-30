@@ -97,4 +97,17 @@
     <string name="home_deck_add_to">Legg til i Kolonner</string>
     <string name="home_deck_show_in">Vis i Kolonner</string>
     <string name="home_deck_added">Lagt til i Kolonner</string>
+    <string name="home_deck_layouts">Oppsett</string>
+    <string name="home_deck_layout_save">Lagre gjeldende oppsett</string>
+    <string name="home_deck_layout_update">Oppdater «%1$s»</string>
+    <string name="home_deck_layout_name">Oppsettsnavn</string>
+    <string name="home_deck_layout_saved">Oppsett lagret: %1$s</string>
+    <string name="home_deck_layout_loaded">Oppsett lastet: %1$s</string>
+    <string name="home_deck_layout_empty">Ingen lagrede oppsett ennå</string>
+    <string name="home_deck_refresh_all">Oppdater alle kolonner</string>
+    <string name="home_deck_scroll_top_all">Rull alle til toppen</string>
+    <string name="home_deck_auto_refresh">Automatisk oppdatering</string>
+    <string name="home_deck_auto_refresh_off">Av</string>
+    <string name="home_deck_auto_refresh_minutes">Hvert %1$d. min</string>
+    <string name="home_deck_clear_all">Fjern alle kolonner</string>
 </resources>

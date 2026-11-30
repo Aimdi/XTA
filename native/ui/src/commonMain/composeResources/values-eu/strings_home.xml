@@ -97,4 +97,17 @@
     <string name="home_deck_add_to">Gehitu zutabeetara</string>
     <string name="home_deck_show_in">Erakutsi zutabeetan</string>
     <string name="home_deck_added">Zutabeetara gehitu da</string>
+    <string name="home_deck_layouts">Diseinuak</string>
+    <string name="home_deck_layout_save">Gorde uneko diseinua</string>
+    <string name="home_deck_layout_update">Eguneratu "%1$s"</string>
+    <string name="home_deck_layout_name">Diseinuaren izena</string>
+    <string name="home_deck_layout_saved">Diseinua gordeta: %1$s</string>
+    <string name="home_deck_layout_loaded">Diseinua kargatuta: %1$s</string>
+    <string name="home_deck_layout_empty">Oraindik ez dago gordetako diseinurik</string>
+    <string name="home_deck_refresh_all">Freskatu zutabe guztiak</string>
+    <string name="home_deck_scroll_top_all">Joan guztien goialdera</string>
+    <string name="home_deck_auto_refresh">Auto-freskatzea</string>
+    <string name="home_deck_auto_refresh_off">Desaktibatuta</string>
+    <string name="home_deck_auto_refresh_minutes">%1$d minuturo</string>
+    <string name="home_deck_clear_all">Garbitu zutabe guztiak</string>
 </resources>

@@ -61,4 +61,24 @@
     <string name="keys_post_translate">翻譯該貼文，或顯示原文</string>
     <string name="keys_quick_switch">前往畫面、時間軸、群組或設定</string>
     <string name="keys_reopen_window">重新開啟最近關閉的視窗</string>
+    <string name="keys_command_palette">開啟命令面板</string>
+    <string name="palette_hint">跳轉至頁面、@帳號或 &gt; 命令</string>
+    <string name="palette_mode_all">全部</string>
+    <string name="palette_mode_commands">命令</string>
+    <string name="palette_mode_people">使用者</string>
+    <string name="palette_recent">最近</string>
+    <string name="palette_kind_action">命令</string>
+    <string name="palette_kind_account">已追蹤</string>
+    <string name="palette_action_cycle_theme">切換主題</string>
+    <string name="palette_action_retry_accounts">重試暫停中的 X 帳號</string>
+    <string name="palette_action_clear_image_cache">清除圖片快取</string>
+    <string name="palette_state_on">開</string>
+    <string name="palette_state_off">關</string>
+    <string name="palette_accounts_resting">%1$d 個暫停中</string>
+    <string name="palette_accounts_all_healthy">全部正常</string>
+    <string name="palette_accounts_retried">正在重試 %1$d 個 X 帳號</string>
+    <string name="palette_image_cache_cleared">已清除圖片快取</string>
+    <string name="palette_theme_set">主題：%1$s</string>
+    <string name="palette_toggle_state">%1$s：%2$s</string>
+    <string name="palette_footer_hints">↑↓ 導覽 · Enter 開啟 · &gt; 命令 · @ 使用者 · Esc 關閉</string>
 </resources>

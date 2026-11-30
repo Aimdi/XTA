@@ -90,6 +90,53 @@ class QuickSwitchTest {
         assertEquals(DeskAction.QUICK_SWITCH, action(DeskKey.K, focusInside = true), "from a field too, as the search's keys")
         assertEquals(DeskAction.FIND, action(DeskKey.L))
         assertEquals(DeskAction.NONE, action(DeskKey.P, open = true), "not over a sheet")
-        assertEquals(DeskAction.NONE, DesktopKeys.action(DeskKey.P, alt = false, ctrl = true, focusInside = false, canGoBack = true, shift = true))
+        assertEquals(DeskAction.COMMAND_PALETTE, DesktopKeys.action(DeskKey.P, alt = false, ctrl = true, focusInside = false, canGoBack = true, shift = true))
+        assertEquals(DeskAction.COMMAND_PALETTE, DesktopKeys.action(DeskKey.P, alt = false, ctrl = true, focusInside = true, canGoBack = true, shift = true), "from a field too")
+        assertEquals(DeskAction.NONE, DesktopKeys.action(DeskKey.P, alt = false, ctrl = true, focusInside = false, canGoBack = true, somethingOpen = true, shift = true), "not over a sheet")
+    }
+
+    @Test
+    fun modePrefixesNarrowToCommandsOrAccounts() {
+        val mixed = listOf(
+            place("Saved"),
+            QuickTarget("act:sync", "Sync now", QuickKind.ACTION, QuickGo.Action(QuickAction.SYNC_NOW), keywords = "nextcloud webdav"),
+            QuickTarget("act:theme", "Switch theme", QuickKind.ACTION, QuickGo.Action(QuickAction.CYCLE_THEME), subtitle = "Lights out"),
+            QuickTarget("follow:1", "Ada Lovelace", QuickKind.ACCOUNT, QuickGo.Route("profile/ada"), subtitle = "@ada"),
+            QuickTarget("follow:2", "Grace Hopper", QuickKind.ACCOUNT, QuickGo.Route("profile/grace"), subtitle = "@grace"),
+        )
+        assertEquals(QuickMode.ALL, QuickSwitch.modeOf("sync"))
+        assertEquals(QuickMode.COMMANDS, QuickSwitch.modeOf("> sync"))
+        assertEquals(QuickMode.ACCOUNTS, QuickSwitch.modeOf("@ada"))
+
+        // Blank query in ALL mode omits followed accounts so they don't drown out screens and commands.
+        assertEquals(listOf("Saved", "Sync now", "Switch theme"), QuickSwitch.matching(mixed, "").map { it.title })
+        // Typing a query searches accounts and keywords too.
+        assertEquals(listOf("Ada Lovelace"), QuickSwitch.matching(mixed, "ada").map { it.title })
+        assertEquals(listOf("Sync now"), QuickSwitch.matching(mixed, "nextcloud").map { it.title })
+        // Prefix `>` restricts to actions; `@` restricts to followed accounts.
+        assertEquals(listOf("Sync now", "Switch theme"), QuickSwitch.matching(mixed, ">").map { it.title })
+        assertEquals(listOf("Switch theme"), QuickSwitch.matching(mixed, "> lights").map { it.title })
+        assertEquals(listOf("Ada Lovelace", "Grace Hopper"), QuickSwitch.matching(mixed, "@").map { it.title })
+        assertEquals(listOf("Grace Hopper"), QuickSwitch.matching(mixed, "@gra").map { it.title })
+    }
+
+    @Test
+    fun recentPicksFloatToTheTopOnBlankQueryAndStayBounded() {
+        val targets = listOf(
+            place("Saved"),
+            QuickTarget("act:sync", "Sync now", QuickKind.ACTION, QuickGo.Action(QuickAction.SYNC_NOW)),
+            QuickTarget("follow:1", "Ada Lovelace", QuickKind.ACCOUNT, QuickGo.Route("profile/ada"), subtitle = "@ada"),
+        )
+        var recents = emptyList<String>()
+        recents = QuickSwitch.recordRecent(recents, "act:sync")
+        recents = QuickSwitch.recordRecent(recents, "follow:1")
+        recents = QuickSwitch.recordRecent(recents, "act:sync")
+        assertEquals(listOf("act:sync", "follow:1"), recents)
+        // Recent account still appears in recents on blank query.
+        assertEquals(listOf("Sync now", "Ada Lovelace", "Saved"), QuickSwitch.matching(targets, "", recents).map { it.title })
+
+        val capped = (1..10).fold(emptyList<String>()) { acc, i -> QuickSwitch.recordRecent(acc, "id:$i") }
+        assertEquals(QuickSwitch.MAX_RECENTS, capped.size)
+        assertEquals("id:10", capped.first())
     }
 }

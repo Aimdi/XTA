@@ -76,6 +76,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -211,6 +212,15 @@ class AppGraph(
         private set
     /** Each account's sign-in health, kept across launches as XTA's accounts table keeps it: Diagnostics shows it. */
     val accountHealth: XAccountHealthStore = XObservedHealthStore(FileAccountHealthStore(File(files, "account-health.json")))
+
+    private val dismissedPause = MutableStateFlow<Long?>(null)
+
+    /** Global X read pause already dismissed by the reader, kept across Home navigations. */
+    val dismissedReadPauseUntil: StateFlow<Long?> = dismissedPause.asStateFlow()
+
+    fun dismissReadPause(until: Long) {
+        dismissedPause.update { current -> maxOf(current ?: 0L, until) }
+    }
 
     val client = XClient(
         http,

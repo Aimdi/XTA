@@ -97,4 +97,17 @@
     <string name="home_deck_add_to">Aldoni al la kolumnaro</string>
     <string name="home_deck_show_in">Montri en la kolumnaro</string>
     <string name="home_deck_added">Aldonita al la kolumnaro</string>
+    <string name="home_deck_layouts">Aranĝoj</string>
+    <string name="home_deck_layout_save">Konservi nunan aranĝon</string>
+    <string name="home_deck_layout_update">Ĝisdatigi "%1$s"</string>
+    <string name="home_deck_layout_name">Nomo de aranĝo</string>
+    <string name="home_deck_layout_saved">Aranĝo konservita: %1$s</string>
+    <string name="home_deck_layout_loaded">Aranĝo ŝargita: %1$s</string>
+    <string name="home_deck_layout_empty">Ankoraŭ neniuj konservitaj aranĝoj</string>
+    <string name="home_deck_refresh_all">Refreŝigi ĉiujn kolumnojn</string>
+    <string name="home_deck_scroll_top_all">Rulumi ĉiujn supren</string>
+    <string name="home_deck_auto_refresh">Aŭtomata refreŝigo</string>
+    <string name="home_deck_auto_refresh_off">Malŝaltita</string>
+    <string name="home_deck_auto_refresh_minutes">Ĉiun %1$d-an min</string>
+    <string name="home_deck_clear_all">Forigi ĉiujn kolumnojn</string>
 </resources>

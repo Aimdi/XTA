@@ -99,4 +99,17 @@
     <string name="home_deck_add_to">Додати до колонок</string>
     <string name="home_deck_show_in">Показати в колонках</string>
     <string name="home_deck_added">Додано до колонок</string>
+    <string name="home_deck_layouts">Макети</string>
+    <string name="home_deck_layout_save">Зберегти поточний макет</string>
+    <string name="home_deck_layout_update">Оновити «%1$s»</string>
+    <string name="home_deck_layout_name">Назва макета</string>
+    <string name="home_deck_layout_saved">Макет збережено: %1$s</string>
+    <string name="home_deck_layout_loaded">Макет завантажено: %1$s</string>
+    <string name="home_deck_layout_empty">Ще немає збережених макетів</string>
+    <string name="home_deck_refresh_all">Оновити всі стовпці</string>
+    <string name="home_deck_scroll_top_all">Прокрутити всі догори</string>
+    <string name="home_deck_auto_refresh">Автооновлення</string>
+    <string name="home_deck_auto_refresh_off">Вимк.</string>
+    <string name="home_deck_auto_refresh_minutes">Кожні %1$d хв</string>
+    <string name="home_deck_clear_all">Очистити всі стовпці</string>
 </resources>

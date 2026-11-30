@@ -210,4 +210,37 @@ class DiagnosticsHealthTest {
         observed.write("a", XAccountHealth())
         assertEquals(before + 2, client.accountHealthChanges.value)
     }
+
+    @Test
+    fun accountHubSummarisesFiltersAndRetriesRestingAccounts() {
+        val now = 1_800_000_000_000L
+        val accounts = listOf(
+            XAccount("id-1", "alice", emptyMap()),
+            XAccount("id-2", "bob", emptyMap()),
+            XAccount("id-3", "carol", emptyMap()),
+            XAccount("id-4", "dave", emptyMap()),
+        )
+        val health = XAccountHealthStore.inMemory()
+        health.write("id-2", XAccountHealth(3, now - 60_000, lastStatus = 401, lastCode = 32))
+        health.write("id-3", XAccountHealth(lockedAt = now - 60_000, lastCode = 326))
+        val limits = XRateLimits(clock = { now })
+        limits.flag("id-1", "/SearchTimeline", now + 300_000, refused = true)
+        limits.flag("id-1", "/HomeTimeline", now + 120_000, refused = true)
+
+        val (summary, items) = AccountHub.inspect(accounts, disabledIds = listOf("id-4"), healthStore = health, limits = limits, now = now)
+        assertEquals(AccountHealthSummary(total = 4, healthy = 2, attention = 2, rateLimited = 1, hidden = 1), summary)
+        assertEquals(now + 120_000, items.first().nextLimitResetAt)
+        assertTrue(items[1].looksSignedOut)
+        assertFalse(items[2].looksSignedOut)
+
+        assertEquals(listOf("bob", "carol"), AccountHub.filter(items, AccountFilter.ATTENTION, "").map { it.account.screenName })
+        assertEquals(listOf("dave"), AccountHub.filter(items, AccountFilter.HIDDEN, "").map { it.account.screenName })
+        assertEquals(listOf("alice", "bob", "carol"), AccountHub.filter(items, AccountFilter.IN_FEEDS, "").map { it.account.screenName })
+        assertEquals(listOf("carol"), AccountHub.filter(items, AccountFilter.ALL, "@CAR").map { it.account.screenName })
+
+        val retried = AccountHub.retryAll(items, health)
+        assertEquals(2, retried)
+        assertTrue(health.read("id-2").isClean)
+        assertTrue(health.read("id-3").isClean)
+    }
 }

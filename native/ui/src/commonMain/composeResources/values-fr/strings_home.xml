@@ -97,4 +97,17 @@
     <string name="home_deck_add_to">Ajouter au Deck</string>
     <string name="home_deck_show_in">Afficher dans le Deck</string>
     <string name="home_deck_added">Ajouté au Deck</string>
+    <string name="home_deck_layouts">Dispositions</string>
+    <string name="home_deck_layout_save">Enregistrer la disposition actuelle</string>
+    <string name="home_deck_layout_update">Mettre à jour « %1$s »</string>
+    <string name="home_deck_layout_name">Nom de la disposition</string>
+    <string name="home_deck_layout_saved">Disposition enregistrée : %1$s</string>
+    <string name="home_deck_layout_loaded">Disposition chargée : %1$s</string>
+    <string name="home_deck_layout_empty">Aucune disposition enregistrée</string>
+    <string name="home_deck_refresh_all">Actualiser toutes les colonnes</string>
+    <string name="home_deck_scroll_top_all">Remonter toutes les colonnes</string>
+    <string name="home_deck_auto_refresh">Actualisation auto</string>
+    <string name="home_deck_auto_refresh_off">Désactivée</string>
+    <string name="home_deck_auto_refresh_minutes">Toutes les %1$d min</string>
+    <string name="home_deck_clear_all">Effacer toutes les colonnes</string>
 </resources>

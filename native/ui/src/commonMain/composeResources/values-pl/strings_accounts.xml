@@ -18,4 +18,15 @@
     <string name="account_requests_only">Ukryte w kanałach · używane do zapytań</string>
     <string name="home_notice_locked">%1$s wygląda na zablokowane na X — sprawdź na X lub poczekaj</string>
     <string name="account_recheck_pending">Oczekuje na ponowne sprawdzenie — ponów, aby sprawdzić teraz</string>
+    <string name="account_summary_pool">%1$d kont · %2$d sprawnych</string>
+    <string name="account_summary_attention">%1$d wymaga uwagi</string>
+    <string name="account_summary_rate_limited">%1$d z limitem</string>
+    <string name="account_retry_all">Ponów wszystkie</string>
+    <string name="account_resign_in">Zaloguj ponownie</string>
+    <string name="account_filter_all">Wszystkie</string>
+    <string name="account_filter_attention">Uwaga</string>
+    <string name="account_filter_in_feeds">W kanałach</string>
+    <string name="account_filter_hidden">Ukryte</string>
+    <string name="account_search_hint">Filtruj konta</string>
+    <string name="account_rate_limited_until">Limit (%1$d) do %2$s</string>
 </resources>

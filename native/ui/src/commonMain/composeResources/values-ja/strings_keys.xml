@@ -61,4 +61,24 @@
     <string name="keys_post_translate">その投稿を翻訳、または元に戻す</string>
     <string name="keys_quick_switch">画面、タイムライン、グループ、設定に移動</string>
     <string name="keys_reopen_window">最後に閉じたウィンドウを再び開く</string>
+    <string name="keys_command_palette">コマンドパレットを開く</string>
+    <string name="palette_hint">ページ、@アカウント、&gt; コマンドに移動</string>
+    <string name="palette_mode_all">すべて</string>
+    <string name="palette_mode_commands">コマンド</string>
+    <string name="palette_mode_people">ユーザー</string>
+    <string name="palette_recent">最近</string>
+    <string name="palette_kind_action">コマンド</string>
+    <string name="palette_kind_account">フォロー中</string>
+    <string name="palette_action_cycle_theme">テーマを切り替え</string>
+    <string name="palette_action_retry_accounts">休止中のXアカウントを再試行</string>
+    <string name="palette_action_clear_image_cache">画像キャッシュを削除</string>
+    <string name="palette_state_on">オン</string>
+    <string name="palette_state_off">オフ</string>
+    <string name="palette_accounts_resting">%1$d件休止中</string>
+    <string name="palette_accounts_all_healthy">すべて正常</string>
+    <string name="palette_accounts_retried">%1$d件のXアカウントを再試行中</string>
+    <string name="palette_image_cache_cleared">画像キャッシュを削除しました</string>
+    <string name="palette_theme_set">テーマ: %1$s</string>
+    <string name="palette_toggle_state">%1$s: %2$s</string>
+    <string name="palette_footer_hints">↑↓ 移動 · Enter 開く · &gt; コマンド · @ ユーザー · Esc 閉じる</string>
 </resources>

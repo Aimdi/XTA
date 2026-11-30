@@ -18,4 +18,15 @@
     <string name="account_requests_only">Verborgen in feeds · gebruikt voor verzoeken</string>
     <string name="home_notice_locked">%1$s lijkt vergrendeld op X — controleer op X of wacht</string>
     <string name="account_recheck_pending">Wacht op nieuwe controle — probeer opnieuw om nu te testen</string>
+    <string name="account_summary_pool">%1$d accounts · %2$d gezond</string>
+    <string name="account_summary_attention">%1$d vereisen aandacht</string>
+    <string name="account_summary_rate_limited">%1$d beperkt</string>
+    <string name="account_retry_all">Alles opnieuw proberen</string>
+    <string name="account_resign_in">Opnieuw inloggen</string>
+    <string name="account_filter_all">Alle</string>
+    <string name="account_filter_attention">Aandacht</string>
+    <string name="account_filter_in_feeds">In feeds</string>
+    <string name="account_filter_hidden">Verborgen</string>
+    <string name="account_search_hint">Accounts filteren</string>
+    <string name="account_rate_limited_until">Beperkt (%1$d) tot %2$s</string>
 </resources>

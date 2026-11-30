@@ -61,4 +61,24 @@
     <string name="keys_post_translate">Перевести этот пост или показать оригинал</string>
     <string name="keys_quick_switch">Перейти к экрану, ленте, группе или настройке</string>
     <string name="keys_reopen_window">Снова открыть последнее закрытое окно</string>
+    <string name="keys_command_palette">Открыть палитру команд</string>
+    <string name="palette_hint">Перейти к странице, @аккаунту или &gt; команде</string>
+    <string name="palette_mode_all">Все</string>
+    <string name="palette_mode_commands">Команды</string>
+    <string name="palette_mode_people">Люди</string>
+    <string name="palette_recent">Недавние</string>
+    <string name="palette_kind_action">Команда</string>
+    <string name="palette_kind_account">Подписки</string>
+    <string name="palette_action_cycle_theme">Сменить тему</string>
+    <string name="palette_action_retry_accounts">Проверить приостановленные аккаунты X</string>
+    <string name="palette_action_clear_image_cache">Очистить кэш изображений</string>
+    <string name="palette_state_on">Вкл.</string>
+    <string name="palette_state_off">Выкл.</string>
+    <string name="palette_accounts_resting">%1$d на паузе</string>
+    <string name="palette_accounts_all_healthy">Все работают</string>
+    <string name="palette_accounts_retried">Повторная проверка %1$d аккаунтов X</string>
+    <string name="palette_image_cache_cleared">Кэш изображений очищен</string>
+    <string name="palette_theme_set">Тема: %1$s</string>
+    <string name="palette_toggle_state">%1$s: %2$s</string>
+    <string name="palette_footer_hints">↑↓ Выбор · Enter Открыть · &gt; Команды · @ Люди · Esc Закрыть</string>
 </resources>

@@ -8,18 +8,34 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.navigation.NavHostController
 
 /**
- * The quick switcher of a window (Ctrl+P, Ctrl+K), asked for by its keys
- * ([DeskAction.QUICK_SWITCH]) and drawn by the screens' frame
- * ([QuickSwitchHost]), which leads in [nav]. Closed, it gives the keys back
- * to the page ([keysBack]).
+ * The command palette of a window (Ctrl+P, Ctrl+K, Ctrl+Shift+P), asked for
+ * by its keys ([DeskAction.QUICK_SWITCH], [DeskAction.COMMAND_PALETTE]) and
+ * drawn by the screens' frame ([QuickSwitchHost]), which leads in [nav].
+ * Keeps recent picks for this window and gives keys back on [close].
  */
 @Stable
-class QuickSwitchRequest(val nav: NavHostController, private val keysBack: () -> Unit) {
+class QuickSwitchRequest(
+    val nav: NavHostController,
+    private val keysBack: () -> Unit,
+    val onShowShortcuts: () -> Unit = {},
+    val onRefresh: () -> Boolean = { false },
+) {
     var open by mutableStateOf(false)
         private set
 
-    fun show() {
+    var initialQuery by mutableStateOf("")
+        private set
+
+    var recentIds by mutableStateOf<List<String>>(emptyList())
+        private set
+
+    fun show(prefix: String = "") {
+        initialQuery = prefix
         open = true
+    }
+
+    fun record(id: String) {
+        recentIds = QuickSwitch.recordRecent(recentIds, id)
     }
 
     fun close() {

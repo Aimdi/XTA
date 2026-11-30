@@ -18,4 +18,15 @@
     <string name="account_requests_only">Skjult i strømmer · brukt til forespørsler</string>
     <string name="home_notice_locked">%1$s ser ut til å være låst på X — sjekk i X eller vent</string>
     <string name="account_recheck_pending">Venter på ny sjekk — prøv igjen for å teste nå</string>
+    <string name="account_summary_pool">%1$d kontoer · %2$d friske</string>
+    <string name="account_summary_attention">%1$d trenger oppmerksomhet</string>
+    <string name="account_summary_rate_limited">%1$d begrenset</string>
+    <string name="account_retry_all">Prøv alle på nytt</string>
+    <string name="account_resign_in">Logg inn igjen</string>
+    <string name="account_filter_all">Alle</string>
+    <string name="account_filter_attention">Oppmerksomhet</string>
+    <string name="account_filter_in_feeds">I strømmer</string>
+    <string name="account_filter_hidden">Skjult</string>
+    <string name="account_search_hint">Filtrer kontoer</string>
+    <string name="account_rate_limited_until">Begrenset (%1$d) til %2$s</string>
 </resources>

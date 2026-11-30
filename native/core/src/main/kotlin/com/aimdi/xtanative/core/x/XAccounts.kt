@@ -60,6 +60,8 @@ data class XAccountHealth(
     val lastCode: Int? = null,
     val pausedUntil: Long? = null,
     val lockedAt: Long? = null,
+    val signedOutNoticeDismissed: Boolean = false,
+    val lockedNoticeDismissed: Boolean = false,
 ) {
     val isClean: Boolean get() = consecutiveNotFound == 0 && notFoundAt == null && pausedUntil == null && lockedAt == null
 
@@ -98,6 +100,14 @@ data class XAccountHealth(
     /** X answered [XErrorCodes.ACCOUNT_LOCKED] (326) with [status] at [at]: the account parks for a long cooldown. */
     fun afterLocked(at: Long, status: Int, code: Int = XErrorCodes.ACCOUNT_LOCKED): XAccountHealth =
         copy(lastStatus = status, lastCode = code, lockedAt = at)
+
+    /** Hides the Home signed-out notice for this unbroken signed-out state until the account recovers. */
+    fun withSignedOutNoticeDismissed(): XAccountHealth =
+        if (isClean || signedOutNoticeDismissed) this else copy(signedOutNoticeDismissed = true)
+
+    /** Hides the Home locked notice for this unbroken locked state until the account recovers. */
+    fun withLockedNoticeDismissed(): XAccountHealth =
+        if (isClean || lockedNoticeDismissed) this else copy(lockedNoticeDismissed = true)
 }
 
 /**

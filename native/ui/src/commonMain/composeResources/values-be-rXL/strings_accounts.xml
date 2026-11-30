@@ -18,4 +18,15 @@
     <string name="account_requests_only">Schavana ŭ stužkach · vykarystoŭvajecca dlia zapytaŭ</string>
     <string name="home_notice_locked">Zdajecca, %1$s zablakavany na X — praviercie ŭ X abo pačakajcie</string>
     <string name="account_recheck_pending">Čakaje paŭtornaj pravierki — paŭtarycie, kab pravieryć zaraz</string>
+    <string name="account_summary_pool">%1$d akaŭntaŭ · %2$d spraŭnyja</string>
+    <string name="account_summary_attention">%1$d patrabujuć uvahi</string>
+    <string name="account_summary_rate_limited">%1$d abmiežavanyja</string>
+    <string name="account_retry_all">Paŭtaryć usie</string>
+    <string name="account_resign_in">Uvajści znoŭ</string>
+    <string name="account_filter_all">Usie</string>
+    <string name="account_filter_attention">Uvaha</string>
+    <string name="account_filter_in_feeds">U stužkach</string>
+    <string name="account_filter_hidden">Schavanyja</string>
+    <string name="account_search_hint">Filtravać akaŭnty</string>
+    <string name="account_rate_limited_until">Abmiežavana (%1$d) da %2$s</string>
 </resources>

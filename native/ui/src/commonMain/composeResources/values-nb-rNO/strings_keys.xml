@@ -61,4 +61,24 @@
     <string name="keys_post_translate">Oversett det innlegget, eller vis originalen</string>
     <string name="keys_quick_switch">Gå til en skjerm, tidslinje, gruppe eller innstilling</string>
     <string name="keys_reopen_window">Åpne det sist lukkede vinduet igjen</string>
+    <string name="keys_command_palette">Åpne kommandopalett</string>
+    <string name="palette_hint">Gå til en side, @konto eller &gt; kommando</string>
+    <string name="palette_mode_all">Alle</string>
+    <string name="palette_mode_commands">Kommandoer</string>
+    <string name="palette_mode_people">Personer</string>
+    <string name="palette_recent">Nylige</string>
+    <string name="palette_kind_action">Kommando</string>
+    <string name="palette_kind_account">Følger</string>
+    <string name="palette_action_cycle_theme">Bytt tema</string>
+    <string name="palette_action_retry_accounts">Prøv hvilende X-kontoer på nytt</string>
+    <string name="palette_action_clear_image_cache">Tøm bildebuffer</string>
+    <string name="palette_state_on">På</string>
+    <string name="palette_state_off">Av</string>
+    <string name="palette_accounts_resting">%1$d hviler</string>
+    <string name="palette_accounts_all_healthy">Alle friske</string>
+    <string name="palette_accounts_retried">Prøver %1$d X-kontoer på nytt</string>
+    <string name="palette_image_cache_cleared">Bildebuffer tømt</string>
+    <string name="palette_theme_set">Tema: %1$s</string>
+    <string name="palette_toggle_state">%1$s: %2$s</string>
+    <string name="palette_footer_hints">↑↓ Naviger · Enter Åpne · &gt; Kommandoer · @ Personer · Esc Lukk</string>
 </resources>

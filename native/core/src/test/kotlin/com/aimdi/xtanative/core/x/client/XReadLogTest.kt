@@ -128,7 +128,16 @@ class FileAccountHealthStoreTest {
 
     @Test
     fun theLastRefusalAPauseAndALockAreKeptAndAnOlderFileWithoutThemStillReads() {
-        val kept = XAccountHealth(3, 1_000L, lastStatus = 403, lastCode = 326, pausedUntil = 9_000L, lockedAt = 5_000L)
+        val kept = XAccountHealth(
+            3,
+            1_000L,
+            lastStatus = 403,
+            lastCode = 326,
+            pausedUntil = 9_000L,
+            lockedAt = 5_000L,
+            signedOutNoticeDismissed = true,
+            lockedNoticeDismissed = true,
+        )
         FileAccountHealthStore(file).write("ct0-made-up", kept)
         assertEquals(kept, FileAccountHealthStore(file).read("ct0-made-up"))
         val key = J.parse(file.readText())["accounts"].keys.single()

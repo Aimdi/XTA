@@ -97,4 +97,17 @@
     <string name="home_deck_add_to">Adicionar ao Deck</string>
     <string name="home_deck_show_in">Mostrar no Deck</string>
     <string name="home_deck_added">Adicionado ao Deck</string>
+    <string name="home_deck_layouts">Esquemas</string>
+    <string name="home_deck_layout_save">Guardar esquema atual</string>
+    <string name="home_deck_layout_update">Atualizar "%1$s"</string>
+    <string name="home_deck_layout_name">Nome do esquema</string>
+    <string name="home_deck_layout_saved">Esquema guardado: %1$s</string>
+    <string name="home_deck_layout_loaded">Esquema carregado: %1$s</string>
+    <string name="home_deck_layout_empty">Ainda sem esquemas guardados</string>
+    <string name="home_deck_refresh_all">Atualizar todas as colunas</string>
+    <string name="home_deck_scroll_top_all">Voltar ao topo em todas</string>
+    <string name="home_deck_auto_refresh">Atualização automática</string>
+    <string name="home_deck_auto_refresh_off">Desligada</string>
+    <string name="home_deck_auto_refresh_minutes">A cada %1$d min</string>
+    <string name="home_deck_clear_all">Limpar todas as colunas</string>
 </resources>

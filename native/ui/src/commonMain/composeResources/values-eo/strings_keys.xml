@@ -61,4 +61,24 @@
     <string name="keys_post_translate">Traduki tiun afiŝon aŭ montri la originalon</string>
     <string name="keys_quick_switch">Iri al ekrano, tempolinio, grupo aŭ agordo</string>
     <string name="keys_reopen_window">Remalfermi la laste fermitan fenestron</string>
+    <string name="keys_command_palette">Malfermi komandpaletron</string>
+    <string name="palette_hint">Iri al paĝo, @konto aŭ &gt; komando</string>
+    <string name="palette_mode_all">Ĉio</string>
+    <string name="palette_mode_commands">Komandoj</string>
+    <string name="palette_mode_people">Homoj</string>
+    <string name="palette_recent">Lastatempaj</string>
+    <string name="palette_kind_action">Komando</string>
+    <string name="palette_kind_account">Sekvataj</string>
+    <string name="palette_action_cycle_theme">Ŝanĝi etoson</string>
+    <string name="palette_action_retry_accounts">Reprovi paŭzitajn X-kontojn</string>
+    <string name="palette_action_clear_image_cache">Malplenigi bildkaŝmemoron</string>
+    <string name="palette_state_on">Ŝaltita</string>
+    <string name="palette_state_off">Malŝaltita</string>
+    <string name="palette_accounts_resting">%1$d paŭzitaj</string>
+    <string name="palette_accounts_all_healthy">Ĉiuj sanaj</string>
+    <string name="palette_accounts_retried">Reprovante %1$d X-kontojn</string>
+    <string name="palette_image_cache_cleared">Bildkaŝmemoro malplenigita</string>
+    <string name="palette_theme_set">Etoso: %1$s</string>
+    <string name="palette_toggle_state">%1$s: %2$s</string>
+    <string name="palette_footer_hints">↑↓ Navigi · Enter Malfermi · &gt; Komandoj · @ Homoj · Esc Fermi</string>
 </resources>

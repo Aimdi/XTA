@@ -18,4 +18,15 @@
     <string name="account_requests_only">Схавана ў стужках · выкарыстоўваецца для запытаў</string>
     <string name="home_notice_locked">Здаецца, %1$s заблакаваны на X — праверце ў X або пачакайце</string>
     <string name="account_recheck_pending">Чакае паўторнай праверкі — паўтарыце, каб праверыць зараз</string>
+    <string name="account_summary_pool">%1$d акаўнтаў · %2$d спраўныя</string>
+    <string name="account_summary_attention">%1$d патрабуюць увагі</string>
+    <string name="account_summary_rate_limited">%1$d абмежаваныя</string>
+    <string name="account_retry_all">Паўтарыць усе</string>
+    <string name="account_resign_in">Увайсці зноў</string>
+    <string name="account_filter_all">Усе</string>
+    <string name="account_filter_attention">Увага</string>
+    <string name="account_filter_in_feeds">У стужках</string>
+    <string name="account_filter_hidden">Схаваныя</string>
+    <string name="account_search_hint">Фільтраваць акаўнты</string>
+    <string name="account_rate_limited_until">Абмежавана (%1$d) да %2$s</string>
 </resources>

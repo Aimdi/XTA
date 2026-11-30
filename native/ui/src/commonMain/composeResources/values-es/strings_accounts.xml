@@ -18,4 +18,15 @@
     <string name="account_requests_only">Oculto en los feeds · usado para solicitudes</string>
     <string name="home_notice_locked">%1$s parece bloqueada en X — compruébalo en X o espera</string>
     <string name="account_recheck_pending">Esperando nueva comprobación — reintenta para probar ahora</string>
+    <string name="account_summary_pool">%1$d cuentas · %2$d activas</string>
+    <string name="account_summary_attention">%1$d requieren atención</string>
+    <string name="account_summary_rate_limited">%1$d limitadas</string>
+    <string name="account_retry_all">Reintentar todas</string>
+    <string name="account_resign_in">Iniciar sesión de nuevo</string>
+    <string name="account_filter_all">Todas</string>
+    <string name="account_filter_attention">Atención</string>
+    <string name="account_filter_in_feeds">En cronologías</string>
+    <string name="account_filter_hidden">Ocultas</string>
+    <string name="account_search_hint">Filtrar cuentas</string>
+    <string name="account_rate_limited_until">Limitada (%1$d) hasta %2$s</string>
 </resources>

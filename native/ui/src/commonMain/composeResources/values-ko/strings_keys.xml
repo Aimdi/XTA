@@ -61,4 +61,24 @@
     <string name="keys_post_translate">그 게시물 번역 또는 원본 보기</string>
     <string name="keys_quick_switch">화면, 타임라인, 그룹, 설정으로 이동</string>
     <string name="keys_reopen_window">마지막으로 닫은 창 다시 열기</string>
+    <string name="keys_command_palette">명령 팔레트 열기</string>
+    <string name="palette_hint">화면, @계정 또는 &gt; 명령으로 이동</string>
+    <string name="palette_mode_all">전체</string>
+    <string name="palette_mode_commands">명령</string>
+    <string name="palette_mode_people">사용자</string>
+    <string name="palette_recent">최근</string>
+    <string name="palette_kind_action">명령</string>
+    <string name="palette_kind_account">팔로잉</string>
+    <string name="palette_action_cycle_theme">테마 전환</string>
+    <string name="palette_action_retry_accounts">쉬고 있는 X 계정 다시 시도</string>
+    <string name="palette_action_clear_image_cache">이미지 캐시 지우기</string>
+    <string name="palette_state_on">켜짐</string>
+    <string name="palette_state_off">꺼짐</string>
+    <string name="palette_accounts_resting">%1$d개 대기 중</string>
+    <string name="palette_accounts_all_healthy">모두 정상</string>
+    <string name="palette_accounts_retried">X 계정 %1$d개 다시 시도 중</string>
+    <string name="palette_image_cache_cleared">이미지 캐시를 지웠습니다</string>
+    <string name="palette_theme_set">테마: %1$s</string>
+    <string name="palette_toggle_state">%1$s: %2$s</string>
+    <string name="palette_footer_hints">↑↓ 이동 · Enter 열기 · &gt; 명령 · @ 사용자 · Esc 닫기</string>
 </resources>

@@ -18,4 +18,15 @@
     <string name="account_requests_only">फ़ीड से छिपाया गया · अनुरोधों के लिए उपयोग</string>
     <string name="home_notice_locked">%1$s X पर लॉक प्रतीत होता है — X में जांचें या प्रतीक्षा करें</string>
     <string name="account_recheck_pending">पुनः जांच की प्रतीक्षा में — अभी परीक्षण के लिए पुनः प्रयास करें</string>
+    <string name="account_summary_pool">%1$d खाते · %2$d ठीक हैं</string>
+    <string name="account_summary_attention">%1$d पर ध्यान दें</string>
+    <string name="account_summary_rate_limited">%1$d सीमित</string>
+    <string name="account_retry_all">सभी फिर से आज़माएँ</string>
+    <string name="account_resign_in">फिर से साइन इन करें</string>
+    <string name="account_filter_all">सभी</string>
+    <string name="account_filter_attention">ध्यान दें</string>
+    <string name="account_filter_in_feeds">फ़ीड में</string>
+    <string name="account_filter_hidden">छिपे हुए</string>
+    <string name="account_search_hint">खाते फ़िल्टर करें</string>
+    <string name="account_rate_limited_until">%2$s तक सीमित (%1$d)</string>
 </resources>

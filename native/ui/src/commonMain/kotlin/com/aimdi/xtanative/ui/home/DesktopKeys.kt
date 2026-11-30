@@ -83,6 +83,9 @@ enum class DeskAction {
     /** The quick switcher opens: a field that goes to one of the reader's own places by its name (QuickSwitch). */
     QUICK_SWITCH,
 
+    /** The command palette opens in command mode (`>`), for built-in actions (Ctrl+Shift+P). */
+    COMMAND_PALETTE,
+
     /** The keys go from the page to the navigation beside it, or back, as a browser's F6 moves between its bars and its page ([DesktopActions.otherRegion]). */
     OTHER_REGION,
 
@@ -272,6 +275,7 @@ object DesktopKeys {
             (key in FIND_KEYS && ctrl && !alt && !shift) || (key == DeskKey.SLASH && !focusInside && !alt && !ctrl) ->
                 if (somethingOpen) DeskAction.NONE else DeskAction.FIND
             key in SWITCH_KEYS && ctrl && !alt && !shift -> if (somethingOpen) DeskAction.NONE else DeskAction.QUICK_SWITCH
+            key == DeskKey.P && ctrl && !alt && shift -> if (somethingOpen) DeskAction.NONE else DeskAction.COMMAND_PALETTE
             ctrl && !alt && !shift && !focusInside && (key == DeskKey.LEFT || key == DeskKey.RIGHT) -> when {
                 covered -> DeskAction.NONE
                 (key == DeskKey.RIGHT) != rtl -> DeskAction.NEXT_COLUMN

@@ -384,7 +384,8 @@ class DesktopKeysTest {
             assertEquals(does, action(key, ctrl = true), "$key")
             assertEquals(does, action(key, ctrl = true, focusInside = true), "$key from a field, as Ctrl+F")
             assertEquals(DeskAction.NONE, action(key, ctrl = true, open = true), "$key not under what is open")
-            assertEquals(DeskAction.NONE, action(key, ctrl = true, shift = true), "$key with Shift")
+            val shifted = if (key == DeskKey.P) DeskAction.COMMAND_PALETTE else DeskAction.NONE
+            assertEquals(shifted, action(key, ctrl = true, shift = true), "$key with Shift")
             assertEquals(DeskAction.NONE, action(key, ctrl = true, alt = true), "$key with Alt")
         }
         // Alone they stay the reading keys.

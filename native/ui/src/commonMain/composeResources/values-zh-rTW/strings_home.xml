@@ -96,4 +96,17 @@
     <string name="home_deck_add_to">新增到多欄</string>
     <string name="home_deck_show_in">在多欄中顯示</string>
     <string name="home_deck_added">已新增到多欄</string>
+    <string name="home_deck_layouts">版面</string>
+    <string name="home_deck_layout_save">儲存目前版面</string>
+    <string name="home_deck_layout_update">更新「%1$s」</string>
+    <string name="home_deck_layout_name">版面名稱</string>
+    <string name="home_deck_layout_saved">已儲存版面：%1$s</string>
+    <string name="home_deck_layout_loaded">已載入版面：%1$s</string>
+    <string name="home_deck_layout_empty">尚無已儲存的版面</string>
+    <string name="home_deck_refresh_all">重新整理所有欄</string>
+    <string name="home_deck_scroll_top_all">全部捲回頂端</string>
+    <string name="home_deck_auto_refresh">自動重新整理</string>
+    <string name="home_deck_auto_refresh_off">關</string>
+    <string name="home_deck_auto_refresh_minutes">每 %1$d 分鐘</string>
+    <string name="home_deck_clear_all">清除所有欄</string>
 </resources>

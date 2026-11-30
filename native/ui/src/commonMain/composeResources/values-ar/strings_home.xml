@@ -101,4 +101,17 @@
     <string name="home_deck_add_to">إضافة إلى الأعمدة</string>
     <string name="home_deck_show_in">إظهار في الأعمدة</string>
     <string name="home_deck_added">أُضيف إلى الأعمدة</string>
+    <string name="home_deck_layouts">التخطيطات</string>
+    <string name="home_deck_layout_save">حفظ التخطيط الحالي</string>
+    <string name="home_deck_layout_update">تحديث "%1$s"</string>
+    <string name="home_deck_layout_name">اسم التخطيط</string>
+    <string name="home_deck_layout_saved">تم حفظ التخطيط: %1$s</string>
+    <string name="home_deck_layout_loaded">تم تحميل التخطيط: %1$s</string>
+    <string name="home_deck_layout_empty">لا توجد تخطيطات محفوظة بعد</string>
+    <string name="home_deck_refresh_all">تحديث كل الأعمدة</string>
+    <string name="home_deck_scroll_top_all">التمرير لأعلى في كل الأعمدة</string>
+    <string name="home_deck_auto_refresh">تحديث تلقائي</string>
+    <string name="home_deck_auto_refresh_off">إيقاف</string>
+    <string name="home_deck_auto_refresh_minutes">كل %1$d دقيقة</string>
+    <string name="home_deck_clear_all">مسح كل الأعمدة</string>
 </resources>

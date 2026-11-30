@@ -61,4 +61,24 @@
     <string name="keys_post_translate">Pierakłaści hety dopis abo pakazać aryhinal</string>
     <string name="keys_quick_switch">Pierajsci da ekrana, stužki, hrupy abo nalady</string>
     <string name="keys_reopen_window">Znoŭ adkryć apošniaje zakrytaje akno</string>
+    <string name="keys_command_palette">Adkryć palitru kamand</string>
+    <string name="palette_hint">Pierajści da staronki, @akaŭnta abo &gt; kamandy</string>
+    <string name="palette_mode_all">Usio</string>
+    <string name="palette_mode_commands">Kamandy</string>
+    <string name="palette_mode_people">Ludzi</string>
+    <string name="palette_recent">Niadaŭnija</string>
+    <string name="palette_kind_action">Kamanda</string>
+    <string name="palette_kind_account">Padpiski</string>
+    <string name="palette_action_cycle_theme">Źmianić temu</string>
+    <string name="palette_action_retry_accounts">Paŭtaryć prypynienyja akaŭnty X</string>
+    <string name="palette_action_clear_image_cache">Ačyścić keš vyjaŭ</string>
+    <string name="palette_state_on">Ukł.</string>
+    <string name="palette_state_off">Vykł.</string>
+    <string name="palette_accounts_resting">%1$d na paŭzie</string>
+    <string name="palette_accounts_all_healthy">Usie pracujuć</string>
+    <string name="palette_accounts_retried">Paŭtornaja pravierka %1$d akaŭntaŭ X</string>
+    <string name="palette_image_cache_cleared">Keš vyjaŭ ačyščany</string>
+    <string name="palette_theme_set">Tema: %1$s</string>
+    <string name="palette_toggle_state">%1$s: %2$s</string>
+    <string name="palette_footer_hints">↑↓ Vybar · Enter Adkryć · &gt; Kamandy · @ Ludzi · Esc Zakryć</string>
 </resources>

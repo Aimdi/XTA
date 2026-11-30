@@ -98,4 +98,17 @@
     <string name="home_deck_add_to">Adaugă la Coloane</string>
     <string name="home_deck_show_in">Arată în Coloane</string>
     <string name="home_deck_added">Adăugat la Coloane</string>
+    <string name="home_deck_layouts">Aspecte</string>
+    <string name="home_deck_layout_save">Salvează aspectul curent</string>
+    <string name="home_deck_layout_update">Actualizează „%1$s”</string>
+    <string name="home_deck_layout_name">Numele aspectului</string>
+    <string name="home_deck_layout_saved">Aspect salvat: %1$s</string>
+    <string name="home_deck_layout_loaded">Aspect încărcat: %1$s</string>
+    <string name="home_deck_layout_empty">Niciun aspect salvat încă</string>
+    <string name="home_deck_refresh_all">Reîmprospătează toate coloanele</string>
+    <string name="home_deck_scroll_top_all">Derulează totul în sus</string>
+    <string name="home_deck_auto_refresh">Reîmprospătare automată</string>
+    <string name="home_deck_auto_refresh_off">Oprit</string>
+    <string name="home_deck_auto_refresh_minutes">La fiecare %1$d min</string>
+    <string name="home_deck_clear_all">Șterge toate coloanele</string>
 </resources>

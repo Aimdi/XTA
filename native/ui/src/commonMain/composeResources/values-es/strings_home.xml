@@ -97,4 +97,17 @@
     <string name="home_deck_add_to">Añadir al Deck</string>
     <string name="home_deck_show_in">Mostrar en el Deck</string>
     <string name="home_deck_added">Añadido al Deck</string>
+    <string name="home_deck_layouts">Diseños</string>
+    <string name="home_deck_layout_save">Guardar diseño actual</string>
+    <string name="home_deck_layout_update">Actualizar «%1$s»</string>
+    <string name="home_deck_layout_name">Nombre del diseño</string>
+    <string name="home_deck_layout_saved">Diseño guardado: %1$s</string>
+    <string name="home_deck_layout_loaded">Diseño cargado: %1$s</string>
+    <string name="home_deck_layout_empty">Aún no hay diseños guardados</string>
+    <string name="home_deck_refresh_all">Actualizar todas las columnas</string>
+    <string name="home_deck_scroll_top_all">Subir todas al inicio</string>
+    <string name="home_deck_auto_refresh">Actualización automática</string>
+    <string name="home_deck_auto_refresh_off">Desactivada</string>
+    <string name="home_deck_auto_refresh_minutes">Cada %1$d min</string>
+    <string name="home_deck_clear_all">Borrar todas las columnas</string>
 </resources>

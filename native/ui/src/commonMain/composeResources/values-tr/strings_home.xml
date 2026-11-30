@@ -97,4 +97,17 @@
     <string name="home_deck_add_to">Sütunlara ekle</string>
     <string name="home_deck_show_in">Sütunlarda göster</string>
     <string name="home_deck_added">Sütunlara eklendi</string>
+    <string name="home_deck_layouts">Düzenler</string>
+    <string name="home_deck_layout_save">Geçerli düzeni kaydet</string>
+    <string name="home_deck_layout_update">"%1$s" düzenini güncelle</string>
+    <string name="home_deck_layout_name">Düzen adı</string>
+    <string name="home_deck_layout_saved">Düzen kaydedildi: %1$s</string>
+    <string name="home_deck_layout_loaded">Düzen yüklendi: %1$s</string>
+    <string name="home_deck_layout_empty">Henüz kayıtlı düzen yok</string>
+    <string name="home_deck_refresh_all">Tüm sütunları yenile</string>
+    <string name="home_deck_scroll_top_all">Tümünü en üste kaydır</string>
+    <string name="home_deck_auto_refresh">Otomatik yenileme</string>
+    <string name="home_deck_auto_refresh_off">Kapalı</string>
+    <string name="home_deck_auto_refresh_minutes">Her %1$d dk</string>
+    <string name="home_deck_clear_all">Tüm sütunları temizle</string>
 </resources>

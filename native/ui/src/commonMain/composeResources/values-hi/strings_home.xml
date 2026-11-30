@@ -97,4 +97,17 @@
     <string name="home_deck_add_to">कॉलम में जोड़ें</string>
     <string name="home_deck_show_in">कॉलम में दिखाएँ</string>
     <string name="home_deck_added">कॉलम में जोड़ा गया</string>
+    <string name="home_deck_layouts">लेआउट</string>
+    <string name="home_deck_layout_save">वर्तमान लेआउट सहेजें</string>
+    <string name="home_deck_layout_update">"%1$s" अपडेट करें</string>
+    <string name="home_deck_layout_name">लेआउट का नाम</string>
+    <string name="home_deck_layout_saved">लेआउट सहेजा गया: %1$s</string>
+    <string name="home_deck_layout_loaded">लेआउट लोड हुआ: %1$s</string>
+    <string name="home_deck_layout_empty">अभी तक कोई लेआउट नहीं सहेजा गया</string>
+    <string name="home_deck_refresh_all">सभी कॉलम रीफ़्रेश करें</string>
+    <string name="home_deck_scroll_top_all">सभी को शीर्ष पर स्क्रॉल करें</string>
+    <string name="home_deck_auto_refresh">ऑटो-रीफ़्रेश</string>
+    <string name="home_deck_auto_refresh_off">बंद</string>
+    <string name="home_deck_auto_refresh_minutes">हर %1$d मिनट</string>
+    <string name="home_deck_clear_all">सभी कॉलम साफ़ करें</string>
 </resources>

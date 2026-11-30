@@ -38,7 +38,7 @@ data class DeckColumnOptions(
     }
 
     companion object {
-        internal fun json(options: DeckColumnOptions): JsonObject = buildJsonObject {
+        fun json(options: DeckColumnOptions): JsonObject = buildJsonObject {
             options.width?.let { put("width", it) }
             if (options.hideReposts) put("hideReposts", true)
             if (options.hideReplies) put("hideReplies", true)
@@ -46,7 +46,7 @@ data class DeckColumnOptions(
             if (options.unreadCount) put("unreadCount", true)
         }
 
-        internal fun of(row: J): DeckColumnOptions? = DeckColumnOptions(
+        fun of(row: J): DeckColumnOptions? = DeckColumnOptions(
             width = row["width"].string?.takeIf { it.isNotBlank() },
             hideReposts = row["hideReposts"].boolean ?: false,
             hideReplies = row["hideReplies"].boolean ?: false,

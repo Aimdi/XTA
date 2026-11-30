@@ -99,4 +99,17 @@
     <string name="home_deck_add_to">Dadać u kałonki</string>
     <string name="home_deck_show_in">Pakazać u kałonkach</string>
     <string name="home_deck_added">Dadadziena ŭ kałonki</string>
+    <string name="home_deck_layouts">Makiety</string>
+    <string name="home_deck_layout_save">Zachavać biahučy makiet</string>
+    <string name="home_deck_layout_update">Abnavić «%1$s»</string>
+    <string name="home_deck_layout_name">Nazva makieta</string>
+    <string name="home_deck_layout_saved">Makiet zachavany: %1$s</string>
+    <string name="home_deck_layout_loaded">Makiet zahružany: %1$s</string>
+    <string name="home_deck_layout_empty">Pakul niama zachavanych makietaŭ</string>
+    <string name="home_deck_refresh_all">Abnavić usie słupki</string>
+    <string name="home_deck_scroll_top_all">Prakrucić usie ŭvierch</string>
+    <string name="home_deck_auto_refresh">Aŭtaabnaŭleńnie</string>
+    <string name="home_deck_auto_refresh_off">Vykł.</string>
+    <string name="home_deck_auto_refresh_minutes">Kožnyja %1$d chv</string>
+    <string name="home_deck_clear_all">Ačyścić usie słupki</string>
 </resources>

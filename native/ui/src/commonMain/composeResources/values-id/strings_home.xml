@@ -96,4 +96,17 @@
     <string name="home_deck_add_to">Tambahkan ke Kolom</string>
     <string name="home_deck_show_in">Tampilkan di Kolom</string>
     <string name="home_deck_added">Ditambahkan ke Kolom</string>
+    <string name="home_deck_layouts">Tata letak</string>
+    <string name="home_deck_layout_save">Simpan tata letak saat ini</string>
+    <string name="home_deck_layout_update">Perbarui "%1$s"</string>
+    <string name="home_deck_layout_name">Nama tata letak</string>
+    <string name="home_deck_layout_saved">Tata letak disimpan: %1$s</string>
+    <string name="home_deck_layout_loaded">Tata letak dimuat: %1$s</string>
+    <string name="home_deck_layout_empty">Belum ada tata letak tersimpan</string>
+    <string name="home_deck_refresh_all">Segarkan semua kolom</string>
+    <string name="home_deck_scroll_top_all">Gulir semua ke atas</string>
+    <string name="home_deck_auto_refresh">Segarkan otomatis</string>
+    <string name="home_deck_auto_refresh_off">Nonaktif</string>
+    <string name="home_deck_auto_refresh_minutes">Setiap %1$d mnt</string>
+    <string name="home_deck_clear_all">Hapus semua kolom</string>
 </resources>

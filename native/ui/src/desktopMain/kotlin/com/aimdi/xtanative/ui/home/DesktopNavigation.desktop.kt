@@ -142,7 +142,14 @@ actual fun DesktopNavigation(nav: NavHostController, openSearch: () -> Unit, ope
     val closeWindow = LocalSecondaryWindow.current?.close
     val line = with(LocalDensity.current) { LINE.toPx() }
     // Drawn by the screens' frame ([QuickSwitchHost]), which knows the places it leads to.
-    val switcher = remember(nav, actions) { QuickSwitchRequest(nav) { actions.keysToFrame() } }
+    val switcher = remember(nav, actions) {
+        QuickSwitchRequest(
+            nav = nav,
+            keysBack = { actions.keysToFrame() },
+            onShowShortcuts = { showKeys = true },
+            onRefresh = { actions.refresh() },
+        )
+    }
 
     fun act(action: DeskAction): Boolean = when (action) {
         DeskAction.LEAVE_FIELD -> {
@@ -269,6 +276,10 @@ actual fun DesktopNavigation(nav: NavHostController, openSearch: () -> Unit, ope
         DeskAction.MARK_READ -> actions.markRead()
         DeskAction.QUICK_SWITCH -> {
             switcher.show()
+            true
+        }
+        DeskAction.COMMAND_PALETTE -> {
+            switcher.show("> ")
             true
         }
         // From the navigation beside the screens back to the page: the frame takes the keys, its reading keys at work at once.

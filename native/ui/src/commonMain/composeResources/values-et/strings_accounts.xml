@@ -18,4 +18,15 @@
     <string name="account_requests_only">Voogudes peidetud · kasutusel päringuteks</string>
     <string name="home_notice_locked">%1$s paistab X-is lukus olevat — kontrolli X-is või oota</string>
     <string name="account_recheck_pending">Ootab uuesti kontrollimist — proovi kohe uuesti</string>
+    <string name="account_summary_pool">%1$d kontot · %2$d korras</string>
+    <string name="account_summary_attention">%1$d vajab tähelepanu</string>
+    <string name="account_summary_rate_limited">%1$d piiratud</string>
+    <string name="account_retry_all">Proovi kõiki uuesti</string>
+    <string name="account_resign_in">Logi uuesti sisse</string>
+    <string name="account_filter_all">Kõik</string>
+    <string name="account_filter_attention">Tähelepanu</string>
+    <string name="account_filter_in_feeds">Voogudes</string>
+    <string name="account_filter_hidden">Peidetud</string>
+    <string name="account_search_hint">Filtreeri kontosid</string>
+    <string name="account_rate_limited_until">Piiratud (%1$d) kuni %2$s</string>
 </resources>
