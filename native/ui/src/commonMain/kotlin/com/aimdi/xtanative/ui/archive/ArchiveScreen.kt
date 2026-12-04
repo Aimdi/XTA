@@ -25,7 +25,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -53,6 +52,7 @@ import com.aimdi.xtanative.ui.common.FindBlock
 import com.aimdi.xtanative.ui.common.FlatFilterChip
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.ReadingPage
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.foundIn
 import com.aimdi.xtanative.ui.downloads.rememberFilePicker
@@ -69,6 +69,7 @@ import com.aimdi.xtanative.ui.home.FindInPage
 import com.aimdi.xtanative.ui.saved.NoteEditorDialog
 import com.aimdi.xtanative.ui.saved.NoteTarget
 import com.aimdi.xtanative.ui.saved.SavedIcons
+import com.aimdi.xtanative.ui.saved.SavedUndo
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -122,7 +123,13 @@ fun ArchiveScreen(id: String, onBack: () -> Unit) {
                     headlineContent = { Text(quote) },
                     supportingContent = { Text(note) },
                     trailingContent = {
-                        IconTip(stringResource(Res.string.saved_delete)) { IconButton(onClick = { vm.removeHighlight(quote) }) { Icon(Icons.Filled.Close, stringResource(Res.string.saved_delete)) } }
+                        IconTip(stringResource(Res.string.saved_delete)) { IconButton(onClick = {
+                            vm.removeHighlight(quote)
+                            SavedUndo.offer(quote to note) { (taken, words) ->
+                                vm.highlight(taken, words)
+                                true
+                            }
+                        }) { Icon(Icons.Filled.Close, stringResource(Res.string.saved_delete)) } }
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
                     modifier = Modifier.fillMaxWidth().clickable { highlighting = quote },

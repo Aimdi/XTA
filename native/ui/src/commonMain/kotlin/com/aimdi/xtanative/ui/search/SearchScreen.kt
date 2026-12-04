@@ -35,6 +35,7 @@ import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -337,6 +338,7 @@ private fun tabName(tab: SearchTab) = when (tab) {
 }
 
 /** The tabs' results, swiped between as XTA's tabs are; each reads the search when it is first shown. */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun Results(vm: SearchViewModel, tab: SearchTab, actions: PostActions, searchActions: SearchActions, padding: PaddingValues) {
     // Each tab keeps its place while another is shown.
@@ -376,12 +378,15 @@ private fun Results(vm: SearchViewModel, tab: SearchTab, actions: PostActions, s
         val list = lists.getValue(shown)
         val retry = { vm.retry(shown) }
         val more = { vm.more(shown) }
-        when (shown) {
-            SearchTab.TOP -> PostResults(vm.top, list, actions, retry, more, padding)
-            SearchTab.LATEST -> PostResults(vm.latest, list, actions, retry, more, padding)
-            SearchTab.MEDIA -> MediaResults(vm, list, actions, retry, more, padding)
-            SearchTab.PEOPLE -> PeopleResults(vm, list, actions, retry, more, padding)
-            SearchTab.COMMUNITIES -> CommunityResults(vm, list, searchActions, retry, more, padding)
+        // A pull asks again, as F5 does on the desktop; the list's own placeholders show the read under way.
+        PullToRefreshBox(isRefreshing = false, onRefresh = retry, modifier = Modifier.fillMaxSize()) {
+            when (shown) {
+                SearchTab.TOP -> PostResults(vm.top, list, actions, retry, more, padding)
+                SearchTab.LATEST -> PostResults(vm.latest, list, actions, retry, more, padding)
+                SearchTab.MEDIA -> MediaResults(vm, list, actions, retry, more, padding)
+                SearchTab.PEOPLE -> PeopleResults(vm, list, actions, retry, more, padding)
+                SearchTab.COMMUNITIES -> CommunityResults(vm, list, searchActions, retry, more, padding)
+            }
         }
     }
 }

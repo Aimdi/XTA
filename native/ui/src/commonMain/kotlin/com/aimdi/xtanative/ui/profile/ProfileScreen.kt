@@ -9,10 +9,9 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +29,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
@@ -44,9 +44,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.common.FilterIcons
-import com.aimdi.xtanative.ui.common.Scaffold
-import com.aimdi.xtanative.ui.common.XtaTab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -81,26 +78,32 @@ import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.saved.ArchiveFilter
 import com.aimdi.xtanative.ui.common.Avatar
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.FeedSkeleton
+import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.ui.common.FlatFilterChip
+import com.aimdi.xtanative.ui.common.GridSkeleton
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeepsClearOfStickyHeader
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
+import com.aimdi.xtanative.ui.common.PostSkeleton
 import com.aimdi.xtanative.ui.common.ProblemRow
+import com.aimdi.xtanative.ui.common.RingedFocus
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.XIcons
+import com.aimdi.xtanative.ui.common.XtaTab
 import com.aimdi.xtanative.ui.common.clickableNoRipple
 import com.aimdi.xtanative.ui.common.countText
-import com.aimdi.xtanative.ui.common.RingedFocus
 import com.aimdi.xtanative.ui.common.keyboardFocusRing
 import com.aimdi.xtanative.ui.common.monthText
 import com.aimdi.xtanative.ui.common.pointerOnlyFocus
 import com.aimdi.xtanative.ui.common.rememberStickyHeaderRoom
 import com.aimdi.xtanative.ui.common.scrollToTop
 import com.aimdi.xtanative.ui.common.swipeTabs
-import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.posts_account_suspended
@@ -108,8 +111,8 @@ import com.aimdi.xtanative.ui.generated.resources.posts_filter_all
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_bookmarks
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_broadcasts
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_likes
-import com.aimdi.xtanative.ui.generated.resources.posts_filter_photos
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_own_posts
+import com.aimdi.xtanative.ui.generated.resources.posts_filter_photos
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_reposts
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_videos
 import com.aimdi.xtanative.ui.generated.resources.posts_filters
@@ -141,9 +144,9 @@ import com.aimdi.xtanative.ui.media.mediaGrid
 import com.aimdi.xtanative.ui.media.rememberMediaGridLook
 import com.aimdi.xtanative.ui.media.rememberMediaGridRows
 import com.aimdi.xtanative.ui.plugins.rememberShareText
+import com.aimdi.xtanative.ui.post.LiveIcons
 import com.aimdi.xtanative.ui.post.LocalPostScope
 import com.aimdi.xtanative.ui.post.PostActions
-import com.aimdi.xtanative.ui.post.LiveIcons
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.post.PostScopeProvider
 import com.aimdi.xtanative.ui.post.RunsText
@@ -356,6 +359,9 @@ private fun LazyListScope.tabFooter(state: ProfileUi, tab: TabUi, vm: ProfileVie
         val failed = tab.problem
         val empty = tab.loaded && !tab.hasMore && tab.threads.isEmpty() && tab.tiles.isEmpty() && (state.tab != ProfileTab.POSTS || state.pinned.isEmpty())
         when {
+            // A tab's first read stands in the shape of what it will show; more of it, as one further row.
+            tab.loading && tab.threads.isEmpty() && tab.tiles.isEmpty() -> if (state.tab == ProfileTab.MEDIA) GridSkeleton() else FeedSkeleton(count = 4)
+            tab.loadingMore && state.tab != ProfileTab.MEDIA -> PostSkeleton()
             tab.loading || tab.loadingMore -> LoadingRow()
             failed != null -> ProblemRow(failed, { vm.select(state.tab) }, context = stringResource(Res.string.problem_unable_to_load_the_tweets))
             more != null -> ProblemRow(more, { vm.loadMore() }, context = stringResource(Res.string.problem_unable_to_load_the_next_page_of_tweets))
