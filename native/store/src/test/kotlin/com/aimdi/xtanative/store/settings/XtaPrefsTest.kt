@@ -10,6 +10,13 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 
 class XtaPrefsTest {
+    @Test
+    fun aNumberJsonCannotHoldIsNoPreference() {
+        assertEquals(null, PrefValue.fromJson(com.aimdi.xtanative.core.json.J.parse("""{"a":1e999}""")["a"].raw))
+        assertEquals(null, PrefValue.Real(Double.POSITIVE_INFINITY).toJson().let { PrefValue.fromJson(it) })
+        assertEquals(kotlinx.serialization.json.JsonNull, PrefValue.Real(Double.NaN).toJson())
+    }
+
     /** Every key XTA declares, from its `constants.dart` and the files that keep their own (generated from XTA). */
     private val xtaKeys = resource("/settings/xta_keys.txt").lines().filter { it.isNotBlank() }
 

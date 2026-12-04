@@ -110,14 +110,14 @@ class DeviceBackup(private val graph: AppGraph, private val clock: () -> Instant
      * cannot read, a full disk) is skipped, the rest still restored: what was
      * skipped comes back, by the category the import preview names it.
      */
-    suspend fun restore(document: BackupDocument, includeReadPositions: Boolean): Set<BackupCategory> {
+    suspend fun restore(document: BackupDocument, includeReadPositions: Boolean, keepsSignIns: Boolean = false): Set<BackupCategory> {
         snapshot(LocalBackupKind.BEFORE_RESTORE)
         val restoring = document.forRestore(includeReadPositions)
         val now = clock().toEpochMilli()
         val steps = RestoreSteps()
         steps.run(BackupCategory.SETTINGS) { restoring.settings?.let { graph.settings.restore(it) } }
-        steps.run(BackupCategory.SUBSCRIPTIONS) { restoreSession(restoring) }
-        steps.run(BackupCategory.ACCOUNTS) { BackupRestore.accountHealth(restoring)?.forEach { (id, health) -> graph.accountHealth.write(id, health) } }
+        steps.run(BackupCategory.SUBSCRIPTIONS) { restoreSession(restoring, keepsSignIns) }
+        steps.run(BackupCategory.ACCOUNTS) { BackupRestore.accountHealth(restoring)?.forEach { (id, health) -> graph.accountHealth.write(id, BackupRestore.healthOver(graph.accountHealth.read(id), health)) } }
         steps.run(BackupCategory.PLUGINS) { BackupRestore.showPrivate(restoring)?.let { show -> graph.pluginPrefs.update { it.copy(showPrivate = show) } } }
         // Merged under each store's lock: a post saved or liked while the restore runs stays.
         steps.run(BackupCategory.SAVED_POSTS) { graph.saved.restore { BackupRestore.library(it, restoring, now) } }
@@ -137,11 +137,11 @@ class DeviceBackup(private val graph: AppGraph, private val clock: () -> Instant
         return steps.skipped
     }
 
-    private suspend fun restoreSession(restoring: BackupDocument) {
+    private suspend fun restoreSession(restoring: BackupDocument, keepsSignIns: Boolean) {
         val settings = graph.settings.load()
         graph.sessions.load()
         val accounts = networkAccounts(restoring)
-        graph.sessions.update { FeedSwitches.mirrored(BackupRestore.session(it, restoring, accounts), settings) }
+        graph.sessions.update { FeedSwitches.mirrored(BackupRestore.session(it, restoring, accounts, keepsSignIns), settings) }
         // The feeds shown last may hold accounts no longer followed.
         if (restoring.subscriptions != null || restoring.groups != null || restoring.groupMembers != null) graph.clearFeedCaches()
     }

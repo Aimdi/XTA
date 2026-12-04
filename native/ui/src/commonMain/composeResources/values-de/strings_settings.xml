@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Entfernt Tracker und überflüssige Parameter, bevor ein Link geöffnet oder geteilt wird</string>
     <string name="settings_disable_screenshots">Screenshots deaktivieren</string>
     <string name="settings_disable_screenshots_hint">Versucht zu verhindern, dass Screenshots von Fritter gemacht werden können. Dies ist keine Garantie und funktioniert möglicherweise nicht auf allen Geräten.</string>
+    <string name="settings_app_lock">App sperren</string>
+    <string name="settings_app_lock_hint">Beim Öffnen von XTA Fingerabdruck, Gesicht oder Displaysperre verlangen. Auf diesem Gerät muss eine Displaysperre eingerichtet sein.</string>
     <string name="settings_default_tab">Standard-Tab</string>
     <string name="settings_default_tab_description">Welcher Tab beim Öffnen der App angezeigt wird</string>
     <string name="settings_default_feed_tab">Standard-Feed-Tab</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Fotos und Videos werden erst beim Antippen geladen, um mobile Daten zu sparen.</string>
     <string name="settings_load_manually_description_desktop">Fotos und Videos werden erst beim Anklicken geladen, um Daten zu sparen.</string>
     <string name="settings_save_bandwidth">Datennutzung mittels kleinerer Auflösung sparen</string>
+    <string name="settings_save_data_mobile">Daten in Mobilfunknetzen sparen</string>
+    <string name="settings_save_data_mobile_description">Bei mobilen Daten oder in einem getakteten WLAN werden Bilder in geringerer Qualität geladen, Videos und GIFs starten erst nach dem Antippen</string>
     <string name="settings_quality_low">Niedrig</string>
     <string name="settings_quality_medium">Mittel</string>
     <string name="settings_quality_high">Hoch</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Bild-Cache leeren?</string>
     <string name="settings_image_cache_clear_description">Bilder werden erneut geladen, wenn du sie das nächste Mal siehst.</string>
     <string name="settings_image_cache_clear">Leeren</string>
+    <string name="settings_video_cache">Video-Cache</string>
+    <string name="settings_video_cache_size">%1$s auf diesem Gerät. Ab %2$s machen die ältesten Videos Platz.</string>
+    <string name="settings_video_cache_clear_question">Video-Cache leeren?</string>
+    <string name="settings_video_cache_clear_description">Videos werden beim nächsten Abspielen erneut heruntergeladen.</string>
     <string name="settings_unable_to_import">Import nicht möglich</string>
     <string name="settings_import_unsupported">Diese Sicherung stammt aus einer neueren XTA-Version. Aktualisiere die App und importiere sie dann erneut.</string>
     <string name="settings_imported">Daten erfolgreich importiert</string>

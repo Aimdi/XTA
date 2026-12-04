@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">打开或分享链接前去掉跟踪器和多余参数</string>
     <string name="settings_disable_screenshots">禁用截屏</string>
     <string name="settings_disable_screenshots_hint">防止截屏。可能不适用于所有设备。</string>
+    <string name="settings_app_lock">锁定应用</string>
+    <string name="settings_app_lock_hint">打开 XTA 时要求验证指纹、面部或屏幕锁。此设备需要已设置屏幕锁。</string>
     <string name="settings_default_tab">默认页面</string>
     <string name="settings_default_tab_description">打开应用时显示哪个页面</string>
     <string name="settings_default_feed_tab">默认信息流标签</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">为节省移动数据，图片和视频在点按前不会加载。</string>
     <string name="settings_load_manually_description_desktop">为节省流量，图片和视频在点击前不会加载。</string>
     <string name="settings_save_bandwidth">使用较小的图像以节省带宽</string>
+    <string name="settings_save_data_mobile">在移动网络下节省流量</string>
+    <string name="settings_save_data_mobile_description">使用移动数据或按流量计费的 Wi-Fi 网络时，图片以较低画质加载，视频和 GIF 需点按后才播放</string>
     <string name="settings_quality_low">低</string>
     <string name="settings_quality_medium">中</string>
     <string name="settings_quality_high">高</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">清除图片缓存？</string>
     <string name="settings_image_cache_clear_description">下次查看时会重新下载图片。</string>
     <string name="settings_image_cache_clear">清除</string>
+    <string name="settings_video_cache">视频缓存</string>
+    <string name="settings_video_cache_size">此设备上已占用 %1$s。达到 %2$s 后，最早的视频会被清除。</string>
+    <string name="settings_video_cache_clear_question">清除视频缓存？</string>
+    <string name="settings_video_cache_clear_description">下次播放时会重新下载视频。</string>
     <string name="settings_unable_to_import">无法导入</string>
     <string name="settings_import_unsupported">此备份由更新版本的 XTA 创建。请先更新应用，再重新导入。</string>
     <string name="settings_imported">数据导入成功</string>

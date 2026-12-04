@@ -131,4 +131,8 @@
     <string name="posts_mute_confirm">Dempen</string>
     <string name="posts_export_markdown">Opslaan als Markdown…</string>
     <string name="posts_export_html">Opslaan als afdrukbare pagina…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="one">%1$d reactie verborgen</item>
+        <item quantity="other">%1$d reacties verborgen</item>
+    </plurals>
 </resources>

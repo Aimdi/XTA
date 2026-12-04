@@ -341,6 +341,7 @@
     <string name="related">Opere correlate</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Riprova</string>
+    <string name="load_more">Carica altro</string>
     <string name="reveal">Mostra</string>
     <string name="saucenao_another">Scegli un’altra immagine</string>
     <string name="saucenao_empty">Nessuna opera di Pixiv corrisponde a questa immagine</string>
@@ -506,4 +507,5 @@
     <string name="swipe_works_desktop">Passa da un’opera all’altra</string>
     <string name="swipe_works_description_desktop">Scorri di lato fino all’opera successiva della lista. Nelle opere con più pagine, continua oltre la prima o l’ultima pagina.</string>
     <string name="reader_right_to_left_description_desktop">Le pagine dei manga si girano alla giapponese: la successiva arriva da sinistra e ← va avanti</string>
+    <string name="save_to_folder">Salva in una cartella…</string>
 </resources>

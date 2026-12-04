@@ -341,6 +341,7 @@
     <string name="related">Karya terkait</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Ulang</string>
+    <string name="load_more">Muat lebih banyak</string>
     <string name="reveal">Tampilkan</string>
     <string name="saucenao_another">Pilih gambar lain</string>
     <string name="saucenao_empty">Tidak ada karya Pixiv yang cocok dengan gambar ini</string>
@@ -506,4 +507,5 @@
     <string name="swipe_works_desktop">Berpindah antarkarya</string>
     <string name="swipe_works_description_desktop">Gulir ke samping ke karya berikutnya dalam daftar. Pada karya dengan beberapa halaman, terus gulir melewati halaman pertama atau terakhir.</string>
     <string name="reader_right_to_left_description_desktop">Halaman manga dibalik cara Jepang: halaman berikutnya datang dari kiri, dan ← maju</string>
+    <string name="save_to_folder">Simpan ke folder…</string>
 </resources>

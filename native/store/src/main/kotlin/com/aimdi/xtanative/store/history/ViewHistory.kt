@@ -91,6 +91,8 @@ class ViewHistory(private val dir: StoreDir) {
     /** Everything forgotten: the file goes too. */
     suspend fun clear() = mutex.withLock {
         file.delete()
+        // And the copy set aside when it once could not be read: it holds what was viewed too.
+        dir.file("$FILE.unreadable").delete()
         current.value = emptyList()
     }
 

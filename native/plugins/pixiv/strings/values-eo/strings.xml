@@ -341,6 +341,7 @@
     <string name="related">Rilataj verkoj</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Reprovi</string>
+    <string name="load_more">Ŝargi pli</string>
     <string name="reveal">Montri</string>
     <string name="saucenao_another">Elekti alian bildon</string>
     <string name="saucenao_empty">Neniu verko de Pixiv kongruas kun ĉi tiu bildo</string>
@@ -506,4 +507,5 @@
     <string name="swipe_works_desktop">Moviĝi inter verkoj</string>
     <string name="swipe_works_description_desktop">Rulumu flanken al la sekva verko en la listo. Ĉe verkoj kun pluraj paĝoj, daŭre rulumu preter la unuan aŭ lastan paĝon.</string>
     <string name="reader_right_to_left_description_desktop">Mangaaj paĝoj turniĝas laŭ japana maniero: la sekva paĝo venas de maldekstre, kaj ← iras pluen</string>
+    <string name="save_to_folder">Konservi en dosierujo…</string>
 </resources>

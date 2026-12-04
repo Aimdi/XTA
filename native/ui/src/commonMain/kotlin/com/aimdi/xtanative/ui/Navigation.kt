@@ -101,6 +101,7 @@ import com.aimdi.xtanative.ui.intro.IntroFlow
 import com.aimdi.xtanative.ui.intro.IntroScreen
 import com.aimdi.xtanative.ui.links.BindLinkScreens
 import com.aimdi.xtanative.ui.links.LaunchPlace
+import com.aimdi.xtanative.ui.links.LauncherShortcutEffect
 import com.aimdi.xtanative.ui.links.LinkBrowserScreen
 import com.aimdi.xtanative.ui.links.LinkScreens
 import com.aimdi.xtanative.ui.links.LocalLinks
@@ -397,6 +398,7 @@ fun XtaNativeRoot() {
         Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background))
         return
     }
+    StartSteps.reached("root")
     val secondary = LocalSecondaryWindow.current
     val start = remember {
         secondary?.route ?: if (IntroFlow.opensOn(prefs, hasAccounts = loaded.accounts.isNotEmpty())) Routes.INTRO else Routes.HOME
@@ -577,6 +579,10 @@ fun XtaNativeRoot() {
     if (secondary == null) {
         ConfirmClose()
         UpdateCheck()
+        // A shortcut under the app's icon (Android's launcher) opens its screen over the one shown.
+        LauncherShortcutEffect { action ->
+            LauncherShortcuts.route(action, nav.currentDestination?.route)?.let { route -> runCatching { nav.navigate(route) { launchSingleTop = true } } }
+        }
     }
 }
 

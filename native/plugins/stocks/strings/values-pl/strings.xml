@@ -36,6 +36,7 @@
     <string name="no_price">Brak kursu</string>
     <string name="no_price_reason">Źródło danych nie podaje kursu</string>
     <string name="price_stale">Nie udało się odświeżyć, pokazano ostatnią cenę</string>
+    <string name="prices_wait_until">Źródło cen jest zajęte. Ceny wrócą o %1$s</string>
     <string name="no_results">Brak wyników</string>
     <string name="open">Otwarcie</string>
     <string name="open_in_browser">Otwórz w przeglądarce</string>
@@ -96,4 +97,5 @@
     <string name="year_low">Min. 52 tyg.</string>
     <string name="all_tickers">Wszystkie</string>
     <string name="live_tickers">Na żywo · tickery: %1$d</string>
+    <string name="prices_under_posts">Pokazuj ceny pod wpisami</string>
 </resources>

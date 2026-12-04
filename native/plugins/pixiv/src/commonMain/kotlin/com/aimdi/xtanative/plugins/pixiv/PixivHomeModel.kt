@@ -156,13 +156,20 @@ internal class PixivHomeModel(private val runtime: PixivRuntime, private val sco
     fun restrict(restrict: PixivFollowRestrict) {
         if (restrict == mutable.value.restrict) return
         change { it.copy(restrict = restrict) }
-        if (restrict != PixivFollowRestrict.DEVICE) following.refresh() else deviceFollowing.refresh()
+        // Cleared, as a ranking's mode is: the other choice's works and its next page are not this one's.
+        if (restrict != PixivFollowRestrict.DEVICE) {
+            following.clear()
+            ensureShown()
+        } else {
+            deviceFollowing.refresh()
+        }
     }
 
     fun novelRestrict(restrict: PixivFavoritesSource) {
         if (restrict == mutable.value.novelRestrict) return
         change { it.copy(novelRestrict = restrict) }
-        novelFollowing.refresh()
+        novelFollowing.clear()
+        ensureShown()
     }
 
     fun rank(mode: String) {

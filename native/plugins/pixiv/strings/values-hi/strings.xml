@@ -341,6 +341,7 @@
     <string name="related">संबंधित कृतियाँ</string>
     <string name="resolution">%1$d × %2$d पिक्सेल</string>
     <string name="retry">पुनः प्रयास करें</string>
+    <string name="load_more">और लोड करें</string>
     <string name="reveal">दिखाएँ</string>
     <string name="saucenao_another">दूसरी इमेज चुनें</string>
     <string name="saucenao_empty">इस इमेज से मेल खाता कोई Pixiv काम नहीं मिला</string>
@@ -506,4 +507,5 @@
     <string name="swipe_works_desktop">कृतियों के बीच जाएँ</string>
     <string name="swipe_works_description_desktop">सूची की अगली कृति तक बगल में स्क्रॉल करें। कई पेज वाली कृतियों में पहले या आख़िरी पेज के आगे भी स्क्रॉल करते रहें।</string>
     <string name="reader_right_to_left_description_desktop">मांगा के पेज जापानी ढंग से पलटते हैं: अगला पेज बाईं ओर से आता है, और ← आगे ले जाता है</string>
+    <string name="save_to_folder">फ़ोल्डर में सहेजें…</string>
 </resources>

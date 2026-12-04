@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
@@ -32,8 +33,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.reddit.RedditAuth
 import com.aimdi.xtanative.store.settings.RedditNsfwMode
@@ -44,6 +48,7 @@ import com.aimdi.xtanative.ui.plugins.HomeTimelineSwitch
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.PluginPlatform
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
+import com.aimdi.xtanative.ui.plugins.PluginSwitchRow
 import com.aimdi.xtanative.ui.plugins.PluginText
 import com.aimdi.xtanative.ui.plugins.pluginString
 import java.util.concurrent.atomic.AtomicBoolean
@@ -124,15 +129,8 @@ private fun NsfwRow(app: RedditApp, mode: RedditNsfwMode, selected: Boolean) {
 
 @Composable
 private fun SpoilerRow(app: RedditApp, on: Boolean) {
-    val flip = { app.store { it.with(RedditPrefs.showSpoilers, !on) } }
-    ListItem(
-        leadingContent = { Icon(RedditGlyphs.WarningAmber, contentDescription = null) },
-        headlineContent = { Text(pluginString(Strings.show_spoilers)) },
-        supportingContent = { Text(pluginString(Strings.show_spoilers_description)) },
-        trailingContent = { Switch(checked = on, onCheckedChange = { flip() }) },
-        modifier = Modifier.clickable { flip() },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    )
+    // The kit's row: one stop that says on or off, in the app's own switch colours.
+    PluginSwitchRow(RedditGlyphs.WarningAmber, pluginString(Strings.show_spoilers), on, { app.store { prefs -> prefs.with(RedditPrefs.showSpoilers, it) } }, description = pluginString(Strings.show_spoilers_description))
 }
 
 /** A settings row: its icon, what it is, what it is set to or does, and a check when it is the one chosen. */
@@ -153,6 +151,13 @@ private fun SettingRow(icon: ImageVector, title: String, subtitle: String, selec
 @Composable
 private fun ClientIdDialog(app: RedditApp, initial: String, onDismiss: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(initial) }
+    val save = {
+        app.setClientId(text.trim())
+        onDismiss()
+    }
+    // The id is what the dialog asks for: typed at once, and Enter saves.
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(pluginString(Strings.client_id)) },
@@ -166,16 +171,14 @@ private fun ClientIdDialog(app: RedditApp, initial: String, onDismiss: () -> Uni
                     onValueChange = { text = it },
                     singleLine = true,
                     placeholder = { Text(pluginString(Strings.client_id)) },
-                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
-                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { save() }),
+                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp).focusRequester(focus),
                 )
             }
         },
         confirmButton = {
-            TextButton(onClick = {
-                app.setClientId(text.trim())
-                onDismiss()
-            }) { Text(pluginString(Strings.save)) }
+            TextButton(onClick = save) { Text(pluginString(Strings.save)) }
         },
         dismissButton = { TextButton(onClick = onDismiss) { Text(pluginString(Strings.cancel)) } },
     )

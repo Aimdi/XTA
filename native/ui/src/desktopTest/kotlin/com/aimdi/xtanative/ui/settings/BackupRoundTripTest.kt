@@ -160,6 +160,14 @@ class BackupRoundTripTest {
     }
 
     @Test
+    fun aBackupsWordOnAnAccountLeavesItsLockAndADismissedNoticeAsTheyAre() {
+        val local = XAccountHealth(3, 10L, lastStatus = 403, lockedAt = 20L, signedOutNoticeDismissed = true, lockedNoticeDismissed = true)
+        assertEquals(local.copy(consecutiveNotFound = 4, notFoundAt = 30L), BackupRestore.healthOver(local, XAccountHealth(4, 30L)))
+        assertEquals(local.copy(consecutiveNotFound = 0, notFoundAt = null), BackupRestore.healthOver(local, XAccountHealth()))
+        assertEquals(XAccountHealth(), BackupRestore.healthOver(XAccountHealth(3, 10L, signedOutNoticeDismissed = true), XAccountHealth()))
+    }
+
+    @Test
     fun whatXtaNativeMadeGoesOutAndComesBackTheSame(): Unit = runBlocking {
         val made = Instant.parse("2026-10-01T12:00:00Z").toEpochMilli()
         val session = Session(

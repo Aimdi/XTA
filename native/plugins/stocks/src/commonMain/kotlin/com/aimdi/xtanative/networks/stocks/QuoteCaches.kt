@@ -71,7 +71,9 @@ internal class Freshness(private val ttl: Duration, private val now: () -> Insta
  *
  * When Yahoo answers "too many" (429) or "not now" (503) the round stops, and
  * nothing is asked of it before its `Retry-After`, else for [REST]: the
- * symbols that were due show that their price did not come.
+ * symbols that were due show that their price did not come. Where Yahoo
+ * named no time, the reader's own Retry or pull asks all the same
+ * ([ASK_AGAIN]).
  */
 class TickerQuoteCache(
     private val client: TickerClient,
@@ -85,6 +87,13 @@ class TickerQuoteCache(
 
     @Volatile
     private var parkedUntil: Instant? = null
+
+    /** Whether Yahoo itself named [parkedUntil]; a wait of our own guessing ([REST]) gives way to the reader's Retry. */
+    @Volatile
+    private var parkNamed = false
+
+    @Volatile
+    private var readerAskedAt: Instant? = null
     private val listingsAsked = HashSet<String>()
     private val state = MutableStateFlow(TickerQuotes(picks = picks.mapKeys { it.key.uppercase() }))
 
@@ -161,7 +170,10 @@ class TickerQuoteCache(
      * [MAX_CONCURRENT] at a time, so a long list fills in whole; what the
      * hosts' failures say comes back for the screen to wait on.
      */
-    suspend fun ensure(symbols: Iterable<String>): QuoteRound {
+    suspend fun ensure(symbols: Iterable<String>): QuoteRound = ensure(symbols, byReader = false)
+
+    private suspend fun ensure(symbols: Iterable<String>, byReader: Boolean): QuoteRound {
+        if (byReader && passesPark()) synchronized(lock) { parkedUntil = null }
         val needed = symbols.map { it.uppercase() }.distinct().filter { freshness.due(it) }
         var round = QuoteRound.CLEAN
         for ((index, batch) in needed.chunked(MAX_CONCURRENT).withIndex()) {
@@ -183,7 +195,21 @@ class TickerQuoteCache(
         val keys = symbols.map { it.uppercase() }
         keys.forEach(freshness::forget)
         state.update { it.copy(failed = it.failed - keys.toSet()) }
-        return ensure(keys)
+        return ensure(keys, byReader = true)
+    }
+
+    /**
+     * Whether the reader's own Retry or pull is let past the wait: only a
+     * wait Yahoo named no time for, and once in [ASK_AGAIN], so a row's
+     * Retry asks rather than fail again unasked, and tapping it over and
+     * over asks no more often than that.
+     */
+    private fun passesPark(): Boolean = synchronized(lock) {
+        if (parked() == null || parkNamed) return false
+        val now = clock()
+        if (readerAskedAt?.plus(ASK_AGAIN)?.isAfter(now) == true) return false
+        readerAskedAt = now
+        true
     }
 
     /** One symbol's lookup: any failure, even one no host's (a page that read wrong), shows on its row rather than leave it loading. */
@@ -204,9 +230,16 @@ class TickerQuoteCache(
 
     private fun park(retryAt: Instant?) {
         val now = clock()
-        val capped = retryAt?.takeIf { it.isAfter(now) }?.let { minOf(it, now.plus(QuotePoll.LONGEST_ASKED)) }
-        val until = capped ?: now.plus(REST)
-        synchronized(lock) { parkedUntil = listOfNotNull(parkedUntil, until).max() }
+        val named = retryAt?.takeIf { it.isAfter(now) }?.let { minOf(it, now.plus(QuotePoll.LONGEST_ASKED)) }
+        val until = named ?: now.plus(REST)
+        synchronized(lock) {
+            // The later wait stands, and with it whether Yahoo named it.
+            val standing = parked()
+            if (standing == null || until.isAfter(standing)) {
+                parkedUntil = until
+                parkNamed = named != null
+            }
+        }
     }
 
     private suspend fun findListing(key: String) {
@@ -239,6 +272,9 @@ class TickerQuoteCache(
 
         /** How long Yahoo is left alone after a refusal that named no time. */
         val REST: Duration = Duration.ofMinutes(1)
+
+        /** How often the reader's Retry is let past a wait Yahoo named no time for. */
+        val ASK_AGAIN: Duration = Duration.ofSeconds(15)
 
         /** How long [quote] is fresh at [now]: [CLOSED_TTL] while its market is closed, else [TTL]. */
         fun freshFor(quote: TickerQuote?, now: Instant): Duration =

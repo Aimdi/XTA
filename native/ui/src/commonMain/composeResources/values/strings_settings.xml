@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Strip trackers and junk parameters before a link opens or is shared</string>
     <string name="settings_disable_screenshots">Disable screenshots</string>
     <string name="settings_disable_screenshots_hint">Prevent screenshots from being taken. This may not work on all devices.</string>
+    <string name="settings_app_lock">Lock the app</string>
+    <string name="settings_app_lock_hint">Ask for your fingerprint, face or screen lock when XTA is opened. Needs a screen lock on this device.</string>
     <string name="settings_default_tab">Default tab</string>
     <string name="settings_default_tab_description">Which tab is shown when the app opens</string>
     <string name="settings_default_feed_tab">Default feed tab</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Photos and videos won't load until you tap them, to save mobile data.</string>
     <string name="settings_load_manually_description_desktop">Photos and videos won't load until you click them, to save data.</string>
     <string name="settings_save_bandwidth">Save bandwidth with smaller images</string>
+    <string name="settings_save_data_mobile">Save data on mobile networks</string>
+    <string name="settings_save_data_mobile_description">On mobile data or a metered Wi-Fi network, pictures load at a lower quality and videos and GIFs wait for a tap</string>
     <string name="settings_quality_low">Low</string>
     <string name="settings_quality_medium">Medium</string>
     <string name="settings_quality_high">High</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Clear the image cache?</string>
     <string name="settings_image_cache_clear_description">Pictures download again the next time you see them.</string>
     <string name="settings_image_cache_clear">Clear</string>
+    <string name="settings_video_cache">Video cache</string>
+    <string name="settings_video_cache_size">%1$s on this device. The oldest videos make room once it holds %2$s.</string>
+    <string name="settings_video_cache_clear_question">Clear the video cache?</string>
+    <string name="settings_video_cache_clear_description">Videos download again the next time you play them.</string>
     <string name="settings_unable_to_import">Unable to import</string>
     <string name="settings_import_unsupported">This backup was made by a newer version of XTA. Update the app, then import it again.</string>
     <string name="settings_imported">Data imported successfully</string>

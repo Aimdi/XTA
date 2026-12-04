@@ -40,6 +40,7 @@ import com.aimdi.xtanative.core.feed.MuteList
 import com.aimdi.xtanative.core.feed.MutedAccount
 import com.aimdi.xtanative.core.feed.MutedKeyword
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.close
 import com.aimdi.xtanative.ui.generated.resources.posts_mute_confirm
@@ -170,8 +171,6 @@ internal fun MuteListDialog(mutes: MuteList, keeper: Keeper, onDismiss: () -> Un
     )
 }
 
-private val untilFormat = DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT)
-
 /** An entry: what it mutes and until when; a click offers other times, × removes it. */
 @Composable
 private fun MuteEntryRow(entry: MuteEntry, onRetime: (Duration?) -> Unit, onRemove: () -> Unit) {
@@ -182,7 +181,7 @@ private fun MuteEntryRow(entry: MuteEntry, onRetime: (Duration?) -> Unit, onRemo
                 Text(entry.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 entry.until?.let { until ->
                     Text(
-                        stringResource(Res.string.settings_mute_until, untilFormat.format(until.atZone(ZoneId.systemDefault()))),
+                        stringResource(Res.string.settings_mute_until, shortDateTime(until, currentLocale())),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

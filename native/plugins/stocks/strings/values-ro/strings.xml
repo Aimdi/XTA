@@ -36,6 +36,7 @@
     <string name="no_price">Fără preț</string>
     <string name="no_price_reason">Sursa de date nu oferă niciun preț</string>
     <string name="price_stale">Nu s-a putut actualiza; se afișează ultimul preț</string>
+    <string name="prices_wait_until">Sursa de prețuri este ocupată. Prețurile revin la %1$s</string>
     <string name="no_results">Niciun rezultat</string>
     <string name="open">Deschidere</string>
     <string name="open_in_browser">Deschide în browser</string>
@@ -94,4 +95,5 @@
     <string name="year_low">Min. 52 săpt.</string>
     <string name="all_tickers">Toate</string>
     <string name="live_tickers">Live · tickere: %1$d</string>
+    <string name="prices_under_posts">Afișează prețurile sub postări</string>
 </resources>

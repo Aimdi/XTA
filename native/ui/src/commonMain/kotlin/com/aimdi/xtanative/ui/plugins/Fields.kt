@@ -69,8 +69,10 @@ fun SecretField(
         visualTransformation = if (shown) VisualTransformation.None else PasswordVisualTransformation(),
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Password),
         trailingIcon = {
-            IconButton(onClick = { shown = !shown }) {
-                Icon(if (shown) PostIcons.VisibilityOff else Visibility, contentDescription = if (shown) conceal else reveal)
+            IconTip(if (shown) conceal else reveal) {
+                IconButton(onClick = { shown = !shown }) {
+                    Icon(if (shown) PostIcons.VisibilityOff else Visibility, contentDescription = if (shown) conceal else reveal)
+                }
             }
         },
         modifier = modifier,

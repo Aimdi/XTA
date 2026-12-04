@@ -41,6 +41,8 @@ internal data class PixivListState<T>(
     val loadingMore: Boolean = false,
     /** The next page failed; the list keeps what it had and offers Retry. */
     val moreFailed: Boolean = false,
+    /** [moreFailed] by pages that added nothing while more wait, not by a failure: the foot offers to load more. */
+    val stalled: Boolean = false,
     val hasMore: Boolean = false,
 ) {
     /** Nothing to show yet, and nothing wrong: a first load. */
@@ -107,7 +109,7 @@ internal class PixivList<T : Any>(
             mutable.value = PixivListState(items = kept.items.distinctBy(key), loaded = true, hasMore = kept.next != null)
             return
         }
-        mutable.update { it.copy(loading = true, error = null, loadingMore = false, moreFailed = false) }
+        mutable.update { it.copy(loading = true, error = null, loadingMore = false, moreFailed = false, stalled = false) }
         job = scope.launch {
             try {
                 val page = read(null)
@@ -142,12 +144,18 @@ internal class PixivList<T : Any>(
                 val page = read(cursor)
                 used += cursor
                 next = page.next?.takeIf { it !in used }
-                mutable.update { it.copy(items = PixivPages.merge(it.items, page.items, key), loadingMore = false, hasMore = next != null) }
+                mutable.update {
+                    val merged = PixivPages.merge(it.items, page.items, key)
+                    // Pages that added nothing (all filtered, or shown already) while more wait: nothing would ask
+                    // again by itself, so the foot offers it as after a failure.
+                    val stalled = next != null && merged.size == it.items.size
+                    it.copy(items = merged, loadingMore = false, moreFailed = stalled, stalled = stalled, hasMore = next != null)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
                 PixivLog.failed("a list's next page", e)
-                mutable.update { it.copy(loadingMore = false, moreFailed = true) }
+                mutable.update { it.copy(loadingMore = false, moreFailed = true, stalled = false) }
             }
         }
     }
@@ -157,7 +165,7 @@ internal class PixivList<T : Any>(
 
     /** Asks for the page that failed again. */
     fun retryMore() {
-        mutable.update { it.copy(moreFailed = false) }
+        mutable.update { it.copy(moreFailed = false, stalled = false) }
         more()
     }
 

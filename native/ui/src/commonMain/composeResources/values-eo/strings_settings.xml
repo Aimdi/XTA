@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Forigas spurilojn kaj superfluajn parametrojn antaŭ ol ligilo malfermiĝas aŭ estas kunhavigata</string>
     <string name="settings_disable_screenshots">Malŝalti ekrankopiojn</string>
     <string name="settings_disable_screenshots_hint">Eviti ekrankopiojn farote. Eble ne funkcii kun ĉiuj aparatoj.</string>
+    <string name="settings_app_lock">Ŝlosi la aplikaĵon</string>
+    <string name="settings_app_lock_hint">Peti fingrospuron, vizaĝon aŭ ekranŝloson, kiam XTA malfermiĝas. Necesas ekranŝloso en ĉi tiu aparato.</string>
     <string name="settings_default_tab">Langeto komenca</string>
     <string name="settings_default_tab_description">Kiu langeto vidiĝus kiam la apo malfermiĝus</string>
     <string name="settings_default_feed_tab">Defaŭlta flua langeto</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Bildoj kaj videoj ne ŝargiĝos ĝis vi tuŝos ilin, por ŝpari moldatumojn.</string>
     <string name="settings_load_manually_description_desktop">Bildoj kaj videoj ne ŝargiĝos ĝis vi alklakos ilin, por ŝpari datumojn.</string>
     <string name="settings_save_bandwidth">Konservi bendlarĝon per pli malgrandaj bildoj</string>
+    <string name="settings_save_data_mobile">Ŝpari datumojn en poŝtelefonaj retoj</string>
+    <string name="settings_save_data_mobile_description">Per poŝtelefonaj datumoj aŭ en mezurata Wi-Fi-reto bildoj ŝargiĝas kun malpli alta kvalito, kaj videoj kaj GIF-oj atendas tuŝeton</string>
     <string name="settings_quality_low">Malalta</string>
     <string name="settings_quality_medium">Meza</string>
     <string name="settings_quality_high">Alta</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Ĉu malplenigi la bildkaŝmemoron?</string>
     <string name="settings_image_cache_clear_description">Bildoj elŝutiĝos denove, kiam vi venontfoje vidos ilin.</string>
     <string name="settings_image_cache_clear">Malplenigi</string>
+    <string name="settings_video_cache">Kaŝmemoro de videoj</string>
+    <string name="settings_video_cache_size">%1$s en ĉi tiu aparato. Kiam ĝi atingas %2$s, la plej malnovaj videoj cedas lokon.</string>
+    <string name="settings_video_cache_clear_question">Ĉu malplenigi la kaŝmemoron de videoj?</string>
+    <string name="settings_video_cache_clear_description">Videoj elŝutiĝos denove, kiam vi sekvafoje ludos ilin.</string>
     <string name="settings_unable_to_import">Ne eblas importi</string>
     <string name="settings_import_unsupported">Ĉi tiu sekurkopio estis kreita per pli nova versio de XTA. Ĝisdatigu la aplikaĵon kaj reimportu ĝin.</string>
     <string name="settings_imported">Datumoj importiĝis sukcese</string>

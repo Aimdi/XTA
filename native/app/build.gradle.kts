@@ -51,6 +51,12 @@ android {
         // that call it (plugins/android.gradle), so no plugin would link.
         minSdk = 26
         targetSdk = 35
+        // The app speaks 29 languages; the libraries' own strings (Media3's player, AndroidX) come in
+        // some eighty, which only weigh on the APK's resource table.
+        resourceConfigurations += listOf(
+            "en", "ar", "be", "be-rXL", "ca", "cs", "de", "eo", "es", "et", "eu", "fr", "hi", "in", "it", "ja", "ko",
+            "nb", "nb-rNO", "nl", "pl", "pt", "pt-rBR", "ro", "ru", "tr", "uk", "vi", "zh-rCN", "zh-rTW",
+        )
         versionCode = (System.getenv("NATIVE_VERSION_CODE") ?: "1").toInt()
         versionName = System.getenv("NATIVE_VERSION_NAME") ?: "0.1.0"
         buildConfigField("String", "MOCK_X", "\"$mockX\"")
@@ -97,7 +103,8 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            // -PkeepRules=<file> builds with other rules than the app's: CI's measure of what a rule costs (native/PERF.md), never a release.
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), providers.gradleProperty("keepRules").orNull ?: "proguard-rules.pro")
             signingConfig =
                 if (System.getenv("KEY_PATH").isNullOrEmpty()) signingConfigs.getByName("debug")
                 else signingConfigs.getByName("release")
@@ -123,7 +130,17 @@ android {
     }
 
     packaging {
-        resources.excludes += setOf("/META-INF/{AL2.0,LGPL2.1}", "/META-INF/versions/9/OSGI-INF/MANIFEST.MF")
+        // Files only a compiler, kotlin-reflect or a debugger reads: Kotlin's module and builtin tables,
+        // the coroutines' debug probe, the libraries' version stamps.
+        resources.excludes += setOf(
+            "/META-INF/{AL2.0,LGPL2.1}",
+            "/META-INF/versions/9/OSGI-INF/MANIFEST.MF",
+            "/META-INF/*.kotlin_module",
+            "/META-INF/*.version",
+            "/kotlin/**.kotlin_builtins",
+            "/kotlin-tooling-metadata.json",
+            "DebugProbesKt.bin",
+        )
     }
 }
 

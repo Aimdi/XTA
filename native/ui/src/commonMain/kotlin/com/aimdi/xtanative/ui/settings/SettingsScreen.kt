@@ -57,6 +57,7 @@ import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.saved_clear_search
 import com.aimdi.xtanative.ui.generated.resources.settings_proxy
 import com.aimdi.xtanative.ui.generated.resources.settings_proxy_description
 import com.aimdi.xtanative.ui.generated.resources.settings_start_at_login
@@ -314,6 +315,7 @@ private val INDEX = listOf(
     Indexed(SettingsSection.GENERAL, DesktopPrefs.proxyMode.key, Res.string.settings_proxy, Res.string.settings_proxy_description),
     Indexed(SettingsSection.GENERAL, GeneralPrefs.cleanLinks.key, Res.string.settings_clean_links, Res.string.settings_clean_links_description),
     Indexed(SettingsSection.GENERAL, GeneralPrefs.disableScreenshots.key, Res.string.settings_disable_screenshots, Res.string.settings_disable_screenshots_hint),
+    Indexed(SettingsSection.GENERAL, GeneralPrefs.appLock.key, Res.string.settings_app_lock, Res.string.settings_app_lock_hint),
     Indexed(SettingsSection.GENERAL, GeneralPrefs.initialTab.key, Res.string.settings_default_tab, Res.string.settings_default_tab_description),
     Indexed(SettingsSection.GENERAL, GeneralPrefs.defaultFeedTab.key, Res.string.settings_default_feed_tab, Res.string.settings_default_feed_tab_description),
     Indexed(SettingsSection.GENERAL, GeneralPrefs.defaultProfileTab.key, Res.string.settings_default_profile_tab, Res.string.settings_default_profile_tab_description),
@@ -336,6 +338,7 @@ private val INDEX = listOf(
     Indexed(SettingsSection.POSTS, PostsPrefs.rememberReadingPosition.key, Res.string.settings_reading_position, Res.string.settings_reading_position_description),
     Indexed(SettingsSection.MEDIA, MediaPrefs.loadManually.key, Res.string.settings_load_manually, GestureWording.loadManuallyDescription),
     Indexed(SettingsSection.MEDIA, MediaPrefs.imageQuality.key, Res.string.settings_image_quality, Res.string.settings_save_bandwidth),
+    Indexed(SettingsSection.MEDIA, MediaPrefs.saveDataOnMobile.key, Res.string.settings_save_data_mobile, Res.string.settings_save_data_mobile_description),
     Indexed(SettingsSection.MEDIA, MediaPrefs.gridColumns.key, Res.string.settings_grid_columns, Res.string.settings_grid_columns_description),
     Indexed(SettingsSection.MEDIA, MediaPrefs.gridLayout.key, Res.string.settings_media_layout, null),
     Indexed(SettingsSection.MEDIA, MediaPrefs.videoQuality.key, Res.string.settings_video_quality, Res.string.settings_video_quality_description),

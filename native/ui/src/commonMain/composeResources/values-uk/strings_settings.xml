@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Прибирає трекери й зайві параметри перед відкриттям або надсиланням посилання</string>
     <string name="settings_disable_screenshots">Вимкнути знімки екрана</string>
     <string name="settings_disable_screenshots_hint">Запобігти зняттю знімків екрана. Це може не працювати на всіх пристроях.</string>
+    <string name="settings_app_lock">Блокувати застосунок</string>
+    <string name="settings_app_lock_hint">Запитувати відбиток пальця, обличчя або блокування екрана під час відкриття XTA. На пристрої має бути налаштоване блокування екрана.</string>
     <string name="settings_default_tab">Вкладка за замовчуванням</string>
     <string name="settings_default_tab_description">Яка вкладка відображатиметься під час відкриття додатка</string>
     <string name="settings_default_feed_tab">Вкладка стрічки за замовчуванням</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Зображення та відео завантажуватимуться лише після дотику, щоб заощаджувати мобільний трафік.</string>
     <string name="settings_load_manually_description_desktop">Зображення та відео завантажуватимуться лише після клацання, щоб заощаджувати трафік.</string>
     <string name="settings_save_bandwidth">Економте трафік за допомогою менших зображень</string>
+    <string name="settings_save_data_mobile">Заощаджувати трафік у мобільних мережах</string>
+    <string name="settings_save_data_mobile_description">У мобільній мережі або через Wi-Fi з лімітним підключенням зображення завантажуються в нижчій якості, а відео й GIF відтворюються лише після натискання</string>
     <string name="settings_quality_low">Низька</string>
     <string name="settings_quality_medium">Середня</string>
     <string name="settings_quality_high">Висока</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Очистити кеш зображень?</string>
     <string name="settings_image_cache_clear_description">Зображення завантажаться знову, коли ви побачите їх наступного разу.</string>
     <string name="settings_image_cache_clear">Очистити</string>
+    <string name="settings_video_cache">Кеш відео</string>
+    <string name="settings_video_cache_size">%1$s на цьому пристрої. Коли він сягає %2$s, найстаріші відео видаляються.</string>
+    <string name="settings_video_cache_clear_question">Очистити кеш відео?</string>
+    <string name="settings_video_cache_clear_description">Відео завантажаться знову під час наступного відтворення.</string>
     <string name="settings_unable_to_import">Не вдалося імпортувати</string>
     <string name="settings_import_unsupported">Цю резервну копію створено новішою версією XTA. Оновіть застосунок і повторіть імпорт.</string>
     <string name="settings_imported">Дані успішно імпортовано</string>

@@ -200,4 +200,5 @@
     <string name="show_tab_description">Adds Booru to the bottom navigation when the plugin is enabled</string>
     <string name="in_home_feed">Show in the home timeline</string>
     <string name="in_home_feed_description">Mixes posts from followed tags into Following and For you</string>
+    <string name="save_to_folder">Save to folder…</string>
 </resources>

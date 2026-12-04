@@ -195,4 +195,5 @@
     <string name="show_tab_description">启用插件后，在底部导航加入 Booru</string>
     <string name="in_home_feed">显示在主页时间线</string>
     <string name="in_home_feed_description">将已关注标签的帖子混入「正在关注」和「为你推荐」</string>
+    <string name="save_to_folder">保存到文件夹…</string>
 </resources>

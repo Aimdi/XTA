@@ -128,6 +128,8 @@ object PlatformSettings {
         ThemePrefs.hideStatusBar.key,
         MediaPrefs.directHardwareDecoding.key,
         MediaPrefs.backgroundPlaybackWithOtherApps.key,
+        MediaPrefs.saveDataOnMobile.key,
+        GeneralPrefs.appLock.key,
     )
 
     val DESKTOP_ONLY: Set<String> = setOf(

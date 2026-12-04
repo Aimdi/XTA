@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.plugins.reddit
 
+import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.reddit.FlatComment
 import com.aimdi.xtanative.networks.reddit.RedditComment
 import com.aimdi.xtanative.networks.reddit.RedditCommentSort
@@ -164,7 +165,7 @@ internal class RedditThreadState(
 
     fun load() {
         job?.cancel()
-        mutable.update { it.copy(problem = null, reading = true) }
+        mutable.update { it.copy(problem = null, reading = true, moreRefused = false) }
         val sort = mutable.value.sort
         job = scope.launch {
             attempt { read(mutable.value.post.permalink, sort) }
@@ -189,14 +190,17 @@ internal class RedditThreadState(
             attempt { more(stub) }
                 .onSuccess { comments ->
                     mutable.update { state ->
-                        val shown = state.comments.orEmpty()
+                        // Sorted again meanwhile: the answer belongs to comments no longer shown.
+                        val shown = state.comments ?: return@update state.copy(loadingMore = state.loadingMore - stub.id)
                         val rows = withoutShownThreads(shown, flattenComments(comments))
                         state.copy(comments = RedditThreadRules.replacing(shown, stub, rows), loadingMore = state.loadingMore - stub.id)
                     }
                 }
-                .onFailure {
-                    mutable.update { state -> state.copy(moreRefused = true, loadingMore = state.loadingMore - stub.id) }
-                    refused()
+                .onFailure { error ->
+                    // Reddit's own no sends the reader to Reddit; a dropped connection leaves the stub to be pressed again.
+                    val refusal = error is NetworkRequestException
+                    mutable.update { state -> state.copy(moreRefused = state.moreRefused || refusal, loadingMore = state.loadingMore - stub.id) }
+                    if (refusal) refused()
                 }
         }
     }

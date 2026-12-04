@@ -36,6 +36,7 @@
     <string name="no_price">가격 없음</string>
     <string name="no_price_reason">데이터 출처에서 가격을 제공하지 않습니다</string>
     <string name="price_stale">업데이트하지 못해 마지막 가격을 표시합니다</string>
+    <string name="prices_wait_until">가격 제공처가 혼잡합니다. %1$s에 다시 표시됩니다</string>
     <string name="no_results">결과 없음</string>
     <string name="open">시가</string>
     <string name="open_in_browser">브라우저에서 열기</string>
@@ -90,4 +91,5 @@
     <string name="year_low">52주 최저</string>
     <string name="all_tickers">전체</string>
     <string name="live_tickers">실시간 · 티커 %1$d개</string>
+    <string name="prices_under_posts">게시물 아래에 가격 표시</string>
 </resources>

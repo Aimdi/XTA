@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Eemaldab jälgijad ja üleliigsed parameetrid enne lingi avamist või jagamist</string>
     <string name="settings_disable_screenshots">Lülita ekraanitõmmised välja</string>
     <string name="settings_disable_screenshots_hint">Ära luba teha ekraanitõmmiseid. See ei pruugi kõikides seadmetes toimida.</string>
+    <string name="settings_app_lock">Lukusta rakendus</string>
+    <string name="settings_app_lock_hint">XTA avamisel küsitakse sõrmejälge, nägu või ekraanilukku. Selles seadmes peab olema ekraanilukk seadistatud.</string>
     <string name="settings_default_tab">Vaikimisi vaade</string>
     <string name="settings_default_tab_description">Missugune vaade on kuvatud rakenduse käivitamisel</string>
     <string name="settings_default_feed_tab">Vaikimisi voo sakk</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Pildid ja videod laaditakse alles pärast puudutamist, et säästa mobiilset andmesidet.</string>
     <string name="settings_load_manually_description_desktop">Pildid ja videod laaditakse alles pärast klõpsamist, et säästa andmesidet.</string>
     <string name="settings_save_bandwidth">Kasutades väiksemaid pildifaile säästad ribalaiust</string>
+    <string name="settings_save_data_mobile">Säästa andmemahtu mobiilivõrgus</string>
+    <string name="settings_save_data_mobile_description">Mobiilse andmeside või mahupõhise WiFi-võrgu kasutamisel laaditakse pildid madalama kvaliteediga ning videod ja GIF-id käivituvad alles puudutamisel</string>
     <string name="settings_quality_low">Madal</string>
     <string name="settings_quality_medium">Keskmine</string>
     <string name="settings_quality_high">Kõrge</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Kas tühjendada piltide vahemälu?</string>
     <string name="settings_image_cache_clear_description">Pildid laaditakse uuesti alla, kui sa neid järgmine kord näed.</string>
     <string name="settings_image_cache_clear">Tühjenda</string>
+    <string name="settings_video_cache">Videote vahemälu</string>
+    <string name="settings_video_cache_size">%1$s selles seadmes. Kui maht jõuab %2$s-ni, teevad vanimad videod ruumi.</string>
+    <string name="settings_video_cache_clear_question">Kas tühjendada videote vahemälu?</string>
+    <string name="settings_video_cache_clear_description">Videod laaditakse järgmisel esitamisel uuesti alla.</string>
     <string name="settings_unable_to_import">Ei ole võimalik importida</string>
     <string name="settings_import_unsupported">See varukoopia on tehtud XTAi uuema versiooniga. Uuenda rakendust ja impordi see uuesti.</string>
     <string name="settings_imported">Andmete importimine õnnestus</string>

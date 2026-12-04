@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">يزيل المتعقّبات والوسائط الزائدة قبل فتح الرابط أو مشاركته</string>
     <string name="settings_disable_screenshots">تعطيل لقطات الشاشة</string>
     <string name="settings_disable_screenshots_hint">منع التقاط لقطات الشاشة. قد لا يعمل هذا على جميع الأجهزة.</string>
+    <string name="settings_app_lock">قفل التطبيق</string>
+    <string name="settings_app_lock_hint">اطلب بصمة الإصبع أو الوجه أو قفل الشاشة عند فتح XTA. يتطلب وجود قفل شاشة على هذا الجهاز.</string>
     <string name="settings_default_tab">التبويب الافتراضي</string>
     <string name="settings_default_tab_description">أي تبويب يظهر عندما يفتح التطبيق</string>
     <string name="settings_default_feed_tab">علامة تبويب الخلاصة الافتراضية</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">لن يتم تحميل الصور والفيديوهات إلا عند النقر عليها، لتوفير بيانات الجوّال.</string>
     <string name="settings_load_manually_description_desktop">لن يتم تحميل الصور والفيديوهات إلا عند النقر عليها، لتوفير البيانات.</string>
     <string name="settings_save_bandwidth">حفظ النطاق الترددي مع صور أصغر</string>
+    <string name="settings_save_data_mobile">توفير البيانات على شبكات الجوال</string>
+    <string name="settings_save_data_mobile_description">عند استخدام بيانات الجوال أو شبكة Wi-Fi محدودة البيانات، تُحمَّل الصور بجودة أقل ولا تُشغَّل الفيديوهات وصور GIF إلا عند النقر عليها</string>
     <string name="settings_quality_low">منخفضة</string>
     <string name="settings_quality_medium">متوسطة</string>
     <string name="settings_quality_high">عالية</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">مسح ذاكرة الصور المؤقتة؟</string>
     <string name="settings_image_cache_clear_description">تُنزَّل الصور مرة أخرى عندما تراها في المرة القادمة.</string>
     <string name="settings_image_cache_clear">مسح</string>
+    <string name="settings_video_cache">ذاكرة الفيديو المؤقتة</string>
+    <string name="settings_video_cache_size">%1$s على هذا الجهاز. تُزال أقدم المقاطع عند بلوغها %2$s.</string>
+    <string name="settings_video_cache_clear_question">مسح ذاكرة الفيديو المؤقتة؟</string>
+    <string name="settings_video_cache_clear_description">ستُنزَّل المقاطع من جديد عند تشغيلها في المرة القادمة.</string>
     <string name="settings_unable_to_import">غير قادر على الاستيراد</string>
     <string name="settings_import_unsupported">أُنشئت هذه النسخة الاحتياطية بإصدار أحدث من XTA. حدّث التطبيق ثم أعد الاستيراد.</string>
     <string name="settings_imported">استوردت البيانات بنجاح</string>

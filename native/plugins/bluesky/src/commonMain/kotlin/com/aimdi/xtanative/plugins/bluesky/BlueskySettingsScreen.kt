@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -29,16 +30,17 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.bluesky.Bluesky
 import com.aimdi.xtanative.networks.bluesky.BlueskyFollow
 import com.aimdi.xtanative.networks.bluesky.BlueskyUrls
 import com.aimdi.xtanative.store.settings.BlueskyPrefs
-import com.aimdi.xtanative.ui.plugins.PluginAvatar
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.plugins.AddToGroupButton
 import com.aimdi.xtanative.ui.plugins.HomeTimelineSwitch
+import com.aimdi.xtanative.ui.plugins.PluginAvatar
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.plugins.pluginString
@@ -105,7 +107,7 @@ private fun AppViewSetting(app: BlueskyApp) {
     }
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(pluginString(Strings.instance), style = MaterialTheme.typography.titleSmall)
-        OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true, placeholder = { Text(pluginString(Strings.instance_hint)) }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true, placeholder = { Text(pluginString(Strings.instance_hint)) }, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
         NoteText(pluginString(Strings.instance_default, Bluesky.DEFAULT_APP_VIEW))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(enabled = !testing, onClick = {
@@ -146,7 +148,7 @@ private fun HandleSetting(app: BlueskyApp) {
     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Text(pluginString(Strings.your_handle), style = MaterialTheme.typography.titleSmall)
         NoteText(pluginString(Strings.your_handle_description))
-        OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true, placeholder = { Text(pluginString(Strings.handle_hint)) }, modifier = Modifier.fillMaxWidth())
+        OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true, placeholder = { Text(pluginString(Strings.handle_hint)) }, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth())
     }
 }
 

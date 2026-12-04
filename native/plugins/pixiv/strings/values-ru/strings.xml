@@ -341,6 +341,7 @@
     <string name="related">Похожие работы</string>
     <string name="resolution">%1$d × %2$d пкс</string>
     <string name="retry">Повторить</string>
+    <string name="load_more">Загрузить ещё</string>
     <string name="reveal">Показать</string>
     <string name="saucenao_another">Выбрать другое изображение</string>
     <string name="saucenao_empty">Нет работ Pixiv, похожих на это изображение</string>
@@ -506,4 +507,5 @@
     <string name="swipe_works_desktop">Переход между работами</string>
     <string name="swipe_works_description_desktop">Прокручивайте вбок к следующей работе в списке. В работах с несколькими страницами продолжайте прокрутку за первую или последнюю страницу.</string>
     <string name="reader_right_to_left_description_desktop">Страницы манги листаются по-японски: следующая страница появляется слева, и ← ведёт дальше</string>
+    <string name="save_to_folder">Сохранить в папку…</string>
 </resources>

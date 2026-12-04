@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Прыбірае трэкеры і лішнія параметры перад адкрыццём або адпраўкай спасылкі</string>
     <string name="settings_disable_screenshots">Адключыць скрыншоты</string>
     <string name="settings_disable_screenshots_hint">Прадухіленне стварэння скрыншотаў. Гэта можа працаваць не на ўсіх прыладах.</string>
+    <string name="settings_app_lock">Блакаваць праграму</string>
+    <string name="settings_app_lock_hint">Пытаць адбітак пальца, твар або блакіроўку экрана пры адкрыцці XTA. Патрэбна блакіроўка экрана на гэтай прыладзе.</string>
     <string name="settings_default_tab">Укладка па змаўчанні</string>
     <string name="settings_default_tab_description">Якая ўкладка адлюстроўваецца пры адкрыцці дадатку</string>
     <string name="settings_default_feed_tab">Укладка стужкі па змаўчанні</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Выявы і відэа не будуць загружацца, пакуль вы іх не націснеце — каб эканоміць мабільны трафік.</string>
     <string name="settings_load_manually_description_desktop">Выявы і відэа не будуць загружацца, пакуль вы на іх не пстрыкнеце — каб эканоміць трафік.</string>
     <string name="settings_save_bandwidth">Эканомце месца на экране, з выявамі меншага памеру</string>
+    <string name="settings_save_data_mobile">Эканоміць трафік у мабільных сетках</string>
+    <string name="settings_save_data_mobile_description">У мабільнай сетцы або праз Wi-Fi з абмежаваным трафікам выявы загружаюцца ў ніжэйшай якасці, а відэа і GIF прайграюцца толькі пасля націскання</string>
     <string name="settings_quality_low">Нізкая</string>
     <string name="settings_quality_medium">Сярэдняя</string>
     <string name="settings_quality_high">Высокая</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Ачысціць кэш выяў?</string>
     <string name="settings_image_cache_clear_description">Выявы спампуюцца зноў, калі вы ўбачыце іх наступным разам.</string>
     <string name="settings_image_cache_clear">Ачысціць</string>
+    <string name="settings_video_cache">Кэш відэа</string>
+    <string name="settings_video_cache_size">%1$s на гэтай прыладзе. Калі ён дасягае %2$s, найстарэйшыя відэа выдаляюцца.</string>
+    <string name="settings_video_cache_clear_question">Ачысціць кэш відэа?</string>
+    <string name="settings_video_cache_clear_description">Відэа спампуюцца зноў, калі вы іх наступны раз прайграеце.</string>
     <string name="settings_unable_to_import">Не атрымоўваецца імпартаваць</string>
     <string name="settings_import_unsupported">Гэтая рэзервовая копія створана навейшай версіяй XTA. Абнавіце праграму і паўтарыце імпарт.</string>
     <string name="settings_imported">Дадзеныя паспяхова імпартаваны</string>

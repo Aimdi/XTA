@@ -341,6 +341,7 @@
     <string name="related">Lotutako lanak</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Saiatu berriro</string>
+    <string name="load_more">Kargatu gehiago</string>
     <string name="reveal">Erakutsi</string>
     <string name="saucenao_another">Aukeratu beste irudi bat</string>
     <string name="saucenao_empty">Ez dago irudi honekin bat datorren Pixiv lanik</string>
@@ -506,4 +507,5 @@
     <string name="swipe_works_desktop">Lanen artean mugitu</string>
     <string name="swipe_works_description_desktop">Korritu alboetara zerrendako hurrengo lanera. Orri bat baino gehiagoko lanetan, jarraitu korritzen lehen edo azken orritik harago.</string>
     <string name="reader_right_to_left_description_desktop">Mangaren orriak japoniar erara pasatzen dira: hurrengo orria ezkerretik dator, eta ← aurrera doa</string>
+    <string name="save_to_folder">Gorde karpeta batean…</string>
 </resources>

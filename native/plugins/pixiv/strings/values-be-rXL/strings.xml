@@ -341,6 +341,7 @@
     <string name="related">Padobnyja pracy</string>
     <string name="resolution">%1$d × %2$d pks</string>
     <string name="retry">Paŭtaryć</string>
+    <string name="load_more">Zahruzić jašče</string>
     <string name="reveal">Pakazać</string>
     <string name="saucenao_another">Vybrać inšy vidarys</string>
     <string name="saucenao_empty">Niama tvoraŭ Pixiv, padobnych da hetaha vidarysa</string>
@@ -506,4 +507,5 @@
     <string name="swipe_works_desktop">Pierachod pamiž pracami</string>
     <string name="swipe_works_description_desktop">Prakručvajcie ŭbok da nastupnaj pracy ŭ spisie. U pracach z niekalkimi staronkami praciahvajcie prakručvać za pieršuju abo apošniuju staronku.</string>
     <string name="reader_right_to_left_description_desktop">Staronki manhi hartajucca pa-japonsku: nastupnaja staronka zjaŭlajecca źleva, i ← viadzie dalej</string>
+    <string name="save_to_folder">Zachavać u tečku...</string>
 </resources>

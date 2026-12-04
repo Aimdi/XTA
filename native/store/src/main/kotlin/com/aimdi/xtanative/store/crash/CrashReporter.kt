@@ -151,7 +151,7 @@ class CrashReporter(
         val url = issueApiUrl(repository(prefs)) ?: return CrashReportResult.INVALID_REPO
         if (!force && !takeFromBudget()) return CrashReportResult.RATE_LIMITED
         val status = try {
-            http.post(url, headers(token), buildJsonObject { put("title", CrashScrub.scrubbed(issue.title)); put("body", CrashScrub.scrubbed(issue.body)) }.toString())
+            http.post(url, headers(token), buildJsonObject { put("title", CrashScrub.scrubbed(issue.title)); put("body", CrashScrub.scrubbed(issue.body).take(MAX_BODY)) }.toString())
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -160,6 +160,8 @@ class CrashReporter(
         return when (status) {
             201 -> CrashReportResult.SENT.also { filed += issue.fingerprint }
             401, 403 -> CrashReportResult.AUTH_FAILED
+            // GitHub will never take this one (unprocessable, issues gone): done with, so it holds no later report back.
+            410, 422 -> CrashReportResult.IGNORED
             else -> CrashReportResult.FAILED
         }
     }
@@ -177,6 +179,9 @@ class CrashReporter(
 
     companion object {
         const val PER_HOUR = 5
+
+        /** GitHub refuses an issue body over 65,536 characters; a deep recursion's trace is longer. */
+        const val MAX_BODY = 60_000
         private const val HOUR = 60 * 60 * 1000L
         private const val TEST_ERROR = "java.lang.Exception: XTA crash-report test"
 

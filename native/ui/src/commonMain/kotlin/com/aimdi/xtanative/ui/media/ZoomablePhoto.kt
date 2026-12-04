@@ -30,6 +30,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.input.pointer.positionChanged
@@ -40,6 +41,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
+import coil3.compose.LocalPlatformContext
+import coil3.request.ImageRequest
 import com.aimdi.xtanative.ui.common.Motion
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.reader_media
@@ -58,7 +61,9 @@ private enum class PhotoGesture { UNDECIDED, TRANSFORM, SLIDE, PAGE }
  * about the pointer. At its fitted size a
  * drag up or down slides it away and, far or fast enough, closes the viewer
  * ([onBackdrop] hears how dark the backdrop stays meanwhile); a sideways drag
- * turns the page. [motion] off makes every change at once.
+ * turns the page. [motion] off makes every change at once. A finger's single
+ * tap goes to [onTap] (the viewer hides or shows its bar); a mouse's click
+ * does not, so the desktop's bar stays where its pointer looks for it.
  */
 @Composable
 internal fun ZoomablePhoto(
@@ -70,6 +75,8 @@ internal fun ZoomablePhoto(
     zoomKeys: Flow<ViewerKey>? = null,
     onZoomed: (Boolean) -> Unit = {},
     onPercent: (Int) -> Unit = {},
+    onTap: () -> Unit = {},
+    sharpUrl: String? = null,
 ) {
     var scale by remember { mutableFloatStateOf(1f) }
     var area by remember { mutableStateOf(IntSize.Zero) }
@@ -82,6 +89,9 @@ internal fun ZoomablePhoto(
     val close by rememberUpdatedState(onClose)
     val backdrop by rememberUpdatedState(onBackdrop)
     val page = remember { floatArrayOf(0f) }
+    val tap by rememberUpdatedState(onTap)
+    // Whether the press last put down was a finger's, not a mouse's.
+    val pressedByTouch = remember { booleanArrayOf(false) }
     fun report(drag: Float) = backdrop(SlideToClose.backdrop(drag, page[0]))
 
     fun animateTo(toScale: Float, toShift: Shift, toSlide: Float = 0f) {
@@ -113,7 +123,16 @@ internal fun ZoomablePhoto(
     }
     // The viewer reads the arrows as moving about the photo while it is zoomed in.
     val zoomedNow by rememberUpdatedState(onZoomed)
-    LaunchedEffect(Unit) { snapshotFlow { ViewerZoom.zoomed(scale) }.collect { zoomedNow(it) } }
+    // Once zoomed into, the photo is read again larger ([sharpUrl]) and laid over the fitted one when it has come.
+    var sharpWanted by remember(sharpUrl) { mutableStateOf(false) }
+    var sharpLoaded by remember(sharpUrl) { mutableStateOf(false) }
+    // Started again with a new [sharpUrl] (a metered network left behind), so the photo zoomed into is asked for then.
+    LaunchedEffect(sharpUrl) {
+        snapshotFlow { ViewerZoom.zoomed(scale) }.collect {
+            zoomedNow(it)
+            if (it) sharpWanted = true
+        }
+    }
     val percentNow by rememberUpdatedState(onPercent)
     LaunchedEffect(Unit) { snapshotFlow { ViewerZoom.wholePercent(scale) }.collect { percentNow(it) } }
 
@@ -141,8 +160,9 @@ internal fun ZoomablePhoto(
             }
             .pointerInput(Unit) {
                 detectTapGestures(
-                    onDoubleTap = { tap ->
-                        val focus = Shift(tap.x - size.width / 2f, tap.y - size.height / 2f)
+                    onTap = { if (pressedByTouch[0]) tap() },
+                    onDoubleTap = { at ->
+                        val focus = Shift(at.x - size.width / 2f, at.y - size.height / 2f)
                         val to = ViewerZoom.doubleTapScale(if (ViewerZoom.zoomed(scale)) scale else ViewerZoom.MIN)
                         animateTo(to, ViewerZoom.shiftFor(focus, scale, shift, to, size.width.toFloat(), size.height.toFloat()))
                     },
@@ -150,7 +170,7 @@ internal fun ZoomablePhoto(
             }
             .pointerInput(Unit) {
                 awaitEachGesture {
-                    awaitFirstDown(requireUnconsumed = false)
+                    pressedByTouch[0] = awaitFirstDown(requireUnconsumed = false).type != PointerType.Mouse
                     var gesture = PhotoGesture.UNDECIDED
                     var moved = Offset.Zero
                     val velocity = VelocityTracker()
@@ -222,11 +242,42 @@ internal fun ZoomablePhoto(
                     translationY = shift.y + slide
                 },
         )
+        if (sharpWanted && sharpUrl != null && !failed) {
+            val context = LocalPlatformContext.current
+            AsyncImage(
+                model = remember(sharpUrl, context) { ImageRequest.Builder(context).data(sharpUrl).size(SharpPhoto.PIXELS).build() },
+                contentDescription = null,
+                contentScale = ContentScale.Fit,
+                onState = { state -> sharpLoaded = state is AsyncImagePainter.State.Success },
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        alpha = if (sharpLoaded) 1f else 0f
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = shift.x
+                        translationY = shift.y + slide
+                    },
+            )
+        }
         when {
             failed -> Icon(ReaderIcons.BrokenImage, stringResource(Res.string.reader_media), tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(32.dp))
             loading -> CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp), color = Color.White, strokeWidth = 2.dp)
         }
     }
+}
+
+/**
+ * The larger reading of a photo the viewer lays over the fitted one once it
+ * is zoomed into: a fitted photo is decoded at the screen's size, which
+ * four times magnified shows its pixels.
+ */
+internal object SharpPhoto {
+    /** The longest side the larger reading is decoded at: sharp at any zoom the viewer allows, and a bitmap a phone holds easily. */
+    const val PIXELS = 2560
+
+    /** The address read once zoomed in, [large] being the photo at its large size; none while data is saved on a metered network. */
+    fun url(large: String, savesData: Boolean): String? = large.takeUnless { savesData }
 }
 
 /** XTA's quick motion, in milliseconds (motion.dart's kXtaMotionFast). */

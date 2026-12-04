@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Quita rastreadores y parámetros basura antes de abrir o compartir un enlace</string>
     <string name="settings_disable_screenshots">Desactivar capturas de pantalla</string>
     <string name="settings_disable_screenshots_hint">Evitar que se tomen capturas de pantalla. Puede que no funcione en todos los dispositivos.</string>
+    <string name="settings_app_lock">Bloquear la aplicación</string>
+    <string name="settings_app_lock_hint">Pide la huella, el rostro o el bloqueo de pantalla al abrir XTA. Requiere un bloqueo de pantalla en este dispositivo.</string>
     <string name="settings_default_tab">Pestaña predeterminada</string>
     <string name="settings_default_tab_description">Qué pestaña se muestra cuando se abre la app</string>
     <string name="settings_default_feed_tab">Pestaña de feed predeterminada</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Las imágenes y los vídeos solo se cargan al tocarlos, para ahorrar datos móviles.</string>
     <string name="settings_load_manually_description_desktop">Las imágenes y los vídeos solo se cargan al hacer clic en ellos, para ahorrar datos.</string>
     <string name="settings_save_bandwidth">Ahorrar ancho de banda con imágenes más pequeñas</string>
+    <string name="settings_save_data_mobile">Ahorrar datos en redes móviles</string>
+    <string name="settings_save_data_mobile_description">Con datos móviles o en una red Wi-Fi de uso medido, las imágenes se cargan con menor calidad y los videos y GIF esperan a que los toques</string>
     <string name="settings_quality_low">Baja</string>
     <string name="settings_quality_medium">Media</string>
     <string name="settings_quality_high">Alta</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">¿Vaciar la caché de imágenes?</string>
     <string name="settings_image_cache_clear_description">Las imágenes se volverán a descargar la próxima vez que las veas.</string>
     <string name="settings_image_cache_clear">Vaciar</string>
+    <string name="settings_video_cache">Caché de vídeos</string>
+    <string name="settings_video_cache_size">%1$s en este dispositivo. Al llegar a %2$s, los vídeos más antiguos dejan sitio.</string>
+    <string name="settings_video_cache_clear_question">¿Vaciar la caché de vídeos?</string>
+    <string name="settings_video_cache_clear_description">Los vídeos se descargarán de nuevo la próxima vez que los reproduzcas.</string>
     <string name="settings_unable_to_import">No se puede importar</string>
     <string name="settings_import_unsupported">Esta copia de seguridad se creó con una versión más reciente de XTA. Actualiza la aplicación e impórtala de nuevo.</string>
     <string name="settings_imported">Datos importados con éxito</string>

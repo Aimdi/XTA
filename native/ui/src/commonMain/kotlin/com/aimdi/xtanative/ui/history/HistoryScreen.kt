@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Person
@@ -32,6 +33,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -46,8 +48,11 @@ import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.agoText
+import com.aimdi.xtanative.ui.common.destructiveTextColors
+import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.cancel
+import com.aimdi.xtanative.ui.generated.resources.discover_clear
 import com.aimdi.xtanative.ui.generated.resources.discover_no_results
 import com.aimdi.xtanative.ui.generated.resources.history_clear
 import com.aimdi.xtanative.ui.generated.resources.history_clear_ask
@@ -61,6 +66,7 @@ import com.aimdi.xtanative.ui.home.foundWithKeys
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.search.EmptyNote
+import com.aimdi.xtanative.ui.theme.xSwitchColors
 import java.time.Instant
 import org.jetbrains.compose.resources.stringResource
 
@@ -103,6 +109,13 @@ fun HistoryScreen(actions: PostActions, onBack: () -> Unit) {
                         },
                         singleLine = true,
                         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                        trailingIcon = {
+                            if (text.isNotEmpty()) {
+                                IconTip(stringResource(Res.string.discover_clear)) {
+                                    IconButton(onClick = { text = ""; vm.search("") }) { Icon(Icons.Filled.Close, stringResource(Res.string.discover_clear)) }
+                                }
+                            }
+                        },
                         placeholder = { Text(stringResource(Res.string.history_search)) },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).foundWithKeys(),
                     )
@@ -122,8 +135,8 @@ fun HistoryScreen(actions: PostActions, onBack: () -> Unit) {
         AlertDialog(
             onDismissRequest = { clearing = false },
             title = { Text(stringResource(Res.string.history_clear_ask)) },
-            confirmButton = { TextButton(onClick = { clearing = false; vm.clear() }) { Text(stringResource(Res.string.history_clear)) } },
-            dismissButton = { TextButton(onClick = { clearing = false }) { Text(stringResource(Res.string.cancel)) } },
+            confirmButton = { TextButton(onClick = { clearing = false; vm.clear() }, colors = destructiveTextColors()) { Text(stringResource(Res.string.history_clear)) } },
+            dismissButton = { TextButton(onClick = { clearing = false }, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.cancel)) } },
         )
     }
 }
@@ -138,9 +151,10 @@ private fun KeepRow(keep: Boolean, onChange: (Boolean) -> Unit) {
     ListItem(
         headlineContent = { Text(stringResource(Res.string.history_keep)) },
         supportingContent = { Text(stringResource(Res.string.history_keep_description)) },
-        trailingContent = { Switch(checked = keep, onCheckedChange = onChange) },
+        trailingContent = { Switch(checked = keep, onCheckedChange = null, colors = xSwitchColors()) },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
-        modifier = Modifier.clickable { onChange(!keep) },
+        // One stop that says on or off, as every other switch row.
+        modifier = Modifier.toggleable(value = keep, role = Role.Switch, onValueChange = onChange),
     )
 }
 

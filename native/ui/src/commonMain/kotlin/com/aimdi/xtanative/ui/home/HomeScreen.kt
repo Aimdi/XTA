@@ -65,6 +65,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.core.backup.FollowGroup
 import com.aimdi.xtanative.core.session.DeckGroups
 import com.aimdi.xtanative.data.LocalGraph
+import com.aimdi.xtanative.ui.StartSteps
 import com.aimdi.xtanative.ui.common.BarFirstScaffold
 import com.aimdi.xtanative.ui.common.BackHandling
 import com.aimdi.xtanative.ui.common.CenteredPage
@@ -118,6 +119,7 @@ class HomeBarScreens(
  */
 @Composable
 fun HomeScreen(actions: PostActions, routes: HomeRoutes, screens: HomeBarScreens) {
+    StartSteps.reached("home")
     val graph = LocalGraph.current
     val networks = LocalHomeNetworks.current
     val vm: HomeViewModel = viewModel { HomeViewModel(graph, networks.available, networks.missing) }
@@ -213,6 +215,7 @@ private fun rememberShell(ui: HomeUi): HomeShellState {
 
 @Composable
 private fun HomeShell(parts: HomeParts, deckFits: Boolean, wide: Boolean, frame: WideFrame?) {
+    StartSteps.reached("home shell")
     val ui = parts.ui
     val shell = rememberShell(ui)
     val scope = rememberCoroutineScope()
@@ -274,6 +277,7 @@ private fun HomeShell(parts: HomeParts, deckFits: Boolean, wide: Boolean, frame:
         }
         HomeSheets(parts, shell, following, unread)
     }
+    StartSteps.reached("home shell composed")
 }
 
 /**
@@ -319,6 +323,12 @@ private fun HomeDrawer(parts: HomeParts, shell: HomeShellState, deckFits: Boolea
         parts.routes.openIfExists(route)
     }
     LaunchedEffect(shell.drawer.isOpen) { if (shell.drawer.isOpen) parts.vm.reloadUnread() }
+    // The menu is first made when the drawer is first asked to open. Closed, it was composed and measured
+    // at every start of the app, in the frame the reader waits for (native/PERF.md).
+    // The answer is a plain value the sheet's content takes, so the content is drawn again the moment it turns.
+    val menuMade = remember { booleanArrayOf(false) }
+    val showsMenu = DrawerMenu.makes(menuMade[0], shell.drawer.targetValue == DrawerValue.Open, shell.drawer.isOpen, shell.drawer.isAnimationRunning)
+    if (showsMenu) menuMade[0] = true
     ModalNavigationDrawer(
         drawerState = shell.drawer,
         // Swipes belong to the timelines: the drawer opens from the picker or a drag from the edge, and closes with a swipe too.
@@ -330,7 +340,7 @@ private fun HomeDrawer(parts: HomeParts, shell: HomeShellState, deckFits: Boolea
                 // Closed, the sheet still stands beside the window, out of sight: Tab passes it by, as it shows nothing.
                 val shut = Modifier.focusProperties { onEnter = { if (shell.drawer.shut()) cancelFocusChange() } }.focusGroup()
                 ModalDrawerSheet(shut, drawerContainerColor = MaterialTheme.colorScheme.background) {
-                    AccountMenu(
+                    if (showsMenu) AccountMenu(
                         ui = parts.ui,
                         routes = parts.routes,
                         deckFits = deckFits,
@@ -362,12 +372,14 @@ private fun openMenu(shell: HomeShellState, frame: WideFrame?, scope: CoroutineS
 /** The bar's page shown, above the bar, which slips away as the page is scrolled down. */
 @Composable
 private fun HomeBody(parts: HomeParts, shell: HomeShellState, page: BarPage, following: FollowingLook, unread: Set<String>, refresh: () -> Unit, feedCalls: FeedPageCalls, wide: Boolean) {
+    StartSteps.reached("home body")
     val ui = parts.ui
     val takeover = remember { NetworkBarTakeover() }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         contentWindowInsets = WindowInsets(0, 0, 0, 0),
         bottomBar = {
+            StartSteps.reached("bottom bar")
             HomeBottomBar(
                 ui,
                 ui.bar.indexOf(page),
@@ -382,6 +394,7 @@ private fun HomeBody(parts: HomeParts, shell: HomeShellState, page: BarPage, fol
             )
         },
     ) { padding ->
+        StartSteps.reached("page")
         // The bottom bar's height changes at every frame of its slide: the pages are measured with it, not composed again.
         val bottom = rememberLiveEdges(padding).second
         CompositionLocalProvider(LocalNetworkBarTakeover provides takeover) {
@@ -669,6 +682,7 @@ private fun HomeSheets(parts: HomeParts, shell: HomeShellState, following: Follo
                 },
                 onDismiss = close,
                 onAvatar = { shell.sheet = HomeSheet.AVATAR },
+                onSubscriptions = subscriptionsOpener(parts.routes, close),
             ),
         )
         HomeSheet.NETWORKS -> NetworksSheet(
@@ -746,4 +760,14 @@ private fun rememberTabRefresh(tab: HomeTab?, networks: HomeNetworks): () -> Uni
     }
     is HomeTab.Network -> remember(tab.id) { { networks.refresh(tab.id) } }
     is HomeTab.Group, null -> remember { {} }
+}
+
+/** When the account menu inside the drawer is made. */
+internal object DrawerMenu {
+    /**
+     * Whether the menu is composed: once it has been ([made]), and from the
+     * moment the drawer is asked to open, is open or is moving. A drawer
+     * that was never opened holds an empty sheet of its own width.
+     */
+    fun makes(made: Boolean, opening: Boolean, open: Boolean, moving: Boolean): Boolean = made || opening || open || moving
 }

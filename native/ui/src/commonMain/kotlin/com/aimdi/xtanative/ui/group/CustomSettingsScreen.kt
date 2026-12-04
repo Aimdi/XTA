@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -31,7 +33,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
@@ -52,13 +53,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.aimdi.xtanative.ui.common.SteadyChipLabel
-import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.core.backup.FollowedAccount
 import com.aimdi.xtanative.core.feed.ContentFilter
 import com.aimdi.xtanative.core.feed.KeywordAction
@@ -66,16 +66,21 @@ import com.aimdi.xtanative.core.feed.LanguageAction
 import com.aimdi.xtanative.core.feed.MutedKeyword
 import com.aimdi.xtanative.ui.common.Avatar
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
+import com.aimdi.xtanative.ui.common.Scaffold
+import com.aimdi.xtanative.ui.common.SteadyChipLabel
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.WithReadingColumn
+import com.aimdi.xtanative.ui.common.keyboardFocusRing
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.groups_content_filter
 import com.aimdi.xtanative.ui.generated.resources.groups_content_filter_description
 import com.aimdi.xtanative.ui.generated.resources.groups_custom
+import com.aimdi.xtanative.ui.generated.resources.groups_delete
 import com.aimdi.xtanative.ui.generated.resources.groups_engagement
 import com.aimdi.xtanative.ui.generated.resources.groups_engagement_description
 import com.aimdi.xtanative.ui.generated.resources.groups_expire_day
@@ -224,7 +229,8 @@ private fun ChoicePill(label: String, selected: Boolean, onClick: () -> Unit) {
             .heightIn(min = 48.dp)
             .clip(shape)
             .border(1.dp, if (selected) accent else edgeColor(), shape)
-            .clickable(onClick = onClick)
+            // Not by its colour alone: a screen reader says which of the row is set.
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -256,6 +262,7 @@ private fun MutedWords(keywords: List<MutedKeyword>, actions: GroupSettingsActio
         IconTip(stringResource(Res.string.groups_muted_hint)) { IconButton(onClick = add) { Icon(Icons.Filled.Add, stringResource(Res.string.groups_muted_hint), tint = MaterialTheme.colorScheme.primary) } }
     }
     if (keywords.isNotEmpty()) {
+        val delete = stringResource(Res.string.groups_delete)
         FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             keywords.forEach { keyword ->
                 val action = stringResource(if (keyword.action == KeywordAction.FOLD) Res.string.groups_filter_fold else Res.string.groups_filter_hide)
@@ -272,7 +279,15 @@ private fun MutedWords(keywords: List<MutedKeyword>, actions: GroupSettingsActio
                         )
                     },
                     trailingIcon = {
-                        Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(16.dp).clickable { actions.unmute(keyword.term) })
+                        Icon(
+                            Icons.Filled.Close,
+                            contentDescription = delete,
+                            modifier = Modifier
+                                .size(18.dp)
+                                .keyboardFocusRing(outset = 3.dp)
+                                .clip(CircleShape)
+                                .clickable(role = Role.Button, onClickLabel = delete) { actions.unmute(keyword.term) },
+                        )
                     },
                 )
             }

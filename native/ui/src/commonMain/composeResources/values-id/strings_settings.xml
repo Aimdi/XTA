@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Menghapus pelacak dan parameter sampah sebelum tautan dibuka atau dibagikan</string>
     <string name="settings_disable_screenshots">Nonaktifkan tangkap layar</string>
     <string name="settings_disable_screenshots_hint">Cegah tangkapan layar untuk diambil. Ini mungkin tidak bekerja pada semua perangkat.</string>
+    <string name="settings_app_lock">Kunci aplikasi</string>
+    <string name="settings_app_lock_hint">Minta sidik jari, wajah, atau kunci layar saat XTA dibuka. Perangkat ini harus memiliki kunci layar.</string>
     <string name="settings_default_tab">Bilah baku</string>
     <string name="settings_default_tab_description">Bilah mana yang ditampilkan ketika aplikasi dibuka</string>
     <string name="settings_default_feed_tab">Tab beranda default</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Gambar dan video tidak akan dimuat sampai Anda mengetuknya, untuk menghemat data seluler.</string>
     <string name="settings_load_manually_description_desktop">Gambar dan video tidak akan dimuat sampai Anda mengekliknya, untuk menghemat data.</string>
     <string name="settings_save_bandwidth">Hemat bandwidth menggunakan gambar yang lebih kecil</string>
+    <string name="settings_save_data_mobile">Hemat data di jaringan seluler</string>
+    <string name="settings_save_data_mobile_description">Saat memakai data seluler atau jaringan Wi-Fi berkuota, gambar dimuat dengan kualitas lebih rendah, dan video serta GIF baru diputar setelah diketuk</string>
     <string name="settings_quality_low">Rendah</string>
     <string name="settings_quality_medium">Sedang</string>
     <string name="settings_quality_high">Tinggi</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Hapus cache gambar?</string>
     <string name="settings_image_cache_clear_description">Gambar akan diunduh lagi saat Anda melihatnya berikutnya.</string>
     <string name="settings_image_cache_clear">Hapus</string>
+    <string name="settings_video_cache">Cache video</string>
+    <string name="settings_video_cache_size">%1$s di perangkat ini. Setelah mencapai %2$s, video terlama dihapus untuk memberi ruang.</string>
+    <string name="settings_video_cache_clear_question">Kosongkan cache video?</string>
+    <string name="settings_video_cache_clear_description">Video akan diunduh lagi saat Anda memutarnya berikutnya.</string>
     <string name="settings_unable_to_import">Tidak bisa mengimpor</string>
     <string name="settings_import_unsupported">Cadangan ini dibuat oleh versi XTA yang lebih baru. Perbarui aplikasi, lalu impor lagi.</string>
     <string name="settings_imported">Data berhasil diimpor</string>

@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Usuwa trackery i zbędne parametry, zanim link zostanie otwarty lub udostępniony</string>
     <string name="settings_disable_screenshots">Wyłącz zrzuty ekranu</string>
     <string name="settings_disable_screenshots_hint">Zapobiegaj robieniu zrzutów ekranu. Może to nie działać na wszystkich urządzeniach</string>
+    <string name="settings_app_lock">Blokuj aplikację</string>
+    <string name="settings_app_lock_hint">Wymagaj odcisku palca, twarzy lub blokady ekranu przy otwieraniu XTA. Urządzenie musi mieć ustawioną blokadę ekranu.</string>
     <string name="settings_default_tab">Domyślna karta</string>
     <string name="settings_default_tab_description">Karta wyświetlana po otwarciu aplikacji</string>
     <string name="settings_default_feed_tab">Domyślna karta kanału</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Obrazy i filmy będą ładowane dopiero po dotknięciu, aby oszczędzać dane komórkowe.</string>
     <string name="settings_load_manually_description_desktop">Obrazy i filmy będą ładowane dopiero po kliknięciu, aby oszczędzać dane.</string>
     <string name="settings_save_bandwidth">Oszczędzaj transfer dzięki mniejszym obrazom</string>
+    <string name="settings_save_data_mobile">Oszczędzaj dane w sieciach komórkowych</string>
+    <string name="settings_save_data_mobile_description">Przy danych komórkowych lub w sieci Wi-Fi z limitem danych obrazy wczytują się w niższej jakości, a filmy i GIF-y uruchamiają się dopiero po dotknięciu</string>
     <string name="settings_quality_low">Niska</string>
     <string name="settings_quality_medium">Średnia</string>
     <string name="settings_quality_high">Wysoka</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Wyczyścić pamięć podręczną obrazów?</string>
     <string name="settings_image_cache_clear_description">Obrazy zostaną pobrane ponownie, gdy następnym razem je zobaczysz.</string>
     <string name="settings_image_cache_clear">Wyczyść</string>
+    <string name="settings_video_cache">Pamięć podręczna wideo</string>
+    <string name="settings_video_cache_size">%1$s na tym urządzeniu. Po osiągnięciu %2$s najstarsze filmy ustępują miejsca.</string>
+    <string name="settings_video_cache_clear_question">Wyczyścić pamięć podręczną wideo?</string>
+    <string name="settings_video_cache_clear_description">Filmy zostaną pobrane ponownie przy następnym odtworzeniu.</string>
     <string name="settings_unable_to_import">Nie można zaimportować</string>
     <string name="settings_import_unsupported">Ta kopia zapasowa powstała w nowszej wersji XTA. Zaktualizuj aplikację i zaimportuj ją ponownie.</string>
     <string name="settings_imported">Dane zostały zaimportowane</string>

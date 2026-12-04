@@ -36,6 +36,7 @@
     <string name="no_price">Không có giá</string>
     <string name="no_price_reason">Nguồn dữ liệu không trả về giá</string>
     <string name="price_stale">Không thể cập nhật, đang hiển thị giá gần nhất</string>
+    <string name="prices_wait_until">Nguồn giá đang bận. Giá sẽ có lại lúc %1$s</string>
     <string name="no_results">Không có kết quả</string>
     <string name="open">Mở cửa</string>
     <string name="open_in_browser">Mở trong trình duyệt</string>
@@ -90,4 +91,5 @@
     <string name="year_low">Đáy 52 tuần</string>
     <string name="all_tickers">Tất cả</string>
     <string name="live_tickers">Trực tiếp · mã: %1$d</string>
+    <string name="prices_under_posts">Hiện giá bên dưới bài đăng</string>
 </resources>

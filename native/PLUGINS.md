@@ -44,7 +44,7 @@ plugin API version it was built against, `PLUGIN_API_VERSION`) and `entry`
 
 ## The plugin API
 
-`PLUGIN_API_VERSION` is 17. Version 1 is what native-0.1.41 shipped; 2,
+`PLUGIN_API_VERSION` is 18. Version 1 is what native-0.1.41 shipped; 2,
 which native-0.1.45 shipped, added `cashtagStrip` and `routeForCashtag` and
 the kit's pieces of that time (the article reader, `FeedReads`, X posts in a
 plugin, the chip tabs, the shelf, the recent searches, the action row,
@@ -129,6 +129,10 @@ Substack take an OPML file dropped on their settings, as their Import row's
 chooser does. Every plugin built for 17 says 17 (the build stamps them all
 with the app's version), so an app of 16 offers their updates as "needs a
 newer XTA Native"; this app still loads every plugin of 2 to 16.
+
+18 adds no member: the Stocks plugin reads a setting the app first declares
+there (`StocksPrefs.pricesUnderPosts`, "Show prices under posts"), which an
+app of 17 lacks.
 
 On Home every plugin is one shell (option A of the "Unified Plugin Shell"
 canvas), two rows that hide together as the posts scroll:

@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Prybiraje trekiery i lišnija parametry pierad adkrycciom abo adpraŭkaj spasyłki</string>
     <string name="settings_disable_screenshots">Adkliučyć skrynšoty</string>
     <string name="settings_disable_screenshots_hint">Praduchilennie stvareńnia skrynšotaŭ. Heta moža pracavać nie na ŭsich pryladach.</string>
+    <string name="settings_app_lock">Błakavać prahramu</string>
+    <string name="settings_app_lock_hint">Pytać adbitak palca, tvar abo błakiroŭku ekrana pry adkrycci XTA. Patrebna błakiroŭka ekrana na hetaj pryladzie.</string>
     <string name="settings_default_tab">Układka pa zmaŭčanni</string>
     <string name="settings_default_tab_description">Jakaja ŭkładka adlustroŭvajecca pry adkrycci dadatku</string>
     <string name="settings_default_feed_tab">Układka stužki pa zmaŭčanni</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Vyjavy i videa nie buduć zahružacca, pakul vy ich nie nacisniecie — kab ekanomić mabilny trafik.</string>
     <string name="settings_load_manually_description_desktop">Vyjavy i videa nie buduć zahružacca, pakul vy na ich nie pstrykniecie — kab ekanomić trafik.</string>
     <string name="settings_save_bandwidth">Ekanomcie miesca na ekranie, z vyjavami mienšaha pamieru</string>
+    <string name="settings_save_data_mobile">Ekanomić trafik u mabilnych sietkach</string>
+    <string name="settings_save_data_mobile_description">U mabilnaj sietcy abo praz Wi-Fi z abmiežavanym trafikam vyjavy zahružajucca ŭ nižejšaj jakasci, a videa i GIF prajhrajucca tolki pasla naciskannia</string>
     <string name="settings_quality_low">Nizkaja</string>
     <string name="settings_quality_medium">Siaredniaja</string>
     <string name="settings_quality_high">Vysokaja</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Ačyscić keš vyjaŭ?</string>
     <string name="settings_image_cache_clear_description">Vyjavy spampujucca znoŭ, kali vy ŭbačycie ich nastupnym razam.</string>
     <string name="settings_image_cache_clear">Ačyscić</string>
+    <string name="settings_video_cache">Keš videa</string>
+    <string name="settings_video_cache_size">%1$s na hetaj pryladzie. Kali jon dasiahaje %2$s, najstarejšyja videa vydalajucca.</string>
+    <string name="settings_video_cache_clear_question">Ačyscić keš videa?</string>
+    <string name="settings_video_cache_clear_description">Videa spampujucca znoŭ, kali vy ich nastupny raz prajhrajecie.</string>
     <string name="settings_unable_to_import">Nie atrymoŭvajecca impartavać</string>
     <string name="settings_import_unsupported">Hetaja rezervovaja kopija stvorana naviejšaj versijaj XTA. Abnavicie prahramu i paŭtarycie impart.</string>
     <string name="settings_imported">Dadzienyja paśpiachova impartavany</string>

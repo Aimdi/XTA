@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Bir bağlantı açılmadan veya paylaşılmadan önce izleyicileri ve gereksiz parametreleri temizler</string>
     <string name="settings_disable_screenshots">Ekran görüntülerini devre dışı bırak</string>
     <string name="settings_disable_screenshots_hint">Ekran görüntülerinin alınmasını engelleyin. Bu, tüm aygıtlarda çalışmayabilir.</string>
+    <string name="settings_app_lock">Uygulamayı kilitle</string>
+    <string name="settings_app_lock_hint">XTA açılırken parmak izi, yüz veya ekran kilidi istensin. Bu cihazda bir ekran kilidi ayarlı olmalıdır.</string>
     <string name="settings_default_tab">Varsayılan sekme</string>
     <string name="settings_default_tab_description">Uygulama açıldığında hangi sekmenin gösterileceğini belirler</string>
     <string name="settings_default_feed_tab">Varsayılan akış sekmesi</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Mobil veriden tasarruf etmek için görüntüler ve videolar siz dokunana kadar yüklenmez.</string>
     <string name="settings_load_manually_description_desktop">Veriden tasarruf etmek için görüntüler ve videolar siz tıklayana kadar yüklenmez.</string>
     <string name="settings_save_bandwidth">Daha küçük görüntülerle bant genişliğinden tasarruf edin</string>
+    <string name="settings_save_data_mobile">Mobil ağlarda veri tasarrufu yap</string>
+    <string name="settings_save_data_mobile_description">Mobil veride veya kotalı bir Wi-Fi ağında görseller daha düşük kalitede yüklenir, videolar ve GIF'ler ise ancak dokunulduğunda oynatılır</string>
     <string name="settings_quality_low">Düşük</string>
     <string name="settings_quality_medium">Orta</string>
     <string name="settings_quality_high">Yüksek</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Görsel önbelleği temizlensin mi?</string>
     <string name="settings_image_cache_clear_description">Görseller bir sonraki görüşünüzde yeniden indirilir.</string>
     <string name="settings_image_cache_clear">Temizle</string>
+    <string name="settings_video_cache">Video önbelleği</string>
+    <string name="settings_video_cache_size">Bu cihazda %1$s. %2$s boyutuna ulaşınca en eski videolar yer açar.</string>
+    <string name="settings_video_cache_clear_question">Video önbelleği temizlensin mi?</string>
+    <string name="settings_video_cache_clear_description">Videolar bir sonraki oynatışınızda yeniden indirilir.</string>
     <string name="settings_unable_to_import">İçe aktarılamıyor</string>
     <string name="settings_import_unsupported">Bu yedek, XTA'in daha yeni bir sürümüyle oluşturulmuş. Uygulamayı güncelleyip yeniden içe aktarın.</string>
     <string name="settings_imported">Veriler başarıyla içe aktarıldı</string>

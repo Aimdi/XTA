@@ -199,4 +199,5 @@
     <string name="show_tab_description">Adiciona o Booru à navegação inferior quando o plugin está ativado</string>
     <string name="in_home_feed">Mostrar na linha do tempo principal</string>
     <string name="in_home_feed_description">Mistura as publicações das tags que você segue em «Seguindo» e «Para você»</string>
+    <string name="save_to_folder">Salvar em uma pasta…</string>
 </resources>

@@ -96,4 +96,12 @@ class CashtagsTest {
         assertEquals(listOf("2", "4", "1", "3"), feedPage.items.map { it.id })
         assertEquals("more", feedPage.next)
     }
+
+    @Test
+    fun aStripDrawsOnlyTheCashtagsWithAPriceAndNothingWhenNoneHasOne() {
+        val entries = Cashtags.entries(listOf("POD", "TSLA", "MSFT", "AAPL"), mapOf("MSFT" to closed("MSFT", 105.0), "AAPL" to live("AAPL", 105.0)), setOf("POD"), now)
+        assertEquals(listOf("MSFT", "AAPL"), Cashtags.priced(entries).map { it.symbol }, "no \"No price\" for a word that is no ticker, no bar for one still loading")
+        assertTrue(Cashtags.priced(Cashtags.entries(listOf("POD"), emptyMap(), setOf("POD"), now)).isEmpty(), "no strip at all")
+        assertTrue(Cashtags.priced(Cashtags.entries(listOf("TSLA"), emptyMap(), emptySet(), now)).isEmpty(), "nor while it loads")
+    }
 }

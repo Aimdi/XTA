@@ -55,6 +55,30 @@ class QuotePollTest {
     }
 
     @Test
+    fun theReadersRetryAsksThroughAWaitYahooNamedNoTimeFor() = runBlocking<Unit> {
+        var clock = Instant.now()
+        val http = FakeHttp { XResponse(429, "") }
+        val cache = TickerQuoteCache(TickerClient(http, coinSources = emptyList(), health = PriceSourceHealth()), now = { clock })
+
+        cache.ensure(listOf("AAPL"))
+        val first = http.asked.size
+        assertNotNull(cache.parked())
+        cache.ensure(listOf("AAPL"))
+        assertEquals(first, http.asked.size, "a poll waits the rest out")
+
+        cache.refresh(listOf("AAPL"))
+        val second = http.asked.size
+        assertTrue(second > first, "the reader's Retry asks")
+        assertNotNull(cache.parked(), "refused again, Yahoo is parked again")
+        cache.refresh(listOf("AAPL"))
+        assertEquals(second, http.asked.size, "a second Retry at once does not ask")
+
+        clock = clock.plus(TickerQuoteCache.ASK_AGAIN).plusSeconds(1)
+        cache.refresh(listOf("AAPL"))
+        assertTrue(http.asked.size > second, "a Retry a while later asks again")
+    }
+
+    @Test
     fun aRefusalStopsTheRoundAndParksYahooUntilItsRetryAfter() = runBlocking<Unit> {
         var clock = Instant.now()
         var refusing = true

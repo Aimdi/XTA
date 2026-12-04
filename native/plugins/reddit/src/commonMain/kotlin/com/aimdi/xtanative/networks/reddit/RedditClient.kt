@@ -270,11 +270,7 @@ class RedditClient(
     private fun publicFailure(worst: Exception?, name: String): Exception {
         worst ?: return unreadable("No public route served r/$name")
         val code = (worst as? NetworkRequestException)?.code?.takeIf { it == 403 || it == 429 }
-        return if (code != null && worst.message.orEmpty().startsWith("HTTP $code")) {
-            refused(code, "HTTP $code from both public hosts", worst.retryAt)
-        } else {
-            worst
-        }
+        return if (code != null && worst.message.orEmpty().startsWith("HTTP $code")) refused(code, "HTTP $code from both public hosts", worst.retryAt) else worst
     }
 
     /**

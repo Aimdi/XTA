@@ -150,6 +150,13 @@ class BackupRestoreTest {
     }
 
     @Test
+    fun aSyncKeepsTheDevicesOwnSignInsAndGainsTheOthers() {
+        val restored = BackupRestore.session(session, backup(), keepsSignIns = true)
+        assertEquals(session.accounts.first { it.id == "c1" }, restored.accounts.first { it.id == "c1" }, "the device's own session stays")
+        assertEquals(setOf("c2", "c1", "nocookie"), restored.accounts.map { it.id }.toSet(), "one the device lacks arrives")
+    }
+
+    @Test
     fun groupsKeepTheirMembersAndGainTheBackupsAndTheirNesting() {
         val restored = BackupRestore.session(session, backup())
         assertEquals(listOf("g1", "g0"), restored.groups.map { it.id }.sorted().reversed())

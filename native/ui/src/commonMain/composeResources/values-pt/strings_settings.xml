@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Remove rastreadores e parâmetros inúteis antes de abrir ou partilhar uma ligação</string>
     <string name="settings_disable_screenshots">Desativar capturas de ecrã</string>
     <string name="settings_disable_screenshots_hint">Previne que sejam feitas capturas de ecrã. Isso pode não funcionar em todos os aparelhos.</string>
+    <string name="settings_app_lock">Bloquear a aplicação</string>
+    <string name="settings_app_lock_hint">Pedir a impressão digital, o rosto ou o bloqueio de ecrã ao abrir a XTA. Requer um bloqueio de ecrã neste dispositivo.</string>
     <string name="settings_default_tab">Guia padrão</string>
     <string name="settings_default_tab_description">Qual guia é mostrada quando a app é aberta</string>
     <string name="settings_default_feed_tab">Separador de feed predefinido</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">As imagens e os vídeos só são carregados ao tocar-lhes, para poupar dados móveis.</string>
     <string name="settings_load_manually_description_desktop">As imagens e os vídeos só são carregados ao clicar neles, para poupar dados.</string>
     <string name="settings_save_bandwidth">Economize largura de banda com imagens menores</string>
+    <string name="settings_save_data_mobile">Poupar dados em redes móveis</string>
+    <string name="settings_save_data_mobile_description">Com dados móveis ou numa rede Wi-Fi limitada, as imagens são carregadas com qualidade inferior e os vídeos e GIF só são reproduzidos após um toque</string>
     <string name="settings_quality_low">Baixa</string>
     <string name="settings_quality_medium">Média</string>
     <string name="settings_quality_high">Alta</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Limpar a cache de imagens?</string>
     <string name="settings_image_cache_clear_description">As imagens voltam a ser transferidas da próxima vez que as vir.</string>
     <string name="settings_image_cache_clear">Limpar</string>
+    <string name="settings_video_cache">Cache de vídeos</string>
+    <string name="settings_video_cache_size">%1$s neste dispositivo. Ao atingir %2$s, os vídeos mais antigos dão lugar.</string>
+    <string name="settings_video_cache_clear_question">Limpar a cache de vídeos?</string>
+    <string name="settings_video_cache_clear_description">Os vídeos serão transferidos de novo da próxima vez que os reproduzir.</string>
     <string name="settings_unable_to_import">Não foi possível importar</string>
     <string name="settings_import_unsupported">Esta cópia de segurança foi criada por uma versão mais recente do XTA. Atualiza a aplicação e importa-a novamente.</string>
     <string name="settings_imported">Dados importados com sucesso</string>

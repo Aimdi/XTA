@@ -131,4 +131,8 @@
     <string name="posts_mute_confirm">Isilarazi</string>
     <string name="posts_export_markdown">Gorde Markdown gisa…</string>
     <string name="posts_export_html">Gorde inprimatzeko orri gisa…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="one">Erantzun %1$d ezkutatuta</item>
+        <item quantity="other">%1$d erantzun ezkutatuta</item>
+    </plurals>
 </resources>

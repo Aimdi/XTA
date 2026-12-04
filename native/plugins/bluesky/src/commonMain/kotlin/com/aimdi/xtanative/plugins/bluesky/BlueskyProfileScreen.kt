@@ -169,6 +169,7 @@ internal fun BlueskyProfileScreen(app: BlueskyApp, actor: String) {
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
             val columns = BlueskyMediaGrid.columns(maxWidth.value)
+            val hidesSensitive by app.prefs.hidesSensitive.collectAsState()
             val refresh = {
                 profile.load()
                 pages?.refresh()
@@ -191,7 +192,7 @@ internal fun BlueskyProfileScreen(app: BlueskyApp, actor: String) {
                         stickyHeader(key = "tabs") { Tabs(tab, selectTab) }
                         when {
                             tab == ProfileTab.LIKES -> likedRows(app, shown)
-                            tab == ProfileTab.MEDIA && pages != null -> mediaRows(app, paged, pages, columns, noPosts)
+                            tab == ProfileTab.MEDIA && pages != null -> mediaRows(app, paged, pages, columns, hidesSensitive, noPosts)
                             tab == ProfileTab.POSTS && pages != null -> postRows(app, profile, state, paged, pages, noPosts)
                             pages != null -> pagedRows(paged, pages, key = { it.uri }, problemText = { pluginString(errorText(it)) }, empty = noPosts) { post -> PostRow(app, post) }
                         }
@@ -341,9 +342,20 @@ private fun LazyListScope.likedRows(app: BlueskyApp, profile: BlueskyProfile) {
     }
 }
 
-/** The Media tab: a grid of the posts with media, [columns] across, read page by page as the list is. */
-private fun LazyListScope.mediaRows(app: BlueskyApp, paged: PagedState<BlueskyPost>, pages: PagedItems<BlueskyPost>, columns: Int, empty: String) {
-    val rows = BlueskyMediaGrid.rows(paged.items, columns)
+/**
+ * The Media tab: a grid of the posts with media, [columns] across, read page
+ * by page as the list is; sensitive media covered while the reader hides it
+ * ([hidesSensitive]).
+ */
+private fun LazyListScope.mediaRows(
+    app: BlueskyApp,
+    paged: PagedState<BlueskyPost>,
+    pages: PagedItems<BlueskyPost>,
+    columns: Int,
+    hidesSensitive: Boolean,
+    empty: String,
+) {
+    val rows = BlueskyMediaGrid.rows(paged.items, columns, hidesSensitive)
     val starts = rows.associateBy { it.first().post.uri }
     pagedRows(paged, pages, key = { it.uri }, problemText = { pluginString(errorText(it)) }, empty = empty) { post ->
         starts[post.uri]?.let { row -> MediaGridRow(app, row, columns) }

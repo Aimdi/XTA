@@ -341,6 +341,7 @@
     <string name="related">Gerelateerde werken</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Opnieuw</string>
+    <string name="load_more">Meer laden</string>
     <string name="reveal">Tonen</string>
     <string name="saucenao_another">Kies een andere afbeelding</string>
     <string name="saucenao_empty">Geen Pixiv-werken komen overeen met deze afbeelding</string>
@@ -506,4 +507,5 @@
     <string name="swipe_works_desktop">Tussen werken bladeren</string>
     <string name="swipe_works_description_desktop">Scrol opzij naar het volgende werk in de lijst. Bij werken met meerdere pagina’s scrol je door voorbij de eerste of laatste pagina.</string>
     <string name="reader_right_to_left_description_desktop">Mangapagina’s slaan op zijn Japans om: de volgende pagina komt van links, en ← gaat verder</string>
+    <string name="save_to_folder">Opslaan in map…</string>
 </resources>

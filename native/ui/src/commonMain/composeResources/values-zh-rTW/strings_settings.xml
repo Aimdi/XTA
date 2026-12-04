@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">開啟或分享連結前去掉追蹤器和多餘參數</string>
     <string name="settings_disable_screenshots">停用螢幕截圖</string>
     <string name="settings_disable_screenshots_hint">防止螢幕截圖。此功能可能不適用於所有裝置。</string>
+    <string name="settings_app_lock">鎖定應用程式</string>
+    <string name="settings_app_lock_hint">開啟 XTA 時要求驗證指紋、臉部或螢幕鎖定。此裝置需已設定螢幕鎖定。</string>
     <string name="settings_default_tab">預設分頁</string>
     <string name="settings_default_tab_description">開啟應用程式時顯示的分頁</string>
     <string name="settings_default_feed_tab">預設動態分頁</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">為節省行動數據，圖片和影片在點按前不會載入。</string>
     <string name="settings_load_manually_description_desktop">為節省數據用量，圖片和影片在按一下前不會載入。</string>
     <string name="settings_save_bandwidth">使用較小的圖片以節省頻寬</string>
+    <string name="settings_save_data_mobile">在行動網路下節省數據用量</string>
+    <string name="settings_save_data_mobile_description">使用行動數據或計量付費的 Wi-Fi 網路時，圖片會以較低畫質載入，影片和 GIF 需輕觸後才會播放</string>
     <string name="settings_quality_low">低</string>
     <string name="settings_quality_medium">中</string>
     <string name="settings_quality_high">高</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">清除圖片快取？</string>
     <string name="settings_image_cache_clear_description">下次查看時會重新下載圖片。</string>
     <string name="settings_image_cache_clear">清除</string>
+    <string name="settings_video_cache">影片快取</string>
+    <string name="settings_video_cache_size">此裝置上已使用 %1$s。達到 %2$s 後，最舊的影片會被清除。</string>
+    <string name="settings_video_cache_clear_question">清除影片快取？</string>
+    <string name="settings_video_cache_clear_description">下次播放時會重新下載影片。</string>
     <string name="settings_unable_to_import">無法匯入</string>
     <string name="settings_import_unsupported">此備份由較新版本的 XTA 建立。請先更新應用程式，再重新匯入。</string>
     <string name="settings_imported">資料匯入成功</string>

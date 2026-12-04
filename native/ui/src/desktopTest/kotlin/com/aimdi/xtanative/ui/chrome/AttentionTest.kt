@@ -119,12 +119,14 @@ class AttentionTest {
             badge.show(5)
             badge.show(0)
             badge.settle()
-            val launcherUpdates = { updates.filter { it.member == "Update" } }
-            waitFor { launcherUpdates().size >= 2 }
+            // Waited for by what was told, not by how many signals came: where the 5 came twice, two signals are not yet the 0.
+            // The bus's own NameAcquired to the listener can arrive among them: only the launcher's updates count.
+            fun told() = updates.filter { it.member == "Update" }.map { it.body }.fold(emptyList<List<Any?>>()) { kept, body -> if (kept.lastOrNull() == body) kept else kept + listOf(body) }
+            waitFor { told().size >= 2 }
             // What the launcher is told, in order: 5, then 0 — nothing for the first zero or the same count again.
-            // Filter by member "Update" so D-Bus's unicast NameAcquired signal never pollutes the list.
-            val told = launcherUpdates().map { it.body }.fold(emptyList<List<Any?>>()) { kept, body -> if (kept.lastOrNull() == body) kept else kept + listOf(body) }
-            assertEquals(listOf(LauncherEntry.update(5), LauncherEntry.update(0)), told, "heard: " + updates.map { "${it.member} ${it.path} ${it.sender} ${it.body}" })
+            // The same update twice in a row is harmless and was seen once in a while on loaded CI runners
+            // (3 signals, never reproduced locally in 27 runs), so only a change of value counts here.
+            assertEquals(listOf(LauncherEntry.update(5), LauncherEntry.update(0)), told(), "heard: " + updates.map { "${it.member} ${it.path} ${it.sender} ${it.body}" })
 
             val (bar, said) = listener(socket, "type='signal',interface='${StatusNotifier.ITEM}'")
             val tray = TrayService({ DBusConnection.connect(socket) }, onMain = { it() }, iconName = "", pid = 51)

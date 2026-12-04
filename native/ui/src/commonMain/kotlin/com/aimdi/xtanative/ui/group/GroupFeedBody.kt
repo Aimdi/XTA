@@ -16,6 +16,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -45,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -80,7 +82,6 @@ import com.aimdi.xtanative.ui.feed.FeedThread
 import com.aimdi.xtanative.ui.feed.FeedThreadRow
 import com.aimdi.xtanative.ui.feed.MediaFoot
 import com.aimdi.xtanative.ui.feed.NewPostsPill
-import com.aimdi.xtanative.ui.feed.threadsAround
 import com.aimdi.xtanative.ui.feed.Placed
 import com.aimdi.xtanative.ui.feed.PluginPostRow
 import com.aimdi.xtanative.ui.feed.PluginPostsOnly
@@ -90,6 +91,7 @@ import com.aimdi.xtanative.ui.feed.SourcedPost
 import com.aimdi.xtanative.ui.feed.rememberFeedLayout
 import com.aimdi.xtanative.ui.feed.rememberNearEnd
 import com.aimdi.xtanative.ui.feed.rememberRunningPlugins
+import com.aimdi.xtanative.ui.feed.threadsAround
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.close
 import com.aimdi.xtanative.ui.generated.resources.groups_catch_up_end
@@ -159,6 +161,7 @@ fun GroupFeedBody(
     toTop: Int = 0,
     keep: ((XThread) -> Boolean)? = null,
 ) {
+    com.aimdi.xtanative.ui.StartSteps.reached("group feed")
     // Also for the place kept as the feed goes, which maps back to the feed's own threads.
     val shaped by rememberUpdatedState(remember(feed, keep) { ShapedFeed.of(feed, keep) })
     val state = shaped.state
@@ -220,7 +223,7 @@ fun GroupFeedBody(
             FeedShows.MEDIA -> FeedMediaGrid(
                 threads,
                 canLoadMore = run.shown.canLoadMore && run.moreProblem == null && !run.fromCache && !run.refreshing,
-                foot = MediaFoot(run.loadingMore, run.moreProblem) { vm.retryMore() },
+                foot = MediaFoot(run.loadingMore, run.moreProblem, onContinue = (vm::continuePastPause).takeIf { run.shown.stops.canContinue }) { vm.retryMore() },
                 actions = actions,
                 list = media,
                 contentPadding = contentPadding,
@@ -411,9 +414,9 @@ private fun UnrelatedPill(vm: GroupFeedViewModel) {
             text = {
                 Column {
                     Text(stringResource(Res.string.groups_feed_unrelated))
-                    Row(Modifier.padding(top = 16.dp).clickable { never = !never }, verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(checked = never, onCheckedChange = { never = it })
-                        Text(stringResource(Res.string.groups_never_show_again))
+                    Row(Modifier.fillMaxWidth().padding(top = 16.dp).heightIn(min = 48.dp).toggleable(value = never, role = Role.Checkbox, onValueChange = { never = it }), verticalAlignment = Alignment.CenterVertically) {
+                        Checkbox(checked = never, onCheckedChange = null)
+                        Text(stringResource(Res.string.groups_never_show_again), modifier = Modifier.padding(start = 12.dp))
                     }
                 }
             },

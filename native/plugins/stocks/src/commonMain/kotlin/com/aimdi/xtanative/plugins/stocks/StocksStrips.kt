@@ -155,14 +155,17 @@ private fun ReelFigures(quote: TickerQuote?, state: StockRowState) {
 /**
  * The price strip at the foot of an X post that names tickers
  * (cashtag_quotes.dart), set in 16 dp from the start as XTA sets it, with a
- * hairline above and below: each of its first cashtags with the day's line,
- * the price and the move, on one line that scrolls sideways. A tap opens
- * the ticker's page.
+ * hairline above and below: each of its first cashtags that has a price
+ * ([Cashtags.priced]) with the day's line, the price and the move, on one
+ * line that scrolls sideways. A tap opens the ticker's page. Nothing is
+ * drawn, and no price asked for, while the reader has the strips switched
+ * off ([StocksApp.strips]); nothing either when no cashtag has a price.
  */
 @Composable
 internal fun CashtagStrip(app: StocksApp, symbols: List<String>) {
+    val on by app.strips.collectAsState()
     val shown = remember(symbols) { symbols.take(Cashtags.STRIP_LIMIT) }
-    if (shown.isEmpty()) return
+    if (!on || shown.isEmpty()) return
     // A cashtag whose token the reader watches by its contract is priced as that token, not as whatever else shares its letters.
     val watched by app.watchlist.state.collectAsState()
     val tokens = remember(shown, watched) { shown.mapNotNull { symbol -> watched?.assetForCashtag(symbol)?.let { symbol to it } }.toMap() }
@@ -174,7 +177,8 @@ internal fun CashtagStrip(app: StocksApp, symbols: List<String>) {
     val markets by app.crypto.markets.collectAsState()
     val priced = quotes.quotes - tokens.keys + tokens.mapNotNull { (symbol, asset) -> markets.markets[asset.id]?.let { symbol to it.quote } }
     val failed = quotes.failed - tokens.keys + tokens.filterValues { it.id in markets.failed }.keys
-    val entries = Cashtags.entries(shown, priced, failed, Instant.now())
+    val entries = Cashtags.priced(Cashtags.entries(shown, priced, failed, Instant.now()))
+    if (entries.isEmpty()) return
     val line = MaterialTheme.colorScheme.outlineVariant
     Column(Modifier.padding(start = 16.dp, top = 8.dp)) {
         Hairline()
@@ -188,7 +192,7 @@ internal fun CashtagStrip(app: StocksApp, symbols: List<String>) {
     }
 }
 
-/** `AAPL ⌇ 344.63 −1.23%`: a grey bar while it loads, "No price" without one, a closed market in the secondary colour. */
+/** `AAPL ⌇ 344.63 −1.23%`, a closed market in the secondary colour; the strip draws only entries with a price. */
 @Composable
 private fun CashtagEntryView(entry: CashtagEntry, first: Boolean, onTap: () -> Unit) {
     val label = (listOf("$" + entry.symbol) + spokenFigures(entry.quote, entry.state, Instant.now(), window = false, closeDay = false)).joinToString(", ")

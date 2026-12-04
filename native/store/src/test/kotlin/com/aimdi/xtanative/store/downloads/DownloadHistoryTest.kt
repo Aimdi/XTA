@@ -37,10 +37,11 @@ class DownloadHistoryTest {
         val file = File(dir.root, "downloads/history.json")
         file.writeText("""{"version":1,"entries":[null,{},${entry("valid").toJson()},${entry("valid").toJson()}]}""")
         assertEquals(listOf("valid"), history.read().map { it.id })
+        // Not empty: the queue writes nothing over a history it could not read.
         file.writeText("x".repeat(2_000_001))
-        assertTrue(history.read().isEmpty())
+        assertTrue(runCatching { history.read() }.exceptionOrNull() is java.io.IOException)
         file.writeText("""{"version":2,"entries":[]}""")
-        assertTrue(history.read().isEmpty())
+        assertTrue(runCatching { history.read() }.exceptionOrNull() is java.io.IOException)
     }
 
     @Test

@@ -428,8 +428,12 @@ private fun MediaStrip(postId: String, media: List<NoteMedia>, enabled: Boolean,
                 } else {
                     Icon(if (item.isVideo) SavedIcons.Videocam else SavedIcons.AttachMedia, contentDescription = item.name, modifier = Modifier.align(Alignment.Center))
                 }
-                FilledTonalIconButton(onClick = { onRemove(item.id) }, enabled = enabled, modifier = Modifier.align(Alignment.TopEnd).size(32.dp)) {
-                    Icon(Icons.Filled.Close, stringResource(Res.string.saved_note_remove_media), modifier = Modifier.size(16.dp))
+                Box(Modifier.align(Alignment.TopEnd)) {
+                    IconTip(stringResource(Res.string.saved_note_remove_media)) {
+                        FilledTonalIconButton(onClick = { onRemove(item.id) }, enabled = enabled, modifier = Modifier.size(32.dp)) {
+                            Icon(Icons.Filled.Close, stringResource(Res.string.saved_note_remove_media), modifier = Modifier.size(16.dp))
+                        }
+                    }
                 }
             }
         }

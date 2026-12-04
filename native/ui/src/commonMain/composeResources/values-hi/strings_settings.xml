@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">लिंक खोलने या साझा करने से पहले ट्रैकर और फालतू पैरामीटर हटा देता है</string>
     <string name="settings_disable_screenshots">स्क्रीनशॉट अक्षम करें</string>
     <string name="settings_disable_screenshots_hint">स्क्रीनशॉट लेने से रोकें। यह सभी उपकरणों पर काम नहीं कर सकता।</string>
+    <string name="settings_app_lock">ऐप लॉक करें</string>
+    <string name="settings_app_lock_hint">XTA खोलने पर फ़िंगरप्रिंट, चेहरा या स्क्रीन लॉक माँगें। इसके लिए इस डिवाइस पर स्क्रीन लॉक होना ज़रूरी है।</string>
     <string name="settings_default_tab">डिफ़ॉल्ट टैब</string>
     <string name="settings_default_tab_description">ऐप खुलने पर कौन सा टैब दिखाया जाता है</string>
     <string name="settings_default_feed_tab">डिफ़ॉल्ट फ़ीड टैब</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">मोबाइल डेटा बचाने के लिए छवियाँ और वीडियो तब तक लोड नहीं होंगे जब तक आप उन्हें टैप न करें।</string>
     <string name="settings_load_manually_description_desktop">डेटा बचाने के लिए छवियाँ और वीडियो तब तक लोड नहीं होंगे जब तक आप उन पर क्लिक न करें।</string>
     <string name="settings_save_bandwidth">छोटी छवियों से बैंडविड्थ बचाएं</string>
+    <string name="settings_save_data_mobile">मोबाइल नेटवर्क पर डेटा बचाएं</string>
+    <string name="settings_save_data_mobile_description">मोबाइल डेटा या सीमित डेटा वाले वाई-फ़ाई नेटवर्क पर, तस्वीरें कम क्वालिटी में लोड होती हैं और वीडियो व GIF टैप करने पर ही चलते हैं</string>
     <string name="settings_quality_low">कम</string>
     <string name="settings_quality_medium">मध्यम</string>
     <string name="settings_quality_high">उच्च</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">इमेज कैश साफ़ करें?</string>
     <string name="settings_image_cache_clear_description">अगली बार देखने पर तस्वीरें फिर से डाउनलोड होंगी।</string>
     <string name="settings_image_cache_clear">साफ़ करें</string>
+    <string name="settings_video_cache">वीडियो कैश</string>
+    <string name="settings_video_cache_size">इस डिवाइस पर %1$s। %2$s तक पहुँचने पर सबसे पुराने वीडियो हटा दिए जाते हैं।</string>
+    <string name="settings_video_cache_clear_question">वीडियो कैश साफ़ करें?</string>
+    <string name="settings_video_cache_clear_description">अगली बार चलाने पर वीडियो फिर से डाउनलोड होंगे।</string>
     <string name="settings_unable_to_import">आयात नहीं किया जा सका</string>
     <string name="settings_import_unsupported">यह बैकअप XTA के नए संस्करण से बनाया गया है। ऐप अपडेट करें, फिर इसे दोबारा आयात करें।</string>
     <string name="settings_imported">डेटा सफलतापूर्वक आयात किया गया</string>

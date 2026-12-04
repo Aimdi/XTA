@@ -33,7 +33,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.core.x.model.XPost
@@ -46,9 +49,11 @@ import com.aimdi.xtanative.ui.common.RingedFocus
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.keyboardFocusRing
 import com.aimdi.xtanative.ui.common.onSecondaryClick
+import com.aimdi.xtanative.ui.common.rememberSwitchedHaptics
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.saved_like
 import com.aimdi.xtanative.ui.generated.resources.saved_save_here
+import com.aimdi.xtanative.ui.generated.resources.saved_save_to_folder
 import com.aimdi.xtanative.ui.generated.resources.saved_unlike
 import com.aimdi.xtanative.ui.generated.resources.saved_unsave
 import com.aimdi.xtanative.ui.plugins.CountButton
@@ -179,7 +184,7 @@ internal fun DeviceSaveButton(post: XPost, modifier: Modifier, tint: Color) {
 @Composable
 internal fun KeepableSaveButton(item: Keepable, modifier: Modifier, tint: Color) = KeepableSaveButton(item.id, modifier, tint) { item }
 
-/** [KeepableSaveButton] of the post [id], made [item] only once it is pressed. */
+/** [KeepableSaveButton] of the post [id], made [item] only once it is pressed; a tap ticks, while Haptic feedback is on. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun KeepableSaveButton(id: String, modifier: Modifier, tint: Color, item: () -> Keepable) {
@@ -195,6 +200,8 @@ internal fun KeepableSaveButton(id: String, modifier: Modifier, tint: Color, ite
     val still = LocalReducedMotion.current || quietActions()
     val hit = remember { HitArea() }
     val presses = remember { MutableInteractionSource() }
+    val haptics = rememberSwitchedHaptics()
+    val folders = stringResource(Res.string.saved_save_to_folder)
     // The keyboard's focus: the accent's ring round its round, as on an icon button, not an accent disc.
     RingedFocus {
         Box(
@@ -206,6 +213,7 @@ internal fun KeepableSaveButton(id: String, modifier: Modifier, tint: Color, ite
                 .combinedClickable(
                     role = Role.Button,
                     onClickLabel = label,
+                    onLongClickLabel = folders,
                     indication = null,
                     interactionSource = presses,
                     onClick = {
@@ -213,11 +221,14 @@ internal fun KeepableSaveButton(id: String, modifier: Modifier, tint: Color, ite
                             pop.snapTo(0f)
                             pop.animateTo(1f, tween(BOOKMARK_POP_MILLIS, easing = LinearEasing))
                         }
+                        haptics.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                         switch.tap()
                         Keeping.toggleSave(keeper, item())
                     },
                     onLongClick = { sheetFor = item() },
                 )
+                // Saved or not, as the filled bookmark shows it.
+                .semantics { selected = saved }
                 .then(hit.inner)
                 .size(40.dp)
                 .clip(CircleShape)
@@ -273,6 +284,7 @@ internal fun DeviceLikeButton(post: XPost, modifier: Modifier, tint: Color, coun
             label = label,
             tint = if (liked) active else rest,
             onLongClick = null,
+            on = liked,
             onClick = {
                 scope.launch {
                     burst.snapTo(0f)

@@ -8,6 +8,12 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <!-- Downloads go on when the app is left, and say in a notification how far they are; Android 13 asks
+         the reader before it shows that one, the first time something is downloaded. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Settings › General › Lock the app asks the phone for the fingerprint, face or screen lock it knows. -->
+    <uses-permission android:name="android.permission.USE_BIOMETRIC" />
 
     <queries>
         <!-- Settings › General › Open links in: the browsers to pick from. -->
@@ -35,9 +41,14 @@
         <!-- A video full screen turns the screen to its shape and may shrink into picture-in-picture, as in XTA:
              the activity takes those changes itself, so what plays goes on through them. So it does a new text
              size, display size, dark mode or keyboard, which the screens follow as they draw (MainActivity).
-             A new language still makes the activity again: the screens' strings are looked up anew only then. -->
+             A new language still makes the activity again: the screens' strings are looked up anew only then.
+             One activity, in one task (singleTask): a link, shared or selected text or a shortcut that arrives
+             while the app is open reaches the screens already there (onNewIntent, which the screens listen
+             to), rather than a second copy of the app over them or inside the app it came from; a video in
+             picture-in-picture comes back full screen with it, as Android's guide for it asks. -->
         <activity
             android:name=".MainActivity"
+            android:launchMode="singleTask"
             android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|fontScale|screenLayout|density|uiMode"
             android:exported="true"
             android:supportsPictureInPicture="true"
@@ -46,9 +57,18 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- A long press on the icon offers the search, Saved and Subscriptions: published by the activity
+                 (IconShortcuts), as shortcuts declared here would clear the open app's screens each time. -->
             <!-- Text shared from another app: an X link opens its post, another link its page, anything else is searched. -->
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:mimeType="text/plain" />
+            </intent-filter>
+            <!-- Text selected in another app: its menu offers "Search in XTA", which reads the text as shared text
+                 is read (a link opens what it names, words are searched) and hands nothing back. -->
+            <intent-filter android:label="@string/process_text_search">
+                <action android:name="android.intent.action.PROCESS_TEXT" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <data android:mimeType="text/plain" />
             </intent-filter>
@@ -88,6 +108,12 @@
                 <data android:host="pixiv.me" />
             </intent-filter>
         </activity>
+        <!-- The lock page over the screens (Settings › General › Lock the app). -->
+        <activity
+            android:name=".LockActivity"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|fontScale|screenLayout|density|uiMode"
+            android:excludeFromRecents="false"
+            android:exported="false" />
         <!-- Keeps reading aloud and a podcast playing when the app is left, with the media notification
              (XTA's audio_service AudioService); its buttons come back through the receiver, and a headset's
              buttons too, as XTA's MediaButtonReceiver takes them. -->
@@ -95,6 +121,15 @@
             android:name="com.aimdi.xtanative.ui.media.PlaybackService"
             android:exported="false"
             android:foregroundServiceType="mediaPlayback" />
+        <!-- Keeps files arriving when the app is left, with the downloads' notification. -->
+        <service
+            android:name="com.aimdi.xtanative.ui.downloads.DownloadsService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+        <!-- The downloads notification's Cancel. -->
+        <receiver
+            android:name="com.aimdi.xtanative.ui.downloads.DownloadsCancel"
+            android:exported="false" />
         <receiver
             android:name="com.aimdi.xtanative.ui.media.PlaybackButtons"
             android:exported="true">

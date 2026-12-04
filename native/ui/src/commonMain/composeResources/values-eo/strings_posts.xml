@@ -131,4 +131,8 @@
     <string name="posts_mute_confirm">Silentigi</string>
     <string name="posts_export_markdown">Konservi kiel Markdown…</string>
     <string name="posts_export_html">Konservi kiel presebla paĝo…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="one">%1$d respondo kaŝita</item>
+        <item quantity="other">%1$d respondoj kaŝitaj</item>
+    </plurals>
 </resources>

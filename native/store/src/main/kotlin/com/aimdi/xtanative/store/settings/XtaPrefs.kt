@@ -47,6 +47,9 @@ object SecretPrefs {
         // The pages saved to this device's storage, which another device does not have.
         PixivPrefs.downloadIndex,
         EhViewerPrefs.cookies, TikTokPrefs.cookies, InstagramPrefs.cookies,
+        // Whether this device sends its sign-ins to the WebDAV server is this device's reader's choice, and when it last
+        // synced is this device's: synced with the settings, another device's switch would send sign-ins nobody here chose to.
+        DataPrefs.webDavIncludeAccounts, DataPrefs.webDavLastSyncAt,
     // How this device reaches the network, which another device need not share.
     ).plus(DesktopPrefs.proxy).mapTo(HashSet()) { it.key }
 

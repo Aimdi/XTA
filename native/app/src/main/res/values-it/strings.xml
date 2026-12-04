@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">XTA Native</string>
+    <string name="shortcut_search">Ricerca</string>
+    <string name="shortcut_saved">Salvati</string>
+    <string name="shortcut_subscriptions">Iscrizioni</string>
+    <string name="process_text_search">Cerca in XTA</string>
+</resources>

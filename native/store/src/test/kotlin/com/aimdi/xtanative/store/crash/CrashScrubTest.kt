@@ -49,6 +49,12 @@ class CrashScrubTest {
     }
 
     @Test
+    fun aPickedFolderAndTheDevicesStorageGo() {
+        val text = scrubbed("SecurityException: No access to content://com.android.externalstorage.documents/tree/primary%3ADCIM%2FTrip (file:///storage/emulated/0/DCIM/Trip/a.jpg) at /storage/emulated/0/Download/Trip/b.mp4: denied")
+        assertEquals("SecurityException: No access to content://[path] (file://[path]) at [storage]: denied", text)
+    }
+
+    @Test
     fun addressesKeepOnlyAKnownHost() {
         assertEquals(
             "failed: https://x.com/[path] and http://[host]",

@@ -348,6 +348,15 @@ class MastodonParserTest {
     // ---- Misskey ----
 
     @Test
+    fun aMisskeyFileMarkedSensitiveCoversItsNoteWithoutAWarning() {
+        val json = """[{"id":"s1","createdAt":"2026-08-01T09:00:00.000Z","text":"look","user":{"username":"neo","host":null},
+            "files":[{"id":"f","type":"image/png","isSensitive":true,"url":"https://misskey.io/files/f.png","comment":"a cat"}]}]"""
+        val note = MastodonParser.misskeyNotes(J.parse(json), "https://misskey.io").single()
+        assertTrue(note.sensitive)
+        assertEquals("a cat", note.media.single().description)
+    }
+
+    @Test
     fun misskeyNotesReadOntoPosts() {
         val notes = MastodonParser.misskeyNotes(fixture("misskey_notes.json"), "https://misskey.io")
         assertEquals(listOf("9x1", "9x0", "9x3", "9x4"), notes.map { it.id }, "an empty note and ones without an id or a user are dropped")
@@ -358,7 +367,13 @@ class MastodonParserTest {
         assertEquals("hello from misskey", note.text)
         assertEquals("cats", note.spoilerText)
         assertTrue(note.sensitive)
-        assertEquals(listOf("https://misskey.io/files/thumb-f1.webp", "https://misskey.io/files/f2.mp4"), note.media.map { it.url })
+        assertEquals(
+            listOf("https://misskey.io/files/thumb-f1.webp", "https://misskey.io/files/f2.mp4", "https://misskey.io/files/f3.png"),
+            note.media.map { it.url },
+            "a file with no thumbnail is shown by itself",
+        )
+        assertEquals("https://misskey.io/files/f1.jpg", note.media[0].originalUrl, "an image opens at its full size")
+        assertEquals("https://misskey.io/files/f2.mp4", note.media[1].videoUrl, "a video plays")
         assertEquals(4L, note.favouritesCount, "reactions are its likes")
         assertEquals(listOf(2L, 4L), listOf(note.repliesCount, note.reblogsCount))
         assertEquals("https://misskey.io/notes/9x1", note.url)

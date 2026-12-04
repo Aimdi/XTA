@@ -341,6 +341,7 @@
     <string name="related">相關作品</string>
     <string name="resolution">%1$d × %2$d 像素</string>
     <string name="retry">重試</string>
+    <string name="load_more">載入更多</string>
     <string name="reveal">顯示</string>
     <string name="saucenao_another">選擇其他圖片</string>
     <string name="saucenao_empty">沒有與這張圖片相符的 Pixiv 作品</string>
@@ -506,4 +507,5 @@
     <string name="swipe_works_desktop">在作品間切換</string>
     <string name="swipe_works_description_desktop">橫向捲動到清單中的下一個作品。多頁作品中，越過第一頁或最後一頁繼續捲動。</string>
     <string name="reader_right_to_left_description_desktop">漫畫依日式翻頁：下一頁從左側出現，← 向前翻</string>
+    <string name="save_to_folder">儲存到資料夾…</string>
 </resources>

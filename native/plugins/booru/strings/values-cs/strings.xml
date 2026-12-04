@@ -201,4 +201,5 @@
     <string name="show_tab_description">Přidá Booru do spodní navigace, když je zásuvný modul zapnutý</string>
     <string name="in_home_feed">Zobrazovat na hlavní nástěnce</string>
     <string name="in_home_feed_description">Přimíchá příspěvky ze sledovaných štítků do „Sleduji“ a „Pro tebe“</string>
+    <string name="save_to_folder">Uložit do složky…</string>
 </resources>

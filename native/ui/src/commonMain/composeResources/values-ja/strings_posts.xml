@@ -129,4 +129,7 @@ Click to show more..</string>
     <string name="posts_mute_confirm">ミュート</string>
     <string name="posts_export_markdown">Markdown で保存…</string>
     <string name="posts_export_html">印刷用ページとして保存…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="other">%1$d件の返信を非表示中</item>
+    </plurals>
 </resources>

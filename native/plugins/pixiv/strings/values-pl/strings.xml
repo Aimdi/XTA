@@ -341,6 +341,7 @@
     <string name="related">Podobne prace</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Ponów</string>
+    <string name="load_more">Wczytaj więcej</string>
     <string name="reveal">Pokaż</string>
     <string name="saucenao_another">Wybierz inny obraz</string>
     <string name="saucenao_empty">Żadne dzieło z Pixiv nie pasuje do tego obrazu</string>
@@ -506,4 +507,5 @@
     <string name="swipe_works_desktop">Przechodzenie między pracami</string>
     <string name="swipe_works_description_desktop">Przewiń w bok do następnej pracy na liście. W pracach z wieloma stronami przewijaj dalej za pierwszą lub ostatnią stronę.</string>
     <string name="reader_right_to_left_description_desktop">Strony mangi przewracają się po japońsku: następna strona przychodzi z lewej, a ← idzie dalej</string>
+    <string name="save_to_folder">Zapisz w folderze…</string>
 </resources>

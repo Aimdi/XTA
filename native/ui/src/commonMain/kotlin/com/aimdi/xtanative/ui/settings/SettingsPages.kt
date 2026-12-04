@@ -11,12 +11,14 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
@@ -46,9 +48,12 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aimdi.xtanative.core.feed.MuteList
 import com.aimdi.xtanative.store.crash.CrashReportResult
 import com.aimdi.xtanative.store.crash.CrashReporter
 import com.aimdi.xtanative.store.downloads.DownloadDestination
@@ -76,19 +81,18 @@ import com.aimdi.xtanative.store.settings.StocksPrefs
 import com.aimdi.xtanative.store.settings.ThemeAccent
 import com.aimdi.xtanative.store.settings.ThemeBackground
 import com.aimdi.xtanative.store.settings.ThemePrefs
-import com.aimdi.xtanative.ui.media.ReaderIcons
+import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.posts_muted_reason
 import com.aimdi.xtanative.ui.generated.resources.settings_mute_list
 import com.aimdi.xtanative.ui.generated.resources.settings_mute_list_description
-import com.aimdi.xtanative.core.feed.MuteList
-import com.aimdi.xtanative.ui.saved.LocalKeeper
-import java.time.Instant
 import com.aimdi.xtanative.ui.generated.resources.settings_start_at_login
 import com.aimdi.xtanative.ui.generated.resources.settings_start_at_login_description
 import com.aimdi.xtanative.ui.links.BrowserPickerRow
+import com.aimdi.xtanative.ui.media.ReaderIcons
 import com.aimdi.xtanative.ui.plugins.currentLanguage
+import com.aimdi.xtanative.ui.saved.LocalKeeper
 import com.aimdi.xtanative.ui.speech.VoiceSettingsSheet
 import com.aimdi.xtanative.ui.theme.Contrast
 import com.aimdi.xtanative.ui.theme.LocalDesignStyle
@@ -97,6 +101,8 @@ import com.aimdi.xtanative.ui.theme.XLook
 import com.aimdi.xtanative.ui.theme.XLookTokens
 import com.aimdi.xtanative.ui.theme.edgeColor
 import com.aimdi.xtanative.ui.theme.systemAccent
+import com.aimdi.xtanative.ui.theme.systemLocale
+import java.time.Instant
 import java.util.Locale
 import kotlin.math.roundToInt
 import kotlinx.coroutines.launch
@@ -104,8 +110,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.aimdi.xtanative.ui.theme.systemLocale
-import com.aimdi.xtanative.ui.common.currentLocale
 
 /** A switch bound to [pref]; [focus] is the control the search opened the page for. */
 @Composable
@@ -177,6 +181,7 @@ internal fun GeneralSettings(title: String, vm: SettingsViewModel, focus: String
             PrefSwitch(settings, GeneralPrefs.cleanLinks, stringResource(Res.string.settings_clean_links), stringResource(Res.string.settings_clean_links_description), vm, focus)
             if (!isDesktop) {
                 PrefSwitch(settings, GeneralPrefs.disableScreenshots, stringResource(Res.string.settings_disable_screenshots), stringResource(Res.string.settings_disable_screenshots_hint), vm, focus)
+                PrefSwitch(settings, GeneralPrefs.appLock, stringResource(Res.string.settings_app_lock), stringResource(Res.string.settings_app_lock_hint), vm, focus)
             }
 
             SettingsDivider()
@@ -427,6 +432,9 @@ internal fun MediaSettings(title: String, vm: SettingsViewModel, focus: String?,
                 label = { qualityLabel(it) },
                 focused = focus == MediaPrefs.imageQuality.key,
             ) { vm.set(MediaPrefs.imageQuality, it) }
+            if (!isDesktop) {
+                PrefSwitch(settings, MediaPrefs.saveDataOnMobile, stringResource(Res.string.settings_save_data_mobile), stringResource(Res.string.settings_save_data_mobile_description), vm, focus)
+            }
             ChoiceRow(
                 stringResource(Res.string.settings_grid_columns),
                 stringResource(Res.string.settings_grid_columns_description),
@@ -643,6 +651,9 @@ internal fun ThemeSettings(title: String, vm: SettingsViewModel, focus: String?,
     }
 }
 
+/** The preview post's handle: a name, the same in every language. */
+private const val PREVIEW_HANDLE = "@xta"
+
 /** Live mini-post preview reflecting active background, palette, accent, font, corners, avatar shape, and density. */
 @Composable
 private fun DesignPreviewCard() {
@@ -673,12 +684,12 @@ private fun DesignPreviewCard() {
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("X", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(Res.string.settings_design_preview_author).take(1), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(Res.string.settings_design_preview_author), style = MaterialTheme.typography.titleMedium)
-                    Text("@xta · 2m", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(PREVIEW_HANDLE, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(stringResource(Res.string.settings_design_preview_body), style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -713,7 +724,7 @@ private fun PalettePicker(selected: DesignPalette, modifier: Modifier = Modifier
             val chosen = palette == selected
             val (lightBg, darkBg) = XLook.palettePreview(palette)
             Column(
-                Modifier.width(ACCENT_TILE + 8.dp).clip(RoundedCornerShape(12.dp)).clickable { onSelect(palette) }.padding(4.dp),
+                Modifier.width(ACCENT_TILE + 8.dp).clip(RoundedCornerShape(12.dp)).selectable(selected = chosen, role = Role.RadioButton) { onSelect(palette) }.padding(4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
@@ -748,7 +759,7 @@ internal fun BackgroundPicker(selected: ThemeBackground, modifier: Modifier = Mo
         ThemeBackground.entries.forEach { background ->
             val chosen = background == selected
             Column(
-                Modifier.weight(1f, fill = false).widthIn(max = BACKGROUND_TILE).fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable { onSelect(background) }.padding(4.dp),
+                Modifier.weight(1f, fill = false).widthIn(max = BACKGROUND_TILE).fillMaxWidth().clip(RoundedCornerShape(12.dp)).selectable(selected = chosen, role = Role.RadioButton) { onSelect(background) }.padding(4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
@@ -794,12 +805,12 @@ internal fun AccentPicker(
     // Each disc in the colour the app gives that accent on this page, as its links and switches show it.
     val tokens = LocalXLook.current.tokens
     FlowRow(modifier.fillMaxWidth().padding(horizontal = PICKER_EDGE, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(PICKER_GAP)) {
-        XLook.offeredAccents(isDesktop, selected).forEach { accent ->
+        XLook.offeredAccents(isDesktop || desktopAccent != null, selected).forEach { accent ->
             val chosen = normalizedCustom == null && accent == selected
             val argb = XLook.readable(XLook.accentArgb(accent, desktopAccent), tokens)
             val swatch = XLook.accentSwatch(accent, desktopAccent, tokens).map(::Color)
             Column(
-                Modifier.width(ACCENT_TILE).clip(RoundedCornerShape(12.dp)).clickable { onSelect(accent) }.padding(vertical = 6.dp),
+                Modifier.width(ACCENT_TILE).clip(RoundedCornerShape(12.dp)).selectable(selected = chosen, role = Role.RadioButton) { onSelect(accent) }.padding(vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
@@ -818,7 +829,7 @@ internal fun AccentPicker(
                 val chosen = normalizedCustom == preset.hex
                 val argb = XLook.readable(preset.argb, tokens)
                 Column(
-                    Modifier.width(ACCENT_TILE).clip(RoundedCornerShape(12.dp)).clickable { onSelectCustom(preset.hex) }.padding(vertical = 6.dp),
+                    Modifier.width(ACCENT_TILE).clip(RoundedCornerShape(12.dp)).selectable(selected = chosen, role = Role.RadioButton) { onSelectCustom(preset.hex) }.padding(vertical = 6.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
@@ -856,11 +867,12 @@ private fun CustomAccentHexRow(savedHex: String, onApply: (String) -> Unit) {
         )
         OutlinedTextField(
             value = input,
-            onValueChange = { if (it.length <= 7) input = it },
+            onValueChange = { if (it.length <= 7 || it.length < input.length) input = it },
             label = { Text(stringResource(Res.string.settings_design_custom_accent)) },
             placeholder = { Text(stringResource(Res.string.settings_design_custom_accent_hint)) },
             singleLine = true,
-            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { normalized?.let(onApply) }),
             modifier = Modifier.weight(1f),
         )
         TextButton(

@@ -36,6 +36,7 @@
     <string name="no_price">Sin precio</string>
     <string name="no_price_reason">La fuente de datos no da ningún precio</string>
     <string name="price_stale">No se pudo actualizar; se muestra el último precio</string>
+    <string name="prices_wait_until">La fuente de precios está ocupada. Los precios vuelven a las %1$s</string>
     <string name="no_results">No hay resultados</string>
     <string name="open">Apertura</string>
     <string name="open_in_browser">Abrir en el navegador</string>
@@ -94,4 +95,5 @@
     <string name="year_low">Mín. 52 sem.</string>
     <string name="all_tickers">Todos</string>
     <string name="live_tickers">En directo · tickers: %1$d</string>
+    <string name="prices_under_posts">Mostrar precios bajo las publicaciones</string>
 </resources>

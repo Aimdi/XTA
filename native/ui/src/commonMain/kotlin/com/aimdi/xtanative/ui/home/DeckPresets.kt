@@ -99,11 +99,16 @@ object DeckPresets {
     /** Removes the preset with [id]. */
     fun remove(presets: List<DeckPreset>, id: String): List<DeckPreset> = presets.filterNot { it.id == id }
 
-    /** The saved preset matching [columns] and [options] right now, or null if modified/unsaved. */
-    fun matching(presets: List<DeckPreset>, columns: List<String>, options: Map<String, DeckColumnOptions>): DeckPreset? {
+    /**
+     * The saved preset matching [columns] and [options] right now, or null if
+     * modified/unsaved. [gone] are the deck's ids no column answers to any
+     * more (a deleted group): a preset that names one still matches without it.
+     */
+    fun matching(presets: List<DeckPreset>, columns: List<String>, options: Map<String, DeckColumnOptions>, gone: Set<String> = emptySet()): DeckPreset? {
         val normalizedOptions = options.filterKeys { it in columns }.filterValues { !it.isDefault }
         return presets.firstOrNull { preset ->
-            preset.columns == columns && preset.options.filterKeys { it in preset.columns }.filterValues { !it.isDefault } == normalizedOptions
+            val shown = preset.columns.filterNot { it in gone }
+            shown == columns && preset.options.filterKeys { it in shown }.filterValues { !it.isDefault } == normalizedOptions
         }
     }
 

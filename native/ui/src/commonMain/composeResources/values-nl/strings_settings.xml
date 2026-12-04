@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Verwijdert trackers en overbodige parameters voordat een link wordt geopend of gedeeld</string>
     <string name="settings_disable_screenshots">Schermafbeeldingen uitschakelen</string>
     <string name="settings_disable_screenshots_hint">Voorkomen dat er schermafbeeldingen worden gemaakt. Dit werkt mogelijk niet op alle apparaten.</string>
+    <string name="settings_app_lock">App vergrendelen</string>
+    <string name="settings_app_lock_hint">Vraag om je vingerafdruk, gezicht of schermvergrendeling wanneer XTA wordt geopend. Dit apparaat moet een schermvergrendeling hebben.</string>
     <string name="settings_default_tab">Standaard tabblad</string>
     <string name="settings_default_tab_description">Welk tabblad wordt weergegeven wanneer de app opent</string>
     <string name="settings_default_feed_tab">Standaard feed-tabblad</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Afbeeldingen en video's worden pas geladen als je erop tikt, om mobiele data te besparen.</string>
     <string name="settings_load_manually_description_desktop">Afbeeldingen en video's worden pas geladen als je erop klikt, om data te besparen.</string>
     <string name="settings_save_bandwidth">Bandbreedte besparen met kleinere afbeeldingen</string>
+    <string name="settings_save_data_mobile">Data besparen op mobiele netwerken</string>
+    <string name="settings_save_data_mobile_description">Bij mobiele data of een wifi-netwerk met datalimiet worden afbeeldingen in lagere kwaliteit geladen en starten video's en gifs pas als je erop tikt</string>
     <string name="settings_quality_low">Laag</string>
     <string name="settings_quality_medium">Gemiddeld</string>
     <string name="settings_quality_high">Hoog</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Afbeeldingscache wissen?</string>
     <string name="settings_image_cache_clear_description">Afbeeldingen worden opnieuw gedownload wanneer je ze weer ziet.</string>
     <string name="settings_image_cache_clear">Wissen</string>
+    <string name="settings_video_cache">Videocache</string>
+    <string name="settings_video_cache_size">%1$s op dit apparaat. Bij %2$s maken de oudste video's plaats.</string>
+    <string name="settings_video_cache_clear_question">Videocache wissen?</string>
+    <string name="settings_video_cache_clear_description">Video's worden opnieuw gedownload wanneer je ze weer afspeelt.</string>
     <string name="settings_unable_to_import">Kan niet importeren</string>
     <string name="settings_import_unsupported">Deze back-up is gemaakt met een nieuwere versie van XTA. Werk de app bij en importeer hem opnieuw.</string>
     <string name="settings_imported">Gegevens succesvol geïmporteerd</string>

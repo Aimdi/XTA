@@ -15,20 +15,18 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.ui.text.TextStyle
-import com.aimdi.xtanative.ui.post.LocalMenuRowMetrics
-import com.aimdi.xtanative.ui.post.MenuRowMetrics
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,6 +43,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
@@ -52,7 +51,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -68,6 +69,7 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -75,15 +77,18 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -93,6 +98,8 @@ import com.aimdi.xtanative.ui.common.keyboardFocusRing
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.close
 import com.aimdi.xtanative.ui.generated.resources.reader_download
+import com.aimdi.xtanative.ui.generated.resources.reader_media_pause
+import com.aimdi.xtanative.ui.generated.resources.reader_media_play
 import com.aimdi.xtanative.ui.generated.resources.reader_more_options
 import com.aimdi.xtanative.ui.generated.resources.reader_video
 import com.aimdi.xtanative.ui.generated.resources.reader_video_failed
@@ -109,6 +116,8 @@ import com.aimdi.xtanative.ui.generated.resources.video_fullscreen
 import com.aimdi.xtanative.ui.generated.resources.video_fullscreen_exit
 import com.aimdi.xtanative.ui.generated.resources.video_picture_in_picture
 import com.aimdi.xtanative.ui.generated.resources.video_rotate
+import com.aimdi.xtanative.ui.post.LocalMenuRowMetrics
+import com.aimdi.xtanative.ui.post.MenuRowMetrics
 import com.aimdi.xtanative.ui.theme.keyboardFocusShown
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -124,7 +133,8 @@ private enum class VideoSheet { MORE, SPEED, QUALITY }
  * the app into a floating window where the platform has one; [onTurn]
  * turns full screen sideways and back, on a phone; [onClose] leaves full
  * screen from a close button in the top-start corner, where a desktop's
- * viewers keep theirs.
+ * viewers keep theirs. A [live] stream is not
+ * sped up by a held press.
  */
 internal class VideoChrome(
     val fullscreen: Boolean = false,
@@ -138,6 +148,7 @@ internal class VideoChrome(
     val keys: ControlsKeys? = null,
     /** The mute button in the bar in place too, as full screen has it, rather than in the corner: the desktop viewer's. */
     val muteInBar: Boolean = false,
+    val live: Boolean = false,
 ) {
     /** Whether the bar holds the mute button, and the seek bar runs its full width. */
     val barMute: Boolean get() = fullscreen || muteInBar
@@ -171,8 +182,10 @@ internal class ControlsKeys(val holder: FocusRequester) {
  * is in the middle; at the bottom, over the seek bar, the time, then (full
  * screen) mute and picture-in-picture, the menu (speed, quality, subtitles,
  * fit or fill when full screen, download) and the full-screen button. A double
- * tap on either half skips ten seconds that way. They take no insets: their
- * caller keeps them clear of the system bars.
+ * tap on either half skips ten seconds that way, and a finger held on a
+ * playing video plays it at twice the speed until it is lifted
+ * ([VideoRules.holdSpeed]). They take no insets: their caller keeps them
+ * clear of the system bars.
  */
 @Composable
 internal fun VideoControls(playback: VideoPlayback, chrome: VideoChrome, modifier: Modifier = Modifier) {
@@ -218,6 +231,16 @@ internal fun VideoControls(playback: VideoPlayback, chrome: VideoChrome, modifie
         delay(SPEED_SHOWN_MS)
         speedShown = null
     }
+    // The speed to go back to once the finger held on the video is lifted; null while none is.
+    var heldFrom by remember(playback) { mutableStateOf<Double?>(null) }
+    val release = {
+        heldFrom?.let(playback::setSpeed)
+        heldFrom = null
+    }
+    DisposableEffect(playback) { onDispose(release) }
+    val live by rememberUpdatedState(chrome.live)
+    // Whether the press now down is a finger's, not a mouse's.
+    val pressedByTouch = remember { booleanArrayOf(false) }
     Box(
         modifier
             .fillMaxSize()
@@ -226,6 +249,7 @@ internal fun VideoControls(playback: VideoPlayback, chrome: VideoChrome, modifie
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
+                        if (event.type == PointerEventType.Press) pressedByTouch[0] = event.changes.none { it.type == PointerType.Mouse }
                         if (event.type == PointerEventType.Move && event.changes.any { it.type == PointerType.Mouse }) {
                             visible = true
                             touch()
@@ -236,6 +260,22 @@ internal fun VideoControls(playback: VideoPlayback, chrome: VideoChrome, modifie
             .pointerInput(playback) {
                 detectTapGestures(
                     onTap = { visible = !visible },
+                    // Lifted, or taken by a swipe: the held speed ends with the press.
+                    onPress = {
+                        tryAwaitRelease()
+                        release()
+                    },
+                    onLongPress = {
+                        val now = playback.state.value
+                        val fast = VideoRules.holdSpeed(pressedByTouch[0], now.playing, live, now.durationMs, now.speed)
+                        if (fast == null) {
+                            // No speed to hold: the press stays the tap it was before a held one meant anything.
+                            visible = !visible
+                        } else {
+                            heldFrom = now.speed
+                            playback.setSpeed(fast)
+                        }
+                    },
                     onDoubleTap = { at ->
                         val back = at.x < size.width / 2f
                         val now = playback.state.value
@@ -260,8 +300,8 @@ internal fun VideoControls(playback: VideoPlayback, chrome: VideoChrome, modifie
                 }
             }
         }
-        if (skipped != 0) SkipBadge(skipped, Modifier.align(if (skipped < 0) Alignment.CenterStart else Alignment.CenterEnd))
-        speedShown?.let { SpeedBadge(it, Modifier.align(Alignment.TopCenter)) }
+        if (skipped != 0) SkipBadge(skipped, Modifier.align(if (skipped < 0) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight))
+        (state.speed.takeIf { heldFrom != null } ?: speedShown)?.let { SpeedBadge(it, Modifier.align(Alignment.TopCenter)) }
         if (state.qualityFailed) QualityFailed(playback, Modifier.align(Alignment.TopCenter))
         if (state.failed) FailedOverlay(playback)
     }
@@ -382,7 +422,14 @@ internal fun MuteCorner(muted: Boolean, onToggle: () -> Unit, modifier: Modifier
 /** The round button in the middle: play or pause, and start over once the video has ended. */
 @Composable
 private fun PlayPauseButton(state: VideoState, modifier: Modifier, onClick: () -> Unit) {
-    val label = stringResource(if (state.completed) Res.string.reader_video_restart else Res.string.reader_video)
+    // Named by what a press does now, not "Video" as the seek bar beside it.
+    val label = stringResource(
+        when {
+            state.completed -> Res.string.reader_video_restart
+            state.playing -> Res.string.reader_media_pause
+            else -> Res.string.reader_media_play
+        },
+    )
     // The round ring alone marks the keyboard's focus, no white disc under it.
     RingedFocus {
         Box(
@@ -435,6 +482,8 @@ private fun PositionText(state: VideoState) {
 @Composable
 private fun SeekBar(state: VideoState, modifier: Modifier, onTouch: () -> Unit, onSeek: (Long) -> Unit) {
     var dragged by remember { mutableStateOf<Float?>(null) }
+    var barWidth by remember { mutableIntStateOf(0) }
+    var timeWidth by remember { mutableIntStateOf(0) }
     val accent = MaterialTheme.colorScheme.primary
     val label = stringResource(Res.string.reader_video)
     val played = dragged ?: VideoRules.fraction(state.positionMs, state.durationMs)
@@ -444,6 +493,7 @@ private fun SeekBar(state: VideoState, modifier: Modifier, onTouch: () -> Unit, 
         modifier
             .fillMaxWidth()
             .height(48.dp)
+            .onSizeChanged { barWidth = it.width }
             .clearAndSetSemantics {
                 contentDescription = label
                 stateDescription = position
@@ -488,7 +538,33 @@ private fun SeekBar(state: VideoState, modifier: Modifier, onTouch: () -> Unit, 
             drawRoundRect(accent, Offset(0f, top), Size(size.width * played, height), radius)
             drawCircle(accent, radius = 6.dp.toPx(), center = Offset(size.width * played, size.height / 2f))
         }
+        // While the finger moves along the bar, the time it would seek to rides above it.
+        dragged?.takeIf { state.durationMs > 0 }?.let { at ->
+            Text(
+                VideoRules.timeText((at * state.durationMs).toLong()),
+                color = Color.White,
+                fontSize = 12.sp,
+                maxLines = 1,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .offset { IntOffset(SeekTime.left(at, barWidth, timeWidth), -SEEK_TIME_RISE.roundToPx()) }
+                    .onSizeChanged { timeWidth = it.width }
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(Color.Black.copy(alpha = 0.7f))
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+            )
+        }
     }
+}
+
+/** How far above the bar's top the time being sought stands, clear of the finger. */
+private val SEEK_TIME_RISE = 22.dp
+
+/** Where the time being sought stands along the seek bar. */
+internal object SeekTime {
+    /** The label's left edge: centred on the place [fraction] of [barWidth], kept whole within the bar. */
+    fun left(fraction: Float, barWidth: Int, labelWidth: Int): Int =
+        ((fraction * barWidth).toInt() - labelWidth / 2).coerceIn(0, (barWidth - labelWidth).coerceAtLeast(0))
 }
 
 /** "10 s" in a round badge at the side a double tap skipped to. */
@@ -600,7 +676,7 @@ private fun MoreRows(state: VideoState, playback: VideoPlayback, chrome: VideoCh
 @Composable
 private fun SheetRow(icon: ImageVector, label: String, checked: Boolean = false, onClick: () -> Unit) {
     val look = VideoMenuRowLook.of(LocalMenuRowMetrics.current)
-    Row(look.row(onClick), verticalAlignment = Alignment.CenterVertically) {
+    Row(look.row(onClick).semantics { if (checked) selected = true }, verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(look.icon))
         Text(label, style = look.text(), modifier = Modifier.weight(1f).padding(start = look.gap))
         if (checked) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(look.icon))
@@ -610,7 +686,7 @@ private fun SheetRow(icon: ImageVector, label: String, checked: Boolean = false,
 @Composable
 private fun CheckRow(label: String, selected: Boolean, onClick: () -> Unit) {
     val look = VideoMenuRowLook.of(LocalMenuRowMetrics.current)
-    Row(look.row(onClick), verticalAlignment = Alignment.CenterVertically) {
+    Row(look.choice(selected, onClick), verticalAlignment = Alignment.CenterVertically) {
         if (selected) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(look.icon)) else Spacer(Modifier.width(look.icon))
         Text(label, style = look.text(), modifier = Modifier.padding(start = look.gap))
     }
@@ -620,6 +696,10 @@ private fun CheckRow(label: String, selected: Boolean, onClick: () -> Unit) {
 private class VideoMenuRowLook(val vertical: Dp, val icon: Dp, val gap: Dp, val minHeight: Dp, val pointer: Boolean) {
     fun row(onClick: () -> Unit): Modifier =
         Modifier.fillMaxWidth().heightIn(min = minHeight).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = vertical)
+
+    /** [row] for one of a set of choices, said as the chosen one or not. */
+    fun choice(selected: Boolean, onClick: () -> Unit): Modifier =
+        Modifier.fillMaxWidth().heightIn(min = minHeight).selectable(selected = selected, role = Role.RadioButton, onClick = onClick).padding(horizontal = 16.dp, vertical = vertical)
 
     @Composable
     fun text(): TextStyle = if (pointer) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge

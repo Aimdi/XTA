@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Treu els rastrejadors i els paràmetres inútils abans d’obrir o compartir un enllaç</string>
     <string name="settings_disable_screenshots">Deshabilita captures de pantalla</string>
     <string name="settings_disable_screenshots_hint">Evita que es prenguin captures de pantalla. Pot ser que això no funcioni en tots els dispositius.</string>
+    <string name="settings_app_lock">Bloqueja l'aplicació</string>
+    <string name="settings_app_lock_hint">Demana l'empremta, la cara o el bloqueig de pantalla en obrir XTA. Cal tenir un bloqueig de pantalla en aquest dispositiu.</string>
     <string name="settings_default_tab">Pestanya per defecte</string>
     <string name="settings_default_tab_description">Quina pestanya es mostra quan s'obre l'aplicació</string>
     <string name="settings_default_feed_tab">Pestanya de feed predeterminada</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Les imatges i els vídeos només es carreguen en tocar-los, per estalviar dades mòbils.</string>
     <string name="settings_load_manually_description_desktop">Les imatges i els vídeos només es carreguen en fer-hi clic, per estalviar dades.</string>
     <string name="settings_save_bandwidth">Estalviar amplada de banda amb imatges més petites</string>
+    <string name="settings_save_data_mobile">Estalvia dades en xarxes mòbils</string>
+    <string name="settings_save_data_mobile_description">Amb dades mòbils o en una xarxa Wi-Fi d'ús mesurat, les imatges es carreguen amb menys qualitat i els vídeos i GIF esperen un toc per reproduir-se</string>
     <string name="settings_quality_low">Baixa</string>
     <string name="settings_quality_medium">Mitjana</string>
     <string name="settings_quality_high">Alta</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Vols buidar la memòria cau d'imatges?</string>
     <string name="settings_image_cache_clear_description">Les imatges es tornaran a baixar la propera vegada que les vegis.</string>
     <string name="settings_image_cache_clear">Buida</string>
+    <string name="settings_video_cache">Memòria cau de vídeos</string>
+    <string name="settings_video_cache_size">%1$s en aquest dispositiu. Quan arriba a %2$s, els vídeos més antics fan lloc.</string>
+    <string name="settings_video_cache_clear_question">Vols buidar la memòria cau de vídeos?</string>
+    <string name="settings_video_cache_clear_description">Els vídeos es tornaran a baixar la pròxima vegada que els reprodueixis.</string>
     <string name="settings_unable_to_import">No s'ha pogut importar</string>
     <string name="settings_import_unsupported">Aquesta còpia de seguretat s'ha fet amb una versió més nova del XTA. Actualitza l'aplicació i torna-la a importar.</string>
     <string name="settings_imported">Dades importades correctament</string>

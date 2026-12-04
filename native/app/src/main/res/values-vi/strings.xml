@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">XTA Native</string>
+    <string name="shortcut_search">Tìm kiếm</string>
+    <string name="shortcut_saved">Đã lưu</string>
+    <string name="shortcut_subscriptions">Đăng ký</string>
+    <string name="process_text_search">Tìm kiếm trong XTA</string>
+</resources>

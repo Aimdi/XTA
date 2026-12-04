@@ -341,6 +341,7 @@
     <string name="related">Tác phẩm liên quan</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Thử lại</string>
+    <string name="load_more">Tải thêm</string>
     <string name="reveal">Hiện</string>
     <string name="saucenao_another">Chọn ảnh khác</string>
     <string name="saucenao_empty">Không có tác phẩm Pixiv nào khớp với ảnh này</string>
@@ -506,4 +507,5 @@
     <string name="swipe_works_desktop">Chuyển giữa các tác phẩm</string>
     <string name="swipe_works_description_desktop">Cuộn ngang tới tác phẩm tiếp theo trong danh sách. Với tác phẩm nhiều trang, tiếp tục cuộn qua trang đầu hoặc trang cuối.</string>
     <string name="reader_right_to_left_description_desktop">Trang manga lật theo kiểu Nhật: trang tiếp theo đến từ bên trái, và ← đi tiếp</string>
+    <string name="save_to_folder">Lưu vào thư mục…</string>
 </resources>

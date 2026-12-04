@@ -128,4 +128,7 @@
     <string name="posts_mute_confirm">Bisukan</string>
     <string name="posts_export_markdown">Simpan sebagai Markdown…</string>
     <string name="posts_export_html">Simpan sebagai halaman cetak…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="other">%1$d balasan disembunyikan</item>
+    </plurals>
 </resources>

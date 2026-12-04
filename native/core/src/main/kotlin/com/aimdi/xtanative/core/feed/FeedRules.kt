@@ -83,6 +83,9 @@ data class MutedKeyword(val term: String, val until: Instant? = null, val action
 object MutedKeywords {
     private val wholeWord = Regex("^[\\p{L}\\p{N}]+$")
 
+    /** Scripts written without spaces between words, and Korean, whose words carry their particles. */
+    private val unspaced = Regex("[\\p{IsHan}\\p{IsHiragana}\\p{IsKatakana}\\p{IsHangul}\\p{IsThai}\\p{IsLao}\\p{IsKhmer}\\p{IsMyanmar}]")
+
     /**
      * Whether [text] contains [term], ignoring case. A single word matches on
      * word boundaries, so muting "cat" does not hide "category"; a phrase or
@@ -93,7 +96,8 @@ object MutedKeywords {
         val needle = term.trim().lowercase()
         if (needle.isEmpty()) return false
         val haystack = text.lowercase()
-        if (!wholeWord.matches(needle)) return haystack.contains(needle)
+        // Japanese, Chinese, Thai and the like put no space between words: a word there has no boundary to stand on.
+        if (!wholeWord.matches(needle) || unspaced.containsMatchIn(needle)) return haystack.contains(needle)
         return wordPattern(needle).containsMatchIn(haystack)
     }
 
@@ -187,7 +191,8 @@ data class FeedRules(
     }
 
     private fun filtered(thread: XThread, facts: PostFacts): Boolean {
-        val first = thread.posts.firstOrNull()
+        // A repost's own counts are empty: the post it carries has them, as the footer shows.
+        val first = thread.posts.firstOrNull()?.shown
         val byContent = when (contentFilter) {
             ContentFilter.SFW -> thread.posts.any(facts::sensitive)
             ContentFilter.NSFW -> thread.posts.none(facts::sensitive)
@@ -273,12 +278,17 @@ data class LanguageFilter(val allowed: List<String> = emptyList(), val action: L
     private fun isAllowed(language: String?): Boolean {
         if (language.isNullOrEmpty()) return true
         val lowered = canonical(language)
+        // X's codes for a post with no words (a picture, a link, only mentions or tags): no language to refuse.
+        if (lowered in WORDLESS) return true
         return allowed.any { prefix -> canonical(prefix).let { it.isNotEmpty() && lowered.startsWith(it) } }
     }
 
     companion object {
         /** The old ISO 639 codes X and older lists still use, by the code they became. */
         private val RENAMED = mapOf("iw" to "he", "in" to "id", "ji" to "yi")
+
+        /** What X says of a post it found no words in. */
+        private val WORDLESS = setOf("und", "zxx", "qme", "qht", "qam", "qct", "qst", "art")
 
         /** [code] trimmed, in lower case, an old code (`iw`, `in`, `ji`) as its new one, so either finds the other. */
         fun canonical(code: String): String {

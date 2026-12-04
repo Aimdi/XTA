@@ -2,6 +2,7 @@ package com.aimdi.xtanative.ui.post
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -10,6 +11,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.ui.common.rememberCopyText
+import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.posts_copied
+import com.aimdi.xtanative.ui.generated.resources.posts_mute_account
+import com.aimdi.xtanative.ui.generated.resources.posts_mute_word
+import com.aimdi.xtanative.ui.generated.resources.posts_unmute_account
+import com.aimdi.xtanative.ui.generated.resources.reader_speech_listen
+import com.aimdi.xtanative.ui.generated.resources.reader_speech_stop_listening
+import com.aimdi.xtanative.ui.media.ReaderIcons
 import com.aimdi.xtanative.ui.plugins.PluginMenuRow
 import com.aimdi.xtanative.ui.plugins.PluginPostArchive
 import com.aimdi.xtanative.ui.plugins.PluginPostMenu
@@ -17,19 +26,18 @@ import com.aimdi.xtanative.ui.plugins.PostMenuHandlers
 import com.aimdi.xtanative.ui.plugins.PostMenuRows
 import com.aimdi.xtanative.ui.profile.AuthorGroupsSheet
 import com.aimdi.xtanative.ui.saved.ExportFormat
+import com.aimdi.xtanative.ui.saved.KeepNotices
 import com.aimdi.xtanative.ui.saved.Keepable
+import com.aimdi.xtanative.ui.saved.Keeper
 import com.aimdi.xtanative.ui.saved.LocalKeeper
 import com.aimdi.xtanative.ui.saved.NoteSheet
 import com.aimdi.xtanative.ui.saved.SaveSheet
 import com.aimdi.xtanative.ui.saved.isSaved
-import com.aimdi.xtanative.ui.saved.Keeper
 import com.aimdi.xtanative.ui.settings.isDesktop
+import com.aimdi.xtanative.ui.speech.LocalSpeech
+import com.aimdi.xtanative.ui.speech.SpeechTexts
 import com.aimdi.xtanative.ui.subscriptions.ExportIcons
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
-import com.aimdi.xtanative.ui.generated.resources.Res
-import com.aimdi.xtanative.ui.generated.resources.posts_mute_account
-import com.aimdi.xtanative.ui.generated.resources.posts_mute_word
-import com.aimdi.xtanative.ui.generated.resources.posts_unmute_account
 import java.time.Instant
 import org.jetbrains.compose.resources.stringResource
 
@@ -94,7 +102,9 @@ private fun MenuSheet(post: XPost, actions: PostActions, onDismiss: () -> Unit, 
     }
     val copy = rememberCopyText()
     val words = remember(shown) { PostView.copiedText(shown).takeIf { it.isNotBlank() } }
-    val copyText = words?.let { { copy(it) } }
+    val copied = stringResource(Res.string.posts_copied)
+    // Said, as the copy key and a link's menu say it: the menu closes and nothing else shows the copy was made.
+    val copyText = words?.let { { copy(it); KeepNotices.say(copied) } }
     val openAuthor = remember(shown, actions) {
         if (shown.author.screenName.isEmpty()) null else { { actions.openUser(shown.author.screenName, shown.author.id) } }
     }
@@ -102,6 +112,7 @@ private fun MenuSheet(post: XPost, actions: PostActions, onDismiss: () -> Unit, 
     val inWindow = remember(windows, shown.id) { windows?.let { open -> { open.post(shown.id) } } }
     PostMenuSurface(onDismiss) {
         PostMenuRows(menu, saved, handlers, onDone = { onStep(MenuStep.CLOSED) }, newWindow = inWindow, hints = true, openAuthor = openAuthor, copyText = copyText)
+        ListenRow(shown, onDone = { onStep(MenuStep.CLOSED) })
         if (isDesktop) {
             MenuGroupDivider()
             ExportRows(onStep)
@@ -109,6 +120,29 @@ private fun MenuSheet(post: XPost, actions: PostActions, onDismiss: () -> Unit, 
         MenuGroupDivider()
         MuteRows(shown, keeper, onStep)
     }
+}
+
+/**
+ * "Listen" in a card's menu: reads the post aloud without opening it, as the
+ * opened post's bar does, and stops it when pressed while it is read. None
+ * for a post with no words to read, or where nothing reads aloud.
+ */
+@Composable
+private fun ListenRow(post: XPost, onDone: () -> Unit) {
+    val speech = LocalSpeech.current ?: return
+    val title = SpeechTexts.title(post)
+    val text = remember(post) { SpeechTexts.thread(listOf(post)) }
+    if (text.isEmpty()) return
+    val playback by speech.playback.collectAsState()
+    val reading = remember(playback, title, text) { speech.isReading(title, text) }
+    PluginMenuRow(
+        if (reading) ReaderIcons.StopCircle else ReaderIcons.RecordVoiceOverOutlined,
+        stringResource(if (reading) Res.string.reader_speech_stop_listening else Res.string.reader_speech_listen),
+        onClick = {
+            onDone()
+            speech.toggleExactly(title, text)
+        },
+    )
 }
 
 /** Saving the post, with its thread, as a file to read or print ([ExportPost]). */

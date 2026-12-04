@@ -36,6 +36,7 @@
     <string name="no_price">Tanpa harga</string>
     <string name="no_price_reason">Sumber data tidak memberikan harga</string>
     <string name="price_stale">Tidak dapat diperbarui, menampilkan harga terakhir</string>
+    <string name="prices_wait_until">Sumber harga sedang sibuk. Harga kembali pukul %1$s</string>
     <string name="no_results">Tidak ada hasil</string>
     <string name="open">Pembukaan</string>
     <string name="open_in_browser">Buka di browser</string>
@@ -90,4 +91,5 @@
     <string name="year_low">Terendah 52 mgg</string>
     <string name="all_tickers">Semua</string>
     <string name="live_tickers">Langsung · ticker: %1$d</string>
+    <string name="prices_under_posts">Tampilkan harga di bawah postingan</string>
 </resources>

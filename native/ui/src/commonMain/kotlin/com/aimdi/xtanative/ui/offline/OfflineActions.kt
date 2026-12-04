@@ -134,13 +134,14 @@ fun OfflineArticleAction(article: OfflineArticle) {
     var open by remember { mutableStateOf(false) }
     val entry = state.entry(article.id)
     val busy = article.id in state.busy
+    // Named while it spins too, and to the mouse that rests on it.
+    val label = if (entry == null) stringResource(Res.string.offline_keep) else statusText(entry.availability)
     Box {
-        IconButton(onClick = { open = true }) {
-            if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
-            else Icon(
-                if (entry?.hasArticle == true) SavedIcons.OfflinePin else SavedIcons.OfflinePinOutline,
-                contentDescription = if (entry == null) stringResource(Res.string.offline_keep) else statusText(entry.availability),
-            )
+        IconTip(label) {
+            IconButton(onClick = { open = true }) {
+                if (busy) CircularProgressIndicator(Modifier.size(20.dp), strokeWidth = 2.dp)
+                else Icon(if (entry?.hasArticle == true) SavedIcons.OfflinePin else SavedIcons.OfflinePinOutline, contentDescription = label)
+            }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(

@@ -41,6 +41,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -103,6 +104,18 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
+ * What a post's card asks of its footer for a screen reader: the card's
+ * "Share post" action opens the sheet the footer's Share button opens, which
+ * the footer keeps.
+ */
+internal class FooterAsks {
+    var share by mutableStateOf(false)
+}
+
+/** The asks of the card a footer is drawn in; none outside a timeline's card. */
+internal val LocalFooterAsks = staticCompositionLocalOf<FooterAsks?> { null }
+
+/**
  * The strip under a post, as XTA lays it out (tweet_footer.dart): replies,
  * reposts with quotes, the heart and the views spread across, then the
  * bookmark and Share. Replies open the post (a long press shows zen mode's
@@ -120,6 +133,7 @@ fun PostFooter(post: XPost, actions: PostActions, counts: FooterCounts, modifier
     var sharing by rememberSaveable(post.id) { mutableStateOf(false) }
     var noting by rememberSaveable(post.id) { mutableStateOf(false) }
     val sharePicture = rememberPictureShare(post, picture)
+    val asks = LocalFooterAsks.current
     val labels = FooterLabels(counts.replies.label(), counts.reposts.label(), counts.likes.label(), counts.views.label())
     val numbers = remember(labels) { FooterNumbers() }
     val shown = if (numbers.shown) counts else FooterCounts(null, null, null, null)
@@ -133,13 +147,18 @@ fun PostFooter(post: XPost, actions: PostActions, counts: FooterCounts, modifier
         end = { FooterEndButtons(post, actions, onShare = { sharing = true }) },
     )
     if (noting) actions.keep.NoteAbout(post) { noting = false }
-    if (sharing) {
+    if (sharing || asks?.share == true) {
         // Opened with the keys (Enter on the button), the menu stands at the post's end beside the button, as the ⋯ menu
         // the Menu key opens does, rather than at a pointer the reader is not using; fixed as it opens, so a later click
         // on a row does not move it away from under the pointer.
         val byKeys = keyboardFocusShown()
         val atButton = remember { byKeys }
-        CompositionLocalProvider(LocalMenuAtPost provides atButton) { PostShareSheet(post, sharePicture, onDismiss = { sharing = false }) }
+        CompositionLocalProvider(LocalMenuAtPost provides atButton) { 
+            PostShareSheet(post, sharePicture, onDismiss = {
+                sharing = false
+                asks?.share = false
+            })
+        }
     }
 }
 

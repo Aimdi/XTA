@@ -18,6 +18,8 @@ class CredentialGuardTest {
         assertFalse(CredentialGuard.sameSite("x.com", true, "elsewhere.example", true))
         assertFalse(CredentialGuard.sameSite("x.com", true, "x.com", false), "https down to http")
         assertFalse(CredentialGuard.sameSite("x.com", true, "evilx.com", true))
+        assertFalse(CredentialGuard.sameSite("192.168.1.10", false, "10.9.1.10", false), "an address has no domain above it")
+        assertTrue(CredentialGuard.sameSite("192.168.1.10", false, "192.168.1.10", false))
     }
 
     @Test

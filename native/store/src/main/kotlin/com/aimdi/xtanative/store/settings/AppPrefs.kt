@@ -27,6 +27,9 @@ object GeneralPrefs : PrefSection() {
 
     val disableScreenshots = flag("disable_screenshots", false)
 
+    /** Android: opening the app asks for the phone's fingerprint, face or screen lock. */
+    val appLock = flag("app_lock", false, seeded = false)
+
     /** The Home page the app opens on: `feed`, `subscriptions`, `trending`, `saved`, a network's id or `group-<id>`. */
     val initialTab = text("home.initial_tab", "feed")
 
@@ -180,6 +183,9 @@ object MediaPrefs : PrefSection() {
     val loadManually = flag("media.disable_autoload", false)
     val imageQuality = choice("media.size", MediaQuality.MEDIUM, MediaQuality.entries)
     val videoQuality = choice("media.video_quality", MediaQuality.MEDIUM, MediaQuality.entries)
+
+    /** On a metered network (mobile data, a metered hotspot) pictures load smaller and videos wait for a tap; Android only. */
+    val saveDataOnMobile = flag("media.save_data_on_mobile", false, seeded = false)
 
     /** Set once the old single quality has been split into image and video. */
     val qualitySplitMigrated = flag("media.quality_split_migrated", false)

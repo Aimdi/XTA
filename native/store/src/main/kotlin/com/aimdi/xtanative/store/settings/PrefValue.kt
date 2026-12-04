@@ -29,7 +29,8 @@ sealed interface PrefValue {
     fun toJson(): JsonElement = when (this) {
         is Bool -> JsonPrimitive(value)
         is Whole -> JsonPrimitive(value)
-        is Real -> JsonPrimitive(value)
+        // JSON has no Infinity or NaN: written bare, they would make the whole file unreadable.
+        is Real -> if (value.isFinite()) JsonPrimitive(value) else JsonNull
         is Text -> JsonPrimitive(value)
         is Texts -> JsonArray(value.map(::JsonPrimitive))
     }
@@ -54,8 +55,8 @@ sealed interface PrefValue {
 
         /** Dart reads `1.0` and `1e3` as doubles and `1` as an int. */
         private fun number(text: String): PrefValue? = when {
-            text.any { it == '.' || it == 'e' || it == 'E' } -> text.toDoubleOrNull()?.let(::Real)
-            else -> text.toLongOrNull()?.let(::Whole) ?: text.toDoubleOrNull()?.let(::Real)
+            text.any { it == '.' || it == 'e' || it == 'E' } -> text.toDoubleOrNull()?.takeIf { it.isFinite() }?.let(::Real)
+            else -> text.toLongOrNull()?.let(::Whole) ?: text.toDoubleOrNull()?.takeIf { it.isFinite() }?.let(::Real)
         }
     }
 }

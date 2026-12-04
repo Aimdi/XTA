@@ -341,6 +341,7 @@
     <string name="related">Seotud tööd</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Proovi uuesti</string>
+    <string name="load_more">Laadi rohkem</string>
     <string name="reveal">Näita</string>
     <string name="saucenao_another">Vali teine pilt</string>
     <string name="saucenao_empty">Selle pildiga ei sobi ükski Pixivi teos</string>
@@ -506,4 +507,5 @@
     <string name="swipe_works_desktop">Liigu teoste vahel</string>
     <string name="swipe_works_description_desktop">Keri külje suunas loendi järgmise teoseni. Mitmeleheküljeliste teoste puhul keri edasi esimesest või viimasest leheküljest mööda.</string>
     <string name="reader_right_to_left_description_desktop">Manga lehed pööratakse jaapani moodi: järgmine leht tuleb vasakult ja ← liigub edasi</string>
+    <string name="save_to_folder">Salvesta kausta…</string>
 </resources>

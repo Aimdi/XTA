@@ -35,7 +35,7 @@ class QuickSwitchRequest(
     }
 
     fun record(id: String) {
-        recentIds = recordRecent(recentIds, id)
+        recentIds = QuickRecents.with(recentIds, id)
     }
 
     fun close() {
@@ -46,12 +46,26 @@ class QuickSwitchRequest(
 
     companion object {
         /** How many recent picks are kept at the top of a blank query. */
-        const val MAX_RECENTS = 6
+        const val MAX_RECENTS = QuickRecents.MOST
 
         /** Adds [id] to the front of [recents], keeping at most [MAX_RECENTS] unique ids. */
         fun recordRecent(recents: List<String>, id: String): List<String> =
-            (listOf(id) + recents.filterNot { it == id }).take(MAX_RECENTS)
+            QuickRecents.with(recents, id)
     }
+}
+
+/**
+ * The recent picks a palette keeps. It stands beside the request, apart from
+ * the palette's ranking, so the keys that ask for the palette (which plugins'
+ * screens reach) do not lead to the library search and the app graph behind it.
+ */
+object QuickRecents {
+    /** How many picks are kept. */
+    const val MOST = 6
+
+    /** [recents] with [id] at the front, each id once, at most [MOST]. */
+    fun with(recents: List<String>, id: String): List<String> =
+        (listOf(id) + recents.filterNot { it == id }).take(MOST)
 }
 
 /** The window's [QuickSwitchRequest]; null off the desktop. */

@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Gỡ mã theo dõi và tham số rác trước khi mở hoặc chia sẻ liên kết</string>
     <string name="settings_disable_screenshots">Ngăn chặn chụp màn hình</string>
     <string name="settings_disable_screenshots_hint">Ngăn chặn việc chụp/ghi màn hình, có thể không hoạt động với một số máy</string>
+    <string name="settings_app_lock">Khóa ứng dụng</string>
+    <string name="settings_app_lock_hint">Yêu cầu vân tay, khuôn mặt hoặc khóa màn hình khi mở XTA. Thiết bị này cần có khóa màn hình.</string>
     <string name="settings_default_tab">Tab mặc định</string>
     <string name="settings_default_tab_description">Tab nào nên hiện khi ứng dụng được mở</string>
     <string name="settings_default_feed_tab">Tab bảng tin mặc định</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Hình ảnh và video sẽ không tải cho đến khi bạn chạm vào, để tiết kiệm dữ liệu di động.</string>
     <string name="settings_load_manually_description_desktop">Hình ảnh và video sẽ không tải cho đến khi bạn nhấp vào, để tiết kiệm dữ liệu.</string>
     <string name="settings_save_bandwidth">Tiết kiệm dung lượng với dung lượng ảnh nhỏ hơn</string>
+    <string name="settings_save_data_mobile">Tiết kiệm dữ liệu trên mạng di động</string>
+    <string name="settings_save_data_mobile_description">Khi dùng dữ liệu di động hoặc mạng Wi-Fi có giới hạn dung lượng, ảnh được tải ở chất lượng thấp hơn, còn video và GIF chỉ phát khi bạn chạm vào</string>
     <string name="settings_quality_low">Thấp</string>
     <string name="settings_quality_medium">Trung bình</string>
     <string name="settings_quality_high">Cao</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Xóa bộ nhớ đệm hình ảnh?</string>
     <string name="settings_image_cache_clear_description">Hình ảnh sẽ được tải lại vào lần tới bạn xem.</string>
     <string name="settings_image_cache_clear">Xóa</string>
+    <string name="settings_video_cache">Bộ nhớ đệm video</string>
+    <string name="settings_video_cache_size">%1$s trên thiết bị này. Khi đạt %2$s, các video cũ nhất sẽ nhường chỗ.</string>
+    <string name="settings_video_cache_clear_question">Xóa bộ nhớ đệm video?</string>
+    <string name="settings_video_cache_clear_description">Video sẽ được tải lại vào lần phát tiếp theo.</string>
     <string name="settings_unable_to_import">Không thể nhập</string>
     <string name="settings_import_unsupported">Bản sao lưu này được tạo bởi phiên bản XTA mới hơn. Hãy cập nhật ứng dụng rồi nhập lại.</string>
     <string name="settings_imported">Dữ liệu đã được nhập thành công</string>

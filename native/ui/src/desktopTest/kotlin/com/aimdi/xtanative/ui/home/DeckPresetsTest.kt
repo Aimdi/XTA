@@ -40,6 +40,13 @@ class DeckPresetsTest {
     }
 
     @Test
+    fun aLayoutNamingAGroupSinceDeletedIsStillTheOneShown() {
+        val saved = DeckPresets.save(emptyList(), "Work", listOf("following", "group:gone"), mapOf("group:gone" to DeckColumnOptions(mediaOnly = true))) { "id-1" }
+        assertNull(DeckPresets.matching(saved, listOf("following"), emptyMap()))
+        assertEquals(saved.single(), DeckPresets.matching(saved, listOf("following"), emptyMap(), gone = setOf("group:gone")))
+    }
+
+    @Test
     fun savingSameNameUpdatesInPlaceAndMatchingDetectsActiveLayout() {
         val first = DeckPresets.save(emptyList(), "Tech", listOf("following"), emptyMap()) { "id-1" }
         val updated = DeckPresets.save(first, "tech", listOf("following", "for-you"), mapOf("for-you" to DeckColumnOptions(mediaOnly = true))) { "id-2" }

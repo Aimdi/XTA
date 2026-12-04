@@ -165,7 +165,7 @@ internal fun <T> LazyStaggeredGridScope.pagedFooter(state: PixivListState<T>, on
         when {
             state.loadingMore -> LoadingRow()
             state.moreFailed -> Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
-                TextButton(onClick = onRetry) { Text(pluginString(Strings.retry)) }
+                TextButton(onClick = onRetry) { Text(pluginString(if (state.stalled) Strings.load_more else Strings.retry)) }
             }
         }
     }

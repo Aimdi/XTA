@@ -369,6 +369,9 @@ object StocksPrefs : NetworkPrefs("stocks") {
     /** Posts shaped like a trading-signal group's arrive folded. */
     val foldSignalPosts = flag(key("fold_signal_posts"), false)
 
+    /** The price strip under an X post that names tickers; off, such a post is drawn as any other and no price is asked for it. */
+    val pricesUnderPosts = flag(key("prices_under_posts"), true, seeded = false)
+
     /** The chart on a ticker screen: the one thing it reads from outside X, so it can be switched off. */
     val tickerChart = flag("other.ticker_chart", true)
 

@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Odstraní sledovače a zbytečné parametry, než se odkaz otevře nebo nasdílí</string>
     <string name="settings_disable_screenshots">Zakázat snímky obrazovky</string>
     <string name="settings_disable_screenshots_hint">Zabránit pořizování snímků obrazovky. Nemusí fungovat na všech zařízeních.</string>
+    <string name="settings_app_lock">Zamykat aplikaci</string>
+    <string name="settings_app_lock_hint">Při otevření XTA vyžadovat otisk prstu, obličej nebo zámek obrazovky. Zařízení musí mít nastavený zámek obrazovky.</string>
     <string name="settings_default_tab">Výchozí karta</string>
     <string name="settings_default_tab_description">Karta, která bude zobrazena při otevření aplikace</string>
     <string name="settings_default_feed_tab">Výchozí karta kanálu</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Obrázky a videa se načtou až po klepnutí, aby se šetřila mobilní data.</string>
     <string name="settings_load_manually_description_desktop">Obrázky a videa se načtou až po kliknutí, aby se šetřila data.</string>
     <string name="settings_save_bandwidth">Ušetřete data s menšími obrázky</string>
+    <string name="settings_save_data_mobile">Šetřit data v mobilních sítích</string>
+    <string name="settings_save_data_mobile_description">Na mobilních datech nebo na měřené síti Wi-Fi se obrázky načítají v nižší kvalitě a videa a GIFy se spustí až po klepnutí</string>
     <string name="settings_quality_low">Nízká</string>
     <string name="settings_quality_medium">Střední</string>
     <string name="settings_quality_high">Vysoká</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Vymazat mezipaměť obrázků?</string>
     <string name="settings_image_cache_clear_description">Obrázky se znovu stáhnou, až je příště uvidíte.</string>
     <string name="settings_image_cache_clear">Vymazat</string>
+    <string name="settings_video_cache">Mezipaměť videí</string>
+    <string name="settings_video_cache_size">%1$s v tomto zařízení. Po dosažení %2$s uvolňují místo nejstarší videa.</string>
+    <string name="settings_video_cache_clear_question">Vymazat mezipaměť videí?</string>
+    <string name="settings_video_cache_clear_description">Videa se při příštím přehrání stáhnou znovu.</string>
     <string name="settings_unable_to_import">Import se nezdařil</string>
     <string name="settings_import_unsupported">Tato záloha byla vytvořena novější verzí XTA. Aktualizujte aplikaci a import zopakujte.</string>
     <string name="settings_imported">Data úspěšně importována</string>

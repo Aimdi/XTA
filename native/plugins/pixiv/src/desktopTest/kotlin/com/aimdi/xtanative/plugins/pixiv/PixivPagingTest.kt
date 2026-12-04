@@ -112,6 +112,20 @@ class PixivPagingTest {
     }
 
     @Test
+    fun aNextPageThatAddsNothingWhileMoreWaitOffersToGoOn(): Unit = runBlocking {
+        val pages = mapOf(null to Page(listOf(1, 2), "a"), "a" to Page(listOf(1, 2), "b"), "b" to Page(listOf(3), null))
+        val list = PixivList<Int>(CoroutineScope(coroutineContext), { it }, { next -> pages.getValue(next) })
+        list.refresh()
+        list.settled({ it.loaded }) {}
+        list.more()
+        list.settled({ !it.loadingMore && it.moreFailed && it.stalled }) {}
+        assertEquals(listOf(1, 2), list.state.value.items)
+        list.retryMore()
+        list.settled({ it.items.size == 3 }) {}
+        assertTrue(!list.state.value.hasMore && !list.state.value.moreFailed)
+    }
+
+    @Test
     fun aReadThatWalksPastEmptyPagesStopsWhenItsBudgetIsSpent(): Unit = runBlocking {
         var asked = 0
         val list = PixivList<Int>(CoroutineScope(coroutineContext), { it }, { next ->

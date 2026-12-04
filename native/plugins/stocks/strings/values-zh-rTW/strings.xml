@@ -36,6 +36,7 @@
     <string name="no_price">無價格</string>
     <string name="no_price_reason">資料來源未提供價格</string>
     <string name="price_stale">無法更新，顯示的是最後價格</string>
+    <string name="prices_wait_until">價格來源忙碌中，%1$s 恢復報價</string>
     <string name="no_results">沒有結果</string>
     <string name="open">開盤價</string>
     <string name="open_in_browser">在瀏覽器中開啟</string>
@@ -90,4 +91,5 @@
     <string name="year_low">52週最低</string>
     <string name="all_tickers">全部</string>
     <string name="live_tickers">即時 · 代號 %1$d 個</string>
+    <string name="prices_under_posts">在貼文下方顯示價格</string>
 </resources>

@@ -137,4 +137,10 @@
     <string name="posts_mute_confirm">Скрыть</string>
     <string name="posts_export_markdown">Сохранить как Markdown…</string>
     <string name="posts_export_html">Сохранить как страницу для печати…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="one">%1$d ответ скрыт</item>
+        <item quantity="few">%1$d ответа скрыто</item>
+        <item quantity="many">%1$d ответов скрыто</item>
+        <item quantity="other">%1$d ответа скрыто</item>
+    </plurals>
 </resources>

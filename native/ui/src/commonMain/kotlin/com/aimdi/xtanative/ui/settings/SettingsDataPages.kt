@@ -92,8 +92,12 @@ import com.aimdi.xtanative.ui.common.pointerOnlyFocus
 import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.home_refresh
 import com.aimdi.xtanative.ui.importer.rememberBackupChooser
 import com.aimdi.xtanative.ui.importer.takesDroppedBackup
+import com.aimdi.xtanative.ui.media.VideoCaching
+import com.aimdi.xtanative.ui.media.rememberVideoCache
+import com.aimdi.xtanative.ui.post.PostIcons
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -105,6 +109,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -250,6 +255,7 @@ internal fun DataSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
             NavigationRow(stringResource(Res.string.settings_downloads), icon = Icons.Outlined.KeyboardArrowDown) { onOpen(SettingsRoutes.DOWNLOADS) }
             NavigationRow(stringResource(Res.string.settings_offline), icon = Icons.Outlined.Done) { onOpen(SettingsRoutes.OFFLINE) }
             ImageCacheRow()
+            VideoCacheRow()
             NavigationRow(stringResource(Res.string.settings_import), stringResource(if (isDesktop) Res.string.settings_import_description_desktop else Res.string.settings_import_description), Icons.Outlined.AddCircle, chevron = false, onClick = choose)
             NavigationRow(stringResource(Res.string.settings_export), stringResource(Res.string.settings_export_description), Icons.AutoMirrored.Outlined.ExitToApp) {
                 onOpen(SettingsRoutes.BACKUP)
@@ -305,6 +311,39 @@ private fun UnreadableFilesNotice(vm: SettingsViewModel) {
         style = MaterialTheme.typography.bodyMedium,
         modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
     )
+}
+
+/** How much the video cache holds, and a way to empty it; nothing where the platform keeps none. */
+@Composable
+private fun VideoCacheRow() {
+    val cache = rememberVideoCache() ?: return
+    val scope = rememberCoroutineScope()
+    var revision by remember { mutableIntStateOf(0) }
+    var confirm by remember { mutableStateOf(false) }
+    val size by produceState<Long?>(null, revision) {
+        value = withContext(Dispatchers.IO) { runCatching { cache.size() }.getOrNull() }
+    }
+    NavigationRow(
+        stringResource(Res.string.settings_video_cache),
+        size?.let { stringResource(Res.string.settings_video_cache_size, formatByteSize(it), formatByteSize(VideoCaching.MAX_BYTES)) },
+        Icons.Outlined.Delete,
+        chevron = false,
+    ) { confirm = true }
+    if (confirm) {
+        ConfirmDialog(
+            stringResource(Res.string.settings_video_cache_clear_question),
+            stringResource(Res.string.settings_video_cache_clear_description),
+            stringResource(Res.string.settings_image_cache_clear),
+            stringResource(Res.string.settings_cancel),
+            onDismiss = { confirm = false },
+        ) {
+            confirm = false
+            scope.launch {
+                withContext(Dispatchers.IO) { runCatching { cache.clear() } }
+                revision++
+            }
+        }
+    }
 }
 
 /** How much the picture cache holds, and a way to empty it. */
@@ -980,21 +1019,23 @@ private fun smartSyncMessage(result: SmartSyncResult): String = when (result) {
     is SmartSyncResult.Failed -> webDavMessage(result.result)
 }
 
+/** What the reader is told a sync or a test of the server came to. */
+internal val WebDavOutcome.said: StringResource
+    get() = when (this) {
+        WebDavOutcome.SUCCESS -> Res.string.settings_sync_uploaded
+        WebDavOutcome.NOT_CONFIGURED -> Res.string.settings_sync_not_configured
+        WebDavOutcome.INSECURE_URL -> Res.string.settings_sync_insecure
+        WebDavOutcome.UNAUTHORIZED -> Res.string.settings_sync_unauthorized
+        WebDavOutcome.NOT_FOUND -> Res.string.settings_sync_not_found
+        WebDavOutcome.SERVER_ERROR -> Res.string.settings_sync_server_error
+        WebDavOutcome.NETWORK_ERROR -> Res.string.settings_sync_network_error
+        WebDavOutcome.CONFLICT -> Res.string.settings_sync_conflict
+        WebDavOutcome.UNSAFE_SERVER -> Res.string.settings_sync_unsafe
+    }
+
 @Composable
 private fun webDavMessage(result: WebDavResult): String {
-    val text = stringResource(
-        when (result.outcome) {
-            WebDavOutcome.SUCCESS -> Res.string.settings_sync_uploaded
-            WebDavOutcome.NOT_CONFIGURED -> Res.string.settings_sync_not_configured
-            WebDavOutcome.INSECURE_URL -> Res.string.settings_sync_insecure
-            WebDavOutcome.UNAUTHORIZED -> Res.string.settings_sync_unauthorized
-            WebDavOutcome.NOT_FOUND -> Res.string.settings_sync_not_found
-            WebDavOutcome.SERVER_ERROR -> Res.string.settings_sync_server_error
-            WebDavOutcome.NETWORK_ERROR -> Res.string.settings_sync_network_error
-            WebDavOutcome.CONFLICT -> Res.string.settings_sync_conflict
-            WebDavOutcome.UNSAFE_SERVER -> Res.string.settings_sync_unsafe
-        },
-    )
+    val text = stringResource(result.outcome.said)
     val detail = result.detail?.takeIf { !result.isSuccess && it.isNotEmpty() }
     return if (detail == null) text else "$text ($detail)"
 }
@@ -1037,26 +1078,25 @@ internal fun DiagnosticsSettings(title: String, vm: SettingsViewModel, onBack: (
         onBack,
         snackbar,
         actions = {
-            IconButton(onClick = { revision++ }) { Icon(Icons.Outlined.Refresh, null) }
+            IconTip(stringResource(Res.string.home_refresh)) { IconButton(onClick = { revision++ }) { Icon(Icons.Outlined.Refresh, stringResource(Res.string.home_refresh)) } }
             IconTip(stringResource(Res.string.settings_diagnostics_copy)) { IconButton(onClick = {
                 copyText((listOf(report.toPlainText()) + crashes.map { it.text }).joinToString("\n\n"))
                 scope.launch { snackbar.showSnackbar(copied) }
-            }) { Icon(Icons.Outlined.Share, stringResource(Res.string.settings_diagnostics_copy)) } }
+            }) { Icon(PostIcons.ContentCopy, stringResource(Res.string.settings_diagnostics_copy)) } }
         },
     ) { padding ->
         SettingsList(padding) {
             RecentReads(report.operations, readsShown) { readsShown = !readsShown }
             SettingsHeader(stringResource(Res.string.settings_account))
-            if (report.accounts.isEmpty()) NavigationRow(stringResource(Res.string.settings_diagnostics_no_accounts), chevron = false, icon = Icons.Outlined.Info) {}
+            if (report.accounts.isEmpty()) InfoRow(stringResource(Res.string.settings_diagnostics_no_accounts), icon = Icons.Outlined.Info)
             report.accounts.forEach { account -> AccountHealthRow(account, locale) }
             SettingsHeader(stringResource(Res.string.settings_diagnostics_endpoints))
-            NavigationRow(
+            InfoRow(
                 report.registryFetchedAt?.let { stringResource(Res.string.settings_diagnostics_checked, shortDateTime(it, locale)) }
                     ?: stringResource(Res.string.settings_diagnostics_never_checked),
                 if (report.registryEnabled) null else stringResource(Res.string.settings_disabled),
                 Icons.Outlined.Refresh,
-                chevron = false,
-            ) {}
+            )
             report.endpoints.forEach { endpoint ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -1072,7 +1112,7 @@ internal fun DiagnosticsSettings(title: String, vm: SettingsViewModel, onBack: (
                 }
             }
             SettingsHeader(stringResource(Res.string.settings_crash_title))
-            if (crashes.isEmpty()) NavigationRow(stringResource(Res.string.settings_crash_none), chevron = false, icon = Icons.Outlined.CheckCircle) {}
+            if (crashes.isEmpty()) InfoRow(stringResource(Res.string.settings_crash_none), icon = Icons.Outlined.CheckCircle)
             crashes.forEach { crash ->
                 NavigationRow(
                     shortDateTime(crash.at, locale),

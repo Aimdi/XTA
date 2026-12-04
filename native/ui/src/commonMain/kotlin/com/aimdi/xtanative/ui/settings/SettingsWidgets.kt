@@ -256,6 +256,21 @@ internal fun NavigationRow(
     }
 }
 
+/** A row that only says something: laid out as [NavigationRow], with nothing to press, so no ripple and no stop for the keys. */
+@Composable
+internal fun InfoRow(title: String, description: String? = null, icon: ImageVector? = null) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(24.dp))
+            Spacer(Modifier.width(16.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            if (!description.isNullOrEmpty()) Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+    }
+}
+
 /** A line of information: a title and its value. */
 @Composable
 internal fun ValueRow(title: String, value: String) {

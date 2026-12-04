@@ -136,6 +136,38 @@ class BlueskyParserTest {
     }
 
     @Test
+    fun anAuthorsLabelCoversTheirPostsOnlyWhenItSpeaksForTheWholeAccount() {
+        fun labelled(author: String, post: String = "") = BlueskyParser.labels(
+            J.parse("""{"author":{"labels":[$author]},"labels":[$post]}"""),
+            J(null),
+        )
+        assertEquals(emptyList(), labelled("""{"val":"sensitive"},{"val":"gore"},{"val":"self-harm"},{"val":"sexual-cartoon"},{"val":"spam"}"""), "a label about the profile covers no post")
+        assertEquals(listOf("porn", "sexual", "nudity", "graphic-media"), labelled("""{"val":"porn"},{"val":"sexual"},{"val":"nudity"},{"val":"graphic-media"}"""))
+        assertEquals(listOf("!hide", "!warn", "!no-unauthenticated"), labelled("""{"val":"!hide"},{"val":"!warn"},{"val":"!no-unauthenticated"}"""), "hiding an account still hides its posts")
+        assertEquals(listOf("gore"), labelled("""{"val":"gore"}""", """{"val":"gore"}"""), "the post's own label holds")
+        assertEquals(emptyList(), labelled("""{"val":"porn","neg":true}"""))
+    }
+
+    @Test
+    fun aPostWithoutLabelsIsNeverCovered() {
+        val plain = bluePost("plain", media = listOf(BlueskyMedia("https://cdn.example/p.jpg")))
+        assertFalse(plain.isSensitive || plain.warnsContent || plain.isUnavailable)
+        assertFalse(plain.covered(hidesSensitive = true))
+        assertFalse(feed.getValue("pics").covered(hidesSensitive = true))
+        assertFalse(bluePost("other", labels = listOf("spam", "rude")).covered(hidesSensitive = true), "a label that is no media warning covers nothing")
+    }
+
+    @Test
+    fun aSensitiveLabelCoversOnlyWhileTheReaderHidesSensitiveMedia() {
+        val nude = bluePost("m", labels = listOf("nudity"))
+        assertTrue(nude.covered(hidesSensitive = true))
+        assertFalse(nude.covered(hidesSensitive = false))
+        for (label in listOf("!warn", "!hide", "!no-unauthenticated")) {
+            assertTrue(bluePost("w", labels = listOf(label)).covered(hidesSensitive = false), "$label is not the reader's to open in Settings")
+        }
+    }
+
+    @Test
     fun aWarningLabelCoversAPostWithoutHidingIt() {
         val warned = bluePost("w", labels = listOf("!warn"))
         assertTrue(warned.warnsContent)

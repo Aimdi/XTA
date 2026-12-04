@@ -75,6 +75,7 @@ plugin.stocks.enabled
 plugin.stocks.show_tab
 plugin.stocks.watchlist_order
 plugin.stocks.fold_signal_posts
+plugin.stocks.prices_under_posts
 tts.engine
 tts.voice_name
 tts.voice_locale
@@ -297,6 +298,8 @@ tweets.threaded_replies
 feed.collapse_boosts
 feed.collapse_boosts_default_off_v1
 media.grid_layout
+media.save_data_on_mobile
+app_lock
 api.endpoint_registry.enabled
 api.endpoint_registry.url
 api.endpoint_registry.cache

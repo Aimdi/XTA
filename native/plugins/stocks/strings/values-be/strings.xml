@@ -36,6 +36,7 @@
     <string name="no_price">Няма кошту</string>
     <string name="no_price_reason">Крыніца даных не дае кошту</string>
     <string name="price_stale">Не ўдалося абнавіць, паказаны апошні кошт</string>
+    <string name="prices_wait_until">Крыніца цэн занятая. Цэны вернуцца а %1$s</string>
     <string name="no_results">Нічога не знойдзена</string>
     <string name="open">Адкрыццё</string>
     <string name="open_in_browser">Адкрыць у браўзеры</string>
@@ -96,4 +97,5 @@
     <string name="year_low">Мін. 52 тыд.</string>
     <string name="all_tickers">Усе</string>
     <string name="live_tickers">Наўпрост · тыкеры: %1$d</string>
+    <string name="prices_under_posts">Паказваць цэны пад допісамі</string>
 </resources>

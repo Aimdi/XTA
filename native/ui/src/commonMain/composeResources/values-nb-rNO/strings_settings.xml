@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Fjerner sporere og unødvendige parametere før en lenke åpnes eller deles</string>
     <string name="settings_disable_screenshots">Skru av skjermavbildninger</string>
     <string name="settings_disable_screenshots_hint">Deaktiver skjermbildevarsel</string>
+    <string name="settings_app_lock">Lås appen</string>
+    <string name="settings_app_lock_hint">Be om fingeravtrykk, ansikt eller skjermlås når XTA åpnes. Krever at enheten har skjermlås.</string>
     <string name="settings_default_tab">Forvalgt fane</string>
     <string name="settings_default_tab_description">Hvilken fane som vises når programmet åpnes</string>
     <string name="settings_default_feed_tab">Standard strømfane</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Bilder og videoer lastes ikke inn før du trykker på dem, for å spare mobildata.</string>
     <string name="settings_load_manually_description_desktop">Bilder og videoer lastes ikke inn før du klikker på dem, for å spare data.</string>
     <string name="settings_save_bandwidth">Spar båndbredde ved å bruke mindre bilder</string>
+    <string name="settings_save_data_mobile">Spar data på mobilnett</string>
+    <string name="settings_save_data_mobile_description">På mobildata eller et Wi-Fi-nettverk med forbruksmåling lastes bilder inn i lavere kvalitet, og videoer og GIF-er spilles først av når du trykker på dem</string>
     <string name="settings_quality_low">Lav</string>
     <string name="settings_quality_medium">Middels</string>
     <string name="settings_quality_high">Høy</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Tømme bildebufferen?</string>
     <string name="settings_image_cache_clear_description">Bildene lastes ned på nytt neste gang du ser dem.</string>
     <string name="settings_image_cache_clear">Tøm</string>
+    <string name="settings_video_cache">Videobuffer</string>
+    <string name="settings_video_cache_size">%1$s på denne enheten. Når den når %2$s, viker de eldste videoene plass.</string>
+    <string name="settings_video_cache_clear_question">Tømme videobufferen?</string>
+    <string name="settings_video_cache_clear_description">Videoer lastes ned på nytt neste gang du spiller dem av.</string>
     <string name="settings_unable_to_import">Kan ikke importere</string>
     <string name="settings_import_unsupported">Denne sikkerhetskopien ble laget med en nyere versjon av XTA. Oppdater appen og importer den på nytt.</string>
     <string name="settings_imported">Data importert</string>

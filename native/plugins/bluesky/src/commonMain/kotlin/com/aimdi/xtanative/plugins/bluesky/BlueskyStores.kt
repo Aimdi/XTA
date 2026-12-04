@@ -126,6 +126,12 @@ internal class BlueskyLikes(private val file: StoreFile, private val prefs: Blue
     private suspend fun loaded(): List<BlueskyLike> = mutable.value ?: BlueskyLocal.likes(file.read().orEmpty()).also { mutable.value = it }
 }
 
+/** The reader's choice about sensitive media, as the app's own posts read it. */
+internal object BlueskySensitive {
+    /** Hidden while the reader hides sensitive media ([hide]) and has not asked to always see it ([alwaysShow]). */
+    fun hides(hide: Boolean, alwaysShow: Boolean): Boolean = hide && !alwaysShow
+}
+
 /**
  * Bluesky's preferences, where XTA kept them: in the app's settings, under
  * `:store`'s [BlueskyPrefs] keys, so XTA's backup and the app's bring them
@@ -175,6 +181,18 @@ internal class BlueskyPreferences(private val settings: PluginSettings, private 
     /** Zen or calm mode is on: posts show their glyphs without counts, as XTA's Bluesky card does then. */
     val hideCounts: StateFlow<Boolean> = settings.state.map { it != null && (it[PostsPrefs.zenMode] || it[PostsPrefs.calmMode]) }
         .distinctUntilChanged().stateIn(scope, started, false)
+
+    /**
+     * Whether media labelled sensitive waits behind its cover: Settings ›
+     * Posts' "Hide sensitive media" on and "Always show sensitive media" off,
+     * as the app covers X's posts; covered until the settings have been read.
+     */
+    val hidesSensitive: StateFlow<Boolean> = settings.state.map { it == null || BlueskySensitive.hides(it[PostsPrefs.hideSensitive], it[PostsPrefs.alwaysShowSensitiveMedia]) }
+        .distinctUntilChanged().stateIn(scope, started, true)
+
+    /** [hidesSensitive] as the settings stand this moment, for a post made outside a screen: the flow above may be a step behind a switch just turned. */
+    val hidesSensitiveNow: Boolean
+        get() = settings.state.value.let { it == null || BlueskySensitive.hides(it[PostsPrefs.hideSensitive], it[PostsPrefs.alwaysShowSensitiveMedia]) }
 
     suspend fun <T> set(pref: Pref<T>, value: T) = settings.update { it.with(pref, value) }
 

@@ -65,6 +65,7 @@ import com.aimdi.xtanative.ui.plugins.NoticeHost
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginSearch
+import com.aimdi.xtanative.ui.plugins.RetryMessage
 import com.aimdi.xtanative.ui.plugins.WithSettings
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberKept
@@ -82,7 +83,8 @@ private enum class FoundTab { PEOPLE, VIDEOS }
 @Composable
 internal fun TikTokSearchScreen(app: TikTokApp, initial: String) = WithSettings(app.host.settings) { settings ->
     val model = rememberKept("tiktok-search") { scope -> TikTokSearchModel(app, scope).also { if (initial.isBlank()) it.loadLanding() else it.search(initial) } }
-    var text by remember { mutableStateOf(TextFieldValue(initial, TextRange(initial.length))) }
+    // Kept while a result is open over the search: its results are, and the field should still say what found them.
+    var text by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(initial, TextRange(initial.length))) }
     val focus = remember { FocusRequester() }
     val focusManager = LocalFocusManager.current
     val run = { query: String ->
@@ -90,7 +92,7 @@ internal fun TikTokSearchScreen(app: TikTokApp, initial: String) = WithSettings(
         text = TextFieldValue(query, TextRange(query.length))
         model.search(query)
     }
-    LaunchedEffect(Unit) { if (initial.isBlank()) runCatching { focus.requestFocus() } }
+    LaunchedEffect(Unit) { if (text.text.isBlank()) runCatching { focus.requestFocus() } }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -165,7 +167,7 @@ private fun SearchBody(app: TikTokApp, model: TikTokSearchModel, settings: Setti
         Box(Modifier.weight(1f).swipeTabs(tab, FoundTab.entries.size) { tab = it }) {
             when {
                 shown?.loading == true || (shown == null && landing.loading) -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                error != null -> Text(pluginString(TikTokText.error(error)), textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(24.dp))
+                error != null -> RetryMessage(pluginString(TikTokText.error(error)), { shown?.let { model.search(it.query) } })
                 shown == null -> LandingList(app, landing, suggestions, settings, typed, padding, run)
                 else -> FoundList(app, shown, FoundTab.entries[tab], suggestions, settings, padding, run)
             }

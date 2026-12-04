@@ -133,6 +133,20 @@ object ViewerKeys {
 /** What Tab does in a video full screen ([VideoRules.fullscreenTab]). */
 enum class FullscreenTab { SHOW, ENTER, MOVE }
 
+/** What the full-screen viewer shows around the page: its bar, and a described picture's ALT. */
+object ViewerChrome {
+    /**
+     * Whether the viewer's bar and the ALT badge are up. A tap on a photo
+     * hides them ([hidden]) and another brings them back; they stay up on a
+     * page that is not a [photo], whose taps are its video controls', and
+     * while a [screenReader] is on, which could not find a bar that left.
+     */
+    fun shown(hidden: Boolean, photo: Boolean, screenReader: Boolean): Boolean = !hidden || !photo || screenReader
+
+    /** The description the ALT badge of a page shows: a [photo]'s [alt] that says something, while the bar is [shown]. */
+    fun alt(alt: String?, photo: Boolean, shown: Boolean): String? = alt?.trim()?.takeIf { it.isNotEmpty() && photo && shown }
+}
+
 /** The rules of the media viewer's videos (_video.dart, _video_controls.dart, video_quality.dart). */
 object VideoRules {
     /** Seconds a double tap on either half of a video skips. */
@@ -149,6 +163,18 @@ object VideoRules {
 
     /** The place [tenths] tenths of the way through a video of [durationMs] (0 to 9 on the desktop). */
     fun jumpTarget(tenths: Int, durationMs: Long): Long = durationMs.coerceAtLeast(0) * tenths.coerceIn(0, 10) / 10
+
+    /** The speed a video plays at while a finger is held on it. */
+    const val HOLD_SPEED = 2.0
+
+    /**
+     * The speed a press held on a video plays it at until it is let go,
+     * [HOLD_SPEED]; null where holding does nothing: a mouse's press (which
+     * has < and > for it, and drags), a [live] stream or one with no length
+     * to run ahead in, a video that is not [playing], and one as fast already.
+     */
+    fun holdSpeed(touch: Boolean, playing: Boolean, live: Boolean, durationMs: Long, speed: Double): Double? =
+        HOLD_SPEED.takeIf { touch && playing && !live && durationMs > 0 && speed < HOLD_SPEED - 0.01 }
 
     /** How long the controls stay after the last touch. */
     const val CONTROLS_SHOWN_MS = 3_000L
@@ -259,8 +285,8 @@ object VideoRules {
 
     /**
      * Whether videos play by themselves: Settings › Media's Autoplay videos
-     * ([setting]), unless motion is reduced or the phone saves data (Android's
-     * Data Saver), as X holds its autoplay back then.
+     * ([setting]), unless motion is reduced or data is saved
+     * ([DataSaving.savesData]), as X holds its autoplay back then.
      */
     fun autoplays(setting: Boolean, reducedMotion: Boolean, dataSaver: Boolean): Boolean = setting && !reducedMotion && !dataSaver
 
@@ -346,6 +372,26 @@ data class ViewerMedia(val pages: List<ViewerPage>, val asIs: Boolean = false) {
         fun images(urls: List<String>, username: String, postId: String = "") =
             ViewerMedia(urls.mapIndexed { index, url -> ViewerPage(XMedia(XMedia.Kind.PHOTO, url, null, null), postId, username, index) }, asIs = true)
     }
+}
+
+/**
+ * When the app spends less data. Android's Data Saver has always held
+ * autoplay back; Settings › Media's "Save data on mobile networks" does the
+ * same on a metered network (mobile data, a metered hotspot), and there also
+ * keeps pictures small and GIFs still.
+ */
+object DataSaving {
+    /** The largest size a photo loads at while data is saved: the image quality the settings call Medium. */
+    val PHOTO_CAP = PhotoSize.SMALL
+
+    /** Whether the reader's own switch saves data now: only while it is on ([setting]) and the network is [metered]. */
+    fun onMeteredNetwork(setting: Boolean, metered: Boolean): Boolean = setting && metered
+
+    /** Whether videos wait for a tap: under Android's Data Saver ([systemDataSaver]), or the reader's switch on a metered network ([onMeteredNetwork]). */
+    fun savesData(systemDataSaver: Boolean, onMeteredNetwork: Boolean): Boolean = systemDataSaver || onMeteredNetwork
+
+    /** The size a photo loads at: [size], the reader's image quality, but no larger than [PHOTO_CAP] while [onMeteredNetwork]. */
+    fun photoSize(size: PhotoSize, onMeteredNetwork: Boolean): PhotoSize = if (onMeteredNetwork && size > PHOTO_CAP) PHOTO_CAP else size
 }
 
 /** Which file of a post's media the viewer saves and shares (_media.dart). */

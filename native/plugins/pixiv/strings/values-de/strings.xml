@@ -341,6 +341,7 @@
     <string name="related">Ähnliche Werke</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Erneut versuchen</string>
+    <string name="load_more">Mehr laden</string>
     <string name="reveal">Anzeigen</string>
     <string name="saucenao_another">Anderes Bild wählen</string>
     <string name="saucenao_empty">Keine Pixiv-Werke passen zu diesem Bild</string>
@@ -506,4 +507,5 @@
     <string name="swipe_works_desktop">Zwischen Werken wechseln</string>
     <string name="swipe_works_description_desktop">Seitlich scrollen, um zum nächsten Werk der Liste zu gelangen. Bei Werken mit mehreren Seiten über die erste oder letzte Seite hinaus weiterscrollen.</string>
     <string name="reader_right_to_left_description_desktop">Manga-Seiten blättern japanisch um: Die nächste Seite kommt von links, und ← geht weiter</string>
+    <string name="save_to_folder">In Ordner speichern…</string>
 </resources>

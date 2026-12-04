@@ -84,6 +84,8 @@ internal class PlayerTurns<P : PlayerCore>(
     /** The feed is no longer seen. */
     fun pause() {
         away = true
+        // The app may not come back from here: a long video's place is written now, not only when its turn ends.
+        keepPlace()
         val player = made ?: return
         val now = player.state.value
         if (turns.pinned || !now.active) return

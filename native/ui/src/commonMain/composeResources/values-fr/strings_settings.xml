@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Retire les traqueurs et les paramètres inutiles avant d’ouvrir ou de partager un lien</string>
     <string name="settings_disable_screenshots">Désactiver les captures d'écran</string>
     <string name="settings_disable_screenshots_hint">Empêche la prise de captures d'écran. Cela peut ne pas fonctionner sur tous les appareils.</string>
+    <string name="settings_app_lock">Verrouiller l'application</string>
+    <string name="settings_app_lock_hint">Demander l'empreinte, le visage ou le verrouillage de l'écran à l'ouverture de XTA. Un verrouillage d'écran doit être configuré sur cet appareil.</string>
     <string name="settings_default_tab">Onglet par défaut</string>
     <string name="settings_default_tab_description">Onglet affiché à l'ouverture de l'application</string>
     <string name="settings_default_feed_tab">Onglet par défaut du fil</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Les images et les vidéos ne se chargent qu'une fois touchées, afin d'économiser les données mobiles.</string>
     <string name="settings_load_manually_description_desktop">Les images et les vidéos ne se chargent qu'une fois cliquées, afin d'économiser les données.</string>
     <string name="settings_save_bandwidth">Économiser de la bande passante en chargeant des images plus petites</string>
+    <string name="settings_save_data_mobile">Économiser les données sur les réseaux mobiles</string>
+    <string name="settings_save_data_mobile_description">En données mobiles ou sur un réseau Wi-Fi limité, les images se chargent en qualité réduite et les vidéos et GIF ne se lancent qu'après un appui</string>
     <string name="settings_quality_low">Basse</string>
     <string name="settings_quality_medium">Moyenne</string>
     <string name="settings_quality_high">Élevée</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Vider le cache des images ?</string>
     <string name="settings_image_cache_clear_description">Les images seront retéléchargées la prochaine fois que vous les verrez.</string>
     <string name="settings_image_cache_clear">Vider</string>
+    <string name="settings_video_cache">Cache des vidéos</string>
+    <string name="settings_video_cache_size">%1$s sur cet appareil. Au-delà de %2$s, les vidéos les plus anciennes laissent la place.</string>
+    <string name="settings_video_cache_clear_question">Vider le cache des vidéos ?</string>
+    <string name="settings_video_cache_clear_description">Les vidéos seront téléchargées à nouveau à leur prochaine lecture.</string>
     <string name="settings_unable_to_import">Impossible d'importer</string>
     <string name="settings_import_unsupported">Cette sauvegarde a été créée avec une version plus récente de XTA. Mettez l'application à jour, puis réimportez-la.</string>
     <string name="settings_imported">Données importées avec succès</string>

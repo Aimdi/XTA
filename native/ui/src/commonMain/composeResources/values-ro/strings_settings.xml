@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Elimină trackerii și parametrii inutili înainte ca un link să fie deschis sau partajat</string>
     <string name="settings_disable_screenshots">Dezactivați capturile de ecran</string>
     <string name="settings_disable_screenshots_hint">Preveniți realizarea de capturi de ecran. Poate să nu funcționeze pe toate dispozitivele.</string>
+    <string name="settings_app_lock">Blochează aplicația</string>
+    <string name="settings_app_lock_hint">Cere amprenta, fața sau blocarea ecranului la deschiderea XTA. Este nevoie de o blocare a ecranului pe acest dispozitiv.</string>
     <string name="settings_default_tab">Fila implicită</string>
     <string name="settings_default_tab_description">Ce filă se afișează când se deschide aplicația</string>
     <string name="settings_default_feed_tab">Fila de flux implicită</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Imaginile și videoclipurile se încarcă doar când le atingi, pentru a economisi date mobile.</string>
     <string name="settings_load_manually_description_desktop">Imaginile și videoclipurile se încarcă doar când faci clic pe ele, pentru a economisi date.</string>
     <string name="settings_save_bandwidth">Economisiți lățimea de bandă cu imagini mai mici</string>
+    <string name="settings_save_data_mobile">Economisește date în rețelele mobile</string>
+    <string name="settings_save_data_mobile_description">Pe date mobile sau într-o rețea Wi-Fi contorizată, imaginile se încarcă la o calitate mai mică, iar videoclipurile și GIF-urile pornesc doar la atingere</string>
     <string name="settings_quality_low">Scăzută</string>
     <string name="settings_quality_medium">Medie</string>
     <string name="settings_quality_high">Ridicată</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Golești memoria cache pentru imagini?</string>
     <string name="settings_image_cache_clear_description">Imaginile se vor descărca din nou data viitoare când le vezi.</string>
     <string name="settings_image_cache_clear">Golește</string>
+    <string name="settings_video_cache">Cache video</string>
+    <string name="settings_video_cache_size">%1$s pe acest dispozitiv. La %2$s, cele mai vechi videoclipuri fac loc.</string>
+    <string name="settings_video_cache_clear_question">Golești cache-ul video?</string>
+    <string name="settings_video_cache_clear_description">Videoclipurile se vor descărca din nou la următoarea redare.</string>
     <string name="settings_unable_to_import">Nu se poate importa</string>
     <string name="settings_import_unsupported">Această copie de rezervă a fost creată cu o versiune mai nouă de XTA. Actualizează aplicația și importă-o din nou.</string>
     <string name="settings_imported">Date importate cu succes</string>

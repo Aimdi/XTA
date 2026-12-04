@@ -341,6 +341,7 @@
     <string name="related">Related works</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Retry</string>
+    <string name="load_more">Load more</string>
     <string name="reveal">Reveal</string>
     <string name="saucenao_another">Choose another image</string>
     <string name="saucenao_empty">No Pixiv works match this image</string>
@@ -506,4 +507,5 @@
     <string name="swipe_works_desktop">Move between works</string>
     <string name="swipe_works_description_desktop">Scroll sideways to the next work in the list. In works with several pages, keep scrolling past the first or last page.</string>
     <string name="reader_right_to_left_description_desktop">Manga pages turn the Japanese way: the next page comes in from the left, and ← goes on</string>
+    <string name="save_to_folder">Save to folder…</string>
 </resources>

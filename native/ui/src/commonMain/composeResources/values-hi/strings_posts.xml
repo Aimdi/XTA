@@ -131,4 +131,8 @@
     <string name="posts_mute_confirm">म्यूट करें</string>
     <string name="posts_export_markdown">Markdown के रूप में सहेजें…</string>
     <string name="posts_export_html">प्रिंट करने योग्य पेज के रूप में सहेजें…</string>
+    <plurals name="posts_replies_hidden">
+        <item quantity="one">%1$d जवाब छिपा है</item>
+        <item quantity="other">%1$d जवाब छिपे हैं</item>
+    </plurals>
 </resources>

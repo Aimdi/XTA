@@ -35,6 +35,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -102,7 +104,7 @@ fun AddMemberSheet(actions: GroupActions, onDone: (Set<String>) -> Unit) {
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 placeholder = { Text(stringResource(Res.string.groups_search)) },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { find() }),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
@@ -147,6 +149,8 @@ private fun Results(state: AddMemberUi, rows: List<FollowableRow>, onAdd: (XUser
                         .fillMaxWidth()
                         .heightIn(min = 64.dp)
                         .clickable(enabled = !state.adding && !added) { onAdd(user) }
+                        // The check in place of the +, for a screen reader, as a network's row says it.
+                        .semantics { if (added) selected = true }
                         .padding(horizontal = 8.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
@@ -174,6 +178,8 @@ private fun NetworkRow(row: FollowableRow, added: Boolean, enabled: Boolean, onF
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .clickable(enabled = enabled && !added) { onFollow(row) }
+            // The check in place of the +, for a screen reader.
+            .semantics { if (added) selected = true }
             .padding(horizontal = 8.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

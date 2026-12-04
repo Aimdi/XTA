@@ -341,6 +341,7 @@
     <string name="related">관련 작품</string>
     <string name="resolution">%1$d × %2$d픽셀</string>
     <string name="retry">재시도</string>
+    <string name="load_more">더 불러오기</string>
     <string name="reveal">표시</string>
     <string name="saucenao_another">다른 이미지 선택</string>
     <string name="saucenao_empty">이 이미지와 일치하는 Pixiv 작품이 없습니다</string>
@@ -506,4 +507,5 @@
     <string name="swipe_works_desktop">작품 사이 이동</string>
     <string name="swipe_works_description_desktop">옆으로 스크롤해 목록의 다음 작품으로 이동합니다. 여러 페이지 작품에서는 첫 페이지나 마지막 페이지를 넘어 계속 스크롤하세요.</string>
     <string name="reader_right_to_left_description_desktop">만화 페이지를 일본식으로 넘깁니다. 다음 페이지가 왼쪽에서 나오고 ←로 넘어갑니다</string>
+    <string name="save_to_folder">폴더에 저장…</string>
 </resources>

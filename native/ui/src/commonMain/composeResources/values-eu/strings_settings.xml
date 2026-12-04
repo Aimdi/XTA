@@ -46,6 +46,8 @@
     <string name="settings_clean_links_description">Jarraipen-kodeak eta parametro alferrikakoak kendu esteka ireki edo partekatu aurretik</string>
     <string name="settings_disable_screenshots">Desgaitu pantaila-argazkiak</string>
     <string name="settings_disable_screenshots_hint">Saihestu pantaila-argazkiak ateratzea. Baliteke honek gailu guztietan ez funtzionatzea.</string>
+    <string name="settings_app_lock">Blokeatu aplikazioa</string>
+    <string name="settings_app_lock_hint">Eskatu hatz-marka, aurpegia edo pantailaren blokeoa XTA irekitzean. Pantailaren blokeoa behar da gailu honetan.</string>
     <string name="settings_default_tab">Fitxa lehenetsia</string>
     <string name="settings_default_tab_description">Aplikazioa irekitzean erakutsiko den fitxa</string>
     <string name="settings_default_feed_tab">Jario-fitxa lehenetsia</string>
@@ -109,6 +111,8 @@
     <string name="settings_load_manually_description">Irudiak eta bideoak ez dira kargatuko haiek ukitu arte, datu mugikorrak aurrezteko.</string>
     <string name="settings_load_manually_description_desktop">Irudiak eta bideoak ez dira kargatuko haietan klik egin arte, datuak aurrezteko.</string>
     <string name="settings_save_bandwidth">Gorde banda-zabalera irudi txikiagoekin</string>
+    <string name="settings_save_data_mobile">Aurreztu datuak sare mugikorretan</string>
+    <string name="settings_save_data_mobile_description">Datu mugikorrekin edo datu-muga duen Wi-Fi sare batean, irudiak kalitate txikiagoan kargatzen dira, eta bideoak eta GIFak sakatutakoan soilik hasten dira</string>
     <string name="settings_quality_low">Baxua</string>
     <string name="settings_quality_medium">Ertaina</string>
     <string name="settings_quality_high">Altua</string>
@@ -207,6 +211,10 @@
     <string name="settings_image_cache_clear_question">Irudien cachea garbitu?</string>
     <string name="settings_image_cache_clear_description">Irudiak berriro deskargatuko dira hurrengoan ikusten dituzunean.</string>
     <string name="settings_image_cache_clear">Garbitu</string>
+    <string name="settings_video_cache">Bideoen cachea</string>
+    <string name="settings_video_cache_size">%1$s gailu honetan. %2$s-ra iristean, bideo zaharrenek lekua egiten dute.</string>
+    <string name="settings_video_cache_clear_question">Bideoen cachea garbitu?</string>
+    <string name="settings_video_cache_clear_description">Bideoak berriro deskargatuko dira erreproduzitzen dituzun hurrengoan.</string>
     <string name="settings_unable_to_import">Ezin da inportatu</string>
     <string name="settings_import_unsupported">Babeskopia hau XTA-en bertsio berriago batekin egin da. Eguneratu aplikazioa eta inportatu berriro.</string>
     <string name="settings_imported">Datuak behar bezala inportatu dira</string>

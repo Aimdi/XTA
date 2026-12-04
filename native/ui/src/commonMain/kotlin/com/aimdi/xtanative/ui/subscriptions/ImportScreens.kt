@@ -1,6 +1,5 @@
 package com.aimdi.xtanative.ui.subscriptions
 
-import com.aimdi.xtanative.ui.common.tabLeavesField
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -30,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -37,8 +36,10 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.ReadingColumn
-import com.aimdi.xtanative.ui.common.problemText
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TopBarBack
+import com.aimdi.xtanative.ui.common.problemText
+import com.aimdi.xtanative.ui.common.tabLeavesField
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.groups_enter_list
@@ -76,6 +77,8 @@ fun ImportFollowingScreen(onBack: () -> Unit, onSortUngrouped: () -> Unit) {
         OutlinedTextField(
             value = state.input,
             onValueChange = vm::type,
+            // Handles are no words to correct or capitalise.
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
             minLines = 3,
             maxLines = 8,
             label = { Text(stringResource(Res.string.groups_username)) },
@@ -108,7 +111,7 @@ fun ListImportScreen(initial: String?, onBack: () -> Unit) {
             supportingText = if (state.invalid) ({ Text(stringResource(Res.string.groups_invalid_list)) }) else null,
             isError = state.invalid,
             // Enter starts the import, as the button does: a keyboard need not reach for the mouse.
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Go),
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false, imeAction = ImeAction.Go),
             keyboardActions = KeyboardActions(onGo = { if (!state.running) vm.start() }),
             modifier = Modifier.fillMaxWidth(),
         )

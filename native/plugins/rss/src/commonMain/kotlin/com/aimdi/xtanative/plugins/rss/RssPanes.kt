@@ -18,6 +18,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.MoreVert
@@ -35,6 +37,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +47,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -191,10 +197,23 @@ internal fun hostOf(feed: RssFeed): String = (feed.siteUrl ?: feed.feedUrl).let 
 @Composable
 private fun TagDialog(initial: String, onDismiss: () -> Unit, onTag: (String) -> Unit) {
     var text by rememberSaveable { mutableStateOf(initial) }
+    // The tag is what the dialog asks for: typed at once, and Enter sets it.
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(pluginString(Strings.set_tag)) },
-        text = { OutlinedTextField(value = text, onValueChange = { text = it }, placeholder = { Text(pluginString(Strings.tag_hint)) }, singleLine = true) },
+        text = {
+            OutlinedTextField(
+                value = text,
+                onValueChange = { text = it },
+                placeholder = { Text(pluginString(Strings.tag_hint)) },
+                singleLine = true,
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                keyboardActions = KeyboardActions(onDone = { onTag(text) }),
+                modifier = Modifier.focusRequester(focus),
+            )
+        },
         confirmButton = { TextButton(onClick = { onTag(text) }) { Text(pluginString(Strings.tag)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(pluginString(Strings.cancel)) } },
     )
