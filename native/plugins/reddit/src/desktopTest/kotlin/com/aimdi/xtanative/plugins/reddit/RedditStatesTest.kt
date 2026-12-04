@@ -219,6 +219,29 @@ class RedditStatesTest {
     }
 
     @Test
+    fun aDroppedConnectionLeavesHeldBackCommentsToBeAskedForAgain(): Unit = runBlocking {
+        var offline = true
+        val state = RedditThreadState(
+            post("p"),
+            scope,
+            visit = { null },
+            read = { _, _ -> thread("a", more = true) },
+            fill = { null },
+            more = { if (offline) throw java.io.IOException("offline") else listOf(RedditComment(id = "c", body = "new")) },
+        )
+        settled(state.state) { it.comments != null }
+        state.loadMore(stub) { error("a dropped connection is no refusal") }
+        settled(state.state) { it.loadingMore.isEmpty() }
+        kotlinx.coroutines.yield()
+        assertTrue(!state.state.value.moreRefused)
+
+        offline = false
+        state.loadMore(stub) { error("not refused") }
+        assertTrue(settled(state.state) { it.comments.orEmpty().none { row -> row.comment.isStub } }.comments.orEmpty().any { it.comment.id == "c" })
+        scope.cancel()
+    }
+
+    @Test
     fun aPostThatArrivedBareIsFilledInFromItsOwnPage(): Unit = runBlocking {
         val bare = RedditPost(id = "p", title = "p", subreddit = "dartlang", permalink = "/r/dartlang/comments/p/")
         val state = RedditThreadState(

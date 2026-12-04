@@ -81,7 +81,8 @@ class RssClient(private val http: XHttp) {
         val read = coroutineScope {
             feeds.map { feed -> async { reading.withPermit { orNull { withRequestBudget(each, feed.feedUrl) { items(feed).items } } } } }.awaitAll()
         }
-        RssTimeline(Rss.merge(emptyList(), read.filterNotNull().flatten()), failed = read.count { it == null })
+        val failed = feeds.zip(read).filter { (_, items) -> items == null }.mapTo(LinkedHashSet()) { (feed, _) -> feed.id }
+        RssTimeline(Rss.merge(emptyList(), read.filterNotNull().flatten()), failed = read.count { it == null }, failedIds = failed)
     }
 
     private suspend fun resolve(input: String): Pair<String, String> {

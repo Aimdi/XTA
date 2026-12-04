@@ -218,7 +218,8 @@ class PagedItems<T : Any>(
     fun refresh() {
         job?.cancel()
         job = scope.launch {
-            mutable.update { it.copy(loading = true, problem = null, moreProblem = null) }
+            // The read of more this one cancelled no longer spins at the foot.
+            mutable.update { it.copy(loading = true, loadingMore = false, problem = null, moreProblem = null) }
             try {
                 val page = read(null)
                 used.clear()

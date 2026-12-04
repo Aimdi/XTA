@@ -18,7 +18,7 @@ data class RssFeed(
 )
 
 /** Every followed feed's items, newest first, and how many feeds could not be read. */
-data class RssTimeline(val items: List<RssItem>, val failed: Int)
+data class RssTimeline(val items: List<RssItem>, val failed: Int, val failedIds: Set<String> = emptySet())
 
 /**
  * Why a pasted address could not be turned into a feed: it is no web

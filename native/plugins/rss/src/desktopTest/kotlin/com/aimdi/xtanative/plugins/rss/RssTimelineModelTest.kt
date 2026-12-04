@@ -65,6 +65,39 @@ class RssTimelineModelTest {
     }
 
     @Test
+    fun aReadNoFeedAnswersKeepsWhatIsShownAndKept(): Unit = runBlocking {
+        val store = file()
+        val old = Instant.parse("2020-01-01T00:00:00Z")
+        store.write(RssTimelineCopies.encode(RssTimelineCopy(listOf(kept("old", feed.id)), old, setOf(feed.id))))
+        val web = object : XHttp {
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse = throw java.io.IOException("offline")
+        }
+        val model = RssTimelineModel(RssClient(web), this, store) { listOf(feed) }
+
+        model.refresh()
+        val after = withTimeout(5_000) { model.state.first { it.failed == 1 && !it.loading } }
+        assertEquals(listOf("old"), after.items.map { it.id })
+        assertEquals(old, after.fetchedAt, "not fresh: the next look reads again")
+        assertEquals(listOf("old"), RssTimelineCopies.decode(store.read())?.items?.map { it.id })
+    }
+
+    @Test
+    fun aFeedThatFailsKeepsItsItemsBesideTheOthersFreshOnes(): Unit = runBlocking {
+        val down = RssFeed(id = "https://b.example/feed", feedUrl = "https://b.example/feed", name = "B")
+        val store = file()
+        store.write(RssTimelineCopies.encode(RssTimelineCopy(listOf(kept("old", feed.id), kept("b-old", down.id)), Instant.parse("2020-01-01T00:00:00Z"), setOf(feed.id, down.id))))
+        val web = object : XHttp {
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse =
+                if (url.host == "a.example") XResponse(200, rss) else throw java.io.IOException("down")
+        }
+        val model = RssTimelineModel(RssClient(web), this, store) { listOf(feed, down) }
+
+        model.refresh()
+        val after = withTimeout(5_000) { model.state.first { it.failed == 1 && !it.loading } }
+        assertEquals(setOf("Fresh", "b-old"), after.items.map { it.title }.toSet())
+    }
+
+    @Test
     fun aFreshKeptCopyOfTheSameFeedsAsksNothing(): Unit = runBlocking {
         val store = file()
         store.write(RssTimelineCopies.encode(RssTimelineCopy(listOf(kept("kept", feed.id)), Instant.now(), setOf(feed.id))))

@@ -2,7 +2,11 @@ package com.aimdi.xtanative.ui.plugins
 
 import com.aimdi.xtanative.networks.Page
 import kotlin.test.Test
+import java.io.IOException
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlin.test.assertNull
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -26,6 +30,29 @@ class PagedItemsTest {
         list.more()
         settle()
         assertEquals(listOf("a", "b", "c"), list.state.value.items)
+        scope.cancel()
+    }
+
+    @Test
+    fun aRefreshThatFailsOverAReadOfMoreLeavesNoSpinnerAtTheFoot() = runBlocking {
+        val scope = CoroutineScope(coroutineContext + Job())
+        var first = 0
+        val held = CompletableDeferred<Unit>()
+        val list = PagedItems(scope, key = { it }) { cursor ->
+            when {
+                cursor != null -> { held.await(); Page(listOf("b"), null) }
+                first++ == 0 -> Page(listOf("a"), "c1")
+                else -> throw IOException("offline")
+            }
+        }
+        settle()
+        list.more()
+        settle()
+        assertTrue(list.state.value.loadingMore)
+        list.refresh()
+        settle()
+        assertFalse(list.state.value.loadingMore)
+        assertEquals(listOf("a"), list.state.value.items)
         scope.cancel()
     }
 

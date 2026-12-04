@@ -142,7 +142,13 @@ internal class PixivList<T : Any>(
                 val page = read(cursor)
                 used += cursor
                 next = page.next?.takeIf { it !in used }
-                mutable.update { it.copy(items = PixivPages.merge(it.items, page.items, key), loadingMore = false, hasMore = next != null) }
+                mutable.update {
+                    val merged = PixivPages.merge(it.items, page.items, key)
+                    // Pages that added nothing (all filtered, or shown already) while more wait: nothing would ask
+                    // again by itself, so the foot offers it as after a failure.
+                    val stalled = next != null && merged.size == it.items.size
+                    it.copy(items = merged, loadingMore = false, moreFailed = stalled, hasMore = next != null)
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

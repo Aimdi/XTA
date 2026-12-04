@@ -32,7 +32,8 @@ data class MastodonTimelineState(
 ) {
     val isEmpty: Boolean get() = posts.isEmpty() && tags.isEmpty()
 
-    val canLoadMore: Boolean get() = next != null && !loading && !loadingMore && moreError == null && posts.isNotEmpty()
+    /** Only a timeline read from an instance pages: Following and Explore, restored, offer no more that could not be read. */
+    val canLoadMore: Boolean get() = next != null && instance != null && !loading && !loadingMore && moreError == null && posts.isNotEmpty()
 }
 
 /**

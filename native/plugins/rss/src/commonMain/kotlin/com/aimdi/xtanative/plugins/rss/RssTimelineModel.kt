@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.plugins.rss
 
 import com.aimdi.xtanative.networks.RssItem
+import com.aimdi.xtanative.networks.rss.Rss
 import com.aimdi.xtanative.networks.rss.RssClient
 import com.aimdi.xtanative.networks.rss.RssFeed
 import com.aimdi.xtanative.networks.rss.RssTimelineCopies
@@ -83,8 +84,15 @@ internal class RssTimelineModel(
         mutable.update { it.copy(loading = true, error = null) }
         try {
             val timeline = client.timeline(followed)
+            val shown = state.value.items
+            // No feed answered (offline, the budget spent): what is shown and kept stays, to be read again.
+            if (timeline.failed == followed.size && shown.isNotEmpty()) {
+                mutable.update { it.copy(loading = false, loaded = true, failed = timeline.failed) }
+                return
+            }
             val read = RssTimelineState(
-                items = timeline.items,
+                // A feed that failed this time keeps the items it showed.
+                items = Rss.merge(shown.filter { it.feedId in timeline.failedIds }, timeline.items),
                 failed = timeline.failed,
                 loaded = true,
                 fetchedAt = Instant.now(),

@@ -120,7 +120,8 @@ class AttentionTest {
             badge.show(0)
             badge.settle()
             // Waited for by what was told, not by how many signals came: where the 5 came twice, two signals are not yet the 0.
-            fun told() = updates.map { it.body }.fold(emptyList<List<Any?>>()) { kept, body -> if (kept.lastOrNull() == body) kept else kept + listOf(body) }
+            // The bus's own NameAcquired to the listener can arrive among them: only the launcher's updates count.
+            fun told() = updates.filter { it.member == "Update" }.map { it.body }.fold(emptyList<List<Any?>>()) { kept, body -> if (kept.lastOrNull() == body) kept else kept + listOf(body) }
             waitFor { told().size >= 2 }
             // What the launcher is told, in order: 5, then 0 — nothing for the first zero or the same count again.
             // The same update twice in a row is harmless and was seen once in a while on loaded CI runners
