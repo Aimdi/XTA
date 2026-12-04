@@ -22,7 +22,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material3.InputChip
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.AlertDialog
@@ -33,6 +32,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -59,19 +59,20 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.threads.ThreadsPerson
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.plugins.PluginAvatar
 import com.aimdi.xtanative.ui.plugins.PluginFilterChip
 import com.aimdi.xtanative.ui.plugins.PluginSheet
+import com.aimdi.xtanative.ui.plugins.PluginSwitchRow
 import com.aimdi.xtanative.ui.plugins.PluginText
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberPluginSheetState
 import com.aimdi.xtanative.ui.plugins.rememberSheetClose
 import com.aimdi.xtanative.ui.post.PostIcons
-import com.aimdi.xtanative.ui.common.XIcons
+import kotlin.math.ceil
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import kotlin.math.ceil
 
 /** Who is followed (a sheet of them) and the filters, as the tab's bar holds them in Home's strip. */
 @Composable
@@ -162,7 +163,7 @@ private fun FollowingSheet(app: ThreadsApp, onAdd: () -> Unit, onDismiss: () -> 
                         singleLine = true,
                         placeholder = { Text(pluginString(Strings.filter_following_hint)) },
                         trailingIcon = if (filter.isEmpty()) null else {
-                            { IconButton(onClick = { filter = "" }) { Icon(Icons.Filled.Clear, contentDescription = pluginString(Strings.clear)) } }
+                            { IconTip(pluginString(Strings.clear)) { IconButton(onClick = { filter = "" }) { Icon(Icons.Filled.Clear, contentDescription = pluginString(Strings.clear)) } } }
                         },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                     )
@@ -458,13 +459,7 @@ private fun MutedChip(word: String, removes: String = pluginString(Strings.delet
 
 @Composable
 internal fun SwitchRow(label: PluginText, on: Boolean, detail: PluginText? = null, onChange: (Boolean) -> Unit) {
-    ListItem(
-        headlineContent = { Text(pluginString(label)) },
-        supportingContent = detail?.let { { Text(pluginString(it)) } },
-        trailingContent = { Switch(checked = on, onCheckedChange = onChange) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable { onChange(!on) },
-    )
+    PluginSwitchRow(pluginString(label), on, onChange, description = detail?.let { pluginString(it) })
 }
 
 /**

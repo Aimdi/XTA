@@ -15,8 +15,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.common.Scaffold
-import com.aimdi.xtanative.ui.common.XtaTab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
@@ -39,16 +37,17 @@ import com.aimdi.xtanative.data.AppGraph
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
-import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.FeedSkeleton
-import com.aimdi.xtanative.ui.common.PostSkeleton
-import com.aimdi.xtanative.ui.common.RowSkeleton
 import com.aimdi.xtanative.ui.common.EmptyState
+import com.aimdi.xtanative.ui.common.FeedSkeleton
+import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.PostSkeleton
 import com.aimdi.xtanative.ui.common.ProblemRow
 import com.aimdi.xtanative.ui.common.ProblemView
-import com.aimdi.xtanative.ui.common.XIcons
+import com.aimdi.xtanative.ui.common.RowSkeleton
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.WithReadingColumn
-import com.aimdi.xtanative.ui.media.SharedFeedPlayer
+import com.aimdi.xtanative.ui.common.XIcons
+import com.aimdi.xtanative.ui.common.XtaTab
 import com.aimdi.xtanative.ui.common.rememberReadRecovery
 import com.aimdi.xtanative.ui.feed.feedThreads
 import com.aimdi.xtanative.ui.feed.rememberFeedLayout
@@ -66,6 +65,8 @@ import com.aimdi.xtanative.ui.generated.resources.posts_sort_top
 import com.aimdi.xtanative.ui.generated.resources.posts_unable_to_load_more_retweets
 import com.aimdi.xtanative.ui.generated.resources.posts_unable_to_load_the_next_page_of_replies
 import com.aimdi.xtanative.ui.generated.resources.posts_unable_to_load_who_retweeted
+import com.aimdi.xtanative.ui.generated.resources.problem_unable_to_load_the_next_page_of_tweets
+import com.aimdi.xtanative.ui.media.SharedFeedPlayer
 import com.aimdi.xtanative.ui.profile.PeoplePaging
 import com.aimdi.xtanative.ui.profile.UserRow
 import kotlinx.coroutines.CancellationException
@@ -242,7 +243,7 @@ private fun QuotesList(state: QuotesUi, vm: QuotesViewModel, actions: PostAction
                 item(key = "sort") {
                     SortChip(state.quoteSort, Sorts.X_QUOTES, { quoteSortLabel(it) }, ::quoteSortIcon, vm::selectQuotes, Modifier.padding(start = 4.dp))
                 }
-                listState(quotes, { vm.loadQuotes() }, { quotes.cursor?.let(vm::loadQuotes) }, Res.string.posts_no_quotes, PostIcons.Quote, moreFailed = Res.string.posts_unable_to_load_the_next_page_of_replies, posts = true) {
+                listState(quotes, { vm.loadQuotes() }, { quotes.cursor?.let(vm::loadQuotes) }, Res.string.posts_no_quotes, PostIcons.Quote, moreFailed = Res.string.problem_unable_to_load_the_next_page_of_tweets, posts = true) {
                     feedThreads(quotes.items, layout, actions, keyOf = { "quote-" + it.id })
                 }
             }

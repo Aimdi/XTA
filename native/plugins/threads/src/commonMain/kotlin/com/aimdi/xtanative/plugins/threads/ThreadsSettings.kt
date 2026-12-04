@@ -58,6 +58,7 @@ import com.aimdi.xtanative.ui.plugins.HomeTimelineSwitch
 import com.aimdi.xtanative.ui.plugins.NoticeHost
 import com.aimdi.xtanative.ui.plugins.PluginAvatar
 import com.aimdi.xtanative.ui.plugins.PluginFrame
+import com.aimdi.xtanative.ui.plugins.PluginSwitchRow
 import com.aimdi.xtanative.ui.plugins.PluginText
 import com.aimdi.xtanative.ui.plugins.SecretField
 import com.aimdi.xtanative.ui.plugins.currentLanguage
@@ -135,13 +136,7 @@ private fun Parked() {
 
 @Composable
 private fun Toggle(title: PluginText, detail: PluginText, on: Boolean, onChange: (Boolean) -> Unit) {
-    ListItem(
-        leadingContent = { Icon(Icons.Filled.Warning, contentDescription = null) },
-        headlineContent = { Text(pluginString(title)) },
-        supportingContent = { Text(pluginString(detail)) },
-        trailingContent = { Switch(checked = on, onCheckedChange = onChange) },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    )
+    PluginSwitchRow(Icons.Filled.Warning, pluginString(title), on, onChange, description = pluginString(detail))
 }
 
 /** That guest reads are resting after a 429, and until when. */
@@ -226,7 +221,7 @@ private fun Accounts(app: ThreadsApp) {
             singleLine = true,
             placeholder = { Text(pluginString(Strings.filter_following_hint)) },
             trailingIcon = if (filter.isEmpty()) null else {
-                { IconButton(onClick = { filter = "" }) { Icon(Icons.Filled.Clear, contentDescription = pluginString(Strings.clear)) } }
+                { IconTip(pluginString(Strings.clear)) { IconButton(onClick = { filter = "" }) { Icon(Icons.Filled.Clear, contentDescription = pluginString(Strings.clear)) } } }
             },
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         )
