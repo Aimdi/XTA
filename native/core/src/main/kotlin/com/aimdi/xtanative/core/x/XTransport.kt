@@ -117,29 +117,36 @@ internal class XTransport(
         val state = health.read(account.id)
         // A resting account is not asked, not even for its own timeline; past its cooldown, one probe is.
         if (state.resting(now)) throw restingError(listOf(account), now)
+        if (limits.isRefused(account.id, path, now)) throw XRateLimitedException(limits.resetAt(account.id, path, now))
         if (state.needsProbe(now) && !probes.claim(account.id, now)) throw XNoWorkingAccountException()
+        limits.consume(account.id, path, now)
         val response = send(account, url, path)
         val verdict = verdictOf(response)
         if (state.needsProbe(now) && verdict.kind == Kind.REFUSED) refusedAgain(account, response.code, verdict.code)
         return when (verdict.kind) {
             Kind.ANSWER -> answered(account, emptyList(), path, response)
-            Kind.AUTOMATION -> throw automated(account, response.code, verdict.code ?: XErrorCodes.AUTOMATION_SUSPECTED)
+            Kind.AUTOMATION -> {
+                val code = verdict.code ?: XErrorCodes.AUTOMATION_SUSPECTED
+                if (state.needsProbe(now)) {
+                    probes.settled(account.id)
+                    val updated = health.update(account.id) { it.afterAutomation(clock(), response.code, code) }
+                    throw XAutomationSuspectedException(code, updated.pausedUntil)
+                }
+                throw automated(account, response.code, code)
+            }
             Kind.LOCKED -> {
                 lockedAccount(account, response.code, verdict.code ?: XErrorCodes.ACCOUNT_LOCKED)
                 throw XNoWorkingAccountException()
             }
             Kind.DAILY_LIMITED -> {
-                probes.settled(account.id)
                 flagDailyLimited(account, path, response)
                 throw XRateLimitedException(limits.resetAt(account.id, path, clock()))
             }
             Kind.LIMITED -> {
-                probes.settled(account.id)
                 flagLimited(account, path, response)
                 throw XRateLimitedException(limits.resetAt(account.id, path, clock()))
             }
             Kind.REFUSED, Kind.OTHER -> {
-                if (state.needsProbe(now) && verdict.kind == Kind.OTHER) probes.settled(account.id)
                 throw XRequestException(response.code, "X answered $what for @${account.screenName} with ${response.code}")
             }
         }
@@ -153,24 +160,56 @@ internal class XTransport(
      * request from x.com to api.x.com does.
      */
     suspend fun post(url: HttpUrl, body: String, contentType: String): XResponse = withRequestBudget(budgetMillis, url.encodedPath) {
+        val path = url.encodedPath
         val now = clock()
         pause.activeUntil(now)?.let { throw XReadsPausedException(it) }
-        val account = XAccountSelector(accounts().filterNot { health.read(it.id).let { state -> state.resting(now) || state.needsProbe(now) } })
-            .pick(emptySet(), turn.getAndIncrement())
+        val pool = accounts()
+        val account = if (pool.isEmpty()) {
+            null
+        } else {
+            val resting = pool.filter { health.read(it.id).resting(now) }
+            if (resting.size == pool.size) throw restingError(resting, now)
+            val usable = (pool - resting.toSet()).filterNot { health.read(it.id).needsProbe(now) }
+            if (usable.isEmpty()) throw restingError(resting, now)
+            val askable = usable.filterNot { limits.isRefused(it.id, path, now) }
+            if (askable.isEmpty()) throw XRateLimitedException(earliestReset(usable, path))
+            val off = disabled()
+            XAccountSelector(
+                askable,
+                rateLimited = { limits.isLimited(it.id, path, now) },
+                remaining = { limits.remaining(it.id, path, now) },
+                inFlight = { load.of(it.id, path) },
+                spare = { it.id in off },
+                low = { limits.isLow(it.id, path, now) },
+            ).pick(emptySet(), turn.getAndIncrement()) ?: throw XNoWorkingAccountException()
+        }
         val signer = signers.forSession(account?.cookie)
         val headers = (BASE_HEADERS - "content-type") + POST_HEADERS + account?.headers.orEmpty() +
-            ("x-client-transaction-id" to signer.transactionId("POST", url.encodedPath))
-        http.post(url, headers, body, contentType).also { response ->
-            if (account != null) {
-                val verdict = verdictOf(response)
-                when (verdict.kind) {
-                    Kind.AUTOMATION -> throw automated(account, response.code, verdict.code ?: XErrorCodes.AUTOMATION_SUSPECTED)
-                    Kind.LOCKED -> lockedAccount(account, response.code, verdict.code ?: XErrorCodes.ACCOUNT_LOCKED)
-                    Kind.DAILY_LIMITED -> flagDailyLimited(account, url.encodedPath, response)
-                    else -> Unit
-                }
+            ("x-client-transaction-id" to signer.transactionId("POST", path))
+        val response = if (account != null) {
+            limits.consume(account.id, path, now)
+            load.begin(account.id, path)
+            try {
+                pacer.await(account.id)
+                gate.withPermit { http.post(url, headers, body, contentType) }
+            } finally {
+                load.end(account.id, path)
+            }
+        } else {
+            gate.withPermit { http.post(url, headers, body, contentType) }
+        }
+        if (account != null) {
+            val verdict = verdictOf(response)
+            when (verdict.kind) {
+                Kind.ANSWER -> limits.record(account.id, path, response::header, clock())
+                Kind.AUTOMATION -> throw automated(account, response.code, verdict.code ?: XErrorCodes.AUTOMATION_SUSPECTED)
+                Kind.LOCKED -> lockedAccount(account, response.code, verdict.code ?: XErrorCodes.ACCOUNT_LOCKED)
+                Kind.DAILY_LIMITED -> flagDailyLimited(account, path, response)
+                Kind.LIMITED -> flagLimited(account, path, response)
+                else -> Unit
             }
         }
+        response
     }
 
     private suspend fun rotate(pool: List<XAccount>, off: Set<String>, url: HttpUrl, what: String, feedRead: Boolean): Outcome {
@@ -227,17 +266,11 @@ internal class XTransport(
                     Kind.LOCKED -> lockedAccount(account, response.code, verdict.code ?: XErrorCodes.ACCOUNT_LOCKED)
                     Kind.AUTOMATION -> {
                         probes.settled(account.id)
-                        health.write(account.id, health.read(account.id).afterAutomation(clock(), response.code, verdict.code ?: XErrorCodes.AUTOMATION_SUSPECTED))
+                        health.update(account.id) { it.afterAutomation(clock(), response.code, verdict.code ?: XErrorCodes.AUTOMATION_SUSPECTED) }
                     }
-                    Kind.DAILY_LIMITED -> {
-                        probes.settled(account.id)
-                        flagDailyLimited(account, path, response)
-                    }
-                    Kind.LIMITED -> {
-                        probes.settled(account.id)
-                        flagLimited(account, path, response)
-                    }
-                    Kind.OTHER, Kind.ANSWER -> probes.settled(account.id)
+                    Kind.DAILY_LIMITED -> flagDailyLimited(account, path, response)
+                    Kind.LIMITED -> flagLimited(account, path, response)
+                    Kind.OTHER, Kind.ANSWER -> Unit
                 }
                 probeKind = verdict.kind
                 probeStatus = response.code
@@ -317,8 +350,8 @@ internal class XTransport(
     private fun answered(account: XAccount, refused: List<Refusal>, path: String, response: XResponse): J {
         limits.record(account.id, path, response::header, clock())
         probes.settled(account.id)
-        if (!health.read(account.id).isClean) health.write(account.id, XAccountHealth())
-        refused.forEach { health.write(it.account.id, health.read(it.account.id).afterRefusal(clock(), it.status, it.code)) }
+        if (!health.read(account.id).isClean) health.update(account.id) { XAccountHealth() }
+        refused.forEach { r -> health.update(r.account.id) { it.afterRefusal(clock(), r.status, r.code) } }
         return J.parse(response.body)
     }
 
@@ -326,19 +359,19 @@ internal class XTransport(
     private fun refusedAgain(account: XAccount, status: Int, code: Int?) {
         val now = clock()
         probes.settled(account.id)
-        val state = health.read(account.id)
-        val next = if (state.lockedAt != null && state.consecutiveNotFound < XAccountPolicy.NOT_FOUND_THRESHOLD) {
-            state.afterLocked(now, status, code ?: XErrorCodes.ACCOUNT_LOCKED)
-        } else {
-            state.afterRefusal(now, status, code)
+        health.update(account.id) { state ->
+            if (state.lockedAt != null && state.consecutiveNotFound < XAccountPolicy.NOT_FOUND_THRESHOLD) {
+                state.afterLocked(now, status, code ?: XErrorCodes.ACCOUNT_LOCKED)
+            } else {
+                state.afterRefusal(now, status, code)
+            }
         }
-        health.write(account.id, next)
     }
 
     /** An account X locked (326): parked for a long cooldown without tripping the global pause. */
     private fun lockedAccount(account: XAccount, status: Int, code: Int) {
         probes.settled(account.id)
-        health.write(account.id, health.read(account.id).afterLocked(clock(), status, code))
+        health.update(account.id) { it.afterLocked(clock(), status, code) }
     }
 
     /**
@@ -371,7 +404,7 @@ internal class XTransport(
     private fun automated(account: XAccount, status: Int, code: Int): XRateLimitedException {
         val now = clock()
         probes.settled(account.id)
-        health.write(account.id, health.read(account.id).afterAutomation(now, status, code))
+        health.update(account.id) { it.afterAutomation(now, status, code) }
         return pause.report(account.id, now)?.let(::XReadsPausedException) ?: XAutomationSuspectedException(code, null)
     }
 
