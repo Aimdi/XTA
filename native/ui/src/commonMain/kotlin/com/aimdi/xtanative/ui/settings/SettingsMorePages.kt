@@ -41,7 +41,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -81,6 +83,8 @@ import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.discover_clear
+import com.aimdi.xtanative.ui.generated.resources.groups_undo
+import com.aimdi.xtanative.ui.generated.resources.settings_saved
 import com.aimdi.xtanative.ui.home.AccountMark
 import com.aimdi.xtanative.ui.home.RowSteps
 import com.aimdi.xtanative.ui.home.dragSlot
@@ -103,6 +107,8 @@ internal fun HomeSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     val minimum = stringResource(Res.string.settings_home_minimum)
+    val savedText = stringResource(Res.string.settings_saved)
+    val undoText = stringResource(Res.string.groups_undo)
     val first = remember { HomePages.load(vm.settings.value, vm.session.value.groups.map { it.id }) }
     var pages by remember { mutableStateOf(first.pages) }
     LaunchedEffect(Unit) {
@@ -119,8 +125,16 @@ internal fun HomeSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
         snackbar,
         actions = {
             IconTip(stringResource(Res.string.settings_reset_home_pages)) { IconButton(onClick = {
+                val before = pages
                 vm.set(HomePrefs.pages, HomePages.DEFAULTS)
                 pages = HomePages.load(vm.settings.value.with(HomePrefs.pages, HomePages.DEFAULTS), session.groups.map { it.id }).pages
+                // One press undoes an order arranged by hand: it can be taken back.
+                if (pages != before) {
+                    scope.launch {
+                        snackbar.currentSnackbarData?.dismiss()
+                        if (snackbar.showSnackbar(savedText, undoText, duration = SnackbarDuration.Short) == SnackbarResult.ActionPerformed) save(before)
+                    }
+                }
             }) { Icon(Icons.Outlined.Refresh, stringResource(Res.string.settings_reset_home_pages)) } }
         },
     ) { padding ->

@@ -1050,16 +1050,15 @@ internal fun DiagnosticsSettings(title: String, vm: SettingsViewModel, onBack: (
         SettingsList(padding) {
             RecentReads(report.operations, readsShown) { readsShown = !readsShown }
             SettingsHeader(stringResource(Res.string.settings_account))
-            if (report.accounts.isEmpty()) NavigationRow(stringResource(Res.string.settings_diagnostics_no_accounts), chevron = false, icon = Icons.Outlined.Info) {}
+            if (report.accounts.isEmpty()) InfoRow(stringResource(Res.string.settings_diagnostics_no_accounts), icon = Icons.Outlined.Info)
             report.accounts.forEach { account -> AccountHealthRow(account, locale) }
             SettingsHeader(stringResource(Res.string.settings_diagnostics_endpoints))
-            NavigationRow(
+            InfoRow(
                 report.registryFetchedAt?.let { stringResource(Res.string.settings_diagnostics_checked, shortDateTime(it, locale)) }
                     ?: stringResource(Res.string.settings_diagnostics_never_checked),
                 if (report.registryEnabled) null else stringResource(Res.string.settings_disabled),
                 Icons.Outlined.Refresh,
-                chevron = false,
-            ) {}
+            )
             report.endpoints.forEach { endpoint ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -1075,7 +1074,7 @@ internal fun DiagnosticsSettings(title: String, vm: SettingsViewModel, onBack: (
                 }
             }
             SettingsHeader(stringResource(Res.string.settings_crash_title))
-            if (crashes.isEmpty()) NavigationRow(stringResource(Res.string.settings_crash_none), chevron = false, icon = Icons.Outlined.CheckCircle) {}
+            if (crashes.isEmpty()) InfoRow(stringResource(Res.string.settings_crash_none), icon = Icons.Outlined.CheckCircle)
             crashes.forEach { crash ->
                 NavigationRow(
                     shortDateTime(crash.at, locale),
