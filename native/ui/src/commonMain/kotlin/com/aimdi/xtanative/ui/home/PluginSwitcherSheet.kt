@@ -79,8 +79,16 @@ internal object PluginSwitcher {
         return recent.filter { it in ids }.distinct() + ids.filterNot { it in recent }
     }
 
-    /** XTA's own timelines among Home's [tabs], which the sheet names as words: Following and X. */
-    fun timelines(tabs: List<HomeTab>): List<HomeTab> = tabs.filter { it == HomeTab.Following || it == HomeTab.ForYou }
+    /** XTA's own timeline among Home's [tabs] that the sheet names as a word before the groups: Following. X stands among the networks ([tiles]). */
+    fun timelines(tabs: List<HomeTab>): List<HomeTab> = tabs.filter { it == HomeTab.Following }
+
+    /**
+     * The grid's tiles: X first while it is on Home, as the network it is to
+     * a reader looking for it among the others, then the plugins' networks
+     * as [networks] orders them.
+     */
+    fun tiles(tabs: List<HomeTab>, recent: List<String>): List<HomeTab> =
+        tabs.filter { it == HomeTab.ForYou } + networks(tabs, recent).map { HomeTab.Network(it) }
 }
 
 /**
@@ -119,16 +127,16 @@ internal class SwitcherCalls(
  * Home's one sheet, which every timeline's mark opens and a hold of Home on
  * the bar: the timeline [shown] as a profile's head is drawn (its mark, its
  * name and subtitle; for a [plugin], its settings, its account switch and
- * its own entries), the way to the account menu, XTA's timelines and the
- * groups as a row of words with Add timeline at its end, the networks on
- * Home four to a row, the recently used first, the one shown underlined in
+ * its own entries), the way to the account menu, Following and the
+ * groups as a row of words with Add timeline at its end, X and the networks
+ * on Home four to a row, the recently used first, the one shown underlined in
  * the accent and each with a dot while it has unread posts; then the plugin
  * store and XTA's settings.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun PluginSwitcherSheet(ui: HomeUi, networks: HomeNetworks, shown: HomeTab?, unread: Set<String>, calls: SwitcherCalls, plugin: SheetPlugin? = null) {
-    val ids = remember(ui.tabs, ui.recentNetworks) { PluginSwitcher.networks(ui.tabs, ui.recentNetworks) }
+    val tiles = remember(ui.tabs, ui.recentNetworks) { PluginSwitcher.tiles(ui.tabs, ui.recentNetworks) }
     val title = stringResource(Res.string.home_switcher_title)
     val shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
     // Whole at once, and the page's own colour under a hairline, as the app's screens are flat.
@@ -152,7 +160,7 @@ internal fun PluginSwitcherSheet(ui: HomeUi, networks: HomeNetworks, shown: Home
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
             TimelineWords(ui, shown, unread, calls)
             HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            if (ids.isNotEmpty()) {
+            if (tiles.isNotEmpty()) {
                 Text(
                     stringResource(Res.string.home_switcher_recent),
                     style = MaterialTheme.typography.labelMedium,
@@ -160,10 +168,12 @@ internal fun PluginSwitcherSheet(ui: HomeUi, networks: HomeNetworks, shown: Home
                     modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 14.dp, bottom = 4.dp),
                 )
                 Column(Modifier.padding(horizontal = 8.dp)) {
-                    ids.chunked(PluginSwitcher.PER_ROW).forEach { row ->
+                    tiles.chunked(PluginSwitcher.PER_ROW).forEach { row ->
                         Row {
-                            row.forEach { id ->
-                                NetworkTile(id, ui, networks, shown = shown == HomeTab.Network(id), lit = HomeTab.Network(id).key in unread, Modifier.weight(1f)) { calls.onNetwork(id) }
+                            row.forEach { tab ->
+                                NetworkTile(tab, ui, networks, shown = shown == tab, lit = tab.key in unread, Modifier.weight(1f)) {
+                                    if (tab is HomeTab.Network) calls.onNetwork(tab.id) else calls.onTimeline(tab)
+                                }
                             }
                             repeat(PluginSwitcher.PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
                         }
@@ -262,10 +272,10 @@ private fun Word(label: String, picked: Boolean, lit: Boolean, onClick: () -> Un
     }
 }
 
-/** One network of the grid: its mark over its name, no box; its name in bold over the accent's line while [shown], a dot on the mark while [lit]. */
+/** One network of the grid, X or a plugin's: its mark over its name, no box; its name in bold over the accent's line while [shown], a dot on the mark while [lit]. */
 @Composable
-private fun NetworkTile(id: String, ui: HomeUi, networks: HomeNetworks, shown: Boolean, lit: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val name = ui.networks.firstOrNull { it.id == id }?.title ?: id
+private fun NetworkTile(tab: HomeTab, ui: HomeUi, networks: HomeNetworks, shown: Boolean, lit: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val name = tabLabel(tab, ui)
     val unread = stringResource(Res.string.home_unread)
     Box(
         modifier
@@ -282,7 +292,7 @@ private fun NetworkTile(id: String, ui: HomeUi, networks: HomeNetworks, shown: B
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-                networks.Mark(id, 28.dp)
+                TimelineMark(tab, networks, 28.dp)
                 if (lit) {
                     Box(Modifier.align(Alignment.TopEnd).size(9.dp).background(MaterialTheme.colorScheme.background, CircleShape).padding(1.5.dp).background(MaterialTheme.colorScheme.error, CircleShape))
                 }
