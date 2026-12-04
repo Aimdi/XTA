@@ -4,6 +4,7 @@ import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.repairs.RepairKind
 import com.aimdi.xtanative.core.repairs.RepairSlot
 import com.aimdi.xtanative.core.x.http.XHttp
+import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.Page
 import java.time.Duration
 import okhttp3.HttpUrl
@@ -27,7 +28,7 @@ data class TickerPage(val chart: TickerQuote, val day: TickerQuote?)
 class TickerClient(
     private val http: XHttp,
     coinSources: List<CoinSource>? = null,
-    health: PriceSourceHealth = PriceSourceHealth.shared,
+    private val health: PriceSourceHealth = PriceSourceHealth.shared,
     /**
      * A browser-ish agent: the host refuses an empty one. XTA can repair it
      * (`stocks.user_agent`), so it is read at each request: a repair
@@ -119,7 +120,30 @@ class TickerClient(
     private suspend fun yahoo(symbol: String, url: HttpUrl): TickerQuote =
         YahooFinance.quote(get(url), symbol) ?: throw TickerException(TickerErrorKind.BAD_RESPONSE, "No price history in the response for $symbol")
 
-    private suspend fun get(url: HttpUrl): J = PriceHttp.getJson(http, url, PriceHosts.YAHOO, userAgent(), timeout)
+    private suspend fun get(url: HttpUrl): J {
+        health.restUntil(PriceHosts.YAHOO)?.let { until ->
+            throw NetworkRequestException(
+                PriceHosts.YAHOO,
+                429,
+                "Yahoo Finance is resting until $until",
+                retryAt = until,
+            )
+        }
+        return try {
+            PriceHttp.getJson(http, url, PriceHosts.YAHOO, userAgent(), timeout, health::currentTime).also {
+                health.answered(PriceHosts.YAHOO)
+            }
+        } catch (error: NetworkRequestException) {
+            if (error.code == 429 || error.code == 503) {
+                health.refused(PriceHosts.YAHOO, error.retryAt)
+                val until = health.restUntil(PriceHosts.YAHOO)
+                if (until != null && error.retryAt != until) {
+                    throw NetworkRequestException(error.network, error.code, error.message ?: "HTTP ${error.code}", retryAt = until)
+                }
+            }
+            throw error
+        }
+    }
 
     companion object {
         /**

@@ -3,6 +3,8 @@ package com.aimdi.xtanative.networks.stocks
 import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.networks.NetworkRequestException
 import java.io.IOException
+import java.time.Duration
+import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -197,5 +199,71 @@ class TickerClientTest {
         val unpriced = assertFailsWith<TickerException> { client.fetchQuote("NOPE", week.range, week.interval) }
         assertEquals(TickerErrorKind.UNAVAILABLE, unpriced.kind, "Coinbase refused, so the coin may exist")
         assertEquals(listOf(YahooFinance.HOST, "api.exchange.coinbase.com", "api.kraken.com", "api.binance.com", YahooFinance.HOST), http.hosts)
+    }
+
+    @Test
+    fun aYahoo429GatesTrendingSearchNewsAndEnsureReadingsUntilRestEnds() = runBlocking {
+        var clock = Instant.parse("2026-11-02T15:00:00Z")
+        var limited = true
+        val health = PriceSourceHealth { clock }
+        val http = FakeHttp { url ->
+            when {
+                limited -> XResponse(429, "", mapOf("Retry-After" to listOf("300")))
+                url.encodedPath.contains("trending") -> answer(fixture("yahoo_trending.json"))
+                url.encodedPath.contains("search") -> answer(fixture("yahoo_search.json"))
+                else -> chart(url.symbol, mapOf("instrumentType" to "EQUITY", "shortName" to "Emeren Group Ltd"))
+            }
+        }
+        val client = TickerClient(http, coinSources = emptyList(), health = health)
+        val cache = TickerQuoteCache(client, now = { clock })
+        val expectedUntil = clock.plusSeconds(300)
+
+        val first = assertFailsWith<NetworkRequestException> { client.fetchQuote("AAPL") }
+        assertEquals(429, first.code)
+        assertEquals(expectedUntil, first.retryAt)
+        assertEquals(1, http.asked.size)
+        assertEquals(expectedUntil, health.restUntil(PriceHosts.YAHOO))
+
+        // All other Yahoo endpoints fail fast with 429 + retryAt and 0 additional HTTP calls
+        clock = clock.plusSeconds(60)
+        val trendingErr = assertFailsWith<NetworkRequestException> { client.fetchTrending() }
+        assertEquals(429, trendingErr.code)
+        assertEquals(expectedUntil, trendingErr.retryAt)
+
+        val searchErr = assertFailsWith<NetworkRequestException> { client.searchSymbols("apple") }
+        assertEquals(429, searchErr.code)
+        assertEquals(expectedUntil, searchErr.retryAt)
+
+        val newsErr = assertFailsWith<NetworkRequestException> { client.fetchNews("AAPL") }
+        assertEquals(429, newsErr.code)
+        assertEquals(expectedUntil, newsErr.retryAt)
+
+        cache.ensureReadings(listOf("SOL"))
+        assertNull(cache.listingFor("SOL"))
+        assertEquals(1, http.asked.size, "zero HTTP calls while Yahoo is resting")
+
+        // Once the rest window expires, all Yahoo endpoints and ensureReadings resume
+        limited = false
+        clock = expectedUntil.plusSeconds(1)
+        assertNull(health.restUntil(PriceHosts.YAHOO))
+        assertEquals(listOf("NVDA", "BTC-USD", "^GSPC"), client.fetchTrending().items)
+        assertEquals(listOf("AAPL", "SPY"), client.searchSymbols("apple").items.map { it.symbol })
+        assertEquals("Apple builds in Texas", client.fetchNews("AAPL").items.single().title)
+        cache.ensureReadings(listOf("SOL"))
+        assertEquals("Emeren Group Ltd", cache.listingFor("SOL")?.shortName)
+    }
+
+    @Test
+    fun hugeRetryAfterIsCappedToLongestAskedInHealthAndQuoteCache() = runBlocking {
+        val start = Instant.parse("2026-11-02T15:00:00Z")
+        val health = PriceSourceHealth { start }
+        val http = FakeHttp { XResponse(429, "", mapOf("Retry-After" to listOf("${Duration.ofDays(2).seconds}"))) }
+        val client = TickerClient(http, coinSources = emptyList(), health = health)
+        val cache = TickerQuoteCache(client, now = { start })
+
+        cache.ensure(listOf("AAPL"))
+        val cap = start.plus(QuotePoll.LONGEST_ASKED)
+        assertEquals(cap, health.restUntil(PriceHosts.YAHOO), "PriceSourceHealth caps Retry-After to QuotePoll.LONGEST_ASKED")
+        assertEquals(cap, cache.parked(), "TickerQuoteCache.park caps Retry-After to QuotePoll.LONGEST_ASKED")
     }
 }

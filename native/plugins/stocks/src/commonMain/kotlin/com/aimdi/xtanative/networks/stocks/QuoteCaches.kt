@@ -137,6 +137,7 @@ class TickerQuoteCache(
      * markets page's coins are coins.
      */
     suspend fun ensureReadings(symbols: Iterable<String>) {
+        if (parked() != null) return
         val keys = symbols.filter { Tickers.isAmbiguous(it) && instrumentFor(it) == TickerInstrument.AUTO }
             .map { it.uppercase() }
             .filter { synchronized(lock) { listingsAsked.add(it) } }
@@ -202,12 +203,22 @@ class TickerQuoteCache(
     }
 
     private fun park(retryAt: Instant?) {
-        val until = retryAt?.takeIf { it.isAfter(clock()) } ?: clock().plus(REST)
+        val now = clock()
+        val capped = retryAt?.takeIf { it.isAfter(now) }?.let { minOf(it, now.plus(QuotePoll.LONGEST_ASKED)) }
+        val until = capped ?: now.plus(REST)
         synchronized(lock) { parkedUntil = listOfNotNull(parkedUntil, until).max() }
     }
 
     private suspend fun findListing(key: String) {
-        val listing = priceResult { client.fetchChart(key, TickerRange.DAY, TickerInstrument.STOCK) }.getOrNull() ?: return
+        val result = priceResult { client.fetchChart(key, TickerRange.DAY, TickerInstrument.STOCK) }
+        val error = result.exceptionOrNull()
+        if (error != null) {
+            if (error.tickerKind == TickerErrorKind.UNAVAILABLE) {
+                synchronized(lock) { listingsAsked.remove(key) }
+            }
+            return
+        }
+        val listing = result.getOrNull() ?: return
         if (listing.tradesAroundTheClock || instrumentFor(key) != TickerInstrument.AUTO) return
         state.update { it.copy(listings = it.listings + (key to listing)) }
     }

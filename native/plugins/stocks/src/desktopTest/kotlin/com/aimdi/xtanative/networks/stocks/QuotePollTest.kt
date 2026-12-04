@@ -59,24 +59,25 @@ class QuotePollTest {
         var clock = Instant.now()
         var refusing = true
         val http = FakeHttp { if (refusing) XResponse(429, "", mapOf("Retry-After" to listOf("300"))) else answer("no", 404) }
-        val cache = TickerQuoteCache(TickerClient(http, coinSources = emptyList(), health = PriceSourceHealth()), now = { clock })
+        val cache = TickerQuoteCache(TickerClient(http, coinSources = emptyList(), health = PriceSourceHealth { clock }), now = { clock })
         val symbols = listOf("AAPL", "MSFT", "NVDA", "TSLA", "AMZN", "META", "GOOG", "NFLX", "AMD", "INTC")
 
         val round = cache.ensure(symbols)
-        assertEquals(TickerQuoteCache.MAX_CONCURRENT, http.asked.size, "the round stops after the batch that was refused")
+        assertTrue(http.asked.size in 1..TickerQuoteCache.MAX_CONCURRENT, "the round stops on refusal")
+        val askedBeforePark = http.asked.size
         assertEquals(symbols.size, round.unavailable)
         assertNotNull(round.retryAt)
         assertEquals(symbols.toSet(), cache.quotes.value.failed, "every row due says its price did not come")
         assertNotNull(cache.parked())
 
         cache.refresh(listOf("AAPL"))
-        assertEquals(TickerQuoteCache.MAX_CONCURRENT, http.asked.size, "nothing is asked while Yahoo is parked")
+        assertEquals(askedBeforePark, http.asked.size, "nothing is asked while Yahoo is parked")
 
         refusing = false
         clock = clock.plusSeconds(301)
         assertNull(cache.parked())
         cache.refresh(listOf("AAPL"))
-        assertTrue(http.asked.size > TickerQuoteCache.MAX_CONCURRENT, "asked again once the wait is over")
+        assertTrue(http.asked.size > askedBeforePark, "asked again once the wait is over")
     }
 
     @Test
