@@ -248,4 +248,29 @@ class EhClientTest {
         val error = assertFailsWith<IOException> { client.frontPage() }
         assertEquals(EhErrorKind.NETWORK, EhErrorKind.of(error))
     }
+
+    @Test
+    fun aRestoredBanParksReadsAcrossRestartsUntilItExpires() = runBlocking<Unit> {
+        var now = 1_000L
+        var saved = 0L
+        val firstSite = site("<p>Your IP address has been temporarily banned. The ban expires in 10 minutes.</p>")
+        val first = EhClient(firstSite, clock = { now }, onBan = { saved = it }) { account }
+        assertFailsWith<EhException> { first.frontPage() }
+        assertEquals(now + 600_000L, saved)
+
+        // Fresh client (simulated restart) restores the recorded deadline and refuses without asking the site.
+        val nextSite = site(listHtml)
+        val restarted = EhClient(nextSite, clock = { now }) { account }
+        restarted.restoreBan(saved)
+        assertEquals(saved, restarted.bannedUntil)
+        val parked = assertFailsWith<EhException> { restarted.frontPage() }
+        assertEquals(EhErrorKind.BANNED, parked.kind)
+        assertTrue(nextSite.asked.isEmpty(), "restored ban must not contact the site")
+
+        // Once the deadline passes, reads resume normally.
+        now = saved + 1L
+        assertNull(restarted.bannedUntil)
+        restarted.frontPage()
+        assertEquals(1, nextSite.asked.size)
+    }
 }

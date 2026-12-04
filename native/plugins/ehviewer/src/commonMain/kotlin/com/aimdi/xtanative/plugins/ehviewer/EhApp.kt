@@ -35,8 +35,12 @@ internal class EhApp(val host: PluginHost) {
     private val readying = Mutex()
     private var ready = false
 
+    private val banFile = host.store.file("ban-until.txt")
     val cookies = EhCookies(host.store.file("cookies.json"))
-    val client = EhClient(host.http) { EhConfig.client(current(), cookies.now, host.repairs.value) }
+    val client = EhClient(
+        host.http,
+        onBan = { until -> launch { banFile.write(until.toString()) } },
+    ) { EhConfig.client(current(), cookies.now, host.repairs.value) }
     val favorites = EhFavorites(host.store.file("favorites.json"))
     val history = EhHistory(host.store.file("history.json"))
     val shelf = PluginShelf()
@@ -57,6 +61,7 @@ internal class EhApp(val host: PluginHost) {
             host.settings.state.filterNotNull().first()
         }
         cookies.load()
+        banFile.read()?.trim()?.toLongOrNull()?.let(client::restoreBan)
         favorites.load()
         history.load()
         ready = true
