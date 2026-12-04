@@ -95,7 +95,7 @@ class PixivDetailTest {
     @Test
     fun theMenuOffersEveryEntryAndSavingAllOnlyForManyPages() {
         assertEquals(
-            listOf(PixivWorkMenu.BOOKMARK, PixivWorkMenu.COPY_LINK, PixivWorkMenu.COPY_INFO, PixivWorkMenu.OPEN, PixivWorkMenu.MUTE, PixivWorkMenu.MORE),
+            listOf(PixivWorkMenu.BOOKMARK, PixivWorkMenu.COPY_LINK, PixivWorkMenu.COPY_INFO, PixivWorkMenu.OPEN, PixivWorkMenu.MUTE, PixivWorkMenu.SAVE_TO_FOLDER, PixivWorkMenu.MORE),
             PixivWorkMenu.of(work),
         )
         val pages = work.copy(pageCount = 3, pageUrls = listOf("a", "b", "c"))

@@ -483,4 +483,5 @@
     <string name="watchlist_updated">%1$s अपडेट हुई</string>
     <string name="watchlist_view_latest">नवीनतम देखें</string>
     <plurals name="works_count"><item quantity="one">%2$s कृति</item><item quantity="other">%2$s कृतियाँ</item></plurals>
+    <string name="save_to_folder">फ़ोल्डर में सहेजें…</string>
 </resources>

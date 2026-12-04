@@ -483,4 +483,5 @@
     <string name="watchlist_updated">Diperbarui %1$s</string>
     <string name="watchlist_view_latest">Lihat terbaru</string>
     <plurals name="works_count"><item quantity="other">%2$s karya</item></plurals>
+    <string name="save_to_folder">Simpan ke folder…</string>
 </resources>

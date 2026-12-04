@@ -483,4 +483,5 @@
     <string name="watchlist_updated">Eguneratua: %1$s</string>
     <string name="watchlist_view_latest">Ikusi azkena</string>
     <plurals name="works_count"><item quantity="one">lan %2$s</item><item quantity="other">%2$s lan</item></plurals>
+    <string name="save_to_folder">Gorde karpeta batean…</string>
 </resources>

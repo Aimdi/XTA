@@ -483,4 +483,5 @@
     <string name="watchlist_updated">%1$sに更新</string>
     <string name="watchlist_view_latest">最新話を見る</string>
     <plurals name="works_count"><item quantity="other">作品 %2$s</item></plurals>
+    <string name="save_to_folder">フォルダーに保存…</string>
 </resources>

@@ -483,4 +483,5 @@
     <string name="watchlist_updated">%1$s更新</string>
     <string name="watchlist_view_latest">查看最新話</string>
     <plurals name="works_count"><item quantity="other">%2$s 件作品</item></plurals>
+    <string name="save_to_folder">儲存到資料夾…</string>
 </resources>

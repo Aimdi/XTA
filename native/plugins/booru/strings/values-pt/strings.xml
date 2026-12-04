@@ -195,4 +195,5 @@
     <string name="show_tab_description">Adiciona o Booru à navegação inferior quando o extra está ativo</string>
     <string name="in_home_feed">Mostrar na cronologia principal</string>
     <string name="in_home_feed_description">Mistura as publicações das etiquetas que segue em «A seguir» e «Para si»</string>
+    <string name="save_to_folder">Guardar numa pasta…</string>
 </resources>

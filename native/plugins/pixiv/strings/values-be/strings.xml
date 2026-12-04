@@ -483,4 +483,5 @@
     <string name="watchlist_updated">Абноўлена %1$s</string>
     <string name="watchlist_view_latest">Адкрыць апошнюю</string>
     <plurals name="works_count"><item quantity="one">%2$s праца</item><item quantity="few">%2$s працы</item><item quantity="many">%2$s прац</item><item quantity="other">%2$s працы</item></plurals>
+    <string name="save_to_folder">Захаваць у тэчку…</string>
 </resources>

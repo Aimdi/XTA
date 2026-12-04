@@ -193,4 +193,5 @@
     <string name="show_tab_description">Fügt Booru der unteren Navigation hinzu, wenn das Plugin aktiv ist</string>
     <string name="in_home_feed">In der Start-Timeline anzeigen</string>
     <string name="in_home_feed_description">Mischt Beiträge gefolgter Tags in Following und Für dich</string>
+    <string name="save_to_folder">In Ordner speichern…</string>
 </resources>

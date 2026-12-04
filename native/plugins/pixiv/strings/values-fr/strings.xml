@@ -483,4 +483,5 @@
     <string name="watchlist_updated">Mise à jour %1$s</string>
     <string name="watchlist_view_latest">Voir le dernier</string>
     <plurals name="works_count"><item quantity="one">%2$s œuvre</item><item quantity="other">%2$s œuvres</item></plurals>
+    <string name="save_to_folder">Enregistrer dans un dossier…</string>
 </resources>

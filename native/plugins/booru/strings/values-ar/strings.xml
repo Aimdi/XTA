@@ -201,4 +201,5 @@
     <string name="show_tab_description">يضيف Booru إلى شريط التنقل السفلي عند تفعيل الإضافة</string>
     <string name="in_home_feed">إظهار في الصفحة الرئيسية</string>
     <string name="in_home_feed_description">يدمج منشورات الوسوم المتابَعة في \"المتابَعون\" و\"لك\"</string>
+    <string name="save_to_folder">الحفظ في مجلد…</string>
 </resources>

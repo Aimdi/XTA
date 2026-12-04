@@ -197,4 +197,5 @@
     <string name="show_tab_description">Dodaje Booru do dolnej nawigacji, gdy wtyczka jest włączona</string>
     <string name="in_home_feed">Pokazuj na osi czasu</string>
     <string name="in_home_feed_description">Dodaje wpisy z obserwowanych tagów do zakładek „Obserwowane” i „Dla Ciebie”</string>
+    <string name="save_to_folder">Zapisz w folderze…</string>
 </resources>

@@ -250,6 +250,7 @@ private fun WorkMenu(illust: PixivIllust, sheets: PixivSheets) {
                 PixivWorkMenu.COPY_INFO -> Strings.copy_info to PixivIcons.ContentCopy
                 PixivWorkMenu.OPEN -> Strings.open_on_pixiv to PostIcons.OpenInNew
                 PixivWorkMenu.MUTE -> Strings.mute_illust to PixivIcons.VolumeOff
+                PixivWorkMenu.SAVE_TO_FOLDER -> Strings.save_to_folder to SavedIcons.Folder
                 PixivWorkMenu.MORE -> Strings.more_actions to PostIcons.MoreHoriz
             }
             DropdownMenuItem(text = { Text(pluginString(label)) }, leadingIcon = { Icon(icon, null) }, onClick = {
@@ -261,6 +262,7 @@ private fun WorkMenu(illust: PixivIllust, sheets: PixivSheets) {
                     PixivWorkMenu.COPY_INFO -> copy(PixivCopyInfo.filled(PixivCopyInfo.template(settings, defaultCopyTemplate(language)), illust), Strings.info_copied)
                     PixivWorkMenu.OPEN -> outside.open(illust.url)
                     PixivWorkMenu.MUTE -> sheets.show(PixivSheet.Mute(illust))
+                    PixivWorkMenu.SAVE_TO_FOLDER -> runtime.host.chooseFolder(PixivShared.archive(illust))
                     PixivWorkMenu.MORE -> runtime.host.openPostMenu(PixivShared.menu(illust))
                 }
             })
@@ -268,9 +270,14 @@ private fun WorkMenu(illust: PixivIllust, sheets: PixivSheets) {
     }
 }
 
-/** The entries of a work's ⋯ menu, in XTA's order (pixiv_detail_menu.dart); saving every page only for a work of several. */
+/**
+ * The entries of a work's ⋯ menu, in XTA's order (pixiv_detail_menu.dart);
+ * saving every page only for a work of several. The heart on a work is
+ * Pixiv's own bookmark, so the app's folders are offered here by name
+ * ([SAVE_TO_FOLDER]: the app's save sheet), not only behind [MORE].
+ */
 internal enum class PixivWorkMenu {
-    DOWNLOAD_ALL, BOOKMARK, COPY_LINK, COPY_INFO, OPEN, MUTE, MORE;
+    DOWNLOAD_ALL, BOOKMARK, COPY_LINK, COPY_INFO, OPEN, MUTE, SAVE_TO_FOLDER, MORE;
 
     companion object {
         fun of(illust: PixivIllust): List<PixivWorkMenu> = entries.filter { it != DOWNLOAD_ALL || illust.viewerUrls.size > 1 }

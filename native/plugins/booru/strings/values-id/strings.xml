@@ -191,4 +191,5 @@
     <string name="show_tab_description">Menambahkan Booru ke navigasi bawah saat plugin diaktifkan</string>
     <string name="in_home_feed">Tampilkan di lini masa beranda</string>
     <string name="in_home_feed_description">Menggabungkan kiriman dari tag yang diikuti ke Mengikuti dan Untuk Anda</string>
+    <string name="save_to_folder">Simpan ke folder…</string>
 </resources>

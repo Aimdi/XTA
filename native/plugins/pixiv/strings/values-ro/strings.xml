@@ -483,4 +483,5 @@
     <string name="watchlist_updated">Actualizată %1$s</string>
     <string name="watchlist_view_latest">Vezi cel mai recent</string>
     <plurals name="works_count"><item quantity="one">%2$s lucrare</item><item quantity="few">%2$s lucrări</item><item quantity="other">%2$s de lucrări</item></plurals>
+    <string name="save_to_folder">Salvează în dosar…</string>
 </resources>

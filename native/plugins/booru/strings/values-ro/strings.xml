@@ -195,4 +195,5 @@
     <string name="show_tab_description">Adaugă Booru în navigarea de jos când modulul este activat</string>
     <string name="in_home_feed">Afișează în cronologia principală</string>
     <string name="in_home_feed_description">Adaugă postările etichetelor urmărite în „Urmăriți” și „Pentru tine”</string>
+    <string name="save_to_folder">Salvează în dosar…</string>
 </resources>

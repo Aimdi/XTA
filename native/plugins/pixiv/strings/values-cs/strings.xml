@@ -483,4 +483,5 @@
     <string name="watchlist_updated">Aktualizováno %1$s</string>
     <string name="watchlist_view_latest">Zobrazit nejnovější</string>
     <plurals name="works_count"><item quantity="one">%2$s dílo</item><item quantity="few">%2$s díla</item><item quantity="many">%2$s díla</item><item quantity="other">%2$s děl</item></plurals>
+    <string name="save_to_folder">Uložit do složky…</string>
 </resources>

@@ -193,4 +193,5 @@
     <string name="show_tab_description">Lisab Booru alumisse navigeerimisse, kui plugin on sisse lülitatud</string>
     <string name="in_home_feed">Näita avalehe voos</string>
     <string name="in_home_feed_description">Lisab jälgitavate siltide postitused voogudesse „Jälgitavad“ ja „Sulle“</string>
+    <string name="save_to_folder">Salvesta kausta…</string>
 </resources>

@@ -195,4 +195,5 @@
     <string name="show_tab_description">Aggiunge Booru alla navigazione in basso quando il plugin è attivo</string>
     <string name="in_home_feed">Mostra nella timeline principale</string>
     <string name="in_home_feed_description">Inserisce i post dei tag seguiti in «Seguiti» e «Per te»</string>
+    <string name="save_to_folder">Salva in una cartella…</string>
 </resources>

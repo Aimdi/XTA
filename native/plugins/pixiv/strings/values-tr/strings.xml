@@ -483,4 +483,5 @@
     <string name="watchlist_updated">Güncellendi: %1$s</string>
     <string name="watchlist_view_latest">En yenisini gör</string>
     <plurals name="works_count"><item quantity="one">%2$s eser</item><item quantity="other">%2$s eser</item></plurals>
+    <string name="save_to_folder">Klasöre kaydet…</string>
 </resources>

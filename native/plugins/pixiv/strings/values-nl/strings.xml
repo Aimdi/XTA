@@ -483,4 +483,5 @@
     <string name="watchlist_updated">Bijgewerkt %1$s</string>
     <string name="watchlist_view_latest">Nieuwste bekijken</string>
     <plurals name="works_count"><item quantity="one">%2$s werk</item><item quantity="other">%2$s werken</item></plurals>
+    <string name="save_to_folder">Opslaan in map…</string>
 </resources>

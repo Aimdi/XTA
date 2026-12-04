@@ -483,4 +483,5 @@
     <string name="watchlist_updated">Updated %1$s</string>
     <string name="watchlist_view_latest">View latest</string>
     <plurals name="works_count"><item quantity="one">%2$s work</item><item quantity="other">%2$s works</item></plurals>
+    <string name="save_to_folder">Save to folder…</string>
 </resources>

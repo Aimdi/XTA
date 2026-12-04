@@ -191,4 +191,5 @@
     <string name="show_tab_description">啟用外掛後，將 Booru 加入底部導覽</string>
     <string name="in_home_feed">顯示在主時間軸中</string>
     <string name="in_home_feed_description">將已追蹤標籤的貼文混入「追蹤中」和「為你推薦」</string>
+    <string name="save_to_folder">儲存到資料夾…</string>
 </resources>

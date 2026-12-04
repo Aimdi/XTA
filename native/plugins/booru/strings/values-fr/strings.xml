@@ -195,4 +195,5 @@
     <string name="show_tab_description">Ajoute Booru à la navigation du bas lorsque le module est activé</string>
     <string name="in_home_feed">Afficher dans le fil d’accueil</string>
     <string name="in_home_feed_description">Mélange les publications des tags suivis dans Abonnements et Pour vous</string>
+    <string name="save_to_folder">Enregistrer dans un dossier…</string>
 </resources>

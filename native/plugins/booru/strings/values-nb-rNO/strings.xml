@@ -193,4 +193,5 @@
     <string name="show_tab_description">Legger Booru til i bunnnavigasjonen når programtillegget er slått på</string>
     <string name="in_home_feed">Vis i hovedstrømmen</string>
     <string name="in_home_feed_description">Blander innlegg fra fulgte tagger inn i Følger og For deg</string>
+    <string name="save_to_folder">Lagre i mappe…</string>
 </resources>

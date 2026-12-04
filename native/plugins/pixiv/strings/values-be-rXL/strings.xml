@@ -483,4 +483,5 @@
     <string name="watchlist_updated">Abnoŭlena %1$s</string>
     <string name="watchlist_view_latest">Adkryć apošniuju</string>
     <plurals name="works_count"><item quantity="one">%2$s praca</item><item quantity="few">%2$s pracy</item><item quantity="many">%2$s prac</item><item quantity="other">%2$s pracy</item></plurals>
+    <string name="save_to_folder">Zachavać u tečku...</string>
 </resources>

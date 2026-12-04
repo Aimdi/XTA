@@ -22,11 +22,16 @@ import com.aimdi.xtanative.store.settings.BooruPrefs
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.plugins.pluginString
+import com.aimdi.xtanative.ui.saved.SavedIcons
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import kotlinx.coroutines.launch
 
-/** What the viewer's menu offers for a post (booru_post_actions.dart's _PostMenu). */
-private enum class PostMenu { SHARE, COPY_LINK, COPY_TAGS, COPY_PROMPT, HOST, SOURCE, FILE }
+/**
+ * What the viewer's menu offers for a post (booru_post_actions.dart's
+ * _PostMenu), and the app's save sheet ([FOLDER]): the bookmark beside the
+ * menu files a post where a plain tap does, so the folders are named here.
+ */
+private enum class PostMenu { FOLDER, SHARE, COPY_LINK, COPY_TAGS, COPY_PROMPT, HOST, SOURCE, FILE }
 
 /**
  * Download, save on this device and the rest of a post's actions, for the
@@ -64,6 +69,7 @@ private fun PostMenuButton(app: BooruApp, viewer: ViewerState, post: BooruPost) 
     val run = { action: PostMenu ->
         open = false
         when (action) {
+            PostMenu.FOLDER -> app.host.chooseFolder(BooruArchive.of(post))
             PostMenu.SHARE -> outside.share(BooruArchive.shareUrl(post), copied)
             PostMenu.COPY_LINK -> outside.copy(BooruArchive.shareUrl(post), copied)
             PostMenu.COPY_TAGS -> outside.copy(post.tagLine, copied)
@@ -76,6 +82,7 @@ private fun PostMenuButton(app: BooruApp, viewer: ViewerState, post: BooruPost) 
     Box {
         IconTip(pluginString(Strings.more_options)) { IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, pluginString(Strings.more_options)) } }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            MenuRow(SavedIcons.Folder, pluginString(Strings.save_to_folder)) { run(PostMenu.FOLDER) }
             MenuRow(Icons.Filled.Share, pluginString(Strings.share_link)) { run(PostMenu.SHARE) }
             MenuRow(XIcons.Link, pluginString(Strings.copy_link)) { run(PostMenu.COPY_LINK) }
             if (post.tags.isNotEmpty()) {

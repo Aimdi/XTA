@@ -193,4 +193,5 @@
     <string name="show_tab_description">Eklenti açıkken Booru’yu alt gezinmeye ekler</string>
     <string name="in_home_feed">Ana akışta göster</string>
     <string name="in_home_feed_description">Takip ettiğin etiketlerin gönderilerini Takip ve Sana Özel akışlarına karıştırır</string>
+    <string name="save_to_folder">Klasöre kaydet…</string>
 </resources>

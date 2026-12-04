@@ -483,4 +483,5 @@
     <string name="watchlist_updated">آخر تحديث %1$s</string>
     <string name="watchlist_view_latest">عرض الأحدث</string>
     <plurals name="works_count"><item quantity="zero">لا أعمال</item><item quantity="one">عمل واحد</item><item quantity="two">عملان</item><item quantity="few">%2$s أعمال</item><item quantity="many">%2$s عملًا</item><item quantity="other">%2$s عمل</item></plurals>
+    <string name="save_to_folder">الحفظ في مجلد…</string>
 </resources>

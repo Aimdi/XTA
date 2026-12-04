@@ -191,4 +191,5 @@
     <string name="show_tab_description">プラグイン有効時、下部ナビにBooruを追加します</string>
     <string name="in_home_feed">ホームのタイムラインに表示</string>
     <string name="in_home_feed_description">フォロー中のタグの投稿を「フォロー中」「おすすめ」に混ぜます</string>
+    <string name="save_to_folder">フォルダーに保存…</string>
 </resources>

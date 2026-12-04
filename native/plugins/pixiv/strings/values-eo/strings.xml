@@ -483,4 +483,5 @@
     <string name="watchlist_updated">Ĝisdatigita %1$s</string>
     <string name="watchlist_view_latest">Vidi la plej novan</string>
     <plurals name="works_count"><item quantity="one">%2$s verko</item><item quantity="other">%2$s verkoj</item></plurals>
+    <string name="save_to_folder">Konservi en dosierujo…</string>
 </resources>

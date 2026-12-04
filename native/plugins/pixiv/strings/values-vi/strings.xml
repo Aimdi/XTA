@@ -483,4 +483,5 @@
     <string name="watchlist_updated">Cập nhật %1$s</string>
     <string name="watchlist_view_latest">Xem phần mới nhất</string>
     <plurals name="works_count"><item quantity="other">%2$s tác phẩm</item></plurals>
+    <string name="save_to_folder">Lưu vào thư mục…</string>
 </resources>
