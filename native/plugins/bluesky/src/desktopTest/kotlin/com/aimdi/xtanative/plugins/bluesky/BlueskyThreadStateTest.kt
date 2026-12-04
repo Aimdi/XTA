@@ -141,6 +141,26 @@ class BlueskyThreadStateTest {
     }
 
     @Test
+    fun sensitiveMediaIsDrawnUncoveredWhenTheReaderShowsIt() {
+        val picture = BlueskyMedia("https://cdn.example/p.jpg")
+        val nude = bluePost("nude", labels = listOf("nudity"), media = listOf(picture))
+        assertNotNull(nude.toNetworkPost("en").warning, "covered by default")
+        val shown = nude.toNetworkPost("en", hidesSensitive = false)
+        assertNull(shown.warning)
+        assertEquals(1, shown.media.size)
+        assertNull(bluePost("plain", media = listOf(picture)).toNetworkPost("en").warning, "no label, no cover")
+        val quoting = bluePost("outer", quote = nude)
+        assertNotNull(quoting.toNetworkPost("en").quoted!!.warning)
+        assertNull(quoting.toNetworkPost("en", hidesSensitive = false).quoted!!.warning)
+        assertNotNull(bluePost("warned", labels = listOf("!warn")).toNetworkPost("en", hidesSensitive = false).warning, "!warn stays covered")
+        val hidden = bluePost("hidden", labels = listOf("!hide"), media = listOf(picture)).toNetworkPost("en", hidesSensitive = false)
+        assertEquals(emptyList(), hidden.media, "!hide stays hidden")
+        assertTrue(BlueskySensitive.hides(hide = true, alwaysShow = false))
+        assertFalse(BlueskySensitive.hides(hide = true, alwaysShow = true))
+        assertFalse(BlueskySensitive.hides(hide = false, alwaysShow = false))
+    }
+
+    @Test
     fun aMediaLabelOnAPostThatQuotesOrLinksCoversTheQuoteAndCardWithTheMediaButNotTheText() {
         val quote = bluePost("quoted")
         val covered = bluePost("outer", labels = listOf("nudity"), quote = quote).toNetworkPost("en").coveringAttachments()!!

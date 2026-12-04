@@ -41,6 +41,10 @@ class BlueskyScreensRulesTest {
         val labelled = rows.last().single()
         assertTrue(labelled.covered && labelled.opensPost)
         assertNull(labelled.alt, "what is covered says nothing of its picture")
+        val open = BlueskyMediaGrid.rows(posts, columns = 2, hidesSensitive = false).last().single()
+        assertFalse(open.covered || open.opensPost, "the reader shows sensitive media")
+        assertEquals("A cat", open.alt)
+        assertTrue(BlueskyMediaTile(bluePost("gone", media = listOf(picture), labels = listOf("!hide")), hidesSensitive = false).covered)
         assertEquals(listOf(2, 2, 3, 5), listOf(100f, 320f, 450f, 1200f).map(BlueskyMediaGrid::columns))
     }
 
