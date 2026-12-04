@@ -78,15 +78,29 @@ class PriceSourceHealth(private val now: () -> Instant = Instant::now) {
     private val refusals = HashMap<String, Int>()
     private val unlisted = HashSet<String>()
 
-    /** Whether [source] refused lately and is left alone until its rest ends. */
-    fun resting(source: String): Boolean = synchronized(lock) { restUntil[source]?.isAfter(now()) ?: false }
+    /** The instant this health reads when judging rests. */
+    internal fun currentTime(): Instant = now()
 
-    /** Rests [source] for [FIRST_REST], twice as long after each refusal in a row, at most [LONGEST_REST]. */
-    fun refused(source: String): Unit = synchronized(lock) {
+    /** Whether [source] refused lately and is left alone until its rest ends. */
+    fun resting(source: String): Boolean = restUntil(source) != null
+
+    /** Until when [source] is resting after a refusal; null when it is not resting. */
+    fun restUntil(source: String): Instant? = synchronized(lock) {
+        restUntil[source]?.takeIf { it.isAfter(now()) }
+    }
+
+    /**
+     * Rests [source] for [FIRST_REST], twice as long after each refusal in a row,
+     * at most [LONGEST_REST], or until [retryAt] when later (capped at [QuotePoll.LONGEST_ASKED]).
+     */
+    fun refused(source: String, retryAt: Instant? = null): Unit = synchronized(lock) {
+        val current = now()
         val count = (refusals[source] ?: 0) + 1
         refusals[source] = count
         val minutes = minOf(FIRST_REST.toMinutes() * 2.0.pow(count - 1), LONGEST_REST.toMinutes().toDouble()).toLong()
-        restUntil[source] = now().plus(Duration.ofMinutes(minutes))
+        val backoff = current.plus(Duration.ofMinutes(minutes))
+        val asked = retryAt?.takeIf { it.isAfter(current) }?.let { minOf(it, current.plus(QuotePoll.LONGEST_ASKED)) }
+        restUntil[source] = listOfNotNull(restUntil[source], backoff, asked).max()
     }
 
     /** One answer ends the rest and forgets the refusals. */
@@ -121,11 +135,18 @@ internal object PriceHttp {
      * [InterruptedIOException]; a 200 that is not JSON a [TickerException]
      * of [TickerErrorKind.BAD_RESPONSE].
      */
-    suspend fun getJson(http: XHttp, url: HttpUrl, host: String, userAgent: String, timeout: Duration = TIMEOUT): J {
+    suspend fun getJson(
+        http: XHttp,
+        url: HttpUrl,
+        host: String,
+        userAgent: String,
+        timeout: Duration = TIMEOUT,
+        now: () -> Instant = Instant::now,
+    ): J {
         val response = withTimeoutOrNull(timeout.toMillis()) { http.get(url, mapOf("User-Agent" to userAgent), true) }
             ?: throw InterruptedIOException("${url.host} did not answer within ${timeout.seconds} s")
         if (response.code != 200) {
-            throw NetworkRequestException(host, response.code, "HTTP ${response.code} for ${url.host}${url.encodedPath}", retryAt(response.header("Retry-After"), Instant.now()))
+            throw NetworkRequestException(host, response.code, "HTTP ${response.code} for ${url.host}${url.encodedPath}", retryAt(response.header("Retry-After"), now()))
         }
         return strictJson(response.body) ?: throw TickerException(TickerErrorKind.BAD_RESPONSE, "Response from ${url.host} was not JSON")
     }

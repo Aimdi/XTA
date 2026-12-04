@@ -7,6 +7,9 @@ import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.Page
 import java.io.IOException
 import java.net.SocketTimeoutException
+import java.time.Instant
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
@@ -79,9 +82,11 @@ class MastodonClient(
     private val http: XHttp,
     private val timeoutMillis: Long = 8_000,
     private val fallbackTimeoutMillis: Long = 4_000,
+    private val clock: () -> Long = System::currentTimeMillis,
 ) {
     private val instanceByAcct = ConcurrentHashMap<String, String>()
     private val idByAcct = ConcurrentHashMap<String, String>()
+    private val parkedUntil = ConcurrentHashMap<String, Long>()
     private val calls = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
     // ---- walks over instances ----
@@ -124,8 +129,8 @@ class MastodonClient(
         firstInstanceThat(preferAnswered(acct, instances)) { instance ->
             val profile = lookup(instance, acct)
             idByAcct[idKey(instance, acct)] = profile.id
-            remember(acct, instance)
             val timeline = statuses(instance, profile.id)
+            remember(acct, instance)
             val pinned = optional { statuses(instance, profile.id, pinned = true).items }.orEmpty()
             MastodonProfilePage(profile, instance, MastodonFeeds.withPinned(pinned, timeline.items), pinned.map { it.id }.toSet(), timeline.next)
         }
@@ -411,16 +416,49 @@ class MastodonClient(
         fun header(name: String): String? = response.header(name)
     }
 
-    private suspend fun get(url: HttpUrl): Answer = answer(url, send(url) { http.get(url, headers, followRedirects = true) })
+    private suspend fun get(url: HttpUrl): Answer {
+        checkNotParked(url)
+        return answer(url, send(url) { http.get(url, headers, followRedirects = true) })
+    }
 
-    private suspend fun post(url: HttpUrl, body: String): Answer = answer(url, send(url) { http.post(url, headers, body, "application/json") })
+    private suspend fun post(url: HttpUrl, body: String): Answer {
+        checkNotParked(url)
+        return answer(url, send(url) { http.post(url, headers, body, "application/json") })
+    }
+
+    private fun checkNotParked(url: HttpUrl) {
+        val until = parkedUntil[originOf(url)] ?: return
+        if (until > clock()) throw NetworkRequestException(NETWORK, 429, "$url: rate limited", Instant.ofEpochMilli(until))
+    }
 
     /** A 200 holding JSON, strictly read as XTA's `jsonDecode` reads it; any other answer is a [NetworkRequestException] with its code. */
     private fun answer(url: HttpUrl, response: XResponse): Answer {
+        if (response.code == 429) {
+            val at = clock()
+            val parsedMillis = parseRetryAtMillis(response, at)
+            val delayMillis = parsedMillis?.minus(at)?.coerceIn(MIN_COOLDOWN_MILLIS, MAX_COOLDOWN_MILLIS) ?: DEFAULT_COOLDOWN_MILLIS
+            val until = at + delayMillis
+            val parked = parkedUntil.merge(originOf(url), until, ::maxOf) ?: until
+            throw NetworkRequestException(NETWORK, 429, "$url: 429", Instant.ofEpochMilli(parked))
+        }
         if (response.code != 200) throw NetworkRequestException(NETWORK, response.code, "$url: ${response.code}")
         val json = runCatching { Json.parseToJsonElement(response.body) }.getOrNull()
             ?: throw NetworkRequestException(NETWORK, response.code, "$url: no JSON")
         return Answer(url, J(json), response)
+    }
+
+    private fun originOf(url: HttpUrl): String = "${url.scheme}://${url.host}:${url.port}"
+
+    private fun parseRetryAtMillis(response: XResponse, nowMillis: Long): Long? {
+        response.header("retry-after")?.trim()?.takeIf { it.isNotEmpty() }?.let { raw ->
+            raw.toLongOrNull()?.takeIf { it >= 0 }?.let { seconds -> return nowMillis + seconds * 1_000L }
+            runCatching { ZonedDateTime.parse(raw, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() }
+                .getOrNull()?.let { return it }
+        }
+        response.header("x-ratelimit-reset")?.trim()?.takeIf { it.isNotEmpty() }?.let { raw ->
+            runCatching { Instant.parse(raw).toEpochMilli() }.getOrNull()?.let { return it }
+        }
+        return null
     }
 
     /**
@@ -440,12 +478,16 @@ class MastodonClient(
     }
 
     /**
-     * The page a timeline answer makes. The next page starts below the last
-     * entry the instance sent (a boost's own id) while pages come full and the
-     * cursor moves. Entries are counted as sent, not as kept: XTA counted the
-     * posts it kept, so one status it could not show ended the timeline.
+     * The page a timeline answer makes. Follows Mastodon's `Link: rel="next"`
+     * `max_id` when a `Link` header is present (even on pages shorter than
+     * [limit] due to server-side filtering), falling back to the last entry's
+     * id when no `Link` header was sent (e.g. Misskey).
      */
     private fun timeline(answer: Answer, posts: List<MastodonPost>, limit: Int, asked: String?): Page<MastodonPost> {
+        val link = answer.header("link")?.trim()?.takeIf { it.isNotEmpty() }
+        if (link != null) {
+            return Page(posts, nextTimelineMaxId(link, answer.url, asked))
+        }
         val entries = answer.json.list
         val last = entries.mapNotNull(MastodonParser::entryId).lastOrNull()
         return Page(posts, last?.takeIf { entries.size >= limit && it != asked })
@@ -511,6 +553,22 @@ class MastodonClient(
 
         private val headers = mapOf("User-Agent" to "XTA Mastodon plugin", "Accept" to "application/json")
         private val nextLink = Regex("<([^>]+)>;\\s*rel=\"?next\"?")
+
+        const val DEFAULT_COOLDOWN_MILLIS = 60_000L
+        private const val MIN_COOLDOWN_MILLIS = 10_000L
+        private const val MAX_COOLDOWN_MILLIS = 30 * 60 * 1000L
+
+        /**
+         * The `max_id` from a `Link` header's `rel="next"` entry on the same
+         * origin and path as [current], distinct from [asked].
+         */
+        internal fun nextTimelineMaxId(header: String?, current: HttpUrl, asked: String?): String? =
+            header.orEmpty().split(',').firstNotNullOfOrNull { part ->
+                nextLink.find(part.trim())?.groupValues?.get(1)?.let(current::resolve)?.takeIf { next ->
+                    next.scheme == current.scheme && next.host == current.host && next.port == current.port &&
+                        next.encodedPath == current.encodedPath
+                }?.queryParameter("max_id")?.trim()?.takeIf { it.isNotEmpty() && it != asked }
+            }
 
         /**
          * The `rel="next"` page in a `Link` header, followed only to the next

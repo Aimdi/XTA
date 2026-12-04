@@ -4,6 +4,8 @@ import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.Page
+import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
@@ -20,7 +22,13 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
  * missing thread or owner, 400 for an incomplete link; 200 when the answer
  * could not be used); [BlueskyErrorKind.of] names it as XTA's screens do.
  */
-class BlueskyClient(private val http: XHttp, private val appView: () -> String? = { null }) {
+class BlueskyClient(
+    private val http: XHttp,
+    private val clock: () -> Long = System::currentTimeMillis,
+    private val appView: () -> String? = { null },
+) {
+    /** Per-origin rate-limit deadlines (epoch milliseconds), keeping public.api.bsky.app and api.bsky.app separate. */
+    private val parkedUntil = ConcurrentHashMap<String, Long>()
     /** The AppView the next request goes to. */
     val baseUrl: String get() = BlueskyUrls.appViewOrDefault(appView())
 
@@ -277,10 +285,23 @@ class BlueskyClient(private val http: XHttp, private val appView: () -> String? 
      * answer is (and which [J.parse], being lenient, would not catch alone).
      */
     private suspend fun read(method: String, vararg query: Pair<String, String?>, root: String = baseUrl): J {
-        val url = "${root.trimEnd('/')}/xrpc/$method".toHttpUrl().newBuilder()
+        val origin = root.trimEnd('/')
+        val url = "$origin/xrpc/$method".toHttpUrl().newBuilder()
             .apply { query.forEach { (name, value) -> if (value != null) addQueryParameter(name, value) } }
             .build()
+        val now = clock()
+        parkedUntil[origin]?.takeIf { it > now }?.let { until ->
+            throw NetworkRequestException(Bluesky.NETWORK, 429, "$url: rate limited", Instant.ofEpochMilli(until))
+        }
         val answer = http.get(url, HEADERS, followRedirects = true)
+        if (answer.code == 429) {
+            val at = clock()
+            val retryAt = BlueskyRateLimit.retryAt(answer, Instant.ofEpochMilli(at))
+            val delayMillis = retryAt?.toEpochMilli()?.minus(at)?.coerceIn(MIN_REST_MILLIS, MAX_REST_MILLIS) ?: DEFAULT_REST_MILLIS
+            val until = at + delayMillis
+            val parked = parkedUntil.merge(origin, until, ::maxOf) ?: until
+            throw NetworkRequestException(Bluesky.NETWORK, 429, "$url: 429", Instant.ofEpochMilli(parked))
+        }
         if (answer.code != 200) throw NetworkRequestException(Bluesky.NETWORK, answer.code, "$url: ${answer.code}", BlueskyRateLimit.retryAt(answer))
         return J.parse(answer.body).takeIf { it.raw is JsonObject } ?: throw unusable("$url: not JSON")
     }
@@ -292,5 +313,9 @@ class BlueskyClient(private val http: XHttp, private val appView: () -> String? 
     companion object {
         /** XTA's own request headers: it names itself and asks for JSON. */
         val HEADERS = mapOf("User-Agent" to "XTA Bluesky plugin", "Accept" to "application/json")
+
+        const val DEFAULT_REST_MILLIS = 5 * 60 * 1000L
+        private const val MIN_REST_MILLIS = 10_000L
+        private const val MAX_REST_MILLIS = 30 * 60 * 1000L
     }
 }

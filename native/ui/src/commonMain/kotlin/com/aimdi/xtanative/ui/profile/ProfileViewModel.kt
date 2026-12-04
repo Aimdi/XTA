@@ -136,9 +136,11 @@ internal class ProfileViewModel(
         )
 
     private var posts: MergedTimeline? = null
+    private val tabLock = Any()
     private val cursors = HashMap<ProfileTab, String?>()
     private val seenTiles = HashSet<String>()
     private val jobs = HashMap<ProfileTab, Job>()
+    private val tabRuns = HashMap<ProfileTab, Int>()
 
     @Volatile
     private var pinned: List<XThread> = emptyList()
@@ -213,14 +215,22 @@ internal class ProfileViewModel(
         pinnedIds = pins.toSet()
         graph.posts.remember(user)
         if (records) HistoryRecorder.profile(graph, user)
+        val note = runCatching { graph.profileNotes.of(user.id)?.note }.getOrNull().orEmpty()
         if (!reloadTabs) {
-            state.update { it.copy(user = user, complete = true, loading = false) }
+            state.update { it.copy(user = user, note = note, complete = true, loading = false) }
             return
         }
+        synchronized(tabLock) {
+            jobs.values.forEach { it.cancel() }
+            jobs.clear()
+            cursors.clear()
+            tabRuns.clear()
+        }
         posts = null
-        state.update { it.copy(user = user, complete = true, loading = false, tabs = emptyMap()) }
-        readNote(user)
-        loadTab(state.value.tab)
+        state.update { it.copy(user = user, note = note, complete = true, loading = false, tabs = emptyMap()) }
+        val initialTab = state.value.tab
+        val current = state.value.of(initialTab)
+        if (!current.loaded && !current.loading) loadTab(initialTab)
     }
 
     /** A followed account's handle, name and picture as X now gives them (subscriptions.refreshProfiles). */
@@ -289,53 +299,64 @@ internal class ProfileViewModel(
 
     private fun loadTab(tab: ProfileTab) {
         val user = state.value.user?.takeIf { state.value.complete } ?: return
-        jobs[tab]?.cancel()
-        cursors.remove(tab)
-        jobs[tab] = viewModelScope.launch {
-            setTab(tab) { it.copy(loading = true, problem = null) }
+        val run = synchronized(tabLock) {
+            jobs[tab]?.cancel()
+            cursors.remove(tab)
+            val next = (tabRuns[tab] ?: 0) + 1
+            tabRuns[tab] = next
+            next
+        }
+        setTab(tab) { it.copy(loading = true, problem = null, moreProblem = null) }
+        val job = viewModelScope.launch {
             try {
                 when (tab) {
-                    ProfileTab.POSTS -> loadPosts(user)
+                    ProfileTab.POSTS -> loadPosts(user, run)
                     ProfileTab.REPLIES -> {
-                        val (threads, more) = paged(tab, replies(user.id, null))
-                        graph.posts.remember(threads)
+                        val (threads, more) = readThreads(tab, run, start = null, known = emptySet(), accepts = { true }) { replies(user.id, it) }
+                        if (!isCurrentRun(tab, run)) return@launch
                         setTab(tab) { it.copy(threads = threads, hasMore = more, loading = false, loaded = true) }
                     }
                     ProfileTab.MEDIA -> {
                         seenTiles.clear()
-                        val (tiles, more) = mediaPage(user, null)
+                        val (tiles, more) = mediaPage(user, run, null)
+                        if (!isCurrentRun(tab, run)) return@launch
                         setTab(tab) { it.copy(tiles = tiles, hasMore = more, loading = false, loaded = true) }
                     }
                     ProfileTab.SAVED -> {
                         val threads = archive(user)
+                        if (!isCurrentRun(tab, run)) return@launch
                         setTab(tab) { it.copy(threads = threads, loading = false, loaded = true) }
                     }
                 }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Failed) {
-                setTab(tab) { it.copy(loading = false, problem = error.problem) }
+                if (isCurrentRun(tab, run)) setTab(tab) { it.copy(loading = false, problem = error.problem) }
             } catch (error: Throwable) {
-                setTab(tab) { it.copy(loading = false, problem = Problem.of(error)) }
+                if (isCurrentRun(tab, run)) setTab(tab) { it.copy(loading = false, problem = Problem.of(error)) }
             } finally {
-                // A pull reads past the kept pages of the tab it was made on; the next tab opened is kept again.
-                bypassCache = false
-                state.update { if (it.refreshing) it.copy(refreshing = false) else it }
+                if (isCurrentRun(tab, run)) {
+                    // A pull reads past the kept pages of the tab it was made on; the next tab opened is kept again.
+                    bypassCache = false
+                    state.update { if (it.refreshing) it.copy(refreshing = false) else it }
+                }
             }
         }
+        synchronized(tabLock) { if (tabRuns[tab] == run) jobs[tab] = job }
     }
 
     /** The Posts tab under its filter: all of it merged, the own posts alone, or the reposts alone. */
-    private suspend fun loadPosts(user: XUser) {
+    private suspend fun loadPosts(user: XUser, run: Int) {
         val filter = state.value.postsFilter
         val (threads, more) = when (filter) {
             PostsFilter.ALL -> postsOf(user.id).also { posts = it }.first().let { page ->
                 if (page.threads.isEmpty() && pinned.isEmpty()) Problem.of(page.failures)?.let { throw Failed(it) }
                 page.threads to page.hasMore
             }
-            PostsFilter.POSTS -> paged(ProfileTab.POSTS, ownPosts(user.id, null)).let { (threads, more) -> threads.filter(filter::accepts) to more }
-            PostsFilter.REPOSTS -> paged(ProfileTab.POSTS, reposts(user.id, null)).let { (threads, more) -> threads.filter(filter::accepts) to more }
+            PostsFilter.POSTS -> readThreads(ProfileTab.POSTS, run, start = null, known = emptySet(), accepts = filter::accepts) { ownPosts(user.id, it) }
+            PostsFilter.REPOSTS -> readThreads(ProfileTab.POSTS, run, start = null, known = emptySet(), accepts = filter::accepts) { reposts(user.id, it) }
         }
+        if (!isCurrentRun(ProfileTab.POSTS, run)) return
         graph.posts.remember(threads + pinned)
         state.update { it.copy(pinned = if (filter == PostsFilter.REPOSTS) emptyList() else pinned) }
         setTab(ProfileTab.POSTS) { it.copy(threads = threads, hasMore = more, loading = false, loaded = true) }
@@ -345,41 +366,90 @@ internal class ProfileViewModel(
         val tab = state.value.tab
         val now = state.value.of(tab)
         val user = state.value.user ?: return
-        if (!now.loaded || now.loading || now.loadingMore || !now.hasMore) return
-        jobs[tab] = viewModelScope.launch {
-            setTab(tab) { it.copy(loadingMore = true, moreProblem = null) }
+        val retry = now.moreProblem != null
+        if (!now.loaded || now.loading || now.loadingMore || (!now.hasMore && !retry)) return
+        val run = synchronized(tabLock) { tabRuns[tab] ?: 0 }
+        setTab(tab) { it.copy(loadingMore = true, moreProblem = null) }
+        val job = viewModelScope.launch {
             try {
                 if (tab == ProfileTab.MEDIA) {
-                    val (tiles, more) = mediaPage(user, cursors[tab])
+                    val (tiles, more) = mediaPage(user, run, cursorOf(tab))
+                    if (!isCurrentRun(tab, run)) return@launch
                     setTab(tab) { it.copy(tiles = it.tiles + tiles, hasMore = more, loadingMore = false) }
                     return@launch
                 }
                 val filter = state.value.postsFilter
+                val known = now.threads.mapTo(HashSet()) { thread -> thread.id }
                 val (threads, more) = when {
-                    tab == ProfileTab.POSTS && filter == PostsFilter.ALL -> posts!!.more().let { it.threads to it.hasMore }
-                    tab == ProfileTab.POSTS && filter == PostsFilter.POSTS -> paged(tab, ownPosts(user.id, cursors[tab]))
-                    tab == ProfileTab.POSTS -> paged(tab, reads.userReposts(user.id, cursors[tab]))
-                    else -> paged(tab, reads.userReplies(user.id, cursors[tab]))
+                    tab == ProfileTab.POSTS && filter == PostsFilter.ALL -> {
+                        val timeline = posts ?: run {
+                            setTab(tab) { it.copy(loadingMore = false, hasMore = false) }
+                            return@launch
+                        }
+                        moreAll(timeline, retry)
+                    }
+                    tab == ProfileTab.POSTS && filter == PostsFilter.POSTS ->
+                        readThreads(tab, run, cursorOf(tab), known, filter::accepts) { ownPosts(user.id, it) }
+                    tab == ProfileTab.POSTS ->
+                        readThreads(tab, run, cursorOf(tab), known, filter::accepts) { reads.userReposts(user.id, it) }
+                    else ->
+                        readThreads(tab, run, cursorOf(tab), known, { true }) { reads.userReplies(user.id, it) }
                 }
+                if (!isCurrentRun(tab, run)) return@launch
                 graph.posts.remember(threads)
                 setTab(tab) {
-                    val known = it.threads.mapTo(HashSet()) { thread -> thread.id }
-                    val fresh = threads.filter { thread -> thread.id !in known && (tab != ProfileTab.POSTS || filter.accepts(thread)) }
-                    it.copy(threads = it.threads + fresh, hasMore = more && fresh.isNotEmpty(), loadingMore = false)
+                    val existing = it.threads.mapTo(HashSet()) { thread -> thread.id }
+                    val fresh = threads.filter { thread -> thread.id !in existing && (tab != ProfileTab.POSTS || filter.accepts(thread)) }
+                    it.copy(threads = it.threads + fresh, hasMore = more, loadingMore = false)
                 }
             } catch (error: CancellationException) {
                 throw error
+            } catch (error: Failed) {
+                if (isCurrentRun(tab, run)) setTab(tab) { it.copy(loadingMore = false, moreProblem = error.problem) }
             } catch (error: Throwable) {
-                setTab(tab) { it.copy(loadingMore = false, moreProblem = Problem.of(error)) }
+                if (isCurrentRun(tab, run)) setTab(tab) { it.copy(loadingMore = false, moreProblem = Problem.of(error)) }
             }
         }
+        synchronized(tabLock) { if (tabRuns[tab] == run) jobs[tab] = job }
     }
 
-    /** A page of a profile timeline and whether there is more. */
-    private fun paged(tab: ProfileTab, page: XTimelinePage): Pair<List<XThread>, Boolean> {
-        val before = cursors[tab]
-        cursors[tab] = page.bottomCursor
-        return page.threads to (page.bottomCursor != null && page.bottomCursor != before && page.threads.isNotEmpty())
+    /** The next page of Posts (All): retries failed sources when asked, and surfaces failures instead of silently ending the tab. */
+    private suspend fun moreAll(timeline: MergedTimeline, retry: Boolean): Pair<List<XThread>, Boolean> {
+        val page = if (retry && timeline.progress.value.failed > 0) {
+            val retried = timeline.retryFailed()
+            if (retried.threads.isEmpty() && retried.failures.isEmpty() && retried.hasMore) timeline.more() else retried
+        } else {
+            timeline.more()
+        }
+        if (page.threads.isEmpty()) Problem.of(page.failures)?.let { throw Failed(it) }
+        return page.threads to page.hasMore
+    }
+
+    /**
+     * One timeline tab's next threads, stepping past a few pages that yielded
+     * nothing fresh (pinned-only, filtered or overlapping pages) before ending.
+     */
+    private suspend fun readThreads(
+        tab: ProfileTab,
+        run: Int,
+        start: String?,
+        known: Set<String>,
+        accepts: (XThread) -> Boolean,
+        read: suspend (String?) -> XTimelinePage,
+    ): Pair<List<XThread>, Boolean> {
+        var cursor = start
+        var fresh = emptyList<XThread>()
+        var looked = 0
+        do {
+            val page = read(cursor)
+            if (!isCurrentRun(tab, run)) return emptyList<XThread>() to false
+            graph.posts.remember(page.threads)
+            fresh = page.threads.filter { it.id !in known && accepts(it) }
+            cursor = page.bottomCursor?.takeIf { it.isNotEmpty() && it != cursor }
+            synchronized(tabLock) { if (tabRuns[tab] == run) cursors[tab] = cursor }
+            looked++
+        } while (fresh.isEmpty() && cursor != null && looked < MAX_EMPTY_PAGES)
+        return fresh to (cursor != null && (fresh.isNotEmpty() || looked < MAX_EMPTY_PAGES))
     }
 
     /**
@@ -387,19 +457,20 @@ internal class ProfileViewModel(
      * read before the grid says there are none; broadcasts are found among
      * the profile's posts, the rest in its media timeline.
      */
-    private suspend fun mediaPage(user: XUser, cursor: String?): Pair<List<MediaGridItem>, Boolean> {
+    private suspend fun mediaPage(user: XUser, run: Int, cursor: String?): Pair<List<MediaGridItem>, Boolean> {
         val filter = state.value.mediaFilter
         var next = cursor
         var tiles = emptyList<MediaGridItem>()
         var looked = 0
         do {
             val page = if (filter.readsPosts) reads.userPosts(user.id, next) else reads.userMedia(user.id, next)
+            if (!isCurrentRun(ProfileTab.MEDIA, run)) return emptyList<MediaGridItem>() to false
             graph.posts.remember(page.threads)
             tiles = MediaGridItems.unseen(MediaGridItems.of(page.threads).filter(filter::accepts), seenTiles)
-            next = page.bottomCursor?.takeIf { it != next }
+            next = page.bottomCursor?.takeIf { it.isNotEmpty() && it != next }
+            synchronized(tabLock) { if (tabRuns[ProfileTab.MEDIA] == run) cursors[ProfileTab.MEDIA] = next }
             looked++
         } while (tiles.isEmpty() && next != null && looked <= filter.lookahead)
-        cursors[ProfileTab.MEDIA] = next
         return tiles to (next != null)
     }
 
@@ -409,11 +480,6 @@ internal class ProfileViewModel(
         val threads = items.mapNotNull { item -> item.content?.let { XtaTweetJson.decode(J(it)) }?.let { XThread(it.id, listOf(it)) } }
         graph.posts.remember(threads)
         return threads
-    }
-
-    private suspend fun readNote(user: XUser) {
-        val note = runCatching { graph.profileNotes.of(user.id)?.note }.getOrNull().orEmpty()
-        state.update { it.copy(note = note) }
     }
 
     fun saveNote(note: String) {
@@ -456,8 +522,18 @@ internal class ProfileViewModel(
         viewModelScope.launch { graph.sessions.update { change(user, it) } }
     }
 
+    private fun isCurrentRun(tab: ProfileTab, run: Int): Boolean =
+        synchronized(tabLock) { tabRuns[tab] == run }
+
+    private fun cursorOf(tab: ProfileTab): String? =
+        synchronized(tabLock) { cursors[tab] }
+
     private fun setTab(tab: ProfileTab, change: (TabUi) -> TabUi) =
         state.update { it.copy(tabs = it.tabs + (tab to change(it.of(tab)))) }
 
     private class Failed(val problem: Problem) : Exception()
+
+    private companion object {
+        const val MAX_EMPTY_PAGES = 3
+    }
 }

@@ -220,7 +220,9 @@ internal fun RestoreDialog(document: BackupDocument?, graph: AppGraph, snackbar:
         onClose()
         scope.launch {
             val refused = withContext(NonCancellable + Dispatchers.Default) {
-                DeviceBackup(graph).restore(document, includeReadPositions).also { onRestored() }
+                DeviceBackup(graph).restore(document, includeReadPositions).also { skippedCategories ->
+                    if (skippedCategories.isEmpty()) onRestored()
+                }
             }
             if (refused.isEmpty()) snackbar?.showSnackbar(imported) else skipped = refused
         }
@@ -451,13 +453,44 @@ internal fun SyncSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
     val scope = rememberCoroutineScope()
     LaunchedEffect(Unit) { vm.graph.webDavSyncState.load() }
 
-    var url by rememberSaveable { mutableStateOf(vm.settings.value[DataPrefs.webDavUrl]) }
-    var username by rememberSaveable { mutableStateOf(vm.settings.value[DataPrefs.webDavUsername]) }
-    var password by remember { mutableStateOf(vm.settings.value[DataPrefs.webDavPassword]) }
+    val persistedUrl = settings[DataPrefs.webDavUrl]
+    val persistedUsername = settings[DataPrefs.webDavUsername]
+    val persistedPassword = settings[DataPrefs.webDavPassword]
+    var seenUrl by rememberSaveable { mutableStateOf(persistedUrl) }
+    var seenUsername by rememberSaveable { mutableStateOf(persistedUsername) }
+    var seenPassword by remember { mutableStateOf(persistedPassword) }
+    var url by rememberSaveable { mutableStateOf(persistedUrl) }
+    var username by rememberSaveable { mutableStateOf(persistedUsername) }
+    var password by remember { mutableStateOf(persistedPassword) }
     var passwordHidden by rememberSaveable { mutableStateOf(true) }
     var localBusy by remember { mutableStateOf(false) }
     var testing by remember { mutableStateOf(false) }
     var probe by remember { mutableStateOf<WebDavProbe?>(null) }
+    LaunchedEffect(persistedUrl, persistedUsername, persistedPassword) {
+        var changed = false
+        if (persistedUrl != seenUrl) {
+            if (url.trim() == seenUrl) {
+                url = persistedUrl
+                changed = true
+            }
+            seenUrl = persistedUrl
+        }
+        if (persistedUsername != seenUsername) {
+            if (username.trim() == seenUsername) {
+                username = persistedUsername
+                changed = true
+            }
+            seenUsername = persistedUsername
+        }
+        if (persistedPassword != seenPassword) {
+            if (password == seenPassword) {
+                password = persistedPassword
+                changed = true
+            }
+            seenPassword = persistedPassword
+        }
+        if (changed) probe = null
+    }
     var conflictOpen by remember { mutableStateOf(false) }
     var offered by remember { mutableStateOf<Pair<BackupDocument, WebDavResult?>?>(null) }
     var versions by remember { mutableStateOf<List<WebDavVersion>?>(null) }
@@ -477,10 +510,12 @@ internal fun SyncSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
     val locale = currentLocale()
 
     suspend fun saveCredentials() {
-        vm.update {
-            it.with(DataPrefs.webDavUrl, url.trim())
-                .with(DataPrefs.webDavUsername, username.trim())
-                .with(DataPrefs.webDavPassword, password)
+        withContext(NonCancellable) {
+            vm.graph.settings.update {
+                it.with(DataPrefs.webDavUrl, url.trim())
+                    .with(DataPrefs.webDavUsername, username.trim())
+                    .with(DataPrefs.webDavPassword, password)
+            }
         }
     }
 
@@ -488,15 +523,16 @@ internal fun SyncSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
         if (busy || testing) return
         localBusy = true
         scope.launch {
-            saveCredentials()
             val result = try {
+                saveCredentials()
                 action()
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
                 WebDavResult(WebDavOutcome.NETWORK_ERROR)
+            } finally {
+                localBusy = false
             }
-            localBusy = false
             if (result != null) message = result
         }
     }
@@ -505,15 +541,16 @@ internal fun SyncSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
         if (busy || testing) return
         localBusy = true
         scope.launch {
-            saveCredentials()
             val outcome = try {
+                saveCredentials()
                 coordinator.syncNow(config, settings[DataPrefs.webDavIncludeAccounts])
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
                 SmartSyncResult.Failed(WebDavResult(WebDavOutcome.NETWORK_ERROR))
+            } finally {
+                localBusy = false
             }
-            localBusy = false
             when (outcome) {
                 is SmartSyncResult.Failed -> {
                     if (outcome.backupProblem != null) problem = outcome.backupProblem else message = outcome.result
@@ -593,15 +630,16 @@ internal fun SyncSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
                             testing = true
                             probe = null
                             scope.launch {
-                                saveCredentials()
-                                probe = try {
-                                    coordinator.testConnection(config)
+                                try {
+                                    saveCredentials()
+                                    probe = coordinator.testConnection(config)
                                 } catch (error: CancellationException) {
                                     throw error
                                 } catch (_: Exception) {
-                                    WebDavProbe(WebDavResult(WebDavOutcome.NETWORK_ERROR))
+                                    probe = WebDavProbe(WebDavResult(WebDavOutcome.NETWORK_ERROR))
+                                } finally {
+                                    testing = false
                                 }
-                                testing = false
                             }
                         },
                         enabled = !busy && !testing,
@@ -798,7 +836,7 @@ internal fun SyncSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
     val downloaded = offered?.second
     RestoreDialog(offered?.first, vm.graph, snackbar, onClose = { offered = null }) {
         // Only a confirmed restore becomes the baseline the next upload is checked against, and updates sync telemetry.
-        coordinator.recordRestore(config, downloaded, settings[DataPrefs.webDavIncludeAccounts])
+        coordinator.recordRestore(config, downloaded)
     }
 }
 

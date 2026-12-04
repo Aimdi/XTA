@@ -2,6 +2,7 @@ package com.aimdi.xtanative.core.feed
 
 import com.aimdi.xtanative.core.x.XAccount
 import com.aimdi.xtanative.core.x.XAnswerException
+import com.aimdi.xtanative.core.x.XErrorCodes
 import com.aimdi.xtanative.core.x.XRateLimitedException
 import com.aimdi.xtanative.core.x.XRequestException
 import com.aimdi.xtanative.core.x.model.XThread
@@ -249,12 +250,18 @@ class GroupFeed(
         fun fallsBack(error: Throwable): Boolean = when (error) {
             is InterruptedIOException -> true
             is XRequestException -> error.code >= 500
-            is XAnswerException -> error.errorCode != RATE_LIMIT_CODE
+            is XAnswerException -> error.errorCode !in NO_FALLBACK_CODES
             else -> false
         }
 
-        /** X's own code for a rate limit, in an answer's errors. */
-        private const val RATE_LIMIT_CODE = 88
+        /** X's account and rate-limit error codes: profile reads would only meet them again while spending more requests. */
+        private val NO_FALLBACK_CODES = setOf(
+            XErrorCodes.RATE_LIMITED,
+            XErrorCodes.AUTOMATION_SUSPECTED,
+            XErrorCodes.ACCOUNT_LOCKED,
+            XErrorCodes.DAILY_LIMIT,
+            XErrorCodes.CSRF_MISMATCH,
+        )
     }
 }
 

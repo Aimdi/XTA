@@ -364,7 +364,9 @@ fun ReadsMoreNearEnd(state: LazyListState, paged: PagedState<*>, more: () -> Uni
             info.totalItemsCount > 0 && (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 5
         }
     }
-    LaunchedEffect(nearEnd, paged.items.size, paged.next) { if (nearEnd) more() }
+    LaunchedEffect(nearEnd, paged.loaded, paged.loading, paged.items.size, paged.next) {
+        if (nearEnd && paged.moreProblem == null) more()
+    }
 }
 
 /** Scrolls [state] to the top each time [toTop] grows past what it last answered, and not when a list comes back into view. */

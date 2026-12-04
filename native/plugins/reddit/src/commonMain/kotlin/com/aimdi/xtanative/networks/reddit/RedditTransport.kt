@@ -9,6 +9,7 @@ import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.Base64
+import java.util.concurrent.atomic.AtomicLong
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
@@ -52,6 +53,8 @@ internal class RedditTransport(
     @Volatile private var token: String? = null
 
     @Volatile private var tokenExpiry = 0L
+
+    private val oauthLimitedUntil = AtomicLong(0L)
 
     val hasToken: Boolean get() = token != null && tokenExpiry > clock()
 
@@ -103,6 +106,17 @@ internal class RedditTransport(
      */
     suspend fun read(url: HttpUrl, token: String? = null, consent: Map<String, String> = emptyMap()): XResponse {
         val public = url.host != RedditHosts.OAUTH_HOST
+        if (!public) {
+            val limitedUntil = oauthLimitedUntil.get()
+            if (limitedUntil > clock()) {
+                throw NetworkRequestException(
+                    REDDIT,
+                    429,
+                    "HTTP 429 from ${url.host}",
+                    retryAt = Instant.ofEpochMilli(limitedUntil),
+                )
+            }
+        }
         val jar = jar() + consent
         val headers = buildMap {
             if (token != null) put("Authorization", "Bearer $token")
@@ -118,6 +132,19 @@ internal class RedditTransport(
         remember(response, consent)
         if (response.code == 401) {
             if (token != null && token != this.token) onUserTokenRejected(token) else forgetToken()
+        }
+        if (!public && response.code == 429) {
+            val now = clock()
+            val asked = retryAtOf(response)?.toEpochMilli()?.minus(now)
+            val waitMillis = asked?.coerceIn(PublicRoutes.MIN_COOLDOWN_MILLIS, PublicRoutes.MAX_COOLDOWN_MILLIS)
+                ?: OAUTH_DEFAULT_COOLDOWN_MILLIS
+            val until = oauthLimitedUntil.accumulateAndGet(now + waitMillis, ::maxOf)
+            throw NetworkRequestException(
+                REDDIT,
+                429,
+                "HTTP 429 from ${url.host}",
+                retryAt = Instant.ofEpochMilli(until),
+            )
         }
         if (token != null && response.code != 200) throw failureOf(response, url)
         return response
@@ -208,6 +235,9 @@ internal class RedditTransport(
         const val REQUEST_TIMEOUT_MILLIS = 20_000L
 
         const val MAX_IN_FLIGHT = 3
+
+        /** Fallback park duration when OAuth returns 429 without a Retry-After or x-ratelimit-reset header. */
+        const val OAUTH_DEFAULT_COOLDOWN_MILLIS = 60_000L
 
         private const val LANGUAGE = "en-US,en;q=0.9"
         private val cookieSeparator = Regex(",(?=[^;]+=)")

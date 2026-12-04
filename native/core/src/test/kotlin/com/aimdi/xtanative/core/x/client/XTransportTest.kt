@@ -14,6 +14,7 @@ import com.aimdi.xtanative.core.x.XRateLimitedException
 import com.aimdi.xtanative.core.x.XReadsPausedException
 import com.aimdi.xtanative.core.x.XRequestException
 import com.aimdi.xtanative.core.x.XSigners
+import com.aimdi.xtanative.core.x.XTranslationException
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.core.x.signing.TransactionSigner
@@ -41,6 +42,11 @@ class XTransportTest {
         val asked = ArrayList<String>()
         override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse {
             asked += headers.getValue("x-test-account")
+            return answer(asked.size, asked.last())
+        }
+
+        override suspend fun post(url: HttpUrl, headers: Map<String, String>, body: String, contentType: String): XResponse {
+            asked += headers["x-test-account"] ?: "guest"
             return answer(asked.size, asked.last())
         }
     }
@@ -598,5 +604,142 @@ class XTransportTest {
             repeat(4) { reader.feedReads().search("from:user$it", null, includeReplies = true) }
         }
         assertEquals(4, x.asked.toSet().size, "bulk feed searches spread evenly across accounts: ${x.asked}")
+    }
+
+    @Test
+    fun anInconclusive500ProbeWaitsProbeRetryMillisBeforeProbingAgain() {
+        health.write("id-a", XAccountHealth(3, now - cooldown))
+        val x = FakeX { _, account -> if (account == "a") XResponse(500, "") else ok() }
+        val reader = client(x, listOf(account("a"), account("b")))
+        read(reader)
+        read(reader)
+        assertEquals(listOf("a", "a", "b", "b"), x.asked, "second read skips probing a until PROBE_RETRY_MILLIS elapses")
+        now += XAccountPolicy.PROBE_RETRY_MILLIS
+        read(reader)
+        assertEquals(listOf("a", "a", "b", "b", "a", "a", "b"), x.asked, "a is probed again once PROBE_RETRY_MILLIS passes")
+    }
+
+    @Test
+    fun anInconclusiveRateLimitProbeWaitsProbeRetryMillisBeforeProbingAgain() {
+        health.write("id-a", XAccountHealth(3, now - cooldown))
+        val undated429 = FakeX { _, account -> if (account == "a") XResponse(429, "") else ok() }
+        val reader1 = client(undated429, listOf(account("a"), account("b")))
+        read(reader1)
+        read(reader1)
+        assertEquals(listOf("a", "b", "b"), undated429.asked, "undated 429 on probe keeps XProbes throttle active")
+        now += XAccountPolicy.PROBE_RETRY_MILLIS
+        read(reader1)
+        assertEquals(listOf("a", "b", "b", "a", "b"), undated429.asked, "probed again once PROBE_RETRY_MILLIS passes")
+
+        health.write("id-c", XAccountHealth(lockedAt = now - XAccountPolicy.LOCKED_COOLDOWN_MILLIS))
+        val daily = FakeX { call, account ->
+            when {
+                account == "c" -> XResponse(403, xError(344))
+                call == 2 -> ok()
+                else -> XResponse(200, noQuotes)
+            }
+        }
+        val reader2 = client(daily, listOf(account("c"), account("b")))
+        read(reader2)
+        quotes(reader2)
+        assertEquals(listOf("c", "b", "b"), daily.asked, "344 on probe keeps XProbes throttle active even on a second endpoint")
+        now += XAccountPolicy.PROBE_RETRY_MILLIS
+        quotes(reader2)
+        assertEquals(listOf("c", "b", "b", "c", "b"), daily.asked, "probed again on the second endpoint once PROBE_RETRY_MILLIS passes")
+    }
+
+    @Test
+    fun homeTimelineRefusesImmediatelyAfterADated429OrCode344() {
+        val x429 = FakeX { _, _ -> XResponse(429, "", resetIn5Minutes) }
+        val reader1 = client(x429, listOf(account("a")))
+        val expectedReset = (now + 300_000) / 1000 * 1000
+        val first429 = assertFailsWith<XRateLimitedException> { runBlocking { reader1.homeTimeline(account("a")) } }
+        val second429 = assertFailsWith<XRateLimitedException> { runBlocking { reader1.homeTimeline(account("a")) } }
+        assertEquals(listOf("a"), x429.asked, "second homeTimeline call after dated 429 sends no HTTP request")
+        assertEquals(expectedReset, first429.resetsAt)
+        assertEquals(expectedReset, second429.resetsAt)
+
+        val x344 = FakeX { _, _ -> XResponse(403, xError(344)) }
+        val reader2 = client(x344, listOf(account("b")))
+        val first344 = assertFailsWith<XRateLimitedException> { runBlocking { reader2.homeTimeline(account("b")) } }
+        val second344 = assertFailsWith<XRateLimitedException> { runBlocking { reader2.homeTimeline(account("b")) } }
+        assertEquals(listOf("b"), x344.asked, "second homeTimeline call after 344 sends no HTTP request")
+        assertEquals(now + XAccountPolicy.DAILY_LIMIT_FALLBACK_MILLIS, first344.resetsAt)
+        assertEquals(now + XAccountPolicy.DAILY_LIMIT_FALLBACK_MILLIS, second344.resetsAt)
+    }
+
+    @Test
+    fun aHomeTimelineProbeReturning226DoesNotTripGlobalPause() {
+        health.write("id-b", XAccountHealth(lockedAt = now - XAccountPolicy.LOCKED_COOLDOWN_MILLIS + 60_000))
+        val x = FakeX { _, _ -> XResponse(403, xError(226)) }
+        val reader = client(x, listOf(account("a"), account("b")))
+        assertFailsWith<XAutomationSuspectedException> { read(reader) }
+        assertEquals(listOf("a"), x.asked)
+        now += 60_000
+        assertTrue(health.read("id-b").needsProbe(now))
+        val err = assertFailsWith<XAutomationSuspectedException> { runBlocking { reader.homeTimeline(account("b")) } }
+        assertEquals(226, err.errorCode)
+        assertTrue(health.read("id-b").paused(now), "the probed account is paused")
+        assertEquals(null, reader.readsPausedUntil.value, "probing a resting account on homeTimeline never trips global pause")
+    }
+
+    @Test
+    fun aCodeInA200WithNullOrEmptyWrapperDataStillCounts() {
+        val nullWrapper = FakeX { _, account ->
+            if (account == "a") XResponse(200, """{"data":{"search_by_raw_query":null},"errors":[{"code":226}]}""") else ok()
+        }
+        val r1 = client(nullWrapper, listOf(account("a"), account("b")))
+        val err = assertFailsWith<XAutomationSuspectedException> { read(r1) }
+        assertEquals(226, err.errorCode)
+        assertTrue(health.read("id-a").paused(now))
+
+        val emptyWrapper = FakeX { _, account ->
+            if (account == "c") XResponse(200, """{"data":{"user":{}},"errors":[{"code":326}]}""") else ok()
+        }
+        val r2 = client(emptyWrapper, listOf(account("c"), account("d")))
+        repeat(3) { read(r2) }
+        assertTrue(health.read("id-c").locked(now))
+        assertEquals(1, emptyWrapper.asked.count { it == "c" }, "locked account rotates cleanly to d")
+        assertEquals(null, r2.readsPausedUntil.value)
+    }
+
+    @Test
+    fun translateRefusesToSendWhenEveryAccountIsResting() {
+        health.write("id-a", XAccountHealth(pausedUntil = now + 60_000, lastCode = 226))
+        health.write("id-b", XAccountHealth(lockedAt = now - 60_000, lastCode = 326))
+        val x = FakeX { _, _ -> XResponse(200, """{"result":{"text":"Hallo"}}""") }
+        val paused = assertFailsWith<XAutomationSuspectedException> {
+            runBlocking { client(x, listOf(account("a"), account("b"))).translate("1", "de") }
+        }
+        assertEquals(now + 60_000, paused.resetsAt)
+        assertTrue(x.asked.isEmpty(), "sends 0 HTTP calls when all accounts are resting")
+
+        health.write("id-c", XAccountHealth(lockedAt = now - 60_000, lastCode = 326))
+        val x2 = FakeX { _, _ -> XResponse(200, """{"result":{"text":"Hallo"}}""") }
+        assertFailsWith<XNoWorkingAccountException> {
+            runBlocking { client(x2, listOf(account("c"))).translate("1", "de") }
+        }
+        assertTrue(x2.asked.isEmpty(), "sends 0 HTTP calls when every account is locked")
+    }
+
+    @Test
+    fun translateDated429FlagsAccountAndRotatesNextCall() {
+        val x = FakeX { call, _ ->
+            if (call == 1) XResponse(429, "{}", resetIn5Minutes) else XResponse(200, """{"result":{"text":"Hallo"}}""")
+        }
+        val reader = client(x, listOf(account("a"), account("b")))
+        val firstErr = assertFailsWith<XTranslationException> { runBlocking { reader.translate("1", "de") } }
+        assertEquals(XTranslationException.Kind.TOO_MANY_REQUESTS, firstErr.kind)
+        assertTrue(reader.rateLimits.isRefused("id-${x.asked.single()}", "/2/grok/translation.json", now))
+        val translated = runBlocking { reader.translate("1", "de") }
+        assertEquals("Hallo", translated.text)
+        assertEquals(2, x.asked.toSet().size, "second translate rotates away from the rate-limited account")
+
+        val single = FakeX { _, _ -> XResponse(429, "{}", resetIn5Minutes) }
+        val singleReader = client(single, listOf(account("a")))
+        assertFailsWith<XTranslationException> { runBlocking { singleReader.translate("1", "de") } }
+        val limited = assertFailsWith<XRateLimitedException> { runBlocking { singleReader.translate("1", "de") } }
+        assertEquals(listOf("a"), single.asked, "single refused account sends 0 requests on second translate")
+        assertEquals((now + 300_000) / 1000 * 1000, limited.resetsAt)
     }
 }

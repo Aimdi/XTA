@@ -2,6 +2,10 @@ package com.aimdi.xtanative.core.x
 
 import com.aimdi.xtanative.core.json.J
 import java.io.File
+import java.io.FileOutputStream
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.serialization.json.buildJsonObject
@@ -27,6 +31,17 @@ class FileAccountHealthStore(private val file: File) : XAccountHealthStore {
         if ((kept[key] ?: XAccountHealth()) == health) return
         if (health.isClean) kept.remove(key) else kept[key] = health
         save()
+    }
+
+    @Synchronized
+    override fun update(accountId: String, change: (XAccountHealth) -> XAccountHealth): XAccountHealth {
+        val key = digest(accountId)
+        val current = kept[key] ?: XAccountHealth()
+        val next = change(current)
+        if (current == next) return current
+        if (next.isClean) kept.remove(key) else kept[key] = next
+        save()
+        return next
     }
 
     private fun load(): Map<String, XAccountHealth> {
@@ -129,13 +144,24 @@ private fun digest(accountId: String): String =
     MessageDigest.getInstance("SHA-256").digest(accountId.toByteArray()).joinToString("") { "%02x".format(it) }.take(32)
 
 private fun writeAtomically(file: File, text: String) {
+    var partial: File? = null
     runCatching {
-        file.parentFile?.mkdirs()
-        val partial = File(file.parentFile, file.name + ".part")
-        partial.writeText(text)
-        if (!partial.renameTo(file)) {
-            file.delete()
-            partial.renameTo(file)
+        val dir = file.absoluteFile.parentFile
+        dir?.mkdirs()
+        val tmp = File.createTempFile("${file.name}.tmp.", ".part", dir)
+        partial = tmp
+        FileOutputStream(tmp).use { out ->
+            out.write(text.toByteArray(Charsets.UTF_8))
+            out.fd.sync()
         }
+        val from = tmp.toPath()
+        val to = file.toPath()
+        try {
+            Files.move(from, to, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(from, to, StandardCopyOption.REPLACE_EXISTING)
+        }
+    }.onFailure {
+        runCatching { partial?.delete() }
     }
 }

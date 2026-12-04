@@ -97,4 +97,28 @@ class TikTokFollowingTest {
         assertEquals(1, read.failed)
         assertEquals(listOf("a-new"), read.posts.map { it.id })
     }
+
+    @Test
+    fun a429SkipsRemainingAccountsInTheRead(): Unit = runBlocking {
+        val rateLimited = com.aimdi.xtanative.networks.NetworkRequestException(
+            TikTokClient.NETWORK,
+            TikTokClient.RATE_LIMITED,
+            "rate limited",
+            Instant.ofEpochMilli(now + 60_000L),
+        )
+        val following = TikTokFollowing(
+            read = { secUid ->
+                asked += secUid
+                if (secUid == "a") throw rateLimited
+                listOf(post("$secUid-new", secUid, 200))
+            },
+            clock = { now },
+            concurrency = 1,
+        )
+        val thrown = assertFailsWith<com.aimdi.xtanative.networks.NetworkRequestException> {
+            following.read(listOf("a", "b", "c", "d"))
+        }
+        assertEquals(TikTokClient.RATE_LIMITED, thrown.code)
+        assertEquals(listOf("a"), asked, "remaining accounts must be skipped after a 429")
+    }
 }

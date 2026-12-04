@@ -54,6 +54,8 @@ import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntRect
@@ -65,6 +67,7 @@ import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import androidx.savedstate.read
 import coil3.PlatformContext
 import coil3.SingletonImageLoader
 import com.aimdi.xtanative.core.backup.FollowGroup
@@ -72,6 +75,7 @@ import com.aimdi.xtanative.core.x.XAccountHealth
 import com.aimdi.xtanative.data.AppGraph
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.backup.WebDavConfig
+import com.aimdi.xtanative.store.backup.WebDavOutcome
 import com.aimdi.xtanative.store.saved.SavedLibrary
 import com.aimdi.xtanative.store.settings.DataPrefs
 import com.aimdi.xtanative.store.settings.DeckPrefs
@@ -80,6 +84,7 @@ import com.aimdi.xtanative.store.settings.PostsPrefs
 import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.store.settings.ThemeBackground
 import com.aimdi.xtanative.store.settings.ThemePrefs
+import com.aimdi.xtanative.ui.ForwardRoutes
 import com.aimdi.xtanative.ui.Routes
 import com.aimdi.xtanative.ui.chrome.push
 import com.aimdi.xtanative.ui.common.SearchField
@@ -115,24 +120,36 @@ import com.aimdi.xtanative.ui.generated.resources.settings
 import com.aimdi.xtanative.ui.generated.resources.settings_design_high_contrast
 import com.aimdi.xtanative.ui.generated.resources.settings_dim
 import com.aimdi.xtanative.ui.generated.resources.settings_downloads
+import com.aimdi.xtanative.ui.generated.resources.settings_import_unsupported
 import com.aimdi.xtanative.ui.generated.resources.settings_light
 import com.aimdi.xtanative.ui.generated.resources.settings_lights_out
 import com.aimdi.xtanative.ui.generated.resources.settings_no_results
 import com.aimdi.xtanative.ui.generated.resources.settings_offline
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_conflict
 import com.aimdi.xtanative.ui.generated.resources.settings_sync_downloaded
 import com.aimdi.xtanative.ui.generated.resources.settings_sync_failed_short
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_insecure
 import com.aimdi.xtanative.ui.generated.resources.settings_sync_merged
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_network_error
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_not_configured
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_not_found
 import com.aimdi.xtanative.ui.generated.resources.settings_sync_now
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_server_error
 import com.aimdi.xtanative.ui.generated.resources.settings_sync_syncing
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_unauthorized
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_unsafe
 import com.aimdi.xtanative.ui.generated.resources.settings_sync_up_to_date
 import com.aimdi.xtanative.ui.generated.resources.settings_sync_uploaded
 import com.aimdi.xtanative.ui.generated.resources.settings_system
+import com.aimdi.xtanative.ui.generated.resources.settings_unable_to_import
 import com.aimdi.xtanative.ui.generated.resources.settings_zen_mode
 import com.aimdi.xtanative.ui.generated.resources.signin_add_account
 import com.aimdi.xtanative.ui.saved.KeepNotice
 import com.aimdi.xtanative.ui.saved.KeepNotices
 import com.aimdi.xtanative.ui.saved.SavedRequests
 import com.aimdi.xtanative.ui.search.DiscoverIcons
+import com.aimdi.xtanative.ui.settings.AccountHub
+import com.aimdi.xtanative.ui.settings.BackupRead
 import com.aimdi.xtanative.ui.settings.SettingsRoutes
 import com.aimdi.xtanative.ui.settings.SettingsSection
 import com.aimdi.xtanative.ui.settings.SmartSyncResult
@@ -142,6 +159,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
@@ -161,12 +179,13 @@ internal fun QuickSwitcher(
     onPick: (QuickTarget) -> Unit,
     onDismiss: () -> Unit,
 ) {
-    var query by remember(initialQuery) { mutableStateOf(initialQuery) }
+    var query by remember(initialQuery) { mutableStateOf(paletteQuery(initialQuery)) }
+    val queryText = query.text
     var chosen by remember { mutableIntStateOf(0) }
-    val mode = remember(query) { QuickSwitch.modeOf(query) }
-    val blankQuery = remember(query) { QuickSwitch.stripPrefix(query).isEmpty() }
+    val mode = remember(queryText) { QuickSwitch.modeOf(queryText) }
+    val blankQuery = remember(queryText) { QuickSwitch.stripPrefix(queryText).isEmpty() }
     val recentSet = remember(recentIds) { recentIds.toHashSet() }
-    val shown = remember(targets, query, recentIds) { QuickSwitch.matching(targets, query, recentIds) }
+    val shown = remember(targets, queryText, recentIds) { QuickSwitch.matching(targets, queryText, recentIds) }
     val list = rememberLazyListState()
     val field = remember { FocusRequester() }
     LaunchedEffect(shown) { chosen = 0 }
@@ -185,12 +204,7 @@ internal fun QuickSwitcher(
     }
     val pick = { index: Int -> shown.getOrNull(index)?.let { onDismiss(); onPick(it) } }
     val setMode = { next: QuickMode ->
-        val body = QuickSwitch.stripPrefix(query)
-        query = when (next) {
-            QuickMode.ALL -> body
-            QuickMode.COMMANDS -> "> $body"
-            QuickMode.ACCOUNTS -> "@$body"
-        }
+        query = paletteQueryWithMode(query.text, next)
         runCatching { field.requestFocus() }
         Unit
     }
@@ -228,7 +242,14 @@ internal fun QuickSwitcher(
             ) {
                 Column(Modifier.fillMaxWidth()) {
                     val hint = stringResource(Res.string.palette_hint)
-                    SearchField(query, { query = it }, hint, Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 6.dp).focusRequester(field), onSearch = { pick(chosen) })
+                    SearchField(
+                        value = query,
+                        onValueChange = { query = it },
+                        placeholder = hint,
+                        modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = 6.dp).focusRequester(field),
+                        onSearch = { pick(chosen) },
+                        onEscapeClear = { query = paletteQuery("") },
+                    )
                     ModeChips(mode, setMode)
                     if (shown.isEmpty()) {
                         Text(
@@ -402,7 +423,7 @@ internal fun rememberQuickTargets(nav: NavHostController): List<QuickTarget> {
         .map { QuickTarget("group:" + it.id, it.name, QuickKind.GROUP, QuickGo.Route(Routes.group(it.id))) }
     val antennaTargets = antennas.map { QuickTarget("antenna:" + it.id, it.name, QuickKind.ANTENNA, QuickGo.Route(Routes.antenna(it.id))) }
     val folders = SavedLibrary.ordered(library.folders).map { QuickTarget("folder:" + it.id, it.name, QuickKind.FOLDER, QuickGo.SavedTab(it.id, onBar = HomeBar.SAVED in barIds)) }
-    val settingsTargets = (SettingsSection.everyday + SettingsSection.ACCOUNT + SettingsSection.DATA + SettingsSection.advanced).map { section ->
+    val settingsTargets = QUICK_SETTINGS_SECTIONS.map { section ->
         QuickTarget("settings:" + section.id, stringResource(sectionTitle(section)), QuickKind.SETTINGS, QuickGo.Route(SettingsRoutes.of(section)))
     } + listOf(
         QuickTarget("settings:downloads", stringResource(Res.string.settings_downloads), QuickKind.SETTINGS, QuickGo.Route(SettingsRoutes.DOWNLOADS)),
@@ -430,9 +451,7 @@ internal fun rememberQuickTargets(nav: NavHostController): List<QuickTarget> {
     val restingCount = remember(session?.accounts, healthChanges) {
         val now = System.currentTimeMillis()
         session?.accounts.orEmpty().count { account ->
-            val state = graph.accountHealth.read(account.id)
-            // As the account hub counts them, and as the retry resets them.
-            state.resting(now) || state.needsProbe(now) || !state.isClean
+            AccountHub.needsAttention(graph.accountHealth.read(account.id), now)
         }
     }
     val onText = stringResource(Res.string.palette_state_on)
@@ -499,7 +518,12 @@ internal fun quickGo(
             SavedRequests.show(go.tab)
             quickGo(nav, if (go.onBar) QuickGo.HomePage(HomeBar.SAVED) else QuickGo.Route(Routes.SAVED))
         }
-        is QuickGo.Route -> if (nav.currentBackStackEntry?.destination?.route?.substringBefore('?') != go.route.substringBefore('?')) nav.push(go.route)
+        is QuickGo.Route -> {
+            val entry = nav.currentBackStackEntry
+            val pattern = entry?.destination?.route
+            val args = entry?.arguments?.read { toMap() }.orEmpty()
+            if (!isSameQuickRoute(pattern, args, go.route)) nav.push(go.route)
+        }
         is QuickGo.DeckLayout -> if (graph != null && scope != null) {
             scope.launch {
                 val raw = (graph.settings.state.value ?: graph.settings.load())[DeckPrefs.presets]
@@ -563,8 +587,7 @@ private fun runQuickAction(
             val now = System.currentTimeMillis()
             val accounts = graph.sessions.state.value?.accounts.orEmpty()
             val resting = accounts.filter { account ->
-                val state = graph.accountHealth.read(account.id)
-                state.resting(now) || state.needsProbe(now) || !state.isClean
+                AccountHub.needsAttention(graph.accountHealth.read(account.id), now)
             }
             if (resting.isEmpty()) {
                 KeepNotices.say(getString(Res.string.palette_accounts_all_healthy))
@@ -584,23 +607,82 @@ private fun runQuickAction(
         QuickAction.SYNC_NOW -> scope.launch {
             val settings = graph.settings.state.value ?: graph.settings.load()
             val config = WebDavConfig(settings[DataPrefs.webDavUrl], settings[DataPrefs.webDavUsername], settings[DataPrefs.webDavPassword])
-            if (!config.isComplete) {
-                quickGo(nav, QuickGo.Route(SettingsRoutes.of(SettingsSection.DATA)))
+            if (!isSyncConfigured(config)) {
+                quickGo(nav, QuickGo.Route(SettingsRoutes.of(SettingsSection.SYNC)))
                 return@launch
             }
             KeepNotices.show(KeepNotice.Said(getString(Res.string.settings_sync_syncing), working = true))
-            val result = graph.webDavSync.syncNow()
-            KeepNotices.endWorking()
+            val result = try {
+                graph.webDavSync.syncNow()
+            } finally {
+                KeepNotices.endWorking()
+            }
             val message = when (result) {
                 SmartSyncResult.UpToDate -> getString(Res.string.settings_sync_up_to_date)
                 SmartSyncResult.Uploaded -> getString(Res.string.settings_sync_uploaded)
                 SmartSyncResult.Downloaded -> getString(Res.string.settings_sync_downloaded)
                 SmartSyncResult.Merged -> getString(Res.string.settings_sync_merged)
-                is SmartSyncResult.Failed -> getString(Res.string.settings_sync_failed_short, getString(result.result.outcome.said))
+                is SmartSyncResult.Failed -> getString(Res.string.settings_sync_failed_short, syncFailureReason(result))
             }
             KeepNotices.say(message)
         }
     }
+}
+
+/** Settings sections surfaced directly in the command palette. */
+internal val QUICK_SETTINGS_SECTIONS: List<SettingsSection> =
+    SettingsSection.everyday + SettingsSection.ACCOUNT + SettingsSection.DATA + SettingsSection.SYNC + SettingsSection.advanced
+
+/** A command palette field value with the caret placed at the end of [text]. */
+internal fun paletteQuery(text: String): TextFieldValue = TextFieldValue(text, TextRange(text.length))
+
+/** Switches the command palette query to [next] mode while placing the caret at the end. */
+internal fun paletteQueryWithMode(current: String, next: QuickMode): TextFieldValue {
+    val body = QuickSwitch.stripPrefix(current)
+    val nextText = when (next) {
+        QuickMode.ALL -> body
+        QuickMode.COMMANDS -> "> $body"
+        QuickMode.ACCOUNTS -> "@$body"
+    }
+    return paletteQuery(nextText)
+}
+
+/** Whether the current backstack entry ([pattern], [args]) already points at [targetRoute]'s path. */
+internal fun isSameQuickRoute(pattern: String?, args: Map<String, Any?>, targetRoute: String): Boolean {
+    val currentConcrete = pattern?.let { ForwardRoutes.routeOf(it, args) ?: it }
+    return currentConcrete?.substringBefore('?') == targetRoute.substringBefore('?')
+}
+
+/** Localized resource describing why a palette smart sync failed, matching Settings › Sync. */
+internal fun syncFailureResource(failed: SmartSyncResult.Failed): StringResource = when (failed.backupProblem) {
+    BackupRead.NotABackup, BackupRead.Empty -> Res.string.settings_unable_to_import
+    BackupRead.Unsupported -> Res.string.settings_import_unsupported
+    is BackupRead.Ready, null -> when (failed.result.outcome) {
+        WebDavOutcome.SUCCESS -> Res.string.settings_sync_uploaded
+        WebDavOutcome.NOT_CONFIGURED -> Res.string.settings_sync_not_configured
+        WebDavOutcome.INSECURE_URL -> Res.string.settings_sync_insecure
+        WebDavOutcome.UNAUTHORIZED -> Res.string.settings_sync_unauthorized
+        WebDavOutcome.NOT_FOUND -> Res.string.settings_sync_not_found
+        WebDavOutcome.SERVER_ERROR -> Res.string.settings_sync_server_error
+        WebDavOutcome.NETWORK_ERROR -> Res.string.settings_sync_network_error
+        WebDavOutcome.CONFLICT -> Res.string.settings_sync_conflict
+        WebDavOutcome.UNSAFE_SERVER -> Res.string.settings_sync_unsafe
+    }
+}
+
+/** Whether [config] has complete credentials and a valid HTTPS WebDAV address. */
+internal fun isSyncConfigured(config: WebDavConfig): Boolean = config.isComplete && config.address != null
+
+/** Optional technical detail appended to [syncFailureResource] when the failure is not a backup-read problem. */
+internal fun syncFailureDetail(failed: SmartSyncResult.Failed): String? {
+    if (failed.backupProblem != null && failed.backupProblem !is BackupRead.Ready) return null
+    return failed.result.detail?.takeIf { !failed.result.isSuccess && it.isNotEmpty() }
+}
+
+private suspend fun syncFailureReason(failed: SmartSyncResult.Failed): String {
+    val text = getString(syncFailureResource(failed))
+    val detail = syncFailureDetail(failed)
+    return if (detail == null) text else "$text ($detail)"
 }
 
 private fun setTheme(graph: AppGraph, scope: CoroutineScope, background: ThemeBackground) {
@@ -620,11 +702,11 @@ private suspend fun themeName(background: ThemeBackground): String = when (backg
 /** The command palette while the window's keys asked for it, over the places of its navigation. */
 @Composable
 internal actual fun QuickSwitchHost() {
-    val request = LocalQuickSwitch.current ?: return
-    val graph = LocalGraph.current
-    // Above the return: what a pick starts (a sync, a setting) has to outlive the palette it closes.
+    // Keep the scope alive after the popup closes so async palette commands (sync, theme, cache clear) finish.
     val scope = rememberCoroutineScope()
+    val request = LocalQuickSwitch.current ?: return
     if (!request.open) return
+    val graph = LocalGraph.current
     QuickSwitcher(
         targets = rememberQuickTargets(request.nav),
         recentIds = request.recentIds,

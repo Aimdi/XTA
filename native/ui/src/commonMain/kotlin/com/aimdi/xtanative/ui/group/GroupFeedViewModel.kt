@@ -483,10 +483,16 @@ class GroupFeedViewModel(
         if (ProfileRefresh.refreshed(session.following, users).isNotEmpty()) graph.sessions.update { it.withProfilesFrom(users) }
     }
 
-    fun loadMore() {
+    fun loadMore() = loadMore(retry = false)
+
+    /** Retries loading the next page after a failure, re-reading failed chunks that pagination marked exhausted. */
+    fun retryMore() = loadMore(retry = true)
+
+    private fun loadMore(retry: Boolean) {
         val feed = current.value ?: return
         val now = run.value
-        if (!now.shown.canLoadMore || now.loadingMore || now.refreshing || now.fromCache) return
+        val retrying = retry && now.moreProblem != null
+        if ((!now.shown.canLoadMore && !retrying) || now.loadingMore || now.refreshing || now.fromCache) return
         if (!visible) {
             moreWhenVisible = true
             return
@@ -495,7 +501,14 @@ class GroupFeedViewModel(
         moreJob = viewModelScope.launch {
             run.update { it.copy(loadingMore = true, moreProblem = null) }
             val page = try {
-                withContext(Dispatchers.Default) { feed.more() }
+                withContext(Dispatchers.Default) {
+                    if (retry && feed.progress.value.failed > 0) {
+                        val retried = feed.retryFailed()
+                        if (retried.threads.isEmpty() && retried.failures.isEmpty() && retried.hasMore) feed.more() else retried
+                    } else {
+                        feed.more()
+                    }
+                }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Throwable) {

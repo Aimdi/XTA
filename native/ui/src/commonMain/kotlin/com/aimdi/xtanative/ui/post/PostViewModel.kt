@@ -128,7 +128,9 @@ class PostViewModel(private val graph: AppGraph, private val id: String) : ViewM
 
     /** The replies X held back as low quality: the reader asked for them. */
     fun showMoreReplies() {
-        val cursor = state.value.showMore ?: return
+        val now = state.value
+        val cursor = now.showMore ?: return
+        if (now.loadingMore || now.loading) return
         state.update { it.copy(showMore = null) }
         next(cursor)
     }

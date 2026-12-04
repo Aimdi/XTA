@@ -61,10 +61,14 @@ class GroupFeedViewModelTest {
         /** Searches (by a key their query contains) that never answer. */
         val silent: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
 
+        /** Cursors whose search fails with an IOException. */
+        val failingCursors: MutableSet<String> = java.util.concurrent.ConcurrentHashMap.newKeySet()
+
         override suspend fun search(query: String, cursor: String?, includeReplies: Boolean): XTimelinePage {
             searches += query to cursor
             gate?.await()
             if (silent.any { query.contains(it) }) awaitCancellation()
+            if (cursor != null && cursor in failingCursors) throw java.io.IOException("transient")
             return pages.entries.firstOrNull { (key, _) -> query.contains(key.first) && key.second == cursor }?.value ?: XTimelinePage(emptyList(), null, null)
         }
 
@@ -247,5 +251,30 @@ class GroupFeedViewModelTest {
             assertFalse(ui.run.answered)
             vm.close()
         }
+    }
+
+    @Test
+    fun retryingAfterLoadMoreFailsReReadsFailedChunksAndAppendsNextPage() = withGraph {
+        val reads = Reads(
+            mapOf(
+                ("from:nasa" to null) to page(130, 120, next = "n2"),
+                ("from:nasa" to "n2") to page(110, 100, next = "n3"),
+            ),
+        )
+        reads.failingCursors += "n2"
+        val vm = open(reads)
+        vm.until { it.run.answered }
+
+        vm.onMain { loadMore() }
+        val failed = vm.until { it.run.moreProblem != null && !it.run.loadingMore }
+        assertFalse(failed.run.shown.canLoadMore, "all remaining chunks failed, so hasMore went false")
+
+        reads.failingCursors.clear()
+        vm.onMain { retryMore() }
+        val recovered = vm.until { it.run.shown.threads.size == 4 && !it.run.loadingMore }
+        assertEquals(listOf(130L, 120, 110, 100), ids(recovered))
+        assertTrue(recovered.run.shown.canLoadMore)
+        assertEquals(null, recovered.run.moreProblem)
+        vm.close()
     }
 }

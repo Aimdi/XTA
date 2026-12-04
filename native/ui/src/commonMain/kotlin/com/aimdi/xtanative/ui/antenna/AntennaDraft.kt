@@ -2,9 +2,11 @@ package com.aimdi.xtanative.ui.antenna
 
 import com.aimdi.xtanative.core.session.Session
 import com.aimdi.xtanative.core.x.model.XThread
+import com.aimdi.xtanative.core.x.model.XTimelinePage
 import com.aimdi.xtanative.store.antenna.Antenna
 import com.aimdi.xtanative.store.antenna.AntennaQuery
 import com.aimdi.xtanative.store.antenna.AntennaScope
+import com.aimdi.xtanative.ui.search.Page
 
 /**
  * The antenna editor as it is being filled in: the terms as typed, split at
@@ -65,7 +67,33 @@ object AntennaFeed {
     /** Who wrote a row, as the antenna reads it: the first post's author, the reposter for a repost. */
     fun authorOf(thread: XThread): String? = thread.posts.firstOrNull()?.author?.id
 
+    /** How many filtered-empty pages with a fresh cursor an antenna steps past before stopping. */
+    const val MAX_EMPTY_PAGES = 3
+
     /** What [antenna] keeps of a page of [threads]. */
     fun kept(antenna: Antenna, threads: List<XThread>, followedIds: Set<String>): List<XThread> =
         AntennaQuery.kept(antenna, threads, followedIds) { authorOf(it) }
+
+    /**
+     * Reads one filtered page for [antenna] starting at [start], stepping past
+     * up to [MAX_EMPTY_PAGES] pages that yielded nothing matching (common on
+     * following antennas) while the cursor keeps advancing.
+     */
+    suspend fun readPage(
+        antenna: Antenna,
+        followedIds: Set<String>,
+        start: String?,
+        read: suspend (String?) -> XTimelinePage,
+    ): Page<XThread> {
+        var cursor = start
+        var kept = emptyList<XThread>()
+        var looked = 0
+        do {
+            val page = read(cursor)
+            kept = kept(antenna, page.threads, followedIds)
+            cursor = page.bottomCursor?.takeIf { it.isNotEmpty() && it != cursor }
+            looked++
+        } while (kept.isEmpty() && cursor != null && looked < MAX_EMPTY_PAGES)
+        return Page(kept, cursor)
+    }
 }

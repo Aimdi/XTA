@@ -3,6 +3,8 @@ package com.aimdi.xtanative.networks.tiktok
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.networks.NetworkRequestException
+import java.time.Instant
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -10,6 +12,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl
 
@@ -311,5 +316,84 @@ class TikTokClientTest {
         assertEquals("2000", url.queryParameter("aid"))
         assertEquals("Repaired/1.0", headers["User-Agent"])
         assertEquals("Repaired/1.0", reader.userAgent)
+    }
+
+    @Test
+    fun a429ParksRequestsWithRetryAfterAndResumesAfterClockPasses() = runBlocking<Unit> {
+        var now = 1_700_000_000_000L
+        var limit = true
+        val tiktok = FakeTikTok {
+            if (limit) XResponse(429, "", mapOf("Retry-After" to listOf("120"))) else ok(fixture("profile.html"))
+        }
+        val reader = TikTokClient(tiktok, session = TikTokSession(deviceId = device), clock = { now })
+
+        val first = assertFailsWith<NetworkRequestException> { reader.profile("tiktok") }
+        assertEquals(429, first.code)
+        assertEquals(Instant.ofEpochMilli(now + 120_000L), first.retryAt)
+        assertEquals(1, tiktok.urls.size)
+
+        limit = false
+        val parked = assertFailsWith<NetworkRequestException> { reader.trendingQueries() }
+        assertEquals(429, parked.code)
+        assertEquals(first.retryAt, parked.retryAt)
+        assertEquals(1, tiktok.urls.size, "parked client makes no HTTP call")
+
+        now += 120_000L
+        assertEquals("tiktok", reader.profile("tiktok").uniqueId)
+        assertEquals(2, tiktok.urls.size)
+    }
+
+    @Test
+    fun a429ClampsCooldownAndFallsBackToFiveMinutes() = runBlocking<Unit> {
+        val now = 1_700_000_000_000L
+        val shortErr = assertFailsWith<NetworkRequestException> {
+            TikTokClient(FakeTikTok { XResponse(429, "", mapOf("Retry-After" to listOf("2"))) }, clock = { now }).profile("tiktok")
+        }
+        assertEquals(Instant.ofEpochMilli(now + 10_000L), shortErr.retryAt)
+
+        val longErr = assertFailsWith<NetworkRequestException> {
+            TikTokClient(FakeTikTok { XResponse(429, "", mapOf("Retry-After" to listOf("9999"))) }, clock = { now }).profile("tiktok")
+        }
+        assertEquals(Instant.ofEpochMilli(now + 30 * 60 * 1000L), longErr.retryAt)
+
+        val fallbackErr = assertFailsWith<NetworkRequestException> {
+            TikTokClient(FakeTikTok { XResponse(429, "") }, clock = { now }).profile("tiktok")
+        }
+        assertEquals(Instant.ofEpochMilli(now + TikTokClient.DEFAULT_REST_MILLIS), fallbackErr.retryAt)
+    }
+
+    @Test
+    fun searchPropagates429InsteadOfSwallowingAndStopsFanOut() = runBlocking<Unit> {
+        val now = 1_700_000_000_000L
+        val tiktok = FakeTikTok { XResponse(429, "", mapOf("Retry-After" to listOf("60"))) }
+        val reader = TikTokClient(tiktok, session = TikTokSession(deviceId = device), clock = { now })
+
+        val error = assertFailsWith<NetworkRequestException> { reader.search("charli") }
+        assertEquals(429, error.code)
+        assertEquals(Instant.ofEpochMilli(now + 60_000L), error.retryAt)
+        assertEquals(1, tiktok.urls.size, "search stops immediately on 429 without fanning out")
+    }
+
+    @Test
+    fun concurrentRequestsAreCappedAtThreeInFlight() = runBlocking<Unit> {
+        val inFlight = AtomicInteger(0)
+        val peak = AtomicInteger(0)
+        val http = object : XHttp {
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse {
+                val active = inFlight.incrementAndGet()
+                peak.accumulateAndGet(active, ::maxOf)
+                try {
+                    delay(50)
+                    return ok("""{"sug_list":[]}""")
+                } finally {
+                    inFlight.decrementAndGet()
+                }
+            }
+        }
+        val reader = TikTokClient(http, session = TikTokSession(deviceId = device))
+        coroutineScope {
+            (1..8).map { async { reader.suggestQueries("q$it") } }.forEach { it.await() }
+        }
+        assertTrue(peak.get() in 1..3, "expected at most 3 concurrent requests, saw ${peak.get()}")
     }
 }

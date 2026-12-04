@@ -222,8 +222,8 @@ fun GroupFeedBody(
             FeedShows.EMPTY -> Whole { Message(stringResource(Res.string.groups_feed_empty)) }
             FeedShows.MEDIA -> FeedMediaGrid(
                 threads,
-                canLoadMore = run.shown.canLoadMore && run.moreProblem == null && !run.fromCache,
-                foot = MediaFoot(run.loadingMore, run.moreProblem, onContinue = (vm::continuePastPause).takeIf { run.shown.stops.canContinue }) { vm.loadMore() },
+                canLoadMore = run.shown.canLoadMore && run.moreProblem == null && !run.fromCache && !run.refreshing,
+                foot = MediaFoot(run.loadingMore, run.moreProblem, onContinue = (vm::continuePastPause).takeIf { run.shown.stops.canContinue }) { vm.retryMore() },
                 actions = actions,
                 list = media,
                 contentPadding = contentPadding,
@@ -266,7 +266,9 @@ private fun FeedList(state: GroupFeedUi, vm: GroupFeedViewModel, actions: PostAc
     val run = state.run
     val threads = run.shown.threads
     val nearEnd by rememberNearEnd(list)
-    LaunchedEffect(nearEnd, threads.size, run.shown.canLoadMore) { if (nearEnd) vm.loadMore() }
+    LaunchedEffect(nearEnd, threads.size, run.shown.canLoadMore, run.refreshing, run.fromCache) {
+        if (nearEnd && run.moreProblem == null) vm.loadMore()
+    }
     val layout = rememberFeedLayout(threads, mixed.shown)
     val byKey = remember(threads) { threads.associateBy(FeedLayout::xKey) }
     val posts = remember(mixed.shown) { mixed.shown.associateBy { it.key } }
@@ -292,7 +294,7 @@ private fun FeedList(state: GroupFeedUi, vm: GroupFeedViewModel, actions: PostAc
                 val more = run.moreProblem
                 when {
                     run.loadingMore -> PostSkeleton()
-                    more != null -> ProblemRow(more, { vm.loadMore() }, context = stringResource(Res.string.problem_unable_to_load_the_next_page_of_tweets))
+                    more != null -> ProblemRow(more, { vm.retryMore() }, context = stringResource(Res.string.problem_unable_to_load_the_next_page_of_tweets))
                     run.shown.pause == FeedPause.CAUGHT_UP -> CaughtUpCard(run.shown.catchUpMessage, run, vm)
                     run.shown.pause == FeedPause.PAGE_CAP -> ZenEndCard(vm::continuePastPause)
                     else -> Spacer(Modifier.heightIn(min = 48.dp))

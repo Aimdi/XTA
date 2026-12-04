@@ -600,4 +600,141 @@ class MastodonClientTest {
         val fake = FakeMastodon { if (it.path == "/api/v1/trends/tags") ok(list()) else answer(429) }
         assertEquals(MastodonFailure.RATE_LIMITED, failureOf { client(fake).explore(listOf("https://studio.example")) })
     }
+
+    // ---- per-origin 429 cooldown and Link pagination ----
+
+    @Test
+    fun a429ParksThatOriginSkipsItInFailoverAndResumesAfterReset() = runBlocking {
+        var now = 1_700_000_000_000L
+        var limitA = true
+        val fake = FakeMastodon { asked ->
+            when {
+                asked.host == "a.place" && limitA -> XResponse(429, "", mapOf("Retry-After" to listOf("120")))
+                else -> ok(list(statusJson("1", "https://${asked.host}/@u/1", "from ${asked.host}")))
+            }
+        }
+        val reader = MastodonClient(fake, clock = { now })
+        val instances = listOf("https://a.place", "https://b.place")
+
+        // First call hits a.place (429), parks it for 120s, and fails over to b.place.
+        val first = reader.publicTimelineAnywhere(instances)
+        assertEquals("https://b.place", first.instance)
+        assertEquals(listOf("a.place", "b.place"), fake.asked.map { it.host })
+
+        // While parked, a.place is skipped with 0 HTTP calls even though it is first in the list.
+        limitA = false
+        fake.asked.clear()
+        val second = reader.publicTimelineAnywhere(instances)
+        assertEquals("https://b.place", second.instance)
+        assertEquals(listOf("b.place"), fake.asked.map { it.host }, "parked instance must not be contacted")
+
+        // Asking a.place directly fails fast with 429 + retryAt and 0 HTTP calls.
+        fake.asked.clear()
+        val parkedErr = assertFailsWith<NetworkRequestException> { reader.publicTimeline("https://a.place") }
+        assertEquals(429, parkedErr.code)
+        assertEquals(java.time.Instant.ofEpochMilli(now + 120_000L), parkedErr.retryAt)
+        assertTrue(fake.asked.isEmpty())
+
+        // After the cooldown elapses, a.place is contacted again and succeeds.
+        now += 120_000L
+        val resumed = reader.publicTimelineAnywhere(instances)
+        assertEquals("https://a.place", resumed.instance)
+        assertEquals(listOf("a.place"), fake.asked.map { it.host })
+    }
+
+    @Test
+    fun a429ParsesRfc1123AndIsoResetHeadersAndClamps() = runBlocking {
+        val now = java.time.Instant.parse("2026-08-01T10:00:00Z").toEpochMilli()
+
+        val isoFake = FakeMastodon { XResponse(429, "", mapOf("X-RateLimit-Reset" to listOf("2026-08-01T10:05:00.000000Z"))) }
+        val isoErr = assertFailsWith<NetworkRequestException> { MastodonClient(isoFake, clock = { now }).trendingTags("https://a.place") }
+        assertEquals(java.time.Instant.parse("2026-08-01T10:05:00Z"), isoErr.retryAt)
+
+        val rfcFake = FakeMastodon { XResponse(429, "", mapOf("Retry-After" to listOf("Sat, 01 Aug 2026 10:03:00 GMT"))) }
+        val rfcErr = assertFailsWith<NetworkRequestException> { MastodonClient(rfcFake, clock = { now }).trendingTags("https://b.place") }
+        assertEquals(java.time.Instant.parse("2026-08-01T10:03:00Z"), rfcErr.retryAt)
+
+        val fallbackFake = FakeMastodon { XResponse(429, "") }
+        val fallbackErr = assertFailsWith<NetworkRequestException> { MastodonClient(fallbackFake, clock = { now }).trendingTags("https://c.place") }
+        assertEquals(java.time.Instant.ofEpochMilli(now + MastodonClient.DEFAULT_COOLDOWN_MILLIS), fallbackErr.retryAt)
+
+        val shortFake = FakeMastodon { XResponse(429, "", mapOf("Retry-After" to listOf("1"))) }
+        val shortErr = assertFailsWith<NetworkRequestException> { MastodonClient(shortFake, clock = { now }).trendingTags("https://d.place") }
+        assertEquals(java.time.Instant.ofEpochMilli(now + 10_000L), shortErr.retryAt)
+
+        val longFake = FakeMastodon { XResponse(429, "", mapOf("Retry-After" to listOf("9999"))) }
+        val longErr = assertFailsWith<NetworkRequestException> { MastodonClient(longFake, clock = { now }).trendingTags("https://e.place") }
+        assertEquals(java.time.Instant.ofEpochMilli(now + 30 * 60 * 1000L), longErr.retryAt)
+    }
+
+    @Test
+    fun profileAnywhereOnlyRemembersInstanceAfterStatusesSucceed() = runBlocking {
+        val fake = FakeMastodon { asked ->
+            when {
+                asked.host == "broken.social" && asked.path == "/api/v1/accounts/lookup" -> ok(accountJson("7", "maya", "maya@broken.social"))
+                asked.host == "broken.social" -> answer(500)
+                asked.path == "/api/v1/accounts/lookup" -> ok(accountJson("8", "maya", "maya@broken.social"))
+                asked.query("pinned") == "true" -> ok(list())
+                else -> ok(list(statusJson("1", "https://good.social/@maya/1", "ok")))
+            }
+        }
+        val reader = client(fake)
+        val instances = listOf("https://broken.social", "https://good.social")
+        val first = reader.profileAnywhere(instances, "maya@broken.social")
+        assertEquals("https://good.social", first.instance)
+
+        fake.asked.clear()
+        reader.profileAnywhere(instances, "maya@broken.social")
+        assertEquals(listOf("good.social"), fake.asked.map { it.host }.distinct(), "broken.social must not have been remembered")
+    }
+
+    @Test
+    fun timelineUsesLinkRelNextEvenWhenPageIsShorterThanLimit() = runBlocking {
+        // 5 items returned for limit=20, with Link rel="next" -> continues with Link's max_id.
+        val withLink = FakeMastodon {
+            XResponse(
+                200,
+                pageJson(5, "post").toString(),
+                mapOf("Link" to listOf("""<https://mastodon.social/api/v1/accounts/1/statuses?limit=20&max_id=cursor-99>; rel="next", <https://mastodon.social/api/v1/accounts/1/statuses?since_id=post-0>; rel="prev"""")),
+            )
+        }
+        val linkedPage = client(withLink).statuses("https://mastodon.social", "1", limit = 20)
+        assertEquals(5, linkedPage.items.size)
+        assertEquals("cursor-99", linkedPage.next)
+
+        // Same < limit page WITHOUT Link header -> ends pagination (null).
+        val withoutLink = FakeMastodon { ok(pageJson(5, "post")) }
+        val unlinkedPage = client(withoutLink).statuses("https://mastodon.social", "1", limit = 20)
+        assertEquals(5, unlinkedPage.items.size)
+        assertNull(unlinkedPage.next)
+
+        // Link header with only rel="prev" (no rel="next") -> ends pagination even if full page.
+        val prevOnly = FakeMastodon {
+            XResponse(
+                200,
+                pageJson(20, "post").toString(),
+                mapOf("Link" to listOf("""<https://mastodon.social/api/v1/accounts/1/statuses?since_id=post-0>; rel="prev"""")),
+            )
+        }
+        assertNull(client(prevOnly).statuses("https://mastodon.social", "1", limit = 20).next)
+
+        // Link rel="next" pointing to a different origin/path or repeating asked max_id is ignored.
+        val evilLink = FakeMastodon {
+            XResponse(
+                200,
+                pageJson(20, "post").toString(),
+                mapOf("Link" to listOf("""<https://evil.example/api/v1/accounts/1/statuses?max_id=bad>; rel="next"""")),
+            )
+        }
+        assertNull(client(evilLink).statuses("https://mastodon.social", "1", limit = 20).next)
+
+        val repeatLink = FakeMastodon {
+            XResponse(
+                200,
+                pageJson(5, "post").toString(),
+                mapOf("Link" to listOf("""<https://mastodon.social/api/v1/accounts/1/statuses?max_id=same-id>; rel="next"""")),
+            )
+        }
+        assertNull(client(repeatLink).statuses("https://mastodon.social", "1", limit = 20, maxId = "same-id").next)
+    }
 }

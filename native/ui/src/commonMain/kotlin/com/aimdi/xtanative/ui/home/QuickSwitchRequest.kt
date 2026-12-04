@@ -43,6 +43,15 @@ class QuickSwitchRequest(
         open = false
         keysBack()
     }
+
+    companion object {
+        /** How many recent picks are kept at the top of a blank query. */
+        const val MAX_RECENTS = QuickRecents.MOST
+
+        /** Adds [id] to the front of [recents], keeping at most [MAX_RECENTS] unique ids. */
+        fun recordRecent(recents: List<String>, id: String): List<String> =
+            QuickRecents.with(recents, id)
+    }
 }
 
 /**

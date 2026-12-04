@@ -198,7 +198,9 @@ fun ProfileScreen(
             info.totalItemsCount > 0 && (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 5
         }
     }
-    LaunchedEffect(nearEnd, tab.threads.size, tab.tiles.size, state.tab) { if (nearEnd) vm.loadMore() }
+    LaunchedEffect(nearEnd, tab.loaded, tab.loading, tab.hasMore, tab.threads.size, tab.tiles.size, state.tab) {
+        if (nearEnd && tab.moreProblem == null) vm.loadMore()
+    }
     val scrolled by remember(list) { derivedStateOf { list.firstVisibleItemIndex > 3 } }
     val reduced = LocalReducedMotion.current
     // Each tab keeps its own place in the list ([ProfileTabScroll]), moved to in the frame the tab turns.
@@ -352,7 +354,7 @@ private fun LazyListScope.tabFooter(state: ProfileUi, tab: TabUi, vm: ProfileVie
     item(key = "footer-" + state.tab.name) {
         val more = tab.moreProblem
         val failed = tab.problem
-        val empty = tab.loaded && tab.threads.isEmpty() && tab.tiles.isEmpty() && (state.tab != ProfileTab.POSTS || state.pinned.isEmpty())
+        val empty = tab.loaded && !tab.hasMore && tab.threads.isEmpty() && tab.tiles.isEmpty() && (state.tab != ProfileTab.POSTS || state.pinned.isEmpty())
         when {
             tab.loading || tab.loadingMore -> LoadingRow()
             failed != null -> ProblemRow(failed, { vm.select(state.tab) }, context = stringResource(Res.string.problem_unable_to_load_the_tweets))

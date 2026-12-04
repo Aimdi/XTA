@@ -2,6 +2,7 @@ package com.aimdi.xtanative.networks.hackernews
 
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
+import com.aimdi.xtanative.networks.NetworkRequestException
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.AfterTest
 import kotlin.test.Test
@@ -90,5 +91,22 @@ class HnReadersTest {
         val read = HnUserReader(HackerNewsClient(fake), "pg", scope).readNow()
         assertEquals("pg", read.value?.user?.id)
         assertTrue(read.value!!.stories.isNotEmpty())
+    }
+
+    @Test
+    fun followingStopsRemainingAuthorFetchesOn429() {
+        val calls = AtomicInteger()
+        val fake = object : XHttp {
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse {
+                calls.incrementAndGet()
+                return XResponse(429, "", mapOf("Retry-After" to listOf("90")))
+            }
+        }
+        val read = HnFollowingReader(HackerNewsClient(fake, clock = { 1_000_000L }), { (1..20).map { "user$it" } }, scope).readNow()
+        val error = read.error as? NetworkRequestException
+        assertNotNull(error)
+        assertEquals(429, error.code)
+        assertEquals(1_090_000L, error.retryAt?.toEpochMilli())
+        assertTrue(calls.get() <= HackerNewsClient.ITEMS_AT_ONCE, "remaining authors must not be fetched after 429; got ${calls.get()}")
     }
 }

@@ -3,9 +3,14 @@ package com.aimdi.xtanative.store.saved
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.store.StoreDir
 import com.aimdi.xtanative.store.replaceWith
+import com.aimdi.xtanative.store.replaceWithCopyOf
 import java.io.File
 import java.io.FileOutputStream
 import java.nio.channels.FileChannel
+import java.nio.file.AtomicMoveNotSupportedException
+import java.nio.file.Files
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -89,7 +94,7 @@ internal class Edit<T, R>(val next: T, val result: R, val fresh: String? = null,
  * contents (`.unreadable`) before anything replaces it.
  */
 internal class KeptPosts<T : Any, P : Any, X>(
-    dir: StoreDir,
+    private val dir: StoreDir,
     private val name: String,
     private val shape: KeptShape<T, P, X>,
     scope: CoroutineScope? = null,
@@ -105,6 +110,7 @@ internal class KeptPosts<T : Any, P : Any, X>(
     }
 
     private val lock = Mutex()
+    private val indexName = "saved/$name.index.json"
     private val folder = File(dir.root, "saved")
     private val legacyFile = File(folder, "$name.json")
     private val indexFile = File(folder, "$name.index.json")
@@ -216,6 +222,7 @@ internal class KeptPosts<T : Any, P : Any, X>(
         val next = merge(before)
         if (next != null && next !== before) {
             publish(persistWhole(next, before), next)
+            dir.markUnreadable(indexName, false)
         }
     }
 
@@ -319,9 +326,13 @@ internal class KeptPosts<T : Any, P : Any, X>(
         return state
     }
 
-    /** Keeps an index this build cannot read, and the contents it lists, out of the way of what is written next. */
+    /** Keeps an index this build cannot read, its log, and the contents it lists, out of the way of what is written next. */
     private fun setAside(text: String) {
+        dir.markUnreadable(indexName, true)
         File(folder, "$name.index.json.unreadable").replaceWith(text)
+        if (logFile.isFile) {
+            File(folder, "$name.log.unreadable").replaceWithCopyOf(logFile)
+        }
         if (!contentDir.exists()) return
         val aside = generateSequence(0) { it + 1 }
             .map { File(folder, if (it == 0) "$name.unreadable" else "$name.unreadable.$it") }
@@ -374,13 +385,30 @@ internal class KeptPosts<T : Any, P : Any, X>(
     private fun writeAll(files: List<Pair<File, String>>) {
         if (files.isEmpty()) return
         contentDir.mkdirs()
-        val parts = files.map { (file, text) -> File(contentDir, file.name + PART).also { it.writeText(text) } to file }
-        parts.forEach { (part, _) -> FileChannel.open(part.toPath(), StandardOpenOption.WRITE).use { it.force(true) } }
-        parts.forEach { (part, file) ->
-            if (!part.renameTo(file)) {
-                file.delete()
-                part.renameTo(file)
+        val parts = ArrayList<Pair<File, File>>(files.size)
+        try {
+            for ((file, text) in files) {
+                val part = File(contentDir, file.name + PART)
+                parts += part to file
+                part.writeText(text)
             }
+            for ((part, _) in parts) {
+                FileChannel.open(part.toPath(), StandardOpenOption.WRITE).use { it.force(true) }
+            }
+            for ((part, file) in parts) {
+                moveOver(part.toPath(), file.toPath())
+            }
+        } catch (failure: Throwable) {
+            parts.forEach { (part, _) -> runCatching { Files.deleteIfExists(part.toPath()) } }
+            throw failure
+        }
+    }
+
+    private fun moveOver(from: Path, to: Path) {
+        try {
+            Files.move(from, to, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
+        } catch (_: AtomicMoveNotSupportedException) {
+            Files.move(from, to, StandardCopyOption.REPLACE_EXISTING)
         }
     }
 

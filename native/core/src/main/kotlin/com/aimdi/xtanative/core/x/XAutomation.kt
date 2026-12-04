@@ -5,6 +5,10 @@ import com.aimdi.xtanative.core.x.http.XResponse
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 
 /** X's own error codes that change how the transport treats an account, whatever the HTTP status they came with. */
 object XErrorCodes {
@@ -48,8 +52,14 @@ object XErrorCodes {
             .mapNotNull { it["code"].int }
             .toSet()
         if (codes.isEmpty() || !response.isSuccessful) return codes
-        val data = parsed["data"]
-        return if (data.keys.isEmpty()) codes else emptySet()
+        return if (isEmptyData(parsed["data"].raw)) codes else emptySet()
+    }
+
+    private fun isEmptyData(element: JsonElement?): Boolean = when (element) {
+        null, is JsonNull -> true
+        is JsonObject -> element.values.all(::isEmptyData)
+        is JsonArray -> element.all(::isEmptyData)
+        else -> false
     }
 }
 

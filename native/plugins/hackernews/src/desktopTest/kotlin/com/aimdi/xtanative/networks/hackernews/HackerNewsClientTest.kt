@@ -262,4 +262,89 @@ class HackerNewsClientTest {
         assertTrue(page.items.isEmpty())
         assertNull(page.next)
     }
+
+    @Test
+    fun bestWithOneDeletedItemAndTwentyNineFailuresThrowsInsteadOfReturningEmpty() {
+        val ids = (1..30).joinToString(prefix = "[", postfix = "]")
+        val hn = FakeHn { url ->
+            when (url.encodedPath) {
+                "/v0/beststories.json" -> XResponse(200, ids)
+                "/v0/item/1.json" -> XResponse(200, "null")
+                else -> XResponse(503, "")
+            }
+        }
+        val error = assertFailsWith<NetworkRequestException> { runBlocking { HackerNewsClient(hn).feed(HnFeed.BEST) } }
+        assertEquals(503, error.code)
+    }
+
+    @Test
+    fun bestSnapshotsIdsOnPageZeroAndReusesThemForSubsequentPagesWithinTtl() = runBlocking {
+        var now = 1_700_000_000_000L
+        val ids = (1..45).joinToString(prefix = "[", postfix = "]")
+        val hn = FakeHn { url ->
+            when (url.encodedPath) {
+                "/v0/beststories.json" -> XResponse(200, ids)
+                else -> XResponse(200, """{"id": ${url.pathSegments.last().removeSuffix(".json")}, "type": "story", "title": "t"}""")
+            }
+        }
+        val client = HackerNewsClient(hn, clock = { now })
+
+        val page0 = client.feed(HnFeed.BEST)
+        now += 30_000L
+        val page1 = client.feed(HnFeed.BEST, cursor = page0.next)
+
+        assertEquals((1L..30L).toList(), page0.items.map { it.id })
+        assertEquals((31L..45L).toList(), page1.items.map { it.id })
+        assertEquals(1, hn.asked.count { it.encodedPath == "/v0/beststories.json" }, "beststories.json fetched once across page 0 and page 1")
+
+        now += HackerNewsClient.BEST_IDS_TTL_MILLIS
+        client.feed(HnFeed.BEST, cursor = "1")
+        assertEquals(2, hn.asked.count { it.encodedPath == "/v0/beststories.json" }, "expired snapshot re-fetches beststories.json")
+    }
+
+    @Test
+    fun rateLimitParksPerHostHonoringRetryAfterClampedAndFallback() = runBlocking {
+        var now = 1_700_000_000_000L
+        var algoliaLimited = true
+        val hn = FakeHn { url ->
+            when {
+                url.host == HackerNewsClient.ALGOLIA && algoliaLimited ->
+                    XResponse(429, "", mapOf("Retry-After" to listOf("120")))
+                url.host == HackerNewsClient.ALGOLIA -> XResponse(200, fixture("front_page.json"))
+                else -> XResponse(200, fixture("user_pg.json"))
+            }
+        }
+        val client = HackerNewsClient(hn, clock = { now })
+
+        val first = assertFailsWith<NetworkRequestException> { client.feed(HnFeed.TOP) }
+        assertEquals(429, first.code)
+        assertEquals(now + 120_000L, first.retryAt?.toEpochMilli())
+        assertEquals(1, hn.asked.size)
+
+        // Second Algolia call fails fast with 0 HTTP requests while Firebase still works
+        now += 30_000L
+        val parked = assertFailsWith<NetworkRequestException> { client.search("rust") }
+        assertEquals(429, parked.code)
+        assertEquals(1_700_000_000_000L + 120_000L, parked.retryAt?.toEpochMilli())
+        assertEquals(1, hn.asked.size, "Algolia is parked: zero additional HTTP calls")
+
+        assertEquals("pg", client.user("pg").id, "Firebase is a separate host and remains unparked")
+        assertEquals(2, hn.asked.size)
+
+        // Once Retry-After elapses, Algolia resumes
+        algoliaLimited = false
+        now = 1_700_000_000_000L + 120_000L
+        assertTrue(client.feed(HnFeed.TOP).items.isNotEmpty())
+        assertEquals(3, hn.asked.size)
+
+        // Fallback (60s) and clamping (10s..30m)
+        val noHeader = HackerNewsClient(FakeHn { XResponse(429, "") }, clock = { now })
+        assertEquals(now + HackerNewsClient.DEFAULT_RETRY_MILLIS, assertFailsWith<NetworkRequestException> { noHeader.feed(HnFeed.TOP) }.retryAt?.toEpochMilli())
+
+        val tiny = HackerNewsClient(FakeHn { XResponse(429, "", mapOf("Retry-After" to listOf("2"))) }, clock = { now })
+        assertEquals(now + HackerNewsClient.MIN_RETRY_MILLIS, assertFailsWith<NetworkRequestException> { tiny.feed(HnFeed.TOP) }.retryAt?.toEpochMilli())
+
+        val huge = HackerNewsClient(FakeHn { XResponse(429, "", mapOf("Retry-After" to listOf("99999"))) }, clock = { now })
+        assertEquals(now + HackerNewsClient.MAX_RETRY_MILLIS, assertFailsWith<NetworkRequestException> { huge.feed(HnFeed.TOP) }.retryAt?.toEpochMilli())
+    }
 }

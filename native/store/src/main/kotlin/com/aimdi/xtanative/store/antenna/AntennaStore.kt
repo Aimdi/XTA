@@ -70,13 +70,17 @@ class AntennaStore(
     suspend fun merge(antennas: List<Antenna>) = mutex.withLock {
         val incoming = antennas.associateBy { it.id }
         save(loaded().filterNot { it.id in incoming } + incoming.values)
+        dir.markUnreadable(FILE, false)
     }
 
     private suspend fun loaded(): List<Antenna> {
         current.value?.let { return it }
         val text = file.read()
         val stored = text?.let(::decode)
-        if (text != null && stored == null) dir.file("$FILE.unreadable").write(text)
+        if (text != null && stored == null) {
+            dir.markUnreadable(FILE, true)
+            dir.file("$FILE.unreadable").write(text)
+        }
         return (stored ?: emptyList()).also { current.value = it }
     }
 

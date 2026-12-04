@@ -146,6 +146,7 @@ class TickerQuoteCache(
      * markets page's coins are coins.
      */
     suspend fun ensureReadings(symbols: Iterable<String>) {
+        if (parked() != null) return
         val keys = symbols.filter { Tickers.isAmbiguous(it) && instrumentFor(it) == TickerInstrument.AUTO }
             .map { it.uppercase() }
             .filter { synchronized(lock) { listingsAsked.add(it) } }
@@ -172,7 +173,10 @@ class TickerQuoteCache(
     suspend fun ensure(symbols: Iterable<String>): QuoteRound = ensure(symbols, byReader = false)
 
     private suspend fun ensure(symbols: Iterable<String>, byReader: Boolean): QuoteRound {
-        if (byReader && passesPark()) synchronized(lock) { parkedUntil = null }
+        if (byReader && passesPark()) {
+            synchronized(lock) { parkedUntil = null }
+            client.allowYahooRetry()
+        }
         val needed = symbols.map { it.uppercase() }.distinct().filter { freshness.due(it) }
         var round = QuoteRound.CLEAN
         for ((index, batch) in needed.chunked(MAX_CONCURRENT).withIndex()) {
@@ -228,8 +232,9 @@ class TickerQuoteCache(
     }
 
     private fun park(retryAt: Instant?) {
-        val named = retryAt?.takeIf { it.isAfter(clock()) }
-        val until = named ?: clock().plus(REST)
+        val now = clock()
+        val named = retryAt?.takeIf { it.isAfter(now) }?.let { minOf(it, now.plus(QuotePoll.LONGEST_ASKED)) }
+        val until = named ?: now.plus(REST)
         synchronized(lock) {
             // The later wait stands, and with it whether Yahoo named it.
             val standing = parked()
@@ -241,7 +246,15 @@ class TickerQuoteCache(
     }
 
     private suspend fun findListing(key: String) {
-        val listing = priceResult { client.fetchChart(key, TickerRange.DAY, TickerInstrument.STOCK) }.getOrNull() ?: return
+        val result = priceResult { client.fetchChart(key, TickerRange.DAY, TickerInstrument.STOCK) }
+        val error = result.exceptionOrNull()
+        if (error != null) {
+            if (error.tickerKind == TickerErrorKind.UNAVAILABLE) {
+                synchronized(lock) { listingsAsked.remove(key) }
+            }
+            return
+        }
+        val listing = result.getOrNull() ?: return
         if (listing.tradesAroundTheClock || instrumentFor(key) != TickerInstrument.AUTO) return
         state.update { it.copy(listings = it.listings + (key to listing)) }
     }

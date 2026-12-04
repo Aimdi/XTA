@@ -3,6 +3,7 @@ package com.aimdi.xtanative.store.saved
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.store.StoreDir
 import java.io.File
+import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -388,6 +389,58 @@ class KeptPostsTest {
         assertEquals(newer, File(folder, "likes.index.json.unreadable").readText())
         assertEquals(content("1").toString(), File(folder, "likes.unreadable/1.json").readText(), "its contents are not cleared away")
         assertEquals(listOf("2"), likes().likes().map { it.id })
+    }
+
+    @Test
+    fun anUnreadableIndexMarksStoreUnreadablePreservesWalAndClearsOnRestore() = runBlocking {
+        val first = likes()
+        first.like("1", "u1", content("1"))
+        first.like("2", "u2", content("2"))
+        val walFile = File(folder, "likes.log")
+        assertTrue(walFile.isFile, "second like is appended to the WAL")
+        val walText = walFile.readText()
+        val index = File(folder, "likes.index.json")
+        index.writeText("""{"v":99}""")
+
+        val store = likes()
+        assertTrue(store.likes().isEmpty())
+        assertTrue("saved/likes.index.json" in dir.unreadable.value)
+        assertEquals("""{"v":99}""", File(folder, "likes.index.json.unreadable").readText())
+        assertEquals(walText, File(folder, "likes.log.unreadable").readText())
+        assertFalse(walFile.exists())
+
+        store.like("3", "u3", content("3"))
+        assertTrue("saved/likes.index.json" in dir.unreadable.value, "normal edit does not clear unreadable state")
+
+        store.restore { listOf(LikedPost("4", "u4", content("4"), 40)) }
+        assertFalse("saved/likes.index.json" in dir.unreadable.value, "explicit restore clears unreadable state")
+        assertEquals(listOf("4"), likes().likes().map { it.id })
+    }
+
+    @Test
+    fun writeAllFailureLeavesPreviousDataIntactAndCleansUpPartFiles() = runBlocking {
+        val original = content("1", "original")
+        val store = likes()
+        store.like("1", "u1", original)
+        val blocker = File(folder, "likes/2.json/keep").apply {
+            parentFile.mkdirs()
+            writeText("keep")
+        }
+
+        val failed = runCatching {
+            store.replace(
+                listOf(
+                    LikedPost("2", "u2", content("2"), 20),
+                    LikedPost("1", "u1", content("1", "updated"), 10),
+                ),
+            )
+        }
+        assertTrue(failed.exceptionOrNull() is IOException, "move over non-empty directory fails cleanly")
+        assertTrue(File(folder, "likes").listFiles()!!.none { it.name.endsWith(".part") }, "no leaked .part files")
+        assertEquals(original.toString(), File(folder, "likes/1.json").readText(), "previous content stays intact")
+        assertTrue(blocker.isFile, "existing target was never deleted before rename")
+        assertEquals(listOf(LikedPost("1", "u1", original, 5_000L)), store.likes())
+        assertEquals(listOf(LikedPost("1", "u1", original, 5_000L)), likes().likes())
     }
 
     @Test

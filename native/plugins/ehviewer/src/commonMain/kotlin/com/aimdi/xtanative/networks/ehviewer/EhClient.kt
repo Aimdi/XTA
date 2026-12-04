@@ -38,6 +38,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 class EhClient(
     private val http: XHttp,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val onBan: (Long) -> Unit = {},
     private val settings: () -> EhSettings = { EhSettings() },
 ) {
     @Volatile
@@ -45,6 +46,11 @@ class EhClient(
 
     /** When the site's ban of this IP ends (epoch milliseconds), while it lasts; null when there is none. */
     val bannedUntil: Long? get() = banEnds.takeIf { it > clock() }
+
+    /** Restores a previously recorded ban deadline across launches so restarts never send requests during a ban. */
+    fun restoreBan(until: Long) {
+        if (until > clock()) banEnds = maxOf(banEnds, until)
+    }
 
     /** What the reads go by now. */
     val current: EhSettings get() = settings()
@@ -165,6 +171,7 @@ class EhClient(
     private fun banned(remaining: Long?, url: HttpUrl): EhException {
         val until = clock() + (remaining ?: DEFAULT_BAN_MILLIS)
         banEnds = maxOf(banEnds, until)
+        onBan(banEnds)
         return EhException(EhErrorKind.BANNED, "Banned for too many page loads: $url", banEnds)
     }
 
@@ -176,9 +183,11 @@ class EhClient(
             put("Accept", "application/json")
             if (now.hasCookies) put("Cookie", now.accountCookies)
         }
-        val response = checked(http.post(API_URL, headers, body.toString(), "application/json"), API_URL)
-        if (!J.parse(response.body).exists) throw EhException(EhErrorKind.BAD_RESPONSE, "$API_URL: no JSON")
-        return response.body
+        val response = http.post(API_URL, headers, body.toString(), "application/json")
+        if (EhParser.isBanned(response.body)) throw banned(EhParser.banRemainingMillis(response.body), API_URL)
+        val ok = checked(response, API_URL)
+        if (!J.parse(ok.body).exists) throw EhException(EhErrorKind.BAD_RESPONSE, "$API_URL: no JSON")
+        return ok.body
     }
 
     private fun pageHeaders(now: EhSettings): Map<String, String> = mapOf(

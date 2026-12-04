@@ -12,6 +12,7 @@ import com.aimdi.xtanative.networks.reddit.RedditHosts.OLD
 import com.aimdi.xtanative.networks.reddit.RedditHosts.WWW
 import com.aimdi.xtanative.networks.reddit.RedditHosts.WWW_PIECES
 import java.io.IOException
+import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -137,15 +138,17 @@ class RedditClient(
      * asked, and only when none of them answers is the community empty.
      */
     private suspend fun publicListing(name: String, sort: RedditSort, query: Map<String, String>): Page<RedditPost> {
+        val toTry = routes.inOrder()
+        if (toTry.isEmpty()) throw publicFailure(routes.earliestRefusal(), name)
         var worst: Exception? = null
         var empty: Page<RedditPost>? = null
-        for (route in routes.inOrder()) {
+        for (route in toTry) {
             when (val attempt = attempt(route, name, sort, query)) {
                 is RouteAttempt.Hit -> return attempt.page.also { routes.remember(route) }
                 is RouteAttempt.Empty -> empty = empty ?: attempt.page
                 is RouteAttempt.Verdict -> throw attempt.failure.also { routes.remember(route) }
                 is RouteAttempt.Miss -> {
-                    cooldownOf(attempt.failure)?.let { routes.refuse(route, it) }
+                    cooldownOf(attempt.failure)?.let { routes.refuse(route, it, attempt.failure as? NetworkRequestException) }
                     worst = moreTelling(worst, attempt.failure)
                 }
             }
@@ -750,32 +753,44 @@ internal enum class PublicRoute { WWW, HTML, WWW_JSON, OLD_JSON }
  * only: which host Reddit serves today is worth nothing tomorrow.
  */
 internal class PublicRoutes(private val clock: () -> Long) {
+    private data class Cooldown(val until: Long, val failure: NetworkRequestException?)
+
     @Volatile private var lastGood: PublicRoute? = null
-    private val refusedUntil = ConcurrentHashMap<PublicRoute, Long>()
+    private val refused = ConcurrentHashMap<PublicRoute, Cooldown>()
 
     /**
-     * The routes to try, most likely first. One that refused recently goes
-     * last rather than away: a refusal is a wait, not a verdict. When all of
-     * them refused, only the one whose wait ends first is asked: asking every
-     * route for every community is how one refresh becomes forty refusals.
+     * The fresh routes to try, most likely first. Routes actively in cooldown
+     * after a refusal are skipped rather than retried while another route
+     * misses; when every route is cooling down, this list is empty and
+     * [earliestRefusal] carries the refusal that ends soonest.
      */
     fun inOrder(): List<PublicRoute> {
+        val now = clock()
         val good = lastGood
         val ordered = listOfNotNull(good) + PublicRoute.entries.filter { it != good }
-        val (fresh, refused) = ordered.partition { !isRefused(it) }
-        return if (fresh.isEmpty()) listOf(ordered.minBy { refusedUntil[it] ?: 0L }) else fresh + refused
+        return ordered.filter { (refused[it]?.until ?: 0L) <= now }
     }
 
-    private fun isRefused(route: PublicRoute) = (refusedUntil[route] ?: 0L) > clock()
+    /** The earliest-expiring refusal among cooled-down routes, with its cooldown deadline as `retryAt`. */
+    fun earliestRefusal(): NetworkRequestException? {
+        val earliest = PublicRoute.entries.mapNotNull { refused[it] }.minByOrNull { it.until } ?: return null
+        val retryAt = Instant.ofEpochMilli(earliest.until)
+        val recorded = earliest.failure
+        return if (recorded != null) {
+            NetworkRequestException(recorded.network, recorded.code, recorded.message ?: "HTTP ${recorded.code}", retryAt = retryAt)
+        } else {
+            refused(429, "HTTP 429 from all public routes", retryAt = retryAt)
+        }
+    }
 
-    /** Leaves [route] last for [forMillis]: Reddit's Retry-After when it sent one. */
-    fun refuse(route: PublicRoute, forMillis: Long = COOLDOWN_MILLIS) {
-        refusedUntil[route] = clock() + forMillis
+    /** Parks [route] for [forMillis] (Reddit's Retry-After when it sent one), remembering [failure]. */
+    fun refuse(route: PublicRoute, forMillis: Long = COOLDOWN_MILLIS, failure: NetworkRequestException? = null) {
+        refused[route] = Cooldown(clock() + forMillis, failure)
     }
 
     fun remember(route: PublicRoute) {
         lastGood = route
-        refusedUntil.remove(route)
+        refused.remove(route)
     }
 
     companion object {

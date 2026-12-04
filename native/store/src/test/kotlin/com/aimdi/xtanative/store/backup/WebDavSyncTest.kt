@@ -1,9 +1,20 @@
 package com.aimdi.xtanative.store.backup
 
 import com.aimdi.xtanative.store.StoreDir
+import com.sun.net.httpserver.HttpServer
+import com.sun.net.httpserver.HttpsConfigurator
+import com.sun.net.httpserver.HttpsServer
+import java.io.File
 import java.io.IOException
+import java.net.InetSocketAddress
 import java.nio.file.Files
+import java.security.KeyStore
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicBoolean
+import javax.net.ssl.KeyManagerFactory
+import javax.net.ssl.SSLContext
+import javax.net.ssl.TrustManagerFactory
+import javax.net.ssl.X509TrustManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -369,6 +380,125 @@ class WebDavSyncTest {
         val c = """{"subscriptions":["x","y"],"settings":{"theme.true_black":true}}"""
         assertEquals(WebDavSync.contentFingerprint(a), WebDavSync.contentFingerprint(b))
         assertNotEquals(WebDavSync.contentFingerprint(a), WebDavSync.contentFingerprint(c))
+    }
+
+    @Test
+    fun contentFingerprintIgnoresAutoRefreshedCacheAndTimestampKeys() {
+        val base = """{"settings":{"theme.true_black":true,"sync.webdav.last_sync_at":"2026-11-01T00:00:00Z","api.endpoint_registry.cache":"{\"v\":1}","api.endpoint_registry.fetched_at":"2026-11-01T00:00:00Z","plugin.catalogue.cache":"[]","plugin.catalogue.fetched_at":"2026-11-01T00:00:00Z","plugin.repairs.kept":"{}","plugin.repairs.read_at":"2026-11-01T00:00:00Z"}}"""
+        val refreshed = """{"settings":{"theme.true_black":true,"sync.webdav.last_sync_at":"2026-12-01T00:00:00Z","api.endpoint_registry.cache":"{\"v\":2}","api.endpoint_registry.fetched_at":"2026-12-01T00:00:00Z","plugin.catalogue.cache":"[1]","plugin.catalogue.fetched_at":"2026-12-01T00:00:00Z","plugin.repairs.kept":"{\"x\":1}","plugin.repairs.read_at":"2026-12-01T00:00:00Z"}}"""
+        val realChange = """{"settings":{"theme.true_black":false}}"""
+        assertEquals(WebDavSync.contentFingerprint(base), WebDavSync.contentFingerprint(refreshed))
+        assertNotEquals(WebDavSync.contentFingerprint(base), WebDavSync.contentFingerprint(realChange))
+    }
+
+    @Test
+    fun uploadReturnsDownloadFailureInsteadOfUnsafeServerWhenPutOmitsEtag(): Unit = runBlocking {
+        // Transient network failure during ETag verification GET -> NETWORK_ERROR, not UNSAFE_SERVER
+        var getCount = 0
+        val networkDrop = WebDavHttp { method, _, _, _ ->
+            when (method) {
+                "GET" -> if (++getCount == 1) WebDavResponse(404) else throw IOException("reset")
+                "PUT" -> WebDavResponse(201, etag = null)
+                else -> WebDavResponse(405)
+            }
+        }
+        assertEquals(
+            WebDavOutcome.NETWORK_ERROR,
+            WebDavSync(networkDrop, MemoryBaselines()) { now }.upload(config, "{}").outcome,
+        )
+
+        // Server 503 during ETag verification GET -> SERVER_ERROR, not UNSAFE_SERVER
+        getCount = 0
+        val serverError = WebDavHttp { method, _, _, _ ->
+            when (method) {
+                "GET" -> if (++getCount == 1) WebDavResponse(404) else WebDavResponse(503)
+                "PUT" -> WebDavResponse(201, etag = null)
+                else -> WebDavResponse(405)
+            }
+        }
+        val failed = WebDavSync(serverError, MemoryBaselines()) { now }.upload(config, "{}")
+        assertEquals(WebDavOutcome.SERVER_ERROR, failed.outcome)
+        assertEquals("HTTP 503", failed.detail)
+
+        // Successful GET that still omits a strong ETag -> UNSAFE_SERVER
+        getCount = 0
+        val missingEtag = WebDavHttp { method, _, _, _ ->
+            when (method) {
+                "GET" -> if (++getCount == 1) WebDavResponse(404) else WebDavResponse(200, "{}", etag = null)
+                "PUT" -> WebDavResponse(201, etag = null)
+                else -> WebDavResponse(405)
+            }
+        }
+        assertEquals(
+            WebDavOutcome.UNSAFE_SERVER,
+            WebDavSync(missingEtag, MemoryBaselines()) { now }.upload(config, "{}").outcome,
+        )
+    }
+
+    @Test
+    fun okHttpWebDavDisablesSslDowngradeRedirects(): Unit = runBlocking {
+        assertFalse(OkHttpWebDav(OkHttpClient()).client.followSslRedirects)
+
+        val tempDir = Files.createTempDirectory("dav-tls").toFile()
+        val keystoreFile = File(tempDir, "test.p12")
+        val pass = "testpass".toCharArray()
+        val httpHit = AtomicBoolean(false)
+        val httpTarget = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+            createContext("/") { exchange ->
+                httpHit.set(true)
+                exchange.sendResponseHeaders(200, 2)
+                exchange.responseBody.use { it.write("ok".toByteArray()) }
+            }
+            start()
+        }
+        var httpsServer: HttpsServer? = null
+        try {
+            val keytool = File(System.getProperty("java.home"), "bin/keytool").path
+            val exit = ProcessBuilder(
+                keytool, "-genkeypair", "-alias", "dav", "-keyalg", "RSA", "-keysize", "2048",
+                "-validity", "1", "-storetype", "PKCS12", "-keystore", keystoreFile.path,
+                "-storepass", String(pass), "-dname", "CN=127.0.0.1", "-ext", "SAN=IP:127.0.0.1",
+            ).redirectErrorStream(true).start().waitFor()
+            assertEquals(0, exit, "ephemeral keystore generation failed")
+
+            val keyStore = KeyStore.getInstance("PKCS12").apply {
+                keystoreFile.inputStream().use { load(it, pass) }
+            }
+            val kmf = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply { init(keyStore, pass) }
+            val tmf = TrustManagerFactory.getInstance(TrustManagerFactory.getDefaultAlgorithm()).apply { init(keyStore) }
+            val trustManager = tmf.trustManagers.filterIsInstance<X509TrustManager>().first()
+            val sslContext = SSLContext.getInstance("TLS").apply { init(kmf.keyManagers, tmf.trustManagers, null) }
+
+            httpsServer = HttpsServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+                httpsConfigurator = HttpsConfigurator(sslContext)
+                createContext("/") { exchange ->
+                    exchange.responseHeaders.add("Location", "http://127.0.0.1:${httpTarget.address.port}/downgraded")
+                    exchange.sendResponseHeaders(307, -1)
+                    exchange.close()
+                }
+                start()
+            }
+
+            val tlsClient = OkHttpClient.Builder()
+                .sslSocketFactory(sslContext.socketFactory, trustManager)
+                .hostnameVerifier { host, _ -> host == "127.0.0.1" }
+                .build()
+            val dav = OkHttpWebDav(tlsClient)
+            assertFalse(dav.client.followSslRedirects)
+
+            val response = dav.send(
+                "PUT",
+                "https://127.0.0.1:${httpsServer.address.port}/xta-backup.json".toHttpUrl(),
+                mapOf("authorization" to "Basic dXNlcjpwYXNz", "content-type" to "application/json"),
+                """{"accounts":["secret"]}""",
+            )
+            assertEquals(307, response.code)
+            assertFalse(httpHit.get(), "HTTPS->HTTP 307 redirect must never be followed")
+        } finally {
+            httpsServer?.stop(0)
+            httpTarget.stop(0)
+            tempDir.deleteRecursively()
+        }
     }
 
     @Test

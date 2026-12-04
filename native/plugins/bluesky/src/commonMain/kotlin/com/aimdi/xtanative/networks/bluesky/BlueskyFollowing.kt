@@ -145,7 +145,8 @@ class BlueskyFollowing(
     private fun restAfter(error: Throwable) {
         val now = clock()
         val asked = (error as? NetworkFailure)?.retryAt?.toEpochMilli()?.minus(now)?.coerceIn(MIN_REST_MILLIS, MAX_REST_MILLIS)
-        rest = (now + (asked ?: REST_MILLIS)) to error
+        val until = now + (asked ?: REST_MILLIS)
+        rest = rest?.takeIf { it.first > until } ?: (until to error)
     }
 
     /** The account's page, or null when it failed (recorded, so the next read asks again). */

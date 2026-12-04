@@ -62,6 +62,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -97,11 +98,13 @@ import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.settings.DeckPrefs
 import com.aimdi.xtanative.store.settings.DeckWidth
 import com.aimdi.xtanative.store.settings.HomePrefs
+import com.aimdi.xtanative.store.settings.SettingsStore
 import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.EmptyState
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
+import com.aimdi.xtanative.ui.common.LocalOnline
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
 import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.ReadingColumn
@@ -225,11 +228,14 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
     var refreshedAll by rememberSaveable { mutableIntStateOf(0) }
     var adding by remember { mutableStateOf(false) }
     var asking by remember { mutableStateOf<DeckAsk?>(null) }
+    val onlineFlow = LocalOnline.current
+    val online by produceState(true, onlineFlow) { onlineFlow.collect { value = it } }
+    val onlineState = rememberUpdatedState(online)
     LaunchedEffect(autoRefreshMinutes, columns.isNotEmpty()) {
         if (autoRefreshMinutes <= 0 || columns.isEmpty()) return@LaunchedEffect
         while (true) {
             delay(autoRefreshMinutes * 60_000L)
-            refreshedAll++
+            if (onlineState.value) refreshedAll++
         }
     }
     // The desktop's Add column drops down under the + (or the empty deck's button) that opened it, as Home's switcher does.
@@ -288,20 +294,34 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
                         },
                         onUpdate = { preset ->
                             scope.launch {
-                                val next = DeckPresets.update(presets, preset.id, columnIds, options)
-                                settings.set(DeckPrefs.presets, DeckPresets.encode(next))
+                                updateDeckPreset(settings, preset.id, columnIds, options)
                                 KeepNotices.say(getString(Res.string.home_deck_layout_saved, preset.name))
                             }
                         },
                         onSaveNew = { savingLayout = true },
                         onDelete = { preset ->
                             if (lastLoadedPresetId == preset.id) lastLoadedPresetId = null
-                            val before = rawPresets
-                            val after = DeckPresets.encode(DeckPresets.remove(presets, preset.id))
                             scope.launch {
-                                settings.set(DeckPrefs.presets, after)
+                                var before = ""
+                                var after = ""
+                                settings.update { current ->
+                                    before = current[DeckPrefs.presets]
+                                    after = DeckPresets.encode(DeckPresets.remove(DeckPresets.decode(before), preset.id))
+                                    current.with(DeckPrefs.presets, after)
+                                }
                                 // Taken back only while the layouts are as the delete left them.
-                                KeepNotices.show(KeepNotice.ChangesSaved(undo = { (rawPresetsNow() == after).also { if (it) settings.set(DeckPrefs.presets, before) } }))
+                                KeepNotices.show(KeepNotice.ChangesSaved(undo = {
+                                    var restored = false
+                                    settings.update { current ->
+                                        if (current[DeckPrefs.presets] == after) {
+                                            restored = true
+                                            current.with(DeckPrefs.presets, before)
+                                        } else {
+                                            current
+                                        }
+                                    }
+                                    restored
+                                }))
                             }
                         },
                     )
@@ -431,13 +451,50 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
             onSave = { name ->
                 savingLayout = false
                 scope.launch {
-                    val next = DeckPresets.save(presets, name, columnIds, options)
-                    settings.set(DeckPrefs.presets, DeckPresets.encode(next))
-                    next.firstOrNull { it.name.equals(name.trim(), ignoreCase = true) }?.let { lastLoadedPresetId = it.id }
+                    saveDeckPreset(settings, name, columnIds, options)?.let { lastLoadedPresetId = it.id }
                     KeepNotices.say(getString(Res.string.home_deck_layout_saved, name.trim()))
                 }
             },
         )
+    }
+}
+
+/** Atomically saves [columns] and [options] under [name] in [settings] without losing concurrent edits. */
+internal suspend fun saveDeckPreset(
+    settings: SettingsStore,
+    name: String,
+    columns: List<String>,
+    options: Map<String, DeckColumnOptions>,
+): DeckPreset? {
+    val updated = settings.update { current ->
+        val latest = DeckPresets.decode(current[DeckPrefs.presets])
+        val next = DeckPresets.save(latest, name, columns, options)
+        current.with(DeckPrefs.presets, DeckPresets.encode(next))
+    }
+    val trimmed = name.trim()
+    return DeckPresets.decode(updated[DeckPrefs.presets]).firstOrNull { it.name.equals(trimmed, ignoreCase = true) }
+}
+
+/** Atomically updates the preset with [id] in [settings] without losing concurrent edits. */
+internal suspend fun updateDeckPreset(
+    settings: SettingsStore,
+    id: String,
+    columns: List<String>,
+    options: Map<String, DeckColumnOptions>,
+) {
+    settings.update { current ->
+        val latest = DeckPresets.decode(current[DeckPrefs.presets])
+        val next = DeckPresets.update(latest, id, columns, options)
+        current.with(DeckPrefs.presets, DeckPresets.encode(next))
+    }
+}
+
+/** Atomically removes the preset with [id] from [settings] without losing concurrent edits. */
+internal suspend fun removeDeckPreset(settings: SettingsStore, id: String) {
+    settings.update { current ->
+        val latest = DeckPresets.decode(current[DeckPrefs.presets])
+        val next = DeckPresets.remove(latest, id)
+        current.with(DeckPrefs.presets, DeckPresets.encode(next))
     }
 }
 

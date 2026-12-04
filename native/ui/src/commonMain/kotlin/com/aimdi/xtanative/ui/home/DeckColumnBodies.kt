@@ -6,6 +6,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -61,7 +62,7 @@ internal fun LocalColumnBody(column: DeckColumn, actions: PostActions, reads: In
         is DeckColumn.Search -> SearchColumnBody(column.query, actions, reads, toTop)
         is DeckColumn.Profile -> ProfileColumnBody(column.screenName, actions, reads, toTop)
         is DeckColumn.Antenna -> AntennaColumnBody(column.antennaId, actions, reads, toTop)
-        is DeckColumn.SavedFolder -> SavedFolderColumnBody(column.folderId, actions)
+        is DeckColumn.SavedFolder -> SavedFolderColumnBody(column.folderId, actions, toTop)
         else -> Unit
     }
 }
@@ -118,7 +119,9 @@ internal fun ProfileColumnBody(screenName: String, actions: PostActions, reads: 
     val list = rememberColumnList(toTop)
     val nearEnd by rememberNearEnd(list)
     RefreshesOn(reads) { vm.refresh() }
-    LaunchedEffect(nearEnd, tab.threads.size) { if (nearEnd) vm.loadMore() }
+    LaunchedEffect(nearEnd, tab.loaded, tab.loading, tab.hasMore, tab.threads.size) {
+        if (nearEnd && tab.moreProblem == null) vm.loadMore()
+    }
     val problem = state.problem ?: tab.problem ?: Problem.Other.takeIf { state.failure != null }
     when {
         tab.threads.isEmpty() && problem != null -> ProblemView(problem, vm::refresh)
@@ -144,7 +147,7 @@ internal fun ProfileColumnBody(screenName: String, actions: PostActions, reads: 
 
 /** One of Saved's folders, as its tab in Saved shows it; nothing to read but the device. */
 @Composable
-internal fun SavedFolderColumnBody(folderId: String, actions: PostActions) {
+internal fun SavedFolderColumnBody(folderId: String, actions: PostActions, toTop: Int = 0) {
     val graph = LocalGraph.current
     val vm: SavedViewModel = viewModel(key = "deck-saved:$folderId") { SavedViewModel(graph) }
     val state by vm.ui.collectAsStateWithLifecycle()
@@ -153,7 +156,9 @@ internal fun SavedFolderColumnBody(folderId: String, actions: PostActions) {
         !state.loaded -> LoadingRow()
         state.library.folders.none { it.id == folderId } -> EmptyNote(stringResource(Res.string.discover_no_results))
         else -> SharedFeedPlayer {
-            SavedBodyView(state, actions, PaddingValues(), onWriteNote = {}, onNote = {}, onDeleteNote = {}, onOpenThread = {}, vm = vm)
+            CompositionLocalProvider(LocalBarRetap provides toTop) {
+                SavedBodyView(state, actions, PaddingValues(), onWriteNote = {}, onNote = {}, onDeleteNote = {}, onOpenThread = {}, vm = vm)
+            }
         }
     }
 }

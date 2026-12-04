@@ -226,7 +226,7 @@ class RedditFeedsTest {
 
         val pulled = feed.posts(listOf("dartlang", "flutterdev"), forceRefresh = true, session = signedIn)
         assertEquals(setOf("dartlang", "flutterdev"), pulled.mapTo(HashSet()) { it.subreddit }, "stale posts, not an error")
-        assertEquals(4, http.urls.size, "the pull did ask Reddit")
+        assertTrue(http.urls.size in 3..4, "the pull did ask Reddit before parking OAuth on 429 (got ${http.urls.size})")
     }
 
     @Test

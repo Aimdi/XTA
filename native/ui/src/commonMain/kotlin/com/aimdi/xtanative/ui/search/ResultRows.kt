@@ -146,8 +146,8 @@ fun LoadMoreNearEnd(list: LazyListState, paged: Paged<*>, onMore: () -> Unit) {
             info.totalItemsCount > 0 && (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 5
         }
     }
-    LaunchedEffect(nearEnd, paged.items.size, paged.next) {
-        if (nearEnd && paged.canLoadMore) onMore()
+    LaunchedEffect(nearEnd, paged.loaded, paged.loading, paged.loadingMore, paged.moreProblem, paged.items.size, paged.next) {
+        if (nearEnd && paged.canLoadMore && paged.moreProblem == null) onMore()
     }
 }
 

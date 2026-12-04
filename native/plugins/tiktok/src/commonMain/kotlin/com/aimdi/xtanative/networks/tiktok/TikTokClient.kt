@@ -7,12 +7,16 @@ import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.Page
 import java.io.IOException
 import java.time.Instant
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import kotlin.math.roundToLong
 import kotlin.random.Random
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -55,6 +59,13 @@ class TikTokClient(
     /** Discover's people and when they were read: kept for [DISCOVER_KEPT_MILLIS]. */
     @Volatile
     private var discovered: Pair<Long, List<TikTokSearchUser>>? = null
+
+    /** Caps concurrent guest requests to TikTok so search fan-out does not burst. */
+    private val gate = Semaphore(MAX_CONCURRENCY)
+
+    /** Epoch milliseconds until which requests fail fast after a 429. */
+    @Volatile
+    private var limitedUntil = 0L
 
     /** The cookies TikTok set, by name: what an embedded player is given. */
     val cookies: Map<String, String> get() = jar
@@ -233,11 +244,33 @@ class TikTokClient(
     )
 
     private suspend fun get(url: HttpUrl, referer: String? = null, html: Boolean = false): XResponse {
-        val response = http.get(url, headers(referer, html), followRedirects = true)
-        // Every Set-Cookie line, not only the first: OkHttp keeps them apart.
-        remember(response.headers("set-cookie").joinToString(",").ifEmpty { null })
-        if (!response.isSuccessful) throw refusal(response.code, "TikTok answered ${response.code} to ${url.encodedPath}")
-        return response
+        checkNotLimited(url)
+        return gate.withPermit {
+            checkNotLimited(url)
+            val response = http.get(url, headers(referer, html), followRedirects = true)
+            // Every Set-Cookie line, not only the first: OkHttp keeps them apart.
+            remember(response.headers("set-cookie").joinToString(",").ifEmpty { null })
+            if (response.code == RATE_LIMITED) throw parkAfter(response, url)
+            if (!response.isSuccessful) throw refusal(response.code, "TikTok answered ${response.code} to ${url.encodedPath}")
+            response
+        }
+    }
+
+    private fun checkNotLimited(url: HttpUrl) {
+        val until = limitedUntil
+        if (until > clock()) {
+            throw NetworkRequestException(NETWORK, RATE_LIMITED, "TikTok rate limited ${url.encodedPath}", Instant.ofEpochMilli(until))
+        }
+    }
+
+    private fun parkAfter(response: XResponse, url: HttpUrl): NetworkRequestException {
+        val at = clock()
+        val parsedMillis = parseRetryAfterMillis(response.header("retry-after"), at)
+        val delayMillis = parsedMillis?.minus(at)?.coerceIn(MIN_REST_MILLIS, MAX_REST_MILLIS) ?: DEFAULT_REST_MILLIS
+        val until = synchronized(this) {
+            maxOf(limitedUntil, at + delayMillis).also { limitedUntil = it }
+        }
+        return NetworkRequestException(NETWORK, RATE_LIMITED, "TikTok answered 429 to ${url.encodedPath}", Instant.ofEpochMilli(until))
     }
 
     private fun headers(referer: String?, html: Boolean): Map<String, String> = buildMap {
@@ -258,10 +291,11 @@ class TikTokClient(
     /** A page's HTML through [parse], away from the caller's thread: TikTok's pages are large. */
     private suspend fun <T> page(response: XResponse, parse: (String) -> T): T = withContext(Dispatchers.Default) { parse(response.body) }
 
-    /** [read]'s answer, or null when TikTok refused it or could not be reached. */
+    /** [read]'s answer, or null when TikTok refused it or could not be reached; a 429 propagates so callers stop. */
     private suspend fun <T> orNull(read: suspend () -> T): T? = try {
         read()
     } catch (refused: NetworkRequestException) {
+        if (refused.code == RATE_LIMITED) throw refused
         null
     } catch (offline: IOException) {
         null
@@ -301,6 +335,12 @@ class TikTokClient(
         /** How long discover's people are kept before being read again. */
         const val DISCOVER_KEPT_MILLIS = 10 * 60 * 1000L
 
+        /** How long a 429 without Retry-After parks requests. */
+        const val DEFAULT_REST_MILLIS = 5 * 60 * 1000L
+        private const val MIN_REST_MILLIS = 10_000L
+        private const val MAX_REST_MILLIS = 30 * 60 * 1000L
+        private const val MAX_CONCURRENCY = 3
+
         /** TikTok's status for a video list of an account that does not exist. */
         private const val NO_SUCH_ACCOUNT = 10201
         private const val PROFILES_PER_SEARCH = 6
@@ -323,6 +363,12 @@ class TikTokClient(
         }
 
         private fun refusal(code: Int, message: String) = NetworkRequestException(NETWORK, code, message)
+
+        private fun parseRetryAfterMillis(raw: String?, nowMillis: Long): Long? {
+            val value = raw?.trim()?.takeIf { it.isNotEmpty() } ?: return null
+            value.toLongOrNull()?.takeIf { it >= 0 }?.let { seconds -> return nowMillis + seconds * 1_000L }
+            return runCatching { ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() }.getOrNull()
+        }
 
         private fun headerOf(cookies: Map<String, String>): String = cookies.entries.joinToString("; ") { "${it.key}=${it.value}" }
 
