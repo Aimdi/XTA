@@ -86,7 +86,7 @@ object QuickSwitch {
     const val SHOWN = 50
 
     /** How many recent picks are kept at the top of a blank query. */
-    const val MAX_RECENTS = 6
+    const val MAX_RECENTS = QuickRecents.MOST
 
     /** The mode a leading `>` (commands) or `@` (followed accounts) chooses. */
     fun modeOf(query: String): QuickMode = when (query.trimStart().firstOrNull()) {
@@ -106,7 +106,7 @@ object QuickSwitch {
 
     /** Adds [id] to the front of [recents], keeping at most [MAX_RECENTS] unique ids. */
     fun recordRecent(recents: List<String>, id: String): List<String> =
-        (listOf(id) + recents.filterNot { it == id }).take(MAX_RECENTS)
+        QuickRecents.with(recents, id)
 
     /**
      * The targets matching [query] (with optional `>` / `@` mode prefix):

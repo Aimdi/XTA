@@ -72,7 +72,7 @@ class BlueskyFollowingTimelineTest {
         assertNull(app.following.state.value.problem)
         fail = true
         app.prefs.set(BlueskyPrefs.instance, "https://other.test")
-        eventually { host.asked.any { it.host == "other.test" } && !app.following.state.value.loading }
+        eventually { "other.test" in host.hosts && !app.following.state.value.loading }
         assertEquals(listOf("a"), app.following.state.value.posts.map { it.text })
         assertNotNull(app.following.state.value.problem)
         app.close()
