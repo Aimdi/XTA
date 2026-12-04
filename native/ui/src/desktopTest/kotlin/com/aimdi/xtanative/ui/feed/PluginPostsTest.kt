@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.ui.feed
 
 import com.aimdi.xtanative.data.Problem
+import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.ui.plugins.NetworkPost
 import java.io.IOException
 import java.time.Instant
@@ -130,6 +131,37 @@ class PluginPostsTest {
             assertEquals(listOf("dated"), posts.state.value.shown.map { it.post.id })
             assertEquals(2, answers.asked.size)
         }
+    }
+
+    @Test
+    fun aFailureStaysWithItsChipWhileItIsReadAgainUntilAnAnswerReplacesIt() {
+        val answers = Answers()
+        reader(answers) { posts, _ ->
+            posts.load(mapOf("reddit" to ask))
+            answers.fail("reddit", IOException("offline"))
+            posts.retry("reddit")
+            val reading = posts.state.value
+            assertEquals(setOf("reddit"), reading.chips.keys, "the chip stays, and with it the retries it already spent")
+            assertEquals(Problem.Offline, reading.sources.getValue("reddit").problem)
+            assertTrue(reading.loading)
+            assertTrue(reading.failed.isEmpty(), "being read again: not one to retry")
+            answers.fail("reddit", IOException("offline"))
+            assertEquals(mapOf("reddit" to Problem.Offline), posts.state.value.failed)
+            posts.load(mapOf("reddit" to ask), force = true)
+            assertEquals(setOf("reddit"), posts.state.value.chips.keys, "a pull keeps it too")
+            answers.answer("reddit", "r1" to 100)
+            assertTrue(posts.state.value.chips.isEmpty())
+            assertNull(posts.state.value.sources.getValue("reddit").problem)
+        }
+    }
+
+    @Test
+    fun aThrottleThatSaysWhenItEndsIsRateLimitedUntilThenAndAnyOtherFailureIsAsThePluginsListsSayIt() {
+        val until = Instant.ofEpochSecond(1_700_000_030)
+        assertEquals(Problem.RateLimitedUntil(until.toEpochMilli()), sourceProblemOf(NetworkRequestException("reddit", 429, "HTTP 429", until)))
+        assertEquals(Problem.RateLimited, sourceProblemOf(NetworkRequestException("reddit", 429, "HTTP 429")))
+        assertEquals(Problem.Refused(403), sourceProblemOf(NetworkRequestException("reddit", 403, "HTTP 403", until)))
+        assertEquals(Problem.Offline, sourceProblemOf(IOException("offline")))
     }
 
     /** What the device kept, in memory: what each source last answered, and what was written. */

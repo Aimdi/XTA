@@ -27,6 +27,9 @@ data class SourcedPost(val source: String, val post: NetworkPost) {
  * One plugin's part of a timeline: what it answered last, whether it is
  * reading, and why its last read failed; [cachedAt] (epoch milliseconds) when
  * its posts are the copy kept from an earlier answer ([SourceSnapshots]).
+ * A failure stays while it is read again, until an answer replaces it: its
+ * chip stays with it, and with the chip the count of retries already spent,
+ * so a source that keeps failing is not retried without end.
  */
 data class SourceRead(val posts: List<SourcedPost> = emptyList(), val loading: Boolean = false, val problem: Problem? = null, val cachedAt: Long? = null) {
     /** Worth a chip over the timeline (XTA's _worthAChip): a failure to retry or explain, or a kept copy to explain. */
@@ -69,8 +72,8 @@ data class PluginPostsState(val sources: Map<String, SourceRead> = emptyMap(), v
         held.values.sumOf { posts -> posts.count { it.key !in shownKeys } }
     }
 
-    /** The sources whose last read failed, with why. */
-    val failed: Map<String, Problem> get() = sources.mapNotNull { (id, read) -> read.problem?.let { id to it } }.toMap()
+    /** The sources whose last read failed and that are not being read again, with why. */
+    val failed: Map<String, Problem> get() = sources.mapNotNull { (id, read) -> read.problem?.takeUnless { read.loading }?.let { id to it } }.toMap()
 
     /** Some source is reading. */
     val loading: Boolean get() = sources.values.any { it.loading }
@@ -148,7 +151,7 @@ class PluginPosts(
     private fun start(source: String, force: Boolean) {
         val ask = asks[source] ?: return
         jobs.remove(source)?.cancel()
-        part(source) { it.copy(loading = true, problem = null) }
+        part(source) { it.copy(loading = true) }
         jobs[source] = scope.launch {
             if (mutable.value.sources[source]?.posts.isNullOrEmpty()) showSaved(source, ask)
             val answer = try {
@@ -186,7 +189,7 @@ class PluginPosts(
         } ?: return
         if (asks[source] != ask || saved.posts.isEmpty() || !mutable.value.sources[source]?.posts.isNullOrEmpty()) return
         val posts = answered(source, saved.posts)
-        accept(source, posts, SourceRead(posts, loading = true, cachedAt = saved.at))
+        accept(source, posts, SourceRead(posts, loading = true, problem = mutable.value.sources[source]?.problem, cachedAt = saved.at))
     }
 
     private fun answered(source: String, posts: List<NetworkPost>): List<SourcedPost> =

@@ -186,6 +186,72 @@ class RedditFeedsTest {
     }
 
     @Test
+    fun aForcedReadThatFailsAnswersWithTheListingStillHeldWhichStaysTheCachedOne() = runBlocking {
+        val subject = cache()
+        val fetches = AtomicInteger()
+        val throttled: suspend () -> Page<RedditPost> = { fetches.incrementAndGet(); throw refused(429, "HTTP 429") }
+        subject.listing(key) { onePost("held") }
+
+        assertEquals("held", subject.listing(key, forceRefresh = true, fetch = throttled).items.single().id)
+        assertEquals("held", subject.listing(key, fetch = throttled).items.single().id, "the failure did not take the listing's place")
+        assertEquals(1, fetches.get())
+    }
+
+    @Test
+    fun aForcedReadThatFailsWithNothingHeldIsTheFailure(): Unit = runBlocking {
+        val subject = cache()
+        val throttled: suspend () -> Page<RedditPost> = { throw refused(429, "HTTP 429") }
+
+        assertFailsWith<NetworkRequestException> { subject.listing(key, forceRefresh = true, fetch = throttled) }
+    }
+
+    @Test
+    fun aListingHeldTooLongIsNotWhatAFailedForcedReadFallsBackTo(): Unit = runBlocking {
+        val subject = cache()
+        subject.listing(key) { onePost("old") }
+        now += RedditListingCache.TTL_MILLIS + 1_000
+
+        assertFailsWith<NetworkRequestException> { subject.listing(key, forceRefresh = true) { throw refused(429, "HTTP 429") } }
+    }
+
+    @Test
+    fun aPullThatRedditThrottlesKeepsThePostsOfTheReadBefore() = runBlocking {
+        var throttled = false
+        val http = FakeReddit { asked ->
+            if (throttled) page("", 429) else page(listingBody(children = post(asked.url.pathSegments[1], "a")))
+        }
+        val feed = RedditFollowingFeed(RedditClient(http))
+        feed.posts(listOf("dartlang", "flutterdev"), session = signedIn)
+        throttled = true
+
+        val pulled = feed.posts(listOf("dartlang", "flutterdev"), forceRefresh = true, session = signedIn)
+        assertEquals(setOf("dartlang", "flutterdev"), pulled.mapTo(HashSet()) { it.subreddit }, "stale posts, not an error")
+        assertEquals(4, http.urls.size, "the pull did ask Reddit")
+    }
+
+    @Test
+    fun aReadThatFailedForEveryCommunityIsReadAgainByTheRetry(): Unit = runBlocking {
+        val none = Communities(emptyMap(), failing = setOf("gone", "private"))
+        assertFailsWith<NetworkRequestException> { none.feed.posts(listOf("gone", "private"), session = signedIn) }
+        assertFailsWith<NetworkRequestException> { none.feed.posts(listOf("gone", "private"), session = signedIn) }
+
+        assertEquals(4, none.requests.size, "the retry was not handed the remembered failure")
+    }
+
+    @Test
+    fun aThrottleSayingWhenToComeBackCarriesItToTheReader(): Unit = runBlocking {
+        val http = FakeReddit { asked ->
+            if (asked.url.pathSegments[1] == "slow") page("", 429, mapOf("Retry-After" to listOf("30"))) else page("", 403)
+        }
+        val failure = assertFailsWith<NetworkRequestException> {
+            RedditFollowingFeed(RedditClient(http)).posts(listOf("refused", "slow"), session = signedIn)
+        }
+
+        assertEquals(429, failure.code, "the failure that says when, not the first")
+        assertNotNull(failure.retryAt)
+    }
+
+    @Test
     fun oneBadCommunityDoesNotEmptyTheFeedAndIsNotAskedAgainByTheNextSurface() = runBlocking {
         val reddit = Communities(mapOf("dartlang" to listOf(post("dartlang", "a"))), failing = setOf("private"))
         val first = reddit.feed.posts(listOf("private", "dartlang"), session = signedIn)
