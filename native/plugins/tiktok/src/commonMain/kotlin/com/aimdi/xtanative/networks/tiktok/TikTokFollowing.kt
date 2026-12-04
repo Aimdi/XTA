@@ -3,6 +3,7 @@ package com.aimdi.xtanative.networks.tiktok
 import com.aimdi.xtanative.core.feed.Rotation
 import com.aimdi.xtanative.core.x.http.XRequestBudget
 import com.aimdi.xtanative.core.x.http.withRequestBudget
+import com.aimdi.xtanative.networks.NetworkFailure
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
@@ -49,6 +50,7 @@ class TikTokFollowing(
     private class Run(budget: Int) {
         val budget = AtomicInteger(budget)
         val readAnything = AtomicBoolean(false)
+        val limited = AtomicBoolean(false)
         val failure = AtomicReference<Exception?>(null)
         val failed = AtomicInteger(0)
     }
@@ -114,8 +116,8 @@ class TikTokFollowing(
     private suspend fun answer(key: String, force: Boolean, run: Run, budget: Long): List<TikTokPost> {
         val kept = held[key]
         if (!force && kept != null && clock() - kept.at <= ttlMillis) return kept.posts.also { if (it.isNotEmpty()) run.readAnything.set(true) }
-        // Past the budget, what is held, stale or not, beats nothing.
-        if (run.budget.getAndDecrement() <= 0) return kept?.posts.orEmpty()
+        // Past the budget or rate-limited, what is held, stale or not, beats nothing.
+        if (run.limited.get() || run.budget.getAndDecrement() <= 0) return kept?.posts.orEmpty()
         attempted[key] = clock()
         return try {
             withRequestBudget(budget, "TikTok account $key") { read(key) }.also { posts ->
@@ -126,7 +128,12 @@ class TikTokFollowing(
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
-            run.failure.compareAndSet(null, e)
+            if ((e as? NetworkFailure)?.code == TikTokClient.RATE_LIMITED) {
+                run.limited.set(true)
+                run.failure.set(e)
+            } else {
+                run.failure.compareAndSet(null, e)
+            }
             run.failed.incrementAndGet()
             failing.add(key)
             kept?.posts.orEmpty()
