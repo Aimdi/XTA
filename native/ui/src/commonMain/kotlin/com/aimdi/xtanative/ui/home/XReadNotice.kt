@@ -90,10 +90,10 @@ sealed interface XReadNotice {
             when (notice) {
                 is Paused -> onDismissPause(notice.until)
                 is SignedOut -> notice.accountIds.forEach { id ->
-                    health.write(id, health.read(id).withSignedOutNoticeDismissed())
+                    health.update(id) { it.withSignedOutNoticeDismissed() }
                 }
                 is Locked -> notice.accountIds.forEach { id ->
-                    health.write(id, health.read(id).withLockedNoticeDismissed())
+                    health.update(id) { it.withLockedNoticeDismissed() }
                 }
             }
         }
