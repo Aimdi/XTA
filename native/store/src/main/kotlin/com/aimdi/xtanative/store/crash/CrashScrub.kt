@@ -50,6 +50,9 @@ object CrashScrub {
     }
 
     private val address = Regex("""(?i)\b(https?|wss?|ftp)://(?:[^\s/@?#"'`<>]*@)?([^\s/?#"'`<>)]+)([^\s"'`<>)]*)""")
+    /** Addresses of the device itself: a picked folder, a file. Their whole path is the reader's. */
+    private val deviceAddress = Regex("""(?i)\b(content|file|intent|android-app)://[^\s"'`<>)]*""")
+    private val deviceStorage = Regex("""(/storage/[\w-]+|/sdcard|/mnt/[\w-]+)/[^\s"'`<>):]*""")
     private val jsonInput = Regex("""(JSON input:)[^\r\n]*""")
 
     private fun hostShown(host: String) = if (knownHost(host)) host else "[host]"
@@ -57,6 +60,8 @@ object CrashScrub {
     fun scrubbed(text: String, home: String = System.getProperty("user.home").orEmpty(), user: String = System.getProperty("user.name").orEmpty()): String =
         LogRedaction.redact(text)
             .let { address.replace(it) { m -> "${m.groupValues[1]}://${hostShown(m.groupValues[2])}" + if (m.groupValues[3].length > 1) "/[path]" else m.groupValues[3] } }
+            .let { deviceAddress.replace(it) { m -> "${m.groupValues[1]}://[path]" } }
+            .let { deviceStorage.replace(it, "[storage]") }
             .let { email.replace(it, "[email]") }
             .let { if (home.length > 1) Regex(Regex.escape(home.trimEnd('/')) + """(?![\w.-])""").replace(it, "~") else it }
             .let { if (user.length > 1) Regex("""(?<![\w.-])""" + Regex.escape(user) + """(?![\w-])""").replace(it, "[user]") else it }

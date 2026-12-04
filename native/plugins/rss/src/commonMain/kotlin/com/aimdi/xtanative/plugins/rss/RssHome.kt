@@ -50,7 +50,8 @@ internal fun RssHome(app: RssApp, frame: PluginFrame) {
     val feeds by app.feeds.collectAsState()
     // XTA reads its feeds, then the timeline once the tab is up, unless it is fresh; other follows read it again.
     LaunchedEffect(feeds) { if (feeds != null) app.timeline.refresh() }
-    RefreshesOn(frame.refresh) { app.timeline.refresh(force = true) }
+    // Not before the feeds are known: with none yet, a read would settle on an empty timeline and skip the kept one.
+    RefreshesOn(frame.refresh) { if (app.feeds.value != null) app.timeline.refresh(force = true) }
     val timeline by app.timeline.state.collectAsState()
     val read by app.read.collectAsState()
     ShellUnread(RssTimelineRules.unread(timeline.items, read))

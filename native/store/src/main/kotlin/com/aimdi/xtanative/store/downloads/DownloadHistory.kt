@@ -18,15 +18,16 @@ interface DownloadHistory {
 /**
  * The downloads list in `downloads/history.json`, in XTA's format. At most
  * [MAX_ENTRIES] are kept and the file stays under [MAX_BYTES]; a file
- * bigger than that, or not shaped as XTA writes it, reads as empty, and an
+ * bigger than that, or not shaped as XTA writes it, fails to read, and an
  * entry that does not read is skipped.
  */
 class FileDownloadHistory(private val dir: StoreDir, private val name: String = "downloads/history.json") : DownloadHistory {
     override suspend fun read(): List<DownloadEntry> {
         val text = dir.file(name).read() ?: return emptyList()
-        if (text.toByteArray().size > MAX_BYTES) return emptyList()
+        // Not empty: a history this build cannot read is left for the queue to keep off, not written over.
+        if (text.toByteArray().size > MAX_BYTES) throw IOException("The download history is too big to read")
         val root = J.parse(text)
-        if (root["version"].int != 1 || root["entries"].raw !is JsonArray) return emptyList()
+        if (root["version"].int != 1 || root["entries"].raw !is JsonArray) throw IOException("The download history is not one this build reads")
         return root["entries"].list.take(MAX_ENTRIES).mapNotNull(DownloadEntry::fromJson).distinctBy { it.id }
     }
 
