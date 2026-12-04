@@ -506,4 +506,5 @@
     <string name="swipe_works_desktop">Passer d’une œuvre à l’autre</string>
     <string name="swipe_works_description_desktop">Faites défiler sur le côté jusqu’à l’œuvre suivante de la liste. Pour les œuvres de plusieurs pages, continuez au-delà de la première ou de la dernière page.</string>
     <string name="reader_right_to_left_description_desktop">Les pages de manga se tournent à la japonaise : la suivante arrive par la gauche, et ← avance</string>
+    <string name="save_to_folder">Enregistrer dans un dossier…</string>
 </resources>

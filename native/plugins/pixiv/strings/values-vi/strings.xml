@@ -506,4 +506,5 @@
     <string name="swipe_works_desktop">Chuyển giữa các tác phẩm</string>
     <string name="swipe_works_description_desktop">Cuộn ngang tới tác phẩm tiếp theo trong danh sách. Với tác phẩm nhiều trang, tiếp tục cuộn qua trang đầu hoặc trang cuối.</string>
     <string name="reader_right_to_left_description_desktop">Trang manga lật theo kiểu Nhật: trang tiếp theo đến từ bên trái, và ← đi tiếp</string>
+    <string name="save_to_folder">Lưu vào thư mục…</string>
 </resources>

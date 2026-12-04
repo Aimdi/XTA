@@ -506,4 +506,5 @@
     <string name="swipe_works_desktop">Lanen artean mugitu</string>
     <string name="swipe_works_description_desktop">Korritu alboetara zerrendako hurrengo lanera. Orri bat baino gehiagoko lanetan, jarraitu korritzen lehen edo azken orritik harago.</string>
     <string name="reader_right_to_left_description_desktop">Mangaren orriak japoniar erara pasatzen dira: hurrengo orria ezkerretik dator, eta ← aurrera doa</string>
+    <string name="save_to_folder">Gorde karpeta batean…</string>
 </resources>

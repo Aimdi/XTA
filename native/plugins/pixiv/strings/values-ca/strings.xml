@@ -506,4 +506,5 @@
     <string name="swipe_works_desktop">Passa d’una obra a una altra</string>
     <string name="swipe_works_description_desktop">Desplaceu-vos de costat fins a l’obra següent de la llista. En obres de diverses pàgines, continueu més enllà de la primera o l’última pàgina.</string>
     <string name="reader_right_to_left_description_desktop">Les pàgines del manga passen a la japonesa: la pàgina següent entra per l’esquerra, i ← avança</string>
+    <string name="save_to_folder">Desa a una carpeta…</string>
 </resources>

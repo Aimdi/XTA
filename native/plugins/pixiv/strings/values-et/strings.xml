@@ -506,4 +506,5 @@
     <string name="swipe_works_desktop">Liigu teoste vahel</string>
     <string name="swipe_works_description_desktop">Keri külje suunas loendi järgmise teoseni. Mitmeleheküljeliste teoste puhul keri edasi esimesest või viimasest leheküljest mööda.</string>
     <string name="reader_right_to_left_description_desktop">Manga lehed pööratakse jaapani moodi: järgmine leht tuleb vasakult ja ← liigub edasi</string>
+    <string name="save_to_folder">Salvesta kausta…</string>
 </resources>

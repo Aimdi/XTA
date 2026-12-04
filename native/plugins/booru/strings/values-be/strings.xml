@@ -201,4 +201,5 @@
     <string name="show_tab_description">Дадае Booru ў ніжнюю навігацыю, калі ўбудова ўключана</string>
     <string name="in_home_feed">Паказваць у галоўнай стужцы</string>
     <string name="in_home_feed_description">Дадае запісы з тэгаў, на якія вы падпісаны, у «Падпіскі» і «Для вас»</string>
+    <string name="save_to_folder">Захаваць у тэчку…</string>
 </resources>
