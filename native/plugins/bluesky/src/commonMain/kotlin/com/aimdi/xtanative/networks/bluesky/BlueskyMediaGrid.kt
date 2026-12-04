@@ -2,13 +2,15 @@ package com.aimdi.xtanative.networks.bluesky
 
 /**
  * One square of a profile's Media tab (bluesky_media_grid.dart): the post's
- * first picture or poster, covered when the post is labelled.
+ * first picture or poster, covered when the post is labelled and the reader
+ * hides sensitive media ([hidesSensitive]) or the label is a warning of the
+ * post itself.
  */
-data class BlueskyMediaTile(val post: BlueskyPost) {
+data class BlueskyMediaTile(val post: BlueskyPost, val hidesSensitive: Boolean = true) {
     val imageUrl: String? get() = post.media.firstOrNull()?.url
 
     /** Labelled, so its picture stays covered here. */
-    val covered: Boolean get() = post.isSensitive || post.isUnavailable
+    val covered: Boolean get() = post.covered(hidesSensitive)
 
     val isVideo: Boolean get() = post.media.firstOrNull()?.isVideo == true
 
@@ -26,7 +28,7 @@ object BlueskyMediaGrid {
     /** About 150 dp a tile, two to five across. */
     fun columns(widthDp: Float): Int = (widthDp / 150).toInt().coerceIn(2, 5)
 
-    /** The posts with media, a tile each, in rows of [columns]. */
-    fun rows(posts: List<BlueskyPost>, columns: Int): List<List<BlueskyMediaTile>> =
-        posts.filter { it.hasMedia }.map(::BlueskyMediaTile).chunked(columns.coerceAtLeast(1))
+    /** The posts with media, a tile each, in rows of [columns]; [hidesSensitive] as [BlueskyMediaTile] takes it. */
+    fun rows(posts: List<BlueskyPost>, columns: Int, hidesSensitive: Boolean = true): List<List<BlueskyMediaTile>> =
+        posts.filter { it.hasMedia }.map { BlueskyMediaTile(it, hidesSensitive) }.chunked(columns.coerceAtLeast(1))
 }

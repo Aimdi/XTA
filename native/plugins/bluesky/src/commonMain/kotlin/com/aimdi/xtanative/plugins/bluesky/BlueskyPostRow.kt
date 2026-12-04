@@ -51,9 +51,11 @@ import com.aimdi.xtanative.ui.subscriptions.GroupIcons
  * author pinned. As XTA shows one (bluesky_post_card.dart, bluesky_content_warning.dart):
  * a post its author keeps from readers without an account, or moderation
  * hides, says only that; one labelled `!warn` keeps all of it behind the
- * content warning; one with a sensitive label, its media.
+ * content warning; one with a sensitive label, its media, unless the reader
+ * shows sensitive media ([hidesSensitive] off: Settings › Posts, as X's posts
+ * and Threads' follow it).
  */
-internal fun BlueskyPost.toNetworkPost(language: String, pinned: Boolean = false): NetworkPost {
+internal fun BlueskyPost.toNetworkPost(language: String, pinned: Boolean = false, hidesSensitive: Boolean = true): NetworkPost {
     val hidden = isUnavailable
     return NetworkPost(
         id = uri,
@@ -65,7 +67,7 @@ internal fun BlueskyPost.toNetworkPost(language: String, pinned: Boolean = false
         text = if (hidden) listOf(TextRun.Plain(Strings.content_unavailable.get(language))) else runs(text, facets),
         media = if (hidden) emptyList() else media.map { it.toMediaItem(url) },
         card = linkCard?.takeUnless { hidden }?.let { LinkCard(it.url, it.title, it.description, it.imageUrl) },
-        quoted = quotedPost?.takeUnless { hidden }?.toNetworkPost(language)?.copy(card = null, quoted = null),
+        quoted = quotedPost?.takeUnless { hidden }?.toNetworkPost(language, hidesSensitive = hidesSensitive)?.copy(card = null, quoted = null),
         replies = replyCount,
         reposts = repostCount,
         quotes = quoteCount,
@@ -73,7 +75,7 @@ internal fun BlueskyPost.toNetworkPost(language: String, pinned: Boolean = false
         repostedBy = if (isRepost) repostedByName?.ifBlank { null } ?: repostedByHandle else null,
         pinned = pinned,
         replyingTo = replyToHandle?.takeIf { isReply && it.isNotBlank() && !it.equals(handle, ignoreCase = true) },
-        warning = Strings.content_warning.get(language).takeIf { !hidden && (isSensitive || warnsContent) },
+        warning = Strings.content_warning.get(language).takeIf { !hidden && covered(hidesSensitive) },
         url = url,
         coversText = warnsContent && !hidden,
     )
@@ -128,7 +130,8 @@ internal fun PostRow(
 ) {
     val language = currentLanguage()
     // Kept as drawn, so that its thread opens on it while the conversation is read.
-    val shown = remember(app, post, language) { app.shown(post, language) }
+    val hidesSensitive by app.prefs.hidesSensitive.collectAsState()
+    val shown = remember(app, post, language, hidesSensitive) { app.shown(post, language) }
     val covered = remember(shown) { shown.coveringAttachments() }
     val extras = remember(app, post, shown, covered, actions) {
         val text: (@Composable () -> Unit)? = covered?.let { { LinkedText(shown.text, actions.openMention, actions.openTag, Modifier.padding(top = 2.dp)) } }

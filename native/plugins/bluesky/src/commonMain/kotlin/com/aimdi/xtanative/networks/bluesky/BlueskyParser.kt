@@ -200,12 +200,25 @@ object BlueskyParser {
         return post(record, allowEmpty = true, parseQuote = false)
     }
 
-    /** The labels of a post, its author and its record, once each; a negation (`neg`) is not a label. */
+    /**
+     * The labels of a post and its record, and those of its author that
+     * speak for all the account posts ([ACCOUNT_WIDE_LABELS]), once each; a
+     * negation (`neg`) is not a label. Any other label on an author is about
+     * the profile (its avatar, its name), so it covers none of their posts.
+     */
     fun labels(view: J, record: J): List<String> =
-        (view["labels"].list + view["author"]["labels"].list + record["labels"]["values"].list)
-            .filter { it["neg"].boolean != true }
-            .mapNotNull { it["val"].string }
+        (labelValues(view["labels"]) + labelValues(view["author"]["labels"]).filter { it in ACCOUNT_WIDE_LABELS } + labelValues(record["labels"]["values"]))
             .distinct()
+
+    /** The values of a list of labels, negations left out. */
+    private fun labelValues(labels: J): List<String> = labels.list.filter { it["neg"].boolean != true }.mapNotNull { it["val"].string }
+
+    /**
+     * The labels on an account that hold for every post of it: the
+     * adult-content ones Bluesky's moderation puts on a whole account, and
+     * the ones that hide or warn of the account itself.
+     */
+    private val ACCOUNT_WIDE_LABELS = setOf("porn", "sexual", "nudity", "graphic-media", "!hide", "!warn", "!no-unauthenticated")
 
     /** A list view (`app.bsky.graph.defs#listView`). */
     fun listInfo(json: J): BlueskyListInfo = BlueskyListInfo(

@@ -62,7 +62,7 @@ data class BlueskyPost(
     val isReply: Boolean = false,
     /** The post this replies to: from the record, else from where it sits in a thread. */
     val replyToUri: String? = null,
-    /** Moderation labels of the post, its author and its record, negations left out. */
+    /** Moderation labels of the post and its record, and its author's account-wide ones, negations left out. */
     val labels: List<String> = emptyList(),
 ) {
     val images: List<String> get() = media.map { it.url }
@@ -92,6 +92,15 @@ data class BlueskyPost(
 
     /** Shown only behind a warning the reader opens, or not at all. */
     val warnsContent: Boolean get() = isUnavailable || "!warn" in labels
+
+    /**
+     * Whether something of the post waits behind a cover: always under
+     * `!warn` or when it cannot be shown, and under a sensitive-media label
+     * only while the reader hides sensitive media ([hidesSensitive], the
+     * app's Settings › Posts switches), as X's posts are covered. A post
+     * without labels is never covered.
+     */
+    fun covered(hidesSensitive: Boolean): Boolean = warnsContent || (hidesSensitive && isSensitive)
 
     private companion object {
         val SENSITIVE_LABELS = setOf(
