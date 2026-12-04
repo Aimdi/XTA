@@ -6,13 +6,13 @@ import com.aimdi.xtanative.core.session.DeckColumn
 internal object WallSources {
     /**
      * The wall's sources, in the order its list shows them: Following, every
-     * group, the searches followed and the antennas. Each is a feed of X's
-     * posts the wall can read page by page; a network's own timeline draws
-     * itself and is not one.
+     * group, each plugin with a feed ([feeds], by id: the accounts followed
+     * in it), the searches followed and the antennas.
      */
-    fun of(names: ColumnNames): List<DeckColumn> =
+    fun of(names: ColumnNames, feeds: Set<String> = emptySet()): List<DeckColumn> =
         listOf(DeckColumn.Following) +
             names.groups.map { DeckColumn.Group(it.id) } +
+            feeds.sorted().map(DeckColumn::Network) +
             names.searches.map(DeckColumn::Search) +
             names.antennas.keys.map(DeckColumn::Antenna)
 

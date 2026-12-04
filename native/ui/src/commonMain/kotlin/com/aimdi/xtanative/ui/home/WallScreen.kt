@@ -39,23 +39,27 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.core.session.DeckColumn
 import com.aimdi.xtanative.core.x.model.XThread
-import com.aimdi.xtanative.store.settings.WallPrefs
 import com.aimdi.xtanative.data.LocalGraph
-import com.aimdi.xtanative.ui.common.LocalSettingsStore
+import com.aimdi.xtanative.store.settings.WallPrefs
 import com.aimdi.xtanative.ui.antenna.AntennaFeedViewModel
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.GridSkeleton
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.LocalSettingsStore
 import com.aimdi.xtanative.ui.common.ProblemView
 import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.feed.LocalMediaWall
 import com.aimdi.xtanative.ui.feed.MediaFoot
+import com.aimdi.xtanative.ui.feed.PluginWall
 import com.aimdi.xtanative.ui.feed.WallGrid
+import com.aimdi.xtanative.ui.feed.rememberRunningPlugins
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.home_refresh
 import com.aimdi.xtanative.ui.group.GroupFeedBody
 import com.aimdi.xtanative.ui.group.groupFeedViewModel
 import com.aimdi.xtanative.ui.plugins.RefreshesOn
+import com.aimdi.xtanative.ui.plugins.currentLanguage
+import com.aimdi.xtanative.ui.pluginstore.LocalPlugins
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.search.Paged
 import com.aimdi.xtanative.ui.search.SearchTab
@@ -80,7 +84,15 @@ fun WallScreen(actions: PostActions, onBack: () -> Unit) {
     val names = rememberColumnNames()
     val settings = LocalSettingsStore.current
     val stored by remember(settings) { settings.observe(WallPrefs.source) }.collectAsStateWithLifecycle("")
-    val sources = WallSources.of(names)
+    val plugins = LocalPlugins.current
+    val feeds by plugins.feeds.ids.collectAsStateWithLifecycle()
+    val running = rememberRunningPlugins()
+    val language = currentLanguage()
+    val sources = WallSources.of(names, feeds)
+    // A plugin is named as its own screens name it; Home's strip may not carry it.
+    val label: @Composable (DeckColumn) -> String = { source ->
+        (source as? DeckColumn.Network)?.let { running[it.networkId] }?.let { runCatching { it.title(language) }.getOrNull() } ?: labelOf(source, names)
+    }
     val chosen = WallSources.chosen(stored, sources)
     val scope = rememberCoroutineScope()
     var refreshed by rememberSaveable { mutableIntStateOf(0) }
@@ -90,7 +102,7 @@ fun WallScreen(actions: PostActions, onBack: () -> Unit) {
         topBar = {
             ColumnTopAppBar(
                 column = Dp.Infinity,
-                title = { Text(labelOf(chosen, names), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { Text(label(chosen), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { TopBarBack(onBack) },
                 actions = {
                     IconTip(stringResource(Res.string.home_refresh)) {
@@ -104,7 +116,7 @@ fun WallScreen(actions: PostActions, onBack: () -> Unit) {
         Row(Modifier.fillMaxSize().padding(padding)) {
             LazyColumn(Modifier.width(SOURCES_WIDTH).fillMaxHeight(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
                 items(sources, key = { it.id }) { source ->
-                    WallSourceRow(source, labelOf(source, names), selected = source.id == chosen.id) {
+                    WallSourceRow(source, label(source), selected = source.id == chosen.id) {
                         scope.launch { settings.set(WallPrefs.source, source.id) }
                     }
                 }
@@ -153,6 +165,7 @@ private fun WallBody(source: DeckColumn, actions: PostActions, reads: Int) {
             RefreshesOn(reads) { vm.retry() }
             PagedWall(posts, actions, onRetry = vm::retry, onMore = vm::more)
         }
+        is DeckColumn.Network -> PluginWall(source.networkId, reads)
         else -> Unit
     }
 }
