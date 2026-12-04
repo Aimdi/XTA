@@ -52,6 +52,7 @@ import com.aimdi.xtanative.ui.common.destructiveTextColors
 import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.cancel
+import com.aimdi.xtanative.ui.generated.resources.discover_clear
 import com.aimdi.xtanative.ui.generated.resources.discover_no_results
 import com.aimdi.xtanative.ui.generated.resources.history_clear
 import com.aimdi.xtanative.ui.generated.resources.history_clear_ask
@@ -108,6 +109,13 @@ fun HistoryScreen(actions: PostActions, onBack: () -> Unit) {
                         },
                         singleLine = true,
                         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                        trailingIcon = {
+                            if (text.isNotEmpty()) {
+                                IconTip(stringResource(Res.string.discover_clear)) {
+                                    IconButton(onClick = { text = ""; vm.search("") }) { Icon(Icons.Filled.Close, stringResource(Res.string.discover_clear)) }
+                                }
+                            }
+                        },
                         placeholder = { Text(stringResource(Res.string.history_search)) },
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp).foundWithKeys(),
                     )

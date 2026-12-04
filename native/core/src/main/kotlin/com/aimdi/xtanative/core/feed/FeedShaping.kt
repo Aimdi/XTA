@@ -6,8 +6,14 @@ import java.time.Instant
 
 /** How a feed orders, and tells apart, what it read. */
 object FeedOrder {
-    /** A thread's place in time: its id, which X gives in time order, else its first post's. */
-    fun timeOf(thread: XThread): Long = thread.id.toLongOrNull() ?: thread.posts.firstOrNull()?.id?.toLongOrNull() ?: 0
+    /**
+     * A thread's place in time: its newest post's id, which X gives in time
+     * order, else its own. Not its own first: a conversation carries its
+     * root's id, so today's reply to last week's post would stand at last
+     * week, be left out of what is newer, and end a read for newer posts early.
+     */
+    fun timeOf(thread: XThread): Long =
+        thread.posts.maxOfOrNull { it.id.toLongOrNull() ?: Long.MIN_VALUE }?.takeIf { it != Long.MIN_VALUE } ?: thread.id.toLongOrNull() ?: 0
 
     fun newestFirst(threads: List<XThread>): List<XThread> = threads.sortedByDescending(::timeOf)
 

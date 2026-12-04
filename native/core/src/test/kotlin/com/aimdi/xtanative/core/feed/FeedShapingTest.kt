@@ -24,6 +24,14 @@ class FeedShapingTest {
     }
 
     @Test
+    fun aReplyToAnOldPostStandsWhereTheReplyIs() {
+        val reply = thread(post(50), id = "3")
+        assertEquals(50, FeedOrder.timeOf(reply), "a conversation carries its root's id, not its time")
+        assertEquals(listOf("3", "40"), ids(FeedOrder.newestFirst(listOf(thread(40), reply))))
+        assertEquals(7, FeedOrder.timeOf(XThread("7", emptyList())))
+    }
+
+    @Test
     fun zenModeIsNewestFirstWithAFewPostsPerAuthor() {
         val threads = (1L..6L).map { thread(it, by = "a", likes = 7 - it) } + thread(7, by = "b")
         assertEquals(listOf("7", "6", "5", "4", "3"), ids(PostCaps.zen(threads)))
