@@ -136,6 +136,7 @@ import com.aimdi.xtanative.ui.search.DiscoverIcons
 import com.aimdi.xtanative.ui.settings.SettingsRoutes
 import com.aimdi.xtanative.ui.settings.SettingsSection
 import com.aimdi.xtanative.ui.settings.SmartSyncResult
+import com.aimdi.xtanative.ui.settings.said
 import com.aimdi.xtanative.ui.settings.sectionTitle
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -594,7 +595,7 @@ private fun runQuickAction(
                 SmartSyncResult.Uploaded -> getString(Res.string.settings_sync_uploaded)
                 SmartSyncResult.Downloaded -> getString(Res.string.settings_sync_downloaded)
                 SmartSyncResult.Merged -> getString(Res.string.settings_sync_merged)
-                is SmartSyncResult.Failed -> getString(Res.string.settings_sync_failed_short, result.result.outcome.name.lowercase().replace('_', ' '))
+                is SmartSyncResult.Failed -> getString(Res.string.settings_sync_failed_short, getString(result.result.outcome.said))
             }
             KeepNotices.say(message)
         }
@@ -619,9 +620,10 @@ private suspend fun themeName(background: ThemeBackground): String = when (backg
 @Composable
 internal actual fun QuickSwitchHost() {
     val request = LocalQuickSwitch.current ?: return
-    if (!request.open) return
     val graph = LocalGraph.current
+    // Above the return: what a pick starts (a sync, a setting) has to outlive the palette it closes.
     val scope = rememberCoroutineScope()
+    if (!request.open) return
     QuickSwitcher(
         targets = rememberQuickTargets(request.nav),
         recentIds = request.recentIds,

@@ -137,6 +137,16 @@ object BackupRestore {
         row.id to XAccountHealth(row.consecutiveNotFound.coerceAtLeast(0), XtaTime.parse(row.lastNotFoundAt)?.toEpochMilli())
     }
 
+    /**
+     * [restored], a backup's word on an account, over what this device knows
+     * of it ([local]). A backup carries only the refusals: a lock or a pause
+     * X set here still runs, and a notice the reader dismissed stays
+     * dismissed while the account has not recovered.
+     */
+    fun healthOver(local: XAccountHealth, restored: XAccountHealth): XAccountHealth =
+        local.copy(consecutiveNotFound = restored.consecutiveNotFound, notFoundAt = restored.notFoundAt)
+            .let { if (it.isClean) XAccountHealth() else it }
+
     private fun withFollows(session: Session, document: BackupDocument): Session {
         val rows = document.subscriptions ?: return session
         val incoming = rows.associateBy { it.id }

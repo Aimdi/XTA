@@ -649,6 +649,9 @@ internal fun ThemeSettings(title: String, vm: SettingsViewModel, focus: String?,
     }
 }
 
+/** The preview post's handle: a name, the same in every language. */
+private const val PREVIEW_HANDLE = "@xta"
+
 /** Live mini-post preview reflecting active background, palette, accent, font, corners, avatar shape, and density. */
 @Composable
 private fun DesignPreviewCard() {
@@ -679,12 +682,12 @@ private fun DesignPreviewCard() {
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Text("X", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(Res.string.settings_design_preview_author).take(1), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(stringResource(Res.string.settings_design_preview_author), style = MaterialTheme.typography.titleMedium)
-                    Text("@xta · 2m", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(PREVIEW_HANDLE, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
                 Text(stringResource(Res.string.settings_design_preview_body), style = MaterialTheme.typography.bodyMedium)
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -862,7 +865,7 @@ private fun CustomAccentHexRow(savedHex: String, onApply: (String) -> Unit) {
         )
         OutlinedTextField(
             value = input,
-            onValueChange = { if (it.length <= 7) input = it },
+            onValueChange = { if (it.length <= 7 || it.length < input.length) input = it },
             label = { Text(stringResource(Res.string.settings_design_custom_accent)) },
             placeholder = { Text(stringResource(Res.string.settings_design_custom_accent_hint)) },
             singleLine = true,

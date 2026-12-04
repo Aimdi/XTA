@@ -108,6 +108,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -979,21 +980,23 @@ private fun smartSyncMessage(result: SmartSyncResult): String = when (result) {
     is SmartSyncResult.Failed -> webDavMessage(result.result)
 }
 
+/** What the reader is told a sync or a test of the server came to. */
+internal val WebDavOutcome.said: StringResource
+    get() = when (this) {
+        WebDavOutcome.SUCCESS -> Res.string.settings_sync_uploaded
+        WebDavOutcome.NOT_CONFIGURED -> Res.string.settings_sync_not_configured
+        WebDavOutcome.INSECURE_URL -> Res.string.settings_sync_insecure
+        WebDavOutcome.UNAUTHORIZED -> Res.string.settings_sync_unauthorized
+        WebDavOutcome.NOT_FOUND -> Res.string.settings_sync_not_found
+        WebDavOutcome.SERVER_ERROR -> Res.string.settings_sync_server_error
+        WebDavOutcome.NETWORK_ERROR -> Res.string.settings_sync_network_error
+        WebDavOutcome.CONFLICT -> Res.string.settings_sync_conflict
+        WebDavOutcome.UNSAFE_SERVER -> Res.string.settings_sync_unsafe
+    }
+
 @Composable
 private fun webDavMessage(result: WebDavResult): String {
-    val text = stringResource(
-        when (result.outcome) {
-            WebDavOutcome.SUCCESS -> Res.string.settings_sync_uploaded
-            WebDavOutcome.NOT_CONFIGURED -> Res.string.settings_sync_not_configured
-            WebDavOutcome.INSECURE_URL -> Res.string.settings_sync_insecure
-            WebDavOutcome.UNAUTHORIZED -> Res.string.settings_sync_unauthorized
-            WebDavOutcome.NOT_FOUND -> Res.string.settings_sync_not_found
-            WebDavOutcome.SERVER_ERROR -> Res.string.settings_sync_server_error
-            WebDavOutcome.NETWORK_ERROR -> Res.string.settings_sync_network_error
-            WebDavOutcome.CONFLICT -> Res.string.settings_sync_conflict
-            WebDavOutcome.UNSAFE_SERVER -> Res.string.settings_sync_unsafe
-        },
-    )
+    val text = stringResource(result.outcome.said)
     val detail = result.detail?.takeIf { !result.isSuccess && it.isNotEmpty() }
     return if (detail == null) text else "$text ($detail)"
 }

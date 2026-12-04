@@ -3,32 +3,31 @@ package com.aimdi.xtanative.ui.home
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.ui.draw.clip
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -47,7 +46,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -65,19 +63,22 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.SnapshotStateMap
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -93,12 +94,16 @@ import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.settings.DeckPrefs
 import com.aimdi.xtanative.store.settings.DeckWidth
 import com.aimdi.xtanative.store.settings.HomePrefs
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.EmptyState
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
 import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.ReadingColumn
+import com.aimdi.xtanative.ui.common.Scaffold
+import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.rememberSheetState
@@ -106,6 +111,7 @@ import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.cancel
 import com.aimdi.xtanative.ui.generated.resources.following
+import com.aimdi.xtanative.ui.generated.resources.home_column_for_you
 import com.aimdi.xtanative.ui.generated.resources.home_deck
 import com.aimdi.xtanative.ui.generated.resources.home_deck_add
 import com.aimdi.xtanative.ui.generated.resources.home_deck_auto_refresh
@@ -125,18 +131,18 @@ import com.aimdi.xtanative.ui.generated.resources.home_deck_move_right
 import com.aimdi.xtanative.ui.generated.resources.home_deck_refresh_all
 import com.aimdi.xtanative.ui.generated.resources.home_deck_remove
 import com.aimdi.xtanative.ui.generated.resources.home_deck_scroll_top_all
+import com.aimdi.xtanative.ui.generated.resources.home_deck_show_in
 import com.aimdi.xtanative.ui.generated.resources.home_deck_width
 import com.aimdi.xtanative.ui.generated.resources.home_deck_width_medium
 import com.aimdi.xtanative.ui.generated.resources.home_deck_width_narrow
 import com.aimdi.xtanative.ui.generated.resources.home_deck_width_wide
-import com.aimdi.xtanative.ui.generated.resources.settings_save
-import com.aimdi.xtanative.ui.generated.resources.settings_delete
-import com.aimdi.xtanative.ui.saved.KeepNotice
-import com.aimdi.xtanative.ui.saved.KeepNotices
-import org.jetbrains.compose.resources.getString
+import com.aimdi.xtanative.ui.generated.resources.home_groups
 import com.aimdi.xtanative.ui.generated.resources.home_more_options
+import com.aimdi.xtanative.ui.generated.resources.home_networks
 import com.aimdi.xtanative.ui.generated.resources.home_refresh
-import com.aimdi.xtanative.ui.generated.resources.home_column_for_you
+import com.aimdi.xtanative.ui.generated.resources.search
+import com.aimdi.xtanative.ui.generated.resources.settings_delete
+import com.aimdi.xtanative.ui.generated.resources.settings_save
 import com.aimdi.xtanative.ui.group.GroupFeedBody
 import com.aimdi.xtanative.ui.group.groupFeedViewModel
 import com.aimdi.xtanative.ui.plugins.LocalPluginClientBar
@@ -150,20 +156,15 @@ import com.aimdi.xtanative.ui.post.MenuRowMetrics
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.PostScreen
 import com.aimdi.xtanative.ui.profile.ProfileScreen
-import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.ui.layout.positionInWindow
-import com.aimdi.xtanative.ui.common.SearchField
-import com.aimdi.xtanative.ui.generated.resources.home_deck_show_in
-import com.aimdi.xtanative.ui.generated.resources.home_groups
-import com.aimdi.xtanative.ui.generated.resources.home_networks
-import com.aimdi.xtanative.ui.generated.resources.search
+import com.aimdi.xtanative.ui.saved.KeepNotice
+import com.aimdi.xtanative.ui.saved.KeepNotices
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
-import com.aimdi.xtanative.ui.common.EmptyState
 
 /** How many frames Add column's field waits to be laid out before it takes the keys. */
 private const val FIELD_FOCUS_TRIES = 3
@@ -208,7 +209,7 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
     val edit: (change: (List<String>) -> List<String>) -> Unit = { change -> scope.launch { graph.sessions.update { it.copy(deck = change(it.deck)) } } }
     val options = deck.options
     val activePreset = remember(presets, columnIds, options) { DeckPresets.matching(presets, columnIds, options) }
-    var lastLoadedPresetId by remember { mutableStateOf<String?>(null) }
+    var lastLoadedPresetId by rememberSaveable { mutableStateOf<String?>(null) }
     val updateTarget = remember(presets, activePreset, lastLoadedPresetId) {
         if (activePreset != null) null else presets.firstOrNull { it.id == lastLoadedPresetId }
     }
@@ -217,7 +218,7 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
     val detail = remember { DeckDetail() }
     val columnActions = remember(actions, detail) { detail.actionsOver(actions) }
     val toTop = remember { mutableStateMapOf<String, Int>() }
-    var refreshedAll by remember { mutableIntStateOf(0) }
+    var refreshedAll by rememberSaveable { mutableIntStateOf(0) }
     var adding by remember { mutableStateOf(false) }
     var asking by remember { mutableStateOf<DeckAsk?>(null) }
     LaunchedEffect(autoRefreshMinutes, columns.isNotEmpty()) {
@@ -539,7 +540,7 @@ internal fun DeckColumnView(
     actions: PostActions,
     modifier: Modifier,
 ) {
-    var refreshed by remember { mutableIntStateOf(0) }
+    var refreshed by rememberSaveable { mutableIntStateOf(0) }
     val reads = refreshed + refreshedAll
     Column(modifier) {
         when (column) {

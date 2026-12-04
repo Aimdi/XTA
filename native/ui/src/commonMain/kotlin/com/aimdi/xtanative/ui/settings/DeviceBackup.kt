@@ -117,7 +117,7 @@ class DeviceBackup(private val graph: AppGraph, private val clock: () -> Instant
         val steps = RestoreSteps()
         steps.run(BackupCategory.SETTINGS) { restoring.settings?.let { graph.settings.restore(it) } }
         steps.run(BackupCategory.SUBSCRIPTIONS) { restoreSession(restoring, keepsSignIns) }
-        steps.run(BackupCategory.ACCOUNTS) { BackupRestore.accountHealth(restoring)?.forEach { (id, health) -> graph.accountHealth.write(id, health) } }
+        steps.run(BackupCategory.ACCOUNTS) { BackupRestore.accountHealth(restoring)?.forEach { (id, health) -> graph.accountHealth.write(id, BackupRestore.healthOver(graph.accountHealth.read(id), health)) } }
         steps.run(BackupCategory.PLUGINS) { BackupRestore.showPrivate(restoring)?.let { show -> graph.pluginPrefs.update { it.copy(showPrivate = show) } } }
         // Merged under each store's lock: a post saved or liked while the restore runs stays.
         steps.run(BackupCategory.SAVED_POSTS) { graph.saved.restore { BackupRestore.library(it, restoring, now) } }
