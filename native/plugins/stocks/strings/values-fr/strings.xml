@@ -36,6 +36,7 @@
     <string name="no_price">Aucun cours</string>
     <string name="no_price_reason">La source de données ne fournit aucun cours</string>
     <string name="price_stale">Mise à jour impossible, dernier prix affiché</string>
+    <string name="prices_wait_until">La source des cours est saturée. Les cours reviennent à %1$s</string>
     <string name="no_results">Aucun résultat</string>
     <string name="open">Ouverture</string>
     <string name="open_in_browser">Ouvrir dans le navigateur</string>

@@ -36,6 +36,7 @@
     <string name="no_price">Hind puudub</string>
     <string name="no_price_reason">Andmeallikas ei anna hinda</string>
     <string name="price_stale">Uuendamine ebaõnnestus, näidatakse viimast hinda</string>
+    <string name="prices_wait_until">Hinnaallikas on hõivatud. Hinnad tulevad tagasi kell %1$s</string>
     <string name="no_results">Tulemusi pole</string>
     <string name="open">Avamine</string>
     <string name="open_in_browser">Ava brauseris</string>

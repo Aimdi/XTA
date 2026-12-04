@@ -36,6 +36,7 @@
     <string name="no_price">Preziorik ez</string>
     <string name="no_price_reason">Datu-iturriak ez du preziorik ematen</string>
     <string name="price_stale">Ezin izan da eguneratu; azken prezioa erakusten da</string>
+    <string name="prices_wait_until">Prezioen iturria lanpetuta dago. Prezioak %1$s(e)tan itzuliko dira</string>
     <string name="no_results">Ez dago emaitzarik</string>
     <string name="open">Irekiera</string>
     <string name="open_in_browser">Ireki nabigatzailean</string>

@@ -70,9 +70,12 @@ import com.aimdi.xtanative.ui.plugins.ShellFeeds
 import com.aimdi.xtanative.ui.plugins.ShellMenuButton
 import com.aimdi.xtanative.ui.plugins.ShellStatus
 import com.aimdi.xtanative.ui.plugins.ShellSubtitle
+import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberKept
 import com.aimdi.xtanative.ui.post.PostIcons
+import com.aimdi.xtanative.networks.stocks.StocksWait
+import java.util.Locale
 import kotlinx.coroutines.delay
 
 
@@ -103,6 +106,10 @@ internal fun StocksHome(app: StocksApp, frame: PluginFrame) {
         }
     }
     RefreshesOn(frame.refresh) { model.pull() }
+    val language = currentLanguage()
+    LaunchedEffect(model, language) {
+        model.waits.collect { until -> notices.tell(Strings.prices_wait_until.get(language, StocksWait.time(until, Locale.forLanguageTag(language)))) }
+    }
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize()) {
             ReadingControlsBar { StocksHeader(app, view.tab, model::select, onAdd = { adding = true }, onManage = { managing = true }) }

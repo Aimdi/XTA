@@ -36,6 +36,7 @@
     <string name="no_price">Ingen kurs</string>
     <string name="no_price_reason">Datakilden gir ingen kurs</string>
     <string name="price_stale">Kunne ikke oppdatere, viser siste pris</string>
+    <string name="prices_wait_until">Priskilden er opptatt. Prisene er tilbake kl. %1$s</string>
     <string name="no_results">Ingen resultater</string>
     <string name="open">Åpning</string>
     <string name="open_in_browser">Åpne i nettleser</string>

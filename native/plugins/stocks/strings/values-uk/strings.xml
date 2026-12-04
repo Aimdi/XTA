@@ -36,6 +36,7 @@
     <string name="no_price">Немає ціни</string>
     <string name="no_price_reason">Джерело даних не надає ціни</string>
     <string name="price_stale">Не вдалося оновити, показано останню ціну</string>
+    <string name="prices_wait_until">Джерело цін зайняте. Ціни повернуться о %1$s</string>
     <string name="no_results">Немає результатів</string>
     <string name="open">Відкриття</string>
     <string name="open_in_browser">Відкрити у браузері</string>

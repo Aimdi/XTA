@@ -36,6 +36,7 @@
     <string name="no_price">Kein Kurs</string>
     <string name="no_price_reason">Datenquelle liefert keinen Kurs</string>
     <string name="price_stale">Nicht aktualisiert, letzter Kurs wird gezeigt</string>
+    <string name="prices_wait_until">Die Kursquelle ist ausgelastet. Kurse gibt es wieder um %1$s</string>
     <string name="no_results">Keine Ergebnisse</string>
     <string name="open">Eröffnung</string>
     <string name="open_in_browser">Im Browser öffnen</string>

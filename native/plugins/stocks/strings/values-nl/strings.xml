@@ -36,6 +36,7 @@
     <string name="no_price">Geen koers</string>
     <string name="no_price_reason">De gegevensbron geeft geen koers</string>
     <string name="price_stale">Bijwerken mislukt, laatste koers wordt getoond</string>
+    <string name="prices_wait_until">De koersbron is druk. Koersen zijn terug om %1$s</string>
     <string name="no_results">Geen resultaten</string>
     <string name="open">Opening</string>
     <string name="open_in_browser">Openen in browser</string>

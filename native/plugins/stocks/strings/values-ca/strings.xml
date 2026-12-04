@@ -36,6 +36,7 @@
     <string name="no_price">Sense preu</string>
     <string name="no_price_reason">La font de dades no dona cap preu</string>
     <string name="price_stale">No s\'ha pogut actualitzar; es mostra l\'últim preu</string>
+    <string name="prices_wait_until">La font de preus està ocupada. Els preus tornaran a les %1$s</string>
     <string name="no_results">Sense resultats</string>
     <string name="open">Obertura</string>
     <string name="open_in_browser">Obre al navegador</string>

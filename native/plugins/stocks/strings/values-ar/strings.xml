@@ -36,6 +36,7 @@
     <string name="no_price">لا سعر</string>
     <string name="no_price_reason">مصدر البيانات لا يعرض سعرًا</string>
     <string name="price_stale">تعذّر التحديث، يُعرض آخر سعر</string>
+    <string name="prices_wait_until">مصدر الأسعار مشغول. تعود الأسعار عند %1$s</string>
     <string name="no_results">لا نتائج</string>
     <string name="open">سعر الافتتاح</string>
     <string name="open_in_browser">فتح في المتصفح</string>

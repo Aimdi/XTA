@@ -36,6 +36,7 @@
     <string name="no_price">无价格</string>
     <string name="no_price_reason">数据源未提供价格</string>
     <string name="price_stale">无法更新，显示的是最后价格</string>
+    <string name="prices_wait_until">价格来源繁忙，%1$s 恢复报价</string>
     <string name="no_results">没有结果</string>
     <string name="open">开盘价</string>
     <string name="open_in_browser">在浏览器中打开</string>

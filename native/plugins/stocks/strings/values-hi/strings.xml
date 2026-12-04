@@ -36,6 +36,7 @@
     <string name="no_price">कोई भाव नहीं</string>
     <string name="no_price_reason">डेटा स्रोत कोई भाव नहीं देता</string>
     <string name="price_stale">अपडेट नहीं हो सका, आख़िरी कीमत दिखाई जा रही है</string>
+    <string name="prices_wait_until">कीमतों का स्रोत व्यस्त है। कीमतें %1$s बजे लौटेंगी</string>
     <string name="no_results">कोई परिणाम नहीं</string>
     <string name="open">शुरुआती भाव</string>
     <string name="open_in_browser">ब्राउज़र में खोलें</string>

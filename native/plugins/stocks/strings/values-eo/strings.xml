@@ -36,6 +36,7 @@
     <string name="no_price">Neniu prezo</string>
     <string name="no_price_reason">La datumfonto ne donas prezon</string>
     <string name="price_stale">Ne eblis ĝisdatigi; montrata estas la lasta prezo</string>
+    <string name="prices_wait_until">La prezfonto estas okupata. La prezoj revenos je %1$s</string>
     <string name="no_results">Ne rezultoj</string>
     <string name="open">Malfermo</string>
     <string name="open_in_browser">Malfermi en retumilo</string>

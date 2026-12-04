@@ -2,17 +2,21 @@ package com.aimdi.xtanative.plugins.stocks
 
 import com.aimdi.xtanative.networks.stocks.CryptoAsset
 import com.aimdi.xtanative.networks.stocks.QuoteRound
-import com.aimdi.xtanative.networks.stocks.failingSoftly
 import com.aimdi.xtanative.networks.stocks.Tickers
+import com.aimdi.xtanative.networks.stocks.failingSoftly
 import com.aimdi.xtanative.ui.plugins.PluginText
+import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
 /** Stocks' four tabs, in XTA's order. */
@@ -91,6 +95,11 @@ internal class StocksHomeModel(private val app: StocksApp, private val scope: Co
     /** [block]'s round; one that broke off counts as a host not answering, so the poll still backs off. */
     private suspend fun reading(block: suspend () -> QuoteRound): QuoteRound = failingSoftly { block() }.getOrElse { QuoteRound(unavailable = 1) }
 
+    private val waiting = MutableSharedFlow<Instant>(extraBufferCapacity = 1)
+
+    /** Until when the prices' source is left alone, told each time the reader asks for prices it cannot give yet. */
+    val waits: SharedFlow<Instant> = waiting.asSharedFlow()
+
     /** A pull on a list: its quotes read again, and on Trending the tickers too. */
     fun pull() {
         if (state.value.refreshing) return
@@ -99,6 +108,7 @@ internal class StocksHomeModel(private val app: StocksApp, private val scope: Co
             try {
                 if (state.value.tab == StocksTab.TRENDING) loadTrending()
                 refreshQuotes(force = true)
+                tellWait()
             } finally {
                 mutable.update { it.copy(refreshing = false) }
             }
@@ -116,7 +126,15 @@ internal class StocksHomeModel(private val app: StocksApp, private val scope: Co
     /** A row without data asks again for its own quote. */
     fun retry(symbol: String) {
         val asset = app.watchlist.entries.assets[symbol]
-        app.launch { if (asset == null) app.quotes.refresh(listOf(symbol)) else app.crypto.ensure(listOf(asset), force = true) }
+        app.launch {
+            if (asset == null) app.quotes.refresh(listOf(symbol)) else app.crypto.ensure(listOf(asset), force = true)
+            if (asset == null) tellWait()
+        }
+    }
+
+    /** After the reader's own ask: says until when Yahoo is left alone, if it still is, so a Retry that asked nothing says why. */
+    private fun tellWait() {
+        app.quotes.parked()?.let(waiting::tryEmit)
     }
 
     private suspend fun loadTrending() {

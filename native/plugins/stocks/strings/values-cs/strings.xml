@@ -36,6 +36,7 @@
     <string name="no_price">Bez kurzu</string>
     <string name="no_price_reason">Zdroj dat nevrací žádný kurz</string>
     <string name="price_stale">Nepodařilo se aktualizovat, zobrazena poslední cena</string>
+    <string name="prices_wait_until">Zdroj cen je vytížený. Ceny se vrátí v %1$s</string>
     <string name="no_results">Žádné výsledky</string>
     <string name="open">Otevírací cena</string>
     <string name="open_in_browser">Otevřít v prohlížeči</string>

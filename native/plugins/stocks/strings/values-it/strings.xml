@@ -36,6 +36,7 @@
     <string name="no_price">Nessun prezzo</string>
     <string name="no_price_reason">La fonte dati non fornisce alcun prezzo</string>
     <string name="price_stale">Impossibile aggiornare, è mostrato l\'ultimo prezzo</string>
+    <string name="prices_wait_until">La fonte dei prezzi è occupata. I prezzi tornano alle %1$s</string>
     <string name="no_results">Nessun risultato</string>
     <string name="open">Apertura</string>
     <string name="open_in_browser">Apri nel browser</string>

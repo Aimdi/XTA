@@ -36,6 +36,7 @@
     <string name="no_price">価格なし</string>
     <string name="no_price_reason">データ提供元から価格を取得できません</string>
     <string name="price_stale">更新できませんでした。最後の価格を表示しています</string>
+    <string name="prices_wait_until">価格の取得元が混み合っています。%1$s に再開します</string>
     <string name="no_results">結果なし</string>
     <string name="open">始値</string>
     <string name="open_in_browser">ブラウザで開く</string>
