@@ -20,7 +20,7 @@ class BlueskyFollowingTest {
     private val written = mutableMapOf<String, String>()
 
     private val http = FakeAppView { url -> answer(url) }
-    private val client = BlueskyClient(http) { appView }
+    private val client = BlueskyClient(http, clock = { now }) { appView }
 
     /** Accounts the AppView refuses with a 429, and the headers it sends with it. */
     private val limited = mutableSetOf<String>()

@@ -378,4 +378,62 @@ class BlueskyClientTest {
         BlueskyPaging.walk(pauseMillis = 0) { cursor -> empty.follows("x.bsky.social", cursor = cursor) }.toList()
         assertEquals(1, emptyHttp.asked.size, "a page that brings no one ends the walk")
     }
+
+    @Test
+    fun a429ParksAllEndpointsOnThatOriginIsolatesSearchOriginAndResumesAfterReset() = runBlocking {
+        var now = 1_700_000_000_000L
+        var limitPublic = true
+        val http = FakeAppView { url ->
+            when {
+                url.host == "public.api.bsky.app" && limitPublic ->
+                    XResponse(429, "", mapOf("RateLimit-Reset" to listOf("${now / 1000 + 120}")))
+                url.host == "api.bsky.app" -> ok("""{"posts":[${postView("hit")}]}""")
+                url.encodedPath.endsWith("getProfile") -> ok("""{"did":"did:plc:z","handle":"bsky.app"}""")
+                else -> ok("""{"feed":[{"post":${postView("p1")}}]}""")
+            }
+        }
+        val bluesky = BlueskyClient(http, clock = { now })
+
+        val first = assertFailsWith<NetworkRequestException> { bluesky.profile("bsky.app") }
+        assertEquals(429, first.code)
+        assertEquals(java.time.Instant.ofEpochMilli(now + 120_000L), first.retryAt)
+        assertEquals(1, http.asked.size)
+
+        // Another endpoint on public.api.bsky.app fails fast with 0 HTTP calls while parked.
+        limitPublic = false
+        val parked = assertFailsWith<NetworkRequestException> { bluesky.authorFeed("bsky.app") }
+        assertEquals(429, parked.code)
+        assertEquals(first.retryAt, parked.retryAt)
+        assertEquals(1, http.asked.size, "parked origin makes no HTTP call")
+
+        // api.bsky.app (post search) is a separate origin and is not parked.
+        val found = bluesky.searchPosts("hit")
+        assertEquals(listOf("hit"), found.items.map { it.text })
+        assertEquals(2, http.asked.size)
+        assertEquals("api.bsky.app", http.asked.last().host)
+
+        // Once the clock passes the reset deadline, public.api.bsky.app resumes.
+        now += 120_000L
+        assertEquals("bsky.app", bluesky.profile("bsky.app").handle)
+        assertEquals(3, http.asked.size)
+    }
+
+    @Test
+    fun a429ClampsCooldownAndFallsBackToFiveMinutes() = runBlocking {
+        var now = 1_700_000_000_000L
+        val shortHttp = FakeAppView { XResponse(429, "", mapOf("Retry-After" to listOf("2"))) }
+        val shortClient = BlueskyClient(shortHttp, clock = { now })
+        val shortErr = assertFailsWith<NetworkRequestException> { shortClient.profile("bsky.app") }
+        assertEquals(java.time.Instant.ofEpochMilli(now + 10_000L), shortErr.retryAt)
+
+        val longHttp = FakeAppView { XResponse(429, "", mapOf("Retry-After" to listOf("7200"))) }
+        val longClient = BlueskyClient(longHttp, clock = { now })
+        val longErr = assertFailsWith<NetworkRequestException> { longClient.profile("bsky.app") }
+        assertEquals(java.time.Instant.ofEpochMilli(now + 30 * 60 * 1000L), longErr.retryAt)
+
+        val fallbackHttp = FakeAppView { XResponse(429, "") }
+        val fallbackClient = BlueskyClient(fallbackHttp, clock = { now })
+        val fallbackErr = assertFailsWith<NetworkRequestException> { fallbackClient.profile("bsky.app") }
+        assertEquals(java.time.Instant.ofEpochMilli(now + BlueskyClient.DEFAULT_REST_MILLIS), fallbackErr.retryAt)
+    }
 }

@@ -29,11 +29,12 @@ object BlueskyPaging {
      */
     fun <T> walk(pauseMillis: Long = 200, read: suspend (cursor: String?) -> Page<T>): Flow<List<T>> = flow {
         var cursor: String? = null
+        val seen = HashSet<String>()
         while (true) {
             val page = read(cursor)
             emit(page.items)
             val next = page.next
-            if (next.isNullOrEmpty() || next == cursor || page.items.isEmpty()) break
+            if (next.isNullOrEmpty() || page.items.isEmpty() || !seen.add(next)) break
             cursor = next
             delay(pauseMillis)
         }
