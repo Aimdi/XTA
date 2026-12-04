@@ -158,7 +158,8 @@ class WebDavSyncCoordinator(
         if (!localStoreHealthy()) return null
         val lastAttempt = XtaTime.parse(state.lastAttemptAt)
         val now = clock()
-        if (lastAttempt != null && now.epochSecond - lastAttempt.epochSecond < MIN_AUTO_SYNC_GAP.inWholeSeconds) return null
+        // A last attempt in the future (the clock was set back) holds nothing up.
+        if (lastAttempt != null && now.epochSecond - lastAttempt.epochSecond in 0 until MIN_AUTO_SYNC_GAP.inWholeSeconds) return null
         return syncNow(config, settings[DataPrefs.webDavIncludeAccounts])
     }
 
@@ -238,7 +239,15 @@ class WebDavSyncCoordinator(
                         }
                         is BackupRead.Ready -> {
                             val remoteHash = withContext(Dispatchers.Default) { WebDavSync.contentFingerprint(remote.body) }
-                            backup.restore(read.document, includeReadPositions = true)
+                            // The device's own sign-ins stay: the server's copy of one may be the older session.
+                            val skipped = backup.restore(read.document, includeReadPositions = true, keepsSignIns = true)
+                            if (skipped.isNotEmpty()) {
+                                // A store refused its part: what the device now holds lacks it, and sent up it would
+                                // replace the server's whole copy. Nothing is acknowledged, so the next sync merges again.
+                                val failed = WebDavResult(WebDavOutcome.SERVER_ERROR, detail = "Local restore incomplete")
+                                recordFailure(failed)
+                                return SmartSyncResult.Failed(failed)
+                            }
                             sync.acknowledge(config, remote)
                             val mergedBody = backup.export(ExportChoice.everything(includeAccounts = includeAccounts))
                             val mergedHash = withContext(Dispatchers.Default) { WebDavSync.contentFingerprint(mergedBody) }

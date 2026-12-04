@@ -80,8 +80,14 @@ object BackupRestore {
      * [accounts] (its networks' rows, and what the running plugins follow)
      * becomes that plugin's, as XTA's groups read it ([NetworkMembers]).
      */
-    fun session(session: Session, document: BackupDocument, accounts: List<NetworkAccount> = NetworkMembers.accounts(document)): Session {
-        val restored = listOf(::withAccounts, ::withFollows, ::withSearches, ::withGroups).fold(session) { current, step -> step(current, document) }
+    fun session(
+        session: Session,
+        document: BackupDocument,
+        accounts: List<NetworkAccount> = NetworkMembers.accounts(document),
+        keepsSignIns: Boolean = false,
+    ): Session {
+        val signedIn = withAccounts(session, document, keepsSignIns)
+        val restored = listOf(::withFollows, ::withSearches, ::withGroups).fold(signedIn) { current, step -> step(current, document) }
         return withCatchUp(withHomeGroups(withMembers(restored, document, accounts), document), document)
     }
 
@@ -100,10 +106,19 @@ object BackupRestore {
     /** What X keeps by an id a group may hold: the accounts followed, the saved searches. */
     private fun claimedBy(session: Session): Set<String> = session.following.mapTo(HashSet()) { it.id } + session.searches.map { it.query }
 
-    private fun withAccounts(session: Session, document: BackupDocument): Session {
+    /**
+     * The document's X sign-ins beside the device's. One the device has too
+     * is replaced by the document's, as an import the reader chose does; a
+     * sync keeps the device's own ([keepsSignIns]): its session may be the
+     * newer one, and the copy made before a restore holds no sign-ins to go
+     * back to.
+     */
+    private fun withAccounts(session: Session, document: BackupDocument, keepsSignIns: Boolean): Session {
         val rows = document.accounts ?: return session
         val incoming = rows.mapNotNull(::accountOf).associateBy { it.id }
-        return session.copy(accounts = session.accounts.filterNot { it.id in incoming } + incoming.values)
+        if (!keepsSignIns) return session.copy(accounts = session.accounts.filterNot { it.id in incoming } + incoming.values)
+        val held = session.accounts.mapTo(HashSet()) { it.id }
+        return session.copy(accounts = session.accounts + incoming.values.filterNot { it.id in held })
     }
 
     /**

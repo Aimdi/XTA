@@ -98,6 +98,13 @@ data class WebDavConfig(val url: String, val username: String, val password: Str
 
 enum class WebDavOutcome { SUCCESS, NOT_CONFIGURED, INSECURE_URL, UNAUTHORIZED, NOT_FOUND, SERVER_ERROR, NETWORK_ERROR, CONFLICT, UNSAFE_SERVER }
 
+/**
+ * Whether a PUT that ended so may have been stored all the same: no answer
+ * came, or a server error did, which a proxy in front gives (502, 504)
+ * after the server behind it kept the document.
+ */
+internal val WebDavOutcome.mayHaveLanded: Boolean get() = this == WebDavOutcome.NETWORK_ERROR || this == WebDavOutcome.SERVER_ERROR
+
 data class WebDavResult(val outcome: WebDavOutcome, val body: String? = null, val detail: String? = null, val etag: String? = null) {
     val isSuccess: Boolean get() = outcome == WebDavOutcome.SUCCESS
 }
@@ -284,13 +291,13 @@ class WebDavSync(
 
     /** The document as the server holds it when a PUT that got no answer ([sent]) still landed; else null. */
     private suspend fun landed(config: WebDavConfig, sent: WebDavResult, payload: String): WebDavResult? {
-        if (sent.outcome != WebDavOutcome.NETWORK_ERROR) return null
+        if (!sent.outcome.mayHaveLanded) return null
         return download(config).takeIf { it.isSuccess && it.etag != null && it.body == payload }
     }
 
     /** Whether the PUT that failed with [sent] surely left the document [remote] was: the server answered no, or still holds it unchanged. */
     private suspend fun neverLanded(config: WebDavConfig, sent: WebDavResult, remote: WebDavResult): Boolean {
-        if (sent.outcome != WebDavOutcome.NETWORK_ERROR) return true
+        if (!sent.outcome.mayHaveLanded) return true
         val now = download(config)
         return now.isSuccess && now.etag != null && now.etag == remote.etag
     }
@@ -455,6 +462,8 @@ class OkHttpWebDav(client: OkHttpClient = AppProxy.client) : WebDavHttp {
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
         .writeTimeout(30, TimeUnit.SECONDS)
+        // Never sent on from https to plain http: a PUT redirected so would carry the backup, sign-ins and all, in the clear.
+        .followSslRedirects(false)
         .build()
 
     override suspend fun send(method: String, url: HttpUrl, headers: Map<String, String>, body: String?): WebDavResponse =
