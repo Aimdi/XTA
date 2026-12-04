@@ -341,6 +341,7 @@
     <string name="related">Relaterte verk</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Prøv på nytt</string>
+    <string name="load_more">Last inn flere</string>
     <string name="reveal">Vis</string>
     <string name="saucenao_another">Velg et annet bilde</string>
     <string name="saucenao_empty">Ingen Pixiv-verk samsvarer med dette bildet</string>

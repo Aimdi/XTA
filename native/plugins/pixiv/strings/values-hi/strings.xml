@@ -341,6 +341,7 @@
     <string name="related">संबंधित कृतियाँ</string>
     <string name="resolution">%1$d × %2$d पिक्सेल</string>
     <string name="retry">पुनः प्रयास करें</string>
+    <string name="load_more">और लोड करें</string>
     <string name="reveal">दिखाएँ</string>
     <string name="saucenao_another">दूसरी इमेज चुनें</string>
     <string name="saucenao_empty">इस इमेज से मेल खाता कोई Pixiv काम नहीं मिला</string>

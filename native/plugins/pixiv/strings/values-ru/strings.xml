@@ -341,6 +341,7 @@
     <string name="related">Похожие работы</string>
     <string name="resolution">%1$d × %2$d пкс</string>
     <string name="retry">Повторить</string>
+    <string name="load_more">Загрузить ещё</string>
     <string name="reveal">Показать</string>
     <string name="saucenao_another">Выбрать другое изображение</string>
     <string name="saucenao_empty">Нет работ Pixiv, похожих на это изображение</string>

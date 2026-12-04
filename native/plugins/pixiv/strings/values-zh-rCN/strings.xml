@@ -341,6 +341,7 @@
     <string name="related">相关作品</string>
     <string name="resolution">%1$d × %2$d 像素</string>
     <string name="retry">重试</string>
+    <string name="load_more">加载更多</string>
     <string name="reveal">显示</string>
     <string name="saucenao_another">选择其他图片</string>
     <string name="saucenao_empty">没有与这张图片匹配的 Pixiv 作品</string>

@@ -118,7 +118,7 @@ class PixivPagingTest {
         list.refresh()
         list.settled({ it.loaded }) {}
         list.more()
-        list.settled({ !it.loadingMore && it.moreFailed }) {}
+        list.settled({ !it.loadingMore && it.moreFailed && it.stalled }) {}
         assertEquals(listOf(1, 2), list.state.value.items)
         list.retryMore()
         list.settled({ it.items.size == 3 }) {}

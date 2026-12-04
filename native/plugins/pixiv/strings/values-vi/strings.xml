@@ -341,6 +341,7 @@
     <string name="related">Tác phẩm liên quan</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Thử lại</string>
+    <string name="load_more">Tải thêm</string>
     <string name="reveal">Hiện</string>
     <string name="saucenao_another">Chọn ảnh khác</string>
     <string name="saucenao_empty">Không có tác phẩm Pixiv nào khớp với ảnh này</string>

@@ -341,6 +341,7 @@
     <string name="related">관련 작품</string>
     <string name="resolution">%1$d × %2$d픽셀</string>
     <string name="retry">재시도</string>
+    <string name="load_more">더 불러오기</string>
     <string name="reveal">표시</string>
     <string name="saucenao_another">다른 이미지 선택</string>
     <string name="saucenao_empty">이 이미지와 일치하는 Pixiv 작품이 없습니다</string>

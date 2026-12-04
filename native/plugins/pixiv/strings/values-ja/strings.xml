@@ -341,6 +341,7 @@
     <string name="related">関連作品</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">再試行</string>
+    <string name="load_more">さらに読み込む</string>
     <string name="reveal">表示</string>
     <string name="saucenao_another">別の画像を選ぶ</string>
     <string name="saucenao_empty">この画像に一致するPixivの作品はありません</string>

@@ -341,6 +341,7 @@
     <string name="related">Seotud tööd</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Proovi uuesti</string>
+    <string name="load_more">Laadi rohkem</string>
     <string name="reveal">Näita</string>
     <string name="saucenao_another">Vali teine pilt</string>
     <string name="saucenao_empty">Selle pildiga ei sobi ükski Pixivi teos</string>

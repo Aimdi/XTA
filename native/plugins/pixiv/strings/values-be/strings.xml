@@ -341,6 +341,7 @@
     <string name="related">Падобныя працы</string>
     <string name="resolution">%1$d × %2$d пкс</string>
     <string name="retry">Паўтарыць</string>
+    <string name="load_more">Загрузіць яшчэ</string>
     <string name="reveal">Паказаць</string>
     <string name="saucenao_another">Выбраць іншы відарыс</string>
     <string name="saucenao_empty">Няма твораў Pixiv, падобных да гэтага відарыса</string>

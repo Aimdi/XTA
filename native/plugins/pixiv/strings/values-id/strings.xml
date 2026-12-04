@@ -341,6 +341,7 @@
     <string name="related">Karya terkait</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Ulang</string>
+    <string name="load_more">Muat lebih banyak</string>
     <string name="reveal">Tampilkan</string>
     <string name="saucenao_another">Pilih gambar lain</string>
     <string name="saucenao_empty">Tidak ada karya Pixiv yang cocok dengan gambar ini</string>

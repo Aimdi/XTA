@@ -341,6 +341,7 @@
     <string name="related">Obres relacionades</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Reintentar</string>
+    <string name="load_more">Carrega\'n més</string>
     <string name="reveal">Mostra</string>
     <string name="saucenao_another">Tria una altra imatge</string>
     <string name="saucenao_empty">Cap obra de Pixiv no coincideix amb aquesta imatge</string>

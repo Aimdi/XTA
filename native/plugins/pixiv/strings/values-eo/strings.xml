@@ -341,6 +341,7 @@
     <string name="related">Rilataj verkoj</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Reprovi</string>
+    <string name="load_more">Ŝargi pli</string>
     <string name="reveal">Montri</string>
     <string name="saucenao_another">Elekti alian bildon</string>
     <string name="saucenao_empty">Neniu verko de Pixiv kongruas kun ĉi tiu bildo</string>

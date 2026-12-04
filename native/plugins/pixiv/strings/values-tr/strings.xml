@@ -341,6 +341,7 @@
     <string name="related">İlgili eserler</string>
     <string name="resolution">%1$d × %2$d piksel</string>
     <string name="retry">Yeniden dene</string>
+    <string name="load_more">Daha fazla yükle</string>
     <string name="reveal">Göster</string>
     <string name="saucenao_another">Başka bir görsel seç</string>
     <string name="saucenao_empty">Bu görselle eşleşen Pixiv eseri yok</string>

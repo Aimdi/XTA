@@ -341,6 +341,7 @@
     <string name="related">Lucrări asemănătoare</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Reîncercați</string>
+    <string name="load_more">Încarcă mai multe</string>
     <string name="reveal">Afișează</string>
     <string name="saucenao_another">Alege altă imagine</string>
     <string name="saucenao_empty">Nicio lucrare Pixiv nu se potrivește cu această imagine</string>

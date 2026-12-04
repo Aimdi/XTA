@@ -341,6 +341,7 @@
     <string name="related">Lotutako lanak</string>
     <string name="resolution">%1$d × %2$d px</string>
     <string name="retry">Saiatu berriro</string>
+    <string name="load_more">Kargatu gehiago</string>
     <string name="reveal">Erakutsi</string>
     <string name="saucenao_another">Aukeratu beste irudi bat</string>
     <string name="saucenao_empty">Ez dago irudi honekin bat datorren Pixiv lanik</string>
