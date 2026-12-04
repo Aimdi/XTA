@@ -155,10 +155,17 @@ class TickerQuoteCache(
         }
     }
 
-    /** Pull-to-refresh and a row's retry: forget when [symbols] were asked for, and ask again; a row without data shows it loads. */
+    /**
+     * Pull-to-refresh and a row's retry: forget when [symbols] were asked
+     * for and that their lookup failed, and ask again now, of a host resting
+     * after a refusal too ([TickerClient.askAgain]): the reader asked, so
+     * the answer is the host's, not a memory of its last one. A row without
+     * data shows it loads.
+     */
     suspend fun refresh(symbols: Iterable<String>) {
         val keys = symbols.map { it.uppercase() }
         keys.forEach(freshness::forget)
+        client.askAgain()
         state.update { it.copy(failed = it.failed - keys.toSet()) }
         ensure(keys)
     }

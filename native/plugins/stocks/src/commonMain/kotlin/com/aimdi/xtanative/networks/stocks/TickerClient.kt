@@ -6,6 +6,7 @@ import com.aimdi.xtanative.core.repairs.RepairSlot
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.networks.Page
 import java.time.Duration
+import kotlinx.coroutines.delay
 import okhttp3.HttpUrl
 
 /** What a ticker page shows above its posts: the chart of the range picked, and today's quote for the key figures. */
@@ -19,6 +20,12 @@ data class TickerPage(val chart: TickerQuote, val day: TickerQuote?)
  * of Yahoo last, so the stocks keep Yahoo's budget; [coinSources] replaces
  * the exchanges, and an empty list leaves coins to Yahoo alone.
  *
+ * Yahoo turns requests away in bursts (429, a 5xx): a read is then tried on
+ * its second host and, after [retryWait], once more. When that fails too
+ * Yahoo rests as the exchanges do ([PriceSourceHealth]): quotes asked for
+ * meanwhile fail at once instead of adding to what it refuses, until the
+ * rest ends or the reader asks again themselves ([askAgain]).
+ *
  * A read fails with a [com.aimdi.xtanative.networks.NetworkRequestException]
  * when a host refuses, an [java.io.IOException] when none answers, and a
  * [TickerException] for what no single answer says (no candidate name
@@ -27,7 +34,7 @@ data class TickerPage(val chart: TickerQuote, val day: TickerQuote?)
 class TickerClient(
     private val http: XHttp,
     coinSources: List<CoinSource>? = null,
-    health: PriceSourceHealth = PriceSourceHealth.shared,
+    private val health: PriceSourceHealth = PriceSourceHealth.shared,
     /**
      * A browser-ish agent: the host refuses an empty one. XTA can repair it
      * (`stocks.user_agent`), so it is read at each request: a repair
@@ -35,6 +42,8 @@ class TickerClient(
      */
     private val userAgent: () -> String = { DEFAULT_USER_AGENT },
     private val timeout: Duration = PriceHttp.TIMEOUT,
+    /** How long a read waits before its last try of a Yahoo too busy to answer. */
+    private val retryWait: Duration = RETRY_WAIT,
 ) {
     private val coins = CoinSourceChain(
         coinSources ?: listOf(CoinbaseSource(http, userAgent, timeout), KrakenSource(http, userAgent, timeout), BinanceSource(http, userAgent, timeout)),
@@ -116,12 +125,52 @@ class TickerClient(
         return if (window == null) yahoo(candidate, url) else coins.chart(candidate, window) { yahoo(candidate, url) }
     }
 
-    private suspend fun yahoo(symbol: String, url: HttpUrl): TickerQuote =
-        YahooFinance.quote(get(url), symbol) ?: throw TickerException(TickerErrorKind.BAD_RESPONSE, "No price history in the response for $symbol")
+    /**
+     * The reader asked for prices themselves (a row's Retry, a pull, a page
+     * opened): Yahoo is asked now even if it was resting after a refusal.
+     */
+    fun askAgain() = health.wake(PriceHosts.YAHOO)
 
-    private suspend fun get(url: HttpUrl): J = PriceHttp.getJson(http, url, PriceHosts.YAHOO, userAgent(), timeout)
+    /**
+     * [symbol]'s chart from Yahoo, unless it rests after a refusal. An
+     * answer, "no such symbol" included, ends its rest; every attempt
+     * refused ([get]) starts one. Only the charts count: they are what the
+     * lists and the feed ask for by the dozen, while a search is one read
+     * the reader typed.
+     */
+    private suspend fun yahoo(symbol: String, url: HttpUrl): TickerQuote {
+        if (health.resting(PriceHosts.YAHOO)) throw TickerException(TickerErrorKind.UNAVAILABLE, "${PriceHosts.YAHOO} is resting after a refusal")
+        val asked = priceResult { get(url) }
+        val error = asked.exceptionOrNull()
+        when {
+            error == null || error.tickerKind == TickerErrorKind.NOT_FOUND -> health.answered(PriceHosts.YAHOO)
+            PriceHttp.busy(error) -> health.refused(PriceHosts.YAHOO)
+        }
+        return YahooFinance.quote(asked.getOrThrow(), symbol) ?: throw TickerException(TickerErrorKind.BAD_RESPONSE, "No price history in the response for $symbol")
+    }
+
+    /**
+     * [url]'s JSON from Yahoo, each of [YahooFinance.attempts] in turn while
+     * it is too busy to answer ([PriceHttp.busy]), the last after
+     * [retryWait]; any other failure is thrown at once.
+     */
+    private suspend fun get(url: HttpUrl): J {
+        val attempts = YahooFinance.attempts(url)
+        var last: Throwable? = null
+        for ((index, attempt) in attempts.withIndex()) {
+            if (index == attempts.lastIndex) delay(retryWait.toMillis())
+            val asked = priceResult { PriceHttp.getJson(http, attempt, PriceHosts.YAHOO, userAgent(), timeout) }
+            val error = asked.exceptionOrNull() ?: return asked.getOrThrow()
+            if (!PriceHttp.busy(error)) throw error
+            last = error
+        }
+        throw last!!
+    }
 
     companion object {
+        /** How long a read waits before its last try of a Yahoo too busy to answer: its bursts of 429 pass within a second or two. */
+        val RETRY_WAIT: Duration = Duration.ofMillis(1200)
+
         /** The agent XTA ships for the price hosts. */
         const val DEFAULT_USER_AGENT = "Mozilla/5.0 (Android) XTA"
 

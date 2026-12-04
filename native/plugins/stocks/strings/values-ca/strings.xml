@@ -92,4 +92,5 @@
     <string name="year_low">Mín. 52 set.</string>
     <string name="all_tickers">Tots</string>
     <string name="live_tickers">En directe · tickers: %1$d</string>
+    <string name="prices_under_posts">Mostra els preus sota les publicacions</string>
 </resources>

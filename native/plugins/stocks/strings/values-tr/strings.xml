@@ -90,4 +90,5 @@
     <string name="year_low">52H en düşük</string>
     <string name="all_tickers">Tümü</string>
     <string name="live_tickers">Canlı · sembol: %1$d</string>
+    <string name="prices_under_posts">Fiyatları gönderilerin altında göster</string>
 </resources>

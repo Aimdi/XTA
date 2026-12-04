@@ -88,4 +88,5 @@
     <string name="year_low">52週安値</string>
     <string name="all_tickers">すべて</string>
     <string name="live_tickers">ライブ · ティッカー %1$d件</string>
+    <string name="prices_under_posts">投稿の下に価格を表示</string>
 </resources>

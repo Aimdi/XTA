@@ -33,6 +33,16 @@ data class TickerNewsItem(val title: String, val url: String? = null, val publis
 object YahooFinance {
     const val HOST = "query1.finance.yahoo.com"
 
+    /** The same endpoints on Yahoo's other front, which often answers while [HOST] turns requests away. */
+    const val SECOND_HOST = "query2.finance.yahoo.com"
+
+    /**
+     * Where a read of [url] is tried, in order: [HOST], [SECOND_HOST] when
+     * the first is too busy to answer, and [HOST] once more
+     * ([TickerClient] waits before that last one).
+     */
+    fun attempts(url: HttpUrl): List<HttpUrl> = listOf(HOST, SECOND_HOST, HOST).map { url.newBuilder().host(it).build() }
+
     /**
      * The chart of [symbol] (upper-cased, one path segment, so `^NDX` goes
      * out encoded once as `%5ENDX`). [includePrePost] adds the pre-market and

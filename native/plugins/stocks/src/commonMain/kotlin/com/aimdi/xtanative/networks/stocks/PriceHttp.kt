@@ -89,6 +89,13 @@ class PriceSourceHealth(private val now: () -> Instant = Instant::now) {
         restUntil[source] = now().plus(Duration.ofMinutes(minutes))
     }
 
+    /**
+     * Ends [source]'s rest without forgetting its refusals: the reader asked
+     * again themselves (a row's Retry, a pull), so it is asked now, and rests
+     * longer if it refuses once more.
+     */
+    fun wake(source: String): Unit = synchronized(lock) { restUntil.remove(source) }
+
     /** One answer ends the rest and forgets the refusals. */
     fun answered(source: String): Unit = synchronized(lock) {
         refusals.remove(source)
@@ -127,6 +134,13 @@ internal object PriceHttp {
         if (response.code != 200) throw NetworkRequestException(host, response.code, "HTTP ${response.code} for ${url.host}${url.encodedPath}")
         return strictJson(response.body) ?: throw TickerException(TickerErrorKind.BAD_RESPONSE, "Response from ${url.host} was not JSON")
     }
+
+    /**
+     * Whether [error] is a host too busy to answer (429, or a 5xx): it says
+     * nothing about what was asked for, so the same read may be answered a
+     * moment later or by the host's other front.
+     */
+    fun busy(error: Throwable): Boolean = error is NetworkRequestException && (error.code == 429 || error.code in 500..599)
 
     /** [text] as JSON, read strictly as XTA's jsonDecode reads it; null when it is not JSON. */
     fun strictJson(text: String): J? = runCatching { Json.parseToJsonElement(text) }.getOrNull()?.let(::J)

@@ -88,4 +88,5 @@
     <string name="year_low">Đáy 52 tuần</string>
     <string name="all_tickers">Tất cả</string>
     <string name="live_tickers">Trực tiếp · mã: %1$d</string>
+    <string name="prices_under_posts">Hiện giá bên dưới bài đăng</string>
 </resources>

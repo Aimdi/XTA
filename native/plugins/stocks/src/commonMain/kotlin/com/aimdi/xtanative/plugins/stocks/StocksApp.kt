@@ -50,6 +50,9 @@ internal class StocksApp(val host: PluginHost) {
     val chart: StateFlow<Boolean> = host.settings.observe(StocksPrefs.tickerChart).stateIn(scope, SharingStarted.Eagerly, StocksPrefs.tickerChart.default)
     val foldSignals: StateFlow<Boolean> = host.settings.observe(StocksPrefs.foldSignalPosts).stateIn(scope, SharingStarted.Eagerly, StocksPrefs.foldSignalPosts.default)
 
+    /** Whether the price strip is drawn under X posts that name tickers: the reader's "Show prices under posts". */
+    val strips: StateFlow<Boolean> = host.settings.observe(StocksPrefs.pricesUnderPosts).stateIn(scope, SharingStarted.Eagerly, StocksPrefs.pricesUnderPosts.default)
+
     private val folds = MutableStateFlow<Map<String, Boolean>>(emptyMap())
 
     /** What the reader chose per signal-group post, folded or open; one they did not touch follows the setting. */
@@ -80,6 +83,8 @@ internal class StocksApp(val host: PluginHost) {
     fun fold(id: String, folded: Boolean) = folds.update { it + (id to folded) }
 
     fun toggleChart() = launch { host.settings.set(StocksPrefs.tickerChart, !chart.value) }
+
+    fun toggleStrips() = launch { host.settings.set(StocksPrefs.pricesUnderPosts, !strips.value) }
 
     fun toggleFoldSignals() = launch { host.settings.set(StocksPrefs.foldSignalPosts, !foldSignals.value) }
 

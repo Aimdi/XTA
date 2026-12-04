@@ -92,4 +92,5 @@
     <string name="year_low">Bas 52 sem.</string>
     <string name="all_tickers">Tous</string>
     <string name="live_tickers">En direct · tickers : %1$d</string>
+    <string name="prices_under_posts">Afficher les cours sous les publications</string>
 </resources>

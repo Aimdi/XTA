@@ -2,6 +2,7 @@ package com.aimdi.xtanative.networks.stocks
 
 import com.aimdi.xtanative.core.repairs.Repairs
 import java.io.File
+import java.time.Duration
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
@@ -44,7 +45,7 @@ class StocksRepairsTest {
     fun aRepairPublishedMeanwhileReachesTheNextRequest(): Unit = runBlocking {
         var published = emptyMap<String, String>()
         val http = FakeHttp { answer(fixture("yahoo_trending.json")) }
-        val client = TickerClient(http, coinSources = emptyList(), health = PriceSourceHealth(), userAgent = { TickerClient.USER_AGENT_SLOT.valueIn(published) })
+        val client = TickerClient(http, coinSources = emptyList(), health = PriceSourceHealth(), retryWait = Duration.ZERO, userAgent = { TickerClient.USER_AGENT_SLOT.valueIn(published) })
 
         client.fetchTrending()
         published = mapOf("stocks.user_agent" to "Mozilla/5.0 (Linux) XTA")
