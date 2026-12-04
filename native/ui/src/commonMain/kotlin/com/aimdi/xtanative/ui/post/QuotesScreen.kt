@@ -96,6 +96,7 @@ class QuotesViewModel(private val graph: AppGraph, private val id: String) : Vie
     val ui: StateFlow<QuotesUi> = state.asStateFlow()
     private val people = PeoplePaging()
     private var quotesJob: Job? = null
+    private var repostersJob: Job? = null
     private var quotesAsked = false
     private var repostersAsked = false
 
@@ -130,17 +131,29 @@ class QuotesViewModel(private val graph: AppGraph, private val id: String) : Vie
         if (cursor == null) quotesJob?.cancel()
         quotesJob = viewModelScope.launch {
             setQuotes { if (cursor == null) Paged() else it.copy(loadingMore = true, moreProblem = null) }
+            val known = if (cursor == null) HashSet() else state.value.quotes.items.mapTo(HashSet()) { it.id }
+            var currentCursor = cursor
+            var fresh = emptyList<XThread>()
+            var looked = 0
             try {
-                val page = graph.client.quotes(id, cursor, Sorts.quoteOrder(state.value.quoteSort))
-                graph.posts.remember(page.threads)
+                do {
+                    val page = graph.client.quotes(id, currentCursor, Sorts.quoteOrder(state.value.quoteSort))
+                    graph.posts.remember(page.threads)
+                    fresh = page.threads.filter { it.id !in known }
+                    val next = page.bottomCursor?.takeIf { it.isNotEmpty() && it != currentCursor }
+                    currentCursor = next
+                    if (cursor != null) setQuotes { it.copy(cursor = next) }
+                    looked++
+                } while (fresh.isEmpty() && currentCursor != null && looked < MAX_EMPTY_PAGES)
+                val nextCursor = currentCursor?.takeIf { fresh.isNotEmpty() || looked < MAX_EMPTY_PAGES }
                 setQuotes { paged ->
-                    val known = paged.items.mapTo(HashSet()) { it.id }
-                    val fresh = page.threads.filter { it.id !in known }
+                    val existing = paged.items.mapTo(HashSet()) { it.id }
+                    val added = fresh.filter { it.id !in existing }
                     paged.copy(
-                        items = paged.items + fresh,
+                        items = paged.items + added,
                         loading = false,
                         loadingMore = false,
-                        cursor = page.bottomCursor.takeIf { fresh.isNotEmpty() && it != cursor },
+                        cursor = nextCursor,
                     )
                 }
             } catch (error: CancellationException) {
@@ -153,7 +166,8 @@ class QuotesViewModel(private val graph: AppGraph, private val id: String) : Vie
 
     fun loadReposters(cursor: String? = null) {
         if (cursor != null && (state.value.reposters.loadingMore || state.value.reposters.loading)) return
-        viewModelScope.launch {
+        if (cursor == null) repostersJob?.cancel()
+        repostersJob = viewModelScope.launch {
             if (cursor == null) people.reset()
             setReposters { if (cursor == null) Paged() else it.copy(loadingMore = true, moreProblem = null) }
             try {
@@ -186,6 +200,10 @@ class QuotesViewModel(private val graph: AppGraph, private val id: String) : Vie
     private fun setQuotes(change: (Paged<XThread>) -> Paged<XThread>) = state.update { it.copy(quotes = change(it.quotes)) }
 
     private fun setReposters(change: (Paged<XUser>) -> Paged<XUser>) = state.update { it.copy(reposters = change(it.reposters)) }
+
+    private companion object {
+        const val MAX_EMPTY_PAGES = 3
+    }
 }
 
 /** The two tabs X shows behind a post's repost count: who quoted it and who reposted it. [reposters] opens on the second. */
@@ -234,7 +252,7 @@ private fun QuotesList(state: QuotesUi, vm: QuotesViewModel, actions: PostAction
     val quotes = state.quotes
     LaunchedEffect(vm) { vm.showQuotes() }
     rememberReadRecovery(quotes.retryable, quotes.loading || quotes.loadingMore, vm::retryQuotes)
-    PageMore(list, quotes.items.size) { quotes.cursor?.let(vm::loadQuotes) }
+    PageMore(list, quotes.items.size, quotes.loading, quotes.cursor, enabled = quotes.moreProblem == null) { quotes.cursor?.let(vm::loadQuotes) }
     val layout = rememberFeedLayout(quotes.items)
     SharedFeedPlayer {
         WithReadingColumn(padding, list) { column ->
@@ -256,7 +274,7 @@ private fun RepostersList(state: QuotesUi, vm: QuotesViewModel, actions: PostAct
     val reposters = state.reposters
     LaunchedEffect(vm) { vm.showReposters() }
     rememberReadRecovery(reposters.retryable, reposters.loading || reposters.loadingMore, vm::retryReposters)
-    PageMore(list, reposters.items.size) { reposters.cursor?.let(vm::loadReposters) }
+    PageMore(list, reposters.items.size, reposters.loading, reposters.cursor, enabled = reposters.moreProblem == null) { reposters.cursor?.let(vm::loadReposters) }
     val options = Sorts.reposterSorts(reposters.items)
     val sort = Sorts.effective(state.reposterSort, options)
     val people = remember(reposters.items, sort) { Sorts.sortReposters(reposters.items, sort) }
@@ -313,14 +331,21 @@ private fun <T> androidx.compose.foundation.lazy.LazyListScope.listState(
 
 /** Asks for the next page as the list nears its end. */
 @Composable
-internal fun PageMore(list: LazyListState, size: Int, more: () -> Unit) {
+internal fun PageMore(
+    list: LazyListState,
+    size: Int,
+    loading: Boolean = false,
+    cursor: String? = null,
+    enabled: Boolean = true,
+    more: () -> Unit,
+) {
     val nearEnd by remember(list) {
         derivedStateOf {
             val info = list.layoutInfo
             info.totalItemsCount > 0 && (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 5
         }
     }
-    LaunchedEffect(nearEnd, size) { if (nearEnd) more() }
+    LaunchedEffect(nearEnd, size, loading, cursor, enabled) { if (nearEnd && enabled) more() }
 }
 
 @Composable

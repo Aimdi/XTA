@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.ui.profile
 
 import androidx.lifecycle.viewModelScope
+import com.aimdi.xtanative.core.x.model.XMedia
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.core.x.model.XThread
 import com.aimdi.xtanative.core.x.model.XTimelinePage
@@ -13,6 +14,10 @@ import java.time.Instant
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
@@ -41,12 +46,18 @@ class ProfileViewModelTest {
         @Volatile
         var postsAnswer: suspend (String, String?) -> XTimelinePage = { _, _ -> XTimelinePage(emptyList(), null, null) }
 
+        @Volatile
+        var repliesAnswer: suspend (String, String?) -> XTimelinePage = { _, _ -> XTimelinePage(emptyList(), null, null) }
+
+        @Volatile
+        var mediaAnswer: suspend (String, String?) -> XTimelinePage = { _, _ -> XTimelinePage(emptyList(), null, null) }
+
         override suspend fun profile(screenName: String) = profileAnswer(screenName)
         override suspend fun profileById(userId: String) = profileAnswer(userId)
         override suspend fun userPosts(userId: String, cursor: String?) = postsAnswer(userId, cursor)
         override suspend fun userReposts(userId: String, cursor: String?) = XTimelinePage(emptyList(), null, null)
-        override suspend fun userReplies(userId: String, cursor: String?) = XTimelinePage(emptyList(), null, null)
-        override suspend fun userMedia(userId: String, cursor: String?) = XTimelinePage(emptyList(), null, null)
+        override suspend fun userReplies(userId: String, cursor: String?) = repliesAnswer(userId, cursor)
+        override suspend fun userMedia(userId: String, cursor: String?) = mediaAnswer(userId, cursor)
     }
 
     private fun withGraph(test: suspend (AppGraph, File) -> Unit) = runBlocking {
@@ -134,5 +145,92 @@ class ProfileViewModelTest {
         withTimeout(10_000) { second.ui.first { it.user?.id == maya.id } }
         second.viewModelScope.cancel()
         gate.cancel()
+    }
+
+    @Test
+    fun aFailedLoadMoreOnPostsSurfacesTheProblemAndRetriesCleanly() = withGraph { graph, _ ->
+        var failSecond = true
+        val reads = Reads().apply {
+            profileAnswer = { maya to emptyList() }
+            postsAnswer = { _, cursor ->
+                when (cursor) {
+                    null -> page("10", next = "c2")
+                    "c2" -> if (failSecond) throw IOException("transient") else page("9", next = null)
+                    else -> page()
+                }
+            }
+        }
+        val vm = ProfileViewModel(graph, "maya", reads = reads)
+        withTimeout(10_000) { vm.ui.first { it.of(ProfileTab.POSTS).loaded } }
+
+        vm.loadMore()
+        val failed = withTimeout(10_000) { vm.ui.first { it.of(ProfileTab.POSTS).moreProblem != null } }
+        assertNotNull(failed.of(ProfileTab.POSTS).moreProblem, "loadMore failure on Posts (All) must surface")
+
+        failSecond = false
+        vm.loadMore()
+        val recovered = withTimeout(10_000) { vm.ui.first { it.of(ProfileTab.POSTS).threads.map(XThread::id) == listOf("10", "9") } }
+        assertNull(recovered.of(ProfileTab.POSTS).moreProblem)
+        assertFalse(recovered.of(ProfileTab.POSTS).hasMore)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun anOverlappingPageWithANewCursorDoesNotEndRepliesPagination() = withGraph { graph, _ ->
+        val reads = Reads().apply {
+            profileAnswer = { maya to emptyList() }
+            repliesAnswer = { _, cursor ->
+                when (cursor) {
+                    null -> page("10", next = "c2")
+                    "c2" -> page("10", next = "c3")
+                    "c3" -> page("9", next = "c4")
+                    else -> page()
+                }
+            }
+        }
+        val vm = ProfileViewModel(graph, "maya", openingTab = ProfileTab.REPLIES, reads = reads)
+        withTimeout(10_000) { vm.ui.first { it.of(ProfileTab.REPLIES).loaded } }
+
+        vm.loadMore()
+        val ui = withTimeout(10_000) { vm.ui.first { it.of(ProfileTab.REPLIES).threads.map(XThread::id) == listOf("10", "9") } }
+        assertTrue(ui.of(ProfileTab.REPLIES).hasMore)
+        vm.viewModelScope.cancel()
+    }
+
+    @Test
+    fun mediaTabRetriesAfterFailureAndPaginates() = withGraph { graph, _ ->
+        fun photo(id: String) = XThread(
+            id,
+            listOf(XPost(id, maya, at, "photo $id", media = listOf(XMedia(XMedia.Kind.PHOTO, "https://pbs.twimg.com/media/$id.jpg", 800, 600)))),
+        )
+        var failFirst = true
+        val reads = Reads().apply {
+            profileAnswer = { maya to emptyList() }
+            mediaAnswer = { _, cursor ->
+                when (cursor) {
+                    null -> if (failFirst) throw IOException("transient") else XTimelinePage(listOf(photo("1")), bottomCursor = "m2", topCursor = null)
+                    "m2" -> XTimelinePage(listOf(photo("2")), bottomCursor = null, topCursor = null)
+                    else -> page()
+                }
+            }
+        }
+        val vm = ProfileViewModel(graph, "maya", reads = reads)
+        withTimeout(10_000) { vm.ui.first { it.complete } }
+
+        vm.select(ProfileTab.MEDIA)
+        val failed = withTimeout(10_000) { vm.ui.first { it.of(ProfileTab.MEDIA).problem != null } }
+        assertFalse(failed.of(ProfileTab.MEDIA).loaded)
+
+        failFirst = false
+        vm.select(ProfileTab.MEDIA)
+        val loaded = withTimeout(10_000) { vm.ui.first { it.of(ProfileTab.MEDIA).loaded } }
+        assertEquals(listOf("1"), loaded.of(ProfileTab.MEDIA).tiles.map { it.post.id })
+        assertTrue(loaded.of(ProfileTab.MEDIA).hasMore)
+
+        vm.loadMore()
+        val more = withTimeout(10_000) { vm.ui.first { it.of(ProfileTab.MEDIA).tiles.size == 2 } }
+        assertEquals(listOf("1", "2"), more.of(ProfileTab.MEDIA).tiles.map { it.post.id })
+        assertFalse(more.of(ProfileTab.MEDIA).hasMore)
+        vm.viewModelScope.cancel()
     }
 }

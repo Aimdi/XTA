@@ -164,9 +164,31 @@ class XClientTest {
     fun aProfileTabOrThreadAnsweredWithOnlyXsErrorsIsAnErrorNotEmpty() = runBlocking {
         val errors = """{"errors":[{"message":"Timeout: Unspecified","code":29}]}"""
         val reader = client(FakeX { _, _ -> XResponse(200, errors) }, listOf(account("a")))
-        listOf<suspend () -> Unit>({ reader.userPosts("42") }, { reader.userReplies("42") }, { reader.userMedia("42") }, { reader.conversation("1") }).forEach { read ->
+        listOf<suspend () -> Unit>(
+            { reader.userPosts("42") },
+            { reader.userReplies("42") },
+            { reader.userMedia("42") },
+            { reader.conversation("1") },
+            { reader.homeTimeline(account("a")) },
+            { reader.search("from:nasa") },
+            { reader.following("42") },
+            { reader.followers("42") },
+            { reader.reposters("1") },
+            { reader.searchUsers("nasa") },
+            { reader.listMembers("99") },
+            { reader.community("100") },
+            { reader.communityPosts("100") },
+            { reader.communityMembers("100") },
+            { reader.searchCommunities("space") },
+        ).forEach { read ->
             assertEquals(29, assertFailsWith<XAnswerException> { read() }.errorCode)
         }
+        val emptyInstructions = """{"data":{"user":{"result":{"timeline":{"timeline":{"instructions":[]}}}}},"errors":[{"message":"Timeout: Unspecified","code":29}]}"""
+        val emptyReader = client(FakeX { _, _ -> XResponse(200, emptyInstructions) }, listOf(account("a")))
+        assertEquals(29, assertFailsWith<XAnswerException> { emptyReader.userMedia("42") }.errorCode)
+        assertEquals(29, assertFailsWith<XAnswerException> { emptyReader.userPosts("42") }.errorCode)
+        assertEquals(29, assertFailsWith<XAnswerException> { emptyReader.following("42") }.errorCode)
+
         val gone = client(FakeX { _, _ -> XResponse(200, """{"errors":[{"message":"_Missing: No status found with that ID.","code":144}]}""") }, listOf(account("a")))
         assertTrue(gone.conversation("1").threads.isEmpty(), "a deleted post's thread stays empty")
     }

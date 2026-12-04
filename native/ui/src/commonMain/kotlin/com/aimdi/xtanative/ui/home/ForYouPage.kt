@@ -148,7 +148,7 @@ private fun ForYouList(state: ForYouUi, vm: ForYouViewModel, actions: PostAction
     val nearEnd by rememberNearEnd(list)
     // Again once a refresh is over: one held for the reader leaves the list as it was, and a next page asked meanwhile waited.
     LaunchedEffect(nearEnd, state.threads.size, state.hasMore, state.refreshing) {
-        if (nearEnd) vm.loadMore()
+        if (nearEnd && state.moreProblem == null) vm.loadMore()
     }
     val layout = rememberFeedLayout(state.threads)
     val divider = state.divider

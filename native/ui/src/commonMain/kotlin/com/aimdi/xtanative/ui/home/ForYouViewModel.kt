@@ -223,7 +223,7 @@ class ForYouViewModel(
         return action
     }
 
-    /** The next page under what is shown; a page that brings nothing new ends the feed. */
+    /** The next page under what is shown, stepping past a few filtered or overlapping pages before ending. */
     fun loadMore() {
         val shape = shape ?: return
         val from = cursor
@@ -232,26 +232,45 @@ class ForYouViewModel(
         val run = resets
         viewModelScope.launch {
             state.update { it.copy(loadingMore = true, moreProblem = null) }
-            val page = try {
-                read(shape, from)
+            val known = now.threads.mapTo(HashSet()) { it.id }
+            var currentCursor: String? = from
+            var lastPage = ForYouPage(emptyList(), null)
+            var fresh = emptyList<XThread>()
+            var looked = 0
+            try {
+                do {
+                    val page = read(shape, currentCursor)
+                    if (run != resets) {
+                        state.update { it.copy(loadingMore = false) }
+                        return@launch
+                    }
+                    lastPage = page
+                    fresh = page.threads.filter { it.id !in known }
+                    val next = page.next?.takeIf { it.isNotEmpty() && it != currentCursor }
+                    currentCursor = next
+                    cursor = next
+                    looked++
+                } while (fresh.isEmpty() && currentCursor != null && looked < MAX_EMPTY_PAGES)
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Throwable) {
-                state.update { it.copy(loadingMore = false, moreProblem = Problem.of(error)) }
+                if (run == resets) state.update { it.copy(loadingMore = false, moreProblem = Problem.of(error)) }
                 return@launch
             }
-            if (run != resets) {
-                state.update { it.copy(loadingMore = false) }
-                return@launch
-            }
-            val step = stops.page(page.threads, first = false, isSeen = null, hasMore = page.next != null)
+            val next = currentCursor
+            val step = stops.page(lastPage.threads, first = false, isSeen = null, hasMore = next != null)
             stops = step.stops
-            cursor = page.next
+            cursor = next
             graph.posts.remember(step.shown)
             state.update {
                 val threads = ForYouRules.appended(it.threads, step.shown)
                 val grew = threads.size > it.threads.size
-                it.copy(threads = threads, loadingMore = false, hasMore = grew && page.next != null && stops.pause == null, paused = stops.pause != null)
+                it.copy(
+                    threads = threads,
+                    loadingMore = false,
+                    hasMore = (grew || looked < MAX_EMPTY_PAGES) && next != null && stops.pause == null,
+                    paused = stops.pause != null,
+                )
             }
         }
     }
@@ -287,5 +306,6 @@ class ForYouViewModel(
     companion object {
         /** Coalesces rapid account or settings toggles into a single For you reload. */
         const val CHANGE_DEBOUNCE_MILLIS = 600L
+        private const val MAX_EMPTY_PAGES = 3
     }
 }

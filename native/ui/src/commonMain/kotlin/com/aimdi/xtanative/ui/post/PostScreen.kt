@@ -142,7 +142,9 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
             info.totalItemsCount > 0 && (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 4
         }
     }
-    LaunchedEffect(nearEnd, state.replies.size) { if (nearEnd) vm.loadMore() }
+    LaunchedEffect(nearEnd, state.loading, state.cursor, state.replies.size) {
+        if (nearEnd && state.moreProblem == null) vm.loadMore()
+    }
 
     // Ctrl+F finds in the post, what it answers and its replies (the desktop's find bar).
     val findPrefs = rememberPostPrefs()

@@ -101,4 +101,37 @@ class MergedTimelineTest {
         assertTrue(timeline.state().chunks[1].failed)
         assertEquals(1, timeline.progress.value.failed)
     }
+
+    @Test
+    fun anEmptyPageWithAFreshCursorIsSteppedPastInsteadOfEndingTheSource() = runBlocking {
+        val a = Source("a") { cursor ->
+            when (cursor) {
+                null -> page(thread(100), next = "c2")
+                "c2" -> XTimelinePage(emptyList(), bottomCursor = "c3", topCursor = null)
+                "c3" -> page(thread(80), next = "c4")
+                else -> page()
+            }
+        }
+        val timeline = MergedTimeline(listOf(a.timeline), pageSize = 1)
+        assertEquals(listOf("100"), ids(timeline.first().threads))
+        val next = timeline.more()
+        assertEquals(listOf("80"), ids(next.threads))
+        assertTrue(next.hasMore)
+        assertEquals(listOf(null, "c2", "c3"), a.reads)
+    }
+
+    @Test
+    fun aRepeatedCursorEndsTheSource() = runBlocking {
+        val a = Source("a") { cursor ->
+            when (cursor) {
+                null -> page(thread(100), next = "same")
+                else -> page(thread(100), next = "same")
+            }
+        }
+        val timeline = MergedTimeline(listOf(a.timeline), pageSize = 1)
+        timeline.first()
+        val next = timeline.more()
+        assertEquals(false, next.hasMore)
+        assertEquals(listOf(null, "same"), a.reads)
+    }
 }

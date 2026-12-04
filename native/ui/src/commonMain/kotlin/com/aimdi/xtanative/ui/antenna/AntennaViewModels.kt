@@ -123,9 +123,11 @@ class AntennaFeedViewModel(private val graph: AppGraph, private val id: String) 
         val followed = AntennaFeed.followedIds(graph.sessions.state.value)
         posts.start(viewModelScope) { cursor ->
             if (query.isEmpty()) return@start Page(emptyList(), null)
-            val page = graph.client.search(query, cursor, product = AntennaQuery.PRODUCT)
-            graph.posts.remember(page.threads)
-            Page(AntennaFeed.kept(antenna, page.threads, followed), page.bottomCursor)
+            AntennaFeed.readPage(antenna, followed, cursor) { nextCursor ->
+                graph.client.search(query, nextCursor, product = AntennaQuery.PRODUCT).also {
+                    graph.posts.remember(it.threads)
+                }
+            }
         }
     }
 

@@ -161,7 +161,7 @@ private fun ReadsTabOnward(list: LazyListState, reader: MastodonProfileReader) {
         }
     }
     val current = state.current
-    LaunchedEffect(nearEnd, current.posts.size, state.selected) {
+    LaunchedEffect(nearEnd, current.loaded, current.loading, current.more, current.posts.size, state.selected) {
         if (nearEnd && current.loaded && current.more && !current.loading && state.error == null) reader.loadMore()
     }
 }

@@ -45,6 +45,7 @@ import com.aimdi.xtanative.ui.generated.resources.problem_unable_to_load_the_nex
 import com.aimdi.xtanative.ui.post.PageMore
 import com.aimdi.xtanative.ui.post.PostActions
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -71,6 +72,7 @@ class FollowsViewModel(private val graph: AppGraph, private val screenName: Stri
     val ui: StateFlow<FollowsUi> = state.asStateFlow()
     private val paging = PeoplePaging()
     private var userId: String? = graph.posts.user(screenName)?.id
+    private var loadJob: Job? = null
 
     init {
         load()
@@ -78,7 +80,8 @@ class FollowsViewModel(private val graph: AppGraph, private val screenName: Stri
 
     fun load(cursor: String? = null) {
         if (cursor != null && (state.value.loading || state.value.loadingMore)) return
-        viewModelScope.launch {
+        if (cursor == null) loadJob?.cancel()
+        loadJob = viewModelScope.launch {
             if (cursor == null) paging.reset()
             state.update { if (cursor == null) FollowsUi() else it.copy(loadingMore = true, moreProblem = null) }
             try {
@@ -110,7 +113,7 @@ fun FollowsScreen(screenName: String, followers: Boolean, actions: PostActions, 
     val vm: FollowsViewModel = viewModel(key = "follows-$screenName-$followers") { FollowsViewModel(graph, screenName, followers) }
     val state by vm.ui.collectAsStateWithLifecycle()
     val list = rememberLazyListState()
-    PageMore(list, state.people.size) { state.cursor?.let(vm::load) }
+    PageMore(list, state.people.size, state.loading, state.cursor, enabled = state.moreProblem == null) { state.cursor?.let(vm::load) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {

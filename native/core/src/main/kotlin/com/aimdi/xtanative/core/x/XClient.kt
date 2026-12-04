@@ -156,7 +156,7 @@ class XClient(
                 "features" to XFeatures.TIMELINE.toString(),
             ),
         )
-        XParser.users(body["data"]["user"]["result"]["timeline"]["timeline"]["instructions"])
+        XParser.usersOrError(body, body["data"]["user"]["result"]["timeline"]["timeline"]["instructions"])
     }
 
     // ---- a profile's tabs ----
@@ -239,7 +239,7 @@ class XClient(
                 "fieldToggles" to json { put("withAuxiliaryUserLabels", false); put("withArticleRichContentState", false) },
             ),
         )
-        XParser.timeline(transport.getAs(account, url, XEndpoints.HOME_TIMELINE))
+        XParser.timeline(XParser.timelineOrError(transport.getAs(account, url, XEndpoints.HOME_TIMELINE)))
     }
 
     // ---- posts ----
@@ -296,8 +296,7 @@ class XClient(
             ),
         )
         val instructions = body["data"]["retweeters_timeline"]["timeline"]["instructions"]
-        if (!instructions.exists) XParser.error(body)?.let { throw it }
-        XParser.users(instructions)
+        XParser.usersOrError(body, instructions)
     }
 
     /** The posts quoting [postId], as XTA's quotes tab reads them: a search, one row per quote, never folded into conversations. */
@@ -376,8 +375,7 @@ class XClient(
                 ),
             )
             // An error must not read as "nothing found", as XTA learnt on its quotes tab.
-            if (!body["data"]["search_by_raw_query"]["search_timeline"].exists) XParser.error(body)?.let { throw it }
-            val page = XParser.timeline(body)
+            val page = XParser.timeline(XParser.timelineOrError(body))
             if (product == "Media") page else XParser.conversations(page, includeReplies, group = conversations)
         }
 
@@ -399,7 +397,7 @@ class XClient(
                 "features" to XFeatures.TIMELINE.toString(),
             ),
         )
-        XParser.users(body["data"]["search_by_raw_query"]["search_timeline"]["timeline"]["instructions"])
+        XParser.usersOrError(body, body["data"]["search_by_raw_query"]["search_timeline"]["timeline"]["instructions"])
     }
 
     // ---- lists ----
@@ -422,7 +420,7 @@ class XClient(
                 "features" to XFeatures.TIMELINE.toString(),
             ),
         )
-        XParser.users(body["data"]["list"]["members_timeline"]["timeline"]["instructions"])
+        XParser.usersOrError(body, body["data"]["list"]["members_timeline"]["timeline"]["instructions"])
     }
 
     // ---- communities ----
@@ -433,13 +431,16 @@ class XClient(
             XEndpoints.COMMUNITY,
             mapOf("variables" to json { put("communityId", id) }, "features" to XFeatures.COMMUNITY.toString()),
         )
-        XCommunityParser.header(body) ?: throw XCommunityUnavailableException(id)
+        XCommunityParser.header(body) ?: run {
+            XParser.error(body)?.let { throw it }
+            throw XCommunityUnavailableException(id)
+        }
     }
 
     /** A community's Top tab, as the web opens it, its pinned post marked, the posts of one conversation one thread (as XTA). */
     suspend fun communityPosts(id: String, cursor: String? = null): XTimelinePage = parsing {
         XCommunityParser.posts(
-            transport.graphql(
+            timelineGraphql(
                 XEndpoints.COMMUNITY_POSTS,
                 mapOf(
                     "variables" to json {
@@ -458,12 +459,18 @@ class XClient(
 
     /** One page of a community's members. The web sends no features and a null first cursor; so does this. */
     suspend fun communityMembers(id: String, cursor: String? = null): XUserPage = parsing {
-        XCommunityParser.members(transport.graphql(XEndpoints.COMMUNITY_MEMBERS, mapOf("variables" to json { put("communityId", id); put("cursor", cursor) })))
+        val body = transport.graphql(XEndpoints.COMMUNITY_MEMBERS, mapOf("variables" to json { put("communityId", id); put("cursor", cursor) }))
+        XCommunityParser.members(body).also { page ->
+            if (page.users.isEmpty() && page.bottomCursor == null) XParser.error(body)?.let { throw it }
+        }
     }
 
     /** One page of the communities matching [query]. */
     suspend fun searchCommunities(query: String, cursor: String? = null): XCommunityPage = parsing {
-        XCommunityParser.search(transport.graphql(XEndpoints.COMMUNITIES_SEARCH, mapOf("variables" to json { put("query", query); put("cursor", cursor) })))
+        val body = transport.graphql(XEndpoints.COMMUNITIES_SEARCH, mapOf("variables" to json { put("query", query); put("cursor", cursor) }))
+        XCommunityParser.search(body).also { page ->
+            if (page.communities.isEmpty() && page.cursor == null) XParser.error(body)?.let { throw it }
+        }
     }
 
     // ---- trends ----

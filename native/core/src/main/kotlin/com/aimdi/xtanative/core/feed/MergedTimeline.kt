@@ -437,31 +437,44 @@ class MergedTimeline(
 
     /** Reads one more page of [reading]; returns why it brought nothing, if it did not. */
     private suspend fun readOne(reading: Reading): Throwable? {
-        val page = try {
-            reading.source.read(reading.cursor)
-        } catch (error: Throwable) {
-            if (error is CancellationException) throw error
-            if (error !is PartialReadException) return error
-            val kept = error.threads.filter(wanted)
-            synchronized(readings) { reading.unread += kept }
-            return error.cause
+        var cursor = synchronized(readings) { reading.cursor }
+        var attempts = 0
+        while (true) {
+            val page = try {
+                reading.source.read(cursor)
+            } catch (error: Throwable) {
+                if (error is CancellationException) throw error
+                if (error !is PartialReadException) return error
+                val kept = error.threads.filter(wanted)
+                synchronized(readings) { reading.unread += kept }
+                return error.cause
+            }
+            val nextCursor = page.bottomCursor?.takeIf { it.isNotEmpty() && it != cursor }
+            attempts++
+            // A page emptied by filtering (e.g. replies stripped or pinned-only) with a fresh cursor is stepped past, not treated as the end.
+            if (page.threads.isEmpty() && nextCursor != null && attempts < MAX_EMPTY_PAGES) {
+                synchronized(readings) { reading.cursor = nextCursor }
+                cursor = nextCursor
+                continue
+            }
+            val kept = page.threads.filter(wanted)
+            synchronized(readings) {
+                reading.failure = null
+                reading.unread += kept
+                reading.cursor = nextCursor
+                reading.exhausted = page.threads.isEmpty() || nextCursor == null
+                // From every post read, filtered or not: the source has been read down to it.
+                page.threads.minOfOrNull(FeedOrder::timeOf)?.let { reading.oldest = it }
+            }
+            return null
         }
-        val kept = page.threads.filter(wanted)
-        synchronized(readings) {
-            reading.failure = null
-            reading.unread += kept
-            reading.cursor = page.bottomCursor
-            reading.exhausted = page.threads.isEmpty() || page.bottomCursor == null
-            // From every post read, filtered or not: the source has been read down to it.
-            page.threads.minOfOrNull(FeedOrder::timeOf)?.let { reading.oldest = it }
-        }
-        return null
     }
 
     /** A source a saved state says failed: it has not answered since. */
     private class NotReadYet : Exception("Not read since its last read failed")
 
     private companion object {
-        const val MAX_ROUNDS = 3
+        const val MAX_ROUNDS = 5
+        const val MAX_EMPTY_PAGES = 3
     }
 }

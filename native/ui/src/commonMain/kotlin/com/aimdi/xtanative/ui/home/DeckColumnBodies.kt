@@ -118,7 +118,9 @@ internal fun ProfileColumnBody(screenName: String, actions: PostActions, reads: 
     val list = rememberColumnList(toTop)
     val nearEnd by rememberNearEnd(list)
     RefreshesOn(reads) { vm.refresh() }
-    LaunchedEffect(nearEnd, tab.threads.size) { if (nearEnd) vm.loadMore() }
+    LaunchedEffect(nearEnd, tab.loaded, tab.loading, tab.hasMore, tab.threads.size) {
+        if (nearEnd && tab.moreProblem == null) vm.loadMore()
+    }
     val problem = state.problem ?: tab.problem ?: Problem.Other.takeIf { state.failure != null }
     when {
         tab.threads.isEmpty() && problem != null -> ProblemView(problem, vm::refresh)

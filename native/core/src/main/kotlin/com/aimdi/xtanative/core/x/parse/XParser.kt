@@ -356,8 +356,23 @@ object XParser {
      * answer it always read as: a deleted post's thread is empty.
      */
     fun timelineOrError(body: J): J {
-        if (!instructionsOf(body).exists) error(body)?.takeIf { it.errorCode != NO_SUCH_POST }?.let { throw it }
+        val instructions = instructionsOf(body)
+        val empty = !instructions.exists || instructions.list.isEmpty() ||
+            timelineOf(instructions).let { it.threads.isEmpty() && it.bottomCursor == null && it.topCursor == null && it.showMoreCursor == null }
+        if (empty) error(body)?.takeIf { it.errorCode != NO_SUCH_POST }?.let { throw it }
         return body
+    }
+
+    /**
+     * Parses a user-list timeline from [instructions] in [body], throwing X's
+     * error when the answer holds no users and no cursors alongside `errors`.
+     */
+    fun usersOrError(body: J, instructions: J): XUserPage {
+        val page = users(instructions)
+        if (page.users.isEmpty() && page.bottomCursor == null && page.topCursor == null) {
+            error(body)?.let { throw it }
+        }
+        return page
     }
 
     /** X's code for a post that is not there (deleted, or never was). */
@@ -562,6 +577,7 @@ object XParser {
         /** The tweet result a module item carries, in any of the shapes X has sent one. */
         private fun resultOf(item: J): J? = listOf(
             item["item"]["itemContent"]["tweet_results"]["result"],
+            item["item"]["itemContent"]["tweetResult"]["result"],
             item["item"]["content"]["tweetResult"]["result"],
             item["item"]["content"]["tweet_results"]["result"],
         ).firstOrNull { it.exists }
