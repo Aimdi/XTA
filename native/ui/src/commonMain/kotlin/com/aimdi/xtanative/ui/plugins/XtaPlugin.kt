@@ -56,9 +56,12 @@ import kotlinx.serialization.json.JsonElement
  * [PluginReadingWidth] (a bar over the reading column) and
  * [pluginEdgeColor], the app's card border (after native-1.0.16); 17 adds
  * [pluginFileDrop] with [PluginDroppedFile], files dropped from the
- * desktop's file manager onto a plugin's screen (an OPML list).
+ * desktop's file manager onto a plugin's screen (an OPML list); 18 adds the
+ * Stocks plugin's switch for the prices under posts
+ * (`StocksPrefs.pricesUnderPosts`), a setting the app of 17 does not declare
+ * (after native-1.0.28).
  */
-const val PLUGIN_API_VERSION: Int = 17
+const val PLUGIN_API_VERSION: Int = 18
 
 /**
  * The oldest plugin API whose plugins this app still loads: what they use of
