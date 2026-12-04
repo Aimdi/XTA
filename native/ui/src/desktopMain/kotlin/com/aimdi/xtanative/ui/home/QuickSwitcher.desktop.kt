@@ -431,7 +431,8 @@ internal fun rememberQuickTargets(nav: NavHostController): List<QuickTarget> {
         val now = System.currentTimeMillis()
         session?.accounts.orEmpty().count { account ->
             val state = graph.accountHealth.read(account.id)
-            state.resting(now) || state.needsProbe(now)
+            // As the account hub counts them, and as the retry resets them.
+            state.resting(now) || state.needsProbe(now) || !state.isClean
         }
     }
     val onText = stringResource(Res.string.palette_state_on)
