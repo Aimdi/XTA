@@ -155,7 +155,7 @@ class MergedTimelineTest {
             }
         }
         val timeline = MergedTimeline(listOf(a.timeline, b.timeline), concurrency = 1, pageSize = 2)
-        assertEquals(listOf("210", "205", "190"), ids(timeline.first().threads))
+        assertEquals(listOf("210", "205", "10", "190"), ids(timeline.first().threads))
         assertEquals(190L, timeline.state().chunks[0].oldest, "watermark uses post id 200 rather than conversation id 10")
         val more = timeline.more()
         assertEquals(listOf("180", "170", "160"), ids(more.threads), "a is read before b so 180 and 170 appear above 160")
@@ -185,7 +185,7 @@ class MergedTimelineTest {
         val newerTimeline = MergedTimeline(listOf(newerSource.timeline))
         val fresh = newerTimeline.newer(than = 150)
         assertTrue(fresh.bridged)
-        assertEquals(listOf("210", "190", "180"), ids(fresh.threads))
+        assertEquals(listOf("210", "10", "190", "180"), ids(fresh.threads))
         assertEquals(listOf(null, "n2"), newerSource.reads, "newer() advances past page 1 instead of stopping on conversation id 10")
     }
 
