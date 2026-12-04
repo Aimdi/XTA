@@ -15,11 +15,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.common.Scaffold
-import com.aimdi.xtanative.ui.common.XtaTab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -39,16 +38,17 @@ import com.aimdi.xtanative.data.AppGraph
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
-import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.FeedSkeleton
-import com.aimdi.xtanative.ui.common.PostSkeleton
-import com.aimdi.xtanative.ui.common.RowSkeleton
 import com.aimdi.xtanative.ui.common.EmptyState
+import com.aimdi.xtanative.ui.common.FeedSkeleton
+import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.PostSkeleton
 import com.aimdi.xtanative.ui.common.ProblemRow
 import com.aimdi.xtanative.ui.common.ProblemView
-import com.aimdi.xtanative.ui.common.XIcons
+import com.aimdi.xtanative.ui.common.RowSkeleton
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.WithReadingColumn
-import com.aimdi.xtanative.ui.media.SharedFeedPlayer
+import com.aimdi.xtanative.ui.common.XIcons
+import com.aimdi.xtanative.ui.common.XtaTab
 import com.aimdi.xtanative.ui.common.rememberReadRecovery
 import com.aimdi.xtanative.ui.feed.feedThreads
 import com.aimdi.xtanative.ui.feed.rememberFeedLayout
@@ -66,6 +66,10 @@ import com.aimdi.xtanative.ui.generated.resources.posts_sort_top
 import com.aimdi.xtanative.ui.generated.resources.posts_unable_to_load_more_retweets
 import com.aimdi.xtanative.ui.generated.resources.posts_unable_to_load_the_next_page_of_replies
 import com.aimdi.xtanative.ui.generated.resources.posts_unable_to_load_who_retweeted
+import com.aimdi.xtanative.ui.generated.resources.problem_unable_to_load_the_next_page_of_tweets
+import com.aimdi.xtanative.ui.home.DesktopKeys
+import com.aimdi.xtanative.ui.home.DesktopShortcuts
+import com.aimdi.xtanative.ui.media.SharedFeedPlayer
 import com.aimdi.xtanative.ui.profile.PeoplePaging
 import com.aimdi.xtanative.ui.profile.UserRow
 import kotlinx.coroutines.CancellationException
@@ -215,6 +219,14 @@ fun QuotesScreen(id: String, reposters: Boolean, actions: PostActions, onBack: (
     val state by vm.ui.collectAsStateWithLifecycle()
     val pager = rememberPagerState(initialPage = if (reposters) 1 else 0) { 2 }
     val scope = rememberCoroutineScope()
+    val refresh = { if (pager.currentPage == 0) vm.loadQuotes() else vm.loadReposters() }
+    // F5 and Ctrl+R read the shown list again; ← → and Ctrl+Tab turn between the two, as on Home.
+    DesktopShortcuts(
+        refresh = refresh,
+        turn = { by -> DesktopKeys.turned(pager.currentPage, 2, by)?.let { to -> scope.launch { pager.animateScrollToPage(to) } } },
+        isOpen = { false },
+        close = {},
+    )
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -240,7 +252,10 @@ fun QuotesScreen(id: String, reposters: Boolean, actions: PostActions, onBack: (
         PostScopeProvider {
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) { page ->
                 val bottom = PaddingValues(bottom = padding.calculateBottomPadding() + 48.dp)
-                if (page == 0) QuotesList(state, vm, actions, bottom) else RepostersList(state, vm, actions, bottom)
+                // A pull reads the list again; its own placeholders show the read under way.
+                PullToRefreshBox(isRefreshing = false, onRefresh = { if (page == 0) vm.loadQuotes() else vm.loadReposters() }, modifier = Modifier.fillMaxSize()) {
+                    if (page == 0) QuotesList(state, vm, actions, bottom) else RepostersList(state, vm, actions, bottom)
+                }
             }
         }
     }
@@ -260,7 +275,7 @@ private fun QuotesList(state: QuotesUi, vm: QuotesViewModel, actions: PostAction
                 item(key = "sort") {
                     SortChip(state.quoteSort, Sorts.X_QUOTES, { quoteSortLabel(it) }, ::quoteSortIcon, vm::selectQuotes, Modifier.padding(start = 4.dp))
                 }
-                listState(quotes, { vm.loadQuotes() }, { quotes.cursor?.let(vm::loadQuotes) }, Res.string.posts_no_quotes, PostIcons.Quote, moreFailed = Res.string.posts_unable_to_load_the_next_page_of_replies, posts = true) {
+                listState(quotes, { vm.loadQuotes() }, { quotes.cursor?.let(vm::loadQuotes) }, Res.string.posts_no_quotes, PostIcons.Quote, moreFailed = Res.string.problem_unable_to_load_the_next_page_of_tweets, posts = true) {
                     feedThreads(quotes.items, layout, actions, keyOf = { "quote-" + it.id })
                 }
             }

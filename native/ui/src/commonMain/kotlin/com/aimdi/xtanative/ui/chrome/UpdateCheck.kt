@@ -21,10 +21,10 @@ import com.aimdi.xtanative.core.x.http.OkHttpXHttp
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.settings.GeneralPrefs
 import com.aimdi.xtanative.store.settings.UpdatePrefs
-import com.aimdi.xtanative.ui.generated.resources.Res
-import com.aimdi.xtanative.ui.generated.resources.chrome_update_available
 import com.aimdi.xtanative.ui.common.pointerOnlyFocus
 import com.aimdi.xtanative.ui.common.rememberCopyText
+import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.chrome_update_available
 import com.aimdi.xtanative.ui.generated.resources.chrome_update_copy
 import com.aimdi.xtanative.ui.generated.resources.chrome_update_download
 import com.aimdi.xtanative.ui.generated.resources.chrome_update_install_package
@@ -33,6 +33,7 @@ import com.aimdi.xtanative.ui.generated.resources.chrome_update_skip
 import com.aimdi.xtanative.ui.generated.resources.chrome_update_view
 import com.aimdi.xtanative.ui.generated.resources.chrome_update_view_version
 import com.aimdi.xtanative.ui.generated.resources.dismiss
+import com.aimdi.xtanative.ui.generated.resources.posts_copied
 import com.aimdi.xtanative.ui.links.LocalLinks
 import com.aimdi.xtanative.ui.speech.VoiceSources
 import java.util.concurrent.atomic.AtomicBoolean
@@ -87,6 +88,7 @@ fun UpdateCheck() {
 private fun UpdateOffer(release: NativeRelease, file: String?, install: Pair<UpdateFile, String>?, onSkip: () -> Unit, onDismiss: () -> Unit) {
     val links = LocalLinks.current
     val copyText = rememberCopyText()
+    var copied by remember { mutableStateOf(false) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.chrome_update_available)) },
@@ -96,7 +98,10 @@ private fun UpdateOffer(release: NativeRelease, file: String?, install: Pair<Upd
                 install?.let { (kind, command) ->
                     Text(stringResource(if (kind == UpdateFile.PACKAGE) Res.string.chrome_update_install_package else Res.string.chrome_update_install_tarball))
                     SelectionContainer(Modifier.pointerOnlyFocus()) { Text(command, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall) }
-                    TextButton(onClick = { copyText(command) }) { Text(stringResource(Res.string.chrome_update_copy)) }
+                    TextButton(onClick = {
+                        copyText(command)
+                        copied = true
+                    }) { Text(stringResource(if (copied) Res.string.posts_copied else Res.string.chrome_update_copy)) }
                 }
             }
         },

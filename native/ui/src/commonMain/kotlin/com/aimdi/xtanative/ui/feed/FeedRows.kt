@@ -148,6 +148,11 @@ internal fun FeedMediaGrid(
     onMore: () -> Unit,
     updates: Flow<List<XThread>>? = null,
 ) {
+    // Under the wall's screen the same feed is drawn as its cards.
+    if (LocalMediaWall.current) {
+        WallGrid(threads, canLoadMore, foot, actions, contentPadding, onMore, updates)
+        return
+    }
     val tiles = remember(threads) { MediaGridItems.of(threads) }
     val tileUpdates = remember(updates) { updates?.map(MediaGridItems::of) }
     val grid = rememberMediaGridRows(tiles, actions, tileUpdates, onMore)
@@ -188,7 +193,7 @@ internal fun FeedMediaGrid(
 }
 
 @Composable
-private fun MediaEmpty() {
+internal fun MediaEmpty() {
     Text(
         stringResource(Res.string.groups_media_empty),
         style = MaterialTheme.typography.bodyLarge,
@@ -200,7 +205,7 @@ private fun MediaEmpty() {
 
 /** "Show more" at the grid's foot. */
 @Composable
-private fun MoreMediaButton(onClick: () -> Unit) {
+internal fun MoreMediaButton(onClick: () -> Unit) {
     Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
         TextButton(onClick = onClick) { Text(stringResource(Res.string.posts_show_more)) }
     }

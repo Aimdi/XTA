@@ -29,6 +29,8 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -76,7 +78,7 @@ import com.aimdi.xtanative.ui.post.PostIcons
 internal fun HnStoryScreen(app: HnApp, id: Long) {
     val reader = rememberKept("hn-story:$id") { scope -> HnThreadReader(app.client, id, app.seen(id), scope).also { it.refresh() } }
     val state by reader.state.collectAsState()
-    var collapsed by remember { mutableStateOf(emptySet<Long>()) }
+    var collapsed by rememberSaveable(stateSaver = listSaver(save = { it.toList() }, restore = { it.toSet() })) { mutableStateOf(emptySet<Long>()) }
     val thread = state.value
     val url = thread?.story?.url
     PluginScaffold(
@@ -118,7 +120,7 @@ private fun Lead(app: HnApp, story: HnStory) {
             story.host?.let { Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp)) }
             FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(pluginPlural(Strings.points, story.score, story.score))
-                story.author?.let { author -> Text(pluginString(Strings.by, author), color = HnBrand, modifier = Modifier.clickable { app.openUser(author) }) }
+                story.author?.let { author -> Text(pluginString(Strings.by, author), color = HnBrand, modifier = Modifier.clickable(role = Role.Button) { app.openUser(author) }) }
                 agoText(story.createdAt).takeIf { it.isNotEmpty() }?.let { Text(it) }
             }
         }

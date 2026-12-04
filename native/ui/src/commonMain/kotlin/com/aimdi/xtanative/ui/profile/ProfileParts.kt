@@ -206,7 +206,7 @@ internal fun NoteSheet(note: String, onSave: (String) -> Unit, onDismiss: () -> 
 @Composable
 internal fun FollowedByLine(followedBy: FollowedBy, onOpen: () -> Unit) {
     val label = followedByText(followedBy) ?: return
-    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
         Box {
             followedBy.followers.take(3).forEachIndexed { index, member ->
                 Box(Modifier.offset(x = (index * 16).dp).clip(CircleShape).background(MaterialTheme.colorScheme.background).padding(1.5.dp)) {

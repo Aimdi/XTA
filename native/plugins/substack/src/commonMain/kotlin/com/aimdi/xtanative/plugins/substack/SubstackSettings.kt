@@ -41,6 +41,7 @@ import com.aimdi.xtanative.store.settings.SubstackPrefs
 import com.aimdi.xtanative.store.settings.SubstackReaderFont
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.PluginPlatform
+import com.aimdi.xtanative.ui.plugins.PluginSwitchRow
 import com.aimdi.xtanative.ui.plugins.PluginText
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.plugins.pluginFileDrop
@@ -109,14 +110,7 @@ private fun columnLabel(column: SubstackColumnWidth): PluginText = when (column)
 
 @Composable
 private fun SwitchRow(title: PluginText, description: PluginText, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(pluginString(title), style = MaterialTheme.typography.bodyLarge)
-            Text(pluginString(description), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Spacer(Modifier.width(16.dp))
-        Switch(checked = checked, onCheckedChange = onChange)
-    }
+    PluginSwitchRow(pluginString(title), checked, onChange, description = pluginString(description))
 }
 
 /** A setting with a few choices, picked from a menu as XTA's dropdowns are. */

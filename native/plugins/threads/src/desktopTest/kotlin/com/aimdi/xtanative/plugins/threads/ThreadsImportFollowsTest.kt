@@ -20,7 +20,7 @@ import com.aimdi.xtanative.ui.plugins.PluginPostArchive
 import com.aimdi.xtanative.ui.plugins.PluginPostMenu
 import com.aimdi.xtanative.ui.plugins.PluginSettings
 import java.nio.file.Files
-import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -38,7 +38,8 @@ class ThreadsImportFollowsTest {
         initial: Settings,
         private val answer: suspend (HttpUrl) -> XResponse,
     ) : PluginHost {
-        val asked: MutableList<HttpUrl> = Collections.synchronizedList(ArrayList())
+        // Read while the app may still be asking in the background: a copy-on-write list is safe to walk.
+        val asked: MutableList<HttpUrl> = CopyOnWriteArrayList()
         val values = MutableStateFlow<Settings?>(initial)
 
         override val http: XHttp = XHttp { url, _, _ ->

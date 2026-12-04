@@ -79,6 +79,8 @@ private fun Posts(app: WebSourcesApp, feed: WebSourceFeed, state: WebSourceFeedS
     ScrollsToTop(list, toTop)
     ReadsMoreNearEnd(list, items.size, feed::more)
     PluginReadingColumn(padding, list) { column -> LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
+        // A refresh that failed says so over what the last one brought.
+        state.error?.let { failed -> item(key = "refresh-failed") { RetryRow(failureText(failed), feed::refresh) } }
         items(items, key = { it.key }) { item -> WebSourceItemCard(feed.source, item, actions, read = item.key in read) }
         item(key = "footer") { Foot(feed, state) }
     } }

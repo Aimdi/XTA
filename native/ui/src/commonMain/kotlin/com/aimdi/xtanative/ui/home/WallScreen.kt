@@ -1,0 +1,215 @@
+package com.aimdi.xtanative.ui.home
+
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.VerticalDivider
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.aimdi.xtanative.core.session.DeckColumn
+import com.aimdi.xtanative.core.x.model.XThread
+import com.aimdi.xtanative.data.LocalGraph
+import com.aimdi.xtanative.store.settings.WallPrefs
+import com.aimdi.xtanative.ui.antenna.AntennaFeedViewModel
+import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.GridSkeleton
+import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.LocalSettingsStore
+import com.aimdi.xtanative.ui.common.ProblemView
+import com.aimdi.xtanative.ui.common.TopBarBack
+import com.aimdi.xtanative.ui.feed.KeptWall
+import com.aimdi.xtanative.ui.feed.LocalMediaWall
+import com.aimdi.xtanative.ui.feed.MediaFoot
+import com.aimdi.xtanative.ui.feed.PluginWall
+import com.aimdi.xtanative.ui.feed.WallGrid
+import com.aimdi.xtanative.ui.feed.rememberRunningPlugins
+import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.home_refresh
+import com.aimdi.xtanative.ui.group.GroupFeedBody
+import com.aimdi.xtanative.ui.group.groupFeedViewModel
+import com.aimdi.xtanative.ui.plugins.RefreshesOn
+import com.aimdi.xtanative.ui.plugins.currentLanguage
+import com.aimdi.xtanative.ui.pluginstore.LocalPlugins
+import com.aimdi.xtanative.ui.post.PostActions
+import com.aimdi.xtanative.ui.saved.SavedBody
+import com.aimdi.xtanative.ui.saved.SavedViewModel
+import com.aimdi.xtanative.ui.saved.mediaTiles
+import com.aimdi.xtanative.ui.search.Paged
+import com.aimdi.xtanative.ui.search.SearchTab
+import com.aimdi.xtanative.ui.search.SearchViewModel
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+
+/** The width of the wall's list of sources. */
+private val SOURCES_WIDTH = 240.dp
+
+/**
+ * The wall: the reader's feeds listed down the side, and the one chosen
+ * drawn as cards of its pictures and videos across the rest of the window,
+ * as many side by side as fit. Following and the groups show their unread
+ * counts; the source last chosen is the one shown next time. A tap on a
+ * picture opens the viewer, a tap under it the post. F5 and Ctrl+R read the
+ * shown source again, as the bar's button does.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun WallScreen(actions: PostActions, onBack: () -> Unit) {
+    val names = rememberColumnNames()
+    val settings = LocalSettingsStore.current
+    val stored by remember(settings) { settings.observe(WallPrefs.source) }.collectAsStateWithLifecycle("")
+    val plugins = LocalPlugins.current
+    val feeds by plugins.feeds.ids.collectAsStateWithLifecycle()
+    val running = rememberRunningPlugins()
+    val language = currentLanguage()
+    val sources = WallSources.of(names, feeds)
+    // A plugin is named as its own screens name it; Home's strip may not carry it.
+    val label: @Composable (DeckColumn) -> String = { source ->
+        (source as? DeckColumn.Network)?.let { running[it.networkId] }?.let { runCatching { it.title(language) }.getOrNull() } ?: labelOf(source, names)
+    }
+    val chosen = WallSources.chosen(stored, sources)
+    val scope = rememberCoroutineScope()
+    var refreshed by rememberSaveable { mutableIntStateOf(0) }
+    // ← and → step through the sources and a digit picks one, as they turn and pick Home's tabs.
+    val show: (Int?) -> Unit = { at -> at?.let(sources::getOrNull)?.let { source -> scope.launch { settings.set(WallPrefs.source, source.id) } } }
+    DesktopShortcuts(
+        refresh = { refreshed++ },
+        turn = { by -> show(DesktopKeys.turned(sources.indexOfFirst { it.id == chosen.id }, sources.size, by)) },
+        isOpen = { false },
+        close = {},
+        jump = { digit -> show(DesktopKeys.pageAt(digit, sources.size)) },
+    )
+    Scaffold(
+        containerColor = MaterialTheme.colorScheme.background,
+        topBar = {
+            ColumnTopAppBar(
+                column = Dp.Infinity,
+                title = { Text(label(chosen), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                navigationIcon = { TopBarBack(onBack) },
+                actions = {
+                    IconTip(stringResource(Res.string.home_refresh)) {
+                        IconButton(onClick = { refreshed++ }) { Icon(Icons.Filled.Refresh, stringResource(Res.string.home_refresh)) }
+                    }
+                },
+                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+            )
+        },
+    ) { padding ->
+        Row(Modifier.fillMaxSize().padding(padding)) {
+            LazyColumn(Modifier.width(SOURCES_WIDTH).fillMaxHeight(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
+                items(sources, key = { it.id }) { source ->
+                    WallSourceRow(source, label(source), selected = source.id == chosen.id) {
+                        scope.launch { settings.set(WallPrefs.source, source.id) }
+                    }
+                }
+            }
+            VerticalDivider()
+            Box(Modifier.weight(1f).fillMaxHeight()) {
+                // Each source keeps its own place on the wall and reads on its own.
+                key(chosen.id) {
+                    CompositionLocalProvider(LocalMediaWall provides true) { WallBody(chosen, actions, refreshed) }
+                }
+            }
+        }
+    }
+}
+
+/** A source in the wall's list: its mark, its name and, while it has one, its unread count. */
+@Composable
+private fun WallSourceRow(source: DeckColumn, label: String, selected: Boolean, onClick: () -> Unit) {
+    val (emoji, name) = ColumnTitle.of(source, label)
+    Box(contentAlignment = Alignment.CenterEnd) {
+        NavRow(name, selected, onClick, icon = { if (emoji != null) Text(emoji, maxLines = 1) else ColumnMark(source) })
+        Box(Modifier.padding(end = 12.dp)) { ColumnUnread(source) }
+    }
+}
+
+/** [source]'s feed as a wall, read again each time [reads] grows. */
+@Composable
+private fun WallBody(source: DeckColumn, actions: PostActions, reads: Int) {
+    val graph = LocalGraph.current
+    when (source) {
+        is DeckColumn.Group, DeckColumn.Following -> {
+            val vm = groupFeedViewModel((source as? DeckColumn.Group)?.groupId)
+            val state by vm.ui.collectAsStateWithLifecycle()
+            RefreshesOn(reads) { vm.refresh() }
+            Column { GroupFeedBody(state, vm, actions, rememberLazyListState(), PaddingValues(), mediaOnly = true) }
+        }
+        is DeckColumn.Search -> {
+            val vm: SearchViewModel = viewModel(key = "deck-search:" + source.query) { SearchViewModel(graph, source.query, SearchTab.LATEST) }
+            val posts by vm.latest.state.collectAsStateWithLifecycle()
+            RefreshesOn(reads) { vm.retry(SearchTab.LATEST) }
+            PagedWall(posts, actions, onRetry = { vm.retry(SearchTab.LATEST) }, onMore = { vm.more(SearchTab.LATEST) })
+        }
+        is DeckColumn.Antenna -> {
+            val vm: AntennaFeedViewModel = viewModel(key = "deck-antenna:" + source.antennaId) { AntennaFeedViewModel(graph, source.antennaId) }
+            val posts by vm.posts.state.collectAsStateWithLifecycle()
+            RefreshesOn(reads) { vm.retry() }
+            PagedWall(posts, actions, onRetry = vm::retry, onMore = vm::more)
+        }
+        is DeckColumn.Network -> PluginWall(source.networkId, reads)
+        is DeckColumn.SavedFolder -> SavedFolderWall(source.folderId, actions)
+        else -> Unit
+    }
+}
+
+/** Posts read page by page as a wall: placeholders for the first page, why it failed, else the cards and the next page as the wall nears its end. */
+@Composable
+private fun PagedWall(posts: Paged<XThread>, actions: PostActions, onRetry: () -> Unit, onMore: () -> Unit) {
+    val problem = posts.problem
+    when {
+        posts.items.isEmpty() && problem != null -> ProblemView(problem, onRetry)
+        posts.items.isEmpty() && !posts.loaded -> GridSkeleton(Modifier.padding(16.dp))
+        else -> WallGrid(
+            posts.items,
+            canLoadMore = posts.canLoadMore && posts.moreProblem == null,
+            foot = MediaFoot(posts.loadingMore, posts.moreProblem, onRetry = onMore),
+            actions = actions,
+            contentPadding = PaddingValues(),
+            onMore = onMore,
+        )
+    }
+}
+
+/** One of Saved's folders as a wall: the pictures and videos of X's posts kept in it, read from the device alone. */
+@Composable
+private fun SavedFolderWall(folderId: String, actions: PostActions) {
+    val graph = LocalGraph.current
+    val vm: SavedViewModel = viewModel(key = "wall-saved:$folderId") { SavedViewModel(graph) }
+    val state by vm.ui.collectAsStateWithLifecycle()
+    LaunchedEffect(folderId) { vm.select(folderId) }
+    val kept = (state.body as? SavedBody.Posts)?.posts.orEmpty()
+    val items = remember(kept) { kept.flatMap { mediaTiles(it.id, it.about) }.map { it.item } }
+    if (!state.loaded) GridSkeleton(Modifier.padding(16.dp)) else KeptWall(items, actions)
+}

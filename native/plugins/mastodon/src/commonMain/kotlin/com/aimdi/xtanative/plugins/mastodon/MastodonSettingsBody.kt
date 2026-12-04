@@ -152,7 +152,7 @@ private fun AddInstance(onAdd: (String) -> Unit) {
         onValueChange = { text = it },
         placeholder = { Text(pluginString(Strings.instance_hint)) },
         singleLine = true,
-        trailingIcon = { IconTip(pluginString(Strings.add_instance)) { IconButton(onClick = add) { Icon(Icons.Filled.Add, pluginString(Strings.add_instance)) } } },
+        trailingIcon = { IconTip(pluginString(Strings.add_instance)) { IconButton(onClick = add, enabled = MastodonInstances.normalise(text) != null) { Icon(Icons.Filled.Add, pluginString(Strings.add_instance)) } } },
         keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri, imeAction = ImeAction.Done),
         keyboardActions = KeyboardActions(onDone = { add() }),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),

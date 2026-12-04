@@ -36,6 +36,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
@@ -59,7 +60,7 @@ internal fun SubstackAddScreen(app: SubstackApp) {
                 onValueChange = { input = it },
                 placeholder = { Text(pluginString(Strings.add_placeholder)) },
                 singleLine = true,
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false, imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { asked = input.trim() }),
                 modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
             )

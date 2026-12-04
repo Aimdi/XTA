@@ -398,7 +398,7 @@ private fun TrendsBody(state: TrendsUi, list: LazyListState, onRefresh: () -> Un
 @Composable
 private fun TrendRow(rank: Int, trend: XTrend, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(rank.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(36.dp))

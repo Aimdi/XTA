@@ -29,10 +29,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
@@ -74,27 +74,27 @@ import com.aimdi.xtanative.services.links.XLinks
 import com.aimdi.xtanative.ui.article.ArticleBody
 import com.aimdi.xtanative.ui.article.ArticleLayout
 import com.aimdi.xtanative.ui.article.ArticlePreviewCard
+import com.aimdi.xtanative.ui.chrome.CardRefresh
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.FeedSkeleton
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.FeedSkeleton
 import com.aimdi.xtanative.ui.common.LoadingRow
-import com.aimdi.xtanative.ui.common.PostSkeleton
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.PageFindState
+import com.aimdi.xtanative.ui.common.PostSkeleton
 import com.aimdi.xtanative.ui.common.ProblemRow
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.TopJump
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.bleed
-import com.aimdi.xtanative.ui.saved.SavedNoteLook
-import com.aimdi.xtanative.ui.saved.SavedNoteOnPost
 import com.aimdi.xtanative.ui.common.countText
 import com.aimdi.xtanative.ui.common.fullTimeText
 import com.aimdi.xtanative.ui.common.itemMotion
 import com.aimdi.xtanative.ui.common.onSecondaryClick
-import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.topJump
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
@@ -102,9 +102,9 @@ import com.aimdi.xtanative.ui.generated.resources.find_in_page
 import com.aimdi.xtanative.ui.generated.resources.post
 import com.aimdi.xtanative.ui.generated.resources.posts_continue_thread
 import com.aimdi.xtanative.ui.generated.resources.posts_more
+import com.aimdi.xtanative.ui.generated.resources.posts_no_replies_yet
 import com.aimdi.xtanative.ui.generated.resources.posts_no_text
 import com.aimdi.xtanative.ui.generated.resources.posts_replies_missing
-import com.aimdi.xtanative.ui.generated.resources.posts_no_replies_yet
 import com.aimdi.xtanative.ui.generated.resources.posts_retry
 import com.aimdi.xtanative.ui.generated.resources.posts_show_additional_replies
 import com.aimdi.xtanative.ui.generated.resources.posts_sort_most_liked
@@ -121,12 +121,14 @@ import com.aimdi.xtanative.ui.generated.resources.posts_zen_replies_desktop
 import com.aimdi.xtanative.ui.home.FindInPage
 import com.aimdi.xtanative.ui.home.keyedPost
 import com.aimdi.xtanative.ui.home.rememberPhoneFind
+import com.aimdi.xtanative.ui.saved.SavedNoteLook
+import com.aimdi.xtanative.ui.saved.SavedNoteOnPost
+import com.aimdi.xtanative.ui.settings.isDesktop
 import com.aimdi.xtanative.ui.speech.ReadAloudButton
 import com.aimdi.xtanative.ui.speech.SpeechTexts
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.aimdi.xtanative.ui.settings.isDesktop
 
 /**
  * An opened post (status.dart): what it answers, the post drawn as X draws
@@ -144,6 +146,7 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
     val above = state.before.size + state.withheldBefore.size
 
     // Opened without the post at hand, the list starts at what it answers: move to the post itself once.
+    CardRefresh { vm.load(bypassCache = true) }
     LaunchedEffect(above) {
         if (above > 0 && list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset == 0) list.scrollToItem(above)
     }
@@ -202,7 +205,13 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
             val zenHidden = prefs.zen && !state.repliesRevealed
             // The tree is laid out once per page of replies, not on every change to the screen (a translation, a poll).
             val tree = remember(state.replies, prefs.threadedReplies, state.collapsed) { if (prefs.threadedReplies) ThreadTree.rows(ThreadTree.nodes(state.replies), state.collapsed) else null }
-            WithReadingColumn(PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 48.dp), list) { column ->
+            // A pull asks X for the conversation again, past what is remembered of it; so do F5 and Ctrl+R.
+            PullToRefreshBox(
+                isRefreshing = state.loading && state.focal != null,
+                onRefresh = { vm.load(bypassCache = true) },
+                modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
+            ) {
+            WithReadingColumn(PaddingValues(bottom = padding.calculateBottomPadding() + 48.dp), list) { column ->
                 LazyColumn(
                     state = list,
                     contentPadding = column,
@@ -232,6 +241,7 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
                         item(key = "footer") { ThreadEnd(state, vm) }
                     }
                 }
+            }
             }
         }
         }

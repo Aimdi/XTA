@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material3.CircularProgressIndicator
@@ -90,6 +91,7 @@ private fun AccountSection(app: EhApp, settings: Settings) {
         maxLines = 3,
         label = { Text(pluginString(Strings.cookies)) },
         supportingText = { Text(pluginString(Strings.cookies_help)) },
+        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
     )
     PluginActionRow(pluginString(Strings.clear_cookies), onClick = {

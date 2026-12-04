@@ -9,6 +9,8 @@ import androidx.compose.foundation.layout.systemGestures
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -18,6 +20,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
@@ -86,6 +89,7 @@ fun SwipeBackCard(behind: ImageBitmap?, canLeave: Boolean, leave: () -> Unit, re
     card.density = LocalDensity.current.density
     val latestLeave by rememberUpdatedState(leave)
     val back = remember(card) { { card.back() } }
+    val refresh = remember { CardRefreshHolder() }
 
     LaunchedEffect(card) {
         // Android's "Remove animations" stills Compose's own animations through this scale: the card too, as XTA's reduced motion.
@@ -104,7 +108,7 @@ fun SwipeBackCard(behind: ImageBitmap?, canLeave: Boolean, leave: () -> Unit, re
         CardBackGesture(enabled = true, events = card.backEvents)
         // Esc slides the card back as what is open. An opened post's page is read with the keys all the same (j and k,
         // Enter, l, b …); a plugin's card keeps them for its own controls (a player, a reader).
-        DesktopShortcuts(refresh = {}, turn = {}, isOpen = { true }, close = back, readsOpen = { readsOpen })
+        DesktopShortcuts(refresh = { refresh.action?.invoke() }, turn = {}, isOpen = { true }, close = back, readsOpen = { readsOpen })
     }
     card.gestures = gestureEdges()
     val page = MaterialTheme.colorScheme.background.luminance()
@@ -117,8 +121,28 @@ fun SwipeBackCard(behind: ImageBitmap?, canLeave: Boolean, leave: () -> Unit, re
                 .fillMaxSize()
                 .then(if (canLeave) Modifier.pointerInput(card) { cardDrags(card) } else Modifier)
                 .cardPose(card, shadow = true),
-        ) { content(back) }
+        ) { CompositionLocalProvider(LocalCardRefresh provides refresh) { content(back) } }
         if (dark) Box(Modifier.fillMaxSize().cardPose(card, shadow = false).drawBehind { drawEdge(card) })
+    }
+}
+
+/** What F5 and Ctrl+R do on the card's page, while the card holds the desktop's keys; null when the page reads nothing again. */
+internal class CardRefreshHolder {
+    var action: (() -> Unit)? = null
+}
+
+/** The card a page is shown on, for [CardRefresh]; null off a card. */
+internal val LocalCardRefresh = staticCompositionLocalOf<CardRefreshHolder?> { null }
+
+/** Has F5 and Ctrl+R on the card this page is shown on call [refresh], leaving the card its other keys (Esc, the reading keys). */
+@Composable
+internal fun CardRefresh(refresh: () -> Unit) {
+    val holder = LocalCardRefresh.current ?: return
+    val latest by rememberUpdatedState(refresh)
+    DisposableEffect(holder) {
+        val action = { latest() }
+        holder.action = action
+        onDispose { if (holder.action === action) holder.action = null }
     }
 }
 

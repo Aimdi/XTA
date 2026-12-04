@@ -715,7 +715,7 @@ internal object ColumnTitle {
 
 /** A column's mark, as Home's bar draws its timeline's: Following's stacked posts, X's own mark, a network's, a group's people. */
 @Composable
-private fun ColumnMark(column: DeckColumn) {
+internal fun ColumnMark(column: DeckColumn) {
     when (column) {
         DeckColumn.Following -> TimelineMark(HomeTab.Following, LocalHomeNetworks.current, 24.dp)
         DeckColumn.ForYou -> TimelineMark(HomeTab.ForYou, LocalHomeNetworks.current, 24.dp)
@@ -892,7 +892,7 @@ private fun EmptyDeck(button: Modifier, onAdd: () -> Unit) {
 
 /** A column's name: Following, For you (X's), the network's, the group's with its emoji, the search, the account, the antenna's or the folder's. */
 @Composable
-private fun labelOf(column: DeckColumn, names: ColumnNames): String = when (column) {
+internal fun labelOf(column: DeckColumn, names: ColumnNames): String = when (column) {
     DeckColumn.Following -> stringResource(Res.string.following)
     // Named as X names that timeline, the X mark beside it: an X mark beside "X" read as a close button.
     DeckColumn.ForYou -> stringResource(Res.string.home_column_for_you)

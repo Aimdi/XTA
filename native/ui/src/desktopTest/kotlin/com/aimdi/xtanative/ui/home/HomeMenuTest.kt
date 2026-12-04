@@ -19,7 +19,7 @@ class HomeMenuTest {
     @Test
     fun theMenuKeepsXtasOrder() {
         val everything = HomeMenu.shown(HomeMenu.list, { true }, deckFits = true).map { it.route }
-        assertEquals(listOf("subscriptions", "trends", "saved", "downloads", "history", "antennas", "plugins", "deck"), everything)
+        assertEquals(listOf("subscriptions", "trends", "saved", "downloads", "history", "antennas", "plugins", "deck", "wall"), everything)
         assertEquals(HomeDestination.entries.toSet(), (HomeMenu.buttons + HomeMenu.list).toSet())
     }
 
@@ -77,7 +77,7 @@ class HomeMenuTest {
 class MenuIconsTest {
     @Test
     fun anEntryIsOutlinedUntilItsScreenIsShown() {
-        val filledWhenShown = listOf(HomeDestination.SEARCH, HomeDestination.SETTINGS, HomeDestination.SUBSCRIPTIONS, HomeDestination.SAVED, HomeDestination.DOWNLOADS, HomeDestination.PLUGINS, HomeDestination.DECK)
+        val filledWhenShown = listOf(HomeDestination.SEARCH, HomeDestination.SETTINGS, HomeDestination.SUBSCRIPTIONS, HomeDestination.SAVED, HomeDestination.DOWNLOADS, HomeDestination.PLUGINS, HomeDestination.DECK, HomeDestination.WALL)
         HomeDestination.entries.forEach { destination ->
             val differs = menuIcon(destination, selected = true) != menuIcon(destination, selected = false)
             assertEquals(destination in filledWhenShown, differs, destination.name)

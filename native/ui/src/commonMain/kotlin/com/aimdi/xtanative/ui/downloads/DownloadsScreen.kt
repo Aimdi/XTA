@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.ui.downloads
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -22,8 +23,8 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
@@ -33,6 +34,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -45,6 +47,7 @@ import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.EmptyState
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.WithReadingColumn
@@ -72,9 +75,9 @@ import com.aimdi.xtanative.ui.generated.resources.retry
 import com.aimdi.xtanative.ui.saved.KeepNotice
 import com.aimdi.xtanative.ui.saved.KeepNotices
 import com.aimdi.xtanative.ui.saved.SavedIcons
+import com.aimdi.xtanative.ui.settings.isDesktop
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import com.aimdi.xtanative.ui.settings.isDesktop
 
 /**
  * Downloads (downloads_screen.dart): the ones running or waiting first,
@@ -155,7 +158,8 @@ fun DownloadsScreen(onBack: () -> Unit) {
 @Composable
 private fun DownloadRowView(entry: DownloadEntry, onCancel: () -> Unit, onRetry: () -> Unit, onOpen: () -> Unit, onShowInFolder: (() -> Unit)? = null) {
     val row = DownloadRow.of(entry)
-    Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp)) {
+    val opens = stringResource(Res.string.downloads_open_file)
+    Row(Modifier.fillMaxWidth().clickable(enabled = row.canOpen, onClickLabel = opens, role = Role.Button, onClick = onOpen).padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp)) {
         Icon(
             when (row.icon) {
                 DownloadIcon.DONE -> SavedIcons.DownloadDone
@@ -164,6 +168,7 @@ private fun DownloadRowView(entry: DownloadEntry, onCancel: () -> Unit, onRetry:
                 DownloadIcon.DOWNLOAD -> SavedIcons.Download
             },
             contentDescription = null,
+            tint = if (row.icon == DownloadIcon.ERROR) MaterialTheme.colorScheme.error else LocalContentColor.current,
             modifier = Modifier.padding(top = 4.dp, end = 12.dp).size(22.dp),
         )
         Column(Modifier.weight(1f)) {

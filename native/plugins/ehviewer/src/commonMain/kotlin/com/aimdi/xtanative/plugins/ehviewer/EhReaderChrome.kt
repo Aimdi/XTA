@@ -247,7 +247,7 @@ internal fun JumpDialog(app: EhApp, current: Int, total: Int, onJump: (Int) -> U
                 modifier = Modifier.focusRequester(focus),
             )
         },
-        confirmButton = { TextButton(onClick = submit) { Text(pluginString(Strings.jump_go)) } },
+        confirmButton = { TextButton(onClick = submit, enabled = text.text.isNotEmpty()) { Text(pluginString(Strings.jump_go)) } },
         dismissButton = { TextButton(onClick = onDismiss) { Text(pluginString(Strings.cancel)) } },
     )
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }

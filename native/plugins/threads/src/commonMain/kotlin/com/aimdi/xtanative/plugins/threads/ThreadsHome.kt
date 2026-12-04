@@ -422,7 +422,7 @@ private fun LikedPane(app: ThreadsApp, frame: PluginFrame, onSearchFocus: (Boole
                             leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                             placeholder = { Text(pluginString(Strings.search_liked_hint)) },
                             trailingIcon = if (query.isEmpty()) null else {
-                                { IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Clear, contentDescription = pluginString(Strings.clear)) } }
+                                { IconTip(pluginString(Strings.clear)) { IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Clear, contentDescription = pluginString(Strings.clear)) } } }
                             },
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).onFocusChanged { onSearchFocus(it.isFocused) },
                         )

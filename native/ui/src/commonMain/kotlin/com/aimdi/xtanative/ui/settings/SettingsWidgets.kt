@@ -398,7 +398,7 @@ internal fun TextFieldDialog(
                 placeholder = hint?.let { { Text(it) } },
                 singleLine = true,
                 visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
-                keyboardOptions = KeyboardOptions(keyboardType = if (url) KeyboardType.Uri else if (secret) KeyboardType.Password else KeyboardType.Text, imeAction = ImeAction.Done),
+                keyboardOptions = KeyboardOptions(keyboardType = if (url) KeyboardType.Uri else if (secret) KeyboardType.Password else KeyboardType.Text, autoCorrectEnabled = false, imeAction = ImeAction.Done),
                 // Enter (or the keyboard's Done) saves, as Save does.
                 keyboardActions = KeyboardActions(onDone = { onSave(text) }),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
@@ -422,7 +422,7 @@ internal fun TextRow(
     enabled: Boolean = true,
     onSave: (String) -> Unit,
 ) {
-    var open by remember { mutableStateOf(false) }
+    var open by rememberSaveable { mutableStateOf(false) }
     NavigationRow(title, description, enabled = enabled, chevron = false, focused = focused) { open = true }
     if (open) {
         TextFieldDialog(title, value, hint, secret, url, onDismiss = { open = false }) {

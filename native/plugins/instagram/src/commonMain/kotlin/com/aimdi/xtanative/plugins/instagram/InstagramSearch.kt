@@ -42,6 +42,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -183,7 +185,8 @@ internal fun InstagramSearchSheet(app: InstagramApp, initial: String?, onDismiss
             }
         }
     }
-    LaunchedEffect(Unit) { if (initial?.isNotBlank() == true) run(initial) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { if (initial?.isNotBlank() == true) run(initial) else runCatching { focus.requestFocus() } }
     PluginSheet(onDismissRequest = onDismiss, sheetState = rememberPluginSheetState(alwaysFull = true)) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.7f).imePadding().padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
             OutlinedTextField(
@@ -195,7 +198,7 @@ internal fun InstagramSearchSheet(app: InstagramApp, initial: String?, onDismiss
                 trailingIcon = { IconTip(pluginString(Strings.search)) { IconButton(onClick = { run(text) }) { Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = pluginString(Strings.search)) } } },
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { run(text) }),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
             if (search == SheetSearch.Searching) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (guest) Text(pluginString(Strings.search_guest_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))

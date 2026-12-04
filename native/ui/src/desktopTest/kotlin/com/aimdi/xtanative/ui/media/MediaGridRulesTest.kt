@@ -216,4 +216,19 @@ class MediaGridRulesTest {
         assertNotNull(Galleries.get(Galleries.put(first)))
         assertNull(Galleries.get("1"), "a key of an earlier run of the app names nothing")
     }
+
+    @Test
+    fun aWallShowsEachPostOnceByItsFirstPictureAndSaysHowManyItHas() {
+        val items = MediaGridItems.of(
+            listOf(
+                XThread("t1", listOf(post("1", listOf(photo(name = "a"), photo(name = "b"), photo(name = "c"))))),
+                XThread("t2", listOf(post("2"))),
+                XThread("t3", listOf(post("3", listOf(photo(name = "d"))))),
+            ),
+        )
+        val wall = WallTiles.of(items)
+        assertEquals(listOf("1/0", "3/0"), wall.map { it.item.key }, "a post without media has no card")
+        assertEquals(listOf(3, 1), wall.map { it.count })
+        assertEquals(listOf(0, 3), wall.map { it.index }, "where the viewer opens among every picture of the feed")
+    }
 }
