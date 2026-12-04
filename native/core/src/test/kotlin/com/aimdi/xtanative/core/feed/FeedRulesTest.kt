@@ -191,4 +191,11 @@ class FeedRulesTest {
         assertEquals(LanguageAction.FOLD, LanguageAction.parse("fold"))
         assertEquals(LanguageAction.OFF, LanguageAction.parse("nonsense"))
     }
+
+    @Test
+    fun aMutedWordIsFoundInsideTextWrittenWithoutSpaces() {
+        assertTrue(MutedKeywords.matches("今日は選挙の日", "選挙"))
+        assertTrue(MutedKeywords.matches("선거가 끝났다", "선거"))
+        assertFalse(MutedKeywords.matches("a category", "cat"))
+    }
 }

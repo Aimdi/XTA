@@ -11,9 +11,9 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -24,16 +24,18 @@ import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.feed.feedThreads
 import com.aimdi.xtanative.ui.feed.rememberFeedLayout
-import com.aimdi.xtanative.ui.media.SharedFeedPlayer
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.discover_no_posts_match
 import com.aimdi.xtanative.ui.generated.resources.discover_no_results
 import com.aimdi.xtanative.ui.generated.resources.problem_unable_to_load_the_next_page_of_tweets
+import com.aimdi.xtanative.ui.home.DesktopShortcuts
+import com.aimdi.xtanative.ui.media.SharedFeedPlayer
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.search.EmptyNote
 import com.aimdi.xtanative.ui.search.LoadMoreNearEnd
@@ -52,6 +54,8 @@ fun AntennaFeedScreen(id: String, actions: PostActions, onBack: () -> Unit) {
     val posts by vm.posts.state.collectAsStateWithLifecycle()
     val list = rememberLazyListState()
     LoadMoreNearEnd(list, posts, vm::more)
+    // Read again by F5 or a pull, as a community's and a trend's posts are.
+    DesktopShortcuts(refresh = vm::retry, turn = {}, isOpen = { false }, close = {})
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -71,9 +75,11 @@ fun AntennaFeedScreen(id: String, actions: PostActions, onBack: () -> Unit) {
             else -> SharedFeedPlayer {
                 WithReadingColumn(padding, list) { column ->
                     val layout = rememberFeedLayout(posts.items)
-                    LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
-                        feedThreads(posts.items, layout, actions)
-                        pageStatus(posts, Res.string.discover_no_posts_match, vm::retry, vm::more, moreFailed = Res.string.problem_unable_to_load_the_next_page_of_tweets, rows = PageRows.POSTS)
+                    PullToRefreshBox(isRefreshing = false, onRefresh = vm::retry, modifier = Modifier.fillMaxSize()) {
+                        LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
+                            feedThreads(posts.items, layout, actions)
+                            pageStatus(posts, Res.string.discover_no_posts_match, vm::retry, vm::more, moreFailed = Res.string.problem_unable_to_load_the_next_page_of_tweets, rows = PageRows.POSTS)
+                        }
                     }
                 }
             }

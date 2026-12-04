@@ -12,7 +12,7 @@ object FeedOrder {
     fun newestFirst(threads: List<XThread>): List<XThread> = threads.sortedByDescending(::timeOf)
 
     /** A popular feed orders the same window by its first posts' likes; equal ones keep their order. */
-    fun byLikes(threads: List<XThread>): List<XThread> = threads.sortedByDescending { it.posts.firstOrNull()?.likeCount ?: 0 }
+    fun byLikes(threads: List<XThread>): List<XThread> = threads.sortedByDescending { it.posts.firstOrNull()?.shown?.likeCount ?: 0 }
 
     /**
      * The first of each thread, and of each leading post: successive search

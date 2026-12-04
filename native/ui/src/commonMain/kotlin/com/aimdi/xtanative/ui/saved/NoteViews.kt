@@ -125,7 +125,7 @@ fun NoteTile(
                         Text(agoText(Instant.ofEpochMilli(note.updatedAt)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
                     }
                     Box {
-                        IconButton(onClick = { menu = true }) { Icon(SavedIcons.MoreHoriz, contentDescription = stringResource(Res.string.home_more_options)) }
+                        IconTip(stringResource(Res.string.home_more_options)) { IconButton(onClick = { menu = true }) { Icon(SavedIcons.MoreHoriz, contentDescription = stringResource(Res.string.home_more_options)) } }
                         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
                             DropdownMenuItem(text = { Text(stringResource(Res.string.saved_edit_note)) }, onClick = { menu = false; onEdit() })
                             if (onReply != null) DropdownMenuItem(text = { Text(stringResource(Res.string.saved_note_reply)) }, onClick = { menu = false; onReply() })

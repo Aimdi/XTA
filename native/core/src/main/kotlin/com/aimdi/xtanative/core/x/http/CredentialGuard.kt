@@ -12,6 +12,7 @@ import okhttp3.Request
  */
 object CredentialGuard {
     /** The headers that say who the reader is somewhere, compared without case. */
+    private val ADDRESS = Regex("""\d{1,3}(\.\d{1,3}){3}""")
     private val credentials = setOf("cookie", "authorization", "x-csrf-token", "x-guest-token", "x-twitter-auth-type", "x-ig-www-claim")
 
     /** Where a call began: its host, and whether it was https. */
@@ -27,6 +28,8 @@ object CredentialGuard {
     internal fun sameSite(originHost: String, originHttps: Boolean, host: String, https: Boolean): Boolean {
         if (originHttps && !https) return false
         if (host == originHost) return true
+        // An address has no domain above it: 192.168.1.10's last two numbers are no site.
+        if (ADDRESS.matches(originHost) || ':' in originHost) return false
         val domain = originHost.split('.').takeLast(2).joinToString(".")
         return host == domain || host.endsWith(".$domain")
     }

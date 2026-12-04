@@ -11,6 +11,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.ui.common.rememberCopyText
+import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.posts_copied
+import com.aimdi.xtanative.ui.generated.resources.posts_mute_account
+import com.aimdi.xtanative.ui.generated.resources.posts_mute_word
+import com.aimdi.xtanative.ui.generated.resources.posts_unmute_account
 import com.aimdi.xtanative.ui.generated.resources.reader_speech_listen
 import com.aimdi.xtanative.ui.generated.resources.reader_speech_stop_listening
 import com.aimdi.xtanative.ui.media.ReaderIcons
@@ -21,22 +26,19 @@ import com.aimdi.xtanative.ui.plugins.PostMenuHandlers
 import com.aimdi.xtanative.ui.plugins.PostMenuRows
 import com.aimdi.xtanative.ui.profile.AuthorGroupsSheet
 import com.aimdi.xtanative.ui.saved.ExportFormat
+import com.aimdi.xtanative.ui.saved.KeepNotices
 import com.aimdi.xtanative.ui.saved.Keepable
+import com.aimdi.xtanative.ui.saved.Keeper
 import com.aimdi.xtanative.ui.saved.LocalKeeper
 import com.aimdi.xtanative.ui.saved.NoteSheet
 import com.aimdi.xtanative.ui.saved.SaveSheet
 import com.aimdi.xtanative.ui.saved.isSaved
-import com.aimdi.xtanative.ui.saved.Keeper
 import com.aimdi.xtanative.ui.settings.isDesktop
-import com.aimdi.xtanative.ui.subscriptions.ExportIcons
-import com.aimdi.xtanative.ui.subscriptions.GroupIcons
-import com.aimdi.xtanative.ui.generated.resources.Res
-import com.aimdi.xtanative.ui.generated.resources.posts_mute_account
-import com.aimdi.xtanative.ui.generated.resources.posts_mute_word
-import com.aimdi.xtanative.ui.generated.resources.posts_unmute_account
-import java.time.Instant
 import com.aimdi.xtanative.ui.speech.LocalSpeech
 import com.aimdi.xtanative.ui.speech.SpeechTexts
+import com.aimdi.xtanative.ui.subscriptions.ExportIcons
+import com.aimdi.xtanative.ui.subscriptions.GroupIcons
+import java.time.Instant
 import org.jetbrains.compose.resources.stringResource
 
 /** What an X post's ⋯ sheet opens once it has closed: the note on the post, its folders, its author's groups; or nothing more. */
@@ -100,7 +102,9 @@ private fun MenuSheet(post: XPost, actions: PostActions, onDismiss: () -> Unit, 
     }
     val copy = rememberCopyText()
     val words = remember(shown) { PostView.copiedText(shown).takeIf { it.isNotBlank() } }
-    val copyText = words?.let { { copy(it) } }
+    val copied = stringResource(Res.string.posts_copied)
+    // Said, as the copy key and a link's menu say it: the menu closes and nothing else shows the copy was made.
+    val copyText = words?.let { { copy(it); KeepNotices.say(copied) } }
     val openAuthor = remember(shown, actions) {
         if (shown.author.screenName.isEmpty()) null else { { actions.openUser(shown.author.screenName, shown.author.id) } }
     }

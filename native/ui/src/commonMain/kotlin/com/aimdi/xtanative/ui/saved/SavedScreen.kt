@@ -378,7 +378,7 @@ private fun TitleBar(notice: SavedNotice, onBack: (() -> Unit)?, searchable: Boo
 private fun SavedMenu(searchable: Boolean, onMenu: (SavedMenuAction) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
-        IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, contentDescription = stringResource(Res.string.home_more_options)) }
+        IconTip(stringResource(Res.string.home_more_options)) { IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, contentDescription = stringResource(Res.string.home_more_options)) } }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             @Composable
             fun item(action: SavedMenuAction, icon: ImageVector, label: String) =

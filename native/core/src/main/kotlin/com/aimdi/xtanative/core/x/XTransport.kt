@@ -117,6 +117,8 @@ internal class XTransport(
         val state = health.read(account.id)
         // A resting account is not asked, not even for its own timeline; past its cooldown, one probe is.
         if (state.resting(now)) throw restingError(listOf(account), now)
+        // X dated this refusal itself: another request before then is only refused again.
+        if (limits.isRefused(account.id, path, now)) throw XRateLimitedException(limits.resetAt(account.id, path, now))
         if (state.needsProbe(now) && !probes.claim(account.id, now)) throw XNoWorkingAccountException()
         val response = send(account, url, path)
         val verdict = verdictOf(response)

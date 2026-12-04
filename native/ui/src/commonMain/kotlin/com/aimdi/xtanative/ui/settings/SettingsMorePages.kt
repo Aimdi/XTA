@@ -1,8 +1,5 @@
 package com.aimdi.xtanative.ui.settings
 
-import com.aimdi.xtanative.ui.common.currentLocale
-import com.aimdi.xtanative.core.x.XAccountPolicy
-import java.time.Instant
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +23,7 @@ import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CheckCircle
+import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
@@ -55,6 +53,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,6 +68,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.core.session.Session
 import com.aimdi.xtanative.core.x.XAccount
 import com.aimdi.xtanative.core.x.XAccountHealth
+import com.aimdi.xtanative.core.x.XAccountPolicy
 import com.aimdi.xtanative.services.ai.AiProvider
 import com.aimdi.xtanative.store.settings.AccountPrefs
 import com.aimdi.xtanative.store.settings.AiPrefs
@@ -77,9 +77,10 @@ import com.aimdi.xtanative.store.settings.NetworkPrefs
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
-import com.aimdi.xtanative.ui.saved.KeepNotices
+import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.discover_clear
 import com.aimdi.xtanative.ui.home.AccountMark
 import com.aimdi.xtanative.ui.home.RowSteps
 import com.aimdi.xtanative.ui.home.dragSlot
@@ -88,7 +89,9 @@ import com.aimdi.xtanative.ui.home.rememberSlotDrag
 import com.aimdi.xtanative.ui.home.rowMovedByKeys
 import com.aimdi.xtanative.ui.home.slotDragHandle
 import com.aimdi.xtanative.ui.home.slotViewport
+import com.aimdi.xtanative.ui.saved.KeepNotices
 import com.aimdi.xtanative.ui.signin.forgetWebSessions
+import java.time.Instant
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -176,8 +179,9 @@ internal fun AccountSettings(title: String, vm: SettingsViewModel, onBack: () ->
     var deleting by remember { mutableStateOf<String?>(null) }
     var clearing by remember { mutableStateOf(false) }
     var avatar by remember { mutableStateOf(false) }
-    var filter by remember { mutableStateOf(AccountFilter.ALL) }
-    var query by remember { mutableStateOf("") }
+    // Kept while Sign in or Diagnostics is open over the page.
+    var filter by rememberSaveable { mutableStateOf(AccountFilter.ALL) }
+    var query by rememberSaveable { mutableStateOf("") }
     val hidden = settings[AccountPrefs.disabledAccountIds]
     val ids = session.accounts.map { it.id }
     val (summary, items) = remember(session.accounts, hidden, healthChanges) {
@@ -220,6 +224,11 @@ internal fun AccountSettings(title: String, vm: SettingsViewModel, onBack: () ->
                         { query = it },
                         stringResource(Res.string.account_search_hint),
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                        trailing = {
+                            if (query.isNotEmpty()) {
+                                IconTip(stringResource(Res.string.discover_clear)) { IconButton(onClick = { query = "" }) { Icon(Icons.Outlined.Close, stringResource(Res.string.discover_clear)) } }
+                            }
+                        },
                     )
                 }
                 if (items.size > 2 || summary.attention > 0 || summary.hidden > 0) {
