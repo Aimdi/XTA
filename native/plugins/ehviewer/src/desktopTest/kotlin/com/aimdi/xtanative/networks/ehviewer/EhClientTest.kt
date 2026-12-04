@@ -273,4 +273,46 @@ class EhClientTest {
         restarted.frontPage()
         assertEquals(1, nextSite.asked.size)
     }
+
+    @Test
+    fun aBanNoticeFromApiPhpOnGalleryMetaFiresOnBanAndParksSubsequentCalls() = runBlocking<Unit> {
+        var now = 2_000_000L
+        var saved = 0L
+        var banned = true
+        val site = FakeEh { XResponse(200, if (banned) fixture("banned.html") else listHtml) }
+        val client = EhClient(site, clock = { now }, onBan = { saved = it }) { account }
+
+        val error = assertFailsWith<EhException> { client.galleryMeta(gid = 9, token = "tok") }
+        val expectedUntil = now + (59 * 60 + 49) * 1000L
+        assertEquals(EhErrorKind.BANNED, error.kind)
+        assertEquals(expectedUntil, error.bannedUntil)
+        assertEquals(expectedUntil, saved, "onBan must hear the ban deadline from api.php")
+        assertEquals(expectedUntil, client.bannedUntil)
+        assertEquals(1, site.asked.size)
+
+        banned = false
+        assertEquals(EhErrorKind.BANNED, assertFailsWith<EhException> { client.frontPage() }.kind)
+        assertEquals(EhErrorKind.BANNED, assertFailsWith<EhException> { client.galleryMeta(gid = 9, token = "tok") }.kind)
+        assertEquals(1, site.asked.size, "subsequent calls must be parked without contacting the site")
+    }
+
+    @Test
+    fun aBanNoticeFromApiPhpOnSuggestTagsFiresOnBanAndParksSubsequentCalls() = runBlocking<Unit> {
+        var now = 3_000_000L
+        var saved = 0L
+        val banBody = "Your IP address has been temporarily banned. The ban expires in 15 minutes."
+        val site = FakeEh { XResponse(509, banBody) }
+        val client = EhClient(site, clock = { now }, onBan = { saved = it }) { account }
+
+        // suggestTags swallows failures and returns empty, but the ban must still be recorded and fire onBan.
+        assertTrue(client.suggestTags("glasses").isEmpty())
+        val expectedUntil = now + 15 * 60 * 1000L
+        assertEquals(expectedUntil, saved)
+        assertEquals(expectedUntil, client.bannedUntil)
+        assertEquals(1, site.asked.size)
+
+        val parked = assertFailsWith<EhException> { client.frontPage() }
+        assertEquals(EhErrorKind.BANNED, parked.kind)
+        assertEquals(1, site.asked.size, "frontPage must be parked after suggestTags saw a ban")
+    }
 }

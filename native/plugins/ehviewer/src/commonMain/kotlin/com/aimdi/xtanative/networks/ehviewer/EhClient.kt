@@ -183,9 +183,11 @@ class EhClient(
             put("Accept", "application/json")
             if (now.hasCookies) put("Cookie", now.accountCookies)
         }
-        val response = checked(http.post(API_URL, headers, body.toString(), "application/json"), API_URL)
-        if (!J.parse(response.body).exists) throw EhException(EhErrorKind.BAD_RESPONSE, "$API_URL: no JSON")
-        return response.body
+        val response = http.post(API_URL, headers, body.toString(), "application/json")
+        if (EhParser.isBanned(response.body)) throw banned(EhParser.banRemainingMillis(response.body), API_URL)
+        val ok = checked(response, API_URL)
+        if (!J.parse(ok.body).exists) throw EhException(EhErrorKind.BAD_RESPONSE, "$API_URL: no JSON")
+        return ok.body
     }
 
     private fun pageHeaders(now: EhSettings): Map<String, String> = mapOf(
