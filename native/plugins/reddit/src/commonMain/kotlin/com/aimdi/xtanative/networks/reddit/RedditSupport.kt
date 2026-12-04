@@ -83,7 +83,23 @@ private fun StringBuilder.appendRawText(node: Node) {
 }
 
 /** A failure Reddit answered with: [code] is its status, or the status a refusal in the page itself stands for. */
-internal fun refused(code: Int, message: String) = NetworkRequestException(REDDIT, code, message)
+internal fun refused(code: Int, message: String, retryAt: Instant? = null) = NetworkRequestException(REDDIT, code, message, retryAt)
+
+/**
+ * When a throttled read (429) may be asked again, from what Reddit said:
+ * `retry-after` ([retryAfter]) or `x-ratelimit-reset` ([reset]), both seconds
+ * from [now] (epoch milliseconds). Null for any other [code] and when neither
+ * says a time, so nothing waits on a guess; never further off than
+ * [MAX_RETRY_WAIT_SECONDS], the length of Reddit's own rate-limit period.
+ */
+internal fun redditRetryAt(code: Int, retryAfter: String?, reset: String?, now: Long): Instant? {
+    if (code != 429) return null
+    val seconds = listOfNotNull(retryAfter, reset).firstNotNullOfOrNull { it.trim().toDoubleOrNull()?.takeIf { wait -> wait >= 0 } } ?: return null
+    return Instant.ofEpochMilli(now + Math.round(seconds.coerceAtMost(MAX_RETRY_WAIT_SECONDS) * 1000))
+}
+
+/** Reddit counts requests over ten minutes: a longer wait than that is not one it can mean. */
+internal const val MAX_RETRY_WAIT_SECONDS = 600.0
 
 internal fun blocked(message: String) = refused(403, message)
 

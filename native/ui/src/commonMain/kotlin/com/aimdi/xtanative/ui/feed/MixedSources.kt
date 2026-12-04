@@ -1,6 +1,8 @@
 package com.aimdi.xtanative.ui.feed
 
 import com.aimdi.xtanative.data.Problem
+import com.aimdi.xtanative.networks.NetworkFailure
+import com.aimdi.xtanative.ui.plugins.problemOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -32,3 +34,12 @@ class MixedSources(
     /** The plugins whose last read failed, read again: the connection is back. */
     fun retryFailed() = posts.state.value.failed.keys.forEach(posts::retry)
 }
+
+/**
+ * Why a plugin's read for a timeline failed, as its chip explains and
+ * retries it: a throttle that says when it ends ([NetworkFailure.retryAt])
+ * is rate-limited until then, so the chip waits that long and asks once;
+ * anything else is what the plugins' own lists make of it ([problemOf]).
+ */
+fun sourceProblemOf(error: Throwable): Problem =
+    (error as? NetworkFailure)?.takeIf { it.code == 429 }?.retryAt?.let { Problem.RateLimitedUntil(it.toEpochMilli()) } ?: problemOf(error)

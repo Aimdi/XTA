@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.networks.reddit
 
+import com.aimdi.xtanative.networks.NetworkFailure
 import com.aimdi.xtanative.networks.Page
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -11,6 +12,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 /** One cached listing: a community read in one order and window. The page size is not part of it: every surface asks for the same page. */
 data class RedditListingKey(val subreddit: String, val sort: RedditSort, val timeFilter: RedditTimeFilter?)
@@ -39,6 +42,9 @@ class RedditListingCache(
 
         @Volatile var failed = false
 
+        /** Settled with a listing: what a forced read that fails can still answer with. */
+        val answered: Boolean get() = settledAt != null && !failed
+
         val fetch: Deferred<Page<RedditPost>> = scope.async(start = CoroutineStart.LAZY) {
             try {
                 read().also { settle(failed = false) }
@@ -62,14 +68,36 @@ class RedditListingCache(
     /**
      * [key]'s listing, from a recent read when there is one. [forceRefresh],
      * a pull to refresh, goes past it: else the answer would forever be the
-     * one already on screen.
+     * one already on screen. A forced read that fails answers with the
+     * listing still held, which stays the cached one: Reddit throttles the
+     * burst a pull is, and the posts of a minute ago say more than an error.
      */
     suspend fun listing(key: RedditListingKey, forceRefresh: Boolean = false, fetch: suspend () -> Page<RedditPost>): Page<RedditPost> {
+        var held: Entry? = null
         val entry = synchronized(entries) {
             prune()
-            entries[key]?.takeUnless { forceRefresh } ?: start(key, fetch)
+            val known = entries[key]
+            if (forceRefresh) held = known?.takeIf { it.answered }
+            known?.takeUnless { forceRefresh } ?: start(key, fetch)
         }
-        return entry.fetch.await()
+        val kept = held ?: return entry.fetch.await()
+        return try {
+            entry.fetch.await()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            synchronized(entries) { if (entries[key] === entry) entries[key] = kept }
+            kept.fetch.await()
+        }
+    }
+
+    /**
+     * Forgets the failures remembered for [keys], so the next read asks
+     * again: when a whole read failed, the reader's retry must not be handed
+     * the same failure back.
+     */
+    fun forgetFailures(keys: Collection<RedditListingKey>) = synchronized(entries) {
+        keys.forEach { key -> if (entries[key]?.failed == true) entries.remove(key) }
     }
 
     private fun start(key: RedditListingKey, fetch: suspend () -> Page<RedditPost>): Entry {
@@ -119,7 +147,8 @@ class RedditFollowingFeed(
      * At most [limit] posts of each of [subreddits], newest first. One
      * unreachable community does not empty the feed of the others: it adds
      * nothing. An empty answer is a real one: a community that is gone takes
-     * its posts with it.
+     * its posts with it. They are read [AT_ONCE] at a time, and when none
+     * answers the failure is not kept, so a retry reads again.
      */
     suspend fun posts(
         subreddits: Collection<String>,
@@ -134,22 +163,30 @@ class RedditFollowingFeed(
         if (names.isEmpty()) return emptyList()
         forgetOnSessionChange(session)
         val window = timeFilter.takeIf { sort.usesTimeFilter }
+        val keys = names.map { RedditListingKey(it, sort, window) }
+        val gate = Semaphore(AT_ONCE)
         val pages = coroutineScope {
-            names.map { name ->
+            keys.map { key ->
                 async {
-                    postsOf(name, RedditListingKey(name, sort, window), forceRefresh, hideNsfw, limit) {
-                        client.listing(name, sort, timeFilter, session = session)
+                    gate.withPermit {
+                        postsOf(key, forceRefresh, hideNsfw, limit) { client.listing(key.subreddit, sort, timeFilter, session = session) }
                     }
                 }
             }.awaitAll()
         }
         // None of them could be read (offline, refused): that is a failed read to say so, not a feed with nothing new.
-        if (pages.all { it.isFailure }) throw pages.first().exceptionOrNull()!!
+        if (pages.all { it.isFailure }) {
+            cache.forgetFailures(keys)
+            throw mostTelling(pages.mapNotNull { it.exceptionOrNull() })
+        }
         return newestFirst(pages.flatMap { it.getOrDefault(emptyList()) })
     }
 
+    /** The failure to report for all of [failures]: one that says when to come back, else the first. */
+    private fun mostTelling(failures: List<Throwable>): Throwable =
+        failures.firstOrNull { (it as? NetworkFailure)?.retryAt != null } ?: failures.first()
+
     private suspend fun postsOf(
-        name: String,
         key: RedditListingKey,
         forceRefresh: Boolean,
         hideNsfw: Boolean,
@@ -167,6 +204,16 @@ class RedditFollowingFeed(
     private fun forgetOnSessionChange(session: RedditSession) {
         if (lastSession != session) cache.clear()
         lastSession = session
+    }
+
+    companion object {
+        /**
+         * How many communities are read at the same moment. Every followed
+         * community at once is the burst Reddit answers with 429 and 403,
+         * which then rests each route for minutes; a few at a time is how a
+         * browser's tabs would ask.
+         */
+        const val AT_ONCE = 3
     }
 }
 

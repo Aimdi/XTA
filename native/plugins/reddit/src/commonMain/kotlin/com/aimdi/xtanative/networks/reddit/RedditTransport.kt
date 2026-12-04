@@ -133,9 +133,16 @@ internal class RedditTransport(
         }
     }
 
-    /** Reddit's answer as a failure, naming the host: which tells an account's read from an account-free one. */
-    fun failureOf(response: XResponse, url: HttpUrl? = null): NetworkRequestException =
-        refused(response.code, if (url == null) "HTTP ${response.code}" else "HTTP ${response.code} from ${url.host}")
+    /**
+     * Reddit's answer as a failure, naming the host: which tells an account's
+     * read from an account-free one. A throttle carries when Reddit said to
+     * come back, so a timeline can wait that long instead of asking blindly.
+     */
+    fun failureOf(response: XResponse, url: HttpUrl? = null): NetworkRequestException = refused(
+        response.code,
+        if (url == null) "HTTP ${response.code}" else "HTTP ${response.code} from ${url.host}",
+        redditRetryAt(response.code, response.header("retry-after"), response.header("x-ratelimit-reset"), clock()),
+    )
 
     /** The JSON object [response] holds; a page that is not one (a block page, most likely) is a failure. */
     fun objectOf(response: XResponse): J =

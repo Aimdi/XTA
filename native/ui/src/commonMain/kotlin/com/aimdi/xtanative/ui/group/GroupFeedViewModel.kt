@@ -33,6 +33,7 @@ import com.aimdi.xtanative.ui.feed.MixedSources
 import com.aimdi.xtanative.ui.feed.PluginFeeds
 import com.aimdi.xtanative.ui.feed.PluginPostsState
 import com.aimdi.xtanative.ui.feed.SourceAsk
+import com.aimdi.xtanative.ui.feed.sourceProblemOf
 import com.aimdi.xtanative.ui.feed.StoredSnapshots
 import com.aimdi.xtanative.ui.feed.feedConcurrency
 import com.aimdi.xtanative.ui.plugins.FeedKinds
@@ -225,7 +226,7 @@ class GroupFeedViewModel(
         combine(feeds.ids, graph.sessions.state.filterNotNull(), Combinations.state, graph.settings.settings) { ids, session, combined, settings ->
             asksOf(ids, session, alsoReadOf(combined), settings)
         },
-        ::problemOf,
+        ::sourceProblemOf,
         StoredSnapshots(graph.feedSnapshots),
     )
 
