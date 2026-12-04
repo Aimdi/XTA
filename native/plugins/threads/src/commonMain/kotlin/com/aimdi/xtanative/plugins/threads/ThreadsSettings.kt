@@ -193,16 +193,19 @@ private fun Accounts(app: ThreadsApp) {
                 onClick = {
                     importing = true
                     scope.launch {
-                        val result = try {
-                            val added = app.importFollows()
-                            if (added > 0) Strings.imported_follows.get(language, added) else Strings.imported_follows_none.get(language)
-                        } catch (e: CancellationException) {
-                            throw e
-                        } catch (e: Exception) {
-                            ThreadsFailures.settings(e).get(language)
+                        try {
+                            val result = try {
+                                val added = app.importFollows()
+                                if (added > 0) Strings.imported_follows.get(language, added) else Strings.imported_follows_none.get(language)
+                            } catch (e: CancellationException) {
+                                throw e
+                            } catch (e: Exception) {
+                                ThreadsFailures.settings(e).get(language)
+                            }
+                            app.notices.tell(result)
+                        } finally {
+                            importing = false
                         }
-                        app.notices.tell(result)
-                        importing = false
                     }
                 },
             ) { Text(pluginString(Strings.import_follows)) }

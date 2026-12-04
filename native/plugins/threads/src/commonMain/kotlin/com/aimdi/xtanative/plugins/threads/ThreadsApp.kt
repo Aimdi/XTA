@@ -12,6 +12,7 @@ import com.aimdi.xtanative.networks.threads.ThreadsForYouFeed
 import com.aimdi.xtanative.networks.threads.ThreadsForYouSource
 import com.aimdi.xtanative.networks.threads.ThreadsGuardLimits
 import com.aimdi.xtanative.networks.threads.ThreadsLinks
+import com.aimdi.xtanative.networks.threads.ThreadsPacing
 import com.aimdi.xtanative.networks.threads.ThreadsPeople
 import com.aimdi.xtanative.networks.threads.ThreadsPeopleList
 import com.aimdi.xtanative.networks.threads.ThreadsPost
@@ -80,7 +81,7 @@ import kotlinx.coroutines.withContext
  * their bookmark and menu file in the app's archive; and where a tap leads.
  * Nothing is posted, liked, reposted or followed on Threads.
  */
-internal class ThreadsApp(val host: PluginHost) {
+internal class ThreadsApp(val host: PluginHost, pacing: ThreadsPacing = ThreadsPacing()) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** The one song heard among its posts ([ThreadsSongCard]); its player is made on the first tap of play. */
@@ -91,6 +92,7 @@ internal class ThreadsApp(val host: PluginHost) {
         session = ::session,
         memory = ThreadsSettingsMemory(host.settings.state, host.settings::update, scope),
         repairs = { ThreadsRepairs.published(host.repairs.value) },
+        pacing = pacing,
     )
     val rssHub = ThreadsRssHub(host.http)
     val xy = ThreadsXy(host.http)
@@ -497,12 +499,15 @@ internal class ThreadsApp(val host: PluginHost) {
      */
     suspend fun importFollows(): Int {
         ready()
-        val handle = ownHandle() ?: return 0
+        val userId = session().cookies["ds_user_id"]?.trim()?.takeIf { it.isNotEmpty() && it.all(Char::isDigit) }
+            ?: direct.currentUser().also { if (it.username.isNotEmpty()) signedInNow.value = it.username }
+                .let { it.pk.ifEmpty { direct.userIdFor(it.username) } }
         val existing = ThreadsAccounts.handles(accounts.load()).map { it.lowercase() }.toHashSet()
         val found = LinkedHashMap<String, ThreadsAccount>()
+        val seenCursors = HashSet<String>()
         var cursor: String? = null
         for (pageIndex in 0..ThreadsGuardLimits.AUTO_PAGES) {
-            val page = direct.people(ThreadsPeopleList.FOLLOWING, handle, cursor = cursor)
+            val page = direct.people(ThreadsPeopleList.FOLLOWING, userId, cursor = cursor)
             page.items.forEach { profile ->
                 val key = profile.username.trim().lowercase()
                 if (key.isNotEmpty() && key !in existing && key !in found) {
@@ -510,7 +515,7 @@ internal class ThreadsApp(val host: PluginHost) {
                 }
             }
             val next = page.next?.takeIf { it.isNotEmpty() } ?: break
-            if (next == cursor) break
+            if (!seenCursors.add(next)) break
             cursor = next
         }
         if (found.isNotEmpty()) {
