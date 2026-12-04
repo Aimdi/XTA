@@ -102,8 +102,16 @@ internal object PluginSwitcher {
      */
     fun offersMenu(wide: Boolean, railMenu: Boolean): Boolean = !wide || railMenu
 
-    /** XTA's own timelines among Home's [tabs], which the sheet names as words: Following and X. */
-    fun timelines(tabs: List<HomeTab>): List<HomeTab> = tabs.filter { it == HomeTab.Following || it == HomeTab.ForYou }
+    /** XTA's own timeline among Home's [tabs] that the sheet names as a word before the groups: Following. X stands among the networks ([tiles]). */
+    fun timelines(tabs: List<HomeTab>): List<HomeTab> = tabs.filter { it == HomeTab.Following }
+
+    /**
+     * The grid's tiles: X first while it is on Home, as the network it is to
+     * a reader looking for it among the others, then the plugins' networks
+     * as [networks] orders them.
+     */
+    fun tiles(tabs: List<HomeTab>, recent: List<String>): List<HomeTab> =
+        tabs.filter { it == HomeTab.ForYou } + networks(tabs, recent).map { HomeTab.Network(it) }
 }
 
 /**
@@ -155,9 +163,9 @@ private fun SwitcherCalls.closingWith(closer: SheetCloser): SwitcherCalls = Swit
  * Home's one sheet, which every timeline's mark opens and a hold of Home on
  * the bar: the timeline [shown] as a profile's head is drawn (its mark, its
  * name and subtitle; for a [plugin], its settings, its account switch and
- * its own entries), the way to the account menu, XTA's timelines and the
- * groups as a row of words with Add timeline at its end, the networks on
- * Home four to a row, the recently used first, the one shown underlined in
+ * its own entries), the way to the account menu, Following and the
+ * groups as a row of words with Add timeline at its end, X and the networks
+ * on Home four to a row, the recently used first, the one shown underlined in
  * the accent and each with a dot while it has unread posts; then the plugin
  * store and XTA's settings.
  */
@@ -201,7 +209,7 @@ internal fun PluginSwitcherSheet(ui: HomeUi, networks: HomeNetworks, shown: Home
  */
 @Composable
 private fun SwitcherBody(ui: HomeUi, networks: HomeNetworks, shown: HomeTab?, unread: Set<String>, given: SwitcherCalls, plugin: SheetPlugin?, compact: Boolean) {
-    val ids = remember(ui.tabs, ui.recentNetworks) { PluginSwitcher.networks(ui.tabs, ui.recentNetworks) }
+    val tiles = remember(ui.tabs, ui.recentNetworks) { PluginSwitcher.tiles(ui.tabs, ui.recentNetworks) }
     val closer = LocalSheetCloser.current
     val calls = remember(given, closer) { given.closingWith(closer) }
     val close = remember(closer) { { closer.close() } }
@@ -222,7 +230,7 @@ private fun SwitcherBody(ui: HomeUi, networks: HomeNetworks, shown: HomeTab?, un
         }
         TimelineWords(ui, shown, unread, calls)
         HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-        if (ids.isNotEmpty()) {
+        if (tiles.isNotEmpty()) {
             Text(
                 stringResource(Res.string.home_switcher_recent),
                 style = MaterialTheme.typography.labelMedium,
@@ -230,14 +238,16 @@ private fun SwitcherBody(ui: HomeUi, networks: HomeNetworks, shown: HomeTab?, un
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = if (compact) 10.dp else 14.dp, bottom = 4.dp),
             )
             Column(Modifier.padding(horizontal = 8.dp)) {
-                ids.chunked(PluginSwitcher.PER_ROW).forEach { row ->
+                tiles.chunked(PluginSwitcher.PER_ROW).forEach { row ->
                     Row {
-                        row.forEach { id ->
+                        row.forEach { tab ->
                             var menu by remember { mutableStateOf(false) }
                             // A right click (the Menu key, Shift+F10) offers Add to Deck.
                             Box(Modifier.weight(1f).onSecondaryClick { menu = true }.opensMenuByKey { menu = true }) {
-                                NetworkTile(id, ui, networks, shown = shown == HomeTab.Network(id), lit = HomeTab.Network(id).key in unread, Modifier.fillMaxWidth().height(if (compact) 72.dp else 88.dp)) { calls.onNetwork(id) }
-                                TimelineRowMenu(menu, deckColumnOfStrip(id), onDismiss = { menu = false })
+                                NetworkTile(tab, ui, networks, shown = shown == tab, lit = tab.key in unread, Modifier.fillMaxWidth().height(if (compact) 72.dp else 88.dp)) {
+                                    if (tab is HomeTab.Network) calls.onNetwork(tab.id) else calls.onTimeline(tab)
+                                }
+                                TimelineRowMenu(menu, deckColumnOfTab(tab), onDismiss = { menu = false })
                             }
                         }
                         repeat(PluginSwitcher.PER_ROW - row.size) { Spacer(Modifier.weight(1f)) }
@@ -386,10 +396,10 @@ private fun WordRow(label: String, picked: Boolean, lit: Boolean, count: Int?, u
     }
 }
 
-/** One network of the grid: its mark over its name, no box; its name in bold over the accent's line while [shown], a dot on the mark while [lit]. */
+/** One network of the grid, X or a plugin's: its mark over its name, no box; its name in bold over the accent's line while [shown], a dot on the mark while [lit]. */
 @Composable
-private fun NetworkTile(id: String, ui: HomeUi, networks: HomeNetworks, shown: Boolean, lit: Boolean, modifier: Modifier, onClick: () -> Unit) {
-    val name = ui.networks.firstOrNull { it.id == id }?.title ?: id
+private fun NetworkTile(tab: HomeTab, ui: HomeUi, networks: HomeNetworks, shown: Boolean, lit: Boolean, modifier: Modifier, onClick: () -> Unit) {
+    val name = tabLabel(tab, ui)
     val unread = stringResource(Res.string.home_unread)
     Box(
         modifier
@@ -406,7 +416,7 @@ private fun NetworkTile(id: String, ui: HomeUi, networks: HomeNetworks, shown: B
     ) {
         Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
-                networks.Mark(id, 28.dp)
+                TimelineMark(tab, networks, 28.dp)
                 if (lit) {
                     Box(Modifier.align(Alignment.TopEnd).size(9.dp).background(MaterialTheme.colorScheme.background, CircleShape).padding(1.5.dp).background(MaterialTheme.colorScheme.error, CircleShape))
                 }

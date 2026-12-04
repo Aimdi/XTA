@@ -24,10 +24,16 @@ class PluginSwitcherTest {
     }
 
     @Test
-    fun theWordsAreXtasOwnTimelinesAndNoNetworkOrGroup() {
-        val tabs = listOf(HomeTab.Following, HomeTab.ForYou, HomeTab.Network("reddit"), HomeTab.Group("g", "G"))
-        assertEquals(listOf(HomeTab.Following, HomeTab.ForYou), PluginSwitcher.timelines(tabs))
-        assertEquals(listOf(HomeTab.Following), PluginSwitcher.timelines(listOf(HomeTab.Following, HomeTab.Network("reddit"))), "X left Home: no word for it")
+    fun theWordIsFollowingAndXStandsAmongTheNetworks() {
+        val tabs = listOf(HomeTab.Following, HomeTab.ForYou, HomeTab.Network("reddit"), HomeTab.Network("bluesky"), HomeTab.Group("g", "G"))
+        assertEquals(listOf(HomeTab.Following), PluginSwitcher.timelines(tabs))
+        assertEquals(
+            listOf(HomeTab.ForYou, HomeTab.Network("bluesky"), HomeTab.Network("reddit")),
+            PluginSwitcher.tiles(tabs, recent = listOf("bluesky")),
+            "X first, then the networks, the recently used before the rest",
+        )
+        assertEquals(listOf<HomeTab>(HomeTab.Network("reddit")), PluginSwitcher.tiles(listOf(HomeTab.Following, HomeTab.Network("reddit")), emptyList()), "X left Home: no tile for it")
+        assertEquals(listOf<HomeTab>(HomeTab.ForYou), PluginSwitcher.tiles(listOf(HomeTab.Following, HomeTab.ForYou), emptyList()), "no plugin installed: X alone")
     }
 
     @Test
