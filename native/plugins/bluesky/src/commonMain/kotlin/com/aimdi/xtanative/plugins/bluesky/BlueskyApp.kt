@@ -138,7 +138,7 @@ internal class BlueskyApp(val host: PluginHost) {
     /** [post] as the app draws it, kept so that its bookmark and its menu find the post again. */
     fun shown(post: BlueskyPost, language: String = host.language): NetworkPost {
         shelf.put(post)
-        return post.toNetworkPost(language, hidesSensitive = prefs.hidesSensitive.value)
+        return post.toNetworkPost(language, hidesSensitive = prefs.hidesSensitiveNow)
     }
 
     /** The post drawn lately under [uri], which its thread shows while the conversation is read. */

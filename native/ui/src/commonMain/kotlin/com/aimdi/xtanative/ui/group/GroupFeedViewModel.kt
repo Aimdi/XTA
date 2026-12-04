@@ -24,6 +24,7 @@ import com.aimdi.xtanative.data.AppGraph
 import com.aimdi.xtanative.data.FeedCache
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.data.plugins.PluginMembers
+import com.aimdi.xtanative.store.settings.PostsPrefs
 import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.store.settings.SubscriptionPrefs
 import com.aimdi.xtanative.ui.feed.FeedSources
@@ -32,9 +33,9 @@ import com.aimdi.xtanative.ui.feed.MixedSources
 import com.aimdi.xtanative.ui.feed.PluginFeeds
 import com.aimdi.xtanative.ui.feed.PluginPostsState
 import com.aimdi.xtanative.ui.feed.SourceAsk
-import com.aimdi.xtanative.ui.feed.sourceProblemOf
 import com.aimdi.xtanative.ui.feed.StoredSnapshots
 import com.aimdi.xtanative.ui.feed.feedConcurrency
+import com.aimdi.xtanative.ui.feed.sourceProblemOf
 import com.aimdi.xtanative.ui.plugins.FeedKinds
 import com.aimdi.xtanative.ui.plugins.PluginSettings
 import com.aimdi.xtanative.ui.plugins.problemOf
@@ -58,6 +59,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -227,6 +229,7 @@ class GroupFeedViewModel(
         },
         ::sourceProblemOf,
         StoredSnapshots(graph.feedSnapshots),
+        drawnBy = graph.settings.settings.map { it[PostsPrefs.hideSensitive] to it[PostsPrefs.alwaysShowSensitiveMedia] },
     )
 
     /** The group's members of other networks' posts, as their plugins read them. */

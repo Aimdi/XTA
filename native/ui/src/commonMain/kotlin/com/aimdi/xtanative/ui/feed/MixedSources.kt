@@ -6,6 +6,8 @@ import com.aimdi.xtanative.ui.plugins.problemOf
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
 
 /**
@@ -13,7 +15,9 @@ import kotlinx.coroutines.launch
  * followed as plugins come and go, their switches turn and its groups
  * change, and read again whenever the timeline is refreshed. Its [posts]
  * are what the timeline places among X's ([FeedMix]); each plugin's last
- * answer is kept in [snapshots] for the next launch.
+ * answer is kept in [snapshots] for the next launch. The plugins make
+ * their posts as the settings stood when asked (a cover over sensitive
+ * media): when [drawnBy] changes they are asked again, from their caches.
  */
 class MixedSources(
     scope: CoroutineScope,
@@ -21,11 +25,13 @@ class MixedSources(
     asks: Flow<Map<String, SourceAsk>>,
     problemOf: (Throwable) -> Problem = Problem::of,
     snapshots: SourceSnapshots = SourceSnapshots.None,
+    drawnBy: Flow<Any?> = emptyFlow(),
 ) {
     val posts = PluginPosts(scope, feeds::posts, problemOf, snapshots)
 
     init {
         scope.launch { asks.distinctUntilChanged().collect { posts.load(it) } }
+        scope.launch { drawnBy.distinctUntilChanged().drop(1).collect { refresh(force = false) } }
     }
 
     /** Every plugin read again, past its caches when [force] (a pull, the refresh button). */

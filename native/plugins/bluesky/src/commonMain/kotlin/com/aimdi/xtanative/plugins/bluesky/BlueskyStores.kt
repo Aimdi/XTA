@@ -190,6 +190,10 @@ internal class BlueskyPreferences(private val settings: PluginSettings, private 
     val hidesSensitive: StateFlow<Boolean> = settings.state.map { it == null || BlueskySensitive.hides(it[PostsPrefs.hideSensitive], it[PostsPrefs.alwaysShowSensitiveMedia]) }
         .distinctUntilChanged().stateIn(scope, started, true)
 
+    /** [hidesSensitive] as the settings stand this moment, for a post made outside a screen: the flow above may be a step behind a switch just turned. */
+    val hidesSensitiveNow: Boolean
+        get() = settings.state.value.let { it == null || BlueskySensitive.hides(it[PostsPrefs.hideSensitive], it[PostsPrefs.alwaysShowSensitiveMedia]) }
+
     suspend fun <T> set(pref: Pref<T>, value: T) = settings.update { it.with(pref, value) }
 
     suspend fun likedPosts(change: (List<BlueskyPost>) -> List<BlueskyPost>) =
