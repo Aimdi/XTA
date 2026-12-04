@@ -2,6 +2,7 @@ package com.aimdi.xtanative.store.backup
 
 import com.aimdi.xtanative.core.net.AppProxy
 import com.aimdi.xtanative.store.StoreDir
+import com.aimdi.xtanative.store.settings.DataPrefs
 import java.io.IOException
 import java.security.MessageDigest
 import java.time.Instant
@@ -268,7 +269,8 @@ class WebDavSync(
             }
             // A lost validator must never become permission to overwrite on a retry.
             val verified = if (result.etag != null) result else download(config)
-            if (!verified.isSuccess || verified.etag == null) return WebDavResult(WebDavOutcome.UNSAFE_SERVER)
+            if (!verified.isSuccess) return verified
+            if (verified.etag == null) return WebDavResult(WebDavOutcome.UNSAFE_SERVER)
             if (result.etag == null && verified.body != payload) return WebDavResult(WebDavOutcome.CONFLICT)
             acknowledge(config, verified)
             versions.drop(VERSIONS).forEach { stale ->
@@ -370,6 +372,15 @@ class WebDavSync(
         private val VERSION_NAME = Regex("^\\d+-[a-f0-9]{64}\\.json$")
         private val STRONG_ETAG = Regex("^\"[^\"\\r\\n]*\"$")
         private val DAV_ROOT = Regex("^/$|^(?:/[^/]+)*/remote\\.php(?:/dav(?:/files(?:/[^/]+)?)?|/webdav)/?$")
+        private val VOLATILE_SETTINGS_KEYS = setOf(
+            DataPrefs.webDavLastSyncAt.key,
+            DataPrefs.endpointRegistryCache.key,
+            DataPrefs.endpointRegistryFetchedAt.key,
+            DataPrefs.pluginCatalogueCache.key,
+            DataPrefs.pluginCatalogueFetchedAt.key,
+            DataPrefs.pluginRepairsKept.key,
+            DataPrefs.pluginRepairsReadAt.key,
+        )
 
         internal fun isDavRoot(encodedPath: String): Boolean = DAV_ROOT.matches(encodedPath)
 
@@ -392,13 +403,14 @@ class WebDavSync(
 
         /**
          * Stable SHA-256 fingerprint of a backup JSON's meaningful content, ignoring volatile
-         * metadata (`exportedAt`, `appVersion`, `_xtaWebDavHistory`, and `sync.webdav.last_sync_at`)
-         * and object key ordering, so two unchanged exports produce the same hash.
+         * metadata (`exportedAt`, `appVersion`, `_xtaWebDavHistory`, `sync.webdav.last_sync_at`,
+         * and auto-refreshed endpoint/catalogue/repairs caches) and object key ordering, so two
+         * unchanged exports produce the same hash.
          */
         fun contentFingerprint(body: String?): String? {
             val root = body?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() } as? JsonObject ?: return null
             val settings = (root[BackupKeys.SETTINGS] as? JsonObject)?.let { s ->
-                JsonObject(s - "sync.webdav.last_sync_at")
+                JsonObject(s - VOLATILE_SETTINGS_KEYS)
             }
             val cleaned = buildMap<String, kotlinx.serialization.json.JsonElement> {
                 root.forEach { (key, value) ->
@@ -451,6 +463,7 @@ class StoredWebDavBaselines(dir: StoreDir) : WebDavBaselines {
  */
 class OkHttpWebDav(client: OkHttpClient = AppProxy.client) : WebDavHttp {
     internal val client = client.newBuilder()
+        .followSslRedirects(false)
         .callTimeout(0, TimeUnit.MILLISECONDS)
         .connectTimeout(30, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
