@@ -14,13 +14,43 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
 
-/** A plugin's post in a shared timeline, from plugin [source]. */
-data class SourcedPost(val source: String, val post: NetworkPost) {
+/**
+ * A plugin's post in a shared timeline, from plugin [source]. One the network
+ * gave no time for stands at [placedAt] (epoch milliseconds), the time of the
+ * post it came beside ([SourcedPosts.placed]); its row still shows no time.
+ */
+data class SourcedPost(val source: String, val post: NetworkPost, val placedAt: Long? = null) {
     /** What tells its row apart from every other, X's included. */
     val key: String get() = "$source:${post.id}"
 
     /** Its place in time, in epoch milliseconds. */
-    val time: Long get() = post.createdAt?.toEpochMilli() ?: Long.MIN_VALUE
+    val time: Long get() = post.createdAt?.toEpochMilli() ?: placedAt ?: Long.MIN_VALUE
+}
+
+/** How a plugin's answer becomes a timeline's posts. */
+object SourcedPosts {
+    /**
+     * [posts], [source]'s answer in its own order (newest first), each once
+     * and with a place in time. A post without a time (a page that left its
+     * timestamp out, as Reddit's scraped ones can) is a real post, so it is
+     * not dropped: it stands where the plugin put it, at the time of the dated
+     * post before it, or of the one after when it came first. Only an answer
+     * with no time at all has nothing to place by among the other networks,
+     * and adds nothing.
+     */
+    fun placed(source: String, posts: List<NetworkPost>): List<SourcedPost> {
+        val times = posts.map { it.createdAt?.toEpochMilli() }
+        return posts.mapIndexedNotNull { index, post ->
+            when {
+                times[index] != null -> SourcedPost(source, post)
+                else -> beside(times, index)?.let { SourcedPost(source, post, placedAt = it) }
+            }
+        }.distinctBy { it.key }
+    }
+
+    /** The nearest time before [index], else the nearest after. */
+    private fun beside(times: List<Long?>, index: Int): Long? =
+        (index - 1 downTo 0).firstNotNullOfOrNull { times[it] } ?: (index + 1 until times.size).firstNotNullOfOrNull { times[it] }
 }
 
 /**
@@ -192,8 +222,7 @@ class PluginPosts(
         accept(source, posts, SourceRead(posts, loading = true, problem = mutable.value.sources[source]?.problem, cachedAt = saved.at))
     }
 
-    private fun answered(source: String, posts: List<NetworkPost>): List<SourcedPost> =
-        posts.filter { it.createdAt != null }.map { SourcedPost(source, it) }.distinctBy { it.key }
+    private fun answered(source: String, posts: List<NetworkPost>): List<SourcedPost> = SourcedPosts.placed(source, posts)
 
     private fun accept(source: String, answered: List<SourcedPost>, read: SourceRead) = mutable.update { state ->
         val hold = away && state.sources.values.any { it.posts.isNotEmpty() }

@@ -120,7 +120,7 @@ class PluginPostsTest {
     }
 
     @Test
-    fun aRetryReadsOnlyThatPluginAndAPostWithoutATimeIsLeftOut() {
+    fun aRetryReadsOnlyThatPluginAndAPostWithoutATimeStandsBesideItsNeighbour() {
         val answers = Answers()
         reader(answers) { posts, _ ->
             posts.load(mapOf("bluesky" to ask))
@@ -128,8 +128,36 @@ class PluginPostsTest {
             posts.retry("bluesky")
             assertNull(posts.state.value.failed["bluesky"])
             answers.pending.getValue("bluesky").complete(listOf(NetworkPost("undated", "a", "A", "a"), NetworkPost("dated", "a", "A", "a", createdAt = Instant.EPOCH)))
-            assertEquals(listOf("dated"), posts.state.value.shown.map { it.post.id })
+            assertEquals(listOf("undated", "dated"), posts.state.value.shown.map { it.post.id })
             assertEquals(2, answers.asked.size)
+        }
+    }
+
+    private fun post(id: String, at: Long? = null) = NetworkPost(id, "a", "A", "a", createdAt = at?.let(Instant::ofEpochSecond))
+
+    @Test
+    fun aPostWithoutATimeTakesThePlaceOfThePostBeforeItOrOfTheOneAfterWhenItCameFirst() {
+        val placed = SourcedPosts.placed("reddit", listOf(post("first"), post("a", 300), post("mid"), post("b", 100), post("last")))
+        assertEquals(listOf("first", "a", "mid", "b", "last"), placed.map { it.post.id }, "the newest of its plugin is still there")
+        assertEquals(listOf(300_000L, 300_000L, 300_000L, 100_000L, 100_000L), placed.map { it.time })
+        assertEquals(listOf(300_000L, null, 300_000L, null, 100_000L), placed.map { it.placedAt }, "a dated post is placed by its own time")
+        assertEquals(listOf("first", "a", "mid", "b", "last"), placed.sortedByDescending { it.time }.map { it.post.id }, "and keeps its plugin's order")
+    }
+
+    @Test
+    fun anAnswerWithNoTimeAtAllCannotBePlacedAndAPostGivenTwiceIsOnce() {
+        assertTrue(SourcedPosts.placed("reddit", listOf(post("a"), post("b"))).isEmpty())
+        assertEquals(listOf("a", "b"), SourcedPosts.placed("reddit", listOf(post("a", 2), post("b", 1), post("a", 2))).map { it.post.id })
+    }
+
+    @Test
+    fun anUndatedPostIsMixedAmongTheOtherNetworksByItsNeighboursTime() {
+        val answers = Answers()
+        reader(answers) { posts, _ ->
+            posts.load(mapOf("bluesky" to ask, "reddit" to ask))
+            answers.answer("bluesky", "b1" to 250, "b2" to 50)
+            answers.pending.getValue("reddit").complete(listOf(post("r-undated"), post("r1", 200), post("r2", 100)))
+            assertEquals(listOf("b1", "r-undated", "r1", "r2", "b2"), posts.state.value.shown.map { it.post.id })
         }
     }
 
