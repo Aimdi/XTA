@@ -11,6 +11,7 @@ import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -149,13 +150,13 @@ class ProfileViewModelTest {
 
     @Test
     fun aFailedLoadMoreOnPostsSurfacesTheProblemAndRetriesCleanly() = withGraph { graph, _ ->
-        var failSecond = true
+        val failSecond = AtomicBoolean(true)
         val reads = Reads().apply {
             profileAnswer = { maya to emptyList() }
             postsAnswer = { _, cursor ->
                 when (cursor) {
                     null -> page("10", next = "c2")
-                    "c2" -> if (failSecond) throw IOException("transient") else page("9", next = null)
+                    "c2" -> if (failSecond.get()) throw IOException("transient") else page("9", next = null)
                     else -> page()
                 }
             }
@@ -167,7 +168,7 @@ class ProfileViewModelTest {
         val failed = withTimeout(10_000) { vm.ui.first { it.of(ProfileTab.POSTS).moreProblem != null } }
         assertNotNull(failed.of(ProfileTab.POSTS).moreProblem, "loadMore failure on Posts (All) must surface")
 
-        failSecond = false
+        failSecond.set(false)
         vm.loadMore()
         val recovered = withTimeout(10_000) { vm.ui.first { it.of(ProfileTab.POSTS).threads.map(XThread::id) == listOf("10", "9") } }
         assertNull(recovered.of(ProfileTab.POSTS).moreProblem)
@@ -203,12 +204,12 @@ class ProfileViewModelTest {
             id,
             listOf(XPost(id, maya, at, "photo $id", media = listOf(XMedia(XMedia.Kind.PHOTO, "https://pbs.twimg.com/media/$id.jpg", 800, 600)))),
         )
-        var failFirst = true
+        val failFirst = AtomicBoolean(true)
         val reads = Reads().apply {
             profileAnswer = { maya to emptyList() }
             mediaAnswer = { _, cursor ->
                 when (cursor) {
-                    null -> if (failFirst) throw IOException("transient") else XTimelinePage(listOf(photo("1")), bottomCursor = "m2", topCursor = null)
+                    null -> if (failFirst.get()) throw IOException("transient") else XTimelinePage(listOf(photo("1")), bottomCursor = "m2", topCursor = null)
                     "m2" -> XTimelinePage(listOf(photo("2")), bottomCursor = null, topCursor = null)
                     else -> page()
                 }
@@ -221,7 +222,7 @@ class ProfileViewModelTest {
         val failed = withTimeout(10_000) { vm.ui.first { it.of(ProfileTab.MEDIA).problem != null } }
         assertFalse(failed.of(ProfileTab.MEDIA).loaded)
 
-        failFirst = false
+        failFirst.set(false)
         vm.select(ProfileTab.MEDIA)
         val loaded = withTimeout(10_000) { vm.ui.first { it.of(ProfileTab.MEDIA).loaded } }
         assertEquals(listOf("1"), loaded.of(ProfileTab.MEDIA).tiles.map { it.post.id })
