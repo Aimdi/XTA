@@ -65,8 +65,12 @@ class WebDavSyncCoordinator(
      *    merged document only if local added data beyond what the server already had.
      */
     suspend fun syncNow(config: WebDavConfig? = null, includeAccounts: Boolean? = null): SmartSyncResult = mutex.withLock {
+        runSyncLocked(config, includeAccounts)
+    }
+
+    private suspend fun runSyncLocked(config: WebDavConfig?, includeAccounts: Boolean?): SmartSyncResult {
         busy.value = true
-        try {
+        return try {
             syncingNow(config, includeAccounts)
         } catch (error: CancellationException) {
             throw error
@@ -89,6 +93,11 @@ class WebDavSyncCoordinator(
                 return failed
             }
             val body = DeviceBackup(graph, clock).export(ExportChoice.everything(includeAccounts = includeAccounts))
+            if (!localStoreHealthy()) {
+                val failed = WebDavResult(WebDavOutcome.SERVER_ERROR, detail = "Local store unreadable")
+                recordFailure(failed)
+                return failed
+            }
             val hash = withContext(Dispatchers.Default) { WebDavSync.contentFingerprint(body) }
             val result = withContext(NonCancellable) { sync.upload(config, body, force = force) }
             if (result.isSuccess) {
@@ -115,9 +124,14 @@ class WebDavSyncCoordinator(
     suspend fun testConnection(config: WebDavConfig): WebDavProbe = sync.testConnection(config)
 
     /** Called after the reader confirms restoring a downloaded server backup or archived version. */
-    suspend fun recordRestore(config: WebDavConfig, downloaded: WebDavResult?, includeAccounts: Boolean) {
+    suspend fun recordRestore(config: WebDavConfig, downloaded: WebDavResult?, includeAccounts: Boolean? = null) = mutex.withLock {
+        val currentIncludeAccounts = runCatching { graph.settings.load()[DataPrefs.webDavIncludeAccounts] }.getOrNull()
+            ?: includeAccounts
+            ?: false
         if (downloaded != null) sync.acknowledge(config, downloaded)
-        val body = runCatching { DeviceBackup(graph, clock).export(ExportChoice.everything(includeAccounts = includeAccounts)) }.getOrNull()
+        val body = runCatching {
+            DeviceBackup(graph, clock).export(ExportChoice.everything(includeAccounts = currentIncludeAccounts))
+        }.getOrNull()
         val hash = withContext(Dispatchers.Default) { WebDavSync.contentFingerprint(body) }
         recordSuccess(config, WebDavSyncAction.DOWNLOADED, hash, body)
     }
@@ -144,7 +158,7 @@ class WebDavSyncCoordinator(
         }
     }
 
-    internal suspend fun runAutoSyncIfDue(): SmartSyncResult? {
+    internal suspend fun runAutoSyncIfDue(): SmartSyncResult? = mutex.withLock {
         val state = graph.webDavSyncState.load()
         if (!state.autoSync) return null
         if (graph.online.replayCache.lastOrNull() == false) return null
@@ -159,7 +173,7 @@ class WebDavSyncCoordinator(
         val lastAttempt = XtaTime.parse(state.lastAttemptAt)
         val now = clock()
         if (lastAttempt != null && now.epochSecond - lastAttempt.epochSecond < MIN_AUTO_SYNC_GAP.inWholeSeconds) return null
-        return syncNow(config, settings[DataPrefs.webDavIncludeAccounts])
+        runSyncLocked(config, settings[DataPrefs.webDavIncludeAccounts])
     }
 
     private suspend fun syncingNow(configOverride: WebDavConfig?, includeAccountsOverride: Boolean?): SmartSyncResult {
@@ -182,6 +196,11 @@ class WebDavSyncCoordinator(
         val configKey = WebDavSync.baselineKey(config)
         val backup = DeviceBackup(graph, clock)
         val localBody = backup.export(ExportChoice.everything(includeAccounts = includeAccounts))
+        if (!localStoreHealthy()) {
+            val failed = WebDavResult(WebDavOutcome.SERVER_ERROR, detail = "Local store unreadable")
+            recordFailure(failed)
+            return SmartSyncResult.Failed(failed)
+        }
         val localHash = withContext(Dispatchers.Default) { WebDavSync.contentFingerprint(localBody) }
 
         val remote = sync.download(config)
@@ -238,21 +257,32 @@ class WebDavSyncCoordinator(
                         }
                         is BackupRead.Ready -> {
                             val remoteHash = withContext(Dispatchers.Default) { WebDavSync.contentFingerprint(remote.body) }
-                            backup.restore(read.document, includeReadPositions = true)
-                            sync.acknowledge(config, remote)
-                            val mergedBody = backup.export(ExportChoice.everything(includeAccounts = includeAccounts))
-                            val mergedHash = withContext(Dispatchers.Default) { WebDavSync.contentFingerprint(mergedBody) }
-                            if (mergedHash != null && mergedHash == remoteHash) {
-                                recordSuccess(config, WebDavSyncAction.DOWNLOADED, mergedHash, mergedBody)
-                                SmartSyncResult.Downloaded
-                            } else {
-                                val uploaded = withContext(NonCancellable) { sync.upload(config, mergedBody) }
-                                if (uploaded.isSuccess) {
-                                    recordSuccess(config, WebDavSyncAction.MERGED, mergedHash, mergedBody)
-                                    SmartSyncResult.Merged
+                            val skipped = backup.restore(read.document, includeReadPositions = true)
+                            if (skipped.isNotEmpty() || !localStoreHealthy()) {
+                                val detail = if (skipped.isNotEmpty()) {
+                                    "Partial restore: ${skipped.joinToString { it.name.lowercase() }}"
                                 } else {
-                                    recordFailure(uploaded)
-                                    SmartSyncResult.Failed(uploaded)
+                                    "Local store unreadable"
+                                }
+                                val failed = WebDavResult(WebDavOutcome.SERVER_ERROR, detail = detail)
+                                recordFailure(failed)
+                                SmartSyncResult.Failed(failed)
+                            } else {
+                                sync.acknowledge(config, remote)
+                                val mergedBody = backup.export(ExportChoice.everything(includeAccounts = includeAccounts))
+                                val mergedHash = withContext(Dispatchers.Default) { WebDavSync.contentFingerprint(mergedBody) }
+                                if (mergedHash != null && mergedHash == remoteHash) {
+                                    recordSuccess(config, WebDavSyncAction.DOWNLOADED, mergedHash, mergedBody)
+                                    SmartSyncResult.Downloaded
+                                } else {
+                                    val uploaded = withContext(NonCancellable) { sync.upload(config, mergedBody) }
+                                    if (uploaded.isSuccess) {
+                                        recordSuccess(config, WebDavSyncAction.MERGED, mergedHash, mergedBody)
+                                        SmartSyncResult.Merged
+                                    } else {
+                                        recordFailure(uploaded)
+                                        SmartSyncResult.Failed(uploaded)
+                                    }
                                 }
                             }
                         }

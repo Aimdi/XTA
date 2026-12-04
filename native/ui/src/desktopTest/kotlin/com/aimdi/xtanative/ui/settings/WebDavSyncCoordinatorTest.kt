@@ -1,26 +1,37 @@
 package com.aimdi.xtanative.ui.settings
 
 import com.aimdi.xtanative.core.backup.FollowedAccount
+import com.aimdi.xtanative.core.x.XAccount
 import com.aimdi.xtanative.data.AppGraph
+import com.aimdi.xtanative.store.backup.ExportChoice
 import com.aimdi.xtanative.store.backup.LocalBackupKind
 import com.aimdi.xtanative.store.backup.WebDavConfig
 import com.aimdi.xtanative.store.backup.WebDavHttp
+import com.aimdi.xtanative.store.backup.WebDavOutcome
 import com.aimdi.xtanative.store.backup.WebDavResponse
+import com.aimdi.xtanative.store.backup.WebDavResult
 import com.aimdi.xtanative.store.backup.WebDavSync
 import com.aimdi.xtanative.store.backup.WebDavSyncAction
 import com.aimdi.xtanative.store.settings.DataPrefs
 import java.io.File
 import java.nio.file.Files
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
 import okhttp3.HttpUrl
 
 private class InMemoryNextcloud : WebDavHttp {
@@ -150,5 +161,99 @@ class WebDavSyncCoordinatorTest {
         assertIs<SmartSyncResult.UpToDate>(graph.webDavSyncState.load().lastAction.let {
             if (it == WebDavSyncAction.UP_TO_DATE) SmartSyncResult.UpToDate else null
         })
+    }
+
+    @Test
+    fun partialRestoreAbortsAcknowledgeAndUpload(): Unit = runBlocking {
+        val server = InMemoryNextcloud()
+        var now = Instant.parse("2026-11-29T18:00:00Z")
+
+        val graphA = newGraph()
+        graphA.saved.file("99", "u99", Json.parseToJsonElement("""{"id_str":"99","full_text":"hello"}"""))
+        val syncA = WebDavSyncCoordinator(graphA, WebDavSync(server, graphA.webDavBaselines) { now }) { now }
+        assertEquals(SmartSyncResult.Uploaded, syncA.syncNow(config, includeAccounts = false))
+        assertEquals(1, server.putCount)
+
+        val dirB = Files.createTempDirectory("xta-sync-partial").toFile().also { tempDirs += it }
+        val graphB = AppGraph(dirB, flowOf(true), "1.0.28")
+        graphB.sessions.update { it.copy(following = listOf(FollowedAccount("2", "bob", "Bob", "", false, true, 2000L))) }
+        // Block writing store/saved/library/99.json during restore so BackupCategory.SAVED_POSTS is skipped.
+        File(dirB, "store/saved/library/99.json/blocker").apply {
+            parentFile.mkdirs()
+            writeText("keep")
+        }
+
+        val davB = WebDavSync(server, graphB.webDavBaselines) { now }
+        val syncB = WebDavSyncCoordinator(graphB, davB) { now }
+        now = now.plusSeconds(120)
+        val result = syncB.syncNow(config, includeAccounts = false)
+        val failed = assertIs<SmartSyncResult.Failed>(result)
+        assertEquals(WebDavOutcome.SERVER_ERROR, failed.result.outcome)
+        assertTrue(failed.result.detail?.contains("saved_posts") == true, "detail should report skipped category")
+        assertNull(davB.baseline(config), "partial restore must not acknowledge remote ETag")
+        assertEquals(1, server.putCount, "partial restore must not upload merged backup")
+        assertEquals(WebDavSyncAction.FAILED, graphB.webDavSyncState.load().lastAction)
+    }
+
+    @Test
+    fun recordRestoreReadsRestoredIncludeAccountsSettingAndAcknowledgesEtag(): Unit = runBlocking {
+        val server = InMemoryNextcloud()
+        val now = Instant.parse("2026-11-29T18:00:00Z")
+        val graph = newGraph()
+        graph.sessions.update { it.copy(accounts = listOf(XAccount("acc1", "alice", mapOf("cookie" to "auth_token=tok")))) }
+        graph.settings.set(DataPrefs.webDavIncludeAccounts, true)
+        val dav = WebDavSync(server, graph.webDavBaselines) { now }
+        val coordinator = WebDavSyncCoordinator(graph, dav) { now }
+
+        val downloaded = WebDavResult(WebDavOutcome.SUCCESS, body = "{}", etag = "\"7\"")
+        // Even if caller passes stale pre-restore includeAccounts=false, recordRestore reads restored setting (true)
+        coordinator.recordRestore(config, downloaded, includeAccounts = false)
+
+        val expectedWithAccounts = WebDavSync.contentFingerprint(
+            DeviceBackup(graph) { now }.export(ExportChoice.everything(includeAccounts = true)),
+        )
+        val expectedWithoutAccounts = WebDavSync.contentFingerprint(
+            DeviceBackup(graph) { now }.export(ExportChoice.everything(includeAccounts = false)),
+        )
+        assertNotEquals(expectedWithAccounts, expectedWithoutAccounts)
+        assertEquals("\"7\"", dav.baseline(config))
+        val state = graph.webDavSyncState.load()
+        assertEquals(WebDavSyncAction.DOWNLOADED, state.lastAction)
+        assertEquals(expectedWithAccounts, state.lastSyncedHash)
+    }
+
+    @Test
+    fun concurrentAutoSyncCallsDeduplicateUnderLock(): Unit = runBlocking {
+        val delegate = InMemoryNextcloud()
+        val firstStarted = CompletableDeferred<Unit>()
+        val releaseFirst = CompletableDeferred<Unit>()
+        val gatedOnce = AtomicBoolean(false)
+        val gatedHttp = WebDavHttp { method, url, headers, body ->
+            if (method == "GET" && gatedOnce.compareAndSet(false, true)) {
+                firstStarted.complete(Unit)
+                releaseFirst.await()
+            }
+            delegate.send(method, url, headers, body)
+        }
+        val now = Instant.parse("2026-11-29T18:00:00Z")
+        val graph = newGraph(online = true)
+        graph.settings.update {
+            it.with(DataPrefs.webDavUrl, config.url)
+                .with(DataPrefs.webDavUsername, config.username)
+                .with(DataPrefs.webDavPassword, config.password)
+        }
+        val coordinator = WebDavSyncCoordinator(graph, WebDavSync(gatedHttp, graph.webDavBaselines) { now }) { now }
+        coordinator.setAutoSync(true)
+
+        val first = async(Dispatchers.Default) { coordinator.runAutoSyncIfDue() }
+        firstStarted.await()
+        val second = async(Dispatchers.Default) { coordinator.runAutoSyncIfDue() }
+        val third = async(Dispatchers.Default) { coordinator.runAutoSyncIfDue() }
+        delay(50)
+        releaseFirst.complete(Unit)
+
+        val results = listOf(first.await(), second.await(), third.await())
+        assertEquals(listOf(SmartSyncResult.Uploaded), results.filterNotNull())
+        assertEquals(1, delegate.putCount, "concurrent auto-sync triggers must execute only once")
     }
 }
