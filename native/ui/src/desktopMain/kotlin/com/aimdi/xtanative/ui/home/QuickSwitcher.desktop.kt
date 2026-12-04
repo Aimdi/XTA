@@ -430,7 +430,7 @@ internal fun rememberQuickTargets(nav: NavHostController): List<QuickTarget> {
         val now = System.currentTimeMillis()
         session?.accounts.orEmpty().count { account ->
             val state = graph.accountHealth.read(account.id)
-            state.resting(now) || state.needsProbe(now)
+            state.resting(now) || state.needsProbe(now) || !state.isClean
         }
     }
     val onText = stringResource(Res.string.palette_state_on)
@@ -587,8 +587,11 @@ private fun runQuickAction(
                 return@launch
             }
             KeepNotices.show(KeepNotice.Said(getString(Res.string.settings_sync_syncing), working = true))
-            val result = graph.webDavSync.syncNow()
-            KeepNotices.endWorking()
+            val result = try {
+                graph.webDavSync.syncNow()
+            } finally {
+                KeepNotices.endWorking()
+            }
             val message = when (result) {
                 SmartSyncResult.UpToDate -> getString(Res.string.settings_sync_up_to_date)
                 SmartSyncResult.Uploaded -> getString(Res.string.settings_sync_uploaded)
@@ -618,10 +621,11 @@ private suspend fun themeName(background: ThemeBackground): String = when (backg
 /** The command palette while the window's keys asked for it, over the places of its navigation. */
 @Composable
 internal actual fun QuickSwitchHost() {
+    // Keep the scope alive after the popup closes so async palette commands (sync, theme, cache clear) finish.
+    val scope = rememberCoroutineScope()
     val request = LocalQuickSwitch.current ?: return
     if (!request.open) return
     val graph = LocalGraph.current
-    val scope = rememberCoroutineScope()
     QuickSwitcher(
         targets = rememberQuickTargets(request.nav),
         recentIds = request.recentIds,

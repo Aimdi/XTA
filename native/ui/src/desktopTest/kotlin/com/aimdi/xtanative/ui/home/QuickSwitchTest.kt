@@ -138,5 +138,6 @@ class QuickSwitchTest {
         val capped = (1..10).fold(emptyList<String>()) { acc, i -> QuickSwitch.recordRecent(acc, "id:$i") }
         assertEquals(QuickSwitch.MAX_RECENTS, capped.size)
         assertEquals("id:10", capped.first())
+        assertEquals(capped, (1..10).fold(emptyList<String>()) { acc, i -> QuickSwitchRequest.recordRecent(acc, "id:$i") })
     }
 }

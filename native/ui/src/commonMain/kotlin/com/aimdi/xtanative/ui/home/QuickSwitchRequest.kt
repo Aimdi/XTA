@@ -35,13 +35,22 @@ class QuickSwitchRequest(
     }
 
     fun record(id: String) {
-        recentIds = QuickSwitch.recordRecent(recentIds, id)
+        recentIds = recordRecent(recentIds, id)
     }
 
     fun close() {
         if (!open) return
         open = false
         keysBack()
+    }
+
+    companion object {
+        /** How many recent picks are kept at the top of a blank query. */
+        const val MAX_RECENTS = 6
+
+        /** Adds [id] to the front of [recents], keeping at most [MAX_RECENTS] unique ids. */
+        fun recordRecent(recents: List<String>, id: String): List<String> =
+            (listOf(id) + recents.filterNot { it == id }).take(MAX_RECENTS)
     }
 }
 

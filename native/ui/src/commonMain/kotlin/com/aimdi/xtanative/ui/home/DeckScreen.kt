@@ -62,6 +62,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateListOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -96,6 +97,7 @@ import com.aimdi.xtanative.store.settings.HomePrefs
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
+import com.aimdi.xtanative.ui.common.LocalOnline
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
 import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.ReadingColumn
@@ -220,11 +222,14 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
     var refreshedAll by remember { mutableIntStateOf(0) }
     var adding by remember { mutableStateOf(false) }
     var asking by remember { mutableStateOf<DeckAsk?>(null) }
+    val onlineFlow = LocalOnline.current
+    val online by produceState(true, onlineFlow) { onlineFlow.collect { value = it } }
+    val onlineState = rememberUpdatedState(online)
     LaunchedEffect(autoRefreshMinutes, columns.isNotEmpty()) {
         if (autoRefreshMinutes <= 0 || columns.isEmpty()) return@LaunchedEffect
         while (true) {
             delay(autoRefreshMinutes * 60_000L)
-            refreshedAll++
+            if (onlineState.value) refreshedAll++
         }
     }
     // The desktop's Add column drops down under the + (or the empty deck's button) that opened it, as Home's switcher does.
