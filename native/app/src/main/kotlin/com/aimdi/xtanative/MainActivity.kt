@@ -75,12 +75,14 @@ class MainActivity : ComponentActivity() {
             // Settings › General › Disable screenshots: Android's FLAG_SECURE on the window, as XTA's AndroidSecureWindow.
             // A locked app is kept out of screenshots the same way, until it is unlocked.
             val noScreenshots by graph.settings.observe(GeneralPrefs.disableScreenshots).collectAsState(initial = false)
-            val secure = noScreenshots || AppLockSession.locked
+            val locks by graph.settings.observe(GeneralPrefs.appLock).collectAsState(initial = false)
+            // Before Android 13 the recent apps' picture cannot be turned off by itself, and it is taken as the app is
+            // left, still unlocked: an app that locks is kept out of screenshots altogether there.
+            val secure = noScreenshots || AppLockSession.locked || (locks && Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU)
             LaunchedEffect(secure) {
                 if (secure) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE) else window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
             }
             // An app that locks shows nothing of itself among the recent apps (Android 13 and later).
-            val locks by graph.settings.observe(GeneralPrefs.appLock).collectAsState(initial = false)
             LaunchedEffect(locks) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(!locks)
             }
@@ -103,6 +105,19 @@ class MainActivity : ComponentActivity() {
             }
         }
         StartMarks.mark("content set")
+        // After the first frame: the launcher is told the shortcuts in the language the app now speaks.
+        window.decorView.post { IconShortcuts.publish(this) }
+    }
+
+    /**
+     * An intent that arrives while the app is locked becomes the activity's
+     * own: screens first made after the unlock read it from there, as they
+     * read the one the app was started with. Screens already made hear it
+     * themselves.
+     */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (AppLockSession.locked) setIntent(intent)
     }
 
     /**
@@ -148,7 +163,8 @@ class MainActivity : ComponentActivity() {
     /** Whether the app is locked as its screens come into sight (Settings › General › Lock the app). */
     private fun arriveAtLock(): Boolean {
         val graph = (application as XtaNativeApp).graph
-        val enabled = (graph.settings.state.value ?: runBlocking { graph.settings.load() })[GeneralPrefs.appLock]
+        // Settings that cannot be read lock nothing: the start's own failure page says what went wrong.
+        val enabled = runCatching { (graph.settings.state.value ?: runBlocking { graph.settings.load() })[GeneralPrefs.appLock] }.getOrDefault(false)
         val secure = enabled && getSystemService(KeyguardManager::class.java)?.isDeviceSecure == true
         return AppLockSession.arrive(enabled, secure, SystemClock.elapsedRealtime())
     }

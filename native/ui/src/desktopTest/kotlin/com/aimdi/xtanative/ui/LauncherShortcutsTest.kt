@@ -56,9 +56,8 @@ class LauncherShortcutsTest {
     private val res: File? = listOf("../app/src/main/res", "app/src/main/res", "native/app/src/main/res").map(::File).firstOrNull { it.isDirectory }
 
     @Test
-    fun everyShortcutInTheFileOpensAScreen() {
-        val file = res?.resolve("xml/shortcuts.xml") ?: return
-        val actions = Regex("android:action=\"([^\"]+)\"").findAll(file.readText()).map { it.groupValues[1] }.toList()
+    fun everyShortcutUnderTheIconOpensAScreen() {
+        val actions = LauncherShortcut.UNDER_ICON.map { it.action }
         assertEquals(3, actions.size)
         actions.forEach { assertTrue(LauncherShortcuts.route(it, Routes.HOME) != null, it) }
     }

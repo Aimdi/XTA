@@ -46,7 +46,7 @@ internal actual fun SharedTextEffect(onText: (String) -> Unit) = IntentEffect(::
 internal actual fun IncomingLinkEffect(onLink: (String) -> Unit) = IntentEffect(::viewedLink, onLink)
 
 /**
- * The launcher shortcut the app is started with (res/xml/shortcuts.xml), by
+ * The launcher shortcut the app is started with ([LauncherShortcut.UNDER_ICON]), by
  * its intent's action, as [IncomingLinkEffect] hands a link.
  */
 @Composable

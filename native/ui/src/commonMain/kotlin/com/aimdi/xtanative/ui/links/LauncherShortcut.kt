@@ -2,8 +2,8 @@ package com.aimdi.xtanative.ui.links
 
 /**
  * The shortcuts a long press on the app's icon offers on Android
- * (app/src/main/res/xml/shortcuts.xml). Each starts the app with an action
- * of its own, [PREFIX] and its name.
+ * ([UNDER_ICON], which the activity publishes). Each starts the app with an
+ * [action] of its own, [PREFIX] and its name.
  */
 enum class LauncherShortcut {
     SEARCH,
@@ -14,7 +14,13 @@ enum class LauncherShortcut {
     DOWNLOADS,
     ;
 
+    /** The action of the intent this shortcut starts the app with. */
+    val action: String get() = PREFIX + name
+
     companion object {
+        /** The shortcuts under the app's icon, in the order shown. */
+        val UNDER_ICON: List<LauncherShortcut> = listOf(SEARCH, SAVED, SUBSCRIPTIONS)
+
         /** What every shortcut's action starts with; the rest names the shortcut. */
         const val PREFIX = "com.aimdi.xtanative.shortcut."
 
