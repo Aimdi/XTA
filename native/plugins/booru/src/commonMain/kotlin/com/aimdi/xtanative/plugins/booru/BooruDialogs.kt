@@ -13,6 +13,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import com.aimdi.xtanative.networks.booru.BooruPost
 import com.aimdi.xtanative.store.settings.BooruPrefs
@@ -40,6 +43,8 @@ internal fun AdultConsentDialog(site: String?, onAnswer: (Boolean) -> Unit) {
 @Composable
 internal fun RawQueryDialog(initial: String, onSearch: (String) -> Unit, onDismiss: () -> Unit) {
     var text by remember { mutableStateOf(initial) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(pluginString(Strings.edit_as_text)) },
@@ -52,6 +57,7 @@ internal fun RawQueryDialog(initial: String, onSearch: (String) -> Unit, onDismi
                 maxLines = 4,
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { onSearch(text) }),
+                modifier = Modifier.focusRequester(focus),
             )
         },
         confirmButton = { Button(onClick = { onSearch(text) }) { Text(pluginString(Strings.search)) } },

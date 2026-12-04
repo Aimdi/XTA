@@ -144,7 +144,7 @@ internal fun RssAddScreen(app: RssApp) {
                     keyboardActions = KeyboardActions(onDone = { lookup.follow(address) }),
                     modifier = Modifier.fillMaxWidth().padding(top = 12.dp),
                 )
-                Button(onClick = { lookup.follow(address) }, enabled = !state.loading, modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
+                Button(onClick = { lookup.follow(address) }, enabled = !state.loading && address.isNotBlank(), modifier = Modifier.fillMaxWidth().padding(top = 16.dp)) {
                     Text(pluginString(Strings.follow))
                 }
                 Spacer(Modifier.height(16.dp))

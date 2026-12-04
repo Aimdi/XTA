@@ -135,12 +135,12 @@ internal fun WebSourceAddScreen(app: WebSourcesApp) {
                     label = { Text(pluginString(Strings.link)) },
                     placeholder = { Text(pluginString(Strings.link_placeholder)) },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go, autoCorrectEnabled = false),
                     keyboardActions = KeyboardActions(onGo = { flow.fromLink(link) }),
                     modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
                 )
                 Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), horizontalArrangement = Arrangement.End) {
-                    TextButton(onClick = { flow.fromLink(link) }) { Text(pluginString(Strings.add_link)) }
+                    TextButton(onClick = { flow.fromLink(link) }, enabled = link.isNotBlank()) { Text(pluginString(Strings.add_link)) }
                 }
                 HorizontalDivider(Modifier.padding(vertical = 16.dp))
                 Text(pluginString(Strings.published), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 16.dp))
