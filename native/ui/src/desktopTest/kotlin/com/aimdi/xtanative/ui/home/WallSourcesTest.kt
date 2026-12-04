@@ -17,16 +17,15 @@ class WallSourcesTest {
     @Test
     fun theWallListsTheFeedsItCanReadInTheirOrder() {
         assertEquals(
-            listOf(DeckColumn.Following, DeckColumn.Group("g1"), DeckColumn.Group("g2"), DeckColumn.Search("kotlin"), DeckColumn.Antenna("a1")),
+            listOf(DeckColumn.Following, DeckColumn.Group("g1"), DeckColumn.Group("g2"), DeckColumn.Search("kotlin"), DeckColumn.Antenna("a1"), DeckColumn.SavedFolder("f1")),
             WallSources.of(names),
-            "Saved's folders are not feeds the wall pages through",
         )
     }
 
     @Test
     fun aPluginWithAFeedIsASourceAfterTheGroups() {
         assertEquals(
-            listOf(DeckColumn.Following, DeckColumn.Group("g1"), DeckColumn.Group("g2"), DeckColumn.Network("pixiv"), DeckColumn.Network("rss"), DeckColumn.Search("kotlin"), DeckColumn.Antenna("a1")),
+            listOf(DeckColumn.Following, DeckColumn.Group("g1"), DeckColumn.Group("g2"), DeckColumn.Network("pixiv"), DeckColumn.Network("rss"), DeckColumn.Search("kotlin"), DeckColumn.Antenna("a1"), DeckColumn.SavedFolder("f1")),
             WallSources.of(names, setOf("rss", "pixiv")),
         )
         assertEquals(DeckColumn.Network("rss"), WallSources.chosen("@network:rss", WallSources.of(names, setOf("rss"))))

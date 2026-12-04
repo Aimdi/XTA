@@ -23,6 +23,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
@@ -48,6 +49,7 @@ import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
 import com.aimdi.xtanative.ui.common.ProblemView
 import com.aimdi.xtanative.ui.common.TopBarBack
+import com.aimdi.xtanative.ui.feed.KeptWall
 import com.aimdi.xtanative.ui.feed.LocalMediaWall
 import com.aimdi.xtanative.ui.feed.MediaFoot
 import com.aimdi.xtanative.ui.feed.PluginWall
@@ -61,6 +63,9 @@ import com.aimdi.xtanative.ui.plugins.RefreshesOn
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.pluginstore.LocalPlugins
 import com.aimdi.xtanative.ui.post.PostActions
+import com.aimdi.xtanative.ui.saved.SavedBody
+import com.aimdi.xtanative.ui.saved.SavedViewModel
+import com.aimdi.xtanative.ui.saved.mediaTiles
 import com.aimdi.xtanative.ui.search.Paged
 import com.aimdi.xtanative.ui.search.SearchTab
 import com.aimdi.xtanative.ui.search.SearchViewModel
@@ -166,6 +171,7 @@ private fun WallBody(source: DeckColumn, actions: PostActions, reads: Int) {
             PagedWall(posts, actions, onRetry = vm::retry, onMore = vm::more)
         }
         is DeckColumn.Network -> PluginWall(source.networkId, reads)
+        is DeckColumn.SavedFolder -> SavedFolderWall(source.folderId, actions)
         else -> Unit
     }
 }
@@ -186,4 +192,16 @@ private fun PagedWall(posts: Paged<XThread>, actions: PostActions, onRetry: () -
             onMore = onMore,
         )
     }
+}
+
+/** One of Saved's folders as a wall: the pictures and videos of X's posts kept in it, read from the device alone. */
+@Composable
+private fun SavedFolderWall(folderId: String, actions: PostActions) {
+    val graph = LocalGraph.current
+    val vm: SavedViewModel = viewModel(key = "wall-saved:$folderId") { SavedViewModel(graph) }
+    val state by vm.ui.collectAsStateWithLifecycle()
+    LaunchedEffect(folderId) { vm.select(folderId) }
+    val kept = (state.body as? SavedBody.Posts)?.posts.orEmpty()
+    val items = remember(kept) { kept.flatMap { mediaTiles(it.id, it.about) }.map { it.item } }
+    if (!state.loaded) GridSkeleton(Modifier.padding(16.dp)) else KeptWall(items, actions)
 }

@@ -44,6 +44,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.aimdi.xtanative.core.x.model.XThread
+import com.aimdi.xtanative.data.LocalPostCache
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.ui.common.Avatar
 import com.aimdi.xtanative.ui.common.GridSkeleton
@@ -57,6 +58,7 @@ import com.aimdi.xtanative.ui.common.rememberPicture
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.reader_media
 import com.aimdi.xtanative.ui.media.GridTile
+import com.aimdi.xtanative.ui.media.MediaGridItem
 import com.aimdi.xtanative.ui.media.MediaGridItems
 import com.aimdi.xtanative.ui.media.MediaGridRows
 import com.aimdi.xtanative.ui.media.MediaIcons
@@ -150,6 +152,32 @@ internal fun WallGrid(
                 }
             }
         }
+    }
+}
+
+/**
+ * Pictures and videos the device already holds ([items], a Saved folder's)
+ * as a wall: nothing is read, so nothing loads at its end.
+ */
+@Composable
+internal fun KeptWall(items: List<MediaGridItem>, actions: PostActions) {
+    if (items.isEmpty()) {
+        MediaEmpty()
+        return
+    }
+    val posts = LocalPostCache.current
+    // "Open post" under a card draws the kept post at once.
+    LaunchedEffect(items) { items.forEach { posts.remember(it.post) } }
+    val grid = rememberMediaGridRows(items, actions)
+    val wall = remember(items) { WallTiles.of(items) }
+    LazyVerticalStaggeredGrid(
+        columns = StaggeredGridCells.Adaptive(WALL_TILE_MIN),
+        contentPadding = PaddingValues(WALL_GAP),
+        verticalItemSpacing = WALL_GAP,
+        horizontalArrangement = Arrangement.spacedBy(WALL_GAP),
+        modifier = Modifier.fillMaxSize(),
+    ) {
+        items(wall, key = { it.item.key }, contentType = { "tile" }) { tile -> WallCard(tile, grid, actions) }
     }
 }
 
