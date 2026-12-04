@@ -204,11 +204,12 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
     val rawPresets by remember(settings) { settings.observe(DeckPrefs.presets) }.collectAsStateWithLifecycle("")
     val autoRefreshMinutes by remember(settings) { settings.observe(DeckPrefs.autoRefreshMinutes) }.collectAsStateWithLifecycle(0)
     val presets = remember(rawPresets) { DeckPresets.decode(rawPresets) }
+    val rawPresetsNow = rememberUpdatedState(rawPresets).let { now -> { now.value } }
     val columnIds = remember(columns) { columns.map { it.id } }
     val scope = rememberCoroutineScope()
     val edit: (change: (List<String>) -> List<String>) -> Unit = { change -> scope.launch { graph.sessions.update { it.copy(deck = change(it.deck)) } } }
     val options = deck.options
-    val activePreset = remember(presets, columnIds, options) { DeckPresets.matching(presets, columnIds, options) }
+    val activePreset = remember(presets, columnIds, options, deck.gone) { DeckPresets.matching(presets, columnIds, options, deck.gone) }
     var lastLoadedPresetId by rememberSaveable { mutableStateOf<String?>(null) }
     val updateTarget = remember(presets, activePreset, lastLoadedPresetId) {
         if (activePreset != null) null else presets.firstOrNull { it.id == lastLoadedPresetId }
@@ -292,8 +293,12 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
                         onSaveNew = { savingLayout = true },
                         onDelete = { preset ->
                             if (lastLoadedPresetId == preset.id) lastLoadedPresetId = null
+                            val before = rawPresets
+                            val after = DeckPresets.encode(DeckPresets.remove(presets, preset.id))
                             scope.launch {
-                                settings.set(DeckPrefs.presets, DeckPresets.encode(DeckPresets.remove(presets, preset.id)))
+                                settings.set(DeckPrefs.presets, after)
+                                // Taken back only while the layouts are as the delete left them.
+                                KeepNotices.show(KeepNotice.ChangesSaved(undo = { (rawPresetsNow() == after).also { if (it) settings.set(DeckPrefs.presets, before) } }))
                             }
                         },
                     )
@@ -472,9 +477,12 @@ private val CHOSEN_MARK = 3.dp
 internal data class ColumnPlace(val first: Boolean, val last: Boolean)
 
 /** The deck's columns and their own choices: all of the session the deck redraws for. */
-internal data class DeckState(val columns: List<DeckColumn>, val options: Map<String, DeckColumnOptions>) {
+internal data class DeckState(val columns: List<DeckColumn>, val options: Map<String, DeckColumnOptions>, val gone: Set<String> = emptySet()) {
     companion object {
-        fun of(session: Session?): DeckState = DeckState(session?.deckColumns.orEmpty(), session?.deckOptions.orEmpty())
+        fun of(session: Session?): DeckState {
+            val columns = session?.deckColumns.orEmpty()
+            return DeckState(columns, session?.deckOptions.orEmpty(), session?.deck.orEmpty().toSet() - columns.map { it.id }.toSet())
+        }
     }
 }
 

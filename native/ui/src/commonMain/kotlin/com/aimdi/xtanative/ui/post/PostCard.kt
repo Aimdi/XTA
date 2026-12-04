@@ -228,6 +228,8 @@ fun PostCard(
     val asks = remember(shown.id) { FooterAsks() }
     val spoken = spokenActions(shown, actions, showsAuthor, openAuthor, onShare = { asks.share = true }, onMenu = openMenu)
     val moreLabel = stringResource(Res.string.posts_more)
+    // Where the chosen density puts the avatar: a thread's rail meets it there.
+    val avatarTop = LocalDesignStyle.current.postTopPadding
     Column(
         modifier
             .fillMaxWidth()
@@ -253,7 +255,7 @@ fun PostCard(
             .drawBehind {
                 val x = PostGeometry.railX(size.width.toDp().value, layoutDirection == LayoutDirection.Rtl).dp.toPx()
                 val width = PostGeometry.RAIL_WIDTH.dp.toPx()
-                val top = PostGeometry.AVATAR_TOP.dp.toPx()
+                val top = avatarTop.toPx()
                 val below = top + AvatarSize.toPx()
                 if (midThread) drawLine(railColor, Offset(x, 0f), Offset(x, top), width)
                 when {
@@ -264,7 +266,7 @@ fun PostCard(
             }
             .padding(
                 start = RailStart,
-                top = LocalDesignStyle.current.postTopPadding,
+                top = avatarTop,
                 bottom = if (continues) 4.dp else LocalDesignStyle.current.postBottomPadding,
             ),
     ) {
