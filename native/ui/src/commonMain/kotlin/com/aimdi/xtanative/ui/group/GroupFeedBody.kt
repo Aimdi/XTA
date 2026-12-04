@@ -221,7 +221,7 @@ fun GroupFeedBody(
             FeedShows.MEDIA -> FeedMediaGrid(
                 threads,
                 canLoadMore = run.shown.canLoadMore && run.moreProblem == null && !run.fromCache,
-                foot = MediaFoot(run.loadingMore, run.moreProblem) { vm.loadMore() },
+                foot = MediaFoot(run.loadingMore, run.moreProblem, onContinue = (vm::continuePastPause).takeIf { run.shown.stops.canContinue }) { vm.loadMore() },
                 actions = actions,
                 list = media,
                 contentPadding = contentPadding,

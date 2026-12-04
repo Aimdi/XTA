@@ -17,10 +17,12 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -40,6 +42,7 @@ import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.groups_fold_hide_again
 import com.aimdi.xtanative.ui.generated.resources.groups_fold_matched
 import com.aimdi.xtanative.ui.generated.resources.groups_media_empty
+import com.aimdi.xtanative.ui.generated.resources.posts_show_more
 import com.aimdi.xtanative.ui.media.MediaGridItems
 import com.aimdi.xtanative.ui.media.mediaGrid
 import com.aimdi.xtanative.ui.media.rememberMediaGridRows
@@ -81,7 +84,51 @@ internal fun FeedThread(thread: XThread, fold: String?, actions: PostActions) {
 }
 
 /** What a feed's media grid has to say at its foot: reading more, why reading failed, or nothing. */
-data class MediaFoot(val loading: Boolean, val problem: Problem?, val onRetry: () -> Unit)
+data class MediaFoot(
+    val loading: Boolean,
+    val problem: Problem?,
+    /** Reads on past a pause the feed made of itself (zen's pages, the place last read); null while there is none. */
+    val onContinue: (() -> Unit)? = null,
+    val onRetry: () -> Unit,
+)
+
+/**
+ * How a media grid reads on by itself. A page of posts may bring no photo or
+ * video, and then nothing the grid watches would change: so each read's end
+ * is looked at, and the next asked for while the grid's end is in sight.
+ * After [RESTS_AFTER] reads in a row that brought no media it rests, with a
+ * button to go on, so a feed of words is not read to its end unasked.
+ */
+internal class MediaReads {
+    private var askedAt = -1
+
+    /** Reads in a row that brought nothing to show. */
+    var empty by mutableIntStateOf(0)
+        private set
+
+    val rests: Boolean get() = empty >= RESTS_AFTER
+
+    /** A read was asked for with [tiles] in the grid. */
+    fun asked(tiles: Int) {
+        askedAt = tiles
+    }
+
+    /** No read is under way: the one asked for, if any, ended with [tiles] in the grid. */
+    fun idle(tiles: Int) {
+        if (askedAt < 0) return
+        empty = if (tiles > askedAt) 0 else empty + 1
+        askedAt = -1
+    }
+
+    /** The reader asked to go on. */
+    fun goOn() {
+        empty = 0
+    }
+
+    companion object {
+        const val RESTS_AFTER = 4
+    }
+}
 
 /**
  * A feed's media alone (XTA's group media page): the photos and videos of the
@@ -110,7 +157,15 @@ internal fun FeedMediaGrid(
             info.totalItemsCount > 0 && (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 4
         }
     }
-    LaunchedEffect(nearEnd, threads.size, canLoadMore) { if (nearEnd && canLoadMore) onMore() }
+    val reads = remember { MediaReads() }
+    LaunchedEffect(nearEnd, threads.size, canLoadMore, foot.loading) {
+        if (foot.loading) return@LaunchedEffect
+        reads.idle(tiles.size)
+        if (nearEnd && canLoadMore && !reads.rests) {
+            reads.asked(tiles.size)
+            onMore()
+        }
+    }
     LazyColumn(state = list, contentPadding = contentPadding, modifier = Modifier.fillMaxSize()) {
         mediaGrid(grid)
         item(key = "media-foot", contentType = "footer") {
@@ -118,6 +173,13 @@ internal fun FeedMediaGrid(
             when {
                 foot.loading -> LoadingRow()
                 problem != null -> ProblemRow(problem, foot.onRetry)
+                // Resting after pages without media, or paused by the feed itself: a way on, as the list's own pause has.
+                canLoadMore && reads.rests -> MoreMediaButton {
+                    reads.goOn()
+                    reads.asked(tiles.size)
+                    onMore()
+                }
+                !canLoadMore && foot.onContinue != null -> MoreMediaButton(foot.onContinue)
                 tiles.isEmpty() && !canLoadMore -> MediaEmpty()
                 else -> Box(Modifier.padding(bottom = 48.dp))
             }
@@ -134,4 +196,12 @@ private fun MediaEmpty() {
         textAlign = TextAlign.Center,
         modifier = Modifier.fillMaxWidth().padding(32.dp),
     )
+}
+
+/** "Show more" at the grid's foot. */
+@Composable
+private fun MoreMediaButton(onClick: () -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
+        TextButton(onClick = onClick) { Text(stringResource(Res.string.posts_show_more)) }
+    }
 }

@@ -680,6 +680,7 @@ private fun HomeSheets(parts: HomeParts, shell: HomeShellState, following: Follo
                 },
                 onDismiss = close,
                 onAvatar = { shell.sheet = HomeSheet.AVATAR },
+                onSubscriptions = subscriptionsOpener(parts.routes, close),
             ),
         )
         HomeSheet.NETWORKS -> NetworksSheet(
