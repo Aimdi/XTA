@@ -51,6 +51,7 @@ import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginReadingWidth
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.RetryMessage
+import com.aimdi.xtanative.ui.plugins.RetryRow
 import com.aimdi.xtanative.ui.plugins.networkProblemText
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.problemOf
@@ -108,6 +109,8 @@ internal fun RssFeedScreen(app: RssApp, feed: RssFeed) {
                     } else {
                         val scroll = rememberLazyListState()
                         PluginReadingColumn(PaddingValues(), scroll) { column -> LazyColumn(Modifier.fillMaxSize(), state = scroll, contentPadding = column) {
+                            // A refresh that failed says so over what the last one brought.
+                            if (error != null) item(key = "refresh-failed") { RetryRow(networkProblemText(problemOf(error), NETWORK), items::load) }
                             items(shown, key = { it.id }) { item -> RssItemCard(item, unread = item.id !in read, onOpen = { app.openItem(item) }, showSource = false) }
                         } }
                     }
