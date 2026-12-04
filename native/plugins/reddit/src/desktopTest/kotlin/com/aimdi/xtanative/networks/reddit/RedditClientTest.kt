@@ -156,12 +156,12 @@ class RedditClientTest {
     }
 
     @Test
-    fun aRouteThatRefusedGoesLastForFiveMinutesThenBackInItsPlace() {
+    fun aRouteThatRefusedIsSkippedForFiveMinutesThenBackInItsPlace() {
         var now = 1_700_000_000_000L
         val routes = PublicRoutes { now }
         routes.refuse(PublicRoute.WWW)
 
-        assertEquals(listOf(PublicRoute.HTML, PublicRoute.WWW_JSON, PublicRoute.OLD_JSON, PublicRoute.WWW), routes.inOrder(), "a refusal is a wait, not a verdict")
+        assertEquals(listOf(PublicRoute.HTML, PublicRoute.WWW_JSON, PublicRoute.OLD_JSON), routes.inOrder(), "a cooled-down route is not retried while fresh routes exist")
         now += PublicRoutes.COOLDOWN_MILLIS + 1
         assertEquals(PublicRoute.entries.toList(), routes.inOrder())
         routes.remember(PublicRoute.OLD_JSON)
@@ -169,11 +169,21 @@ class RedditClientTest {
     }
 
     @Test
-    fun whenEveryRouteRefusedOnlyTheOneWhoseWaitEndsFirstIsAsked() {
-        var now = 0L
+    fun whenEveryRouteRefusedNoneAreAskedUntilTheEarliestWaitEnds() {
+        var now = 1_000_000L
         val routes = PublicRoutes { now }
-        PublicRoute.entries.forEach { now += 1; routes.refuse(it) }
+        PublicRoute.entries.forEach {
+            now += 1_000
+            routes.refuse(it, 60_000, refused(429, "HTTP 429 from $it"))
+        }
 
+        assertTrue(routes.inOrder().isEmpty())
+        val earliest = routes.earliestRefusal()
+        assertNotNull(earliest)
+        assertEquals(429, earliest.code)
+        assertEquals(1_001_000L + 60_000L, earliest.retryAt?.toEpochMilli())
+
+        now = 1_001_000L + 60_000L
         assertEquals(listOf(PublicRoute.WWW), routes.inOrder())
     }
 
@@ -874,5 +884,98 @@ class RedditClientTest {
     fun aThreadsJsonPathDropsItsQueryAndLastSlash() {
         assertEquals("/r/x/comments/a/t.json", RedditLinks.commentsJsonPath("/r/x/comments/a/t/?context=3"))
         assertEquals("/r/x/comments/a/t.json", RedditLinks.commentsJsonPath("r/x/comments/a/t.json"))
+    }
+
+    @Test
+    fun allPublicRoutes429FailsFastWithZeroRequestsAndPreservesRetryAt() = runBlocking {
+        var now = 1_700_000_000_000L
+        var throttled = true
+        val fake = reddit {
+            if (throttled) page("""{"error":429}""", 429, mapOf("Retry-After" to listOf("60"))) else page(WWW_LISTING)
+        }
+        val client = RedditClient(fake, clock = { now })
+
+        val first = refusal { client.listing("dartlang") }
+        assertEquals(429, first.code)
+        assertEquals(now + 60_000L, first.retryAt?.toEpochMilli(), "publicFailure must preserve Retry-After")
+        assertEquals(4, fake.asked.size)
+
+        now += 30_000L
+        val beforeSecond = fake.asked.size
+        val second = refusal { client.listing("flutterdev") }
+        assertEquals(429, second.code)
+        assertEquals(1_700_000_000_000L + 60_000L, second.retryAt?.toEpochMilli())
+        assertEquals(beforeSecond, fake.asked.size, "zero HTTP requests while all public routes are cooling down")
+
+        throttled = false
+        now = 1_700_000_000_000L + 60_000L
+        val recovered = client.listing("dartlang")
+        assertEquals("abc123", recovered.items.single().id)
+    }
+
+    @Test
+    fun aCooledDownWwwRouteIsNotRetriedWhileHtmlMisses() = runBlocking {
+        var now = 1_700_000_000_000L
+        var htmlFails = false
+        val fake = reddit {
+            when {
+                it.isWww -> page("", 429, mapOf("Retry-After" to listOf("60")))
+                it.url.encodedPath.endsWith(".json") -> page("", 500)
+                htmlFails -> page("", 500)
+                else -> page(LISTING_HTML)
+            }
+        }
+        val client = RedditClient(fake, clock = { now })
+        assertTrue(client.listing("dartlang").items.isNotEmpty())
+
+        htmlFails = true
+        now += 10_000L
+        val before = fake.asked.size
+        refusal { client.listing("flutterdev") }
+        val secondCall = fake.asked.drop(before)
+        assertTrue(secondCall.none { it.isWww }, "cooled-down WWW must not be retried when HTML misses")
+    }
+
+    @Test
+    fun anOAuth429ParksSubsequentOAuthCallsUntilReset() = runBlocking {
+        var now = 1_700_000_000_000L
+        var limited = true
+        val fake = reddit {
+            when {
+                it.url.encodedPath.contains("access_token") -> page(tokenBody())
+                limited -> page("""{"error":429}""", 429, mapOf("x-ratelimit-reset" to listOf("45")))
+                else -> page(listingBody())
+            }
+        }
+        val client = RedditClient(fake, clock = { now })
+
+        val first = refusal { client.listing("dartlang", session = app) }
+        assertEquals(429, first.code)
+        assertEquals(now + 45_000L, first.retryAt?.toEpochMilli())
+        val callsAfterFirst = fake.asked.size
+
+        now += 20_000L
+        val parked = refusal { client.listing("flutterdev", session = app) }
+        assertEquals(429, parked.code)
+        assertEquals(1_700_000_000_000L + 45_000L, parked.retryAt?.toEpochMilli())
+        assertEquals(callsAfterFirst, fake.asked.size, "zero HTTP requests while OAuth is parked")
+
+        limited = false
+        now = 1_700_000_000_000L + 45_000L
+        assertEquals("abc123", client.listing("flutterdev", session = app).items.single().id)
+    }
+
+    @Test
+    fun anOAuth429WithoutHeadersFallsBackToSixtySecondsAndClampsExtremes() = runBlocking {
+        var now = 1_700_000_000_000L
+        val noHeader = RedditClient(reddit { page("", 429) }, clock = { now })
+        val fallback = refusal { noHeader.listing("dartlang", session = RedditSession(userToken = "tok")) }
+        assertEquals(now + RedditTransport.OAUTH_DEFAULT_COOLDOWN_MILLIS, fallback.retryAt?.toEpochMilli())
+
+        val tiny = RedditClient(reddit { page("", 429, mapOf("Retry-After" to listOf("1"))) }, clock = { now })
+        assertEquals(now + PublicRoutes.MIN_COOLDOWN_MILLIS, refusal { tiny.listing("dartlang", session = RedditSession(userToken = "tok")) }.retryAt?.toEpochMilli())
+
+        val huge = RedditClient(reddit { page("", 429, mapOf("Retry-After" to listOf("99999"))) }, clock = { now })
+        assertEquals(now + PublicRoutes.MAX_COOLDOWN_MILLIS, refusal { huge.listing("dartlang", session = RedditSession(userToken = "tok")) }.retryAt?.toEpochMilli())
     }
 }

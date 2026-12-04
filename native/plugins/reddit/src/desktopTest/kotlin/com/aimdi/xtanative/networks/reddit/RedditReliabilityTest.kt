@@ -87,7 +87,7 @@ class RedditReliabilityTest {
         val before = blocked.asked.size
         runCatching { parked.listing("flutterdev") }
         val second = blocked.asked.drop(before)
-        assertEquals(second.size - 1, second.indexOfFirst { it.isWww }, "a blocked www is asked last until its wait is over")
+        assertTrue(second.none { it.isWww }, "a blocked www is skipped while its wait is in effect")
     }
 
     @Test
@@ -131,7 +131,7 @@ class RedditReliabilityTest {
         var now = 0L
         val routes = PublicRoutes { now }
         routes.refuse(PublicRoute.WWW, 1_000)
-        assertEquals(PublicRoute.WWW, routes.inOrder().last())
+        assertTrue(PublicRoute.WWW !in routes.inOrder())
         now += 1_001
         assertEquals(PublicRoute.WWW, routes.inOrder().first())
     }

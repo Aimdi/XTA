@@ -83,7 +83,7 @@ private fun StringBuilder.appendRawText(node: Node) {
 }
 
 /** A failure Reddit answered with: [code] is its status, or the status a refusal in the page itself stands for. */
-internal fun refused(code: Int, message: String) = NetworkRequestException(REDDIT, code, message)
+internal fun refused(code: Int, message: String, retryAt: Instant? = null) = NetworkRequestException(REDDIT, code, message, retryAt)
 
 internal fun blocked(message: String) = refused(403, message)
 
