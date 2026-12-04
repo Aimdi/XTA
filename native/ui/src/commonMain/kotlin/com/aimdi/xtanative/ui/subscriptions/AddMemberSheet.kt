@@ -149,6 +149,8 @@ private fun Results(state: AddMemberUi, rows: List<FollowableRow>, onAdd: (XUser
                         .fillMaxWidth()
                         .heightIn(min = 64.dp)
                         .clickable(enabled = !state.adding && !added) { onAdd(user) }
+                        // The check in place of the +, for a screen reader, as a network's row says it.
+                        .semantics { if (added) selected = true }
                         .padding(horizontal = 8.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

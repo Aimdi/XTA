@@ -51,6 +51,7 @@ import com.aimdi.xtanative.networks.booru.BooruPreset
 import com.aimdi.xtanative.store.settings.BooruPrefs
 import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.ui.plugins.PluginSheet
+import com.aimdi.xtanative.ui.plugins.PluginSwitchRow
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberPluginSheetState
@@ -68,16 +69,9 @@ internal fun ValueRow(title: String, value: String, onClick: () -> Unit) {
 }
 
 @Composable
-internal fun SwitchRow(title: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(description, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-        Spacer(Modifier.width(16.dp))
-        Switch(checked = checked, onCheckedChange = onChange)
-    }
-}
+internal fun SwitchRow(title: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) =
+    // The kit's row: one stop that says on or off, in the app's own switch colours.
+    PluginSwitchRow(title, checked, onChange, description = description)
 
 /**
  * One of [choices] picked from a sheet that rises from the bottom, as XTA's

@@ -177,7 +177,7 @@ private fun Caption(post: TikTokPost, modifier: Modifier) {
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(post.author.displayName, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("@${post.author.uniqueId}", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp)
+                Text("@${post.author.uniqueId}", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (desc.isNotEmpty()) Text(desc, color = Color.White, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
             }
         }

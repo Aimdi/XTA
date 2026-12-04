@@ -254,7 +254,7 @@ internal fun FollowedBySheet(followedBy: FollowedBy, actions: PostActions, onDis
                     Avatar(member.avatarUrl, 40.dp)
                     Column(Modifier.padding(start = 12.dp)) {
                         TipText(member.name, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text("@" + member.screenName, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        Text("@" + member.screenName, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }

@@ -1,6 +1,5 @@
 package com.aimdi.xtanative.ui.subscriptions
 
-import com.aimdi.xtanative.ui.common.destructiveTextColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,6 +22,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -30,8 +30,8 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.Button
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -75,6 +75,7 @@ import com.aimdi.xtanative.core.session.Session
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.destructiveTextColors
 import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -409,11 +410,9 @@ private fun Swatch(color: Long, selected: Boolean, label: String?, onClick: () -
             .clip(CircleShape)
             .background(groupColor(color))
             .let { if (selected) it.border(3.dp, MaterialTheme.colorScheme.onSurface, CircleShape) else it }
-            .clickable(onClick = onClick)
-            .semantics {
-                this.selected = selected
-                if (label != null) contentDescription = label
-            },
+            // One of a set, as an accent's tile: a screen reader says which colour is the group's.
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
+            .semantics { if (label != null) contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
         if (label != null) Icon(GroupIcons.AutoAwesome, contentDescription = null, tint = onGroupColor(color), modifier = Modifier.size(20.dp))
@@ -514,9 +513,8 @@ private fun ChoiceRow(selected: Boolean, onClick: () -> Unit, content: @Composab
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clickable(onClick = onClick)
-            // The check at the end, for a screen reader.
-            .semantics { this.selected = selected }
+            // The check at the end, for a screen reader: one of a set, and which.
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

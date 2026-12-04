@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
@@ -228,7 +229,8 @@ private fun ChoicePill(label: String, selected: Boolean, onClick: () -> Unit) {
             .heightIn(min = 48.dp)
             .clip(shape)
             .border(1.dp, if (selected) accent else edgeColor(), shape)
-            .clickable(onClick = onClick)
+            // Not by its colour alone: a screen reader says which of the row is set.
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
