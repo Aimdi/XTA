@@ -280,6 +280,7 @@ private fun tabIcon(tab: StocksTab): ImageVector = when (tab) {
 private fun StocksMenu(app: StocksApp, onManage: () -> Unit, onAdd: () -> Unit) {
     val chart by app.chart.collectAsState()
     val fold by app.foldSignals.collectAsState()
+    val strips by app.strips.collectAsState()
     val shell = LocalPluginClientBar.current != null
     ShellMenuButton { close ->
         if (shell) {
@@ -303,6 +304,10 @@ private fun StocksMenu(app: StocksApp, onManage: () -> Unit, onAdd: () -> Unit) 
         CheckedItem(pluginString(Strings.ticker_chart), chart) {
             close()
             app.toggleChart()
+        }
+        CheckedItem(pluginString(Strings.prices_under_posts), strips) {
+            close()
+            app.toggleStrips()
         }
         CheckedItem(pluginString(Strings.fold_signal_posts), fold) {
             close()

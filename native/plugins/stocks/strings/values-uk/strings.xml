@@ -96,4 +96,5 @@
     <string name="year_low">Мін. 52 тиж.</string>
     <string name="all_tickers">Усі</string>
     <string name="live_tickers">Наживо · тікери: %1$d</string>
+    <string name="prices_under_posts">Показувати ціни під дописами</string>
 </resources>

@@ -92,4 +92,5 @@
     <string name="year_low">52 u. lav</string>
     <string name="all_tickers">Alle</string>
     <string name="live_tickers">Direkte · tickere: %1$d</string>
+    <string name="prices_under_posts">Vis priser under innlegg</string>
 </resources>

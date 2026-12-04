@@ -75,6 +75,7 @@ plugin.stocks.enabled
 plugin.stocks.show_tab
 plugin.stocks.watchlist_order
 plugin.stocks.fold_signal_posts
+plugin.stocks.prices_under_posts
 tts.engine
 tts.voice_name
 tts.voice_locale

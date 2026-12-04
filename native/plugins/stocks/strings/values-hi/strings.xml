@@ -92,4 +92,5 @@
     <string name="year_low">52 सप्ताह निम्न</string>
     <string name="all_tickers">सभी</string>
     <string name="live_tickers">लाइव · टिकर: %1$d</string>
+    <string name="prices_under_posts">पोस्ट के नीचे कीमतें दिखाएँ</string>
 </resources>

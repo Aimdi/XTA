@@ -92,4 +92,5 @@
     <string name="year_low">52 ast. beherena</string>
     <string name="all_tickers">Guztiak</string>
     <string name="live_tickers">Zuzenean · tickerrak: %1$d</string>
+    <string name="prices_under_posts">Erakutsi prezioak argitalpenen azpian</string>
 </resources>

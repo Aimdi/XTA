@@ -46,6 +46,15 @@ object Cashtags {
     fun strip(post: XPost, quotes: Map<String, TickerQuote>, failed: Set<String>, now: Instant): List<CashtagEntry> =
         entries(stripSymbols(post), quotes, failed, now)
 
+    /**
+     * What a strip under a post draws of [entries]: the ones with a price.
+     * A cashtag is whatever follows a `$`, so many name no ticker (`$POD`),
+     * and a feed is no place for "No price" under every such post; one
+     * still loading takes no room either, so a strip never shrinks. Empty
+     * (no strip at all) when none has a price.
+     */
+    fun priced(entries: List<CashtagEntry>): List<CashtagEntry> = entries.filter { it.price != null }
+
     /** The strip's entries for [symbols], at most [STRIP_LIMIT], from the quotes at hand and the symbols whose lookup [failed]. */
     fun entries(symbols: List<String>, quotes: Map<String, TickerQuote>, failed: Set<String>, now: Instant): List<CashtagEntry> =
         symbols.take(STRIP_LIMIT).map { symbol -> CashtagEntry(symbol, QuoteRows.state(quotes[symbol], symbol in failed, now), quotes[symbol]) }
