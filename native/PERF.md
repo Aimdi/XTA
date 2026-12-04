@@ -28,7 +28,7 @@ until a second run agrees. APK bytes are exact.
 
 ## Measurements
 
-The rows below were measured before this work was ported onto 1.0.29: their commits are the old branch's, on the 1.0.16 app. A fresh baseline on the current app is due.
+The rows down to run 253 were measured before this work was ported onto 1.0.29: their commits are the old branch's, on the 1.0.16 app. Run 302 is the baseline on the current app, which is 460 commits larger; compare later rounds with it, not with the rows above it.
 
 | Run | Commit | What changed | APK bytes | Cold start | Compiled start | Memory (PSS) |
 |---|---|---|---|---|---|---|
@@ -43,6 +43,7 @@ The rows below were measured before this work was ported onto 1.0.29: their comm
 | 250 | `0dc8e15c` | The account menu made when its drawer first opens | 9,955,126 | 917 ms (2.12 × Settings' 433) | 875 ms | 113,779 kB |
 | 251 | `2ce906fa` | Measurement only | 9,955,126 | 568 ms (1.64 × Settings' 346) | 580 ms | 114,985 kB |
 | 253 | `c27f11d7` | Measurement only | 9,955,126 | 815 ms (2.24 × Settings' 364) | — | — |
+| 302 | `ae3be8d3` | Ported onto 1.0.29: the new baseline | 10,582,390 | 834 ms (2.00 × Settings' 416) | 690 ms | 121,797 kB |
 
 At the baseline the two dex files are 9,383,959 bytes packed (78% of the
 APK) and the resource table 659,364.
