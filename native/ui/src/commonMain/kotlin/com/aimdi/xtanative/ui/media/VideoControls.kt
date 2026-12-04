@@ -15,15 +15,12 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.ui.text.TextStyle
-import com.aimdi.xtanative.ui.post.LocalMenuRowMetrics
-import com.aimdi.xtanative.ui.post.MenuRowMetrics
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -56,6 +53,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -84,6 +82,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -99,6 +98,8 @@ import com.aimdi.xtanative.ui.common.keyboardFocusRing
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.close
 import com.aimdi.xtanative.ui.generated.resources.reader_download
+import com.aimdi.xtanative.ui.generated.resources.reader_media_pause
+import com.aimdi.xtanative.ui.generated.resources.reader_media_play
 import com.aimdi.xtanative.ui.generated.resources.reader_more_options
 import com.aimdi.xtanative.ui.generated.resources.reader_video
 import com.aimdi.xtanative.ui.generated.resources.reader_video_failed
@@ -115,6 +116,8 @@ import com.aimdi.xtanative.ui.generated.resources.video_fullscreen
 import com.aimdi.xtanative.ui.generated.resources.video_fullscreen_exit
 import com.aimdi.xtanative.ui.generated.resources.video_picture_in_picture
 import com.aimdi.xtanative.ui.generated.resources.video_rotate
+import com.aimdi.xtanative.ui.post.LocalMenuRowMetrics
+import com.aimdi.xtanative.ui.post.MenuRowMetrics
 import com.aimdi.xtanative.ui.theme.keyboardFocusShown
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
@@ -297,7 +300,7 @@ internal fun VideoControls(playback: VideoPlayback, chrome: VideoChrome, modifie
                 }
             }
         }
-        if (skipped != 0) SkipBadge(skipped, Modifier.align(if (skipped < 0) Alignment.CenterStart else Alignment.CenterEnd))
+        if (skipped != 0) SkipBadge(skipped, Modifier.align(if (skipped < 0) AbsoluteAlignment.CenterLeft else AbsoluteAlignment.CenterRight))
         (state.speed.takeIf { heldFrom != null } ?: speedShown)?.let { SpeedBadge(it, Modifier.align(Alignment.TopCenter)) }
         if (state.qualityFailed) QualityFailed(playback, Modifier.align(Alignment.TopCenter))
         if (state.failed) FailedOverlay(playback)
@@ -419,7 +422,14 @@ internal fun MuteCorner(muted: Boolean, onToggle: () -> Unit, modifier: Modifier
 /** The round button in the middle: play or pause, and start over once the video has ended. */
 @Composable
 private fun PlayPauseButton(state: VideoState, modifier: Modifier, onClick: () -> Unit) {
-    val label = stringResource(if (state.completed) Res.string.reader_video_restart else Res.string.reader_video)
+    // Named by what a press does now, not "Video" as the seek bar beside it.
+    val label = stringResource(
+        when {
+            state.completed -> Res.string.reader_video_restart
+            state.playing -> Res.string.reader_media_pause
+            else -> Res.string.reader_media_play
+        },
+    )
     // The round ring alone marks the keyboard's focus, no white disc under it.
     RingedFocus {
         Box(

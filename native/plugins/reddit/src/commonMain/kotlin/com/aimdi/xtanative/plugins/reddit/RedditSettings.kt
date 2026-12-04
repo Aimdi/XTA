@@ -44,6 +44,7 @@ import com.aimdi.xtanative.ui.plugins.HomeTimelineSwitch
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.PluginPlatform
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
+import com.aimdi.xtanative.ui.plugins.PluginSwitchRow
 import com.aimdi.xtanative.ui.plugins.PluginText
 import com.aimdi.xtanative.ui.plugins.pluginString
 import java.util.concurrent.atomic.AtomicBoolean
@@ -124,15 +125,8 @@ private fun NsfwRow(app: RedditApp, mode: RedditNsfwMode, selected: Boolean) {
 
 @Composable
 private fun SpoilerRow(app: RedditApp, on: Boolean) {
-    val flip = { app.store { it.with(RedditPrefs.showSpoilers, !on) } }
-    ListItem(
-        leadingContent = { Icon(RedditGlyphs.WarningAmber, contentDescription = null) },
-        headlineContent = { Text(pluginString(Strings.show_spoilers)) },
-        supportingContent = { Text(pluginString(Strings.show_spoilers_description)) },
-        trailingContent = { Switch(checked = on, onCheckedChange = { flip() }) },
-        modifier = Modifier.clickable { flip() },
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    )
+    // The kit's row: one stop that says on or off, in the app's own switch colours.
+    PluginSwitchRow(RedditGlyphs.WarningAmber, pluginString(Strings.show_spoilers), on, { app.store { prefs -> prefs.with(RedditPrefs.showSpoilers, it) } }, description = pluginString(Strings.show_spoilers_description))
 }
 
 /** A settings row: its icon, what it is, what it is set to or does, and a check when it is the one chosen. */

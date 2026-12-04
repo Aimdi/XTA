@@ -41,6 +41,7 @@ import com.aimdi.xtanative.networks.bluesky.BlueskyReaderFilter
 import com.aimdi.xtanative.networks.bluesky.BlueskyReading
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.plugins.PluginSheet
+import com.aimdi.xtanative.ui.plugins.PluginSwitchRow
 import com.aimdi.xtanative.ui.plugins.PluginText
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberPluginSheetState
@@ -123,8 +124,8 @@ internal fun FiltersSheet(filter: BlueskyReaderFilter, onChange: (BlueskyReaderF
                 modifier = Modifier.fillMaxWidth().padding(top = 16.dp),
             )
             ChipRow(BlueskyReaderFilter.Content.entries, filter.content, { it.label }) { onChange(filter.copy(content = it)) }
-            SwitchLine(pluginString(Strings.hide_reposts), filter.hideReposts) { onChange(filter.copy(hideReposts = it)) }
-            SwitchLine(pluginString(Strings.hide_replies), filter.hideReplies) { onChange(filter.copy(hideReplies = it)) }
+            PluginSwitchRow(pluginString(Strings.hide_reposts), filter.hideReposts, { onChange(filter.copy(hideReposts = it)) })
+            PluginSwitchRow(pluginString(Strings.hide_replies), filter.hideReplies, { onChange(filter.copy(hideReplies = it)) })
             TextButton(onClick = { onChange(BlueskyReaderFilter()) }) {
                 Icon(Icons.Filled.Refresh, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
@@ -140,14 +141,5 @@ internal fun <T> ChipRow(choices: List<T>, chosen: T, label: (T) -> PluginText, 
         choices.forEach { choice ->
             FilterChip(selected = choice == chosen, onClick = { onChoose(choice) }, label = { Text(pluginString(label(choice)), maxLines = 1) })
         }
-    }
-}
-
-/** A switch with its label, the whole line a target. */
-@Composable
-internal fun SwitchLine(label: String, checked: Boolean, modifier: Modifier = Modifier, onChange: (Boolean) -> Unit) {
-    Row(modifier.fillMaxWidth().clickable { onChange(!checked) }.padding(vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-        Switch(checked = checked, onCheckedChange = onChange)
     }
 }

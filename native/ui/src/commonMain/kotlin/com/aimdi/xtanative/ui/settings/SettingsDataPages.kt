@@ -97,6 +97,7 @@ import com.aimdi.xtanative.ui.importer.rememberBackupChooser
 import com.aimdi.xtanative.ui.importer.takesDroppedBackup
 import com.aimdi.xtanative.ui.media.VideoCaching
 import com.aimdi.xtanative.ui.media.rememberVideoCache
+import com.aimdi.xtanative.ui.post.PostIcons
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -1043,7 +1044,7 @@ internal fun DiagnosticsSettings(title: String, vm: SettingsViewModel, onBack: (
             IconTip(stringResource(Res.string.settings_diagnostics_copy)) { IconButton(onClick = {
                 copyText((listOf(report.toPlainText()) + crashes.map { it.text }).joinToString("\n\n"))
                 scope.launch { snackbar.showSnackbar(copied) }
-            }) { Icon(Icons.Outlined.Share, stringResource(Res.string.settings_diagnostics_copy)) } }
+            }) { Icon(PostIcons.ContentCopy, stringResource(Res.string.settings_diagnostics_copy)) } }
         },
     ) { padding ->
         SettingsList(padding) {
