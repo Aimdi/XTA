@@ -1,7 +1,29 @@
 package com.aimdi.xtanative.ui.home
 
+import androidx.compose.ui.text.TextRange
+import com.aimdi.xtanative.store.backup.WebDavConfig
+import com.aimdi.xtanative.store.backup.WebDavOutcome
+import com.aimdi.xtanative.store.backup.WebDavResult
+import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.settings_import_unsupported
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_conflict
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_insecure
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_network_error
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_not_configured
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_not_found
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_server_error
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_unauthorized
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_unsafe
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_uploaded
+import com.aimdi.xtanative.ui.generated.resources.settings_unable_to_import
+import com.aimdi.xtanative.ui.settings.BackupRead
+import com.aimdi.xtanative.ui.settings.SettingsSection
+import com.aimdi.xtanative.ui.settings.SmartSyncResult
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** The quick switcher's filter and its keys. */
 class QuickSwitchTest {
@@ -139,5 +161,88 @@ class QuickSwitchTest {
         assertEquals(QuickSwitch.MAX_RECENTS, capped.size)
         assertEquals("id:10", capped.first())
         assertEquals(capped, (1..10).fold(emptyList<String>()) { acc, i -> QuickSwitchRequest.recordRecent(acc, "id:$i") })
+    }
+
+    @Test
+    fun paletteQueryPlacesCaretAtEndForInitialQueryAndModeChips() {
+        val commands = paletteQuery("> ")
+        assertEquals("> ", commands.text)
+        assertEquals(TextRange(2), commands.selection)
+
+        val cleared = paletteQuery("")
+        assertEquals("", cleared.text)
+        assertEquals(TextRange(0), cleared.selection)
+
+        val toCommands = paletteQueryWithMode("sync", QuickMode.COMMANDS)
+        assertEquals("> sync", toCommands.text)
+        assertEquals(TextRange(6), toCommands.selection)
+
+        val toAccounts = paletteQueryWithMode("> ada", QuickMode.ACCOUNTS)
+        assertEquals("@ada", toAccounts.text)
+        assertEquals(TextRange(4), toAccounts.selection)
+
+        val toAll = paletteQueryWithMode("@ada", QuickMode.ALL)
+        assertEquals("ada", toAll.text)
+        assertEquals(TextRange(3), toAll.selection)
+    }
+
+    @Test
+    fun syncTargetsAndFailureMessagesAreLocalizedAndRequireHttps() {
+        assertTrue(SettingsSection.SYNC in QUICK_SETTINGS_SECTIONS)
+        assertEquals(SettingsSection.entries.toSet(), QUICK_SETTINGS_SECTIONS.toSet())
+
+        assertFalse(isSyncConfigured(WebDavConfig("", "u", "p")))
+        assertFalse(isSyncConfigured(WebDavConfig("http://cloud.example/dav/xta.json", "u", "p")))
+        assertFalse(isSyncConfigured(WebDavConfig("https://cloud.example/dav/xta.json", "u", "")))
+        assertTrue(isSyncConfigured(WebDavConfig("https://cloud.example/dav/xta.json", "u", "p")))
+
+        assertEquals(
+            Res.string.settings_unable_to_import,
+            syncFailureResource(SmartSyncResult.Failed(WebDavResult(WebDavOutcome.SERVER_ERROR, detail = "Invalid remote backup"), BackupRead.NotABackup)),
+        )
+        assertNull(
+            syncFailureDetail(SmartSyncResult.Failed(WebDavResult(WebDavOutcome.SERVER_ERROR, detail = "Invalid remote backup"), BackupRead.NotABackup)),
+        )
+        assertEquals(
+            Res.string.settings_import_unsupported,
+            syncFailureResource(SmartSyncResult.Failed(WebDavResult(WebDavOutcome.SERVER_ERROR), BackupRead.Unsupported)),
+        )
+        val expectedOutcomes = mapOf(
+            WebDavOutcome.SUCCESS to Res.string.settings_sync_uploaded,
+            WebDavOutcome.NOT_CONFIGURED to Res.string.settings_sync_not_configured,
+            WebDavOutcome.INSECURE_URL to Res.string.settings_sync_insecure,
+            WebDavOutcome.UNAUTHORIZED to Res.string.settings_sync_unauthorized,
+            WebDavOutcome.NOT_FOUND to Res.string.settings_sync_not_found,
+            WebDavOutcome.SERVER_ERROR to Res.string.settings_sync_server_error,
+            WebDavOutcome.NETWORK_ERROR to Res.string.settings_sync_network_error,
+            WebDavOutcome.CONFLICT to Res.string.settings_sync_conflict,
+            WebDavOutcome.UNSAFE_SERVER to Res.string.settings_sync_unsafe,
+        )
+        expectedOutcomes.forEach { (outcome, resource) ->
+            val failed = SmartSyncResult.Failed(WebDavResult(outcome, detail = "HTTP 500"))
+            assertEquals(resource, syncFailureResource(failed))
+            if (outcome == WebDavOutcome.SUCCESS) {
+                assertNull(syncFailureDetail(failed))
+            } else {
+                assertEquals("HTTP 500", syncFailureDetail(failed))
+            }
+        }
+    }
+
+    @Test
+    fun parameterizedRoutesCompareConcretePathsBeforePushing() {
+        assertTrue(isSameQuickRoute("settings/{section}", mapOf("section" to "sync"), "settings/sync"))
+        assertFalse(isSameQuickRoute("settings/{section}", mapOf("section" to "general"), "settings/sync"))
+
+        assertTrue(isSameQuickRoute("group/{id}", mapOf("id" to "work 1"), "group/work%201"))
+        assertFalse(isSameQuickRoute("group/{id}", mapOf("id" to "1"), "group/2"))
+
+        assertTrue(isSameQuickRoute("profile/{screenName}?id={id}", mapOf("screenName" to "ada", "id" to "1"), "profile/ada?id=1"))
+        assertTrue(isSameQuickRoute("profile/{screenName}?id={id}", mapOf("screenName" to "ada", "id" to "1"), "profile/ada?tab=media"))
+        assertFalse(isSameQuickRoute("profile/{screenName}?id={id}", mapOf("screenName" to "ada", "id" to "1"), "profile/grace?id=2"))
+
+        assertTrue(isSameQuickRoute("deck", emptyMap(), "deck"))
+        assertFalse(isSameQuickRoute("post/{id}", emptyMap(), "post/42"))
+        assertFalse(isSameQuickRoute(null, emptyMap(), "settings/sync"))
     }
 }
