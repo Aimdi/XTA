@@ -102,6 +102,11 @@ class TickerClient(
     suspend fun searchSymbols(query: String): Page<TickerSearchHit> =
         Page(YahooFinance.searchHits(get(YahooFinance.searchUrl(query, quotes = 8, news = 0))), null)
 
+    /** Clears Yahoo Finance's local cooldown when the reader explicitly retries an unnamed wait. */
+    fun allowYahooRetry() {
+        health.answered(PriceHosts.YAHOO)
+    }
+
     /** Headlines about [symbol]. */
     suspend fun fetchNews(symbol: String): Page<TickerNewsItem> =
         Page(YahooFinance.news(get(YahooFinance.searchUrl(symbol, quotes = 0, news = 6))), null)
@@ -137,7 +142,7 @@ class TickerClient(
             if (error.code == 429 || error.code == 503) {
                 health.refused(PriceHosts.YAHOO, error.retryAt)
                 val until = health.restUntil(PriceHosts.YAHOO)
-                if (until != null && error.retryAt != until) {
+                if (error.retryAt != null && until != null && error.retryAt != until) {
                     throw NetworkRequestException(error.network, error.code, error.message ?: "HTTP ${error.code}", retryAt = until)
                 }
             }

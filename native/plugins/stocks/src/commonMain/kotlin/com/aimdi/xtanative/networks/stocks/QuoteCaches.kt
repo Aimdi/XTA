@@ -173,7 +173,10 @@ class TickerQuoteCache(
     suspend fun ensure(symbols: Iterable<String>): QuoteRound = ensure(symbols, byReader = false)
 
     private suspend fun ensure(symbols: Iterable<String>, byReader: Boolean): QuoteRound {
-        if (byReader && passesPark()) synchronized(lock) { parkedUntil = null }
+        if (byReader && passesPark()) {
+            synchronized(lock) { parkedUntil = null }
+            client.allowYahooRetry()
+        }
         val needed = symbols.map { it.uppercase() }.distinct().filter { freshness.due(it) }
         var round = QuoteRound.CLEAN
         for ((index, batch) in needed.chunked(MAX_CONCURRENT).withIndex()) {
