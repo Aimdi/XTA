@@ -101,7 +101,15 @@ fun WallScreen(actions: PostActions, onBack: () -> Unit) {
     val chosen = WallSources.chosen(stored, sources)
     val scope = rememberCoroutineScope()
     var refreshed by rememberSaveable { mutableIntStateOf(0) }
-    DesktopShortcuts(refresh = { refreshed++ }, turn = {}, isOpen = { false }, close = {})
+    // ← and → step through the sources and a digit picks one, as they turn and pick Home's tabs.
+    val show: (Int?) -> Unit = { at -> at?.let(sources::getOrNull)?.let { source -> scope.launch { settings.set(WallPrefs.source, source.id) } } }
+    DesktopShortcuts(
+        refresh = { refreshed++ },
+        turn = { by -> show(DesktopKeys.turned(sources.indexOfFirst { it.id == chosen.id }, sources.size, by)) },
+        isOpen = { false },
+        close = {},
+        jump = { digit -> show(DesktopKeys.pageAt(digit, sources.size)) },
+    )
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
