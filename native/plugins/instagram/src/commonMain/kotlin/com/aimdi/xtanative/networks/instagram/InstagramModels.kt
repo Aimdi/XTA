@@ -2,7 +2,6 @@ package com.aimdi.xtanative.networks.instagram
 
 import com.aimdi.xtanative.core.repairs.RepairKind
 import com.aimdi.xtanative.core.repairs.RepairSlot
-import com.aimdi.xtanative.networks.DESKTOP_CHROME
 import java.time.Instant
 
 /**
@@ -87,7 +86,14 @@ data class InstagramRepairs(
 ) {
     companion object {
         val APP_ID = RepairSlot("instagram.app_id", "936619743392459", RepairKind.DIGITS)
-        val USER_AGENT = RepairSlot("instagram.user_agent", DESKTOP_CHROME, RepairKind.HEADER)
+        /**
+         * A current stable desktop Chrome in its reduced form (Chrome 157,
+         * November 2026): a browser years out of date is itself a tell. Keep
+         * it and `repairs.json` in step.
+         */
+        const val DESKTOP_CHROME_157 = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+
+        val USER_AGENT = RepairSlot("instagram.user_agent", DESKTOP_CHROME_157, RepairKind.HEADER)
 
         /** Every Instagram value `repairs.json` may replace. */
         val SLOTS = listOf(APP_ID, USER_AGENT)

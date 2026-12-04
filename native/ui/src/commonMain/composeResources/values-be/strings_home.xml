@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">Для вас</string>
     <string name="home_search_in">Пошук у %1$s</string>
     <string name="home_open_menu">Адкрыць меню навігацыі</string>
     <string name="home_add_timeline">Дадаць стужку</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Спампоўкі</string>
     <string name="home_antennas">Антэны</string>
     <string name="home_deck">Калонкі</string>
-    <string name="home_deck_empty">Замацуйце групы, каб бачыць іх побач на шырокім экране</string>
+    <string name="home_deck_empty">Дадайце слупкі, каб бачыць стужкі і групы побач на шырокім экране</string>
     <string name="home_deck_add">Дадаць слупок</string>
     <string name="home_deck_move_left">Перамясціць улева</string>
     <string name="home_deck_move_right">Перамясціць управа</string>
@@ -53,6 +54,7 @@
     <string name="home_filter_accounts_explained">Адключайце запасныя акаўнты, якія трымаеце толькі дзеля лімітаў. «Для вас» аб’ядноўвае стужкі ўключаных акаўнтаў; «Чытаю» далей выкарыстоўвае лакальныя падпіскі, але пры загрузцы прапускае адключаныя. Каментары і профілі пры патрэбе могуць выкарыстаць любы акаўнт.</string>
     <string name="home_filter_groups_explained">Выключыце групу, каб схаваць яе ўдзельнікаў з «Чытаю». Укладка групы застаецца. Іх допісы таксама знікаюць з «Для вас».</string>
     <string name="home_filter_only_hint">Доўга націсніце на пункт, каб пакінуць уключаным толькі яго.</string>
+    <string name="home_filter_only_hint_desktop">Націсніце на пункт правай кнопкай мышы, каб пакінуць уключаным толькі яго.</string>
     <string name="home_filter_keep_one">Хоць адзін уліковы запіс мусіць застацца ўключаным</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">Усе</string>
@@ -90,4 +92,24 @@
     <string name="home_plugin_settings">Налады %1$s</string>
     <string name="home_switch_account">Змяніць уліковы запіс</string>
     <string name="home_unread_count">Непрачытаныя: %1$d</string>
+    <string name="home_mark_all_read">Пазначыць усё як прачытанае</string>
+    <string name="home_deck_width_same">Як у іншых калонак</string>
+    <string name="home_deck_show_unread">Паказваць колькасць непрачытанага</string>
+    <string name="home_deck_profile">Допісы акаўнта</string>
+    <string name="home_deck_add_to">Дадаць у калонкі</string>
+    <string name="home_deck_show_in">Паказаць у калонках</string>
+    <string name="home_deck_added">Дададзена ў калонкі</string>
+    <string name="home_deck_layouts">Макеты</string>
+    <string name="home_deck_layout_save">Захаваць бягучы макет</string>
+    <string name="home_deck_layout_update">Абнавіць «%1$s»</string>
+    <string name="home_deck_layout_name">Назва макета</string>
+    <string name="home_deck_layout_saved">Макет захаваны: %1$s</string>
+    <string name="home_deck_layout_loaded">Макет загружаны: %1$s</string>
+    <string name="home_deck_layout_empty">Пакуль няма захаваных макетаў</string>
+    <string name="home_deck_refresh_all">Абнавіць усе слупкі</string>
+    <string name="home_deck_scroll_top_all">Пракруціць усе ўверх</string>
+    <string name="home_deck_auto_refresh">Аўтаабнаўленне</string>
+    <string name="home_deck_auto_refresh_off">Выкл.</string>
+    <string name="home_deck_auto_refresh_minutes">Кожныя %1$d хв</string>
+    <string name="home_deck_clear_all">Ачысціць усе слупкі</string>
 </resources>

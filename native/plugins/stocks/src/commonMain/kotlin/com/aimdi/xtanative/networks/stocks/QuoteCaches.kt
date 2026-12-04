@@ -68,6 +68,10 @@ internal class Freshness(private val ttl: Duration, private val now: () -> Insta
  * coin and a listed security is read as the coin until the reader picks the
  * other reading ([choose]); [onPicks] hands the picks on to be kept
  * ([TickerPicks.encode]).
+ *
+ * When Yahoo answers "too many" (429) or "not now" (503) the round stops, and
+ * nothing is asked of it before its `Retry-After`, else for [REST]: the
+ * symbols that were due show that their price did not come.
  */
 class TickerQuoteCache(
     private val client: TickerClient,
@@ -75,8 +79,12 @@ class TickerQuoteCache(
     private val onPicks: (Map<String, TickerInstrument>) -> Unit = {},
     now: () -> Instant = Instant::now,
 ) {
+    private val clock = now
     private val freshness = Freshness(TTL, now) { key -> freshFor(peek(key), now()) }
     private val lock = Any()
+
+    @Volatile
+    private var parkedUntil: Instant? = null
     private val listingsAsked = HashSet<String>()
     private val state = MutableStateFlow(TickerQuotes(picks = picks.mapKeys { it.key.uppercase() }))
 
@@ -147,39 +155,55 @@ class TickerQuoteCache(
         store(key, quote)
     }
 
-    /** Asks for every symbol of [symbols] that is missing or stale, [MAX_CONCURRENT] at a time, so a long list fills in whole. */
-    suspend fun ensure(symbols: Iterable<String>) {
+    /**
+     * Asks for every symbol of [symbols] that is missing or stale,
+     * [MAX_CONCURRENT] at a time, so a long list fills in whole; what the
+     * hosts' failures say comes back for the screen to wait on.
+     */
+    suspend fun ensure(symbols: Iterable<String>): QuoteRound {
         val needed = symbols.map { it.uppercase() }.distinct().filter { freshness.due(it) }
-        for (batch in needed.chunked(MAX_CONCURRENT)) {
-            coroutineScope { batch.map { key -> async { fetch(key) } }.awaitAll() }
+        var round = QuoteRound.CLEAN
+        for ((index, batch) in needed.chunked(MAX_CONCURRENT).withIndex()) {
+            parked()?.let { until ->
+                val left = needed.drop(index * MAX_CONCURRENT).toSet()
+                state.update { it.copy(failed = it.failed + left) }
+                return round + QuoteRound(left.size, until)
+            }
+            round = coroutineScope { batch.map { key -> async { fetch(key) } }.awaitAll() }.fold(round, QuoteRound::plus)
         }
+        return round
     }
 
-    /**
-     * Pull-to-refresh and a row's retry: forget when [symbols] were asked
-     * for and that their lookup failed, and ask again now, of a host resting
-     * after a refusal too ([TickerClient.askAgain]): the reader asked, so
-     * the answer is the host's, not a memory of its last one. A row without
-     * data shows it loads.
-     */
-    suspend fun refresh(symbols: Iterable<String>) {
+    /** Until when Yahoo is left alone after a refusal; null when it is not. */
+    fun parked(): Instant? = parkedUntil?.takeIf { it.isAfter(clock()) }
+
+    /** Pull-to-refresh and a row's retry: forget when [symbols] were asked for, and ask again; a row without data shows it loads. */
+    suspend fun refresh(symbols: Iterable<String>): QuoteRound {
         val keys = symbols.map { it.uppercase() }
         keys.forEach(freshness::forget)
-        client.askAgain()
         state.update { it.copy(failed = it.failed - keys.toSet()) }
-        ensure(keys)
+        return ensure(keys)
     }
 
-    private suspend fun fetch(key: String) {
+    /** One symbol's lookup: any failure, even one no host's (a page that read wrong), shows on its row rather than leave it loading. */
+    private suspend fun fetch(key: String): QuoteRound {
         freshness.begin(key)
         var asked = false
         try {
-            val answer = priceResult { client.rowQuote(key, instrumentFor(key)) }
+            val answer = failingSoftly { client.rowQuote(key, instrumentFor(key)) }
             asked = true
             answer.onSuccess { store(key, it) }.onFailure { state.update { current -> current.copy(failed = current.failed + key) } }
+            val error = answer.exceptionOrNull() ?: return QuoteRound.CLEAN
+            if (QuoteRound.isRefusal(error)) park(QuoteRound.of(error).retryAt)
+            return QuoteRound.of(error)
         } finally {
             freshness.end(key, asked)
         }
+    }
+
+    private fun park(retryAt: Instant?) {
+        val until = retryAt?.takeIf { it.isAfter(clock()) } ?: clock().plus(REST)
+        synchronized(lock) { parkedUntil = listOfNotNull(parkedUntil, until).max() }
     }
 
     private suspend fun findListing(key: String) {
@@ -202,6 +226,9 @@ class TickerQuoteCache(
         /** How many lookups run at a time. */
         const val MAX_CONCURRENT = 4
 
+        /** How long Yahoo is left alone after a refusal that named no time. */
+        val REST: Duration = Duration.ofMinutes(1)
+
         /** How long [quote] is fresh at [now]: [CLOSED_TTL] while its market is closed, else [TTL]. */
         fun freshFor(quote: TickerQuote?, now: Instant): Duration =
             if (quote?.sessionAt(now) == TickerSession.CLOSED) CLOSED_TTL else TTL
@@ -221,20 +248,23 @@ class CryptoQuoteCache(private val client: CryptoClient, now: () -> Instant = In
     val markets: StateFlow<CryptoQuotes> = state.asStateFlow()
 
     /** Asks for each of [assets] that is missing or stale; [force] (pull-to-refresh, a retry) asks again and shows them loading. */
-    suspend fun ensure(assets: Iterable<CryptoAsset>, force: Boolean = false) {
+    suspend fun ensure(assets: Iterable<CryptoAsset>, force: Boolean = false): QuoteRound {
         val all = assets.distinctBy { it.id }
         if (force) state.update { it.copy(failed = it.failed - all.map(CryptoAsset::id).toSet()) }
         val needed = all.filter { freshness.due(it.id, force) }
+        var round = QuoteRound.CLEAN
         for (batch in needed.chunked(TickerQuoteCache.MAX_CONCURRENT)) {
-            coroutineScope { batch.map { asset -> async { fetch(asset) } }.awaitAll() }
+            round = coroutineScope { batch.map { asset -> async { fetch(asset) } }.awaitAll() }.fold(round, QuoteRound::plus)
         }
+        return round
     }
 
-    private suspend fun fetch(asset: CryptoAsset) {
+    private suspend fun fetch(asset: CryptoAsset): QuoteRound {
         freshness.begin(asset.id)
         var asked = false
         try {
-            val market = priceResult { client.fetch(asset) }.also { asked = true }.getOrNull()
+            val answer = failingSoftly { client.fetch(asset) }.also { asked = true }
+            val market = answer.getOrNull()
             state.update { current ->
                 if (market == null) {
                     current.copy(failed = current.failed + asset.id)
@@ -242,8 +272,21 @@ class CryptoQuoteCache(private val client: CryptoClient, now: () -> Instant = In
                     current.copy(markets = current.markets + (asset.id to market), failed = current.failed - asset.id)
                 }
             }
+            return answer.exceptionOrNull()?.let(QuoteRound::of) ?: QuoteRound.CLEAN
         } finally {
             freshness.end(asset.id, asked)
         }
     }
+}
+
+/**
+ * [block]'s value, or any failure but a cancellation as a failed [Result]:
+ * a quote cache shows a lookup that broke on its row, whatever broke it.
+ */
+internal inline fun <T> failingSoftly(block: () -> T): Result<T> = try {
+    Result.success(block())
+} catch (cancelled: kotlinx.coroutines.CancellationException) {
+    throw cancelled
+} catch (error: Exception) {
+    Result.failure(error)
 }

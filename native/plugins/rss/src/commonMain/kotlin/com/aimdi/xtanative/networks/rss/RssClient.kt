@@ -1,6 +1,9 @@
 package com.aimdi.xtanative.networks.rss
 
+import com.aimdi.xtanative.core.feed.Rotation
 import com.aimdi.xtanative.core.x.http.XHttp
+import com.aimdi.xtanative.core.x.http.XRequestBudget
+import com.aimdi.xtanative.core.x.http.withRequestBudget
 import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.Page
 import com.aimdi.xtanative.networks.RssChannel
@@ -66,11 +69,18 @@ class RssClient(private val http: XHttp) {
     /**
      * Every followed feed's items as one list, newest first. Feeds are read
      * side by side, [AT_ONCE] at a time; one that cannot be read is counted, not thrown, so it does
-     * not empty the rest.
+     * not empty the rest. The whole read shares one budget ([Rotation.SOURCE_MILLIS]
+     * unless [budgetMillis] says otherwise), and each feed gets its share of it
+     * ([Rotation.memberBudgetMillis]): a stalled feed is counted as failed rather
+     * than hold the timeline up, and feeds still waiting when the budget is
+     * spent fail at once without being asked.
      */
-    suspend fun timeline(feeds: List<RssFeed>): RssTimeline = coroutineScope {
+    suspend fun timeline(feeds: List<RssFeed>, budgetMillis: Long = Rotation.SOURCE_MILLIS): RssTimeline = withContext(XRequestBudget(budgetMillis)) {
         val reading = Semaphore(AT_ONCE)
-        val read = feeds.map { feed -> async { reading.withPermit { orNull { items(feed).items } } } }.awaitAll()
+        val each = Rotation.memberBudgetMillis(feeds.size, AT_ONCE)
+        val read = coroutineScope {
+            feeds.map { feed -> async { reading.withPermit { orNull { withRequestBudget(each, feed.feedUrl) { items(feed).items } } } } }.awaitAll()
+        }
         RssTimeline(Rss.merge(emptyList(), read.filterNotNull().flatten()), failed = read.count { it == null })
     }
 

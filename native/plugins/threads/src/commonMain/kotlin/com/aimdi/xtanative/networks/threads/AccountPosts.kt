@@ -128,7 +128,7 @@ internal class AccountPosts<T>(
         if (!force && settled(key)) return run.answer(key, held(key))
         // Past the budget, what the cache holds, stale or not, beats nothing.
         if (run.stopped.isCompleted || budget.getAndDecrement() <= 0) return run.answer(key, held(key))
-        synchronized(this) { attemptedAt[key] = clock() }
+        val previousAttempt = synchronized(this) { attemptedAt.put(key, clock()) }
         run.showHeld()
         return try {
             val posts = unlessStopped(run) { noting(key, fetch, budget, run) }
@@ -139,6 +139,11 @@ internal class AccountPosts<T>(
             run.answer(key, posts)
         } catch (e: CancellationException) {
             throw e
+        } catch (_: StoppedLoad) {
+            synchronized(this) {
+                if (previousAttempt == null) attemptedAt.remove(key) else attemptedAt[key] = previousAttempt
+            }
+            run.answer(key, held(key), read = false)
         } catch (_: Exception) {
             run.answer(key, held(key), read = false)
         }

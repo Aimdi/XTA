@@ -1,6 +1,8 @@
 package com.aimdi.xtanative.networks.ehviewer
 
 import com.aimdi.xtanative.core.json.J
+import com.aimdi.xtanative.core.repairs.RepairKind
+import com.aimdi.xtanative.core.repairs.RepairSlot
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.networks.NetworkRequestException
@@ -28,11 +30,22 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * which ask the site for the larger images and tiles the parser expects. The
  * [settings] are asked for on every read, so a changed setting applies to the
  * next one.
+ *
+ * Once the site answers its ban page, every read is refused here without
+ * asking the site until the ban ends ([bannedUntil]): each page load during a
+ * ban is what makes E-Hentai extend it.
  */
 class EhClient(
     private val http: XHttp,
+    private val clock: () -> Long = System::currentTimeMillis,
     private val settings: () -> EhSettings = { EhSettings() },
 ) {
+    @Volatile
+    private var banEnds = 0L
+
+    /** When the site's ban of this IP ends (epoch milliseconds), while it lasts; null when there is none. */
+    val bannedUntil: Long? get() = banEnds.takeIf { it > clock() }
+
     /** What the reads go by now. */
     val current: EhSettings get() = settings()
 
@@ -137,15 +150,29 @@ class EhClient(
     }
 
     private suspend fun page(url: HttpUrl, now: EhSettings): String {
-        val response = checked(http.get(url, pageHeaders(now), followRedirects = true), url)
-        if (EhParser.isBanned(response.body)) throw EhException(EhErrorKind.BANNED, "Banned for too many page loads: $url")
-        return response.body
+        parkedWhileBanned(url)
+        val response = http.get(url, pageHeaders(now), followRedirects = true)
+        if (EhParser.isBanned(response.body)) throw banned(EhParser.banRemainingMillis(response.body), url)
+        return checked(response, url).body
+    }
+
+    /** Refuses a read while the ban lasts, so no request extends it. */
+    private fun parkedWhileBanned(url: HttpUrl) {
+        bannedUntil?.let { until -> throw EhException(EhErrorKind.BANNED, "Banned until $until, not asked: $url", until) }
+    }
+
+    /** The ban the site just answered, kept for [remaining] milliseconds, or [DEFAULT_BAN_MILLIS] when the page names no time. */
+    private fun banned(remaining: Long?, url: HttpUrl): EhException {
+        val until = clock() + (remaining ?: DEFAULT_BAN_MILLIS)
+        banEnds = maxOf(banEnds, until)
+        return EhException(EhErrorKind.BANNED, "Banned for too many page loads: $url", banEnds)
     }
 
     private suspend fun api(body: JsonObject): String {
+        parkedWhileBanned(API_URL)
         val now = current
         val headers = buildMap {
-            put("User-Agent", USER_AGENT)
+            put("User-Agent", now.userAgent)
             put("Accept", "application/json")
             if (now.hasCookies) put("Cookie", now.accountCookies)
         }
@@ -155,7 +182,7 @@ class EhClient(
     }
 
     private fun pageHeaders(now: EhSettings): Map<String, String> = mapOf(
-        "User-Agent" to USER_AGENT,
+        "User-Agent" to now.userAgent,
         "Accept" to "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
         "Cookie" to now.requestCookies,
     )
@@ -176,8 +203,22 @@ class EhClient(
         /** The network's name in [NetworkRequestException]. */
         const val NETWORK = "ehviewer"
 
-        /** A desktop browser, as XTA reads: the parser expects the desktop site's pages. */
-        const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
+        /**
+         * A desktop browser, as XTA reads: the parser expects the desktop
+         * site's pages. A current stable Chrome in its reduced form (Chrome
+         * 157, November 2026), since one years out of date is itself a tell;
+         * keep it and `repairs.json` in step.
+         */
+        const val USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
+
+        /** The agent as `repairs.json` may replace it: hand [RepairSlot.valueIn]'s answer to [EhSettings.userAgent]. */
+        val USER_AGENT_SLOT = RepairSlot("ehviewer.user_agent", USER_AGENT, RepairKind.HEADER)
+
+        /** Every EhViewer value `repairs.json` may replace. */
+        val REPAIR_SLOTS = listOf(USER_AGENT_SLOT)
+
+        /** How long a ban is waited out when the ban page names no time. */
+        const val DEFAULT_BAN_MILLIS = 60 * 60 * 1000L
 
         val API_URL: HttpUrl = "https://api.e-hentai.org/api.php".toHttpUrl()
     }

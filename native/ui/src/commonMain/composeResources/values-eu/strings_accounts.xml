@@ -3,6 +3,7 @@
 <resources>
     <string name="settings_avatar_title">Zure avatarra</string>
     <string name="settings_avatar_change">Sakatu goian ezkerreko irudia aldatzeko</string>
+    <string name="settings_avatar_change_desktop">Egin klik goian ezkerreko irudia aldatzeko</string>
     <string name="settings_avatar_description">Goian ezkerrean eta tiraderan agertzen den irudia — gailu honetan geratzen da</string>
     <string name="settings_avatar_choose">Aukeratu gailutik</string>
     <string name="settings_avatar_from_account">Erabili X-eko profil-argazkia</string>
@@ -10,4 +11,22 @@
     <string name="settings_avatar_clear">Erabili monograma</string>
     <string name="settings_diagnostics_recent_reads">Azken irakurketa-eragiketak</string>
     <string name="settings_diagnostics_sign_in_broken">Saioa jada ez dela baliozkoa dirudi; %1$sean berrekingo da</string>
+    <string name="settings_diagnostics_locked">Kontua X-en blokeatuta dagoela dirudi, %1$s arte geldirik</string>
+    <string name="settings_diagnostics_paused">X-ek eskaerak automatikotzat jo ditu, pausan %1$s arte</string>
+    <string name="home_notice_signed_out">%1$s saioa itxita dagoela dirudi — hasi saioa berriro</string>
+    <string name="home_notice_reads_paused">X-ek eskaerak automatikotzat jo ditu: X irakurtzea pausan dago %1$s arte</string>
+    <string name="account_requests_only">Jarioetan ezkutatuta · eskaeretarako erabilia</string>
+    <string name="home_notice_locked">%1$s X-en blokeatuta dagoela dirudi — egiaztatu X-en edo itxaron</string>
+    <string name="account_recheck_pending">Berriro egiaztatzeko zain — saiatu berriro orain probatzeko</string>
+    <string name="account_summary_pool">%1$d kontu · %2$d ondo</string>
+    <string name="account_summary_attention">%1$d berrikusteko</string>
+    <string name="account_summary_rate_limited">%1$d mugatuta</string>
+    <string name="account_retry_all">Saiatu guztiak berriro</string>
+    <string name="account_resign_in">Hasi saioa berriro</string>
+    <string name="account_filter_all">Guztiak</string>
+    <string name="account_filter_attention">Arreta</string>
+    <string name="account_filter_in_feeds">Jarioetan</string>
+    <string name="account_filter_hidden">Ezkutuan</string>
+    <string name="account_search_hint">Iragazi kontuak</string>
+    <string name="account_rate_limited_until">Mugatuta (%1$d) %2$s arte</string>
 </resources>

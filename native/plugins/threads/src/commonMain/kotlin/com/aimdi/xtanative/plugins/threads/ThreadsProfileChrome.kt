@@ -22,6 +22,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -34,7 +35,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,6 +59,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -77,17 +78,20 @@ import com.aimdi.xtanative.networks.threads.attempt
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.XIcons
+import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.plugins.AddToGroupIcon
 import com.aimdi.xtanative.ui.plugins.MediaItem
 import com.aimdi.xtanative.ui.plugins.PluginAvatar
 import com.aimdi.xtanative.ui.plugins.PluginFilterChip
 import com.aimdi.xtanative.ui.plugins.PluginMenuRow
+import com.aimdi.xtanative.ui.plugins.PluginSheet
 import com.aimdi.xtanative.ui.plugins.PluginText
 import com.aimdi.xtanative.ui.plugins.addToGroupText
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberOpenOutside
 import com.aimdi.xtanative.ui.plugins.rememberPluginSheetState
+import com.aimdi.xtanative.ui.plugins.rememberSheetClose
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import java.util.Locale
@@ -148,7 +152,7 @@ internal fun ThreadsProfileCard(app: ThreadsApp, profile: ThreadsProfile, onFilt
             }
             ProfileHandleLine(app, profile.username)
             profile.biography.trim().takeIf { it.isNotEmpty() || profile.facts.bioFragments.any { run -> run.isSticker } }?.let { bio ->
-                ThreadsRichText(app, bio, profile.facts.bioFragments, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 22.sp))
+                ThreadsRichText(app, bio, profile.facts.bioFragments, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp, lineHeight = 22.sp), selectable = true)
             }
             ProfileTags(app, profile.facts.tags)
             ProfileLinks(profile)
@@ -251,7 +255,11 @@ private fun MenuItem(icon: ImageVector, label: String, onClick: () -> Unit) {
 @Composable
 internal fun ProfileHandleLine(app: ThreadsApp, handle: String) {
     val notes by app.accountNotes.state.collectAsState()
+    val options by app.options.collectAsState()
     val note = notes[ThreadsAccountNotes.key(handle)]
+    val mutedAccount = options.mutes(handle)
+    val copy = rememberCopyText()
+    val copied = pluginString(Strings.text_copied)
     var editing by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { app.accountNotes.load() }
     if (editing) NoteDialog(note.orEmpty(), onSave = { text -> app.launch { app.accountNotes.keep(handle, text) } }) { editing = false }
@@ -261,7 +269,35 @@ internal fun ProfileHandleLine(app: ThreadsApp, handle: String) {
     val color = if (empty) muted else MaterialTheme.colorScheme.primary
     val label = if (empty) pluginString(Strings.profile_note_add) else pluginString(Strings.profile_note_title) + ": " + note
     Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text("@$handle", style = style, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+        Text(
+            "@$handle",
+            style = style,
+            color = muted,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier
+                .weight(1f, fill = false)
+                .clickable(onClickLabel = pluginString(Strings.copy_text)) {
+                    copy("@$handle")
+                    app.host.tell(copied)
+                },
+        )
+        if (mutedAccount) {
+            Text(
+                pluginString(Strings.muted_badge),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onErrorContainer,
+                maxLines = 1,
+                modifier = Modifier
+                    .padding(start = 6.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(MaterialTheme.colorScheme.errorContainer)
+                    .clickable(role = Role.Button, onClickLabel = pluginString(Strings.unmute_account, "@$handle")) {
+                        app.muteAccount(handle, muted = false)
+                    }
+                    .padding(horizontal = 6.dp, vertical = 2.dp),
+            )
+        }
         Text(" · ", style = style, color = muted)
         // "+ Note" is short and keeps its width, so a long handle has the rest of the line; a note written shares it.
         Row(
@@ -289,6 +325,7 @@ internal fun ProfileHandleLine(app: ThreadsApp, handle: String) {
 @Composable
 internal fun ProfileSearchField(query: String, onChange: (String) -> Unit) {
     val focus = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
     LaunchedEffect(Unit) { focus.requestFocus() }
     val style = MaterialTheme.typography.bodyLarge.copy(color = MaterialTheme.colorScheme.onSurface)
     val hint = pluginString(Strings.search_profile)
@@ -301,6 +338,7 @@ internal fun ProfileSearchField(query: String, onChange: (String) -> Unit) {
             textStyle = style,
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
             keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
             modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = hint },
         )
     }
@@ -419,7 +457,11 @@ internal fun ProfileFiltersSheet(
     onDismiss: () -> Unit,
 ) {
     val outside = rememberOpenOutside()
-    ModalBottomSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDismiss) {
+    val optionsState by app.options.collectAsState()
+    val mutedAccount = optionsState.mutes(profile.username)
+    val handle = "@" + profile.username
+    PluginSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDismiss) {
+        val closeSheet = rememberSheetClose()
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
             Text(pluginString(Strings.filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
             ProfileJoined(app, profile.username)
@@ -428,8 +470,13 @@ internal fun ProfileFiltersSheet(
                     PluginFilterChip(pluginString(contentLabel(option)), option == selected, onClick = { onChoose(option) })
                 }
             }
-            PluginMenuRow(AddToGroupIcon, addToGroupText(), onClick = { onDismiss(); app.addToGroup(ThreadsAccount.of(profile)) })
-            PluginMenuRow(PostIcons.OpenInNew, pluginString(Strings.open_in_browser), onClick = { onDismiss(); outside("${ThreadsLinks.WEB}/@${profile.username}") })
+            PluginMenuRow(AddToGroupIcon, addToGroupText(), onClick = { closeSheet { app.addToGroup(ThreadsAccount.of(profile)) } })
+            PluginMenuRow(
+                ThreadsIcons.PersonOff,
+                pluginString(if (mutedAccount) Strings.unmute_account else Strings.mute_account, handle),
+                onClick = { closeSheet { app.muteAccount(profile.username, muted = !mutedAccount) } },
+            )
+            PluginMenuRow(PostIcons.OpenInNew, pluginString(Strings.open_in_browser), onClick = { closeSheet { outside("${ThreadsLinks.WEB}/@${profile.username}") } })
         }
     }
 }

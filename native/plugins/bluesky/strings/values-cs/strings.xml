@@ -152,4 +152,10 @@
     <string name="in_home_feed_description">Přimíchá příspěvky z účtů na Bluesky, které sledujete, do „Sleduji“ a „Pro tebe“</string>
     <string name="media">Média</string>
     <string name="search_more">Načíst další výsledky</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Nepodařilo se načíst %1$d účet</item>
+        <item quantity="few">Nepodařilo se načíst %1$d účty</item>
+        <item quantity="many">Nepodařilo se načíst %1$d účtu</item>
+        <item quantity="other">Nepodařilo se načíst %1$d účtů</item>
+    </plurals>
 </resources>

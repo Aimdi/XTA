@@ -16,13 +16,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.collectAsState
@@ -36,6 +36,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
@@ -52,6 +53,7 @@ import com.aimdi.xtanative.ui.plugins.MediaItem
 import com.aimdi.xtanative.ui.plugins.MediaPager
 import com.aimdi.xtanative.ui.plugins.MediaTiles
 import com.aimdi.xtanative.ui.plugins.onContextClick
+import com.aimdi.xtanative.ui.plugins.pluginEdgeColor
 import com.aimdi.xtanative.ui.plugins.pluginString
 import kotlin.math.roundToInt
 
@@ -94,13 +96,33 @@ internal fun ThreadsPostMedia(app: ThreadsApp, post: ThreadsPost, modifier: Modi
         } else {
             val toDp = { px: Float -> with(density) { px.toDp() } }
             val row = rememberLazyListState()
-            Column(Modifier.fillMaxWidth()) {
-                LazyRow(Modifier.fillMaxWidth().height(toDp(layout.height)), state = row, horizontalArrangement = Arrangement.spacedBy(ThreadsStrip.GAP.dp)) {
-                    itemsIndexed(media, key = { index, item -> "$index:${item.url}" }) { index, _ ->
-                        tile(index, Modifier.width(toDp(layout.widths[index])).height(toDp(layout.height)))
-                    }
+            val shown by remember(row, layout.widths) {
+                derivedStateOf {
+                    val first = row.firstVisibleItemIndex
+                    ThreadsStrip.shown(first, row.firstVisibleItemScrollOffset, layout.widths.getOrElse(first) { 0f }, !row.canScrollForward, layout.widths.size)
                 }
-                StripDots(row, layout.widths)
+            }
+            Column(Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth().height(toDp(layout.height))) {
+                    LazyRow(Modifier.fillMaxSize(), state = row, horizontalArrangement = Arrangement.spacedBy(ThreadsStrip.GAP.dp)) {
+                        itemsIndexed(media, key = { index, item -> "$index:${item.url}" }) { index, _ ->
+                            tile(index, Modifier.width(toDp(layout.widths[index])).height(toDp(layout.height)))
+                        }
+                    }
+                    Text(
+                        "${shown + 1} / ${media.size}",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = Color.White,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .padding(8.dp)
+                            .clip(RoundedCornerShape(10.dp))
+                            .background(Color.Black.copy(alpha = 0.6f))
+                            .padding(horizontal = 8.dp, vertical = 2.dp)
+                            .clearAndSetSemantics {},
+                    )
+                }
+                StripDots(shown, layout.widths.size)
             }
         }
         holding?.let { index ->
@@ -112,17 +134,11 @@ internal fun ThreadsPostMedia(app: ThreadsApp, post: ThreadsPost, modifier: Modi
 
 /** Which of a row's tiles is in view, as a dot for each: more than XTA draws, so a reader sees how many there are and where they are. */
 @Composable
-private fun StripDots(row: LazyListState, widths: List<Float>) {
-    val shown by remember(row, widths) {
-        derivedStateOf {
-            val first = row.firstVisibleItemIndex
-            ThreadsStrip.shown(first, row.firstVisibleItemScrollOffset, widths.getOrElse(first) { 0f }, !row.canScrollForward, widths.size)
-        }
-    }
+private fun StripDots(shown: Int, count: Int) {
     val on = MaterialTheme.colorScheme.onSurfaceVariant
     val off = MaterialTheme.colorScheme.outlineVariant
     Row(Modifier.fillMaxWidth().padding(top = 8.dp).clearAndSetSemantics {}, horizontalArrangement = Arrangement.spacedBy(6.dp, Alignment.CenterHorizontally)) {
-        widths.indices.forEach { index -> Box(Modifier.size(6.dp).clip(CircleShape).background(if (index == shown) on else off)) }
+        repeat(count) { index -> Box(Modifier.size(6.dp).clip(CircleShape).background(if (index == shown) on else off)) }
     }
 }
 
@@ -136,14 +152,14 @@ private fun StripDots(row: LazyListState, widths: List<Float>) {
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun MediaTile(item: MediaItem, place: Int, count: Int, modifier: Modifier, onHold: () -> Unit, onClick: () -> Unit) {
-    if (item.kind != MediaItem.Kind.PHOTO) return MediaTiles(listOf(item), onOpen = { onClick() }, modifier = modifier, playing = true)
+    if (item.kind != MediaItem.Kind.PHOTO) return MediaTiles(listOf(item), onOpen = { onClick() }, modifier = modifier.onContextClick(onHold), playing = true)
     var describing by remember { mutableStateOf(false) }
     val description = item.description
     val named = description ?: if (count > 1) pluginString(Strings.media_picture_of, place, count) else pluginString(Strings.media_picture)
     Box(
         modifier
             .clip(MediaShape)
-            .border(Dp.Hairline, MaterialTheme.colorScheme.outlineVariant, MediaShape)
+            .border(Dp.Hairline, pluginEdgeColor(), MediaShape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .onContextClick(onHold)
             .combinedClickable(onClick = onClick, onLongClick = onHold, onLongClickLabel = pluginString(Strings.more_options)),

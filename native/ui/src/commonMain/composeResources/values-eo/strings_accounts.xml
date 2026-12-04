@@ -3,6 +3,7 @@
 <resources>
     <string name="settings_avatar_title">Via avataro</string>
     <string name="settings_avatar_change">Tuŝu por ŝanĝi la bildon supre maldekstre</string>
+    <string name="settings_avatar_change_desktop">Alklaku por ŝanĝi la bildon supre maldekstre</string>
     <string name="settings_avatar_description">Bildo supre maldekstre kaj en la tirkesto — restas en ĉi tiu aparato</string>
     <string name="settings_avatar_choose">Elekti el la aparato</string>
     <string name="settings_avatar_from_account">Uzi profilbildon de X</string>
@@ -10,4 +11,22 @@
     <string name="settings_avatar_clear">Uzi monogramon</string>
     <string name="settings_diagnostics_recent_reads">Lastatempaj legoperacioj</string>
     <string name="settings_diagnostics_sign_in_broken">La ensaluto ŝajnas ne plu validi, paŭzo ĝis %1$s</string>
+    <string name="settings_diagnostics_locked">La konto ŝajnas ŝlosita ĉe X, paŭzita ĝis %1$s</string>
+    <string name="settings_diagnostics_paused">X taksis la petojn aŭtomataj, paŭzo ĝis %1$s</string>
+    <string name="home_notice_signed_out">%1$s ŝajne elsalutis — ensalutu denove</string>
+    <string name="home_notice_reads_paused">X taksis la petojn aŭtomataj: legado de X paŭzas ĝis %1$s</string>
+    <string name="account_requests_only">Kaŝita en fluoj · uzata por petoj</string>
+    <string name="home_notice_locked">%1$s ŝajnas ŝlosita ĉe X — kontrolu en X aŭ atendu</string>
+    <string name="account_recheck_pending">Atendas rekontrolon — reprovu por testi nun</string>
+    <string name="account_summary_pool">%1$d kontoj · %2$d sanaj</string>
+    <string name="account_summary_attention">%1$d bezonas atenton</string>
+    <string name="account_summary_rate_limited">%1$d limigitaj</string>
+    <string name="account_retry_all">Reprovi ĉiujn</string>
+    <string name="account_resign_in">Ensaluti denove</string>
+    <string name="account_filter_all">Ĉiuj</string>
+    <string name="account_filter_attention">Atento</string>
+    <string name="account_filter_in_feeds">En fluoj</string>
+    <string name="account_filter_hidden">Kaŝitaj</string>
+    <string name="account_search_hint">Filtri kontojn</string>
+    <string name="account_rate_limited_until">Limigita (%1$d) ĝis %2$s</string>
 </resources>

@@ -1,5 +1,7 @@
 package com.aimdi.xtanative.ui.pluginstore
 
+import com.aimdi.xtanative.pluginhost.PluginStatus
+
 /**
  * The store's list after an install. The plugin's row moves up under
  * Installed, where it shows Open; a list that keeps the row it had at its
@@ -35,10 +37,12 @@ internal object StoreRows {
      * The installed plugins as the store lays them out: one that has
      * something to say or do ([needsRow]: an update, a failure, a download
      * under way) keeps a row of its own, first; the others stand two to a
-     * line as boxes.
+     * line as boxes. One plugin alone to box is a row across the column,
+     * rather than a box beside a gap with its menu mid-page.
      */
     fun <T> slots(plugins: List<T>, needsRow: (T) -> Boolean): List<StoreSlot<T>> {
         val (rows, boxes) = plugins.partition(needsRow)
+        if (boxes.size == 1) return (rows + boxes).map { StoreSlot(listOf(it), boxes = false) }
         return rows.map { StoreSlot(listOf(it), boxes = false) } + boxes.chunked(BOXES_PER_LINE).map { StoreSlot(it, boxes = true) }
     }
 
@@ -56,6 +60,16 @@ internal object StoreRows {
 
     /** Whether a plugin on offer puts its one button under its name: only with large text, whatever the width. */
     fun offerStacks(fontScale: Float): Boolean = fontScale >= STACK_FROM_SCALE
+
+    /**
+     * Whether a plugin on offer in [status] installs on a click of its row,
+     * as its Install button does: not while it downloads or is put in place,
+     * so a second click does nothing, nor when it needs a newer app.
+     */
+    fun offerInstalls(status: PluginStatus): Boolean = when (status) {
+        is PluginStatus.Downloading, PluginStatus.Installing, is PluginStatus.NeedsNewerApp -> false
+        else -> true
+    }
 
     fun afterInstall(position: Int, refreshing: Boolean, unreachable: Boolean, searchField: Boolean = false): Int =
         listOf(searchField, refreshing, unreachable).count { it } + position

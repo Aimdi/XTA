@@ -6,27 +6,62 @@ import java.nio.file.Files
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl
+import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 
 /** A WebDAV server in memory: documents by path, each with a strong ETag, and the conditional writes a real one honours. */
 private class FakeDav(var etags: Boolean = true, var reachable: Boolean = true) : WebDavHttp {
     val files = HashMap<String, String>()
     val folders = HashSet<String>()
-    val requests = ArrayList<String>()
+    // Written on the upload's thread, read on the test's.
+    val requests: MutableList<String> = java.util.Collections.synchronizedList(ArrayList())
+    val threads: MutableSet<Thread> = java.util.Collections.synchronizedSet(HashSet())
+
+    /** While set, a PUT to the document waits for it, as a slow upload does. */
+    @Volatile
+    var mainPutGate: kotlinx.coroutines.CompletableDeferred<Unit>? = null
+
+    /** Completed once a PUT to the document waits at [mainPutGate]. */
+    val mainPutWaiting = kotlinx.coroutines.CompletableDeferred<Unit>()
+
+    /** How a PUT to the document fails, when it should. */
+    var mainPut: PutFailure? = null
+
+    /** While set, every GET goes unanswered, as when the link drops for a moment. */
+    var getsLost = false
     private val revisions = HashMap<String, Int>()
     private var revision = 0
 
     override suspend fun send(method: String, url: HttpUrl, headers: Map<String, String>, body: String?): WebDavResponse {
         if (!reachable) throw IOException("offline")
         requests += "$method ${url.encodedPath}"
+        threads += Thread.currentThread()
         if (headers["authorization"] != "Basic dXNlcjpwYXNz") return WebDavResponse(401)
         val path = url.encodedPath
         return when (method) {
-            "GET" -> files[path]?.let { WebDavResponse(200, it, tag(path)) } ?: WebDavResponse(404)
-            "PUT" -> put(path, headers, body.orEmpty())
+            "GET" -> if (getsLost) throw IOException("reset") else files[path]?.let { WebDavResponse(200, it, tag(path)) } ?: WebDavResponse(404)
+            "PUT" -> when (mainPut.also { if (path == "/xta/backup.json") mainPutGate?.let { mainPutWaiting.complete(Unit); it.await() } }.takeIf { path == "/xta/backup.json" }) {
+                PutFailure.REFUSED -> WebDavResponse(507)
+                PutFailure.LOST -> throw IOException("reset")
+                PutFailure.ANSWER_LOST -> put(path, headers, body.orEmpty()).let { throw IOException("reset after write") }
+                PutFailure.ANSWER_AND_CHECK_LOST -> put(path, headers, body.orEmpty()).let {
+                    getsLost = true
+                    throw IOException("reset after write")
+                }
+                null -> put(path, headers, body.orEmpty())
+            }
             "MKCOL" -> WebDavResponse(if (folders.add(path)) 201 else 405)
             "DELETE" -> WebDavResponse(if (files.remove(path) != null) 204 else 404)
             else -> WebDavResponse(405)
@@ -45,6 +80,8 @@ private class FakeDav(var etags: Boolean = true, var reachable: Boolean = true) 
 
     private fun tag(path: String): String? = if (etags && path in files) "\"${revisions[path]}\"" else null
 }
+
+private enum class PutFailure { REFUSED, LOST, ANSWER_LOST, ANSWER_AND_CHECK_LOST }
 
 private class MemoryBaselines : WebDavBaselines {
     val kept = HashMap<String, String>()
@@ -101,6 +138,80 @@ class WebDavSyncTest {
     }
 
     @Test
+    fun aReplacementThatFailedLeavesNoKeptCopyBehind(): Unit = runBlocking {
+        for (failure in listOf(PutFailure.REFUSED, PutFailure.LOST)) {
+            val server = FakeDav()
+            val sync = WebDavSync(server, MemoryBaselines()) { now }
+            assertEquals(WebDavOutcome.SUCCESS, sync.upload(config, "{}").outcome)
+            server.mainPut = failure
+            assertTrue(!sync.upload(config, """{"next":1}""").isSuccess)
+            assertEquals(listOf("/xta/backup.json"), server.files.keys.toList(), "$failure")
+            server.mainPut = null
+            assertEquals(WebDavOutcome.SUCCESS, sync.upload(config, """{"next":2}""").outcome)
+        }
+    }
+
+    /** Unanswered and not seen since, the document may have been replaced: the kept copy is then the only one of what it replaced. */
+    @Test
+    fun aReplacementThatMayHaveLandedKeepsItsCopy(): Unit = runBlocking {
+        val server = FakeDav()
+        val sync = WebDavSync(server, MemoryBaselines()) { now }
+        assertEquals(WebDavOutcome.SUCCESS, sync.upload(config, "{}").outcome)
+        server.mainPut = PutFailure.ANSWER_AND_CHECK_LOST
+        assertEquals(WebDavOutcome.NETWORK_ERROR, sync.upload(config, """{"next":1}""").outcome)
+        val copy = server.files.keys.single { it != "/xta/backup.json" }
+        assertTrue(copy.startsWith("/xta/backup.json.versions/"))
+        assertTrue(server.files["/xta/backup.json"]!!.contains("\"next\":1"), "the replacement landed")
+    }
+
+    @Test
+    fun aReplacementWhoseAnswerWasLostStillCountsAndKeepsItsCopy(): Unit = runBlocking {
+        val server = FakeDav()
+        val sync = WebDavSync(server, MemoryBaselines()) { now }
+        assertEquals(WebDavOutcome.SUCCESS, sync.upload(config, "{}").outcome)
+        server.mainPut = PutFailure.ANSWER_LOST
+        assertEquals(WebDavOutcome.SUCCESS, sync.upload(config, """{"next":1}""").outcome)
+        val versions = WebDavSync.versionsIn(server.files["/xta/backup.json"])
+        assertTrue(server.files.containsKey("/xta/backup.json.versions/" + versions.single().file))
+        server.mainPut = null
+        // The baseline moved with it, so the next upload is no conflict.
+        assertEquals(WebDavOutcome.SUCCESS, sync.upload(config, """{"next":2}""").outcome)
+    }
+
+    @Test
+    fun anUploadLeftWhileItRunsStillKeepsItsBaseline(): Unit = runBlocking {
+        val server = FakeDav()
+        val sync = WebDavSync(server, MemoryBaselines()) { now }
+        assertEquals(WebDavOutcome.SUCCESS, sync.upload(config, "{}").outcome)
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        server.mainPutGate = gate
+        val leaving = launch { sync.upload(config, """{"next":1}""") }
+        // Signalled, not polled: a count read across threads may never be seen to change.
+        server.mainPutWaiting.await()
+        leaving.cancel()
+        gate.complete(Unit)
+        leaving.join()
+        server.mainPutGate = null
+        assertTrue(server.files["/xta/backup.json"]!!.contains("\"next\":1"))
+        assertEquals(WebDavOutcome.SUCCESS, sync.upload(config, """{"next":2}""").outcome)
+    }
+
+    @Test
+    fun anUploadIsWorkedOffTheCallersThread(): Unit = runBlocking {
+        val server = FakeDav()
+        val sync = WebDavSync(server, MemoryBaselines()) { now }
+        assertEquals(WebDavOutcome.SUCCESS, sync.upload(config, """{"notes":["${"a".repeat(1000)}"]}""").outcome)
+        assertTrue(Thread.currentThread() !in server.threads)
+    }
+
+    @Test
+    fun aLongTransferIsNotCutOffWhileItMoves() {
+        val client = OkHttpWebDav(okhttp3.OkHttpClient()).client
+        assertEquals(0, client.callTimeoutMillis)
+        assertTrue(client.readTimeoutMillis > 0 && client.writeTimeoutMillis > 0)
+    }
+
+    @Test
     fun aServerWithoutValidatorsIsNotTrusted(): Unit = runBlocking {
         val server = FakeDav(etags = false)
         val sync = WebDavSync(server, MemoryBaselines()) { now }
@@ -129,6 +240,197 @@ class WebDavSyncTest {
             StoredWebDavBaselines(StoreDir(dir)).write("k", "\"1\"")
             assertEquals("\"1\"", StoredWebDavBaselines(StoreDir(dir)).read("k"))
             assertNull(StoredWebDavBaselines(StoreDir(dir)).read("other"))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun nextcloudFolderAndRootUrlsResolveToDefaultBackupFile() {
+        val folder = WebDavConfig("https://cloud.example.com/remote.php/dav/files/alice/", "alice", "app-pass")
+        assertEquals("https://cloud.example.com/remote.php/dav/files/alice/xta-backup.json", folder.address.toString())
+        assertTrue(folder.resolvesFolderToDefaultFile)
+
+        val bareRoot = WebDavConfig("https://cloud.example.com/remote.php/dav/files/alice", "alice", "app-pass")
+        assertEquals("https://cloud.example.com/remote.php/dav/files/alice/xta-backup.json", bareRoot.address.toString())
+        assertTrue(bareRoot.resolvesFolderToDefaultFile)
+
+        val legacyRoot = WebDavConfig("https://cloud.example.com/nextcloud/remote.php/webdav", "alice", "app-pass")
+        assertEquals("https://cloud.example.com/nextcloud/remote.php/webdav/xta-backup.json", legacyRoot.address.toString())
+
+        val subFolder = WebDavConfig("https://cloud.example.com/remote.php/dav/files/alice/XTA/", "alice", "app-pass")
+        assertEquals("https://cloud.example.com/remote.php/dav/files/alice/XTA/xta-backup.json", subFolder.address.toString())
+
+        val explicit = WebDavConfig("https://dav.example/xta/backup.json", "user", "pass")
+        assertEquals("https://dav.example/xta/backup.json", explicit.address.toString())
+        assertFalse(explicit.resolvesFolderToDefaultFile)
+    }
+
+    @Test
+    fun nextcloudSuggestionBuildsFullWebDavPath() {
+        assertEquals(
+            "https://cloud.example.com/remote.php/dav/files/alice/XTA/xta-backup.json",
+            WebDavConfig.nextcloudSuggestion("https://cloud.example.com", "alice"),
+        )
+        assertEquals(
+            "https://example.com/nextcloud/remote.php/dav/files/alice/XTA/xta-backup.json",
+            WebDavConfig.nextcloudSuggestion("example.com/nextcloud/", " alice "),
+        )
+        assertNull(WebDavConfig.nextcloudSuggestion("https://cloud.example.com/remote.php/dav/files/alice/XTA/xta-backup.json", "alice"))
+        assertNull(WebDavConfig.nextcloudSuggestion("https://dav.example/xta/backup.json", "user"))
+        assertNull(WebDavConfig.nextcloudSuggestion("https://cloud.example.com", "   "))
+    }
+
+    @Test
+    fun nestedNextcloudFoldersAreCreatedRecursivelyWithoutTouchingDavRoot(): Unit = runBlocking {
+        val created = HashSet<String>()
+        val files = HashMap<String, String>()
+        val requests = ArrayList<String>()
+        val davRoot = "/remote.php/dav/files/alice"
+        val http = WebDavHttp { method, url, headers, body ->
+            val path = url.encodedPath
+            requests += "$method $path"
+            when (method) {
+                "GET" -> files[path]?.let { WebDavResponse(200, it, "\"1\"") } ?: WebDavResponse(404)
+                "MKCOL" -> {
+                    val parent = path.substringBeforeLast('/')
+                    if (parent != davRoot && parent !in created) WebDavResponse(409)
+                    else {
+                        created += path
+                        WebDavResponse(201)
+                    }
+                }
+                "PUT" -> {
+                    val parent = path.substringBeforeLast('/')
+                    if (parent != davRoot && parent !in created) WebDavResponse(409)
+                    else {
+                        files[path] = body.orEmpty()
+                        WebDavResponse(201, etag = "\"1\"")
+                    }
+                }
+                else -> WebDavResponse(405)
+            }
+        }
+        val nested = WebDavConfig("https://cloud.example.com/remote.php/dav/files/alice/Backups/XTA/xta-backup.json", "alice", "app-pass")
+        val sync = WebDavSync(http, MemoryBaselines()) { now }
+        assertEquals(WebDavOutcome.SUCCESS, sync.upload(nested, """{"subscriptions":[]}""").outcome)
+        assertTrue("MKCOL /remote.php/dav/files/alice/Backups" in requests)
+        assertTrue("MKCOL /remote.php/dav/files/alice/Backups/XTA" in requests)
+        assertFalse("MKCOL /remote.php/dav/files/alice" in requests)
+        assertTrue(files.containsKey("/remote.php/dav/files/alice/Backups/XTA/xta-backup.json"))
+    }
+
+    @Test
+    fun testConnectionDistinguishesReadyExistingHtmlAndUnauthorized(): Unit = runBlocking {
+        val server = FakeDav()
+        val sync = WebDavSync(server, MemoryBaselines()) { now }
+
+        val ready = sync.testConnection(config)
+        assertTrue(ready.isSuccess)
+        assertFalse(ready.remoteFound)
+
+        val unauth = sync.testConnection(config.copy(password = "bad"))
+        assertEquals(WebDavOutcome.UNAUTHORIZED, unauth.result.outcome)
+
+        val backupBody = BackupDocument(exportedAt = "2026-11-03T10:00:00.000Z", subscriptions = emptyList()).encode()
+        assertEquals(WebDavOutcome.SUCCESS, sync.upload(config, backupBody).outcome)
+        val found = sync.testConnection(config)
+        assertTrue(found.isSuccess)
+        assertTrue(found.remoteFound)
+        assertEquals(Instant.parse("2026-11-03T10:00:00.000Z"), found.remoteExportedAt)
+
+        // HTML web page instead of XTA backup JSON
+        server.files["/xta/backup.json"] = "<html><body>Nextcloud login</body></html>"
+        val html = sync.testConnection(config)
+        assertFalse(html.isSuccess)
+        assertTrue(html.notBackupDocument)
+    }
+
+    @Test
+    fun forceUploadOverwritesConflictWhileArchivingServerCopy(): Unit = runBlocking {
+        val server = FakeDav()
+        val deviceA = WebDavSync(server, MemoryBaselines()) { now }
+        val deviceB = WebDavSync(server, MemoryBaselines()) { now }
+
+        assertEquals(WebDavOutcome.SUCCESS, deviceA.upload(config, """{"subscriptions":["a"]}""").outcome)
+        val fromA = server.files["/xta/backup.json"]!!
+        assertEquals(WebDavOutcome.CONFLICT, deviceB.upload(config, """{"subscriptions":["b"]}""").outcome)
+
+        assertEquals(WebDavOutcome.SUCCESS, deviceB.upload(config, """{"subscriptions":["b"]}""", force = true).outcome)
+        val versions = WebDavSync.versionsIn(server.files["/xta/backup.json"])
+        assertEquals(1, versions.size)
+        assertEquals(fromA, server.files["/xta/backup.json.versions/" + versions.single().file])
+    }
+
+    @Test
+    fun contentFingerprintIgnoresVolatileMetadataAndKeyOrder() {
+        val a = """{"exportedAt":"2026-11-01T00:00:00Z","appVersion":"1.0.27","_xtaWebDavHistory":[],"settings":{"sync.webdav.last_sync_at":"2026-11-01T00:00:00Z","theme.true_black":true},"subscriptions":["x"]}"""
+        val b = """{"subscriptions":["x"],"settings":{"theme.true_black":true,"sync.webdav.last_sync_at":"2026-11-29T12:00:00Z"},"appVersion":"1.0.28","exportedAt":"2026-11-29T12:00:00Z"}"""
+        val c = """{"subscriptions":["x","y"],"settings":{"theme.true_black":true}}"""
+        assertEquals(WebDavSync.contentFingerprint(a), WebDavSync.contentFingerprint(b))
+        assertNotEquals(WebDavSync.contentFingerprint(a), WebDavSync.contentFingerprint(c))
+    }
+
+    @Test
+    fun okHttpWebDavRequestsIdentityEncodingAndUsesOcEtagFallback(): Unit = runBlocking {
+        var seenAcceptEncoding: String? = null
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            seenAcceptEncoding = chain.request().header("Accept-Encoding")
+            Response.Builder()
+                .request(chain.request())
+                .protocol(Protocol.HTTP_1_1)
+                .code(200)
+                .message("OK")
+                .header("ETag", "W/\"weak-by-proxy\"")
+                .header("OC-ETag", "\"strong-nextcloud\"")
+                .body("{}".toResponseBody("application/json".toMediaType()))
+                .build()
+        }.build()
+        val response = OkHttpWebDav(client).send("GET", "https://cloud.example.com/remote.php/dav/files/alice/xta-backup.json".toHttpUrl(), emptyMap(), null)
+        assertEquals("identity", seenAcceptEncoding)
+        assertEquals("\"strong-nextcloud\"", response.etag)
+    }
+
+    @Test
+    fun syncStateStorePersistsAutoSyncAndLastStatus(): Unit = runBlocking {
+        val dir = Files.createTempDirectory("dav-state").toFile()
+        try {
+            val first = WebDavSyncStateStore(StoreDir(dir))
+            first.update {
+                var next = it.copy(
+                    autoSync = true,
+                    lastSyncedHash = "abc123",
+                    lastAction = WebDavSyncAction.MERGED,
+                    lastSuccessAt = "2026-11-29T19:00:00.000Z",
+                    lastBytes = 4096L,
+                    lastSubscriptions = 12,
+                    lastGroups = 3,
+                    lastSavedPosts = 8,
+                )
+                repeat(8) { i ->
+                    next = next.withHistoryEntry(
+                        WebDavSyncLogEntry(
+                            at = "2026-11-29T19:0$i:00.000Z",
+                            action = if (i == 0) WebDavSyncAction.FAILED else WebDavSyncAction.UPLOADED,
+                            error = if (i == 0) WebDavOutcome.NETWORK_ERROR else null,
+                            bytes = if (i == 0) null else 1000L + i,
+                        ),
+                    )
+                }
+                next
+            }
+            val reloaded = WebDavSyncStateStore(StoreDir(dir)).load()
+            assertTrue(reloaded.autoSync)
+            assertEquals("abc123", reloaded.lastSyncedHash)
+            assertEquals(WebDavSyncAction.MERGED, reloaded.lastAction)
+            assertEquals("2026-11-29T19:00:00.000Z", reloaded.lastSuccessAt)
+            assertEquals(4096L, reloaded.lastBytes)
+            assertEquals(12, reloaded.lastSubscriptions)
+            assertEquals(3, reloaded.lastGroups)
+            assertEquals(8, reloaded.lastSavedPosts)
+            assertEquals(WebDavSyncState.MAX_HISTORY, reloaded.history.size)
+            assertEquals("2026-11-29T19:07:00.000Z", reloaded.history.first().at)
+            assertNotNull(reloaded.lastSyncedHash)
         } finally {
             dir.deleteRecursively()
         }

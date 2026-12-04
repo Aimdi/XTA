@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.data.Problem
+import com.aimdi.xtanative.networks.stocks.QuotePoll
 import com.aimdi.xtanative.networks.stocks.TickerQuote
 import com.aimdi.xtanative.networks.stocks.Watchlist
 import com.aimdi.xtanative.networks.stocks.WatchlistEntries
@@ -62,6 +63,7 @@ import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.PluginHomeTab
 import com.aimdi.xtanative.ui.plugins.PluginHomeTabs
 import com.aimdi.xtanative.ui.plugins.PluginNotices
+import com.aimdi.xtanative.ui.plugins.PluginPlatform
 import com.aimdi.xtanative.ui.plugins.ReadingControlsBar
 import com.aimdi.xtanative.ui.plugins.RefreshesOn
 import com.aimdi.xtanative.ui.plugins.ShellFeeds
@@ -73,8 +75,6 @@ import com.aimdi.xtanative.ui.plugins.rememberKept
 import com.aimdi.xtanative.ui.post.PostIcons
 import kotlinx.coroutines.delay
 
-/** While a tab is on screen its quotes are asked for this often, the caches answering what is fresh. */
-private const val REFRESH_EVERY_MS = 60_000L
 
 /**
  * Stocks' home tab, as XTA's StocksScreen: Watchlist (the quotes, in the
@@ -95,10 +95,11 @@ internal fun StocksHome(app: StocksApp, frame: PluginFrame) {
     val notices = remember { PluginNotices() }
     // The quotes are read again every so often while this is shown: live, for as many tickers as are watched.
     entries?.let { ShellSubtitle(pluginString(Strings.live_tickers, it.ids.size), ShellStatus.LIVE) }
+    // While a tab is on screen its quotes are asked for every minute, the caches answering what is fresh; longer while the hosts refuse.
     LaunchedEffect(model, view.tab, entries?.ids, view.trending) {
+        val poll = QuotePoll()
         while (true) {
-            model.refreshQuotes()
-            delay(REFRESH_EVERY_MS)
+            delay(poll.next(model.refreshQuotes()).toMillis())
         }
     }
     RefreshesOn(frame.refresh) { model.pull() }
@@ -231,7 +232,7 @@ private fun EmptyStocks(app: StocksApp, model: StocksHomeModel, view: StocksView
         item { Icon(if (trending) PostIcons.TrendingUp else StocksIcons.ShowChart, null, Modifier.size(48.dp), tint = MaterialTheme.colorScheme.outline) }
         item { Text(pluginString(message), Modifier.padding(top = 16.dp), textAlign = TextAlign.Center) }
         if (view.tab != StocksTab.WATCHLIST) {
-            item { Text(pluginString(Strings.feed_hint), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = muted, textAlign = TextAlign.Center) }
+            item { Text(pluginString(if (PluginPlatform.isDesktop) Strings.feed_hint_desktop else Strings.feed_hint), Modifier.padding(top = 8.dp), style = MaterialTheme.typography.bodyMedium, color = muted, textAlign = TextAlign.Center) }
         }
         item {
             Button(onClick = if (trending) model::retryTrending else onAdd, modifier = Modifier.padding(top = 16.dp)) {

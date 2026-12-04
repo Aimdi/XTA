@@ -71,8 +71,8 @@
     <string name="discover_community_created">Créée le %1$s</string>
     <string name="discover_community_members">Membres</string>
     <plurals name="discover_member_count">
-        <item quantity="one">%1$d membre</item>
-        <item quantity="other">%1$d membres</item>
+        <item quantity="one">%1$s membre</item>
+        <item quantity="other">%1$s membres</item>
     </plurals>
     <string name="discover_list_import_title">Importer une liste X comme groupe</string>
     <string name="discover_list_import_intro">Pour importer une liste X comme groupe d'abonnements, saisissez ci-dessous le lien de la liste ou son identifiant</string>
@@ -93,9 +93,12 @@
     <string name="discover_antenna_exclude">Termes exclus</string>
     <string name="discover_antenna_scope_search">Toute la recherche</string>
     <string name="discover_antenna_scope_following">Uniquement les comptes suivis</string>
+    <string name="discover_antenna_about">Une antenne guette sur X les mots que vous choisissez et rassemble les publications les plus récentes qui les mentionnent.</string>
+    <string name="discover_antenna_terms_hint">Séparez les termes par des virgules. Une publication apparaît si elle contient un des termes inclus et aucun des termes exclus.</string>
     <string name="discover_are_you_sure">Êtes-vous sûr ?</string>
     <string name="discover_show_menu">Afficher le menu</string>
     <string name="discover_no_posts_match">Aucune publication ne correspond à votre recherche</string>
     <string name="discover_trends_unable">Impossible de charger les tendances pour %1$s</string>
+    <string name="discover_trends_worldwide">Monde entier</string>
     <string name="discover_trends_none">Aucune tendance n\'a été retournée. C\'est inattendu ! Veuillez le signaler comme un bug si possible.</string>
 </resources>

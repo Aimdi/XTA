@@ -1,6 +1,8 @@
 package com.aimdi.xtanative.core.x.client
 
+import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.x.FileAccountHealthStore
+import com.aimdi.xtanative.core.x.FileRateLimitStore
 import com.aimdi.xtanative.core.x.XAccount
 import com.aimdi.xtanative.core.x.XAccountHealth
 import com.aimdi.xtanative.core.x.XAccountHealthStore
@@ -9,6 +11,7 @@ import com.aimdi.xtanative.core.x.XClient
 import com.aimdi.xtanative.core.x.XEndpointRefusedException
 import com.aimdi.xtanative.core.x.XNoWorkingAccountException
 import com.aimdi.xtanative.core.x.XRateLimitedException
+import com.aimdi.xtanative.core.x.XRateLimits
 import com.aimdi.xtanative.core.x.XReadLog
 import com.aimdi.xtanative.core.x.XRequestException
 import com.aimdi.xtanative.core.x.XSigners
@@ -121,6 +124,40 @@ class FileAccountHealthStoreTest {
         FileAccountHealthStore(file).write("ct0-made-up", XAccountHealth(3, 1_000L))
         assertEquals(XAccountHealth(3, 1_000L), FileAccountHealthStore(file).read("ct0-made-up"))
         assertTrue(FileAccountHealthStore(file).read("another").isClean)
+    }
+
+    @Test
+    fun theLastRefusalAPauseAndALockAreKeptAndAnOlderFileWithoutThemStillReads() {
+        val kept = XAccountHealth(
+            3,
+            1_000L,
+            lastStatus = 403,
+            lastCode = 326,
+            pausedUntil = 9_000L,
+            lockedAt = 5_000L,
+            signedOutNoticeDismissed = true,
+            lockedNoticeDismissed = true,
+        )
+        FileAccountHealthStore(file).write("ct0-made-up", kept)
+        assertEquals(kept, FileAccountHealthStore(file).read("ct0-made-up"))
+        val key = J.parse(file.readText())["accounts"].keys.single()
+        file.writeText("""{"v":1,"accounts":{"$key":{"refusals":44,"flaggedAt":1000}}}""")
+        assertEquals(XAccountHealth(44, 1_000L), FileAccountHealthStore(file).read("ct0-made-up"), "v1 files from 1.0.18 have no status")
+    }
+
+    @Test
+    fun datedRateLimitRefusalsSurviveRestartWithoutNamingSessionTokens() {
+        val limitsFile = dir.resolve("rate-limits.json")
+        var now = 1_700_000_000_000L
+        val first = XRateLimits(FileRateLimitStore(limitsFile), clock = { now })
+        first.flag("ct0-secret-token", "/SearchTimeline", now + 300_000, refused = true)
+        assertFalse("ct0-secret-token" in limitsFile.readText())
+
+        val afterRestart = XRateLimits(FileRateLimitStore(limitsFile), clock = { now })
+        assertTrue(afterRestart.isRefused("ct0-secret-token", "/SearchTimeline", now))
+        assertTrue(afterRestart.isLimited("ct0-secret-token", "/SearchTimeline", now))
+        now += 300_001
+        assertFalse(afterRestart.isRefused("ct0-secret-token", "/SearchTimeline", now))
     }
 
     @Test

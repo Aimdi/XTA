@@ -43,4 +43,8 @@
     </plurals>
     <string name="more_options">Flere alternativer</string>
     <string name="updated_ago">Oppdatert for %1$s siden</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Kunne ikke laste inn %1$d konto</item>
+        <item quantity="other">Kunne ikke laste inn %1$d kontoer</item>
+    </plurals>
 </resources>

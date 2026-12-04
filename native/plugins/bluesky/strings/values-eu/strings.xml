@@ -150,4 +150,8 @@
     <string name="in_home_feed_description">Jarraitzen dituzun Bluesky kontuen bidalketak «Jarraitzen» eta «Zuretzat» ataletan tartekatzen ditu</string>
     <string name="media">Multimedia</string>
     <string name="search_more">Kargatu emaitza gehiago</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Ezin izan da kontu %1$d kargatu</item>
+        <item quantity="other">Ezin izan dira %1$d kontu kargatu</item>
+    </plurals>
 </resources>

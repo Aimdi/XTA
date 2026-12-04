@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">Para você</string>
     <string name="home_search_in">Pesquisar em %1$s</string>
     <string name="home_open_menu">Abrir menu de navegação</string>
     <string name="home_add_timeline">Adicionar timeline</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Downloads</string>
     <string name="home_antennas">Antenas</string>
     <string name="home_deck">Deck</string>
-    <string name="home_deck_empty">Fixe grupos para vê-los lado a lado em uma tela larga</string>
+    <string name="home_deck_empty">Adicione colunas para ver feeds e grupos lado a lado em uma tela larga</string>
     <string name="home_deck_add">Adicionar coluna</string>
     <string name="home_deck_move_left">Mover para a esquerda</string>
     <string name="home_deck_move_right">Mover para a direita</string>
@@ -51,6 +52,7 @@
     <string name="home_filter_accounts_explained">Desative contas extras que você só mantém por limites de taxa. Para você mescla as timelines das contas ligadas; Seguindo ainda usa suas assinaturas locais, mas pula contas desligadas ao buscar. Comentários e perfis ainda podem usar qualquer conta se precisar.</string>
     <string name="home_filter_groups_explained">Desative um grupo para ocultar os membros em Seguindo. A aba do grupo permanece. As publicações deles também saem de Para você.</string>
     <string name="home_filter_only_hint">Toque e segure um item para deixar só ele ativado.</string>
+    <string name="home_filter_only_hint_desktop">Clique com o botão direito em um item para deixar só ele ativado.</string>
     <string name="home_filter_keep_one">Pelo menos uma conta precisa continuar ligada</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">Tudo</string>
@@ -88,4 +90,24 @@
     <string name="home_plugin_settings">Configurações de %1$s</string>
     <string name="home_switch_account">Trocar de conta</string>
     <string name="home_unread_count">Não lidas: %1$d</string>
+    <string name="home_mark_all_read">Marcar tudo como lido</string>
+    <string name="home_deck_width_same">Igual às outras colunas</string>
+    <string name="home_deck_show_unread">Mostrar número de não lidos</string>
+    <string name="home_deck_profile">Posts de uma conta</string>
+    <string name="home_deck_add_to">Adicionar ao Deck</string>
+    <string name="home_deck_show_in">Mostrar no Deck</string>
+    <string name="home_deck_added">Adicionado ao Deck</string>
+    <string name="home_deck_layouts">Layouts</string>
+    <string name="home_deck_layout_save">Salvar layout atual</string>
+    <string name="home_deck_layout_update">Atualizar "%1$s"</string>
+    <string name="home_deck_layout_name">Nome do layout</string>
+    <string name="home_deck_layout_saved">Layout salvo: %1$s</string>
+    <string name="home_deck_layout_loaded">Layout carregado: %1$s</string>
+    <string name="home_deck_layout_empty">Nenhum layout salvo ainda</string>
+    <string name="home_deck_refresh_all">Atualizar todas as colunas</string>
+    <string name="home_deck_scroll_top_all">Rolar todas para o topo</string>
+    <string name="home_deck_auto_refresh">Atualização automática</string>
+    <string name="home_deck_auto_refresh_off">Desativada</string>
+    <string name="home_deck_auto_refresh_minutes">A cada %1$d min</string>
+    <string name="home_deck_clear_all">Limpar todas as colunas</string>
 </resources>

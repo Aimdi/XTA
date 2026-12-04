@@ -71,8 +71,8 @@
     <string name="discover_community_created">Loodud %1$s</string>
     <string name="discover_community_members">Liikmed</string>
     <plurals name="discover_member_count">
-        <item quantity="one">%1$d liige</item>
-        <item quantity="other">%1$d liiget</item>
+        <item quantity="one">%1$s liige</item>
+        <item quantity="other">%1$s liiget</item>
     </plurals>
     <string name="discover_list_import_title">Impordi X-i loend rühmana</string>
     <string name="discover_list_import_intro">X-i loendi importimiseks tellimuste rühmana sisesta allpool loendi link või selle ID</string>
@@ -93,9 +93,12 @@
     <string name="discover_antenna_exclude">Välistatavad sõnad</string>
     <string name="discover_antenna_scope_search">Kogu otsing</string>
     <string name="discover_antenna_scope_following">Ainult kontod, mida jälgid</string>
+    <string name="discover_antenna_about">Antenn jälgib X-is sinu valitud sõnu ja kogub uusimad postitused, mis neid mainivad.</string>
+    <string name="discover_antenna_terms_hint">Eralda terminid komadega. Postitus ilmub, kui selles on mõni kaasatud termin ja mitte ühtegi välistatud.</string>
     <string name="discover_are_you_sure">Kas sa oled kindel?</string>
     <string name="discover_show_menu">Kuva menüü</string>
     <string name="discover_no_posts_match">Ükski postitus ei vasta otsingule</string>
     <string name="discover_trends_unable">Ei õnnestu laadida hetkel populaarsemaid viiteid ja otsinguid riigile või piirkonnale: %1$s</string>
+    <string name="discover_trends_worldwide">Kogu maailm</string>
     <string name="discover_trends_none">Päringu vastuses polnud andmeid hetkel populaarsemate viidete ja otsingute kohta. Seda ei oleks nüüd küll pidanud juhtuma! Kui võimalik siis palun saada meile veateade.</string>
 </resources>

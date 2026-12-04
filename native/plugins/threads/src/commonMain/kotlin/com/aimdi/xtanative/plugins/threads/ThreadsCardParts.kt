@@ -25,7 +25,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -56,6 +55,7 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.aimdi.xtanative.core.x.model.XCard
 import com.aimdi.xtanative.networks.threads.ThreadsCaption
+import com.aimdi.xtanative.networks.threads.ThreadsLinks
 import com.aimdi.xtanative.networks.threads.ThreadsPeople
 import com.aimdi.xtanative.networks.threads.ThreadsReplyAudience
 import com.aimdi.xtanative.networks.threads.ThreadsPoll
@@ -65,7 +65,9 @@ import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.plugins.PluginCounts
 import com.aimdi.xtanative.ui.plugins.PluginMenuRow
+import com.aimdi.xtanative.ui.plugins.PluginPlatform
 import com.aimdi.xtanative.ui.plugins.PluginPostMenuRows
+import com.aimdi.xtanative.ui.plugins.PluginSheet
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberPluginSheetState
 import com.aimdi.xtanative.ui.post.CardView
@@ -103,7 +105,7 @@ internal fun ThreadsCaptionText(app: ThreadsApp, post: ThreadsPost, modifier: Mo
 private fun CoveredText(post: ThreadsPost, style: TextStyle, maxLines: Int, show: () -> Unit) {
     val cover = MaterialTheme.colorScheme.onSurfaceVariant
     val link = MaterialTheme.colorScheme.primary
-    val said = pluginString(Strings.tap_to_show_spoiler)
+    val said = pluginString(if (PluginPlatform.isDesktop) Strings.tap_to_show_spoiler_desktop else Strings.tap_to_show_spoiler)
     val sticker = pluginString(Strings.sticker)
     val runs = remember(post.text, post.fragments) { ThreadsCaption.runs(post.text, post.fragments) }
     val shown = remember(runs) { runs.filterNot { it.spoiler } }
@@ -232,7 +234,7 @@ internal fun ReplyAudienceLine(post: ThreadsPost) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun ThreadsPostSheet(app: ThreadsApp, post: ThreadsPost, onPicture: (() -> Unit)? = null, onDone: () -> Unit) {
-    ModalBottomSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDone) {
+    PluginSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDone) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 8.dp)) {
             ThreadsPostSheetRows(app, post, onPicture, onDone)
         }
@@ -258,8 +260,8 @@ internal fun ThreadsPostSheetRows(app: ThreadsApp, post: ThreadsPost, onPicture:
         when (entry) {
             ThreadsSheetRow.TRANSLATE -> PluginMenuRow(PostIcons.Translate, pluginString(Strings.translate), then { translation.translate() })
             ThreadsSheetRow.SHOW_ORIGINAL -> PluginMenuRow(PostIcons.Translate, pluginString(Strings.show_original), then(translation.showOriginal))
-            ThreadsSheetRow.COPY_TEXT -> PluginMenuRow(PostIcons.TextSnippet, pluginString(Strings.copy_text), then { copy(post.text); app.host.tell(textCopied) })
-            ThreadsSheetRow.COPY_LINK -> PluginMenuRow(XIcons.Link, pluginString(Strings.copy_link), then { post.url?.let { copy(it); app.host.tell(linkCopied) } })
+            ThreadsSheetRow.COPY_TEXT -> PluginMenuRow(PostIcons.TextSnippet, pluginString(Strings.copy_text), then { copy(ThreadsSheetRows.copyableText(post, translation.shown)); app.host.tell(textCopied) })
+            ThreadsSheetRow.COPY_LINK -> PluginMenuRow(XIcons.Link, pluginString(Strings.copy_link), then { post.url?.let { copy(ThreadsLinks.cleanShareUrl(it)); app.host.tell(linkCopied) } })
             ThreadsSheetRow.SHARE_IMAGE -> PluginMenuRow(PostIcons.Screenshot, pluginString(Strings.share_image), then { onPicture?.invoke() })
             ThreadsSheetRow.LIKED_BY -> PluginMenuRow(ThreadsHeart.Outlined, pluginString(Strings.show_liked_by), then { app.host.open(ThreadsRoutes.likers(id, post.url)) })
             ThreadsSheetRow.REPOSTED_BY -> PluginMenuRow(XIcons.Repost, pluginString(Strings.show_reposted_by), then { app.host.open(ThreadsRoutes.reposters(id, post.url)) })
@@ -308,10 +310,17 @@ internal object ThreadsSheetRows {
      * it has them, the post as a picture where the card can take one
      * ([picture]). Then its [lists] on Threads.
      */
+    /** The text copied by Copy text: [translated] or the caption, followed by any attached long-form text. */
+    fun copyableText(post: ThreadsPost, translated: String? = null): String = listOfNotNull(
+        (translated ?: post.text).trim().ifEmpty { null },
+        post.facts.attachment?.title?.trim()?.ifEmpty { null },
+        post.facts.attachment?.text?.trim()?.ifEmpty { null },
+    ).joinToString("\n\n")
+
     fun above(post: ThreadsPost, picture: Boolean, translate: ThreadsSheetRow? = null, lists: List<ThreadsSheetRow> = emptyList()): List<List<ThreadsSheetRow>> = listOf(
         listOfNotNull(
             translate,
-            ThreadsSheetRow.COPY_TEXT.takeIf { post.text.isNotBlank() },
+            ThreadsSheetRow.COPY_TEXT.takeIf { copyableText(post).isNotBlank() },
             ThreadsSheetRow.COPY_LINK.takeIf { !post.url.isNullOrBlank() },
             ThreadsSheetRow.SHARE_IMAGE.takeIf { picture },
         ),

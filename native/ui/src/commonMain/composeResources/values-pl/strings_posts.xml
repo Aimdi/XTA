@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">Konto zawieszone</string>
     <string name="posts_add_to_group">Dodaj do grupy</string>
+    <string name="posts_copy_text">Kopiuj tekst</string>
     <string name="posts_article_on_x">Artykuł na X</string>
     <string name="posts_boosts">Reposts</string>
     <string name="posts_collapse">Zwiń</string>
     <string name="posts_expand">Rozwiń</string>
-    <string name="posts_hide_all">Ukryj wpisy</string>
-    <string name="posts_hide_all_description">Nie pokazuj wpisów tego użytkownika w twoich kanałach, tylko na tym urządzeniu. Jego profil nadal można czytać.</string>
-    <string name="posts_hide_from">Ukryj wpisy od @%1$s</string>
     <string name="posts_link_more">Więcej wpisów z tym linkiem: %1$d</string>
     <string name="posts_community">Społeczność</string>
     <string name="posts_community_notes">Notatki społeczności</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">Zakładki</string>
     <string name="posts_filter_broadcasts">Transmisje</string>
     <string name="posts_filter_likes">Polubienia</string>
+    <string name="posts_filter_own_posts">Własne tweety</string>
     <string name="posts_filter_photos">Zdjęcia</string>
-    <string name="posts_filter_posts">Tweety</string>
     <string name="posts_filter_reposts">Retweety</string>
     <string name="posts_filter_videos">Filmy</string>
     <string name="posts_filters">Filtry</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">Off</string>
     <string name="posts_quotes">Cytaty</string>
     <string name="posts_replies_missing">Nie udało się wczytać odpowiedzi</string>
+    <string name="posts_no_replies_yet">Na razie brak odpowiedzi</string>
     <string name="posts_replying_to">W odpowiedzi do</string>
     <string name="posts_reposted">%1$s podał(a) dalej tweeta %2$s</string>
     <string name="posts_reposted_by">Udostępnili</string>
     <string name="posts_retry">Ponów</string>
-    <string name="posts_retweets">Retweety</string>
     <string name="posts_scroll_to_top">Przewiń na górę</string>
     <string name="posts_sensitive_always">Always show sensitive media</string>
     <string name="posts_sensitive_show">Show</string>
     <string name="posts_show_additional_replies">Pokaż więcej odpowiedzi</string>
-    <string name="posts_show_from">Pokazuj wpisy od @%1$s</string>
     <string name="posts_show_more">Kliknij, aby wyświetlić więcej</string>
     <string name="posts_show_original">Pokaż oryginalny post</string>
     <string name="posts_sort_most_followers">Najwięcej obserwujących</string>
@@ -100,6 +97,7 @@
     <string name="posts_verified_organization">Zweryfikowana organizacja</string>
     <string name="posts_view_quoted">Zobacz cytowany post</string>
     <string name="posts_zen_replies">Przytrzymaj przycisk komentarzy, aby pokazać odpowiedzi</string>
+    <string name="posts_zen_replies_desktop">Kliknij prawym przyciskiem przycisk komentarzy, aby pokazać odpowiedzi</string>
     <plurals name="posts_views_count">
         <item quantity="one">%1$s wyświetlenie</item>
         <item quantity="few">%1$s wyświetlenia</item>
@@ -130,6 +128,15 @@
     <string name="posts_unable_to_load_the_next_page_of_replies">Nie można załadować następnej strony z odpowiedziami</string>
     <string name="posts_unable_to_load_who_retweeted">Nie można załadować osób, które retweetnęły ten tweet</string>
     <string name="posts_unable_to_load_more_retweets">Nie można załadować kolejnych osób, które retweetnęły ten tweet</string>
+    <string name="posts_muted_reason">Wyciszone: %1$s</string>
+    <string name="posts_muted_show">Pokaż</string>
+    <string name="posts_mute_account">Wycisz @%1$s</string>
+    <string name="posts_unmute_account">Wyłącz wyciszenie @%1$s</string>
+    <string name="posts_mute_word">Wycisz słowo…</string>
+    <string name="posts_mute_word_title">Wycisz słowo lub frazę</string>
+    <string name="posts_mute_confirm">Wycisz</string>
+    <string name="posts_export_markdown">Zapisz jako Markdown…</string>
+    <string name="posts_export_html">Zapisz jako stronę do druku…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="one">%1$d ukryta odpowiedź</item>
         <item quantity="few">%1$d ukryte odpowiedzi</item>

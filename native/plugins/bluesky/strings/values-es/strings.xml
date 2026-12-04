@@ -150,4 +150,8 @@
     <string name="in_home_feed_description">Mezcla las publicaciones de las cuentas de Bluesky que sigues en «Siguiendo» y «Para ti»</string>
     <string name="media">Multimedia</string>
     <string name="search_more">Cargar más resultados</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">No se pudo cargar %1$d cuenta</item>
+        <item quantity="other">No se pudieron cargar %1$d cuentas</item>
+    </plurals>
 </resources>

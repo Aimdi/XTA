@@ -152,4 +152,10 @@
     <string name="in_home_feed_description">Дадае запісы з акаўнтаў Bluesky, на якія вы падпісаны, у «Падпіскі» і «Для вас»</string>
     <string name="media">Медыя</string>
     <string name="search_more">Загрузіць яшчэ вынікі</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Не ўдалося загрузіць %1$d уліковы запіс</item>
+        <item quantity="few">Не ўдалося загрузіць %1$d уліковыя запісы</item>
+        <item quantity="many">Не ўдалося загрузіць %1$d уліковых запісаў</item>
+        <item quantity="other">Не ўдалося загрузіць %1$d уліковага запісу</item>
+    </plurals>
 </resources>

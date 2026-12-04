@@ -116,4 +116,7 @@
     <string name="add_to_group">新增至群組</string>
     <string name="in_home_feed">顯示在主時間軸中</string>
     <string name="in_home_feed_description">將你追蹤的 Mastodon 帳號的貼文混入「追蹤中」和「為你推薦」</string>
+    <plurals name="accounts_failed">
+        <item quantity="other">有 %1$d 個帳號無法載入</item>
+    </plurals>
 </resources>

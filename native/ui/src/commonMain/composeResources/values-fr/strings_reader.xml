@@ -52,7 +52,7 @@
     <string name="reader_speech_no_text">Rien de lisible à lire à voix haute pour l’instant</string>
     <string name="reader_speech_voice_settings">Réglages de la voix</string>
     <string name="reader_speech_unavailable">Aucun moteur vocal n’est installé sur cet appareil</string>
-    <string name="reader_speech_no_engine">La lecture à voix haute nécessite un moteur vocal, et l'application de bureau n'en a aucun.</string>
+    <string name="reader_speech_no_engine">Cette copie de l'application de bureau ne peut pas lire à voix haute : il lui manque le moteur vocal qui fait fonctionner les voix téléchargées. L'archive de la version et le paquet Arch l'incluent.</string>
     <string name="reader_speech_voices_only">L'application de bureau lit à voix haute avec des voix téléchargées : téléchargez-en une pour chaque langue que vous lisez.</string>
     <string name="reader_speech_no_voice">Aucune voix téléchargée ne peut lire ceci</string>
     <string name="reader_speech_sherpa_missing">Sherpa TTS n'est pas encore installé</string>
@@ -70,6 +70,7 @@
     <string name="reader_voices_use">Utiliser une voix téléchargée</string>
     <string name="reader_voices_use_description">Lit avec une voix téléchargée lorsqu'elle parle la langue de l'article ; sinon, utilise le moteur ci-dessous.</string>
     <string name="reader_voices_note">Les voix sont téléchargées depuis GitHub (k2-fsa/sherpa-onnx) uniquement lorsque vous appuyez sur Télécharger. Elles fonctionnent entièrement sur cet appareil.</string>
+    <string name="reader_voices_note_desktop">Les voix sont téléchargées depuis GitHub (k2-fsa/sherpa-onnx) uniquement lorsque vous cliquez sur Télécharger. Elles fonctionnent entièrement sur cet appareil.</string>
     <string name="reader_voices_synthesis_missing">Cette version peut télécharger des voix, mais ne sait pas encore lire avec elles. En attendant, c'est le moteur vocal ci-dessous qui lit à voix haute.</string>
     <string name="reader_voice_licence">Licence : %1$s</string>
     <string name="reader_voice_installing">Vérification et décompression…</string>

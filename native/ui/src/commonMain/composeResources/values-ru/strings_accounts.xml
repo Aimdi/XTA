@@ -3,6 +3,7 @@
 <resources>
     <string name="settings_avatar_title">Ваш аватар</string>
     <string name="settings_avatar_change">Нажмите, чтобы изменить изображение слева сверху</string>
+    <string name="settings_avatar_change_desktop">Щёлкните, чтобы изменить изображение слева сверху</string>
     <string name="settings_avatar_description">Изображение слева сверху и в меню — остаётся на этом устройстве</string>
     <string name="settings_avatar_choose">Выбрать с устройства</string>
     <string name="settings_avatar_from_account">Взять фото профиля X</string>
@@ -10,4 +11,22 @@
     <string name="settings_avatar_clear">Использовать монограмму</string>
     <string name="settings_diagnostics_recent_reads">Последние операции чтения</string>
     <string name="settings_diagnostics_sign_in_broken">Похоже, вход больше не действует, пауза до %1$s</string>
+    <string name="settings_diagnostics_locked">Похоже, аккаунт заблокирован в X, пауза до %1$s</string>
+    <string name="settings_diagnostics_paused">X счёл запросы автоматическими, пауза до %1$s</string>
+    <string name="home_notice_signed_out">%1$s, похоже, вышел из аккаунта — войдите снова</string>
+    <string name="home_notice_reads_paused">X счёл запросы автоматическими: загрузка из X приостановлена до %1$s</string>
+    <string name="account_requests_only">Скрыт в лентах · используется для запросов</string>
+    <string name="home_notice_locked">%1$s, похоже, заблокирован в X — проверьте в X или подождите</string>
+    <string name="account_recheck_pending">Ожидает повторной проверки — повторите, чтобы проверить сейчас</string>
+    <string name="account_summary_pool">%1$d аккаунтов · %2$d исправны</string>
+    <string name="account_summary_attention">%1$d требуют внимания</string>
+    <string name="account_summary_rate_limited">%1$d ограничены</string>
+    <string name="account_retry_all">Повторить все</string>
+    <string name="account_resign_in">Войти снова</string>
+    <string name="account_filter_all">Все</string>
+    <string name="account_filter_attention">Внимание</string>
+    <string name="account_filter_in_feeds">В лентах</string>
+    <string name="account_filter_hidden">Скрытые</string>
+    <string name="account_search_hint">Фильтр аккаунтов</string>
+    <string name="account_rate_limited_until">Ограничен (%1$d) до %2$s</string>
 </resources>

@@ -31,6 +31,7 @@
     <string name="error_not_found">لم يُعثر على هذا المعرض</string>
     <string name="error_response">أعاد الموقع ردًّا غير متوقّع</string>
     <string name="error_ban">حظر الموقع عنوان IP هذا مؤقتًا</string>
+    <string name="error_ban_until">حظر الموقع عنوان IP هذا مؤقتًا. لن يحمّل XTA منه أي صفحة حتى %1$s</string>
     <string name="rating">التقييم %1$s</string>
     <plurals name="pages">
         <item quantity="zero">لا صفحات</item>

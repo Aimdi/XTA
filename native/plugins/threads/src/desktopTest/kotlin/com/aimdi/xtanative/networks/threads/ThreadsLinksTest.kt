@@ -129,4 +129,41 @@ class ThreadsLinksTest {
         assertEquals("#Keramik", ThreadsSearchTerms("Keramik", tag = true).text)
         assertEquals("kiln", ThreadsSearchTerms("kiln", tag = false).text)
     }
+
+    @Test
+    fun mobileHostsTopicPathsTrackingParamsAndInstagramShimsAreHandledCleanly() {
+        assertEquals(ThreadsLink.Profile("zuck"), ThreadsLinks.parse("https://m.threads.net/@zuck"))
+        assertEquals(
+            ThreadsLink.Post("https://m.threads.com/@zuck/post/Dabc123", "zuck"),
+            ThreadsLinks.parse("https://m.threads.com/@zuck/post/Dabc123"),
+        )
+        assertEquals(
+            "https://www.threads.com/@zuck/post/Dabc123",
+            ThreadsLinks.cleanShareUrl("https://m.threads.net/@zuck/post/Dabc123?xmt=AQG123&slof=1&utm_source=ig"),
+        )
+        assertEquals(
+            ThreadsLink.Search(ThreadsSearchTerms("Photography", tag = true)),
+            ThreadsLinks.parse("https://www.threads.com/topic/Photography"),
+        )
+        assertNull(ThreadsLinks.parse("https://www.threads.com/topic/"))
+        assertEquals("https://example.org/blog", ThreadsLinks.unwrapOutbound("https://l.instagram.com/?u=https%3A%2F%2Fexample.org%2Fblog&e=AT1"))
+        assertEquals("https://example.org/m", ThreadsLinks.unwrapOutbound("https://lm.threads.net/?u=https%3A%2F%2Fexample.org%2Fm"))
+        assertEquals("https://l.threads.com/?u=javascript%3Aalert(1)", ThreadsLinks.unwrapOutbound("https://l.threads.com/?u=javascript%3Aalert(1)"))
+    }
+
+    @Test
+    fun schemelessProfileLinksOpenProfileWhileSiteAndCommunityLinksDoNot() {
+        assertEquals(ThreadsQuery.Profile("zuck"), ThreadsQuery.of("threads.com/@zuck"))
+        assertEquals("zuck", ThreadsLinks.normaliseHandle("threads.com/@zuck"))
+        assertNull(ThreadsLinks.normaliseHandle("https://www.threads.com/communities/123"))
+        assertNull(ThreadsLinks.normaliseHandle("https://www.threads.com/settings"))
+        assertNull(ThreadsLinks.shortcode("https://mythreads.example.com/@a/post/ABC"))
+        assertNull(ThreadsLinks.canonicalPostUrl("https://mythreads.example.com/@a/post/ABC"))
+        val community = ThreadsQuery.of("https://www.threads.com/communities/123")
+        assertIs<ThreadsQuery.Words>(community)
+        assertNull(community.profile)
+        val settings = ThreadsQuery.of("https://www.threads.com/settings")
+        assertIs<ThreadsQuery.Words>(settings)
+        assertNull(settings.profile)
+    }
 }

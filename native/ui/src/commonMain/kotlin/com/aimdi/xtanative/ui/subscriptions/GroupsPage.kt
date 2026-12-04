@@ -1,5 +1,22 @@
 package com.aimdi.xtanative.ui.subscriptions
 
+import com.aimdi.xtanative.core.backup.FollowGroup
+import com.aimdi.xtanative.ui.generated.resources.groups_delete
+import com.aimdi.xtanative.ui.generated.resources.groups_edit
+import com.aimdi.xtanative.ui.generated.resources.plugin_open
+import com.aimdi.xtanative.ui.post.PostMenuSurface
+import com.aimdi.xtanative.ui.post.MenuGroupDivider
+import com.aimdi.xtanative.ui.post.MenuRow
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.unit.Constraints
+import kotlin.math.roundToInt
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -7,7 +24,7 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -27,10 +44,8 @@ import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.Button
@@ -50,7 +65,6 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -65,6 +79,7 @@ import com.aimdi.xtanative.ui.generated.resources.groups_create
 import com.aimdi.xtanative.ui.generated.resources.groups_has_unread
 import com.aimdi.xtanative.ui.generated.resources.groups_member_count
 import com.aimdi.xtanative.ui.generated.resources.groups_none_description
+import com.aimdi.xtanative.ui.generated.resources.groups_none_description_desktop
 import com.aimdi.xtanative.ui.generated.resources.groups_none_yet
 import com.aimdi.xtanative.ui.generated.resources.groups_pin
 import com.aimdi.xtanative.ui.generated.resources.groups_unpin
@@ -74,6 +89,8 @@ import com.aimdi.xtanative.ui.home.rememberRowKeyMoves
 import com.aimdi.xtanative.ui.home.rowMovedByKeys
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import com.aimdi.xtanative.ui.settings.isDesktop
+import com.aimdi.xtanative.ui.common.EmptyState
 
 /** Each level of nesting moves a list row this far in. */
 private val NEST_INDENT = 20.dp
@@ -90,26 +107,60 @@ fun GroupsPage(
     onStep: (id: String, up: Boolean) -> Unit,
     contentPadding: PaddingValues,
     onDiscover: ((String) -> Unit)? = null,
+    onDelete: ((String) -> Unit)? = null,
 ) {
+    val menu = { tile: GroupTile ->
+        GroupMenuActions(
+            open = { onOpen(tile.id) },
+            edit = { onEdit(tile.id) },
+            pin = { onPin(tile.id, !tile.group.pinned) },
+            delete = onDelete?.let { { it(tile.id) } },
+        )
+    }
     when {
         state.groupCount == 0 -> EmptyGroups(onCreate, contentPadding)
-        state.layout == GroupsLayout.LIST -> GroupsList(state, onOpen, onEdit, onPin, onMove, onStep, contentPadding, onDiscover)
-        else -> GroupsBoard(state, onOpen, onEdit, contentPadding, onDiscover)
+        state.layout == GroupsLayout.LIST -> GroupsList(state, menu, onMove, onStep, contentPadding, onDiscover)
+        else -> GroupsBoard(state, menu, contentPadding, onDiscover)
+    }
+}
+
+/** What a group's menu ([GroupMenu]) and its tile or row do: open it, edit it, pin or unpin it, delete it (asked first). */
+private class GroupMenuActions(val open: () -> Unit, val edit: () -> Unit, val pin: () -> Unit, val delete: (() -> Unit)?)
+
+/**
+ * A group's menu at the pointer, which a right-click on its tile or row
+ * opens ([PostMenuSurface]) as a desktop opens a thing's menu: Open, Edit,
+ * Pin or Unpin, and Delete in the error colour. A long press still opens the
+ * edit sheet, as it did.
+ */
+@Composable
+private fun GroupMenu(group: FollowGroup, actions: GroupMenuActions, onDismiss: () -> Unit) {
+    val picked = { action: () -> Unit -> { onDismiss(); action() } }
+    PostMenuSurface(onDismiss) {
+        MenuRow(GroupIcons.ChevronRight, stringResource(Res.string.plugin_open), picked(actions.open))
+        MenuRow(GroupIcons.Tune, stringResource(Res.string.groups_edit), picked(actions.edit))
+        MenuRow(
+            if (group.pinned) GroupIcons.PushPin else GroupIcons.PushPinOutlined,
+            stringResource(if (group.pinned) Res.string.groups_unpin else Res.string.groups_pin),
+            picked(actions.pin),
+        )
+        actions.delete?.let { delete ->
+            MenuGroupDivider()
+            CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.error) {
+                MenuRow(Icons.Filled.Delete, stringResource(Res.string.groups_delete), picked(delete))
+            }
+        }
     }
 }
 
 @Composable
 private fun EmptyGroups(onCreate: () -> Unit, contentPadding: PaddingValues) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(contentPadding).padding(start = 24.dp, end = 24.dp, top = 48.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
+    EmptyState(
+        GroupIcons.Workspaces,
+        stringResource(Res.string.groups_none_yet),
+        Modifier.padding(contentPadding),
+        body = stringResource(if (isDesktop) Res.string.groups_none_description_desktop else Res.string.groups_none_description),
     ) {
-        Icon(GroupIcons.Workspaces, contentDescription = null, tint = MaterialTheme.colorScheme.outline, modifier = Modifier.size(48.dp))
-        Spacer(Modifier.height(8.dp))
-        Text(stringResource(Res.string.groups_none_yet), style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-        Text(stringResource(Res.string.groups_none_description), textAlign = TextAlign.Center)
-        Spacer(Modifier.height(16.dp))
         Button(onClick = onCreate) {
             Icon(Icons.Filled.Add, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(stringResource(Res.string.groups_create), modifier = Modifier.padding(start = 8.dp))
@@ -122,7 +173,7 @@ private fun EmptyGroups(onCreate: () -> Unit, contentPadding: PaddingValues) {
 private fun tileColor(): Color = MaterialTheme.colorScheme.background
 
 @Composable
-private fun GroupsBoard(state: SubscriptionsUi, onOpen: (String) -> Unit, onEdit: (String) -> Unit, contentPadding: PaddingValues, onDiscover: ((String) -> Unit)?) {
+private fun GroupsBoard(state: SubscriptionsUi, menu: (GroupTile) -> GroupMenuActions, contentPadding: PaddingValues, onDiscover: ((String) -> Unit)?) {
     // Compact tiles sit two to a phone row, like the large ones.
     val chosen = if (state.compact) 2 else state.columns
     val textScale = LocalDensity.current.fontScale
@@ -144,12 +195,12 @@ private fun GroupsBoard(state: SubscriptionsUi, onOpen: (String) -> Unit, onEdit
             modifier = Modifier.fillMaxSize(),
         ) {
             items(state.board.safe, key = { it.id }) { tile ->
-                GroupTileView(tile, state.compact, fixedHeight, ratio, { onOpen(tile.id) }, { onEdit(tile.id) }, onDiscover?.let { { it(tile.id) } })
+                GroupTileView(tile, state.compact, fixedHeight, ratio, menu(tile), onDiscover?.let { { it(tile.id) } })
             }
             if (state.board.nsfw.isNotEmpty()) {
                 item(key = "censored", span = { GridItemSpan(maxLineSpan) }) { CensoredHeader() }
                 items(state.board.nsfw, key = { it.id }) { tile ->
-                    GroupTileView(tile, state.compact, fixedHeight, ratio, { onOpen(tile.id) }, { onEdit(tile.id) }, onDiscover?.let { { it(tile.id) } })
+                    GroupTileView(tile, state.compact, fixedHeight, ratio, menu(tile), onDiscover?.let { { it(tile.id) } })
                 }
             }
         }
@@ -165,7 +216,9 @@ private fun GroupsBoard(state: SubscriptionsUi, onOpen: (String) -> Unit, onEdit
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun GroupTileView(tile: GroupTile, compact: Boolean, fixedHeight: Float?, ratio: Float, onTap: () -> Unit, onLongPress: () -> Unit, onDiscover: (() -> Unit)?) {
+private fun GroupTileView(tile: GroupTile, compact: Boolean, fixedHeight: Float?, ratio: Float, actions: GroupMenuActions, onDiscover: (() -> Unit)?) {
+    var menu by remember { mutableStateOf(false) }
+    if (menu) GroupMenu(tile.group, actions) { menu = false }
     val group = tile.group
     val base = tileColor()
     val chosen = group.color?.let(::groupColor)
@@ -178,9 +231,9 @@ private fun GroupTileView(tile: GroupTile, compact: Boolean, fixedHeight: Float?
             .let { if (fixedHeight != null) it.height(fixedHeight.dp) else it.aspectRatio(ratio) }
             .clip(shape)
             .let { if (chosen != null) it.border(1.dp, chosen.copy(alpha = 0.55f), shape) else it }
-            // A right-click opens what a long press does, as a desktop opens a thing's menu.
-            .onSecondaryClick(onLongPress)
-            .combinedClickable(onClick = onTap, onLongClick = onLongPress)
+            // A right-click opens the group's menu at the pointer, as a desktop opens a thing's menu.
+            .onSecondaryClick { menu = true }
+            .combinedClickable(onClick = actions.open, onLongClick = actions.edit)
             .semantics(mergeDescendants = true) { contentDescription = label },
     ) {
         val cover = Modifier.let { if (group.nsfw) it.blur(8.dp) else it }
@@ -189,7 +242,7 @@ private fun GroupTileView(tile: GroupTile, compact: Boolean, fixedHeight: Float?
                 Modifier.fillMaxSize().padding(start = 10.dp, end = if (onDiscover == null) 10.dp else 48.dp, top = 6.dp, bottom = 6.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                GroupCover(tile, base, GroupBoard.COMPACT_COVER.dp, cover.size(GroupBoard.COMPACT_COVER.dp))
+                MarkedCover(tile.unread) { GroupCover(tile, base, GroupBoard.COMPACT_COVER.dp, cover.size(GroupBoard.COMPACT_COVER.dp)) }
                 Spacer(Modifier.width(10.dp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                     TileName(tile)
@@ -198,18 +251,48 @@ private fun GroupTileView(tile: GroupTile, compact: Boolean, fixedHeight: Float?
             }
         } else {
             Column(Modifier.fillMaxSize().padding(12.dp)) {
-                GroupCover(tile, base, 74.dp, cover.weight(1f, fill = true))
+                // The cover as big as it gets, up to its largest, the name right under it and any room left below.
+                MarkedCover(tile.unread, Modifier.weight(1f, fill = false)) { GroupCover(tile, base, 74.dp, cover) }
                 Spacer(Modifier.height(10.dp))
                 TileName(tile)
                 Spacer(Modifier.height(2.dp))
                 TileCount(count)
             }
         }
-        if (tile.unread) UnreadDot(Modifier.align(Alignment.TopEnd).padding(8.dp))
         if (onDiscover != null) {
             RankWithAiButton(Modifier.align(if (compact) Alignment.CenterEnd else Alignment.TopEnd).padding(2.dp), iconSize = 20.dp, onClick = onDiscover)
         }
     }
+}
+
+/**
+ * A tile's cover with the unread dot ([unread]) on its face's rim
+ * ([CoverDot]), as the sidebar's row marks a group's avatar, not off at the
+ * tile's far edge.
+ */
+@Composable
+private fun MarkedCover(unread: Boolean, modifier: Modifier = Modifier, cover: @Composable () -> Unit) {
+    Layout(content = { cover(); if (unread) UnreadDot() }, modifier = modifier) { measurables, constraints ->
+        val face = measurables[0].measure(constraints)
+        val dot = measurables.getOrNull(1)?.measure(Constraints())
+        layout(face.width, face.height) {
+            face.place(0, 0)
+            dot?.let {
+                val centre = CoverDot.centre(face.width.toFloat())
+                it.place((face.width - centre - it.width / 2f).roundToInt(), (centre - it.height / 2f).roundToInt())
+            }
+        }
+    }
+}
+
+/** Where a cover's unread dot sits: on its round face's rim (the face [FACE] of the cover), up and to the end at 45°. */
+internal object CoverDot {
+    /** How much of the cover a single face or a group's mark spans ([MemberMosaic]). */
+    const val FACE = 0.78f
+    private const val COS_45 = 0.70710677f
+
+    /** The dot's centre from the cover's top and its end edge, for a cover [extent] wide. */
+    fun centre(extent: Float): Float = extent * (1 - FACE) / 2 + extent * FACE / 2 * (1 - COS_45)
 }
 
 @Composable
@@ -270,9 +353,7 @@ private const val HEADER = "censored-header"
 @Composable
 private fun GroupsList(
     state: SubscriptionsUi,
-    onOpen: (String) -> Unit,
-    onEdit: (String) -> Unit,
-    onPin: (String, Boolean) -> Unit,
+    menu: (GroupTile) -> GroupMenuActions,
     onMove: (Int, Int) -> Unit,
     onStep: (id: String, up: Boolean) -> Unit,
     contentPadding: PaddingValues,
@@ -304,9 +385,7 @@ private fun GroupsList(
                 Box(Modifier.rowMovedByKeys(moves, key).graphicsLayer { translationY = if (dragged) drag.offset else 0f }.let { if (dragged) it.background(MaterialTheme.colorScheme.surfaceContainerHigh) else it }) {
                     GroupListRow(
                         tile = tile,
-                        onOpen = { onOpen(tile.id) },
-                        onEdit = { onEdit(tile.id) },
-                        onPin = { onPin(tile.id, !tile.group.pinned) },
+                        actions = menu(tile),
                         onDiscover = onDiscover?.let { { it(tile.id) } },
                         handle = if (!state.canDragGroups) {
                             null
@@ -332,8 +411,10 @@ private fun GroupsList(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun GroupListRow(tile: GroupTile, onOpen: () -> Unit, onEdit: () -> Unit, onPin: () -> Unit, onDiscover: (() -> Unit)?, handle: Modifier?) {
+private fun GroupListRow(tile: GroupTile, actions: GroupMenuActions, onDiscover: (() -> Unit)?, handle: Modifier?) {
     val group = tile.group
+    var menu by remember { mutableStateOf(false) }
+    if (menu) GroupMenu(group, actions) { menu = false }
     val count = pluralStringResource(Res.plurals.groups_member_count, tile.memberCount, tile.memberCount)
     val hidden = tile.memberCount - tile.faces.size
     Row(
@@ -341,9 +422,9 @@ private fun GroupListRow(tile: GroupTile, onOpen: () -> Unit, onEdit: () -> Unit
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .clip(RoundedCornerShape(12.dp))
-            // A right-click opens what a long press does, as a desktop opens a thing's menu.
-            .onSecondaryClick(onEdit)
-            .combinedClickable(onClick = onOpen, onLongClick = onEdit)
+            // A right-click opens the group's menu at the pointer, as a desktop opens a thing's menu.
+            .onSecondaryClick { menu = true }
+            .combinedClickable(onClick = actions.open, onLongClick = actions.edit)
             .padding(start = 16.dp + NEST_INDENT * tile.depth, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -372,7 +453,7 @@ private fun GroupListRow(tile: GroupTile, onOpen: () -> Unit, onEdit: () -> Unit
             }
         }
         if (onDiscover != null) RankWithAiButton(iconSize = 20.dp, onClick = onDiscover)
-        IconTip(stringResource(if (group.pinned) Res.string.groups_unpin else Res.string.groups_pin)) { IconButton(onClick = onPin) {
+        IconTip(stringResource(if (group.pinned) Res.string.groups_unpin else Res.string.groups_pin)) { IconButton(onClick = actions.pin) {
             Icon(
                 if (group.pinned) GroupIcons.PushPin else GroupIcons.PushPinOutlined,
                 contentDescription = stringResource(if (group.pinned) Res.string.groups_unpin else Res.string.groups_pin),

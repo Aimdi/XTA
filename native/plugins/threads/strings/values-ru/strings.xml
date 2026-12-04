@@ -158,6 +158,7 @@
     <string name="spoiler">Спойлер</string>
     <string name="sticker">Стикер</string>
     <string name="tap_to_show_spoiler">Нажмите, чтобы показать спойлер</string>
+    <string name="tap_to_show_spoiler_desktop">Щёлкните, чтобы показать спойлер</string>
     <string name="copy_text">Копировать текст</string>
     <string name="copy_link">Копировать ссылку</string>
     <string name="text_copied">Текст скопирован</string>
@@ -314,4 +315,38 @@
     <string name="song_explicit">Ненормативный контент</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Эту песню сейчас нельзя воспроизвести</string>
+    <string name="import_follows">Импортировать подписки из Threads</string>
+    <string name="imported_follows">Импортировано аккаунтов: %1$d</string>
+    <string name="imported_follows_none">Нет новых аккаунтов для импорта</string>
+    <string name="max_posts_per_account">Макс. постов на аккаунт</string>
+    <string name="max_posts_per_account_description">Не даёт одному аккаунту заполнить главную ленту.</string>
+    <string name="mute_forever">Навсегда</string>
+    <string name="mute_24h">24 ч</string>
+    <string name="mute_7d">7 дн</string>
+    <string name="mute_30d">30 дн</string>
+    <string name="song_search">Найти трек</string>
+    <string name="song_lyrics">Текст песни</string>
+    <string name="song_hide_lyrics">Скрыть текст</string>
+    <string name="sort_most_liked">Самые популярные</string>
+    <string name="sort_most_discussed">Самые обсуждаемые</string>
+    <string name="filter_following_hint">Фильтр аккаунтов</string>
+    <string name="search_liked_hint">Поиск по понравившимся</string>
+    <string name="copy_markdown">Копировать Markdown</string>
+    <string name="markdown_copied">Markdown скопирован</string>
+    <string name="article_read_time">%1$d мин чтения</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d пост</item>
+        <item quantity="other">%1$d постов</item>
+    </plurals>
+    <string name="clear_all">Очистить всё</string>
+    <string name="max_posts_chip">Макс. %1$d / аккаунт</string>
+    <string name="muted_badge">Скрыт</string>
+    <string name="retry_all">Повторить все</string>
+    <string name="search_replies_hint">Поиск по ответам</string>
+    <string name="copy_handles">Копировать имена</string>
+    <string name="handles_copied">Скопировано аккаунтов: %1$d</string>
+    <string name="clear_cache">Очистить кэш</string>
+    <string name="clear_cache_description">Очищает кэшированные ленты Threads, чтобы следующее обновление загрузило свежие посты. Подписки, лайки, темы, заметки и сессия останутся на месте.</string>
+    <string name="cache_cleared">Кэш Threads очищен</string>
+    <string name="not_followed_only">Не в подписках</string>
 </resources>

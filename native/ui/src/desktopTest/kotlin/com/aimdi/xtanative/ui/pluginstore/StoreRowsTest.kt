@@ -1,5 +1,7 @@
 package com.aimdi.xtanative.ui.pluginstore
 
+import com.aimdi.xtanative.pluginhost.PluginFailure
+import com.aimdi.xtanative.pluginhost.PluginStatus
 import kotlin.test.assertTrue
 import kotlin.test.assertFalse
 import kotlin.test.Test
@@ -65,7 +67,12 @@ class StoreRowsTest {
             slots,
             "an update or a failure keeps its own row, first",
         )
-        assertEquals(listOf(StoreSlot(listOf("rss"), boxes = true)), StoreRows.slots(listOf("rss")) { false }, "an odd one stands alone in its line")
+        assertEquals(listOf(StoreSlot(listOf("rss"), boxes = false)), StoreRows.slots(listOf("rss")) { false }, "one alone is a row across the column")
+        assertEquals(
+            listOf(StoreSlot(listOf("bluesky!"), boxes = false), StoreSlot(listOf("pixiv"), boxes = false)),
+            StoreRows.slots(listOf("bluesky!", "pixiv")) { it.endsWith("!") },
+        )
+        assertEquals(StoreSlot(listOf("pixiv"), boxes = true), StoreRows.slots(listOf("threads", "mastodon", "pixiv")) { false }.last(), "an odd one after others keeps the grid")
         assertEquals(emptyList(), StoreRows.slots(emptyList<String>()) { false })
     }
 
@@ -74,5 +81,18 @@ class StoreRowsTest {
         assertEquals(false, StoreRows.offerStacks(1f))
         assertEquals(true, StoreRows.stacks(390f, 1f), "an installed row with several buttons still stacks on a phone")
         assertEquals(true, StoreRows.offerStacks(1.3f))
+    }
+
+    @Test
+    fun aPluginOnOfferInstallsOnAClickOfItsRowWhereItsButtonWould() {
+        assertTrue(StoreRows.offerInstalls(PluginStatus.Available))
+        assertTrue(StoreRows.offerInstalls(PluginStatus.Failed(PluginFailure.WrongChecksum, installed = null)), "a failed install can be asked for again")
+    }
+
+    @Test
+    fun aRowUnderWayOrTooNewIgnoresItsClicks() {
+        assertFalse(StoreRows.offerInstalls(PluginStatus.Downloading(10, 100)), "a second click while it downloads does nothing")
+        assertFalse(StoreRows.offerInstalls(PluginStatus.Installing))
+        assertFalse(StoreRows.offerInstalls(PluginStatus.NeedsNewerApp(apiVersion = 99)))
     }
 }

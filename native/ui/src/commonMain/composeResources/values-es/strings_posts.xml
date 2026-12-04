@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">Cuenta suspendida</string>
     <string name="posts_add_to_group">Añadir al grupo</string>
+    <string name="posts_copy_text">Copiar texto</string>
     <string name="posts_article_on_x">Artículo en X</string>
     <string name="posts_boosts">Republicaciones</string>
     <string name="posts_collapse">Contraer</string>
     <string name="posts_expand">Expandir</string>
-    <string name="posts_hide_all">Ocultar publicaciones</string>
-    <string name="posts_hide_all_description">No mostrar las publicaciones de este usuario en tus feeds, solo en este dispositivo. Su perfil se puede seguir leyendo.</string>
-    <string name="posts_hide_from">Ocultar publicaciones de @%1$s</string>
     <string name="posts_link_more">Más publicaciones con este enlace: %1$d</string>
     <string name="posts_community">Comunidad</string>
     <string name="posts_community_notes">Notas de la comunidad</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">Marcadores</string>
     <string name="posts_filter_broadcasts">Emisiones</string>
     <string name="posts_filter_likes">Me gusta</string>
+    <string name="posts_filter_own_posts">Publicaciones propias</string>
     <string name="posts_filter_photos">Fotos</string>
-    <string name="posts_filter_posts">Publicaciones</string>
     <string name="posts_filter_reposts">Retweets</string>
     <string name="posts_filter_videos">Vídeos</string>
     <string name="posts_filters">Filtros</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">Desactivado</string>
     <string name="posts_quotes">Citas</string>
     <string name="posts_replies_missing">No se pudieron cargar las respuestas</string>
+    <string name="posts_no_replies_yet">Aún no hay respuestas</string>
     <string name="posts_replying_to">Respondiendo a</string>
     <string name="posts_reposted">%1$s retuiteó %2$s</string>
     <string name="posts_reposted_by">Compartido por</string>
     <string name="posts_retry">Reintentar</string>
-    <string name="posts_retweets">Retweets</string>
     <string name="posts_scroll_to_top">Ir arriba</string>
     <string name="posts_sensitive_always">Mostrar siempre el contenido sensible</string>
     <string name="posts_sensitive_show">Mostrar</string>
     <string name="posts_show_additional_replies">Mostrar más respuestas</string>
-    <string name="posts_show_from">Mostrar publicaciones de @%1$s</string>
     <string name="posts_show_more">Clic para mostrar más</string>
     <string name="posts_show_original">Mostrar la publicación original</string>
     <string name="posts_sort_most_followers">Con más seguidores</string>
@@ -100,6 +97,7 @@
     <string name="posts_verified_organization">Organización verificada</string>
     <string name="posts_view_quoted">Ver el tuit citado</string>
     <string name="posts_zen_replies">Mantén pulsado el botón de comentarios para mostrar las respuestas</string>
+    <string name="posts_zen_replies_desktop">Haz clic derecho en el botón de comentarios para mostrar las respuestas</string>
     <plurals name="posts_views_count">
         <item quantity="one">%1$s visualización</item>
         <item quantity="other">%1$s visualizaciones</item>
@@ -124,6 +122,15 @@
     <string name="posts_unable_to_load_the_next_page_of_replies">No se puede cargar la siguiente página de respuestas</string>
     <string name="posts_unable_to_load_who_retweeted">No se puede cargar quién retuiteó este tweet</string>
     <string name="posts_unable_to_load_more_retweets">No se pueden cargar más personas que retuitearon este tweet</string>
+    <string name="posts_muted_reason">Silenciado: %1$s</string>
+    <string name="posts_muted_show">Mostrar</string>
+    <string name="posts_mute_account">Silenciar a @%1$s</string>
+    <string name="posts_unmute_account">Dejar de silenciar a @%1$s</string>
+    <string name="posts_mute_word">Silenciar una palabra…</string>
+    <string name="posts_mute_word_title">Silenciar una palabra o frase</string>
+    <string name="posts_mute_confirm">Silenciar</string>
+    <string name="posts_export_markdown">Guardar como Markdown…</string>
+    <string name="posts_export_html">Guardar como página para imprimir…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="one">%1$d respuesta oculta</item>
         <item quantity="other">%1$d respuestas ocultas</item>

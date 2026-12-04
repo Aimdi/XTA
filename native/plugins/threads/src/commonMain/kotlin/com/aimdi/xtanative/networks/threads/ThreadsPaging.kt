@@ -55,6 +55,7 @@ class ThreadsPaging<T>(
     val state: StateFlow<ThreadsPagingState<T>> = mutable.asStateFlow()
 
     private var job: Job? = null
+    private var generation = 0
     private var started: Pair<String?, Set<String>>? = null
     private var known = HashSet<String>()
     private var firstCount = 0
@@ -67,6 +68,7 @@ class ThreadsPaging<T>(
         val cursor = next?.ifEmpty { null }
         if (started == (cursor to ids)) return
         started = cursor to ids
+        generation++
         job?.cancel()
         known = HashSet(ids)
         firstCount = ids.size
@@ -99,24 +101,28 @@ class ThreadsPaging<T>(
             mutable.update { it.copy(held = true) }
             return
         }
+        val gen = generation
         mutable.update { it.copy(held = false) }
-        job = scope.launch { page(cursor, tapped) }
+        job = scope.launch { page(cursor, tapped, gen) }
     }
 
-    private suspend fun page(first: String, tapped: Boolean) {
+    private suspend fun page(first: String, tapped: Boolean, gen: Int) {
+        if (gen != generation) return
         mutable.update { it.copy(loading = true, problem = null) }
         try {
             var cursor: String? = first
             var hops = 0
             while (cursor != null && hops++ < PASSES) {
+                if (gen != generation) return
                 // A page that brought nothing new is passed over on its own: past the pages a list reads on its own, that waits for a tap too.
                 if (pagesRead >= autoPages && !(tapped && hops == 1)) {
                     mutable.update { it.copy(held = true, next = cursor) }
                     break
                 }
-                pagesRead++
                 used += cursor
                 val page = read(cursor)
+                if (gen != generation) return
+                pagesRead++
                 val fresh = page.items.filter { known.add(key(it)) }
                 cursor = page.next?.takeIf { it.isNotEmpty() && it !in used }
                 val full = firstCount + mutable.value.items.size + fresh.size >= limit
@@ -124,13 +130,14 @@ class ThreadsPaging<T>(
                 mutable.update { it.copy(items = it.items + fresh, next = cursor.takeIf { !onWeb }, onWeb = onWeb) }
                 if (fresh.isNotEmpty() || onWeb) break
             }
+            if (gen != generation) return
             if (hops > PASSES && cursor != null) mutable.update { it.copy(next = null) }
             mutable.update { it.copy(loading = false) }
         } catch (e: CancellationException) {
-            mutable.update { it.copy(loading = false) }
+            if (gen == generation) mutable.update { it.copy(loading = false) }
             throw e
         } catch (e: Exception) {
-            mutable.update { it.copy(loading = false, problem = e) }
+            if (gen == generation) mutable.update { it.copy(loading = false, problem = e) }
         }
     }
 

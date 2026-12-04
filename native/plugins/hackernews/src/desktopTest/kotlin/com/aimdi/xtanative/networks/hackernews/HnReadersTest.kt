@@ -2,6 +2,7 @@ package com.aimdi.xtanative.networks.hackernews
 
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -11,6 +12,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
@@ -38,7 +40,8 @@ class HnReadersTest {
     fun followingKeepsTheAccountsThatAnswered() {
         val fake = Fake { url -> if ("author_broken" in url.queryParameter("tags").orEmpty()) XResponse(500, "") else XResponse(200, fixture("front_page.json")) }
         val read = HnFollowingReader(HackerNewsClient(fake), { listOf("pg", "broken") }, scope).readNow()
-        assertTrue(read.value.orEmpty().isNotEmpty())
+        assertTrue(read.value?.stories.orEmpty().isNotEmpty())
+        assertEquals(1, read.value?.failed, "the account that failed is counted")
         assertEquals(null, read.error)
     }
 
@@ -52,7 +55,24 @@ class HnReadersTest {
     @Test
     fun followingNobodyReadsNothing() {
         val read = HnFollowingReader(HackerNewsClient(Fake { error("nothing should be asked") }), { emptyList() }, scope).readNow()
-        assertEquals(emptyList(), read.value)
+        assertEquals(HnFollowingPage(emptyList()), read.value)
+    }
+
+    @Test
+    fun followingAsksAtMostSixAccountsAtOnce() {
+        val open = AtomicInteger()
+        val most = AtomicInteger()
+        val fake = object : XHttp {
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse {
+                most.accumulateAndGet(open.incrementAndGet(), ::maxOf)
+                delay(5)
+                open.decrementAndGet()
+                return XResponse(200, fixture("front_page.json"))
+            }
+        }
+        val read = HnFollowingReader(HackerNewsClient(fake), { (1..20).map { "user$it" } }, scope).readNow()
+        assertEquals(0, read.value?.failed)
+        assertEquals(HackerNewsClient.ITEMS_AT_ONCE, most.get())
     }
 
     @Test

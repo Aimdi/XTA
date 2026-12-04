@@ -150,6 +150,7 @@
     <string name="spoiler">Spoilerra</string>
     <string name="sticker">Pegatina</string>
     <string name="tap_to_show_spoiler">Sakatu spoilerra ikusteko</string>
+    <string name="tap_to_show_spoiler_desktop">Egin klik spoilerra erakusteko</string>
     <string name="copy_text">Kopiatu testua</string>
     <string name="copy_link">Kopiatu esteka</string>
     <string name="text_copied">Testua kopiatu da</string>
@@ -300,4 +301,38 @@
     <string name="song_explicit">Esplizitua</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Abesti hau ezin da orain erreproduzitu</string>
+    <string name="import_follows">Inportatu Threadsen jarraitutakoak</string>
+    <string name="imported_follows">%1$d kontu inportatu dira</string>
+    <string name="imported_follows_none">Ez dago inportatzeko kontu berririk</string>
+    <string name="max_posts_per_account">Gehieneko argitalpenak kontuko</string>
+    <string name="max_posts_per_account_description">Kontu bakar batek Hasiera jarioa betetzea eragozten du.</string>
+    <string name="mute_forever">Betiko</string>
+    <string name="mute_24h">24 o</string>
+    <string name="mute_7d">7 e</string>
+    <string name="mute_30d">30 e</string>
+    <string name="song_search">Bilatu abestia</string>
+    <string name="song_lyrics">Letra</string>
+    <string name="song_hide_lyrics">Ezkutatu letra</string>
+    <string name="sort_most_liked">Atsegite gehien</string>
+    <string name="sort_most_discussed">Eztabaidatuenak</string>
+    <string name="filter_following_hint">Iragazi kontuak</string>
+    <string name="search_liked_hint">Bilatu atsegin dituzunetan</string>
+    <string name="copy_markdown">Kopiatu Markdown</string>
+    <string name="markdown_copied">Markdown kopiatuta</string>
+    <string name="article_read_time">%1$d min irakurtzeko</string>
+    <plurals name="article_posts">
+        <item quantity="one">Argitalpen %1$d</item>
+        <item quantity="other">%1$d argitalpen</item>
+    </plurals>
+    <string name="clear_all">Garbitu dena</string>
+    <string name="max_posts_chip">Geh. %1$d / kontu</string>
+    <string name="muted_badge">Isilduta</string>
+    <string name="retry_all">Saiatu denak berriro</string>
+    <string name="search_replies_hint">Bilatu erantzunetan</string>
+    <string name="copy_handles">Kopiatu erabiltzaile-izenak</string>
+    <string name="handles_copied">%1$d erabiltzaile-izen kopiatuta</string>
+    <string name="clear_cache">Garbitu cachea</string>
+    <string name="clear_cache_description">Cachean gordetako Threads jarioak garbitzen ditu hurrengo freskatzean argitalpen berriak kargatzeko. Jarraitutakoak, atseginak, gaiak, oharrak eta saioa ukitu gabe geratzen dira.</string>
+    <string name="cache_cleared">Threads cachea garbituta</string>
+    <string name="not_followed_only">Jarraitu gabe</string>
 </resources>

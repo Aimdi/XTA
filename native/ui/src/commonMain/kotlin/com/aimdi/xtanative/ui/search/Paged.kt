@@ -70,8 +70,8 @@ data class Narrowed<T>(val kept: List<T>, val read: Int, val next: String?)
 
 /**
  * Reading on past pages a filter emptied: in a list a page with nothing in
- * it ends ([PageEnd.POSTS]), a page whose posts were all hidden (accounts
- * the reader hid, an antenna's own rules) must not end it. At most [HOPS]
+ * it ends ([PageEnd.POSTS]), a page whose posts were all left out (an
+ * antenna's own rules) must not end it. At most [HOPS]
  * pages are read for one, so a filter that hides everything still stops.
  */
 object PastEmptied {

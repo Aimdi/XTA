@@ -43,13 +43,13 @@ internal object ThreadsPeopleView {
     fun shown(first: List<ThreadsProfile>, more: List<ThreadsProfile>, typed: String): List<ThreadsProfile> =
         ThreadsPeople.filter((first + more).distinctBy { it.username.lowercase() }, typed)
 
-    /** What the list's place shows, given whether the first page [read] and failed with a [problem]. */
-    fun body(signedIn: Boolean, read: Boolean, problem: Boolean, people: Int, typed: String): Body = when {
+    /** What the list's place shows, given whether the first page [read], failed with a [problem], and whether any filter is active. */
+    fun body(signedIn: Boolean, read: Boolean, problem: Boolean, people: Int, typed: String, filtered: Boolean = typed.isNotBlank()): Body = when {
         !signedIn -> Body.SIGNED_OUT
         people > 0 -> Body.PEOPLE
         !read && problem -> Body.PROBLEM
         !read -> Body.LOADING
-        typed.isNotBlank() -> Body.NO_MATCH
+        filtered -> Body.NO_MATCH
         else -> Body.EMPTY
     }
 

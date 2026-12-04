@@ -19,6 +19,8 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -26,6 +28,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -42,14 +45,25 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.threads.ThreadsBeside
 import com.aimdi.xtanative.networks.threads.ThreadsConversation
+import com.aimdi.xtanative.networks.threads.ThreadsLinks
 import com.aimdi.xtanative.networks.threads.ThreadsPaging
 import com.aimdi.xtanative.networks.threads.ThreadsPagingState
 import com.aimdi.xtanative.networks.threads.ThreadsPost
@@ -62,6 +76,7 @@ import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.plugins.Fetch
 import com.aimdi.xtanative.ui.plugins.Fetched
+import com.aimdi.xtanative.ui.plugins.MessageText
 import com.aimdi.xtanative.ui.plugins.NoticeHost
 import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
 import com.aimdi.xtanative.ui.plugins.PluginFilterChip
@@ -133,10 +148,37 @@ internal fun ThreadsConversationScreen(app: ThreadsApp, route: ThreadsRoute.Post
     val conversation = remember(shown, paged.items, options) { ThreadsConversationView.quieted(shown.withMore(paged.items), options) }
     val article = remember(conversation) { ThreadsArticles.of(conversation) }
     var asked by rememberSaveable { mutableStateOf(false) }
+    var authorOnly by rememberSaveable { mutableStateOf(false) }
+    var searchingReplies by rememberSaveable { mutableStateOf(false) }
+    var replyQuery by rememberSaveable { mutableStateOf("") }
     val reading = ThreadsArticles.reading(asked, article)
+    val shortcuts = Modifier.onPreviewKeyEvent { event ->
+        if (event.type != KeyEventType.KeyDown || event.isCtrlPressed || event.isAltPressed || event.isMetaPressed) return@onPreviewKeyEvent false
+        if (searchingReplies) {
+            if (event.key == Key.Escape) {
+                searchingReplies = false
+                replyQuery = ""
+                return@onPreviewKeyEvent true
+            }
+            return@onPreviewKeyEvent false
+        }
+        when (event.key) {
+            Key.A -> if (article != null) { asked = !reading; true } else false
+            Key.F -> if (!reading && conversation.authorReplies.isNotEmpty()) { authorOnly = !authorOnly; true } else false
+            Key.Slash -> if (!reading && conversation.replies.isNotEmpty()) { searchingReplies = true; true } else false
+            else -> false
+        }
+    }
     PluginScaffold(
         title = pluginString(Strings.thread),
-        onBack = app.host::back,
+        onBack = {
+            if (searchingReplies) {
+                searchingReplies = false
+                replyQuery = ""
+            } else {
+                app.host.back()
+            }
+        },
         actions = {
             if (article != null) ArticleSwitch(reading) { asked = !reading }
             if (conversation.loaded) {
@@ -144,13 +186,30 @@ internal fun ThreadsConversationScreen(app: ThreadsApp, route: ThreadsRoute.Post
             }
             conversation.focus.url?.let { url -> ThreadActions(app, url) }
         },
+        modifier = shortcuts,
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             if (reading && article != null) {
                 ThreadsArticleView(app, article)
             } else {
                 val onTopic = ThreadsOnTopic(beside, found, options.unhidden(found?.posts.orEmpty()))
-                ConversationList(app, conversation, state, ThreadsMoreReplies(more, paged), onTopic, onRetry = { fetch.load(force = true) })
+                ConversationList(
+                    app, conversation, state, ThreadsMoreReplies(more, paged), onTopic,
+                    authorOnly = authorOnly,
+                    onAuthorOnly = { authorOnly = !authorOnly },
+                    searchingReplies = searchingReplies,
+                    replyQuery = replyQuery,
+                    onSearchToggle = {
+                        if (searchingReplies) {
+                            searchingReplies = false
+                            replyQuery = ""
+                        } else {
+                            searchingReplies = true
+                        }
+                    },
+                    onReplyQuery = { replyQuery = it },
+                    onRetry = { fetch.load(force = true) },
+                )
             }
             NoticeHost(app.notices)
         }
@@ -174,8 +233,9 @@ private fun ThreadActions(app: ThreadsApp, url: String) {
     val share = rememberShareText()
     val outside = rememberOpenOutside()
     val copied = Strings.link_copied.get(currentLanguage())
-    IconTip(pluginString(Strings.share_link)) { IconButton(onClick = { if (!share(url)) app.notices.tell(copied) }) { Icon(Icons.Filled.Share, contentDescription = pluginString(Strings.share_link)) } }
-    IconTip(pluginString(Strings.open_in_browser)) { IconButton(onClick = { outside(url) }) { Icon(PostIcons.OpenInNew, contentDescription = pluginString(Strings.open_in_browser)) } }
+    val clean = ThreadsLinks.cleanShareUrl(url)
+    IconTip(pluginString(Strings.share_link)) { IconButton(onClick = { if (!share(clean)) app.notices.tell(copied) }) { Icon(Icons.Filled.Share, contentDescription = pluginString(Strings.share_link)) } }
+    IconTip(pluginString(Strings.open_in_browser)) { IconButton(onClick = { outside(clean) }) { Icon(PostIcons.OpenInNew, contentDescription = pluginString(Strings.open_in_browser)) } }
 }
 
 /** The conversation's list; a picture opened in it is viewed among all the pictures shown in it. */
@@ -186,19 +246,32 @@ private fun ConversationList(
     state: Fetched<ThreadsConversation>,
     more: ThreadsMoreReplies,
     onTopic: ThreadsOnTopic,
+    authorOnly: Boolean,
+    onAuthorOnly: () -> Unit,
+    searchingReplies: Boolean,
+    replyQuery: String,
+    onSearchToggle: () -> Unit,
+    onReplyQuery: (String) -> Unit,
     onRetry: () -> Unit,
 ) {
     val order by app.replyOrder.collectAsState()
-    var authorOnly by rememberSaveable { mutableStateOf(false) }
     var expanded by rememberSaveable { mutableStateOf(emptyList<String>()) }
     // The replies read in place under an unfinished thread, by the thread: only once Threads' own read of them is known.
     var deeper by remember(read.focus.id) { mutableStateOf(emptyMap<String, ThreadsReplyThread>()) }
+    var loadingDeeper by remember(read.focus.id) { mutableStateOf(emptySet<String>()) }
     val conversation = remember(read, deeper) { read.withDeeper(deeper) }
     val scope = rememberCoroutineScope()
-    val view = ThreadsThreadView(authorOnly, expanded.toSet(), order)
+    val view = ThreadsThreadView(authorOnly, expanded.toSet(), order, query = replyQuery)
     val rows = remember(conversation, view) { conversation.replyRows(view) }
     val gallery = remember(conversation, rows) { conversation.ancestors + conversation.focus + conversation.continuation + rows.mapNotNull { (it as? ThreadsReplyRow.Post)?.post } }
     val list = rememberLazyListState()
+    val searchFocus = remember { FocusRequester() }
+    LaunchedEffect(searchingReplies) {
+        if (!searchingReplies) return@LaunchedEffect
+        val headerIndex = conversation.ancestors.size + 1 + conversation.continuation.size
+        list.animateScrollToItem(headerIndex)
+        runCatching { searchFocus.requestFocus() }
+    }
     LandsOnFocus(list, conversation)
     ReadsMoreNear(list, more.paging, more.state)
     val scrolled = rememberReaderScrolled()
@@ -206,23 +279,35 @@ private fun ConversationList(
     CompositionLocalProvider(LocalThreadsGallery provides gallery) {
         RefreshableConversation(
             app, conversation, state, more, onTopic, list, Modifier.nestedScroll(scrolled.connection), view, rows, onRetry,
-            onAuthorOnly = { authorOnly = !authorOnly },
+            onAuthorOnly = onAuthorOnly,
+            searchingReplies = searchingReplies,
+            searchFocus = searchFocus,
+            loadingDeeper = loadingDeeper,
+            onSearchToggle = onSearchToggle,
+            onReplyQuery = onReplyQuery,
             onExpand = { chain -> expanded = expanded + chain.first().id },
             onCollapse = { chain -> expanded = expanded - chain.first().id },
             onContinue = { row ->
                 val last = row.continuesAt
                 val under = row.chain.first().id
                 when {
-                    last == null -> Unit
+                    last == null || under in loadingDeeper -> Unit
                     !app.direct.readsDeeperReplies -> app.openPost(last)
-                    else -> scope.launch {
-                        val brought = attempt { app.nextPage { app.direct.deeperReplies(last) } }
-                        val all = brought?.let { deeper[under]?.then(it) ?: it }
-                        if (all != null && read.withDeeper(deeper).brings(all)) {
-                            deeper = deeper + (under to all)
-                            expanded = expanded + under
-                        } else {
-                            app.openPost(last)
+                    else -> {
+                        loadingDeeper = loadingDeeper + under
+                        scope.launch {
+                            try {
+                                val brought = attempt { app.nextPage { app.direct.deeperReplies(last) } }
+                                val all = brought?.let { deeper[under]?.then(it) ?: it }
+                                if (all != null && read.withDeeper(deeper).brings(all)) {
+                                    deeper = deeper + (under to all)
+                                    expanded = expanded + under
+                                } else {
+                                    app.openPost(last)
+                                }
+                            } finally {
+                                loadingDeeper = loadingDeeper - under
+                            }
                         }
                     }
                 }
@@ -245,6 +330,11 @@ private fun RefreshableConversation(
     rows: List<ThreadsReplyRow>,
     onRetry: () -> Unit,
     onAuthorOnly: () -> Unit,
+    searchingReplies: Boolean,
+    searchFocus: FocusRequester,
+    loadingDeeper: Set<String>,
+    onSearchToggle: () -> Unit,
+    onReplyQuery: (String) -> Unit,
     onExpand: (List<ThreadsPost>) -> Unit,
     onCollapse: (List<ThreadsPost>) -> Unit,
     onContinue: (ThreadsReplyRow.OnWeb) -> Unit,
@@ -256,8 +346,31 @@ private fun RefreshableConversation(
             threadRows(app, conversation)
             statusRows(conversation, state, onRetry)
             if (conversation.replies.isNotEmpty()) {
-                item(key = "replies-header") { RepliesHeader(app, conversation, view, onAuthorOnly) }
-                replyRows(app, rows, onExpand, onCollapse, byAuthor = conversation::byAuthor, onContinue = onContinue)
+                item(key = "replies-header") { RepliesHeader(app, conversation, view, onAuthorOnly, searchingReplies, onSearchToggle) }
+                if (searchingReplies) {
+                    item(key = "replies-search") {
+                        OutlinedTextField(
+                            value = view.query,
+                            onValueChange = onReplyQuery,
+                            singleLine = true,
+                            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                            placeholder = { Text(pluginString(Strings.search_replies_hint)) },
+                            trailingIcon = {
+                                IconTip(pluginString(Strings.clear)) {
+                                    IconButton(onClick = { if (view.query.isNotEmpty()) onReplyQuery("") else onSearchToggle() }) {
+                                        Icon(Icons.Filled.Clear, contentDescription = pluginString(Strings.clear))
+                                    }
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).focusRequester(searchFocus),
+                        )
+                    }
+                }
+                if (rows.isEmpty() && view.query.isNotBlank()) {
+                    item(key = "replies-no-match") { MessageText(pluginString(Strings.empty_filter)) }
+                } else {
+                    replyRows(app, rows, onExpand, onCollapse, byAuthor = conversation::byAuthor, onContinue = onContinue, loadingDeeper = loadingDeeper)
+                }
             }
             moreFoot("replies", more.state) { more.paging.retry() }
             if (conversation.moreReplies && (more.state.onWeb || !more.state.paged)) moreRepliesOnWeb(conversation.focus.url)
@@ -267,7 +380,13 @@ private fun RefreshableConversation(
             }
         } }
         if (conversation.replies.isNotEmpty()) {
-            ReloadStatus(state.loading, state.problem?.let { ThreadsFailures.post(it, currentLanguage()) }, onRetry, updating = !fresh)
+            ReloadStatus(
+                state.loading,
+                state.problem?.let { ThreadsFailures.post(it, currentLanguage()) },
+                onRetry,
+                updating = !fresh,
+                retryAfter = state.problem?.let(ThreadsFailures::retryBlockedUntil),
+            )
         }
     }
 }
@@ -365,10 +484,17 @@ private fun NoReplies(url: String?) {
     }
 }
 
-/** "Replies", the author's own replies alone when there are any, and the order, on one line that wraps on a narrow phone. */
+/** "Replies", the author's own replies alone when there are any, the order, and a search toggle for loaded replies. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun RepliesHeader(app: ThreadsApp, conversation: ThreadsConversation, view: ThreadsThreadView, onAuthorOnly: () -> Unit) {
+private fun RepliesHeader(
+    app: ThreadsApp,
+    conversation: ThreadsConversation,
+    view: ThreadsThreadView,
+    onAuthorOnly: () -> Unit,
+    searchingReplies: Boolean,
+    onSearchToggle: () -> Unit,
+) {
     FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -384,6 +510,17 @@ private fun RepliesHeader(app: ThreadsApp, conversation: ThreadsConversation, vi
             PluginFilterChip(pluginString(Strings.author_replies), selected = view.authorOnly, onClick = onAuthorOnly)
         }
         OrderMenu(view.order) { app.replyOrder.value = it }
+        if (conversation.replyCount >= 4 || searchingReplies || view.query.isNotBlank()) {
+            IconTip(pluginString(Strings.search_replies_hint)) {
+                IconButton(onClick = onSearchToggle) {
+                    Icon(
+                        Icons.Filled.Search,
+                        contentDescription = pluginString(Strings.search_replies_hint),
+                        tint = if (searchingReplies || view.query.isNotBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
     }
 }
 
@@ -418,12 +555,14 @@ private fun orderLabel(order: ThreadsReplyOrder): PluginText = when (order) {
     ThreadsReplyOrder.TOP -> Strings.sort_relevant
     ThreadsReplyOrder.NEWEST -> Strings.recent
     ThreadsReplyOrder.OLDEST -> Strings.sort_oldest
+    ThreadsReplyOrder.MOST_LIKED -> Strings.sort_most_liked
 }
 
 private fun orderIcon(order: ThreadsReplyOrder): ImageVector = when (order) {
     ThreadsReplyOrder.TOP -> PostIcons.Sparkle
     ThreadsReplyOrder.NEWEST -> PostIcons.Schedule
     ThreadsReplyOrder.OLDEST -> PostIcons.History
+    ThreadsReplyOrder.MOST_LIKED -> ThreadsHeart.Outlined
 }
 
 /** Which conversation the screen shows while its page is read. */

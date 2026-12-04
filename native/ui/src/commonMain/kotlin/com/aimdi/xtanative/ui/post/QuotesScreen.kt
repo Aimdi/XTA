@@ -2,7 +2,6 @@ package com.aimdi.xtanative.ui.post
 
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
@@ -16,11 +15,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
+import com.aimdi.xtanative.ui.common.Scaffold
+import com.aimdi.xtanative.ui.common.XtaTab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -30,7 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,11 +38,17 @@ import com.aimdi.xtanative.core.x.model.XUser
 import com.aimdi.xtanative.data.AppGraph
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.data.Problem
+import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.LoadingRow
+import com.aimdi.xtanative.ui.common.FeedSkeleton
+import com.aimdi.xtanative.ui.common.PostSkeleton
+import com.aimdi.xtanative.ui.common.RowSkeleton
+import com.aimdi.xtanative.ui.common.EmptyState
 import com.aimdi.xtanative.ui.common.ProblemRow
-import com.aimdi.xtanative.ui.common.WithReadingColumn
+import com.aimdi.xtanative.ui.common.ProblemView
 import com.aimdi.xtanative.ui.common.XIcons
+import com.aimdi.xtanative.ui.common.WithReadingColumn
+import com.aimdi.xtanative.ui.media.SharedFeedPlayer
 import com.aimdi.xtanative.ui.common.rememberReadRecovery
 import com.aimdi.xtanative.ui.feed.feedThreads
 import com.aimdi.xtanative.ui.feed.rememberFeedLayout
@@ -54,7 +57,7 @@ import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.posts_no_quotes
 import com.aimdi.xtanative.ui.generated.resources.posts_no_retweets
 import com.aimdi.xtanative.ui.generated.resources.posts_quotes
-import com.aimdi.xtanative.ui.generated.resources.posts_retweets
+import com.aimdi.xtanative.ui.generated.resources.posts_reposted_by
 import com.aimdi.xtanative.ui.generated.resources.posts_sort_most_followers
 import com.aimdi.xtanative.ui.generated.resources.posts_sort_most_liked
 import com.aimdi.xtanative.ui.generated.resources.posts_sort_oldest
@@ -197,11 +200,11 @@ fun QuotesScreen(id: String, reposters: Boolean, actions: PostActions, onBack: (
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
+            ColumnTopAppBar(
                 title = {
                     TabRow(selectedTabIndex = pager.currentPage, containerColor = MaterialTheme.colorScheme.background, divider = {}) {
-                        listOf(Res.string.posts_quotes, Res.string.posts_retweets).forEachIndexed { index, label ->
-                            Tab(
+                        listOf(Res.string.posts_quotes, Res.string.posts_reposted_by).forEachIndexed { index, label ->
+                            XtaTab(
                                 selected = pager.currentPage == index,
                                 onClick = { scope.launch { pager.animateScrollToPage(index) } },
                                 text = { Text(stringResource(label)) },
@@ -233,13 +236,15 @@ private fun QuotesList(state: QuotesUi, vm: QuotesViewModel, actions: PostAction
     rememberReadRecovery(quotes.retryable, quotes.loading || quotes.loadingMore, vm::retryQuotes)
     PageMore(list, quotes.items.size) { quotes.cursor?.let(vm::loadQuotes) }
     val layout = rememberFeedLayout(quotes.items)
-    WithReadingColumn(padding, list) { column ->
-        LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
-            item(key = "sort") {
-                SortChip(state.quoteSort, Sorts.X_QUOTES, { quoteSortLabel(it) }, ::quoteSortIcon, vm::selectQuotes, Modifier.padding(start = 4.dp))
-            }
-            listState(quotes, { vm.loadQuotes() }, { quotes.cursor?.let(vm::loadQuotes) }, Res.string.posts_no_quotes, moreFailed = Res.string.posts_unable_to_load_the_next_page_of_replies) {
-                feedThreads(quotes.items, layout, actions, keyOf = { "quote-" + it.id })
+    SharedFeedPlayer {
+        WithReadingColumn(padding, list) { column ->
+            LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
+                item(key = "sort") {
+                    SortChip(state.quoteSort, Sorts.X_QUOTES, { quoteSortLabel(it) }, ::quoteSortIcon, vm::selectQuotes, Modifier.padding(start = 4.dp))
+                }
+                listState(quotes, { vm.loadQuotes() }, { quotes.cursor?.let(vm::loadQuotes) }, Res.string.posts_no_quotes, PostIcons.Quote, moreFailed = Res.string.posts_unable_to_load_the_next_page_of_replies, posts = true) {
+                    feedThreads(quotes.items, layout, actions, keyOf = { "quote-" + it.id })
+                }
             }
         }
     }
@@ -264,6 +269,7 @@ private fun RepostersList(state: QuotesUi, vm: QuotesViewModel, actions: PostAct
             { vm.loadReposters() },
             { reposters.cursor?.let(vm::loadReposters) },
             Res.string.posts_no_retweets,
+            XIcons.Repost,
             failed = Res.string.posts_unable_to_load_who_retweeted,
             moreFailed = Res.string.posts_unable_to_load_more_retweets,
         ) {
@@ -272,34 +278,34 @@ private fun RepostersList(state: QuotesUi, vm: QuotesViewModel, actions: PostAct
     } }
 }
 
-/** A list's first load, its failure, its emptiness, its rows and the page under way below them. */
+/**
+ * A list's first load, its failure, its emptiness, its rows and the page
+ * under way below them; loading shows placeholders shaped as its rows,
+ * posts for a list of [posts], accounts otherwise.
+ */
 private fun <T> androidx.compose.foundation.lazy.LazyListScope.listState(
     paged: Paged<T>,
     retry: () -> Unit,
     retryMore: () -> Unit,
     empty: org.jetbrains.compose.resources.StringResource,
+    emptyIcon: ImageVector,
     failed: org.jetbrains.compose.resources.StringResource? = null,
     moreFailed: org.jetbrains.compose.resources.StringResource? = null,
+    posts: Boolean = false,
     rows: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     val problem = paged.problem
     when {
-        paged.loading -> item(key = "loading") { LoadingRow() }
-        problem != null -> item(key = "problem") { ProblemRow(problem, retry, context = failed?.let { stringResource(it) }) }
-        paged.items.isEmpty() -> item(key = "empty") {
-            Text(
-                stringResource(empty),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                textAlign = TextAlign.Center,
-                modifier = Modifier.fillMaxWidth().padding(32.dp),
-            )
-        }
+        paged.loading -> item(key = "loading") { if (posts) FeedSkeleton(count = 4) else RowSkeleton() }
+        // The first page's failure and an empty list as every page says them: the shared mark, title and words.
+        problem != null -> item(key = "problem") { ProblemView(problem, retry, context = failed?.let { stringResource(it) }) }
+        paged.items.isEmpty() -> item(key = "empty") { EmptyState(emptyIcon, stringResource(empty)) }
         else -> rows()
     }
     item(key = "more") {
         val more = paged.moreProblem
         when {
-            paged.loadingMore -> LoadingRow()
+            paged.loadingMore -> if (posts) PostSkeleton() else RowSkeleton(count = 1)
             more != null -> ProblemRow(more, retryMore, context = moreFailed?.let { stringResource(it) })
         }
     }

@@ -66,5 +66,16 @@ class XSignInTest {
         val session = XSignIn.signedIn(XSignIn.signedIn(Session(), first), other)
         assertEquals(listOf("a", "b"), session.accounts.map { it.id })
         assertEquals(listOf(again, other), XSignIn.signedIn(session, again).accounts, "in its place, not added twice")
+        assertNull(XSignIn.replacedId(session, again))
+    }
+
+    @Test
+    fun signingInAgainWithNewCt0ReplacesTheSameHandleInPlace() {
+        val first = XAccount("old-ct0", "Reader", mapOf("Cookie" to "ct0=old-ct0"))
+        val other = XAccount("other-ct0", "other", mapOf("Cookie" to "ct0=other-ct0"))
+        val refreshed = XAccount("new-ct0", "reader", mapOf("Cookie" to "ct0=new-ct0; auth_token=fresh"))
+        val session = XSignIn.signedIn(XSignIn.signedIn(Session(), first), other)
+        assertEquals("old-ct0", XSignIn.replacedId(session, refreshed))
+        assertEquals(listOf(refreshed, other), XSignIn.signedIn(session, refreshed).accounts)
     }
 }

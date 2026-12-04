@@ -3,6 +3,7 @@
 <resources>
     <string name="settings_avatar_title">あなたのアバター</string>
     <string name="settings_avatar_change">タップして左上の画像を変更</string>
+    <string name="settings_avatar_change_desktop">クリックして左上の画像を変更</string>
     <string name="settings_avatar_description">左上とドロワーに表示する画像 — この端末だけに保存されます</string>
     <string name="settings_avatar_choose">端末から選ぶ</string>
     <string name="settings_avatar_from_account">Xのプロフィール写真を使う</string>
@@ -10,4 +11,22 @@
     <string name="settings_avatar_clear">モノグラムを使う</string>
     <string name="settings_diagnostics_recent_reads">最近の読み込み処理</string>
     <string name="settings_diagnostics_sign_in_broken">ログインが無効になったようです。%1$s まで休止します</string>
+    <string name="settings_diagnostics_locked">Xでアカウントがロックされているようです（%1$sまで休止）</string>
+    <string name="settings_diagnostics_paused">X がリクエストを自動化と判断しました。%1$s まで休止</string>
+    <string name="home_notice_signed_out">%1$s はサインアウトしているようです。もう一度サインインしてください</string>
+    <string name="home_notice_reads_paused">X がリクエストを自動化と判断しました。%1$s まで X の読み込みを一時停止します</string>
+    <string name="account_requests_only">フィードでは非表示 · リクエストに使用</string>
+    <string name="home_notice_locked">%1$s は X でロックされているようです — X で確認するかお待ちください</string>
+    <string name="account_recheck_pending">再確認待ち — 再試行して今すぐテスト</string>
+    <string name="account_summary_pool">%1$d件のアカウント · %2$d件正常</string>
+    <string name="account_summary_attention">%1$d件要確認</string>
+    <string name="account_summary_rate_limited">%1$d件レート制限中</string>
+    <string name="account_retry_all">すべて再試行</string>
+    <string name="account_resign_in">再ログイン</string>
+    <string name="account_filter_all">すべて</string>
+    <string name="account_filter_attention">要確認</string>
+    <string name="account_filter_in_feeds">フィード表示</string>
+    <string name="account_filter_hidden">非表示</string>
+    <string name="account_search_hint">アカウントを絞り込む</string>
+    <string name="account_rate_limited_until">レート制限 (%1$d) %2$s まで</string>
 </resources>

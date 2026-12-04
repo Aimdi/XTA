@@ -1,5 +1,8 @@
 package com.aimdi.xtanative.networks.bluesky
 
+import com.aimdi.xtanative.core.feed.Rotation
+import com.aimdi.xtanative.core.x.http.withRequestBudget
+import com.aimdi.xtanative.networks.NetworkFailure
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicInteger
@@ -20,8 +23,12 @@ import kotlinx.coroutines.sync.withPermit
  * then those asked longest ago, so hundreds of imported follows fill in over
  * a few reads instead of hundreds of requests at once. A page read within
  * [ttlMillis] is reused unless the read is forced. An account that fails
- * keeps its last page in the timeline, and makes the next read ask every
- * account again. Everything is forgotten when the client's AppView changes.
+ * keeps its last page in the timeline and is asked again on a later read;
+ * the accounts that answered keep their pages for their ten minutes. A read
+ * shares one budget of time ([Rotation.SOURCE_MILLIS]), each account its
+ * part of it. A 429 stops the read's remaining requests, and every read
+ * until the AppView's `ratelimit-reset` (else [REST_MILLIS]) asks nothing.
+ * Everything is forgotten when the client's AppView changes.
  */
 class BlueskyFollowing(
     private val client: BlueskyClient,
@@ -34,13 +41,17 @@ class BlueskyFollowing(
     private val maxFetches: Int = Bluesky.MAX_ACCOUNTS_PER_LOAD,
     private val ttlMillis: Long = TTL_MILLIS,
 ) {
-    /** A read's timeline, and the first failure among its accounts, which is set even when the others filled the timeline. */
-    data class Result(val posts: List<BlueskyPost>, val error: Throwable?)
+    /**
+     * A read's timeline, and the first failure among its accounts, which is
+     * set even when the others filled the timeline; [failed] counts the
+     * accounts whose last read failed.
+     */
+    data class Result(val posts: List<BlueskyPost>, val error: Throwable?, val failed: Int = 0)
 
     private class Held(val posts: List<BlueskyPost>, val at: Long)
 
-    /** One read: the AppView it reads, whether fresh pages are read again, how many requests it may still make, what failed. */
-    private class Run(val server: String, val era: Int, val refresh: Boolean, val budget: AtomicInteger, val errors: ConcurrentLinkedQueue<Throwable>)
+    /** One read: the AppView it reads, whether fresh pages are read again, how many requests it may still make and until when, what failed. */
+    private class Run(val server: String, val era: Int, val refresh: Boolean, val budget: AtomicInteger, val until: Long, val errors: ConcurrentLinkedQueue<Throwable>)
 
     private val held = ConcurrentHashMap<String, Held>()
     private val attemptedAt = ConcurrentHashMap<String, Long>()
@@ -50,6 +61,10 @@ class BlueskyFollowing(
     @Volatile
     private var appView: String? = null
 
+    /** Until when the AppView asked to be left alone (epoch milliseconds), and the refusal that said so. */
+    @Volatile
+    private var rest: Pair<Long, Throwable>? = null
+
     /** Grows each time the AppView changes, so an answer from before is never kept. */
     @Volatile
     private var era = 0
@@ -58,14 +73,15 @@ class BlueskyFollowing(
     suspend fun read(actors: List<String>, force: Boolean = false): Result {
         val server = enter()
         val ordered = prioritized(actors)
-        val run = Run(server, era, force || ordered.any(failures::containsKey), AtomicInteger(maxFetches), ConcurrentLinkedQueue())
+        val run = Run(server, era, force, AtomicInteger(maxFetches), clock() + Rotation.SOURCE_MILLIS, ConcurrentLinkedQueue())
         val gate = Semaphore(CONCURRENCY)
         val pages = coroutineScope {
             ordered.map { actor -> async { gate.withPermit { page(actor, run) } } }.awaitAll()
         }
         val failed = ordered.filter(failures::containsKey)
-        val posts = pages.flatMap { it.take(Bluesky.POSTS_PER_ACCOUNT) } + failed.flatMap { held[it]?.posts.orEmpty() }
-        return Result(BlueskyTimeline.stabilize(posts), run.errors.peek() ?: failed.firstNotNullOfOrNull { failures[it] })
+        val posts = pages.flatMap { it.take(Bluesky.POSTS_PER_ACCOUNT) }
+        val error = run.errors.peek() ?: resting()?.second ?: failed.firstNotNullOfOrNull { failures[it] }
+        return Result(BlueskyTimeline.stabilize(posts), error, failed.size)
     }
 
     /** As [read], for a group's feed: an error only when nothing at all could be read. */
@@ -93,6 +109,7 @@ class BlueskyFollowing(
             attemptedAt.clear()
             failures.clear()
             requests.clear()
+            rest = null
             era++
             appView = current
         }
@@ -106,14 +123,29 @@ class BlueskyFollowing(
             .thenBy { (if (failures.containsKey(it)) attemptedAt[it] else held[it]?.at) ?: 0L },
     )
 
-    /** What [actor] adds to the timeline: its fresh page, else a new one while the budget lasts, else its last one (or none). */
+    /**
+     * What [actor] adds to the timeline: its fresh page (one that failed since
+     * is not), else a new one while the budget, the read's time and the
+     * AppView's patience last, else its last one (or none).
+     */
     private suspend fun page(actor: String, run: Run): List<BlueskyPost> {
         val kept = held[actor]
         return when {
-            !run.refresh && kept != null && clock() - kept.at <= ttlMillis -> kept.posts
+            !run.refresh && kept != null && !failures.containsKey(actor) && clock() - kept.at <= ttlMillis -> kept.posts
+            resting() != null || clock() >= run.until -> kept?.posts.orEmpty()
             run.budget.getAndDecrement() <= 0 -> kept?.posts.orEmpty()
             else -> fetch(actor, run) ?: kept?.posts.orEmpty()
         }
+    }
+
+    /** The AppView's rest while it lasts. */
+    private fun resting(): Pair<Long, Throwable>? = rest?.takeIf { clock() < it.first }
+
+    /** After a 429: no request until the AppView's reset, within [MIN_REST_MILLIS]..[MAX_REST_MILLIS], else [REST_MILLIS]. */
+    private fun restAfter(error: Throwable) {
+        val now = clock()
+        val asked = (error as? NetworkFailure)?.retryAt?.toEpochMilli()?.minus(now)?.coerceIn(MIN_REST_MILLIS, MAX_REST_MILLIS)
+        rest = (now + (asked ?: REST_MILLIS)) to error
     }
 
     /** The account's page, or null when it failed (recorded, so the next read asks again). */
@@ -122,7 +154,9 @@ class BlueskyFollowing(
         attemptedAt[actor] = clock()
         return try {
             check(client.baseUrl == run.server) { "Bluesky AppView changed" }
-            val posts = client.authorFeed(actor, limit = Bluesky.POSTS_PER_ACCOUNT, filter = filter).items
+            val posts = withRequestBudget(memberMillis, "Bluesky $actor") {
+                client.authorFeed(actor, limit = Bluesky.POSTS_PER_ACCOUNT, filter = filter).items
+            }
             if (era != run.era) return posts
             if (requests[actor] != request) return held[actor]?.posts ?: posts
             held[actor] = Held(posts, clock())
@@ -132,15 +166,24 @@ class BlueskyFollowing(
             throw cancelled
         } catch (error: Exception) {
             if (era == run.era && requests[actor] == request) failures[actor] = error
+            if (era == run.era && BlueskyErrorKind.of(error) == BlueskyErrorKind.RATE_LIMITED) restAfter(error)
             run.errors += error
             null
         }
     }
 
-    private companion object {
-        const val CONCURRENCY = 2
+    /** One account's part of a read's time. */
+    private val memberMillis = Rotation.memberBudgetMillis(maxFetches, CONCURRENCY)
+
+    companion object {
+        private const val CONCURRENCY = 2
+
+        /** How long a 429 without a reset time keeps every read off the AppView: its rate-limit windows are five minutes. */
+        const val REST_MILLIS = 5 * 60 * 1000L
+        private const val MIN_REST_MILLIS = 10_000L
+        private const val MAX_REST_MILLIS = 30 * 60 * 1000L
 
         /** How long an account's page is reused: the tab, the home timeline and every group read the same accounts. */
-        const val TTL_MILLIS = 10 * 60 * 1000L
+        private const val TTL_MILLIS = 10 * 60 * 1000L
     }
 }

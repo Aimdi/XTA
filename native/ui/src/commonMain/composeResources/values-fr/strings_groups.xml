@@ -7,7 +7,6 @@
     <string name="groups_ai_fallback">L’IA n’a pas fourni de résultat exploitable. Les suggestions locales sont affichées.</string>
     <string name="groups_antennas">Antennes</string>
     <string name="groups_are_you_sure">Êtes-vous sûr ?</string>
-    <string name="groups_batch_progress">Lots vérifiés : %1$d/%2$d</string>
     <string name="groups_broken_found">Ces comptes n'existent plus :</string>
     <string name="groups_catch_up_end">C'est tout depuis votre dernière lecture de ce fil.</string>
     <string name="groups_catch_up_incomplete">Vous avez atteint des publications déjà lues, mais tout ce qui se trouve entre les deux n'a pas pu être chargé : il peut y en avoir davantage au-dessus.</string>
@@ -24,6 +23,7 @@
     <string name="groups_columns">Colonnes</string>
     <string name="groups_combine_clear">Effacer</string>
     <string name="groups_combine_hint">Maintenez un groupe pour le lire avec celui-ci</string>
+    <string name="groups_combine_hint_desktop">Clic droit sur un groupe pour le lire avec celui-ci</string>
     <string name="groups_combined_count">%1$d autres lus en même temps</string>
     <string name="groups_compact">Compact</string>
     <string name="groups_content_default">Par défaut</string>
@@ -40,6 +40,7 @@
     <string name="groups_deck_pin">Épingler au deck</string>
     <string name="groups_deck_unpin">Retirer du deck</string>
     <string name="groups_delete">Supprimer</string>
+    <string name="groups_edit">Modifier le groupe</string>
     <string name="groups_delete_confirm">Voulez-vous vraiment supprimer le groupe d'abonnement %1$s ?</string>
     <string name="groups_engagement">Engagement</string>
     <string name="groups_engagement_description">Masquez les publications ayant moins de likes ou de reposts que le seuil choisi.</string>
@@ -114,6 +115,7 @@
     <string name="groups_no_results">Aucun résultat</string>
     <string name="groups_no_subscriptions">Aucun abonnement. Essayez d'en rechercher ou d'en importer !</string>
     <string name="groups_none_description">Les groupes mélangent des abonnements en fils personnalisés. Appui long pour modifier un groupe.</string>
+    <string name="groups_none_description_desktop">Les groupes mélangent des abonnements en fils personnalisés. Clic droit sur un groupe pour le modifier.</string>
     <string name="groups_none_yet">Aucun groupe pour l’instant</string>
     <string name="groups_not_all_posts">Remarque : en raison d'une limitation de Twitter, tous les tweets peuvent ne pas être inclus</string>
     <string name="groups_ok">OK</string>
@@ -152,6 +154,7 @@
     <string name="groups_sheet_search_or_create">Rechercher ou créer</string>
     <string name="groups_show_in_main_feed">Afficher dans le fil principal</string>
     <string name="groups_skip">Passer</string>
+    <string name="groups_some_not_loaded">Certaines publications n'ont pas pu être chargées</string>
     <string name="groups_some_unchecked">Certains comptes n'ont pas pu être vérifiés et ont été conservés.</string>
     <string name="groups_sort_ai">Trier avec l’IA</string>
     <string name="groups_sort_ai_note">Rangé avec votre fournisseur d'IA.</string>

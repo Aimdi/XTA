@@ -2,6 +2,7 @@ package com.aimdi.xtanative.store.settings
 
 import com.aimdi.xtanative.store.StoreDir
 import java.io.IOException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -24,7 +26,7 @@ import kotlinx.serialization.json.put
  * The settings on disk, in one file of the store. The file is read on first
  * use and XTA's launch steps ([SettingsMigrations]) run then, as they do at
  * every XTA launch; each change is written whole and reaches every observer.
- * A file that cannot be read is kept as `settings.json.unreadable`.
+ * A file that cannot be read is first copied aside to `settings.json.unreadable-<millis>`.
  */
 class SettingsStore(private val dir: StoreDir) {
     private val file = dir.file(FILE)
@@ -34,9 +36,16 @@ class SettingsStore(private val dir: StoreDir) {
     /** Null until the file has been read. */
     val state: StateFlow<Settings?> = current.asStateFlow()
 
-    /** The settings, read on first collection, then each change. */
+    /**
+     * The settings, read on first collection, then each change. While the
+     * file cannot be read it gives nothing rather than ending its collector:
+     * the start says why ([load] throws).
+     */
     val settings: Flow<Settings> = flow {
-        load()
+        try {
+            load()
+        } catch (_: IOException) {
+        }
         emitAll(current.filterNotNull())
     }
 
@@ -56,10 +65,16 @@ class SettingsStore(private val dir: StoreDir) {
         update { it.without(pref) }
     }
 
-    /** The settings changed by [transform], written and announced only when something did change. */
+    /**
+     * The settings changed by [transform], written and announced only when
+     * something did change. The change and its encoding run off the caller's
+     * (often the window's) thread; changes still land in the order they were asked.
+     */
     suspend fun update(transform: (Settings) -> Settings): Settings = mutex.withLock {
-        val before = loaded()
-        transform(before).also { after -> if (after != before) save(after) }
+        withContext(Dispatchers.Default) {
+            val before = loaded()
+            transform(before).also { after -> if (after != before) save(after) }
+        }
     }
 
     /** A backup's settings section applied as XTA applies it, then XTA's launch steps, as its next launch would run them. */
@@ -73,10 +88,16 @@ class SettingsStore(private val dir: StoreDir) {
     private suspend fun loaded(): Settings {
         current.value?.let { return it }
         val text = file.read()
-        val stored = text?.let(::decode)
-        if (text != null && stored == null) dir.file("$FILE.unreadable").write(text)
+        val stored = withContext(Dispatchers.Default) { text?.let(::decode) }
+        if (text != null && stored == null) file.keepUnreadable()
         val migrated = SettingsMigrations.apply(stored ?: Settings(), firstLaunch = text == null)
-        if (migrated != stored) file.write(encode(migrated))
+        // Like [save]: what cannot be written (a full disk, a folder the reader cannot write) is kept for this run.
+        if (migrated != stored) {
+            try {
+                file.write(encode(migrated))
+            } catch (_: IOException) {
+            }
+        }
         current.value = migrated
         return migrated
     }

@@ -161,6 +161,37 @@ class EhClientTest {
     }
 
     @Test
+    fun aBanParksEveryReadUntilItEndsWithoutAskingTheSite() = runBlocking<Unit> {
+        var now = 1_000_000L
+        var banned = true
+        val site = FakeEh { XResponse(200, if (banned) fixture("banned.html") else imageHtml) }
+        val client = EhClient(site, clock = { now }) { account }
+
+        val first = assertFailsWith<EhException> { client.imagePage(9, "tok", 1) }
+        val until = now + (59 * 60 + 49) * 1000L
+        assertEquals(until, first.bannedUntil, "the ban page's own time")
+        assertEquals(until, client.bannedUntil)
+        assertEquals(1, site.asked.size)
+
+        banned = false
+        val parked = listOf<suspend () -> Unit>({ client.frontPage() }, { client.imagePage(9, "tok", 2) }, { client.galleryMeta(9, "tok") })
+        parked.forEach { read -> assertEquals(EhErrorKind.BANNED, assertFailsWith<EhException> { read() }.kind) }
+        assertTrue(client.suggestTags("glasses").isEmpty())
+        assertEquals(1, site.asked.size, "nothing asked while the ban lasts")
+
+        now = until
+        assertEquals("https://cdn.example/page.webp", client.imagePage(9, "tok", 2).imageUrl)
+        assertNull(client.bannedUntil)
+        assertEquals(2, site.asked.size)
+    }
+
+    @Test
+    fun aBanPageWithoutItsTimeIsWaitedOutForAnHour() = runBlocking<Unit> {
+        val client = EhClient(site("<p>This IP address has been banned</p>"), clock = { 5L }) { account }
+        assertEquals(5L + EhClient.DEFAULT_BAN_MILLIS, assertFailsWith<EhException> { client.frontPage() }.bannedUntil)
+    }
+
+    @Test
     fun aGalleryBehindTheContentWarningSaysSoAndAnyOtherPageThatDoesNotReadIsABadResponse() = runBlocking<Unit> {
         val warned = assertFailsWith<EhException> { client(site(fixture("content_warning.html")), account.copy(adultConsent = false)).galleryDetail(9, "tok") }
         assertEquals(EhErrorKind.CONTENT_WARNING, warned.kind)

@@ -2,7 +2,6 @@ package com.aimdi.xtanative.networks.stocks
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.x.http.XResponse
-import java.time.Duration
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -45,7 +44,7 @@ class QuoteCachesTest {
 
     private fun cache(picks: Map<String, TickerInstrument> = emptyMap(), kept: MutableList<Map<String, TickerInstrument>> = mutableListOf(), respond: suspend (HttpUrl) -> XResponse): Pair<TickerQuoteCache, FakeHttp> {
         val http = FakeHttp(respond)
-        val client = TickerClient(http, coinSources = emptyList(), health = PriceSourceHealth(), retryWait = Duration.ZERO)
+        val client = TickerClient(http, coinSources = emptyList(), health = PriceSourceHealth())
         return TickerQuoteCache(client, picks, onPicks = { kept.add(it) }, now = { clock }) to http
     }
 
@@ -186,32 +185,5 @@ class QuoteCachesTest {
         cache.restore(mapOf("ETH" to TickerInstrument.STOCK))
         cache.ensure(listOf("ETH", "AAPL"))
         assertEquals(asked + 1, http.asked.size, "only ETH is asked for again")
-    }
-
-    @Test
-    fun aRowsRetryAsksAtOnceThoughTheLookupJustFailedAndTheHostRests() = runBlocking {
-        var busy = true
-        val (cache, http) = cache { url -> if (busy) answer("", 429) else dayChart(url.symbol) }
-        cache.ensure(listOf("AAPL"))
-        assertEquals(setOf("AAPL"), cache.quotes.value.failed)
-        val asked = http.asked.size
-        cache.ensure(listOf("AAPL"))
-        assertEquals(asked, http.asked.size, "the feed does not ask again for what just failed")
-
-        busy = false
-        cache.refresh(listOf("AAPL"))
-        assertEquals(asked + 1, http.asked.size, "Retry is asked of the host, not answered from memory")
-        assertTrue(cache.quotes.value.failed.isEmpty())
-        assertEquals(setOf("AAPL"), cache.quotes.value.quotes.keys)
-    }
-
-    @Test
-    fun whileTheHostRestsOtherSymbolsFailWithoutBeingAskedFor() = runBlocking {
-        val (cache, http) = cache { answer("", 503) }
-        cache.ensure(listOf("AAPL"))
-        val asked = http.asked.size
-        cache.ensure(listOf("MSFT", "NVDA"))
-        assertEquals(asked, http.asked.size, "a refusal does not hammer the host")
-        assertEquals(setOf("AAPL", "MSFT", "NVDA"), cache.quotes.value.failed)
     }
 }

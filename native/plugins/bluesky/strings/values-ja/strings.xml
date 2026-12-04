@@ -149,4 +149,7 @@
     <string name="in_home_feed_description">フォロー中の Bluesky アカウントの投稿を「フォロー中」と「おすすめ」に混ぜます</string>
     <string name="media">メディア</string>
     <string name="search_more">検索結果をさらに読み込む</string>
+    <plurals name="accounts_failed">
+        <item quantity="other">%1$d 件のアカウントを読み込めませんでした</item>
+    </plurals>
 </resources>

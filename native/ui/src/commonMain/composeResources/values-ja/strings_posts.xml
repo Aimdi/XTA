@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">凍結済みアカウント</string>
     <string name="posts_add_to_group">グループに追加</string>
+    <string name="posts_copy_text">テキストをコピー</string>
     <string name="posts_article_on_x">X の記事</string>
     <string name="posts_boosts">リポスト</string>
     <string name="posts_collapse">折りたたむ</string>
     <string name="posts_expand">展開</string>
-    <string name="posts_hide_all">投稿を非表示</string>
-    <string name="posts_hide_all_description">このユーザーの投稿をフィードに表示しません。この端末だけの設定です。プロフィールは引き続き読めます。</string>
-    <string name="posts_hide_from">@%1$s の投稿を非表示</string>
     <string name="posts_link_more">同じリンクを含む他の投稿: %1$d</string>
     <string name="posts_community">コミュニティ</string>
     <string name="posts_community_notes">コミュニティノート</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">ブックマーク</string>
     <string name="posts_filter_broadcasts">配信</string>
     <string name="posts_filter_likes">いいね</string>
+    <string name="posts_filter_own_posts">本人のツイート</string>
     <string name="posts_filter_photos">写真</string>
-    <string name="posts_filter_posts">ツイート</string>
     <string name="posts_filter_reposts">リツイート</string>
     <string name="posts_filter_videos">動画</string>
     <string name="posts_filters">フィルタ</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">オフ</string>
     <string name="posts_quotes">引用</string>
     <string name="posts_replies_missing">返信を読み込めませんでした</string>
+    <string name="posts_no_replies_yet">まだ返信はありません</string>
     <string name="posts_replying_to">返信：</string>
     <string name="posts_reposted">%1$sがリツイート %2$s</string>
     <string name="posts_reposted_by">リポストした人</string>
     <string name="posts_retry">再試行</string>
-    <string name="posts_retweets">リツイート</string>
     <string name="posts_scroll_to_top">一番上までスクロール</string>
     <string name="posts_sensitive_always">センシティブなメディアを常に表示</string>
     <string name="posts_sensitive_show">表示</string>
     <string name="posts_show_additional_replies">他の返信を表示</string>
-    <string name="posts_show_from">@%1$s の投稿を表示</string>
     <string name="posts_show_more"> 
 Click to show more..</string>
     <string name="posts_show_original">元の投稿を表示</string>
@@ -101,6 +98,7 @@ Click to show more..</string>
     <string name="posts_verified_organization">認証済みの組織</string>
     <string name="posts_view_quoted">引用ポストを表示</string>
     <string name="posts_zen_replies">返信を表示するにはコメントボタンを長押ししてください</string>
+    <string name="posts_zen_replies_desktop">返信を表示するにはコメントボタンを右クリックしてください</string>
     <plurals name="posts_views_count">
         <item quantity="other">%1$s件の表示</item>
     </plurals>
@@ -122,6 +120,15 @@ Click to show more..</string>
     <string name="posts_unable_to_load_the_next_page_of_replies">返信の次のページ読み込みに失敗しました</string>
     <string name="posts_unable_to_load_who_retweeted">このツイートをリツイートした人を読み込めませんでした</string>
     <string name="posts_unable_to_load_more_retweets">このツイートをリツイートした人をさらに読み込めませんでした</string>
+    <string name="posts_muted_reason">ミュート中: %1$s</string>
+    <string name="posts_muted_show">表示</string>
+    <string name="posts_mute_account">@%1$s をミュート</string>
+    <string name="posts_unmute_account">@%1$s のミュートを解除</string>
+    <string name="posts_mute_word">単語をミュート…</string>
+    <string name="posts_mute_word_title">単語やフレーズをミュート</string>
+    <string name="posts_mute_confirm">ミュート</string>
+    <string name="posts_export_markdown">Markdown で保存…</string>
+    <string name="posts_export_html">印刷用ページとして保存…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="other">%1$d件の返信を非表示中</item>
     </plurals>

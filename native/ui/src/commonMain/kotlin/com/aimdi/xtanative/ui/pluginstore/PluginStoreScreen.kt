@@ -1,10 +1,11 @@
 package com.aimdi.xtanative.ui.pluginstore
 
+import com.aimdi.xtanative.ui.common.destructiveTextColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -24,9 +25,8 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
@@ -40,9 +40,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -71,7 +71,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -89,12 +88,12 @@ import com.aimdi.xtanative.pluginhost.PluginStatus
 import com.aimdi.xtanative.pluginhost.PluginStoreState
 import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.SearchPillShape
+import com.aimdi.xtanative.ui.common.RowSkeleton
+import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.common.dialogDefault
-import com.aimdi.xtanative.ui.common.searchPillColors
 import com.aimdi.xtanative.ui.feed.ProvenanceColors
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.cancel
@@ -138,6 +137,7 @@ import com.aimdi.xtanative.ui.generated.resources.plugin_store
 import com.aimdi.xtanative.ui.generated.resources.plugin_store_empty
 import com.aimdi.xtanative.ui.generated.resources.plugin_store_no_results
 import com.aimdi.xtanative.ui.generated.resources.plugin_store_search
+import com.aimdi.xtanative.ui.generated.resources.saved_clear_search
 import com.aimdi.xtanative.ui.generated.resources.plugin_store_show_private
 import com.aimdi.xtanative.ui.generated.resources.plugin_uninstall
 import com.aimdi.xtanative.ui.generated.resources.plugin_uninstall_confirm
@@ -149,15 +149,25 @@ import com.aimdi.xtanative.ui.generated.resources.retry
 import com.aimdi.xtanative.ui.generated.resources.settings
 import com.aimdi.xtanative.ui.generated.resources.settings_show_as_tab
 import com.aimdi.xtanative.ui.home.FindsWithKeys
+import com.aimdi.xtanative.ui.post.KeyedMenuRows
 import com.aimdi.xtanative.ui.home.MicroblogGroupingRow
+import com.aimdi.xtanative.ui.home.isFrameRoot
 import com.aimdi.xtanative.ui.home.rememberLeaveField
 import com.aimdi.xtanative.ui.plugins.MessageText
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.currentLanguage
+import com.aimdi.xtanative.ui.saved.KeepNotice
+import com.aimdi.xtanative.ui.saved.KeepNotices
+import com.aimdi.xtanative.ui.settings.SETTINGS_MAX_WIDTH
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import java.text.NumberFormat
 import java.util.Locale
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -174,8 +184,10 @@ fun PluginStoreScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onSettings: 
     val running by plugins.running.collectAsStateWithLifecycle()
     val pins by plugins.stripPins.collectAsStateWithLifecycle(emptyList())
     val problems by plugins.startProblems.collectAsStateWithLifecycle()
-    val settings by LocalGraph.current.settings.state.collectAsStateWithLifecycle()
+    val graph = LocalGraph.current
+    val settings by graph.settings.state.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
+    val language = currentLanguage()
     var confirming by remember { mutableStateOf<PluginState?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
     val locale = currentLocale()
@@ -201,7 +213,9 @@ fun PluginStoreScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onSettings: 
 
     PluginScaffold(
         title = stringResource(Res.string.plugin_store),
-        onBack = onBack,
+        // Beside the desktop frame's navigation, which led here, no Back of its own (Esc still goes back).
+        onBack = if (isFrameRoot()) null else onBack,
+        column = STORE_COLUMN,
         actions = {
             ShowPrivateMenu(store.showPrivate) { show -> scope.launch { plugins.showPrivate(show) } }
             IconTip(stringResource(Res.string.retry)) { IconButton(onClick = { scope.launch { plugins.manager.refresh() } }, enabled = !store.catalogue.refreshing) {
@@ -212,7 +226,7 @@ fun PluginStoreScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onSettings: 
         val actions = StoreActions(
             open = onOpen,
             settings = onSettings,
-            install = { id -> scope.launch { plugins.install(id) } },
+            install = { id -> scope.launch { if (plugins.install(id)) offerPlaces(plugins, id, language) { graph.settings.state.value } } },
             update = { id -> scope.launch { plugins.manager.update(id) } },
             cancel = plugins.manager::cancel,
             uninstall = { state -> confirming = state },
@@ -232,7 +246,10 @@ fun PluginStoreScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onSettings: 
         ) {
             WithReadingColumn(PaddingValues(bottom = padding.calculateBottomPadding() + 24.dp), list) { column -> LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
                 item(key = "search") { StoreSearchField(query, Modifier.focusRequester(searchFocus)) { query = it } }
-                if (store.catalogue.refreshing) item(key = "refreshing") { LinearProgressIndicator(Modifier.fillMaxWidth()) }
+                // The first read of the catalogue, nothing at hand yet: rows taking shape rather than a bar over an empty page.
+                if (store.catalogue.refreshing) item(key = "refreshing") {
+                    if (store.installed.isEmpty() && store.onOffer.isEmpty()) RowSkeleton(picture = RoundedCornerShape(8.dp), pictureSize = 28.dp) else LinearProgressIndicator(Modifier.fillMaxWidth())
+                }
                 if (store.catalogue.unreachable && !store.catalogue.refreshing) {
                     item(key = "unreachable") { Unreachable(store.catalogue.fetchedAt != null) { scope.launch { plugins.manager.refresh() } } }
                 }
@@ -251,8 +268,11 @@ fun PluginStoreScreen(onBack: () -> Unit, onOpen: (String) -> Unit, onSettings: 
                 // XTA's "Group microblogging services", one line under the plugins it is about, unless the search leaves it out.
                 if (grouping) item(key = "group-microblogging") { MicroblogGroupingRow(detailed = false) }
                 available(offer, locale, actions, availableOpen) { availableOpen = !availableOpen }
-                // Only a catalogue that was read can say nothing is on offer.
-                if (store.installed.isEmpty() && store.onOffer.isEmpty() && !store.catalogue.refreshing && !store.catalogue.unreachable) {
+                // Only a catalogue that was read can say nothing is on offer; one whose plugins are all private leads to them.
+                val read = !store.catalogue.refreshing && !store.catalogue.unreachable
+                if (read && store.onOffer.isEmpty() && store.privateHidden && query.isBlank()) {
+                    item(key = "private-hidden") { PrivateHidden(nothingInstalled = store.installed.isEmpty()) { scope.launch { plugins.showPrivate(true) } } }
+                } else if (store.installed.isEmpty() && store.onOffer.isEmpty() && read) {
                     item(key = "empty") { MessageText(stringResource(Res.string.plugin_store_empty)) }
                 }
             } }
@@ -285,8 +305,8 @@ private fun StoreColumn(refreshing: Boolean, onRefresh: () -> Unit, modifier: Mo
     }
 }
 
-/** XTA's kSettingsContentWidth. */
-private val STORE_COLUMN = 720.dp
+/** XTA's kSettingsContentWidth, as the app's own settings pages. */
+private val STORE_COLUMN = SETTINGS_MAX_WIDTH
 
 /** Scrolls [list] to a plugin whose install has just ended, as [StoreRows] says, among the installed plugins [shown]. */
 @Composable
@@ -318,22 +338,56 @@ private fun storeMatching(query: String, running: List<RunningPlugin>, locale: L
     }
 }
 
-/** XTA's "Search plugins": a pill above the list, filtering it as it is typed in. */
+/** XTA's "Search plugins": a pill above the list, filtering it as it is typed in, with a cross that empties it as Esc does. */
 @Composable
 private fun StoreSearchField(query: String, modifier: Modifier, onQuery: (String) -> Unit) {
     val leaveField = rememberLeaveField()
-    TextField(
+    SearchField(
         value = query,
         onValueChange = onQuery,
-        singleLine = true,
-        placeholder = { Text(stringResource(Res.string.plugin_store_search)) },
-        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        keyboardActions = KeyboardActions(onSearch = { leaveField() }),
-        shape = SearchPillShape,
-        colors = searchPillColors(),
+        placeholder = stringResource(Res.string.plugin_store_search),
+        onSearch = leaveField,
+        trailing = {
+            if (query.isNotEmpty()) {
+                val clear = stringResource(Res.string.saved_clear_search)
+                IconTip(clear) { IconButton(onClick = { onQuery("") }) { Icon(Icons.Filled.Close, clear, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp)) } }
+            }
+        },
         modifier = modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp),
     )
+}
+
+/**
+ * Once plugin [id] is installed and running, with a page for Home: a notice
+ * offering what its menu here offers, so it is found again, on a tap: its
+ * tab (a row of the desktop's column) and its pin beside For you, each
+ * while it is not there yet. Nothing for a plugin with no page for Home.
+ */
+private suspend fun offerPlaces(plugins: AppPlugins, id: String, language: String, settings: () -> Settings?) {
+    val running = withTimeoutOrNull(START_WAIT_MS) { plugins.running.first { list -> list.any { it.plugin.id == id } } }
+        ?.firstOrNull { it.plugin.id == id } ?: return
+    if (running.plugin.homeTab == null) return
+    val tab = settings().tabOf(id) == false
+    val pin = id !in plugins.stripPins.first()
+    if (!tab && !pin) return
+    val name = runCatching { running.plugin.title(language) }.getOrDefault(id)
+    KeepNotices.show(
+        KeepNotice.PluginInstalled(
+            name,
+            showAsTab = { place { plugins.showAsTab(id, true) } }.takeIf { tab },
+            pin = { place { plugins.pinOnStrip(id, true) } }.takeIf { pin },
+        ),
+    )
+}
+
+/** How long an installed plugin is waited for to start before its notice is left out. */
+private const val START_WAIT_MS = 10_000L
+
+/** Where a notice's choice is written: it outlives the store, which the reader may have left. */
+private val Placing = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+
+private fun place(write: suspend () -> Unit) {
+    Placing.launch { write() }
 }
 
 /** What an installed plugin's menu ticks: its pin on Home's strip, and its tab on Home's bar (null when it has none to show). */
@@ -470,6 +524,7 @@ private fun InstalledRow(shown: InstalledPlugin, plugins: AppPlugins, locale: Lo
 private fun AvailableRow(state: PluginState, locale: Locale, actions: StoreActions) {
     val name = state.name(locale)
     val status = state.status
+    val installs = StoreRows.offerInstalls(status)
     Column(Modifier.fillMaxWidth()) {
         StoreTile(
             leading = { StoreMark(null, name, state.id) },
@@ -480,13 +535,12 @@ private fun AvailableRow(state: PluginState, locale: Locale, actions: StoreActio
                 }
                 offerStatus(status, locale)?.let { StatusLine(it, failed = status is PluginStatus.Failed) }
             },
-            onClick = null,
+            onClick = if (installs) ({ actions.install(state.id) }) else null,
             inline = true,
         ) {
-            when (status) {
-                is PluginStatus.Downloading -> TextButton(onClick = { actions.cancel(state.id) }) { Text(stringResource(Res.string.cancel)) }
-                PluginStatus.Installing, is PluginStatus.NeedsNewerApp -> Unit
-                else -> TextButton(onClick = { actions.install(state.id) }) { Text(stringResource(Res.string.plugin_install)) }
+            when {
+                status is PluginStatus.Downloading -> TextButton(onClick = { actions.cancel(state.id) }) { Text(stringResource(Res.string.cancel)) }
+                installs -> TextButton(onClick = { actions.install(state.id) }) { Text(stringResource(Res.string.plugin_install)) }
             }
         }
         Progress(status)
@@ -669,7 +723,7 @@ private fun InstalledMenu(
         IconTip(stringResource(Res.string.plugin_more_options)) { IconButton(onClick = { open = true }) {
             Icon(Icons.Filled.MoreVert, stringResource(Res.string.plugin_more_options), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
         } }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) { KeyedMenuRows {
             // A box has no room for these: its version, what it keeps and its settings are said and reached here.
             if (info.isNotEmpty()) {
                 Column(Modifier.padding(horizontal = 12.dp, vertical = 8.dp)) {
@@ -713,7 +767,7 @@ private fun InstalledMenu(
                     onUninstall()
                 },
             )
-        }
+        } }
     }
 }
 
@@ -722,7 +776,7 @@ private fun ShowPrivateMenu(showPrivate: Boolean, onChange: (Boolean) -> Unit) {
     var open by remember { mutableStateOf(false) }
     Box {
         IconTip(stringResource(Res.string.plugin_more_options)) { IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, stringResource(Res.string.plugin_more_options)) } }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+        DropdownMenu(expanded = open, onDismissRequest = { open = false }) { KeyedMenuRows {
             DropdownMenuItem(
                 text = { Text(stringResource(Res.string.plugin_store_show_private)) },
                 onClick = {
@@ -731,7 +785,20 @@ private fun ShowPrivateMenu(showPrivate: Boolean, onChange: (Boolean) -> Unit) {
                 },
                 trailingIcon = { Checkbox(checked = showPrivate, onCheckedChange = null) },
             )
-        }
+        } }
+    }
+}
+
+/**
+ * Nothing else on offer while the catalogue's private plugins are hidden: the
+ * store's empty line, where nothing is installed either, over the menu's own
+ * Show private plugins as a button.
+ */
+@Composable
+private fun PrivateHidden(nothingInstalled: Boolean, onShow: () -> Unit) {
+    Column(Modifier.fillMaxWidth().padding(vertical = if (nothingInstalled) 0.dp else 16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        if (nothingInstalled) MessageText(stringResource(Res.string.plugin_store_empty))
+        OutlinedButton(onClick = onShow) { Text(stringResource(Res.string.plugin_store_show_private)) }
     }
 }
 
@@ -743,7 +810,7 @@ private fun UninstallDialog(name: String, onConfirm: () -> Unit, onDismiss: () -
         title = { Text(stringResource(Res.string.plugin_uninstall_confirm, name)) },
         text = { Text(stringResource(Res.string.plugin_uninstall_confirm_detail)) },
         confirmButton = {
-            TextButton(onClick = onConfirm) { Text(stringResource(Res.string.plugin_uninstall), color = MaterialTheme.colorScheme.error) }
+            TextButton(onClick = onConfirm, colors = destructiveTextColors()) { Text(stringResource(Res.string.plugin_uninstall)) }
         },
         dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.cancel)) } },
     )

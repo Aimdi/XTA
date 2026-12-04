@@ -121,4 +121,12 @@
     <string name="add_to_group">أضف إلى المجموعة</string>
     <string name="in_home_feed">إظهار في الصفحة الرئيسية</string>
     <string name="in_home_feed_description">يدمج منشورات حسابات الفديفيرس التي تتابعها في \"المتابَعون\" و\"لك\"</string>
+    <plurals name="accounts_failed">
+        <item quantity="zero">تعذّر تحميل %1$d حساب</item>
+        <item quantity="one">تعذّر تحميل حساب واحد</item>
+        <item quantity="two">تعذّر تحميل حسابَين</item>
+        <item quantity="few">تعذّر تحميل %1$d حسابات</item>
+        <item quantity="many">تعذّر تحميل %1$d حسابًا</item>
+        <item quantity="other">تعذّر تحميل %1$d حساب</item>
+    </plurals>
 </resources>

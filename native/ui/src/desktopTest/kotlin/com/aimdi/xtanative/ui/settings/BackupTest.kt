@@ -21,6 +21,7 @@ import com.aimdi.xtanative.store.backup.FeedFilterRow
 import com.aimdi.xtanative.store.backup.GroupMemberRow
 import com.aimdi.xtanative.store.backup.GroupRow
 import com.aimdi.xtanative.store.backup.LikedPostRow
+import com.aimdi.xtanative.store.backup.LocalBackupKind
 import com.aimdi.xtanative.store.backup.LocalMarkRow
 import com.aimdi.xtanative.store.backup.LocalPostMediaRow
 import com.aimdi.xtanative.store.backup.LocalPostRow
@@ -427,26 +428,6 @@ class DeviceBackupTest {
         assertEquals("stays", other.profileNotes.of("9")?.note, "a note replaces the one on its profile, as XTA's import does")
         assertTrue(other.profileFilters.filters().repostsHidden("42"))
         assertTrue(other.profileFilters.filters().repliesHidden("7"))
-        assertFalse(BackupKeys.HIDDEN_ACCOUNT_FILTERS in exported.toJson().keys, "no account is hidden: the file is XTA's, key for key")
-    }
-
-    @Test
-    fun theAccountsHiddenAltogetherGoOutAndComeBackAndAnOlderBackupLeavesThemAlone(): Unit = runBlocking {
-        val graph = AppGraph(dir, flowOf(true), "test")
-        graph.profileFilters.setAllHidden("42", "Tommy", true)
-        val exported = BackupDocument.parse(DeviceBackup(graph).export(ExportChoice(filters = true)))!!
-        assertEquals(listOf(FeedFilterRow("42", "tommy")), exported.hiddenAccountFilters)
-        assertNull(BackupDocument.parse(DeviceBackup(graph).export(ExportChoice(filters = false)))!!.hiddenAccountFilters)
-
-        val other = AppGraph(File(dir, "other"), flowOf(true), "test")
-        other.profileFilters.setAllHidden("9", "Maya", true)
-        DeviceBackup(other).restore(exported, includeReadPositions = false)
-        assertEquals(mapOf("9" to "maya", "42" to "tommy"), other.profileFilters.filters().hiddenAll, "added to the accounts hidden here, as the other filters are")
-
-        DeviceBackup(other).restore(backup(), includeReadPositions = false)
-        assertEquals(setOf("9", "42"), other.profileFilters.filters().hiddenAll.keys, "a backup from before the key hides and shows no one")
-        assertTrue(other.profileFilters.filters().repostsHidden("1"), "while its own filters come in")
-        assertNull(BackupRestore.hiddenAccounts(listOf(FeedFilterRow("9", "maya")), backup()))
     }
 
     @Test
@@ -499,6 +480,35 @@ class DeviceBackupTest {
         graph.pluginBackups.attach(listOf(bluesky.section, reddit.section))
         assertEquals("up", reddit.text, "installed, a plugin gets what was kept for it")
         assertNull(graph.kept.get().pluginSections, "which is kept no more: uninstalling erases it")
+    }
+
+    @Test
+    fun aStoreThatCannotBeReadIsSkippedAndNamedWhileTheOtherSectionsAreRestored(): Unit = runBlocking {
+        val notes = File(dir, "store/saved/notes.json").apply { parentFile.mkdirs(); writeText("{damaged") }
+        val graph = AppGraph(dir, flowOf(true), "test")
+        val skipped = DeviceBackup(graph).restore(backup(), includeReadPositions = true)
+        assertEquals(setOf(BackupCategory.LOCAL_POSTS), skipped)
+        assertEquals("{damaged", notes.readText(), "never written over")
+        assertFalse(graph.localPosts.mediaFile("n1", "m1").exists(), "no file of a note that was not kept")
+        assertEquals("Tech", graph.antennas.load().single().name)
+        assertEquals("met at a conference", graph.profileNotes.of("1")?.note)
+        assertEquals(ReadPosition("c1", null), ReadMarks(graph.feedCache(ReadMarks.key("g1"))).position())
+    }
+
+    @Test
+    fun noDailyCopyIsMadeWhileAStoreCannotBeRead(): Unit = runBlocking {
+        File(dir, "store/saved/notes.json").apply { parentFile.mkdirs(); writeText("{damaged") }
+        val graph = AppGraph(dir, flowOf(true), "test")
+        assertNull(DeviceBackup(graph).snapshot(LocalBackupKind.DAILY))
+        assertNotNull(DeviceBackup(graph).snapshot(LocalBackupKind.BEFORE_RESTORE), "what can be read is still kept before a restore")
+        assertEquals(listOf(LocalBackupKind.BEFORE_RESTORE), graph.localBackups.list().map { it.kind })
+    }
+
+    @Test
+    fun noDailyCopyIsMadeWhileTheSessionIsTheEmptyOneShownInItsPlace(): Unit = runBlocking {
+        File(dir, "session.json").writeText("{damaged")
+        val graph = AppGraph(dir, flowOf(true), "test")
+        assertNull(DeviceBackup(graph).snapshot(LocalBackupKind.DAILY))
     }
 
     @Test

@@ -31,6 +31,7 @@
     <string name="error_not_found">Seda galeriid ei leitud</string>
     <string name="error_response">Sait vastas millegi ootamatuga</string>
     <string name="error_ban">Sait on selle IP-aadressi ajutiselt blokeerinud</string>
+    <string name="error_ban_until">Sait on selle IP-aadressi ajutiselt blokeerinud. XTA ei laadi sealt lehti enne kella %1$s</string>
     <string name="rating">Hinnang %1$s</string>
     <plurals name="pages">
         <item quantity="one">%1$d lehekülg</item>

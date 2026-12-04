@@ -21,6 +21,7 @@
     <string name="error">Itu bukan simbol saham</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Kiriman tentang ticker Anda muncul di bawah. Ketuk untuk memfilter; tekan lama untuk membuka halaman.</string>
+    <string name="feed_hint_desktop">Kiriman tentang ticker Anda muncul di bawah. Klik untuk memfilter; klik kanan untuk membuka halaman.</string>
     <string name="fold_signal_posts">Ciutkan postingan grup sinyal</string>
     <string name="hide">Sembunyikan</string>
     <string name="liquidity">Likuiditas</string>
@@ -34,6 +35,7 @@
     <string name="news">Berita</string>
     <string name="no_price">Tanpa harga</string>
     <string name="no_price_reason">Sumber data tidak memberikan harga</string>
+    <string name="price_stale">Tidak dapat diperbarui, menampilkan harga terakhir</string>
     <string name="no_results">Tidak ada hasil</string>
     <string name="open">Pembukaan</string>
     <string name="open_in_browser">Buka di browser</string>

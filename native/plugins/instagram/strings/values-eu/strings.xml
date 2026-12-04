@@ -65,4 +65,8 @@
     <string name="show_tab">Erakutsi Instagram fitxa</string>
     <string name="show_tab_description">Instagram gehitzen du beheko nabigaziora plugin-a gaituta dagoenean</string>
     <string name="error_hidden">Instagramek ez dio profil hau zure saretik datorren gonbidatu bati erakutsi. Itsatsi cookieak edo kopiatu Threads-etik, edo saiatu berriro geroago.</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Ezin izan da kontu 1 irakurri</item>
+        <item quantity="other">Ezin izan dira %1$d kontu irakurri</item>
+    </plurals>
 </resources>

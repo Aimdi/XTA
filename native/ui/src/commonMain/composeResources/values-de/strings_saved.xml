@@ -47,17 +47,17 @@
     <string name="saved_write_note">Notiz schreiben</string>
     <string name="saved_note_delete_confirm">Diese Notiz löschen?</string>
     <string name="saved_likes_ungrouped">Ohne Gruppe</string>
-    <string name="saved_no_media">Keine Tweets mit Medien aus den letzten 7 Tagen gefunden!</string>
+    <string name="saved_no_media">Keine Beiträge mit Medien aus den letzten 7 Tagen gefunden!</string>
     <string name="saved_empty_search">Keine Beiträge entsprechen deiner Suche</string>
     <string name="saved_empty_likes">Noch keine markierten Beiträge — Herzen bleiben auf diesem Gerät</string>
     <string name="saved_empty_saved">Noch nichts gespeichert — Lesezeichen bleiben auf diesem Gerät</string>
     <string name="saved_empty_folder">Dieser Ordner ist leer</string>
     <string name="saved_empty_notes">Noch keine Notizen. Sie verlassen dieses Gerät nur über Sicherung oder Sync.</string>
     <string name="saved_note_button">Notiz</string>
-    <string name="saved_add_note">Notiz zu diesem gespeicherten Beitrag</string>
+    <string name="saved_add_note">Notiz zu diesem Beitrag</string>
     <string name="saved_edit_note">Notiz bearbeiten</string>
     <string name="saved_new_note">Neue Notiz</string>
-    <string name="saved_too_large">Der gespeicherte Tweet konnte nicht geladen werden, da er zu groß ist. Bitte melde das Problem den Entwicklern.</string>
+    <string name="saved_too_large">Der gespeicherte Beitrag konnte nicht geladen werden, da er zu groß ist. Bitte melde das Problem den Entwicklern.</string>
     <string name="saved_hide">Ausblenden</string>
     <string name="saved_show">Anzeigen</string>
     <plurals name="saved_folder_count">
@@ -122,7 +122,7 @@
     <string name="saved_no_media_file">Download nicht möglich. Diese Datei ist möglicherweise nur als Stream verfügbar, welche XTA noch nicht herunterladen kann.</string>
     <string name="saved_open_in_browser">Im Browser öffnen</string>
     <string name="saved_ok">OK</string>
-    <string name="saved_something_wrong">Oh nein! Ein Fehler ist aufgetreten 🥲</string>
+    <string name="saved_something_wrong">Etwas ist schiefgelaufen</string>
     <string name="archive_tags">Tags</string>
     <string name="archive_extract">Text aus Screenshot erkennen</string>
     <string name="archive_extract_notice">Das ausgewählte PNG- oder JPEG-Bild wird mit deinem eingerichteten KI-Modell an %1$s gesendet. Der erkannte Text kann Fehler enthalten.</string>
@@ -139,6 +139,7 @@
     <string name="offline_storage_limit">Der Offline-Speicher ist auf %1$s begrenzt. Große Dateien oder nicht unterstützte Streams sind möglicherweise nicht verfügbar.</string>
     <string name="offline_storage_error">Der Offline-Speicher konnte nicht gelesen oder aktualisiert werden. Prüfe den freien Speicherplatz und versuche es erneut.</string>
     <string name="offline_empty">Behalte Artikel oder Medien aus gespeicherten Beiträgen offline, um sie hier zu finden.</string>
+    <string name="offline_empty_title">Noch nichts offline</string>
     <string name="offline_remove">Offline-Kopie entfernen</string>
     <string name="offline_available">Offline verfügbar</string>
     <string name="offline_partial">Teilweise offline verfügbar</string>
@@ -154,6 +155,7 @@
     <string name="downloads_clear_finished">Abgeschlossenen Verlauf leeren</string>
     <string name="downloads_history_unavailable">Der Downloadverlauf konnte nicht gespeichert werden. Prüfe den freien Speicherplatz und versuche es erneut.</string>
     <string name="downloads_empty">Hier erscheinen deine Downloads. Speichere Medien aus einem Beitrag, um loszulegen.</string>
+    <string name="downloads_empty_title">Noch keine Downloads</string>
     <string name="downloads_progress">%1$s / %2$s</string>
     <string name="downloads_retry_hint">Prüfe deine Verbindung und den Downloadordner und versuche es erneut.</string>
     <string name="downloads_open_file">Datei öffnen</string>
@@ -168,7 +170,17 @@
     <string name="saved_media_status">Medien konnten nicht gespeichert werden. Twitter gab folgenden Statuscode zurück: %1$d</string>
     <string name="downloads_cancelled">Abgebrochen</string>
     <string name="downloads_interrupted">Unterbrochen · Zum Fortfahren erneut versuchen</string>
+    <string name="downloads_interrupted_desktop">Unterbrochen · Zum Fortfahren auf „Erneut versuchen“ klicken</string>
     <string name="downloads_batch">Gespeicherte Dateien: %1$d / %2$d</string>
     <string name="downloads_saved_to">Gespeichert in %1$s</string>
     <string name="set_a_download_folder_to_auto_download">Lege für den automatischen Download einen Download-Ordner unter Einstellungen &gt; Medien fest.</string>
+    <string name="saved_export_folder">Ordner exportieren</string>
+    <string name="history_title">Verlauf</string>
+    <string name="history_clear">Verlauf löschen</string>
+    <string name="history_clear_ask">Den ganzen Verlauf löschen?</string>
+    <string name="history_empty">Hier stehen die Beiträge und Profile, die du öffnest</string>
+    <string name="history_keep">Verlauf führen</string>
+    <string name="history_keep_description">Bis zu 500 geöffnete Beiträge und Profile, nur auf diesem Gerät: nie in einer Sicherung, nie synchronisiert.</string>
+    <string name="history_remove">Aus dem Verlauf entfernen</string>
+    <string name="history_search">Verlauf durchsuchen</string>
 </resources>

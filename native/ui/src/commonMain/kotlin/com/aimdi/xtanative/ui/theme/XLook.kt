@@ -1,5 +1,7 @@
 package com.aimdi.xtanative.ui.theme
 
+import com.aimdi.xtanative.store.settings.DesignPalette
+import com.aimdi.xtanative.store.settings.DesignPrefs
 import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.store.settings.ThemeAccent
 import com.aimdi.xtanative.store.settings.ThemeBackground
@@ -18,13 +20,19 @@ data class XLookTokens(
     val divider: Long,
     val card: Long,
     val border: Long,
+    /**
+     * The edge of a control that must be seen: an off switch, an outlined
+     * field. [border] is a hairline as faint as [divider]; this one reaches
+     * 3:1 on the page (WCAG's non-text contrast).
+     */
+    val outline: Long = secondary,
 ) {
     companion object {
         private const val BLUE = 0xFF1D9BF0
 
-        val LIGHT = XLookTokens(BLUE, 0xFFFFFFFF, 0xFF0F1419, 0xFF536471, 0xFFEFF3F4, 0xFFFFFFFF, 0xFFEFF3F4)
-        val DIM = XLookTokens(BLUE, 0xFF15202B, 0xFFF7F9F9, 0xFF8899A4, 0xFF38444D, 0xFF192734, 0xFF38444D)
-        val LIGHTS_OUT = XLookTokens(BLUE, 0xFF000000, 0xFFE7E9EA, 0xFF71767B, 0xFF2F3336, 0xFF000000, 0xFF2F3336)
+        val LIGHT = XLookTokens(BLUE, 0xFFFFFFFF, 0xFF0F1419, 0xFF536471, 0xFFEFF3F4, 0xFFFFFFFF, 0xFFEFF3F4, 0xFF768390)
+        val DIM = XLookTokens(BLUE, 0xFF15202B, 0xFFF7F9F9, 0xFF8899A4, 0xFF38444D, 0xFF192734, 0xFF38444D, 0xFF8899A4)
+        val LIGHTS_OUT = XLookTokens(BLUE, 0xFF000000, 0xFFE7E9EA, 0xFF71767B, 0xFF2F3336, 0xFF000000, 0xFF2F3336, 0xFF71767B)
     }
 }
 
@@ -56,6 +64,27 @@ data class XLookScheme(
     /** The raw accent as a fill, and what reads on it. */
     val accentFill: Long,
     val onAccentFill: Long,
+    /** [XLookTokens.outline], kept at 3:1 on the page and on what floats. */
+    val outline: Long,
+    /**
+     * The fill of a search field or another inset control: apart from the
+     * page in every theme, where Light's cards are the page's own white and
+     * a field on them vanished.
+     */
+    val field: Long,
+    /**
+     * The hairline round a card, a quoted post, a chip or a field: X's
+     * [XLookTokens.border], darkened where it does not reach [XLook.EDGE] on
+     * the page or [XLook.EDGE_WASHED] on a row the pointer or the keyboard
+     * lights. Light's own border was 1.1:1 on white and vanished under a
+     * hovered post. Dividers keep [XLookTokens.divider].
+     */
+    val edge: Long,
+    /** An on switch's knob on [primary]: white as X draws it, black where white would not stand out. */
+    val onSwitch: Long,
+    /** A loading placeholder's block at the darkest of its pulse ([boneHighlight] the other end): seen on the page in every theme. */
+    val bone: Long,
+    val boneHighlight: Long,
 )
 
 /** The theme the settings ask for (main.dart, x_look_theme.dart). */
@@ -64,6 +93,30 @@ object XLook {
     private const val BLACK = 0xFF000000
     private const val WHITE = 0xFFFFFFFF
 
+    /** WCAG's least contrast for a control's edge or a knob: 3:1. */
+    const val NON_TEXT = 3.0
+
+    /** The least contrast of a card's or a field's hairline on the page: X's own light border (#CFD9DE) is about 1.44:1. */
+    const val EDGE = 1.4
+
+    /** ... and on a row washed for the pointer or the keyboard, so a quoted post's frame stays under a hovered post. */
+    const val EDGE_WASHED = 1.25
+
+    /** The strongest wash a row is lit with but a press, with room to spare ([com.aimdi.xtanative.ui.common.BehindWash.HOVER], a row's [com.aimdi.xtanative.ui.common.RowHighlight.HOVER]). */
+    private const val WASH = 0.10
+
+    /** How much of the text colour a search field's fill takes over the page. */
+    private const val FIELD = 0.08
+
+    /**
+     * How much of the text colour a loading placeholder's blocks take, at
+     * either end of their pulse: the page's own containers were as light as
+     * Light's page (and Dim's), so the blocks faded out and loading looked
+     * like a blank page.
+     */
+    private const val BONE = 0.14
+    private const val BONE_HIGHLIGHT = 0.08
+
     /**
      * The colour [accent] stands for: its own, or for [ThemeAccent.SYSTEM] the
      * desktop's accent ([systemAccent], opaque ARGB), and X's blue where the
@@ -71,6 +124,27 @@ object XLook {
      */
     fun accentArgb(accent: ThemeAccent, systemAccent: Long? = null): Long =
         if (accent == ThemeAccent.SYSTEM) systemAccent ?: accent.argb else accent.argb
+
+    /**
+     * The colours [accent]'s disc in the picker is painted with: its own one;
+     * for [ThemeAccent.SYSTEM] where the desktop gives no accent
+     * ([systemAccent] null), each of X's own accents round the disc, so it is
+     * not taken for Blue, the colour it then stands for.
+     */
+    fun accentSwatch(accent: ThemeAccent, systemAccent: Long? = null): List<Long> =
+        if (accent == ThemeAccent.SYSTEM && systemAccent == null) ThemeAccent.entries.filter { it != ThemeAccent.SYSTEM }.map { it.argb }
+        else listOf(accentArgb(accent, systemAccent))
+
+    /**
+     * [accentSwatch] as the app paints that accent on [tokens]' page: each
+     * colour made [readable] there, so Light's yellow shows the olive its
+     * links, tabs and switches get, not the yellow they cannot use on white.
+     */
+    fun accentSwatch(accent: ThemeAccent, systemAccent: Long?, tokens: XLookTokens): List<Long> =
+        accentSwatch(accent, systemAccent).map { readable(it, tokens) }
+
+    /** [accent] where the app uses it as text and controls on [tokens]' page: darkened or lightened until it reads on the page and on what floats over it. */
+    fun readable(accent: Long, tokens: XLookTokens): Long = Contrast.ensure(Contrast.ensure(accent, tokens.background), floatingSurface(tokens))
 
     /**
      * The accents a picker offers: all of them where the system has an accent
@@ -112,8 +186,70 @@ object XLook {
             XLookMode.LIGHT -> false
             XLookMode.DARK -> true
         }
-        return if (dark) darkTokensFor(background, accent, systemAccent) else tokensFor(ThemeBackground.LIGHT, accent, systemAccent)
+        val base = if (dark) darkTokensFor(background, accent, systemAccent) else tokensFor(ThemeBackground.LIGHT, accent, systemAccent)
+        val palette = settings[DesignPrefs.palette]
+        val styled = applyPalette(base, palette, isLight = !dark, isLightsOut = isLightsOut(base))
+        val customAccent = DesignPrefs.parseHexColor(settings[DesignPrefs.customAccent])
+        return if (customAccent != null) styled.copy(accent = customAccent) else styled
     }
+
+    /** Applies an optional surface [palette] while preserving Lights out's pure black OLED background and the active accent. */
+    fun applyPalette(base: XLookTokens, palette: DesignPalette, isLight: Boolean, isLightsOut: Boolean): XLookTokens {
+        if (palette == DesignPalette.DEFAULT) return base
+        val mapped = when (palette) {
+            DesignPalette.DEFAULT -> base
+            DesignPalette.SEPIA -> when {
+                isLight -> XLookTokens(base.accent, 0xFFFAF6EE, 0xFF2A241E, 0xFF6B5E50, 0xFFE8E0D0, 0xFFFAF6EE, 0xFFDFD5C2, 0xFF7E7060)
+                isLightsOut -> XLookTokens(base.accent, 0xFF000000, 0xFFF1EAE0, 0xFF998D80, 0xFF2F2923, 0xFF000000, 0xFF2F2923, 0xFF998D80)
+                else -> XLookTokens(base.accent, 0xFF1F1A15, 0xFFF3ECE2, 0xFFA99B8C, 0xFF3A3128, 0xFF26201A, 0xFF3A3128, 0xFFA99B8C)
+            }
+            DesignPalette.SLATE -> when {
+                isLight -> XLookTokens(base.accent, 0xFFF4F7FA, 0xFF0F172A, 0xFF475569, 0xFFE2E8F0, 0xFFFFFFFF, 0xFFCBD5E1, 0xFF64748B)
+                isLightsOut -> XLookTokens(base.accent, 0xFF000000, 0xFFE2E8F0, 0xFF8A99AD, 0xFF232B38, 0xFF000000, 0xFF232B38, 0xFF8A99AD)
+                else -> XLookTokens(base.accent, 0xFF0F172A, 0xFFF1F5F9, 0xFF94A3B8, 0xFF1E293B, 0xFF1E293B, 0xFF334155, 0xFF94A3B8)
+            }
+            DesignPalette.FOREST -> when {
+                isLight -> XLookTokens(base.accent, 0xFFF3F7F4, 0xFF122118, 0xFF466152, 0xFFDDE8E0, 0xFFFFFFFF, 0xFFC9DCD0, 0xFF567363)
+                isLightsOut -> XLookTokens(base.accent, 0xFF000000, 0xFFE4EFE7, 0xFF829B8C, 0xFF1E2D24, 0xFF000000, 0xFF1E2D24, 0xFF829B8C)
+                else -> XLookTokens(base.accent, 0xFF0E1A14, 0xFFE6F2EA, 0xFF88A896, 0xFF20362B, 0xFF15251D, 0xFF243D30, 0xFF88A896)
+            }
+            DesignPalette.ROSE -> when {
+                isLight -> XLookTokens(base.accent, 0xFFFDF6F8, 0xFF26131A, 0xFF704C59, 0xFFF0DFE5, 0xFFFFFFFF, 0xFFE4CCD4, 0xFF845D6B)
+                isLightsOut -> XLookTokens(base.accent, 0xFF000000, 0xFFF2E7EC, 0xFF9F8490, 0xFF302028, 0xFF000000, 0xFF302028, 0xFF9F8490)
+                else -> XLookTokens(base.accent, 0xFF1B1117, 0xFFF6EBF0, 0xFFB291A0, 0xFF38232E, 0xFF24171F, 0xFF3C2632, 0xFFB291A0)
+            }
+            DesignPalette.NORD -> when {
+                isLight -> XLookTokens(base.accent, 0xFFECEFF4, 0xFF2E3440, 0xFF4C566A, 0xFFD8DEE9, 0xFFF8F9FB, 0xFFCBD2DF, 0xFF5E6B80)
+                isLightsOut -> XLookTokens(base.accent, 0xFF000000, 0xFFE5E9F0, 0xFF8E99AB, 0xFF2B303B, 0xFF000000, 0xFF2B303B, 0xFF8E99AB)
+                else -> XLookTokens(base.accent, 0xFF2E3440, 0xFFECEFF4, 0xFF9AA5B8, 0xFF434C5E, 0xFF3B4252, 0xFF4C566A, 0xFF9AA5B8)
+            }
+        }
+        return mapped
+    }
+
+    /** Preview pair (light background, dark dim background) for a surface palette tile. */
+    fun palettePreview(palette: DesignPalette): Pair<Long, Long> {
+        val light = applyPalette(XLookTokens.LIGHT, palette, isLight = true, isLightsOut = false)
+        val dark = applyPalette(XLookTokens.DIM, palette, isLight = false, isLightsOut = false)
+        return light.background to dark.background
+    }
+
+    /**
+     * [tokens] for a desktop that asks for higher contrast (its settings
+     * portal's contrast): secondary text (handles, times, subtitles) at 7:1 on
+     * the page, WCAG's enhanced contrast; dividers at 3:1, so every row's
+     * edge is seen; a control's edge at 4.5:1. The page, the text, the accent
+     * and [XLookTokens.border] stay the reader's: the border is also the fill
+     * of chips and icons' discs, which would turn grey.
+     */
+    fun highContrast(tokens: XLookTokens): XLookTokens = tokens.copy(
+        secondary = Contrast.ensure(tokens.secondary, tokens.background, ENHANCED),
+        divider = Contrast.ensure(tokens.divider, tokens.background, NON_TEXT),
+        outline = Contrast.ensure(tokens.outline, tokens.background, 4.5),
+    )
+
+    /** WCAG's enhanced contrast for text (AAA): 7:1. */
+    const val ENHANCED = 7.0
 
     fun isLightsOut(tokens: XLookTokens): Boolean = tokens.background == BLACK && tokens.card == BLACK
 
@@ -129,9 +265,11 @@ object XLook {
         val floating = floatingSurface(tokens)
         val inset = insetSurface(tokens)
         val lightsOut = isLightsOut(tokens)
-        val readableAccent = Contrast.ensure(Contrast.ensure(tokens.accent, tokens.background), floating)
+        val readableAccent = readable(tokens.accent, tokens)
         val error = Contrast.ensure(Contrast.ensure(ERROR_RED, tokens.background), floating)
         val errorContainer = Contrast.alphaBlend(Contrast.withAlpha(error, 0.14), tokens.background)
+        val field = Contrast.alphaBlend(Contrast.withAlpha(tokens.onBackground, FIELD), tokens.background)
+        val washed = Contrast.alphaBlend(Contrast.withAlpha(tokens.onBackground, WASH), tokens.background)
         return XLookScheme(
             tokens = tokens,
             isLight = Contrast.luminance(tokens.background) > 0.5,
@@ -142,7 +280,8 @@ object XLook {
             errorContainer = errorContainer,
             onErrorContainer = Contrast.ensure(error, errorContainer),
             surfaceContainer = if (lightsOut) inset else tokens.card,
-            surfaceContainerHigh = if (lightsOut) inset else tokens.card,
+            // A raised control's fill: the field's where cards are the page (Light, Lights out), so it reads on it.
+            surfaceContainerHigh = if (tokens.card == tokens.background) field else tokens.card,
             surfaceContainerHighest = if (lightsOut) floating else tokens.border,
             primaryContainer = Contrast.alphaBlend(Contrast.withAlpha(tokens.accent, 0.14), tokens.card),
             secondaryContainer = Contrast.alphaBlend(Contrast.withAlpha(tokens.onBackground, 0.08), tokens.background),
@@ -150,6 +289,12 @@ object XLook {
             inset = inset,
             accentFill = tokens.accent,
             onAccentFill = Contrast.foreground(tokens.accent),
+            outline = Contrast.ensure(Contrast.ensure(tokens.outline, tokens.background, NON_TEXT), floating, NON_TEXT),
+            field = field,
+            edge = Contrast.ensure(Contrast.ensure(tokens.border, tokens.background, EDGE), washed, EDGE_WASHED),
+            onSwitch = if (Contrast.ratio(WHITE, readableAccent) >= NON_TEXT) WHITE else BLACK,
+            bone = Contrast.alphaBlend(Contrast.withAlpha(tokens.onBackground, BONE), tokens.background),
+            boneHighlight = Contrast.alphaBlend(Contrast.withAlpha(tokens.onBackground, BONE_HIGHLIGHT), tokens.background),
         )
     }
 

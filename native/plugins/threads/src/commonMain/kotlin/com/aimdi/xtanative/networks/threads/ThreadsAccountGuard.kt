@@ -126,8 +126,6 @@ data class ThreadsGuardKept(
     }
 }
 
-private val J.long: Long? get() = (raw as? JsonPrimitive)?.takeIf { !it.isString }?.content?.toLongOrNull()
-
 /** Where the reader's account stands, as Settings and the screens that use it say it. */
 enum class ThreadsAccountState {
     /** It may be read now, when a screen needs it. */
@@ -140,12 +138,16 @@ enum class ThreadsAccountState {
     SIGNED_OUT,
 }
 
-/** The account's state, when a rest ends, and the reads of the last 24 hours against the day's budget. */
+/** The account's state, when a rest ends, and the reads of the last 5 minutes, hour and 24 hours against the budgets. */
 data class ThreadsAccountStatus(
     val state: ThreadsAccountState = ThreadsAccountState.READY,
     val until: Instant? = null,
     val usedToday: Int = 0,
     val dailyBudget: Int = ThreadsGuardLimits().perDay,
+    val usedFiveMinutes: Int = 0,
+    val fiveMinuteBudget: Int = ThreadsGuardLimits().perFiveMinutes,
+    val usedHour: Int = 0,
+    val hourlyBudget: Int = ThreadsGuardLimits().perHour,
 )
 
 /** What a session answer, or a redirect it was sent, says about the account. */
@@ -156,6 +158,9 @@ internal enum class ThreadsSignal {
     /** Meta wants the person to prove who they are, or has suspended the account: park at once. */
     CHALLENGE,
 
+    /** Meta returned `login_required` / `logout_reason`: park the session and wait for the reader (manual retry). */
+    LOGIN_REQUIRED,
+
     /** The session is gone: the reader signs in again. */
     SIGNED_OUT,
 }
@@ -164,7 +169,11 @@ internal enum class ThreadsSignal {
 internal object ThreadsAccountSignals {
     private val challengeMessages = setOf("checkpoint_required", "challenge_required", "consent_required")
     private val throttleMessages = setOf("feedback_required", "rate_limit_error")
-    private val markers = listOf("checkpoint", "challenge", "consent_required", "feedback_required", "spam", "require_login", "rate_limit_error")
+    private val markers = listOf(
+        "checkpoint", "challenge", "consent_required", "feedback_required", "spam",
+        "require_login", "rate_limit_error", "Please wait a few minutes", "please wait a few minutes",
+        "login_required", "logout_reason",
+    )
     private val challengePaths = listOf(listOf("challenge"), listOf("checkpoint"), listOf("accounts", "suspended"), listOf("accounts", "disabled"), listOf("accounts", "consent"))
 
     /** What a redirect to [location] means: a challenge or suspension page, Meta's sign-in page, or nothing. */
@@ -191,9 +200,12 @@ internal object ThreadsAccountSignals {
         return when {
             message in challengeMessages || root["checkpoint_url"].string != null || root["challenge"].exists ||
                 root["error_type"].string?.contains("checkpoint") == true -> ThreadsSignal.CHALLENGE
-            message in throttleMessages || root["spam"].boolean == true -> ThreadsSignal.THROTTLE
+            message == "login_required" || root["logout_reason"].exists -> ThreadsSignal.LOGIN_REQUIRED
+            message in throttleMessages || "please wait a few minutes" in message || root["spam"].boolean == true -> ThreadsSignal.THROTTLE
             code == 403 && root["require_login"].boolean == true -> ThreadsSignal.SIGNED_OUT
             !root.exists && code != 200 && challengeMessages.any { it in body } -> ThreadsSignal.CHALLENGE
+            !root.exists && code != 200 && ("login_required" in body || "logout_reason" in body) -> ThreadsSignal.LOGIN_REQUIRED
+            !root.exists && body.contains("please wait a few minutes", ignoreCase = true) -> ThreadsSignal.THROTTLE
             else -> null
         }
     }
@@ -322,13 +334,25 @@ class ThreadsAccountGuard(
     private fun statusNow(): ThreadsAccountStatus {
         val now = clock()
         val kept = memory.kept
+        val usedFive = kept.guard.sent.count { now - it < 5 * ThreadsGuardLimits.MINUTE }
+        val usedHour = kept.guard.sent.count { now - it < ThreadsGuardLimits.HOUR }
         val used = kept.guard.sent.count { now - it < ThreadsGuardLimits.DAY }
         val resting = listOfNotNull(kept.cooldownUntil?.takeIf { it > now }, budgetSpentUntil(kept.guard.sent, now)).maxOrNull()
-        return when {
-            kept.guard.signedOut -> ThreadsAccountStatus(ThreadsAccountState.SIGNED_OUT, null, used, limits.perDay)
-            resting != null -> ThreadsAccountStatus(ThreadsAccountState.RESTING, Instant.ofEpochMilli(resting), used, limits.perDay)
-            else -> ThreadsAccountStatus(ThreadsAccountState.READY, null, used, limits.perDay)
+        val state = when {
+            kept.guard.signedOut -> ThreadsAccountState.SIGNED_OUT
+            resting != null -> ThreadsAccountState.RESTING
+            else -> ThreadsAccountState.READY
         }
+        return ThreadsAccountStatus(
+            state = state,
+            until = resting?.takeIf { state == ThreadsAccountState.RESTING }?.let(Instant::ofEpochMilli),
+            usedToday = used,
+            dailyBudget = limits.perDay,
+            usedFiveMinutes = usedFive,
+            fiveMinuteBudget = limits.perFiveMinutes,
+            usedHour = usedHour,
+            hourlyBudget = limits.perHour,
+        )
     }
 
     /** When the next read may leave, if a rolling budget is spent at [now]: once the read that filled it ages out of its window. */

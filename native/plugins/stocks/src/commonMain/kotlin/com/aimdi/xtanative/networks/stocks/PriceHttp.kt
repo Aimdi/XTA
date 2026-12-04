@@ -89,13 +89,6 @@ class PriceSourceHealth(private val now: () -> Instant = Instant::now) {
         restUntil[source] = now().plus(Duration.ofMinutes(minutes))
     }
 
-    /**
-     * Ends [source]'s rest without forgetting its refusals: the reader asked
-     * again themselves (a row's Retry, a pull), so it is asked now, and rests
-     * longer if it refuses once more.
-     */
-    fun wake(source: String): Unit = synchronized(lock) { restUntil.remove(source) }
-
     /** One answer ends the rest and forgets the refusals. */
     fun answered(source: String): Unit = synchronized(lock) {
         refusals.remove(source)
@@ -131,16 +124,19 @@ internal object PriceHttp {
     suspend fun getJson(http: XHttp, url: HttpUrl, host: String, userAgent: String, timeout: Duration = TIMEOUT): J {
         val response = withTimeoutOrNull(timeout.toMillis()) { http.get(url, mapOf("User-Agent" to userAgent), true) }
             ?: throw InterruptedIOException("${url.host} did not answer within ${timeout.seconds} s")
-        if (response.code != 200) throw NetworkRequestException(host, response.code, "HTTP ${response.code} for ${url.host}${url.encodedPath}")
+        if (response.code != 200) {
+            throw NetworkRequestException(host, response.code, "HTTP ${response.code} for ${url.host}${url.encodedPath}", retryAt(response.header("Retry-After"), Instant.now()))
+        }
         return strictJson(response.body) ?: throw TickerException(TickerErrorKind.BAD_RESPONSE, "Response from ${url.host} was not JSON")
     }
 
-    /**
-     * Whether [error] is a host too busy to answer (429, or a 5xx): it says
-     * nothing about what was asked for, so the same read may be answered a
-     * moment later or by the host's other front.
-     */
-    fun busy(error: Throwable): Boolean = error is NetworkRequestException && (error.code == 429 || error.code in 500..599)
+    /** When a `Retry-After` of [value] (seconds, or an HTTP date) says to ask again, read at [now]; null when it says nothing. */
+    fun retryAt(value: String?, now: Instant): Instant? {
+        val raw = value?.trim().orEmpty()
+        if (raw.isEmpty()) return null
+        raw.toLongOrNull()?.let { return now.plusSeconds(maxOf(0, it)) }
+        return runCatching { java.time.ZonedDateTime.parse(raw, java.time.format.DateTimeFormatter.RFC_1123_DATE_TIME).toInstant() }.getOrNull()
+    }
 
     /** [text] as JSON, read strictly as XTA's jsonDecode reads it; null when it is not JSON. */
     fun strictJson(text: String): J? = runCatching { Json.parseToJsonElement(text) }.getOrNull()?.let(::J)

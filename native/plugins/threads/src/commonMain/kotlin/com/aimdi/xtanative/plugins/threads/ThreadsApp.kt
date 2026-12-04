@@ -10,8 +10,10 @@ import com.aimdi.xtanative.networks.threads.ThreadsFeedMix
 import com.aimdi.xtanative.networks.threads.ThreadsForYou
 import com.aimdi.xtanative.networks.threads.ThreadsForYouFeed
 import com.aimdi.xtanative.networks.threads.ThreadsForYouSource
+import com.aimdi.xtanative.networks.threads.ThreadsGuardLimits
 import com.aimdi.xtanative.networks.threads.ThreadsLinks
 import com.aimdi.xtanative.networks.threads.ThreadsPeople
+import com.aimdi.xtanative.networks.threads.ThreadsPeopleList
 import com.aimdi.xtanative.networks.threads.ThreadsPost
 import com.aimdi.xtanative.networks.threads.ThreadsProfile
 import com.aimdi.xtanative.networks.threads.ThreadsProfilePage
@@ -414,6 +416,23 @@ internal class ThreadsApp(val host: PluginHost) {
         feed.refresh()
     }
 
+    /** Retries each eligible failed handle one at a time so Meta's pacing stays calm. */
+    fun retryFailedAccounts(handles: List<String>) = launch {
+        if (handles.isEmpty()) return@launch
+        ready()
+        for (handle in handles) {
+            if (handle in retryingNow.value) continue
+            retryingNow.update { it + handle }
+            try {
+                attemptKept { reader.retry(handle) }
+                failedNow.value = reader.failures(ThreadsAccounts.handles(accounts.load()))
+            } finally {
+                retryingNow.update { it - handle }
+            }
+        }
+        feed.refresh()
+    }
+
     // ---- The For you section ----
 
     /** Paints the For you feed and the section the reader last saw, once, before anything is asked of Meta. */
@@ -470,6 +489,37 @@ internal class ThreadsApp(val host: PluginHost) {
      * Follows [account] on this device, says so, and has the feed read for it:
      * the new account is asked, the others give what was read within their ten minutes.
      */
+    /**
+     * Imports accounts the signed-in reader follows on Threads into local
+     * follows (capped at [ThreadsGuardLimits.AUTO_PAGES] + 1 pages to stay
+     * safely within the session guard's rolling budgets), returning how many
+     * new accounts were added.
+     */
+    suspend fun importFollows(): Int {
+        ready()
+        val handle = ownHandle() ?: return 0
+        val existing = ThreadsAccounts.handles(accounts.load()).map { it.lowercase() }.toHashSet()
+        val found = LinkedHashMap<String, ThreadsAccount>()
+        var cursor: String? = null
+        for (pageIndex in 0..ThreadsGuardLimits.AUTO_PAGES) {
+            val page = direct.people(ThreadsPeopleList.FOLLOWING, handle, cursor = cursor)
+            page.items.forEach { profile ->
+                val key = profile.username.trim().lowercase()
+                if (key.isNotEmpty() && key !in existing && key !in found) {
+                    found[key] = ThreadsAccount.of(profile)
+                }
+            }
+            val next = page.next?.takeIf { it.isNotEmpty() } ?: break
+            if (next == cursor) break
+            cursor = next
+        }
+        if (found.isNotEmpty()) {
+            accounts.addAll(found.values.toList())
+            feed.refresh()
+        }
+        return found.size
+    }
+
     fun follow(account: ThreadsAccount) = launch { followed(listOf(account)) }
 
     /** Follows [profile] from its page, says so, and has the feed read for it. */
@@ -590,10 +640,36 @@ internal class ThreadsApp(val host: PluginHost) {
     /** [query] out of the recent searches, as XTA's other plugins let a reader drop one. */
     fun forget(query: String) = update { it.with(ThreadsPrefs.searchHistory, PluginSearchHistory.forgotten(it[ThreadsPrefs.searchHistory], query)) }
 
+    /** Clears every saved recent search on this device. */
+    fun clearSearchHistory() = update { it.with(ThreadsPrefs.searchHistory, emptyList()) }
+
     /** A backup's followed accounts in place of these, and the feed read for them. */
     suspend fun restoreAccounts(text: String) {
         accounts.import(text)
         feed.refresh()
+    }
+
+    /** A backup's followed topics and communities merged with these, and the feed refreshed. */
+    suspend fun restoreTopics(text: String) {
+        topics.import(text)
+        feed.refresh()
+    }
+
+    /** A backup's private notes on Threads profiles merged with these. */
+    suspend fun restoreAccountNotes(text: String) {
+        accountNotes.import(text)
+    }
+
+    /** Clears cached feeds, profiles, conversations and in-memory reader caches without touching follows, likes, topics, notes or session. */
+    suspend fun clearCache() {
+        reader.forget()
+        forYou.forget()
+        forYouPlace = ThreadsPlace()
+        failedNow.value = emptyList()
+        attemptKept { profiles.clear() }
+        attemptKept { conversations.clear() }
+        attemptKept { forYouFile.delete() }
+        attemptKept { host.settings.update { it.with(ThreadsPrefs.feedSnapshot, "") } }
     }
 
     // ---- The app's timelines, Saved and the post sheet ----

@@ -82,6 +82,7 @@
     <string name="no_results">Нічога не знойдзена</string>
     <string name="notes_empty">Пакуль няма Notes</string>
     <string name="notes_intro">Публічныя Notes з Substack — не ваша асабістая стужка Following. Націсніце нататку, каб адкрыць яе на сайце, або падпішыцеся на выданне.</string>
+    <string name="notes_intro_desktop">Публічныя Notes з Substack — не ваша асабістая стужка Following. Пстрыкніце нататку, каб адкрыць яе на сайце, або падпішыцеся на выданне.</string>
     <string name="open_in_browser">Адкрыць у браўзеры</string>
     <string name="open_pasted_post">Адкрыць устаўлены пост</string>
     <string name="opml_empty">У гэтым файле няма выданняў</string>
@@ -89,6 +90,7 @@
     <string name="opml_export_description">Файл, які могуць імпартаваць іншыя чыталкі стужак.</string>
     <string name="opml_import">Імпартаваць падпіскі з OPML</string>
     <string name="opml_import_description">Падпісваецца на кожнае выданне з файла; існыя падпіскі застаюцца як ёсць.</string>
+    <string name="opml_import_description_desktop">Падпісваецца на кожнае выданне з файла; існыя падпіскі застаюцца як ёсць. Файл OPML можна таксама перацягнуць на гэты экран.</string>
     <string name="opml_importing">Імпарт: %1$d з %2$d</string>
     <string name="opml_result">Дададзена: %1$d · Ужо ў падпісках: %2$d · Не ўдалося: %3$d</string>
     <string name="order_newest">Спачатку навейшыя</string>

@@ -9,8 +9,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Search
@@ -19,9 +17,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
+import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -40,7 +36,6 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.data.LocalGraph
@@ -48,8 +43,7 @@ import com.aimdi.xtanative.data.plugins.Destination
 import com.aimdi.xtanative.data.plugins.RunningPlugin
 import com.aimdi.xtanative.store.search.RecentSearches
 import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.SearchPillShape
-import com.aimdi.xtanative.ui.common.searchPillColors
+import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.feed.ProvenanceColors
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
@@ -57,6 +51,7 @@ import com.aimdi.xtanative.ui.generated.resources.plugin_not_running
 import com.aimdi.xtanative.ui.generated.resources.search
 import com.aimdi.xtanative.ui.generated.resources.settings
 import com.aimdi.xtanative.ui.home.foundWithKeys
+import com.aimdi.xtanative.ui.home.answersOwnKeys
 import com.aimdi.xtanative.ui.plugins.LocalMediaSave
 import com.aimdi.xtanative.ui.plugins.LocalPluginClientBar
 import com.aimdi.xtanative.ui.plugins.LocalPluginSurface
@@ -156,7 +151,7 @@ fun PluginClientScreen(id: String, onBack: () -> Unit, onSearch: () -> Unit, onS
         },
     ) { padding ->
         val body = plugin?.clientTab ?: plugin?.homeTab
-        Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+        Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()).answersOwnKeys()) {
             if (body != null) {
                 CompositionLocalProvider(LocalPluginClientBar provides bar) {
                     SavesMediaOf(id) { body(PluginFrame(PaddingValues(bottom = padding.calculateBottomPadding()))) }
@@ -174,7 +169,7 @@ fun PluginSettingsScreen(id: String, onBack: () -> Unit) {
     val plugin = runningPlugin(id)?.plugin
     val language = currentLanguage()
     val title = plugin?.let { runCatching { it.settingsTitle(language) }.getOrNull() ?: it.title(language) } ?: id
-    PluginScaffold(title = title, onBack = onBack) { padding ->
+    PluginScaffold(title = title, onBack = onBack, column = SETTINGS_MAX_WIDTH) { padding ->
         val body = plugin?.settings
         // As the app's own settings pages: a readable column in a wide window, not rows across the screen.
         Box(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()), contentAlignment = Alignment.TopCenter) {
@@ -274,16 +269,11 @@ private fun SearchBar(
     TopAppBar(
         navigationIcon = { IconTip(stringResource(Res.string.back)) { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } } },
         title = {
-            TextField(
+            SearchField(
                 value = text,
                 onValueChange = onText,
-                singleLine = true,
-                placeholder = { Text(search?.let { runCatching { it.hint(language) }.getOrNull() } ?: stringResource(Res.string.search)) },
-                leadingIcon = { Icon(Icons.Filled.Search, null) },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { onSend() }),
-                shape = SearchPillShape,
-                colors = searchPillColors(),
+                placeholder = search?.let { runCatching { it.hint(language) }.getOrNull() } ?: stringResource(Res.string.search),
+                onSearch = onSend,
                 modifier = Modifier.fillMaxWidth().padding(end = 12.dp).focusRequester(focus).foundWithKeys().then(field),
             )
         },

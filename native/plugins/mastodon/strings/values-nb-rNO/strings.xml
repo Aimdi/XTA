@@ -117,4 +117,8 @@
     <string name="add_to_group">Legg til i gruppe</string>
     <string name="in_home_feed">Vis i hovedstrømmen</string>
     <string name="in_home_feed_description">Blander innlegg fra Mastodon-kontoene du følger inn i Følger og For deg</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Kunne ikke laste inn %1$d konto</item>
+        <item quantity="other">Kunne ikke laste inn %1$d kontoer</item>
+    </plurals>
 </resources>

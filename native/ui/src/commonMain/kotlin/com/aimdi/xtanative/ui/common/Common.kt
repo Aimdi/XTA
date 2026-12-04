@@ -22,8 +22,8 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.aimdi.xtanative.core.x.XClient
 import com.aimdi.xtanative.data.SessionStore
-import com.aimdi.xtanative.store.saved.ProfileFiltersStore
 import com.aimdi.xtanative.store.settings.SettingsStore
+import com.aimdi.xtanative.ui.theme.LocalDesignStyle
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.groups_open_profile
 import kotlinx.coroutines.flow.Flow
@@ -47,25 +47,19 @@ val LocalOnline = staticCompositionLocalOf<Flow<Boolean>> { flowOf(true) }
 val LocalSessions = staticCompositionLocalOf<SessionStore> { error("No session provided") }
 
 /**
- * What the reader hides of some accounts in the feeds, for a post's menu,
- * which hides its author's posts without the app graph. Null where no app
- * provides it (a preview): the menu then has no such entry.
- */
-val LocalProfileFilters = staticCompositionLocalOf<ProfileFiltersStore?> { null }
-
-/**
  * A round picture of someone, asked for as its server wants it ([pictureModel]: Pixiv's with its Referer).
  * With [onClick] it leads to them, and a screen reader hears it as the button that opens their profile.
  */
 @Composable
 fun Avatar(url: String?, size: Dp, modifier: Modifier = Modifier, onClick: (() -> Unit)? = null) {
+    val clipShape = LocalDesignStyle.current.avatarClipShape
     AsyncImage(
         model = url?.let { rememberPicture(it) },
         contentDescription = if (onClick != null) stringResource(Res.string.groups_open_profile) else null,
         contentScale = ContentScale.Crop,
         modifier = modifier
             .size(size)
-            .clip(CircleShape)
+            .clip(clipShape)
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .let { if (onClick != null) it.clickable(role = Role.Button, onClick = onClick) else it },
     )

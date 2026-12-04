@@ -68,6 +68,7 @@ import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.RefreshesOn
 import com.aimdi.xtanative.ui.plugins.RetryRow
 import com.aimdi.xtanative.ui.plugins.ScrollsToTop
+import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.problemOf
 import com.aimdi.xtanative.ui.post.PostIcons
@@ -167,7 +168,11 @@ private fun LazyListScope.followingStatus(app: BlueskyApp, state: FollowingTimel
         }
         state.posts.isEmpty() && !state.loaded -> item(key = "loading") { PluginFeedSkeleton() }
         state.posts.isEmpty() && !state.loading -> item(key = "empty") { EmptyFollowing(app, nobody = false) }
-        problem != null -> item(key = "refresh-failed") { RetryRow(pluginString(Strings.refresh_failed), onRetry = { app.following.refresh(force = true) }) }
+        problem != null -> item(key = "refresh-failed") {
+            val failed = state.failed
+            val text = if (failed > 0) pluginPlural(Strings.accounts_failed, failed, failed) else pluginString(Strings.refresh_failed)
+            RetryRow(text, onRetry = { app.following.refresh(force = true) })
+        }
     }
 }
 
@@ -347,6 +352,8 @@ internal class FollowingTimeline(private val app: BlueskyApp, private val scope:
         val problem: Problem? = null,
         /** Accounts not read yet: a read asks for at most a few dozen. */
         val pending: Int = 0,
+        /** Accounts whose last read failed; the rest of the timeline stands. */
+        val failed: Int = 0,
     )
 
     private val mutable = MutableStateFlow(State())
@@ -394,7 +401,7 @@ internal class FollowingTimeline(private val app: BlueskyApp, private val scope:
                 val read = app.reader.read(actors, force)
                 // A read that brought nothing but a failure leaves what is on screen, as XTA's feed store does.
                 val posts = if (read.posts.isEmpty() && read.error != null) mutable.value.posts else read.posts
-                mutable.value = State(posts, actors.size, loading = false, loaded = true, read.error?.let(::problemOf), app.reader.pending(actors))
+                mutable.value = State(posts, actors.size, loading = false, loaded = true, read.error?.let(::problemOf), app.reader.pending(actors), read.failed)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

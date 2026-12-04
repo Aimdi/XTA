@@ -1,5 +1,7 @@
 package com.aimdi.xtanative.ui.saved
 
+import com.aimdi.xtanative.ui.common.BulkPace
+import com.aimdi.xtanative.ui.common.destructiveTextColors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,6 +50,7 @@ import com.aimdi.xtanative.core.x.model.XConversation
 import com.aimdi.xtanative.store.saved.SavedFolder
 import com.aimdi.xtanative.store.saved.SavedPost
 import com.aimdi.xtanative.ui.common.KeyedSheet
+import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.LocalXClient
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.dialogDefault
@@ -72,13 +75,18 @@ import com.aimdi.xtanative.ui.generated.resources.saved_manage_folders
 import com.aimdi.xtanative.ui.generated.resources.saved_new_folder
 import com.aimdi.xtanative.ui.generated.resources.saved_none_deleted
 import com.aimdi.xtanative.ui.generated.resources.saved_rename
+import com.aimdi.xtanative.ui.generated.resources.saved_export_folder
+import com.aimdi.xtanative.ui.generated.resources.posts_export_html
+import com.aimdi.xtanative.ui.generated.resources.posts_export_markdown
+import com.aimdi.xtanative.ui.subscriptions.ExportIcons
+import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import com.aimdi.xtanative.ui.generated.resources.saved_save
 import com.aimdi.xtanative.ui.generated.resources.saved_some_unchecked
 import com.aimdi.xtanative.ui.generated.resources.saved_tab_unfiled
 import com.aimdi.xtanative.ui.home.rememberSheetList
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.pluginstore.LocalPlugins
-import kotlinx.coroutines.delay
+import com.aimdi.xtanative.ui.theme.xSwitchColors
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -89,7 +97,7 @@ fun ConfirmDialog(title: String, text: String?, confirm: String, onDismiss: () -
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = text?.let { { Text(it) } },
-        confirmButton = { TextButton(onClick = onConfirm) { Text(confirm) } },
+        confirmButton = { TextButton(onClick = onConfirm, colors = destructiveTextColors()) { Text(confirm) } },
         dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.cancel)) } },
     )
 }
@@ -161,7 +169,7 @@ private fun FolderSwitch(title: String, description: String, checked: Boolean, o
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null, colors = xSwitchColors())
     }
 }
 
@@ -177,14 +185,15 @@ fun DeleteFolderDialog(onDismiss: () -> Unit, onDelete: () -> Unit) {
     )
 }
 
-/** What a long press on a folder's chip offers: rename it, delete it, or manage every folder. */
+/** What a long press on a folder's chip offers: rename it, delete it, export it, or manage every folder. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-internal fun FolderMenuSheet(onRename: () -> Unit, onDelete: () -> Unit, onManage: () -> Unit, onDismiss: () -> Unit) {
+internal fun FolderMenuSheet(onRename: () -> Unit, onDelete: () -> Unit, onManage: () -> Unit, onExport: () -> Unit, onDismiss: () -> Unit) {
     KeyedSheet(sheetState = rememberSheetState(), onDismissRequest = onDismiss) {
         Column(Modifier.padding(bottom = 16.dp)) {
             SheetRow(Icons.Filled.Edit, stringResource(Res.string.saved_rename), onRename)
             SheetRow(Icons.Filled.Delete, stringResource(Res.string.saved_delete), onDelete)
+            SheetRow(GroupIcons.FileDownloadOutlined, stringResource(Res.string.saved_export_folder), onExport)
             SheetRow(SavedIcons.Folder, stringResource(Res.string.saved_manage_folders), onManage)
         }
     }
@@ -195,8 +204,20 @@ private fun SheetRow(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
     ListItem(
         headlineContent = { Text(label) },
         leadingContent = { Icon(icon, contentDescription = null) },
-        modifier = Modifier.clickable(onClick = onClick).padding(horizontal = 8.dp),
+        modifier = Modifier.clickable(onClick = LocalSheetCloser.current.closing(onClick)).padding(horizontal = 8.dp),
     )
+}
+
+/** The kind of file a folder's export writes: Markdown for a notes app, or a page to print. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun ExportFormatSheet(onDismiss: () -> Unit, onPick: (ExportFormat) -> Unit) {
+    KeyedSheet(sheetState = rememberSheetState(), onDismissRequest = onDismiss) {
+        Column(Modifier.padding(bottom = 16.dp)) {
+            SheetRow(GroupIcons.FileDownloadOutlined, stringResource(Res.string.posts_export_markdown)) { onPick(ExportFormat.MARKDOWN) }
+            SheetRow(ExportIcons.PrintOutlined, stringResource(Res.string.posts_export_html)) { onPick(ExportFormat.HTML) }
+        }
+    }
 }
 
 /** Where the selected posts go: out of every folder, or into one. */
@@ -239,13 +260,14 @@ internal fun CleanupDialog(posts: List<SavedPost>, onDismiss: () -> Unit) {
             val check = SavedCleanup.check(post) { id -> XConversation.of(client.conversation(id), id) }
             scan = scan.after(post, check)
             if (scan.done) break
-            if (SavedCleanup.isXPost(post)) delay(SavedCleanup.PAUSE_MS)
+            if (SavedCleanup.isXPost(post)) BulkPace.pause()
         }
         if (!scan.done) scan = scan.finished()
     }
     val done = scan.done
+    // Esc or a click beside it closes it as Cancel does: a scan still running stops, and nothing is removed.
     AlertDialog(
-        onDismissRequest = {},
+        onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.saved_find_deleted)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
@@ -275,13 +297,13 @@ internal fun CleanupDialog(posts: List<SavedPost>, onDismiss: () -> Unit) {
                     val ids = scan.broken.map { it.id }
                     keeper.keep { SavedUndo.offer(keeper.saved.removeTaking(ids), keeper.saved::putBack) }
                     onDismiss()
-                }) { Text("${stringResource(Res.string.saved_delete)} (${scan.broken.size})") }
+                }, colors = destructiveTextColors()) { Text("${stringResource(Res.string.saved_delete)} (${scan.broken.size})") }
             } else {
                 TextButton(onClick = onDismiss) { Text(stringResource(if (done) Res.string.close else Res.string.cancel)) }
             }
         },
         dismissButton = if (done && scan.broken.isNotEmpty()) {
-            { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.cancel)) } }
+            { TextButton(onClick = onDismiss, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.cancel)) } }
         } else {
             null
         },

@@ -94,4 +94,38 @@ class InlineTurnsTest {
         assertEquals(listOf("a"), paused)
         OneVideo.stopped("c")
     }
+
+    @Test
+    fun aVideoPausedByAnotherPlaysAgainOnceThatOneIsGone() {
+        val heard = mutableListOf<String>()
+        // A column's video plays; the Deck's detail opens a post whose video starts, and pauses it.
+        OneVideo.started("column", resume = { heard += "column again" }) { heard += "column paused" }
+        OneVideo.started("detail", resume = { heard += "detail again" }) { heard += "detail paused" }
+        OneVideo.stopped("column")
+        // Paused by the reader, the detail's video brings back nothing yet; closed, it does.
+        OneVideo.stopped("detail")
+        assertEquals(listOf("column paused"), heard)
+        OneVideo.gone("detail")
+        assertEquals(listOf("column paused", "column again"), heard)
+        OneVideo.gone("detail")
+        assertEquals(2, heard.size, "once")
+    }
+
+    @Test
+    fun aPausedVideoStaysPausedWhileAnotherPlaysOrOnceItIsGoneItself() {
+        val heard = mutableListOf<String>()
+        OneVideo.started("a", resume = { heard += "a again" }) { heard += "a paused" }
+        OneVideo.started("b") { heard += "b paused" }
+        OneVideo.started("c") { heard += "c paused" }
+        // b goes while c plays: a waits on, and never comes back after.
+        OneVideo.gone("b")
+        OneVideo.gone("c")
+        assertEquals(listOf("a paused", "b paused"), heard)
+        // A video paused by another, then let go itself, is not played again.
+        OneVideo.started("d", resume = { heard += "d again" }) { heard += "d paused" }
+        OneVideo.started("e") { heard += "e paused" }
+        OneVideo.gone("d")
+        OneVideo.gone("e")
+        assertEquals(listOf("a paused", "b paused", "d paused"), heard)
+    }
 }

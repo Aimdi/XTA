@@ -58,7 +58,7 @@
     <string name="saved_empty_folder">Гэтая тэчка пустая</string>
     <string name="saved_empty_notes">Пакуль няма нататак. Яны не пакідаюць прыладу, пакуль вы не зробіце рэзервовую копію або сінхранізацыю.</string>
     <string name="saved_note_button">Нататка</string>
-    <string name="saved_add_note">Дадаць нататку да гэтага захаванага допісу</string>
+    <string name="saved_add_note">Дадаць нататку да гэтага допісу</string>
     <string name="saved_edit_note">Рэдагаваць нататку</string>
     <string name="saved_new_note">Новая нататка</string>
     <string name="saved_too_large">Захаваны твіт занадта вялікі</string>
@@ -128,7 +128,7 @@
     <string name="saved_no_media_file">Немагчыма загрузіць. Гэта медыя можа быць даступна толькі ў выглядзе патоку, які XTA пакуль не можа загрузіць.</string>
     <string name="saved_open_in_browser">Адкрыць у браўзеры</string>
     <string name="saved_ok">Добра</string>
-    <string name="saved_something_wrong">Ой! Нешта пайшло не так 🥲</string>
+    <string name="saved_something_wrong">Нешта пайшло не так</string>
     <string name="archive_tags">Тэгі</string>
     <string name="archive_extract">Распазнаць тэкст са здымка экрана</string>
     <string name="archive_extract_notice">Выбраная выява PNG або JPEG будзе адпраўлена на %1$s з наладжанай мадэллю ШІ. Распазнаны тэкст можа змяшчаць памылкі.</string>
@@ -145,6 +145,7 @@
     <string name="offline_storage_limit">Пазасеткавае сховішча абмежавана да %1$s. Вялікія файлы або патокі, якія не падтрымліваюцца, могуць застацца недаступнымі.</string>
     <string name="offline_storage_error">Не ўдалося прачытаць або абнавіць пазасеткавае сховішча. Праверце вольнае месца і паўтарыце спробу.</string>
     <string name="offline_empty">Захоўвайце артыкулы або медыя з захаваных публікацый пазасеткава, каб знаходзіць іх тут.</string>
+    <string name="offline_empty_title">Пакуль нічога не захавана пазасеткава</string>
     <string name="offline_remove">Выдаліць пазасеткавую копію</string>
     <string name="offline_available">Даступна пазасеткава</string>
     <string name="offline_partial">Часткова даступна пазасеткава</string>
@@ -160,6 +161,7 @@
     <string name="downloads_clear_finished">Ачысціць гісторыю завершаных спамповак</string>
     <string name="downloads_history_unavailable">Не ўдалося захаваць гісторыю спамповак. Праверце вольнае месца і паўтарыце спробу.</string>
     <string name="downloads_empty">Тут будуць вашы спампоўкі. Для пачатку захавайце медыя з публікацыі.</string>
+    <string name="downloads_empty_title">Пакуль няма спамповак</string>
     <string name="downloads_progress">%1$s / %2$s</string>
     <string name="downloads_retry_hint">Праверце злучэнне і папку спамповак, затым паўтарыце спробу.</string>
     <string name="downloads_open_file">Адкрыць файл</string>
@@ -174,7 +176,17 @@
     <string name="saved_media_status">Немагчыма захаваць мэдыяфайл. Twitter вярнуў статус %1$d</string>
     <string name="downloads_cancelled">Скасавана</string>
     <string name="downloads_interrupted">Перапынена · Паўтарыце спробу, каб працягнуць</string>
+    <string name="downloads_interrupted_desktop">Перапынена · Пстрыкніце «Паўтарыць», каб працягнуць</string>
     <string name="downloads_batch">Захаваныя файлы: %1$d / %2$d</string>
     <string name="downloads_saved_to">Захавана ў %1$s</string>
     <string name="set_a_download_folder_to_auto_download">Задайце тэчку спамповак у Налады &gt; Медыя для аўтаспампоўкі.</string>
+    <string name="saved_export_folder">Экспартаваць тэчку</string>
+    <string name="history_title">Гісторыя</string>
+    <string name="history_clear">Ачысціць гісторыю</string>
+    <string name="history_clear_ask">Ачысціць усю гісторыю?</string>
+    <string name="history_empty">Тут будуць допісы і профілі, якія вы адкрываеце</string>
+    <string name="history_keep">Весці гісторыю</string>
+    <string name="history_keep_description">Да 500 адкрытых допісаў і профіляў, толькі на гэтай прыладзе: ніколі не трапляюць у рэзервовую копію і не сінхранізуюцца.</string>
+    <string name="history_remove">Выдаліць з гісторыі</string>
+    <string name="history_search">Пошук у гісторыі</string>
 </resources>

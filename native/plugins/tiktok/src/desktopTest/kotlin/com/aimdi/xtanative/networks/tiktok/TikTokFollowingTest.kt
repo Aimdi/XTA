@@ -72,4 +72,29 @@ class TikTokFollowingTest {
         assertEquals(2, seen.size)
         assertEquals(4, seen.max())
     }
+
+    @Test
+    fun theAccountsThatFailAreCountedAndARetryAsksThemFirst(): Unit = runBlocking {
+        val following = following(failing = setOf("b"), maxFetches = 2)
+        var heard = -1
+        val read = following.read(listOf("a", "b", "c"), onFailed = { heard = it })
+        assertEquals(1, read.failed)
+        assertEquals(1, heard)
+        asked.clear()
+        now += TikTokFollowing.TTL_MILLIS + 1
+        following.read(listOf("a", "b", "c"), failedFirst = true)
+        assertEquals("b", asked.first(), "the failed account goes first on a Retry: $asked")
+    }
+
+    @Test
+    fun aStalledAccountIsAFailureWithinTheReadsBudgetNotAWaitForever(): Unit = runBlocking {
+        val following = TikTokFollowing(
+            read = { secUid -> if (secUid == "stalled") kotlinx.coroutines.awaitCancellation() else listOf(post("$secUid-new", secUid, 200)) },
+            clock = { now },
+            budgetMillis = 300,
+        )
+        val read = following.read(listOf("stalled", "a"))
+        assertEquals(1, read.failed)
+        assertEquals(listOf("a-new"), read.posts.map { it.id })
+    }
 }

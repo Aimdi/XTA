@@ -202,6 +202,50 @@ class MastodonFollowingTest {
     }
 
     @Test
+    fun followsPastTheTwelfthAreReadOnTheNextLoadsOnceTheFirstGoStale() = runBlocking {
+        val world = World()
+        val users = (1..14).map { "user$it" }
+        users.forEachIndexed { index, user -> world.statuses[user] = listOf(status(user, "$user-post", index % 24)) }
+        val all = users.map { "$it@origin.example" }
+        world.following.posts(all)
+        world.now += 10 * 60 * 1000 + 1
+        world.following.posts(all)
+        assertEquals(listOf(1, 1), listOf(world.statusReads("user13"), world.statusReads("user14")), "the two never asked go first")
+        assertEquals(10, users.take(12).count { world.statusReads(it) == 2 }, "then the ten asked longest ago")
+    }
+
+    @Test
+    fun readsThatOverlapKeepOneCache() = runBlocking {
+        val world = World()
+        world.statuses["alice"] = listOf(status("alice", "a1", 8))
+        world.statuses["bob"] = listOf(status("bob", "b1", 9))
+        val gate = CompletableDeferred<Unit>()
+        world.held["alice"] = gate
+        val home = async { world.following.posts(accts("alice")) }
+        world.waitForRead("alice")
+        assertEquals(listOf("b1"), world.following.posts(accts("bob")).map { it.id })
+        gate.complete(Unit)
+        home.await()
+
+        assertEquals(listOf("b1", "a1"), world.following.posts(accts("alice", "bob")).map { it.id })
+        assertEquals(listOf(1, 1), listOf(world.statusReads("alice"), world.statusReads("bob")), "neither read's answers were thrown away")
+    }
+
+    @Test
+    fun accountsThatFailAreCountedBesideThePostsOfTheRest() = runBlocking {
+        val world = World()
+        world.statuses["alice"] = listOf(status("alice", "a1", 8))
+        world.failing += "bob"
+        world.failing += "carol"
+        val read = world.following.read(accts("alice", "bob", "carol"))
+        assertEquals(listOf("a1"), read.posts.map { it.id })
+        assertEquals(2, read.failed)
+        val problem = MastodonFollowing.problemOf(read)
+        assertTrue(problem is MastodonPartialFailure && problem.failed == 2)
+        assertEquals(null, MastodonFollowing.problemOf(world.following.read(accts("alice"))))
+    }
+
+    @Test
     fun noAccountsReadNothing() = runBlocking {
         val world = World()
         assertTrue(world.following.posts(emptyList()).isEmpty())

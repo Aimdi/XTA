@@ -104,7 +104,7 @@ internal fun CollapsedBranch(row: ThreadRow.Collapsed, onExpand: () -> Unit) {
                     }
                 }
                 .padding(
-                    start = (ThreadTree.indentLevels(row.visualDepth) * 40).dp + (PostGeometry.RAIL_CENTER.dp - small / 2),
+                    start = ThreadTree.indent(row.visualDepth).dp + (PostGeometry.RAIL_CENTER.dp - small / 2),
                     end = PostGeometry.END_PADDING.dp,
                     top = 8.dp,
                     bottom = 8.dp,

@@ -65,4 +65,9 @@
     <string name="show_tab">Mostrar pestaña de Instagram</string>
     <string name="show_tab_description">Añade Instagram a la navegación inferior cuando el complemento está activado</string>
     <string name="error_hidden">Instagram no ha querido mostrar este perfil a un invitado desde tu red. Pega las cookies o cópialas de Threads, o inténtalo más tarde.</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">No se pudo leer 1 cuenta</item>
+        <item quantity="many">No se pudieron leer %1$d cuentas</item>
+        <item quantity="other">No se pudieron leer %1$d cuentas</item>
+    </plurals>
 </resources>

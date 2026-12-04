@@ -80,6 +80,7 @@
     <string name="no_results">Nessun risultato</string>
     <string name="notes_empty">Nessuna Note da mostrare ora</string>
     <string name="notes_intro">Notes pubbliche di Substack — non il tuo feed Following personale. Tocca una nota per aprirla sul sito, oppure segui la pubblicazione.</string>
+    <string name="notes_intro_desktop">Notes pubbliche di Substack — non il tuo feed Following personale. Fai clic su una nota per aprirla sul sito, oppure segui la pubblicazione.</string>
     <string name="open_in_browser">Apri nel browser</string>
     <string name="open_pasted_post">Apri il post incollato</string>
     <string name="opml_empty">Nessuna pubblicazione in questo file</string>
@@ -87,6 +88,7 @@
     <string name="opml_export_description">Un file che altri lettori di feed possono importare.</string>
     <string name="opml_import">Importa i seguiti da OPML</string>
     <string name="opml_import_description">Segue ogni pubblicazione del file; quelle che segui già restano come sono.</string>
+    <string name="opml_import_description_desktop">Segue ogni pubblicazione del file; quelle che segui già restano come sono. Puoi anche trascinare un file OPML su questa schermata.</string>
     <string name="opml_importing">Importazione: %1$d di %2$d</string>
     <string name="opml_result">Aggiunte: %1$d · Già seguite: %2$d · Non riuscite: %3$d</string>
     <string name="order_newest">Prima i più recenti</string>

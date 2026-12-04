@@ -21,6 +21,7 @@
     <string name="error">Гэта не біржавы тыкер</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Пасты пра вашы тыкеры з’яўляюцца ніжэй. Націсніце сімвал для фільтра; доўгае націсканне адкрывае старонку.</string>
+    <string name="feed_hint_desktop">Пасты пра вашы тыкеры з’яўляюцца ніжэй. Пстрыкніце сімвал для фільтра; націсканне правай кнопкай мышы адкрывае старонку.</string>
     <string name="fold_signal_posts">Згортваць допісы сігнальных груп</string>
     <string name="hide">Схаваць</string>
     <string name="liquidity">Ліквіднасць</string>
@@ -34,6 +35,7 @@
     <string name="news">Навіны</string>
     <string name="no_price">Няма кошту</string>
     <string name="no_price_reason">Крыніца даных не дае кошту</string>
+    <string name="price_stale">Не ўдалося абнавіць, паказаны апошні кошт</string>
     <string name="no_results">Нічога не знойдзена</string>
     <string name="open">Адкрыццё</string>
     <string name="open_in_browser">Адкрыць у браўзеры</string>

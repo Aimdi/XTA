@@ -1,6 +1,8 @@
 package com.aimdi.xtanative.ui.plugins
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -23,6 +25,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -45,7 +48,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -58,15 +60,21 @@ import androidx.compose.ui.unit.sp
 import com.aimdi.xtanative.core.x.model.XCard
 import com.aimdi.xtanative.data.plugins.keepable
 import com.aimdi.xtanative.ui.common.Avatar
+import com.aimdi.xtanative.ui.common.framedClickable
 import com.aimdi.xtanative.ui.common.Hairline
+import com.aimdi.xtanative.ui.common.HitArea
+import com.aimdi.xtanative.ui.common.RingedFocus
 import com.aimdi.xtanative.ui.common.RollingCount
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.agoText
 import com.aimdi.xtanative.ui.common.countText
 import com.aimdi.xtanative.ui.common.fullTimeText
+import com.aimdi.xtanative.ui.common.keyboardFocusRing
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.onSecondaryClickIf
+import com.aimdi.xtanative.ui.common.pointerOnlyFocus
+import com.aimdi.xtanative.ui.common.rememberBehindIndication
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.groups_open_profile
 import com.aimdi.xtanative.ui.generated.resources.pinned
@@ -84,7 +92,9 @@ import com.aimdi.xtanative.ui.generated.resources.stat_reposts
 import com.aimdi.xtanative.ui.links.LinkFrom
 import com.aimdi.xtanative.ui.post.AuthorLine
 import com.aimdi.xtanative.ui.post.CardView
+import com.aimdi.xtanative.ui.post.linkStyles
 import com.aimdi.xtanative.ui.saved.KeepableSaveButton
+import com.aimdi.xtanative.ui.theme.edgeColor
 import com.aimdi.xtanative.ui.saved.Keeping
 import com.aimdi.xtanative.ui.saved.LocalKeeper
 import com.aimdi.xtanative.ui.saved.savedHere
@@ -120,7 +130,7 @@ fun LinkedText(
 
 private fun annotated(runs: List<TextRun>, linkColor: Color, onMention: (String) -> Unit, onTag: (String) -> Unit): AnnotatedString =
     buildAnnotatedString {
-        val styles = TextLinkStyles(SpanStyle(color = linkColor))
+        val styles = linkStyles(linkColor)
         for (run in runs) {
             when (run) {
                 is TextRun.Plain -> append(run.text)
@@ -241,6 +251,8 @@ fun NetworkPostCard(
     var revealed by rememberSaveable(post.id, post.revision) { mutableStateOf(false) }
     val more = actions.more
     val press = extras.onLongPress ?: more?.let { open -> { open(post) } }
+    // Lit behind the post, as XTA's own posts are (PostCard's opening): its pictures keep their colours under the pointer.
+    val wash = rememberBehindIndication()
     // The bookmark the shared counts end with; a network's own footer draws its own.
     val archive = if (extras.footer == null) rememberArchive(post, actions) else null
     val menuLabel = stringResource(Res.string.plugin_more_options)
@@ -249,7 +261,7 @@ fun NetworkPostCard(
         modifier
             .fillMaxWidth()
             .then(press?.let { Modifier.onSecondaryClick(it) } ?: Modifier)
-            .combinedClickable(onClick = { actions.open(post) }, onLongClickLabel = menuLabel.takeIf { press != null }, onLongClick = press)
+            .combinedClickable(interactionSource = null, indication = wash, onClick = { actions.open(post) }, onLongClickLabel = menuLabel.takeIf { press != null }, onLongClick = press)
             .semantics { customActions = spoken }
             .padding(start = 16.dp + IndentStep * indent.coerceIn(0, MAX_INDENT), end = 16.dp, top = 12.dp, bottom = if (continues) 4.dp else 12.dp),
     ) {
@@ -384,7 +396,7 @@ fun NetworkFocalPost(post: NetworkPost, actions: NetworkPostActions, modifier: M
         CoverLine(post, revealed) { revealed = !revealed }
         if (!post.textCovered(revealed)) {
             // Selectable, as the app's opened X post is.
-            SelectionContainer(Modifier.padding(top = 12.dp)) {
+            SelectionContainer(Modifier.padding(top = 12.dp).pointerOnlyFocus()) {
                 LinkedText(post.text, actions.openMention, actions.openTag, style = TextStyle(fontSize = 17.sp, lineHeight = 24.sp))
             }
         }
@@ -418,13 +430,13 @@ fun QuotedNetworkPost(post: NetworkPost, actions: NetworkPostActions, modifier: 
 @Composable
 private fun QuotedNetworkPost(post: NetworkPost, actions: NetworkPostActions, modifier: Modifier, extras: NetworkPostExtras) {
     var revealed by rememberSaveable(post.id, post.revision) { mutableStateOf(false) }
-    val shape = RoundedCornerShape(16.dp)
+    val shape = RoundedCornerShape(QUOTE_RADIUS.dp)
     Column(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .border(Dp.Hairline, MaterialTheme.colorScheme.outlineVariant, shape)
-            .clickable { actions.open(post) }
+            .framedClickable(QUOTE_RADIUS) { actions.open(post) }
+            .border(Dp.Hairline, edgeColor(), shape)
             .padding(12.dp),
     ) {
         TipText(post.authorName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -611,8 +623,14 @@ fun NetworkCount(
 ) = CountButton({ Icon(icon, contentDescription = null, tint = tint, modifier = Modifier.size(17.dp)) }, n, label, tint, onLongClick, onClick = onClick)
 
 /**
- * [NetworkCount] with a [glyph] of its own, as the device's like draws its heart burst; its number rolls as it changes ([RollingCount]).
- * [on] is the state of one the reader switches (the heart, liked or not), said by a screen reader; null for one that only counts.
+ * [NetworkCount] with a [glyph] of its own, as the device's like draws its
+ * heart burst; its number rolls as it changes ([RollingCount]). [hue], where
+ * given, colours its ripple, so the pointer resting on it lights it faintly
+ * in what it does (X's footer: the like's colour, the repost's green), not
+ * in a neutral grey. The keyboard's focus is the accent's ring round it
+ * alone ([keyboardFocusRing]), as on an icon button, not a disc in [hue].
+ * [on] is the state of one the reader switches (the heart, liked or not),
+ * said by a screen reader; null for one that only counts.
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -622,30 +640,45 @@ internal fun CountButton(
     label: String?,
     tint: Color,
     onLongClick: (() -> Unit)?,
-    on: Boolean? = null,
     onClick: (() -> Unit)?,
+    hue: Color = Color.Unspecified,
+    on: Boolean? = null,
 ) {
     val clickable = if (onClick != null) {
-        Modifier.clip(CircleShape).onSecondaryClickIf(onLongClick).combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick).padding(4.dp)
+        // The press reaches a little past the glyph and its number (HitArea), while its ripple stays on them,
+        // and the ring is drawn round them too: it stands before the hit area, at their own size.
+        val hit = remember { HitArea() }
+        val presses = remember { MutableInteractionSource() }
+        Modifier
+            .keyboardFocusRing(0.dp)
+            .then(hit.outer)
+            .onSecondaryClickIf(onLongClick)
+            .combinedClickable(presses, indication = null, role = Role.Button, onClick = onClick, onLongClick = onLongClick)
+            .then(hit.inner)
+            .clip(CircleShape)
+            .indication(presses, ripple(color = hue))
+            .padding(4.dp)
     } else {
         Modifier
     }
-    Row(
-        clickable.let {
-            if (label == null && on == null) {
-                it
-            } else {
-                it.semantics {
-                    if (label != null) contentDescription = label
-                    if (on != null) selected = on
+    RingedFocus {
+        Row(
+            clickable.let {
+                if (label == null && on == null) {
+                    it
+                } else {
+                    it.semantics {
+                        if (label != null) contentDescription = label
+                        if (on != null) selected = on
+                    }
                 }
+            },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            glyph()
+            if (n > 0) {
+                RollingCount(countText(n), n, MaterialTheme.typography.labelMedium, tint, Modifier.padding(start = 4.dp))
             }
-        },
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        glyph()
-        if (n > 0) {
-            RollingCount(countText(n), n, MaterialTheme.typography.labelMedium, tint, Modifier.padding(start = 4.dp))
         }
     }
 }
@@ -713,3 +746,6 @@ private const val MAX_INDENT = 4
 
 /** XTA's quotes show six lines of their text. */
 private const val QUOTE_LINES = 6
+
+/** A quoted post's corners, in dp. */
+private const val QUOTE_RADIUS = 16f

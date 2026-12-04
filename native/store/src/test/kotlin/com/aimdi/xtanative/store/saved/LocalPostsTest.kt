@@ -66,6 +66,14 @@ class LocalPostsTest {
     private fun store() = LocalPostsStore(dir, clock = { time++ }, newId = { "note-${ids++}" })
 
     @Test
+    fun aNoteWrittenWhileARestoreMergesStays() {
+        val notes = store()
+        timed { notes.save("before") }
+        raced({ hold -> notes.restore { kept -> hold(); kept + LocalPost("restored", "from the backup", 1, 1) } }) { notes.save("meanwhile") }
+        timed { assertEquals(setOf("before", "meanwhile", "from the backup"), notes.notes().map { it.body }.toSet()) }
+    }
+
+    @Test
     fun aRewriteKeepsWhenItWasWrittenWhatItQuotesAndWhatItAnswers() = runBlocking {
         val notes = store()
         assertNull(notes.save("   "))
@@ -121,6 +129,17 @@ class LocalPostsTest {
         notes.replace(listOf(LocalPost("restored", "from the backup", 1, 1)))
         assertFalse(notes.mediaFile("old", "photo").exists(), "a note the restore drops takes its files")
         assertTrue(notes.mediaFile("draft", "photo").exists(), "a draft's file, attached before its note was saved, stays")
+    }
+
+    @Test
+    fun aNotesFileIsReplacedWholeAndLeavesNoStagingFileBeside() = runBlocking {
+        val notes = store()
+        notes.writeMedia("n1", "photo", ByteArray(64) { 1 })
+        notes.writeMedia("n1", "photo", byteArrayOf(2, 3))
+        notes.replace(listOf(LocalPost("n1", "photo", 1, 1, listOf(NoteMedia("clip", "c.mp4", "video/mp4", data = "BAU=")))))
+        assertContentEquals(byteArrayOf(2, 3), notes.mediaFile("n1", "photo").readBytes())
+        assertContentEquals(byteArrayOf(4, 5), notes.mediaFile("n1", "clip").readBytes())
+        assertEquals(setOf("photo", "clip"), notes.mediaFile("n1", "photo").parentFile.list()!!.toSet())
     }
 
     @Test

@@ -11,9 +11,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -22,12 +21,14 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.data.LocalGraph
+import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.feed.feedThreads
 import com.aimdi.xtanative.ui.feed.rememberFeedLayout
+import com.aimdi.xtanative.ui.media.SharedFeedPlayer
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.discover_no_posts_match
@@ -36,6 +37,7 @@ import com.aimdi.xtanative.ui.generated.resources.problem_unable_to_load_the_nex
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.search.EmptyNote
 import com.aimdi.xtanative.ui.search.LoadMoreNearEnd
+import com.aimdi.xtanative.ui.search.PageRows
 import com.aimdi.xtanative.ui.search.pageStatus
 import org.jetbrains.compose.resources.stringResource
 
@@ -53,7 +55,7 @@ fun AntennaFeedScreen(id: String, actions: PostActions, onBack: () -> Unit) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
+            ColumnTopAppBar(
                 navigationIcon = {
                     IconTip(stringResource(Res.string.back)) { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } }
                 },
@@ -66,11 +68,13 @@ fun AntennaFeedScreen(id: String, actions: PostActions, onBack: () -> Unit) {
             !loaded -> LoadingRow(Modifier.padding(top = padding.calculateTopPadding()))
             // Deleted since it was opened.
             antenna == null -> EmptyNote(stringResource(Res.string.discover_no_results), modifier = Modifier.padding(top = padding.calculateTopPadding()))
-            else -> WithReadingColumn(padding, list) { column ->
-                val layout = rememberFeedLayout(posts.items)
-                LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
-                    feedThreads(posts.items, layout, actions)
-                    pageStatus(posts, Res.string.discover_no_posts_match, vm::retry, vm::more, moreFailed = Res.string.problem_unable_to_load_the_next_page_of_tweets)
+            else -> SharedFeedPlayer {
+                WithReadingColumn(padding, list) { column ->
+                    val layout = rememberFeedLayout(posts.items)
+                    LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
+                        feedThreads(posts.items, layout, actions)
+                        pageStatus(posts, Res.string.discover_no_posts_match, vm::retry, vm::more, moreFailed = Res.string.problem_unable_to_load_the_next_page_of_tweets, rows = PageRows.POSTS)
+                    }
                 }
             }
         }

@@ -52,7 +52,7 @@
     <string name="discover_only_links">Only links</string>
     <string name="discover_hide_links">Hide links</string>
     <string name="discover_include_reposts">Include reposts</string>
-    <string name="discover_hide_retweets">Hide retweets</string>
+    <string name="discover_hide_retweets">Hide reposts</string>
     <string name="discover_filters">Filters</string>
     <string name="discover_minimum_replies">Minimum replies</string>
     <string name="discover_minimum_likes">Minimum likes</string>
@@ -69,6 +69,7 @@
     <string name="discover_country">Country</string>
     <string name="discover_trends_empty">Nothing trending for this place yet. Search above, or add another location.</string>
     <string name="discover_trends_unable">Unable to load the trends for %1$s</string>
+    <string name="discover_trends_worldwide">Worldwide</string>
     <string name="discover_trends_none">There were no trends returned. This is unexpected! Please report as a bug, if possible.</string>
     <string name="discover_plugin_empty">Search %1$s for posts, people, and communities.</string>
     <plurals name="discover_trend_posts">
@@ -81,8 +82,8 @@
     <string name="discover_community_created">Created %1$s</string>
     <string name="discover_community_members">Members</string>
     <plurals name="discover_member_count">
-        <item quantity="one">%1$d member</item>
-        <item quantity="other">%1$d members</item>
+        <item quantity="one">%1$s member</item>
+        <item quantity="other">%1$s members</item>
     </plurals>
 
     <string name="discover_list_import_title">Import an X list as a group</string>
@@ -105,6 +106,8 @@
     <string name="discover_antenna_exclude">Exclude terms</string>
     <string name="discover_antenna_scope_search">All of search</string>
     <string name="discover_antenna_scope_following">Only accounts you follow</string>
+    <string name="discover_antenna_about">An antenna watches X for the words you choose and gathers the newest posts that mention them.</string>
+    <string name="discover_antenna_terms_hint">Separate terms with commas. A post shows up when it has any included term and none of the excluded ones.</string>
     <string name="discover_are_you_sure">Are you sure?</string>
     <string name="discover_show_menu">Show menu</string>
     <string name="discover_no_posts_match">No posts match your search</string>

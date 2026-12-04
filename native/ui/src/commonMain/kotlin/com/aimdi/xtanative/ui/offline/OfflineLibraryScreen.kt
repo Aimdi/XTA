@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.ui.offline
 
+import com.aimdi.xtanative.ui.common.destructiveButtonColors
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -27,10 +29,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -42,7 +43,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -50,6 +50,9 @@ import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.offline.OfflineArticle
 import com.aimdi.xtanative.store.offline.OfflineEntry
 import com.aimdi.xtanative.store.offline.OfflineStore
+import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.EmptyState
+import com.aimdi.xtanative.ui.common.ReadingColumn
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.TipText
@@ -63,6 +66,7 @@ import com.aimdi.xtanative.ui.generated.resources.offline_clear
 import com.aimdi.xtanative.ui.generated.resources.offline_clear_description
 import com.aimdi.xtanative.ui.generated.resources.offline_clear_question
 import com.aimdi.xtanative.ui.generated.resources.offline_empty
+import com.aimdi.xtanative.ui.generated.resources.offline_empty_title
 import com.aimdi.xtanative.ui.generated.resources.offline_remove
 import com.aimdi.xtanative.ui.generated.resources.offline_sensitive_description
 import com.aimdi.xtanative.ui.generated.resources.offline_sensitive_open
@@ -121,7 +125,7 @@ fun OfflineLibraryScreen(onBack: () -> Unit, openMedia: (id: String) -> Unit, op
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
+            ColumnTopAppBar(
                 title = { Text(stringResource(Res.string.offline_title)) },
                 navigationIcon = { IconTip(stringResource(Res.string.back)) { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } } },
                 actions = {
@@ -133,19 +137,20 @@ fun OfflineLibraryScreen(onBack: () -> Unit, openMedia: (id: String) -> Unit, op
         },
     ) { padding ->
         Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
-            StorageHeader(state.bytes)
-            if (state.storageError) {
-                Text(stringResource(Res.string.offline_storage_error), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
+            // In the reading column, as the rows under it; nothing to measure while nothing is kept.
+            if (OfflineRules.showsStorage(state)) Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+                Column(Modifier.widthIn(max = ReadingColumn.MAX_WIDTH.dp).fillMaxWidth()) {
+                    StorageHeader(state.bytes)
+                    if (state.storageError) {
+                        Text(stringResource(Res.string.offline_storage_error), color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(horizontal = 16.dp))
+                    }
+                }
             }
             if (state.busy.isNotEmpty()) LinearProgressIndicator(Modifier.fillMaxWidth())
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 when {
                     state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                    state.entries.isEmpty() -> Text(
-                        stringResource(Res.string.offline_empty),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.align(Alignment.Center).padding(24.dp),
-                    )
+                    state.entries.isEmpty() -> EmptyState(SavedIcons.OfflinePinOutline, stringResource(Res.string.offline_empty_title), body = stringResource(Res.string.offline_empty))
                     else -> rememberLazyListState().let { readList -> WithReadingColumn(PaddingValues(bottom = padding.calculateBottomPadding() + 16.dp), readList) { column -> LazyColumn(state = readList, contentPadding = column, modifier = Modifier.fillMaxSize()) {
                         items(state.entries, key = { it.id }) { entry ->
                             EntryRow(entry, onOpen = { open(entry) }, onRemove = { scope.launch { store.remove(entry.id) } })
@@ -161,7 +166,7 @@ fun OfflineLibraryScreen(onBack: () -> Unit, openMedia: (id: String) -> Unit, op
             onDismissRequest = { clearing = false },
             title = { Text(stringResource(Res.string.offline_clear_question)) },
             text = { Text(stringResource(Res.string.offline_clear_description)) },
-            confirmButton = { Button(onClick = { clearing = false; scope.launch { store.clear() } }) { Text(stringResource(Res.string.offline_clear)) } },
+            confirmButton = { Button(onClick = { clearing = false; scope.launch { store.clear() } }, colors = destructiveButtonColors()) { Text(stringResource(Res.string.offline_clear)) } },
             dismissButton = { TextButton(onClick = { clearing = false }, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.cancel)) } },
         )
     }
@@ -186,7 +191,8 @@ private fun StorageHeader(bytes: Long) {
             stringResource(Res.string.offline_storage_used, OfflineRules.bytes(bytes, locale), OfflineRules.bytes(limit, locale)),
             style = MaterialTheme.typography.titleMedium,
         )
-        LinearProgressIndicator(progress = { OfflineRules.fullness(bytes, limit) }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
+        // No stop dot at the end: by an empty track it read as something kept far off at the limit.
+        LinearProgressIndicator(progress = { OfflineRules.fullness(bytes, limit) }, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp), drawStopIndicator = {})
         Text(stringResource(Res.string.offline_storage_limit, OfflineRules.bytes(limit, locale)), style = MaterialTheme.typography.bodySmall)
     }
 }

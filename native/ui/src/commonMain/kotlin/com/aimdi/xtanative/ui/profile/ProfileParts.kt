@@ -1,6 +1,14 @@
 package com.aimdi.xtanative.ui.profile
 
+import com.aimdi.xtanative.ui.generated.resources.saved_note_hint
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.TextFieldValue
 import com.aimdi.xtanative.ui.common.KeyedSheet
+import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.tabLeavesField
 import androidx.compose.foundation.background
@@ -56,8 +64,6 @@ import com.aimdi.xtanative.ui.generated.resources.posts_followed_by_one
 import com.aimdi.xtanative.ui.generated.resources.posts_followed_by_three
 import com.aimdi.xtanative.ui.generated.resources.posts_followed_by_title
 import com.aimdi.xtanative.ui.generated.resources.posts_followed_by_two
-import com.aimdi.xtanative.ui.generated.resources.posts_hide_all
-import com.aimdi.xtanative.ui.generated.resources.posts_hide_all_description
 import com.aimdi.xtanative.ui.generated.resources.posts_hide_replies
 import com.aimdi.xtanative.ui.generated.resources.posts_hide_replies_description
 import com.aimdi.xtanative.ui.generated.resources.posts_hide_retweets
@@ -73,14 +79,14 @@ import com.aimdi.xtanative.ui.generated.resources.posts_quiet_account_off
 import com.aimdi.xtanative.ui.home.verticalScrollByKeys
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.PostIcons
+import com.aimdi.xtanative.ui.theme.xSwitchColors
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * What the feeds hide of this account (profile_feed_settings.dart): its
- * reposts, its replies to others, every post of its (XTA Native's own, a
- * mute kept on this device), and for an account followed here, the most of
- * its posts one group feed load keeps.
+ * reposts, its replies to others, and for an account followed here, the
+ * most of its posts one group feed load keeps.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalLayoutApi::class)
 @Composable
@@ -90,7 +96,6 @@ internal fun FeedSettingsSheet(state: ProfileUi, follow: FollowUi, vm: ProfileVi
             Text(stringResource(Res.string.posts_filters), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
             SwitchRow(stringResource(Res.string.posts_hide_retweets), stringResource(Res.string.posts_hide_retweets_description), state.repostsHidden, vm::hideReposts)
             SwitchRow(stringResource(Res.string.posts_hide_replies), stringResource(Res.string.posts_hide_replies_description), state.repliesHidden, vm::hideReplies)
-            SwitchRow(stringResource(Res.string.posts_hide_all), stringResource(Res.string.posts_hide_all_description), state.allHidden, vm::hideAll)
             if (follow.followed) {
                 Text(stringResource(Res.string.posts_quiet_account), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 16.dp))
                 Text(
@@ -124,7 +129,7 @@ private fun SwitchRow(title: String, description: String, checked: Boolean, onCh
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null, colors = xSwitchColors())
     }
 }
 
@@ -173,21 +178,25 @@ private fun RowScope.NoteInline(note: String, onEdit: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun NoteSheet(note: String, onSave: (String) -> Unit, onDismiss: () -> Unit) {
-    var text by rememberSaveable { mutableStateOf(note) }
+    // The caret after the note kept, ready to add to it.
+    var text by rememberSaveable(stateSaver = TextFieldValue.Saver) { mutableStateOf(TextFieldValue(note, TextRange(note.length))) }
     KeyedSheet(sheetState = rememberSheetState(), onDismissRequest = onDismiss) {
+        // The field has the keys as the editor opens: it is all there is to do in it.
+        val field = remember { FocusRequester() }
+        LaunchedEffect(field) { runCatching { field.requestFocus() } }
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(Res.string.posts_profile_note_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(Res.string.posts_profile_note_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(
                 value = text,
                 onValueChange = { text = it },
-                placeholder = { Text(stringResource(Res.string.posts_profile_note_hint)) },
+                placeholder = { Text(stringResource(Res.string.saved_note_hint)) },
                 minLines = 3,
                 maxLines = 8,
-                modifier = Modifier.fillMaxWidth().tabLeavesField(),
+                modifier = Modifier.fillMaxWidth().focusRequester(field).tabLeavesField(),
             )
             Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.CenterEnd) {
-                Button(onClick = { onSave(text) }) { Text(stringResource(Res.string.posts_profile_note_save)) }
+                Button(onClick = { onSave(text.text) }) { Text(stringResource(Res.string.posts_profile_note_save)) }
             }
         }
     }
@@ -232,13 +241,13 @@ private fun followedByText(followedBy: FollowedBy): String? = when (val label = 
 @Composable
 internal fun FollowedBySheet(followedBy: FollowedBy, actions: PostActions, onDismiss: () -> Unit) {
     KeyedSheet(sheetState = rememberSheetState(), onDismissRequest = onDismiss) {
+        val closer = LocalSheetCloser.current
         Column(Modifier.verticalScrollByKeys(rememberScrollState()).padding(bottom = 24.dp)) {
             Text(stringResource(Res.string.posts_followed_by_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
             followedBy.followers.forEach { member ->
                 Row(
                     Modifier.fillMaxWidth().clickable {
-                        onDismiss()
-                        actions.openUser(member.screenName, member.id)
+                        closer.close { actions.openUser(member.screenName, member.id) }
                     }.padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {

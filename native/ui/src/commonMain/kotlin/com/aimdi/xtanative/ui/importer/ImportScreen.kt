@@ -42,14 +42,18 @@ import com.aimdi.xtanative.ui.generated.resources.import_intro
 import com.aimdi.xtanative.ui.generated.resources.import_no_accounts
 import com.aimdi.xtanative.ui.generated.resources.import_privacy
 import com.aimdi.xtanative.ui.generated.resources.import_steps
+import com.aimdi.xtanative.ui.generated.resources.import_steps_desktop
 import com.aimdi.xtanative.ui.generated.resources.import_use
 import com.aimdi.xtanative.ui.generated.resources.settings_import_from
+import com.aimdi.xtanative.ui.generated.resources.settings_ok
 import com.aimdi.xtanative.ui.generated.resources.settings_import_read_positions
 import com.aimdi.xtanative.ui.generated.resources.settings_import_read_positions_description
 import com.aimdi.xtanative.ui.generated.resources.signin_add_account
 import com.aimdi.xtanative.ui.home.verticalScrollByKeys
 import com.aimdi.xtanative.ui.settings.backupProblem
 import com.aimdi.xtanative.ui.settings.categoryLabel
+import com.aimdi.xtanative.ui.settings.isDesktop
+import com.aimdi.xtanative.ui.settings.restoredExcept
 import com.aimdi.xtanative.ui.settings.shortDateTime
 import org.jetbrains.compose.resources.stringResource
 
@@ -71,7 +75,7 @@ fun ImportScreen(onImported: () -> Unit, onSignIn: () -> Unit) {
     var fewest by rememberSaveable { mutableIntStateOf(accounts) }
 
     LaunchedEffect(state) {
-        if (state == ImportUi.Done) {
+        if (state == ImportUi.Done()) {
             vm.reset()
             onImported()
         }
@@ -81,14 +85,20 @@ fun ImportScreen(onImported: () -> Unit, onSignIn: () -> Unit) {
     }
 
     Column(
-        Modifier.fillMaxSize().safeDrawingPadding().verticalScrollByKeys(rememberScrollState()).padding(24.dp),
+        Modifier.fillMaxSize()
+            .takesDroppedBackup(enabled = state != ImportUi.Reading && state != ImportUi.Restoring, onDropped = vm::read)
+            .safeDrawingPadding().verticalScrollByKeys(rememberScrollState()).padding(24.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.headlineMedium)
         Text(stringResource(Res.string.import_intro), style = MaterialTheme.typography.bodyLarge)
-        Text(stringResource(Res.string.import_steps), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Text(stringResource(if (isDesktop) Res.string.import_steps_desktop else Res.string.import_steps), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         when (val now = state) {
-            ImportUi.Idle, ImportUi.Done -> {
+            is ImportUi.Done -> {
+                Text(restoredExcept(now.skipped), color = MaterialTheme.colorScheme.error)
+                Button(onClick = { vm.reset(); onImported() }, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.settings_ok)) }
+            }
+            ImportUi.Idle -> {
                 Button(onClick = choose, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.import_choose)) }
                 TextButton(onClick = onSignIn, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.signin_add_account)) }
             }

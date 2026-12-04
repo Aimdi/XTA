@@ -84,6 +84,7 @@
     <string name="no_results">لا نتائج</string>
     <string name="notes_empty">لا توجد Notes للعرض الآن</string>
     <string name="notes_intro">Notes عامة من أنحاء Substack — وليست خلاصة المتابعة الشخصية. انقر ملاحظة لفتحها في الموقع، أو تابع منشأتها.</string>
+    <string name="notes_intro_desktop">Notes عامة من أنحاء Substack — وليست خلاصة المتابعة الشخصية. انقر على ملاحظة لفتحها في الموقع، أو تابع منشأتها.</string>
     <string name="open_in_browser">فتح في المتصفح</string>
     <string name="open_pasted_post">فتح المنشور الملصوق</string>
     <string name="opml_empty">لا توجد نشرات في هذا الملف</string>
@@ -91,6 +92,7 @@
     <string name="opml_export_description">ملف يمكن لقارئات الخلاصات الأخرى استيراده.</string>
     <string name="opml_import">استيراد المتابَعات من OPML</string>
     <string name="opml_import_description">يتابع كل نشرة يذكرها الملف؛ وتبقى التي تتابعها كما هي.</string>
+    <string name="opml_import_description_desktop">يتابع كل نشرة يذكرها الملف؛ وتبقى التي تتابعها كما هي. يمكنك أيضًا إفلات ملف OPML على هذه الشاشة.</string>
     <string name="opml_importing">جارٍ الاستيراد: %1$d من %2$d</string>
     <string name="opml_result">أُضيف: %1$d · مُتابَع مسبقًا: %2$d · فشل: %3$d</string>
     <string name="order_newest">الأحدث أولًا</string>

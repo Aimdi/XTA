@@ -3,6 +3,7 @@
 <resources>
     <string name="settings_avatar_title">आपका अवतार</string>
     <string name="settings_avatar_change">ऊपर बाएँ चित्र बदलने के लिए टैप करें</string>
+    <string name="settings_avatar_change_desktop">ऊपर बाएँ चित्र बदलने के लिए क्लिक करें</string>
     <string name="settings_avatar_description">ऊपर बाएँ और ड्रॉअर में दिखने वाला चित्र — इसी डिवाइस पर रहता है</string>
     <string name="settings_avatar_choose">डिवाइस से चुनें</string>
     <string name="settings_avatar_from_account">X प्रोफ़ाइल फ़ोटो इस्तेमाल करें</string>
@@ -10,4 +11,22 @@
     <string name="settings_avatar_clear">मोनोग्राम इस्तेमाल करें</string>
     <string name="settings_diagnostics_recent_reads">हाल के पढ़ने के कार्य</string>
     <string name="settings_diagnostics_sign_in_broken">साइन-इन अब मान्य नहीं लगता, %1$s तक विराम</string>
+    <string name="settings_diagnostics_locked">X पर खाता लॉक प्रतीत होता है, %1$s तक रुका हुआ है</string>
+    <string name="settings_diagnostics_paused">X ने इसके अनुरोधों को स्वचालित माना, %1$s तक विराम</string>
+    <string name="home_notice_signed_out">%1$s साइन आउट लगता है — फिर से साइन इन करें</string>
+    <string name="home_notice_reads_paused">X ने अनुरोधों को स्वचालित माना: X से पढ़ना %1$s तक रुका है</string>
+    <string name="account_requests_only">फ़ीड से छिपाया गया · अनुरोधों के लिए उपयोग</string>
+    <string name="home_notice_locked">%1$s X पर लॉक प्रतीत होता है — X में जांचें या प्रतीक्षा करें</string>
+    <string name="account_recheck_pending">पुनः जांच की प्रतीक्षा में — अभी परीक्षण के लिए पुनः प्रयास करें</string>
+    <string name="account_summary_pool">%1$d खाते · %2$d ठीक हैं</string>
+    <string name="account_summary_attention">%1$d पर ध्यान दें</string>
+    <string name="account_summary_rate_limited">%1$d सीमित</string>
+    <string name="account_retry_all">सभी फिर से आज़माएँ</string>
+    <string name="account_resign_in">फिर से साइन इन करें</string>
+    <string name="account_filter_all">सभी</string>
+    <string name="account_filter_attention">ध्यान दें</string>
+    <string name="account_filter_in_feeds">फ़ीड में</string>
+    <string name="account_filter_hidden">छिपे हुए</string>
+    <string name="account_search_hint">खाते फ़िल्टर करें</string>
+    <string name="account_rate_limited_until">%2$s तक सीमित (%1$d)</string>
 </resources>

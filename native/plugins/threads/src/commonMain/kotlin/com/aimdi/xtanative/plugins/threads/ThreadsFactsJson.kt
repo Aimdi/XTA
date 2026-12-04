@@ -136,6 +136,7 @@ internal object ThreadsFactsJson {
             music.lengthMs?.let { "lengthMs" to JsonPrimitive(it) },
             flag("explicit", music.explicit),
             music.pageUrl?.let { "pageUrl" to JsonPrimitive(it) },
+            music.lyrics.takeIf { it.isNotEmpty() }?.let { lines -> "lyrics" to JsonArray(lines.map(::JsonPrimitive)) },
         ).toMap(),
     )
 
@@ -152,6 +153,7 @@ internal object ThreadsFactsJson {
             lengthMs = time(row["lengthMs"]),
             explicit = row["explicit"].boolean == true,
             pageUrl = https(row["pageUrl"]),
+            lyrics = row["lyrics"].list.mapNotNull { line -> line.string?.trim()?.ifEmpty { null } }.take(80),
         )
     }
 

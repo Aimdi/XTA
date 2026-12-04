@@ -7,7 +7,6 @@
     <string name="groups_ai_fallback">AI gaf geen bruikbaar resultaat. Lokale suggesties worden getoond.</string>
     <string name="groups_antennas">Antennas</string>
     <string name="groups_are_you_sure">Weet je het zeker?</string>
-    <string name="groups_batch_progress">Gecontroleerde batches: %1$d/%2$d</string>
     <string name="groups_broken_found">Deze accounts bestaan niet meer:</string>
     <string name="groups_catch_up_end">Dat is alles sinds je deze tijdlijn voor het laatst las.</string>
     <string name="groups_catch_up_incomplete">Je bent bij berichten gekomen die je al had gelezen, maar niet alles daartussen kon worden geladen — er kan meer boven dit punt staan.</string>
@@ -24,6 +23,7 @@
     <string name="groups_columns">Kolommen</string>
     <string name="groups_combine_clear">Wissen</string>
     <string name="groups_combine_hint">Houd een groep ingedrukt om die samen met deze te lezen</string>
+    <string name="groups_combine_hint_desktop">Klik met de rechtermuisknop op een groep om die samen met deze te lezen</string>
     <string name="groups_combined_count">%1$d andere worden meegelezen</string>
     <string name="groups_compact">Compact</string>
     <string name="groups_content_default">Standaard</string>
@@ -40,6 +40,7 @@
     <string name="groups_deck_pin">Pin to deck</string>
     <string name="groups_deck_unpin">Unpin from deck</string>
     <string name="groups_delete">Verwijderen</string>
+    <string name="groups_edit">Groep bewerken</string>
     <string name="groups_delete_confirm">Weet je zeker dat je de abonnementsgroep %1$s wilt verwijderen?</string>
     <string name="groups_engagement">Interactie</string>
     <string name="groups_engagement_description">Verberg berichten met minder likes of reposts dan je kiest.</string>
@@ -114,6 +115,7 @@
     <string name="groups_no_results">Geen resultaten</string>
     <string name="groups_no_subscriptions">Geen abonnementen. Probeer er te zoeken of te importeren!</string>
     <string name="groups_none_description">Groepen combineren abonnementen tot eigen feeds. Lang indrukken om te bewerken.</string>
+    <string name="groups_none_description_desktop">Groepen combineren abonnementen tot eigen feeds. Klik met de rechtermuisknop om te bewerken.</string>
     <string name="groups_none_yet">Nog geen groepen</string>
     <string name="groups_not_all_posts">Opmerking: door een beperking bij Twitter kunnen niet alle tweets worden opgenomen</string>
     <string name="groups_ok">OK</string>
@@ -152,6 +154,7 @@
     <string name="groups_sheet_search_or_create">Zoeken of maken</string>
     <string name="groups_show_in_main_feed">Weergeven in hoofd-feed</string>
     <string name="groups_skip">Overslaan</string>
+    <string name="groups_some_not_loaded">Niet alle berichten konden worden geladen</string>
     <string name="groups_some_unchecked">Sommige accounts konden niet worden gecontroleerd en zijn behouden.</string>
     <string name="groups_sort_ai">Sorteren met AI</string>
     <string name="groups_sort_ai_note">Gesorteerd met je AI-aanbieder.</string>

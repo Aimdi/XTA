@@ -43,6 +43,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
+import com.aimdi.xtanative.ui.common.Motion
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.reader_media
 import kotlinx.coroutines.Job
@@ -73,6 +74,7 @@ internal fun ZoomablePhoto(
     onClose: () -> Unit,
     zoomKeys: Flow<ViewerKey>? = null,
     onZoomed: (Boolean) -> Unit = {},
+    onPercent: (Int) -> Unit = {},
     onTap: () -> Unit = {},
     sharpUrl: String? = null,
 ) {
@@ -130,6 +132,8 @@ internal fun ZoomablePhoto(
             if (it) sharpWanted = true
         }
     }
+    val percentNow by rememberUpdatedState(onPercent)
+    LaunchedEffect(Unit) { snapshotFlow { ViewerZoom.wholePercent(scale) }.collect { percentNow(it) } }
 
     Box(
         Modifier
@@ -276,7 +280,7 @@ internal object SharpPhoto {
 }
 
 /** XTA's quick motion, in milliseconds (motion.dart's kXtaMotionFast). */
-internal const val MOTION_FAST_MS = 120
+internal const val MOTION_FAST_MS = Motion.FAST_MS
 
 /** XTA's standard motion (kXtaMotionStandard). */
-internal const val MOTION_STANDARD_MS = 180
+internal const val MOTION_STANDARD_MS = Motion.STANDARD_MS

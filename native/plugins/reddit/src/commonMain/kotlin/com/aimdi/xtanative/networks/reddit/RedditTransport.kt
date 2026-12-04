@@ -5,7 +5,14 @@ import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.networks.NetworkRequestException
 import java.net.URLEncoder
+import java.time.Instant
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
 import java.util.Base64
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl
@@ -23,6 +30,8 @@ internal class RedditTransport(
     private val clock: () -> Long,
     /** How long one request may wait for its answer: XTA's `_timeout`, 20 seconds. */
     private val timeoutMillis: Long = REQUEST_TIMEOUT_MILLIS,
+    /** Told of an account's token Reddit answered with a 401, so whoever minted it drops it. */
+    private val onUserTokenRejected: (String) -> Unit = {},
 ) {
     /**
      * Cookies the public hosts set, kept for the client's life: a client that
@@ -30,6 +39,15 @@ internal class RedditTransport(
      * over-18 consent, once given, is answered once rather than per community.
      */
     private val cookies = LinkedHashMap<String, String>()
+
+    /**
+     * How many requests may be on their way at once: a refresh of a dozen
+     * communities, their pictures and gallery cards would otherwise reach
+     * Reddit as one burst, which is what its network security blocks.
+     */
+    private val inFlight = Semaphore(MAX_IN_FLIGHT)
+
+    private val minting = Mutex()
 
     @Volatile private var token: String? = null
 
@@ -55,7 +73,12 @@ internal class RedditTransport(
     suspend fun authorize(clientId: String): String {
         token?.takeIf { hasToken }?.let { return it }
         require(clientId.isNotBlank()) { "Missing client id" }
-        val response = withDeadline(timeoutMillis, TOKEN_URL) {
+        // Reads starting together on a cold token share one request for it.
+        return minting.withLock { token?.takeIf { hasToken } ?: mint(clientId) }
+    }
+
+    private suspend fun mint(clientId: String): String {
+        val response = withDeadline(allowance(timeoutMillis, TOKEN_URL), TOKEN_URL) {
             http.post(
                 TOKEN_URL,
                 mapOf("Authorization" to basicAuth(clientId), "User-Agent" to RedditClient.API_USER_AGENT),
@@ -74,7 +97,8 @@ internal class RedditTransport(
 
     /**
      * One GET, with [token] when there is one and with [consent] cookies on
-     * top of the kept ones. A 401 drops the cached token so the next read
+     * top of the kept ones. A 401 drops the token it was asked with (the
+     * app-only one here, an account's where it was minted) so the next read
      * authorises again; with a token, anything but 200 is a failure.
      */
     suspend fun read(url: HttpUrl, token: String? = null, consent: Map<String, String> = emptyMap()): XResponse {
@@ -90,9 +114,11 @@ internal class RedditTransport(
             }
             if (public && jar.isNotEmpty()) put("Cookie", cookieHeader(jar))
         }
-        val response = withDeadline(timeoutMillis, url) { http.get(url, headers, followRedirects = true) }
+        val response = inTurn { withDeadline(allowance(timeoutMillis, url), url) { http.get(url, headers, followRedirects = true) } }
         remember(response, consent)
-        if (response.code == 401) forgetToken()
+        if (response.code == 401) {
+            if (token != null && token != this.token) onUserTokenRejected(token) else forgetToken()
+        }
         if (token != null && response.code != 200) throw failureOf(response, url)
         return response
     }
@@ -108,10 +134,13 @@ internal class RedditTransport(
             if (jar.isNotEmpty()) put("Cookie", cookieHeader(jar))
         }
         val body = form.entries.joinToString("&") { (name, value) -> "${formEncode(name)}=${formEncode(value)}" }
-        val response = withDeadline(timeoutMillis, url) { http.post(url, headers, body, "$FORM; charset=utf-8") }
+        val response = inTurn { withDeadline(allowance(timeoutMillis, url), url) { http.post(url, headers, body, "$FORM; charset=utf-8") } }
         remember(response, emptyMap())
         return response
     }
+
+    /** [request] once a place among the requests in flight is free; the wait for it counts against the read's budget, not the request's own deadline. */
+    private suspend fun <T> inTurn(request: suspend () -> T): T = inFlight.withPermit { request() }
 
     /** The value of the cookie [name] the website set, if it did. */
     fun cookie(name: String): String? = synchronized(cookies) { cookies[name] }
@@ -133,16 +162,27 @@ internal class RedditTransport(
         }
     }
 
-    /**
-     * Reddit's answer as a failure, naming the host: which tells an account's
-     * read from an account-free one. A throttle carries when Reddit said to
-     * come back, so a timeline can wait that long instead of asking blindly.
-     */
-    fun failureOf(response: XResponse, url: HttpUrl? = null): NetworkRequestException = refused(
+    /** Reddit's answer as a failure, naming the host: which tells an account's read from an account-free one. */
+    fun failureOf(response: XResponse, url: HttpUrl? = null): NetworkRequestException = NetworkRequestException(
+        REDDIT,
         response.code,
         if (url == null) "HTTP ${response.code}" else "HTTP ${response.code} from ${url.host}",
-        redditRetryAt(response.code, response.header("retry-after"), response.header("x-ratelimit-reset"), clock()),
+        retryAt = retryAtOf(response),
     )
+
+    /**
+     * When Reddit said to ask again: its `Retry-After` (seconds or a date),
+     * or on a throttle the API's `x-ratelimit-reset` (seconds to the window's end).
+     */
+    private fun retryAtOf(response: XResponse): Instant? {
+        val retryAfter = response.header("retry-after")?.trim()?.let { value ->
+            value.toLongOrNull()?.times(1000)
+                ?: runCatching { ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() - clock() }.getOrNull()
+        }
+        val reset = response.header("x-ratelimit-reset")?.trim()?.toDoubleOrNull()?.takeIf { response.code == 429 }?.let { (it * 1000).toLong() }
+        val waitMillis = (retryAfter ?: reset)?.takeIf { it >= 0 } ?: return null
+        return Instant.ofEpochMilli(clock() + waitMillis)
+    }
 
     /** The JSON object [response] holds; a page that is not one (a block page, most likely) is a failure. */
     fun objectOf(response: XResponse): J =
@@ -166,6 +206,8 @@ internal class RedditTransport(
 
         /** XTA's `RedditClient._timeout`: no read may wait longer than this. */
         const val REQUEST_TIMEOUT_MILLIS = 20_000L
+
+        const val MAX_IN_FLIGHT = 3
 
         private const val LANGUAGE = "en-US,en;q=0.9"
         private val cookieSeparator = Regex(",(?=[^;]+=)")

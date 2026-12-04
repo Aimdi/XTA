@@ -54,7 +54,7 @@
     <string name="saved_empty_folder">Deze map is leeg</string>
     <string name="saved_empty_notes">Nog geen notities. Ze verlaten dit apparaat alleen via een back-up of sync.</string>
     <string name="saved_note_button">Notitie</string>
-    <string name="saved_add_note">Voeg een notitie toe aan dit opgeslagen bericht</string>
+    <string name="saved_add_note">Voeg een notitie toe aan dit bericht</string>
     <string name="saved_edit_note">Notitie bewerken</string>
     <string name="saved_new_note">Nieuwe notitie</string>
     <string name="saved_too_large">Dit opgeslagen bericht kon niet worden weergegeven omdat het te groot is om te laden. Meld dit aan de ontwikkelaars.</string>
@@ -122,7 +122,7 @@
     <string name="saved_no_media_file">Kan niet downloaden. Deze media is mogelijk alleen beschikbaar als stream, die XTA nog niet kan downloaden.</string>
     <string name="saved_open_in_browser">Openen in browser</string>
     <string name="saved_ok">OK</string>
-    <string name="saved_something_wrong">Oeps! Er ging iets mis 🥲</string>
+    <string name="saved_something_wrong">Er ging iets mis</string>
     <string name="archive_tags">Tags</string>
     <string name="archive_extract">Tekst uit schermafbeelding halen</string>
     <string name="archive_extract_notice">De gekozen PNG- of JPEG-afbeelding wordt naar %1$s gestuurd met je ingestelde AI-model. De herkende tekst kan fouten bevatten.</string>
@@ -139,6 +139,7 @@
     <string name="offline_storage_limit">Offlineopslag is beperkt tot %1$s. Grote bestanden of niet-ondersteunde streams blijven mogelijk onbeschikbaar.</string>
     <string name="offline_storage_error">De offlineopslag kon niet worden gelezen of bijgewerkt. Controleer de beschikbare opslagruimte en probeer het opnieuw.</string>
     <string name="offline_empty">Bewaar artikelen of media uit opgeslagen berichten offline om ze hier terug te vinden.</string>
+    <string name="offline_empty_title">Nog niets offline bewaard</string>
     <string name="offline_remove">Offlinekopie verwijderen</string>
     <string name="offline_available">Offline beschikbaar</string>
     <string name="offline_partial">Gedeeltelijk offline beschikbaar</string>
@@ -154,6 +155,7 @@
     <string name="downloads_clear_finished">Voltooide downloadgeschiedenis wissen</string>
     <string name="downloads_history_unavailable">De downloadgeschiedenis kon niet worden opgeslagen. Controleer de beschikbare opslagruimte en probeer het opnieuw.</string>
     <string name="downloads_empty">Je downloads verschijnen hier. Sla media uit een bericht op om te beginnen.</string>
+    <string name="downloads_empty_title">Nog geen downloads</string>
     <string name="downloads_progress">%1$s / %2$s</string>
     <string name="downloads_retry_hint">Controleer je verbinding en de downloadmap en probeer het opnieuw.</string>
     <string name="downloads_open_file">Bestand openen</string>
@@ -168,7 +170,17 @@
     <string name="saved_media_status">Kan de media niet opslaan. X retourneerde een status van %1$d</string>
     <string name="downloads_cancelled">Geannuleerd</string>
     <string name="downloads_interrupted">Onderbroken · Probeer opnieuw om door te gaan</string>
+    <string name="downloads_interrupted_desktop">Onderbroken · Klik op Opnieuw proberen om door te gaan</string>
     <string name="downloads_batch">Opgeslagen bestanden: %1$d / %2$d</string>
     <string name="downloads_saved_to">Opgeslagen in %1$s</string>
     <string name="set_a_download_folder_to_auto_download">Stel een downloadmap in bij Instellingen &gt; Media om automatisch te downloaden.</string>
+    <string name="saved_export_folder">Map exporteren</string>
+    <string name="history_title">Geschiedenis</string>
+    <string name="history_clear">Geschiedenis wissen</string>
+    <string name="history_clear_ask">De hele geschiedenis wissen?</string>
+    <string name="history_empty">Berichten en profielen die je opent, staan hier</string>
+    <string name="history_keep">Geschiedenis bijhouden</string>
+    <string name="history_keep_description">Tot 500 geopende berichten en profielen, alleen op dit apparaat: nooit in een back-up en nooit gesynchroniseerd.</string>
+    <string name="history_remove">Uit geschiedenis verwijderen</string>
+    <string name="history_search">Geschiedenis doorzoeken</string>
 </resources>

@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">帳號已遭停權</string>
     <string name="posts_add_to_group">新增至群組</string>
+    <string name="posts_copy_text">複製文字</string>
     <string name="posts_article_on_x">X 上的文章</string>
     <string name="posts_boosts">Reposts</string>
     <string name="posts_collapse">收起</string>
     <string name="posts_expand">展開</string>
-    <string name="posts_hide_all">隱藏貼文</string>
-    <string name="posts_hide_all_description">不在你的資訊流中顯示該使用者的貼文，僅在此裝置上生效。仍可檢視其個人檔案。</string>
-    <string name="posts_hide_from">隱藏 @%1$s 的貼文</string>
     <string name="posts_link_more">分享此連結的其他貼文：%1$d</string>
     <string name="posts_community">社群</string>
     <string name="posts_community_notes">社群備註</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">書籤</string>
     <string name="posts_filter_broadcasts">直播</string>
     <string name="posts_filter_likes">喜歡</string>
+    <string name="posts_filter_own_posts">本人推文</string>
     <string name="posts_filter_photos">照片</string>
-    <string name="posts_filter_posts">推文</string>
     <string name="posts_filter_reposts">轉推</string>
     <string name="posts_filter_videos">影片</string>
     <string name="posts_filters">篩選器</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">Off</string>
     <string name="posts_quotes">引用</string>
     <string name="posts_replies_missing">無法載入回覆</string>
+    <string name="posts_no_replies_yet">尚無回覆</string>
     <string name="posts_replying_to">正在回覆</string>
     <string name="posts_reposted">%1$s 在 %2$s 轉貼</string>
     <string name="posts_reposted_by">轉發者</string>
     <string name="posts_retry">重試</string>
-    <string name="posts_retweets">轉推</string>
     <string name="posts_scroll_to_top">捲動到頂端</string>
     <string name="posts_sensitive_always">Always show sensitive media</string>
     <string name="posts_sensitive_show">Show</string>
     <string name="posts_show_additional_replies">顯示更多回覆</string>
-    <string name="posts_show_from">顯示 @%1$s 的貼文</string>
     <string name="posts_show_more"> 
 點擊以顯示更多…</string>
     <string name="posts_show_original">顯示原始貼文</string>
@@ -101,6 +98,7 @@
     <string name="posts_verified_organization">已認證機構</string>
     <string name="posts_view_quoted">查看引用的貼文</string>
     <string name="posts_zen_replies">長按留言按鈕以顯示回覆</string>
+    <string name="posts_zen_replies_desktop">在留言按鈕上按右鍵以顯示回覆</string>
     <plurals name="posts_views_count">
         <item quantity="other">%1$s 次查看</item>
     </plurals>
@@ -122,6 +120,15 @@
     <string name="posts_unable_to_load_the_next_page_of_replies">無法載入下一頁的回覆</string>
     <string name="posts_unable_to_load_who_retweeted">無法載入轉推此推文的使用者</string>
     <string name="posts_unable_to_load_more_retweets">無法載入更多轉推此推文的使用者</string>
+    <string name="posts_muted_reason">已靜音：%1$s</string>
+    <string name="posts_muted_show">顯示</string>
+    <string name="posts_mute_account">靜音 @%1$s</string>
+    <string name="posts_unmute_account">取消靜音 @%1$s</string>
+    <string name="posts_mute_word">靜音字詞…</string>
+    <string name="posts_mute_word_title">靜音字詞或片語</string>
+    <string name="posts_mute_confirm">靜音</string>
+    <string name="posts_export_markdown">另存為 Markdown…</string>
+    <string name="posts_export_html">另存為可列印頁面…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="other">已隱藏 %1$d 則回覆</item>
     </plurals>

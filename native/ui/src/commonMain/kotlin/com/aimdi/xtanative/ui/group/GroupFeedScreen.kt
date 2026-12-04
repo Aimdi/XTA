@@ -22,9 +22,10 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.aimdi.xtanative.ui.home.DeckButton
+import com.aimdi.xtanative.ui.settings.isDesktop
+import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,9 +39,16 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.aimdi.xtanative.ui.common.SteadyChipLabel
+import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.core.feed.ContentFilter
+import com.aimdi.xtanative.core.session.DeckColumn
 import com.aimdi.xtanative.core.feed.FeedSort
+import com.aimdi.xtanative.ui.common.edgeFade
+import com.aimdi.xtanative.ui.common.wheelScrollsSideways
 import com.aimdi.xtanative.ui.common.BackHandling
+import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.InBarColumn
 import com.aimdi.xtanative.ui.common.FlatFilterChip
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
@@ -170,7 +178,7 @@ private fun GroupTopBar(
     onRank: (() -> Unit)? = null,
 ) {
     var menu by remember { mutableStateOf(false) }
-    TopAppBar(
+    ColumnTopAppBar(
         navigationIcon = {
             if (onBack != null) IconTip(stringResource(Res.string.back)) { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } }
         },
@@ -212,11 +220,12 @@ private fun GroupActions(state: GroupFeedUi, vm: GroupFeedViewModel, list: LazyL
         return
     }
     LoadedSearchButton { open(GroupLayer.LOADED_SEARCH) }
-    IconTip(stringResource(Res.string.groups_filters)) { IconButton(onClick = { open(GroupLayer.SETTINGS) }) { Icon(GroupIcons.Build, stringResource(Res.string.groups_filters)) } }
+    IconTip(stringResource(Res.string.groups_filters)) { IconButton(onClick = { open(GroupLayer.SETTINGS) }) { Icon(FilterIcons.Filter, stringResource(Res.string.groups_filters)) } }
     IconTip(stringResource(Res.string.groups_scroll_to_top)) { IconButton(onClick = { scope.launch { list.scrollToTop(reduced) } }) {
         Icon(GroupIcons.ArrowUpward, stringResource(Res.string.groups_scroll_to_top))
     } }
     IconTip(stringResource(Res.string.groups_refresh)) { IconButton(onClick = { vm.refresh() }) { Icon(Icons.Filled.Refresh, stringResource(Res.string.groups_refresh)) } }
+    if (groupId != null && isDesktop) DeckButton(DeckColumn.Group(groupId))
 }
 
 /** The sheets a group's screen opens: its filters, the full group switcher and a new group. */
@@ -258,24 +267,28 @@ private fun ControlBar(
     onDiscover: (Boolean) -> Unit,
     onMedia: () -> Unit,
 ) {
-    Row(
-        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (chips.discovering) {
-            DiscoverChip(selected = true) { onDiscover(false) }
-        } else {
-            OrderChips(state, onSort)
-            DiscoverChip(selected = false) { onDiscover(true) }
-            MediaChip(chips.mediaOnly, onMedia)
-            state.contentChip?.let { filter ->
-                FlatFilterChip(
-                    selected = true,
-                    onClick = onCustom,
-                    label = { Text(contentFilterLabel(filter)) },
-                    leadingIcon = { Icon(GroupIcons.FilterAltOutlined, contentDescription = null, modifier = Modifier.size(18.dp)) },
-                )
+    // Under the bar, in the column its contents and the posts stand in.
+    InBarColumn {
+        val scroll = rememberScrollState()
+        Row(
+            Modifier.fillMaxWidth().wheelScrollsSideways(scroll).edgeFade(scroll).horizontalScroll(scroll).padding(horizontal = 16.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (chips.discovering) {
+                DiscoverChip(selected = true) { onDiscover(false) }
+            } else {
+                OrderChips(state, onSort)
+                DiscoverChip(selected = false) { onDiscover(true) }
+                MediaChip(chips.mediaOnly, onMedia)
+                state.contentChip?.let { filter ->
+                    FlatFilterChip(
+                        selected = true,
+                        onClick = onCustom,
+                        label = { Text(contentFilterLabel(filter)) },
+                        leadingIcon = { Icon(FilterIcons.Filter, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                    )
+                }
             }
         }
     }
@@ -297,7 +310,7 @@ private fun DiscoverChip(selected: Boolean, onClick: () -> Unit) {
     FlatFilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text(stringResource(Res.string.groups_discover), fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium) },
+        label = { SteadyChipLabel(stringResource(Res.string.groups_discover), selected) },
         leadingIcon = { Icon(if (selected) DiscoveryIcons.Explore else DiscoveryIcons.ExploreOutlined, contentDescription = null, modifier = Modifier.size(18.dp)) },
         trailingIcon = if (selected) {
             { Icon(Icons.Filled.Close, stringResource(Res.string.close), modifier = Modifier.size(18.dp)) }
@@ -313,7 +326,7 @@ private fun MediaChip(selected: Boolean, onClick: () -> Unit) {
     FlatFilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text(stringResource(Res.string.groups_media), fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium) },
+        label = { SteadyChipLabel(stringResource(Res.string.groups_media), selected) },
         leadingIcon = { Icon(if (selected) DiscoveryIcons.PhotoLibrary else GroupIcons.PhotoLibraryOutlined, contentDescription = null, modifier = Modifier.size(18.dp)) },
     )
 }
@@ -323,7 +336,7 @@ private fun OrderChip(label: String, selected: Boolean, onClick: () -> Unit) {
     FlatFilterChip(
         selected = selected,
         onClick = onClick,
-        label = { Text(label, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium) },
+        label = { SteadyChipLabel(label, selected) },
     )
 }
 

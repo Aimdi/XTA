@@ -3,6 +3,7 @@
 <resources>
     <string name="settings_avatar_title">Avatar Anda</string>
     <string name="settings_avatar_change">Ketuk untuk mengubah gambar di kiri atas</string>
+    <string name="settings_avatar_change_desktop">Klik untuk mengubah gambar di kiri atas</string>
     <string name="settings_avatar_description">Gambar di kiri atas dan di laci — tetap di perangkat ini</string>
     <string name="settings_avatar_choose">Pilih dari perangkat</string>
     <string name="settings_avatar_from_account">Gunakan foto profil X</string>
@@ -10,4 +11,22 @@
     <string name="settings_avatar_clear">Gunakan monogram</string>
     <string name="settings_diagnostics_recent_reads">Operasi pembacaan terbaru</string>
     <string name="settings_diagnostics_sign_in_broken">Sesi masuk tampaknya sudah tidak berlaku, dijeda sampai %1$s</string>
+    <string name="settings_diagnostics_locked">Akun tampaknya terkunci di X, dijeda hingga %1$s</string>
+    <string name="settings_diagnostics_paused">X menganggap permintaannya otomatis, dijeda hingga %1$s</string>
+    <string name="home_notice_signed_out">%1$s sepertinya keluar — masuk lagi</string>
+    <string name="home_notice_reads_paused">X menganggap permintaan otomatis: membaca X dijeda hingga %1$s</string>
+    <string name="account_requests_only">Disembunyikan dari umpan · digunakan untuk permintaan</string>
+    <string name="home_notice_locked">%1$s tampaknya terkunci di X — periksa di X atau tunggu</string>
+    <string name="account_recheck_pending">Menunggu pemeriksaan ulang — coba lagi untuk menguji sekarang</string>
+    <string name="account_summary_pool">%1$d akun · %2$d sehat</string>
+    <string name="account_summary_attention">%1$d perlu perhatian</string>
+    <string name="account_summary_rate_limited">%1$d dibatasi</string>
+    <string name="account_retry_all">Coba lagi semua</string>
+    <string name="account_resign_in">Masuk lagi</string>
+    <string name="account_filter_all">Semua</string>
+    <string name="account_filter_attention">Perhatian</string>
+    <string name="account_filter_in_feeds">Di linimasa</string>
+    <string name="account_filter_hidden">Tersembunyi</string>
+    <string name="account_search_hint">Filter akun</string>
+    <string name="account_rate_limited_until">Dibatasi (%1$d) hingga %2$s</string>
 </resources>

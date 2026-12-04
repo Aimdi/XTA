@@ -5,6 +5,7 @@ import com.aimdi.xtanative.core.x.XEndpointRefusedException
 import com.aimdi.xtanative.core.x.XNoAccountException
 import com.aimdi.xtanative.core.x.XNoWorkingAccountException
 import com.aimdi.xtanative.core.x.XRateLimitedException
+import com.aimdi.xtanative.core.x.XReadsPausedException
 import com.aimdi.xtanative.core.x.XRequestException
 import com.aimdi.xtanative.core.x.signing.SigningUnavailableException
 import java.io.IOException
@@ -21,6 +22,9 @@ sealed interface Problem {
 
     /** Rate-limited until [resetsAt] (epoch milliseconds), when X said so for every account it asked. */
     data class RateLimitedUntil(val resetsAt: Long) : Problem
+
+    /** Every X read is paused until [until] (epoch milliseconds) because X called two accounts automated. */
+    data class ReadsPaused(val until: Long) : Problem
 
     /** Every account was refused, each again after another account was answered: their sign-ins look broken. */
     data object NoWorkingAccount : Problem
@@ -42,6 +46,7 @@ sealed interface Problem {
         fun of(error: Throwable): Problem = when (error) {
             is XNoWorkingAccountException -> NoWorkingAccount
             is XNoAccountException -> NoAccount
+            is XReadsPausedException -> ReadsPaused(error.resetsAt ?: 0L)
             is XRateLimitedException -> error.resetsAt?.let(::RateLimitedUntil) ?: RateLimited
             is XEndpointRefusedException -> EndpointRefused
             is XRequestException -> Refused(error.code)
@@ -53,11 +58,14 @@ sealed interface Problem {
         }
 
         /**
-         * The one to show for several: a rate limit says the most about what
-         * to do, with the first reset among them, unless one of them gave none.
+         * The one to show for several: a global pause or rate limit says the
+         * most about what to do, with the first reset among them, unless one of
+         * them gave none.
          */
         fun of(errors: List<Throwable>): Problem? {
             val problems = errors.map { of(it) }
+            val paused = problems.filterIsInstance<ReadsPaused>()
+            if (paused.isNotEmpty()) return ReadsPaused(paused.maxOf { it.until })
             val limits = problems.filter { it.isRateLimit }
             val resets = limits.mapNotNull { (it as? RateLimitedUntil)?.resetsAt }
             return when {
@@ -69,8 +77,8 @@ sealed interface Problem {
     }
 }
 
-/** Whether X is rate-limiting the read, with a known reset or not. */
-val Problem.isRateLimit: Boolean get() = this == Problem.RateLimited || this is Problem.RateLimitedUntil
+/** Whether X is rate-limiting or pausing the read, with a known reset or not. */
+val Problem.isRateLimit: Boolean get() = this == Problem.RateLimited || this is Problem.RateLimitedUntil || this is Problem.ReadsPaused
 
 /**
  * X's own error codes a screen explains, as XTA's describeTwitterErrorCode,
@@ -101,7 +109,7 @@ object XAnswers {
  * the nearest of those.
  */
 internal val Problem.inFirstKinds: Problem get() = when (this) {
-    is Problem.RateLimitedUntil -> Problem.RateLimited
+    is Problem.RateLimitedUntil, is Problem.ReadsPaused -> Problem.RateLimited
     Problem.NoWorkingAccount -> Problem.NoAccount
     Problem.EndpointRefused -> Problem.Refused(404)
     Problem.TimedOut -> Problem.Offline

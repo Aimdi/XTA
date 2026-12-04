@@ -1,5 +1,8 @@
 package com.aimdi.xtanative.networks.tiktok
 
+import com.aimdi.xtanative.core.feed.Rotation
+import com.aimdi.xtanative.core.x.http.XRequestBudget
+import com.aimdi.xtanative.core.x.http.withRequestBudget
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicBoolean
@@ -11,6 +14,10 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
+
+/** One read of Following: its videos, and how many of the accounts asked could not be read ([TikTokFollowing.read]). */
+data class TikTokFollowingRead(val posts: List<TikTokPost>, val failed: Int)
 
 /**
  * The Following timeline, read as XTA's TikTokFollowingStore reads it
@@ -20,8 +27,12 @@ import kotlinx.coroutines.sync.withPermit
  * first. At most [maxFetches] accounts are asked per read, those never asked
  * first, then those asked longest ago, so many follows fill in over a few
  * reads. A page read within [ttlMillis] is reused unless the read is forced;
- * an account that fails keeps its last page, and the failure surfaces only
- * when nothing at all could be read.
+ * an account that fails keeps its last page and is counted ([TikTokFollowingRead.failed]);
+ * the failure is thrown only when nothing at all could be read.
+ *
+ * A read shares one budget ([Rotation.SOURCE_MILLIS] unless [budgetMillis]
+ * says otherwise), each account its share of it ([Rotation.memberBudgetMillis]),
+ * so one stalled account cannot keep the timeline spinning.
  */
 class TikTokFollowing(
     private val read: suspend (secUid: String) -> List<TikTokPost>,
@@ -30,6 +41,7 @@ class TikTokFollowing(
     private val concurrency: Int = CONCURRENCY,
     private val maxFetches: Int = MAX_FETCHES,
     private val ttlMillis: Long = TTL_MILLIS,
+    private val budgetMillis: Long = Rotation.SOURCE_MILLIS,
 ) {
     private class Held(val at: Long, val posts: List<TikTokPost>)
 
@@ -38,38 +50,59 @@ class TikTokFollowing(
         val budget = AtomicInteger(budget)
         val readAnything = AtomicBoolean(false)
         val failure = AtomicReference<Exception?>(null)
+        val failed = AtomicInteger(0)
     }
 
     private val held = ConcurrentHashMap<String, Held>()
     private val attempted = ConcurrentHashMap<String, Long>()
+    private val failing: MutableSet<String> = ConcurrentHashMap.newKeySet()
 
     /**
      * The timeline of the accounts [secUids] names; [force] asks again even
      * what was just read. [onPartial] hears it grow as each account answers,
      * what the others last said standing in for them meanwhile.
      */
-    suspend fun timeline(secUids: List<String>, force: Boolean = false, onPartial: ((List<TikTokPost>) -> Unit)? = null): List<TikTokPost> {
-        val keys = prioritized(secUids)
-        if (keys.isEmpty()) return emptyList()
+    suspend fun timeline(secUids: List<String>, force: Boolean = false, onPartial: ((List<TikTokPost>) -> Unit)? = null): List<TikTokPost> =
+        read(secUids, force, onPartial).posts
+
+    /**
+     * [timeline], with how many accounts failed. [onFailed] hears that count
+     * before the read ends, also when it throws; [failedFirst] (a Retry) asks
+     * the accounts that failed last time before any other.
+     */
+    suspend fun read(
+        secUids: List<String>,
+        force: Boolean = false,
+        onPartial: ((List<TikTokPost>) -> Unit)? = null,
+        failedFirst: Boolean = false,
+        onFailed: (Int) -> Unit = {},
+    ): TikTokFollowingRead {
+        val keys = prioritized(secUids).let { keys -> if (failedFirst) keys.sortedBy { it !in failing } else keys }
+        if (keys.isEmpty()) return TikTokFollowingRead(emptyList(), 0).also { onFailed(0) }
         val run = Run(maxFetches)
         val answered = ConcurrentHashMap<String, List<TikTokPost>>()
         val gate = Semaphore(concurrency.coerceAtLeast(1))
-        coroutineScope {
-            keys.map { key ->
-                async {
-                    gate.withPermit { answered[key] = answer(key, force, run) }
-                    onPartial?.invoke(merged(keys.map { answered[it] ?: held[it]?.posts.orEmpty() }))
-                }
-            }.awaitAll()
+        val each = Rotation.memberBudgetMillis(maxFetches.coerceAtMost(keys.size), concurrency)
+        withContext(XRequestBudget(budgetMillis)) {
+            coroutineScope {
+                keys.map { key ->
+                    async {
+                        gate.withPermit { answered[key] = answer(key, force, run, each) }
+                        onPartial?.invoke(merged(keys.map { answered[it] ?: held[it]?.posts.orEmpty() }))
+                    }
+                }.awaitAll()
+            }
         }
+        onFailed(run.failed.get())
         run.failure.get()?.let { if (!run.readAnything.get()) throw it }
-        return merged(keys.map { answered[it].orEmpty() })
+        return TikTokFollowingRead(merged(keys.map { answered[it].orEmpty() }), run.failed.get())
     }
 
     /** Forgets every page, as when the guest session starts anew. */
     fun clear() {
         held.clear()
         attempted.clear()
+        failing.clear()
     }
 
     /** [secUids] once each, those never asked first, then those asked longest ago; ties keep their order. */
@@ -78,21 +111,24 @@ class TikTokFollowing(
             .sortedWith(compareBy<IndexedValue<String>> { attempted[it.value] ?: Long.MIN_VALUE }.thenBy { it.index })
             .map { it.value }
 
-    private suspend fun answer(key: String, force: Boolean, run: Run): List<TikTokPost> {
+    private suspend fun answer(key: String, force: Boolean, run: Run, budget: Long): List<TikTokPost> {
         val kept = held[key]
         if (!force && kept != null && clock() - kept.at <= ttlMillis) return kept.posts.also { if (it.isNotEmpty()) run.readAnything.set(true) }
         // Past the budget, what is held, stale or not, beats nothing.
         if (run.budget.getAndDecrement() <= 0) return kept?.posts.orEmpty()
         attempted[key] = clock()
         return try {
-            read(key).also { posts ->
+            withRequestBudget(budget, "TikTok account $key") { read(key) }.also { posts ->
                 held[key] = Held(clock(), posts)
+                failing.remove(key)
                 if (posts.isNotEmpty()) run.readAnything.set(true)
             }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             run.failure.compareAndSet(null, e)
+            run.failed.incrementAndGet()
+            failing.add(key)
             kept?.posts.orEmpty()
         }
     }

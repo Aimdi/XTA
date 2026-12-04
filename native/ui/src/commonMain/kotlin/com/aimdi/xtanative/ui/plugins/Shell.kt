@@ -68,6 +68,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
@@ -79,6 +80,7 @@ import com.aimdi.xtanative.ui.generated.resources.home_sort_filter_on
 import com.aimdi.xtanative.ui.generated.resources.home_sort_reset
 import com.aimdi.xtanative.ui.home.verticalScrollByKeys
 import com.aimdi.xtanative.ui.post.PostIcons
+import com.aimdi.xtanative.ui.theme.edgeColor
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -275,7 +277,7 @@ private fun FilterButton(filter: ShellFilter, color: Color) {
     val label = stringResource(if (filter.active) Res.string.home_sort_filter_on else Res.string.home_sort_filter)
     IconTip(label) { IconButton(onClick = filter.onOpen) {
         Box {
-            Icon(PostIcons.Tune, label, tint = if (filter.active) color else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
+            Icon(FilterIcons.SortAndFilter, label, tint = if (filter.active) color else MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(22.dp))
             if (filter.active) Box(Modifier.align(Alignment.TopEnd).size(6.dp).background(color, CircleShape))
         }
     } }
@@ -351,7 +353,7 @@ fun ShellSortPills(labels: List<String>, selected: Int?, onSelect: (Int) -> Unit
                 Modifier
                     .heightIn(min = 36.dp)
                     .clip(shape)
-                    .border(1.dp, if (on) accent else MaterialTheme.colorScheme.outlineVariant, shape)
+                    .border(1.dp, if (on) accent else edgeColor(), shape)
                     .clickable { onSelect(index) }
                     .semantics {
                         role = Role.RadioButton

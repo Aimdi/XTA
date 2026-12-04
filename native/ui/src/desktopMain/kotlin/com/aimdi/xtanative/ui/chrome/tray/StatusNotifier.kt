@@ -2,6 +2,9 @@ package com.aimdi.xtanative.ui.chrome.tray
 
 import androidx.compose.runtime.Composable
 import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.home_mark_all_read
+import com.aimdi.xtanative.ui.generated.resources.home_refresh
+import com.aimdi.xtanative.ui.generated.resources.home_unread_count
 import com.aimdi.xtanative.ui.generated.resources.keys_quit
 import com.aimdi.xtanative.ui.generated.resources.reader_media_pause
 import com.aimdi.xtanative.ui.generated.resources.reader_media_play
@@ -25,8 +28,20 @@ data class TrayWords(
     val newSearch: String = "New search",
     val play: String = "Play",
     val pause: String = "Pause",
+    val refresh: String = "Refresh",
+    val markAllRead: String = "Mark all as read",
+    /** The tooltip's count of unread posts, [UNREAD_COUNT] standing for the number. */
+    val unread: String = "$UNREAD_COUNT unread",
     val rtl: Boolean = false,
-)
+) {
+    /** The tooltip's words for [count] unread posts. */
+    fun unread(count: Int): String = unread.replace(UNREAD_COUNT, count.toString())
+
+    companion object {
+        /** Where the number goes in [unread]. */
+        const val UNREAD_COUNT = "{count}"
+    }
+}
 
 /** The tray's words in the reader's language, under the app's name [title]. */
 @Composable
@@ -38,6 +53,9 @@ fun trayWords(title: String): TrayWords = TrayWords(
     newSearch = stringResource(Res.string.tray_new_search),
     play = stringResource(Res.string.reader_media_play),
     pause = stringResource(Res.string.reader_media_pause),
+    refresh = stringResource(Res.string.home_refresh),
+    markAllRead = stringResource(Res.string.home_mark_all_read),
+    unread = stringResource(Res.string.home_unread_count, TrayWords.UNREAD_COUNT),
     rtl = StatusNotifier.rightToLeft(Locale.getDefault().language),
 )
 
@@ -49,13 +67,18 @@ data class TrayNow(
     val words: TrayWords = TrayWords(),
     val windowShown: Boolean = true,
     val media: TrayMedia? = null,
+    /** How many posts are unread (0: none, or not to be said): the icon asks for attention while there are some. */
+    val unread: Int = 0,
     /** The menu's revision, which goes up each time its items change. */
     val revision: Long = 1,
 )
 
 /** What a click in the tray asks of the app. */
 enum class TrayAction {
-    /** The icon clicked: the window on screen and in front. */
+    /** The icon clicked: the window hidden when it is the one in use, else on screen and in front ([StatusNotifier.hidesOnActivate]). */
+    ACTIVATE,
+
+    /** The icon's middle click: the window on screen and in front. */
     SHOW,
 
     /** The menu's Show/Hide. */
@@ -69,6 +92,16 @@ enum class TrayAction {
 
     /** The menu's Play or Pause, of what plays in the app now. */
     PLAY_PAUSE,
+
+    /** The menu's Refresh: the screen shown reads again, as F5 does. */
+    REFRESH,
+
+    /** The menu's Mark all as read: every home feed's posts count as read. */
+    MARK_ALL_READ,
+    ;
+
+    /** Whether the app's graph answers it ([TrayService.onAppAction]) rather than the window. */
+    val ofApp: Boolean get() = this == REFRESH || this == MARK_ALL_READ
 }
 
 /** The answer to one call: its reply's signature and body, or an error; with the [action] it asks for. */
@@ -84,7 +117,8 @@ data class TrayAnswer(
  * freedesktop/KDE tray specification Waybar, quickshell's bar, KDE and
  * GNOME's AppIndicator extension show) at [ITEM_PATH] and its
  * com.canonical.dbusmenu menu at [MENU_PATH]: Show or Hide, New search,
- * Play or Pause while something plays in the app, then Quit; laid out right
+ * Refresh, Mark all as read (greyed while nothing is unread), Play or Pause
+ * while something plays in the app, then Quit; laid out right
  * to left in a language written so.
  * Each property and each call's answer is decided here; [TrayService]
  * carries them over the bus.
@@ -111,15 +145,26 @@ object StatusNotifier {
     const val QUIT_ID = 3
     const val SEARCH_ID = 4
     const val MEDIA_ID = 5
+    const val REFRESH_ID = 6
+    const val MARK_READ_ID = 7
 
     /** The items shown while [now] stands, in order: the media item only while there is a session. */
-    fun items(now: TrayNow): List<Int> = listOfNotNull(TOGGLE_ID, SEARCH_ID, MEDIA_ID.takeIf { now.media != null }, LINE_ID, QUIT_ID)
+    fun items(now: TrayNow): List<Int> =
+        listOfNotNull(TOGGLE_ID, SEARCH_ID, REFRESH_ID, MARK_READ_ID, MEDIA_ID.takeIf { now.media != null }, LINE_ID, QUIT_ID)
 
     /** The app's languages written right to left (of those it ships: Arabic; Hebrew, Persian and Urdu as well, should they come). */
     private val RIGHT_TO_LEFT = setOf("ar", "he", "iw", "fa", "ur")
 
     /** Whether [language] (an ISO 639 code) is written right to left. */
     fun rightToLeft(language: String): Boolean = language.lowercase() in RIGHT_TO_LEFT
+
+    /**
+     * Whether a click on the icon ([TrayAction.ACTIVATE]) hides the window:
+     * only when it is on screen ([shown], not [minimized]) and the one in use
+     * ([focused]); hidden, minimized or behind another program's, the click
+     * brings it up instead, as other tray apps' icons do.
+     */
+    fun hidesOnActivate(shown: Boolean, minimized: Boolean, focused: Boolean): Boolean = shown && !minimized && focused
 
     /** What the media item offers for the app's media [session]: Pause while it plays, Play while paused; nothing it could not do. */
     fun media(session: MprisNow?): TrayMedia? = when {
@@ -137,11 +182,11 @@ object StatusNotifier {
      * height and its ARGB32 pixels), named [iconName] too where the
      * package installed it in the icon theme.
      */
-    fun itemProperties(now: TrayNow, iconName: String, pixmaps: List<List<Any>>): Map<String, Variant> = mapOf(
+    fun itemProperties(now: TrayNow, iconName: String, pixmaps: List<List<Any>>, attention: List<List<Any>> = pixmaps): Map<String, Variant> = mapOf(
         "Category" to Variant("s", "ApplicationStatus"),
         "Id" to Variant("s", "xta-native"),
         "Title" to Variant("s", now.words.title),
-        "Status" to Variant("s", "Active"),
+        "Status" to Variant("s", status(now)),
         "WindowId" to Variant("i", 0),
         "IconName" to Variant("s", iconName),
         "IconPixmap" to Variant("a(iiay)", pixmaps),
@@ -149,12 +194,15 @@ object StatusNotifier {
         "OverlayIconName" to Variant("s", ""),
         "OverlayIconPixmap" to Variant("a(iiay)", emptyList<Any>()),
         "AttentionIconName" to Variant("s", ""),
-        "AttentionIconPixmap" to Variant("a(iiay)", emptyList<Any>()),
+        "AttentionIconPixmap" to Variant("a(iiay)", attention),
         "AttentionMovieName" to Variant("s", ""),
-        "ToolTip" to Variant("(sa(iiay)ss)", listOf(iconName, emptyList<Any>(), now.words.title, "")),
+        "ToolTip" to Variant("(sa(iiay)ss)", listOf(iconName, emptyList<Any>(), now.words.title, if (now.unread > 0) now.words.unread(now.unread) else "")),
         "ItemIsMenu" to Variant("b", false),
         "Menu" to Variant("o", ObjectPath(MENU_PATH)),
     )
+
+    /** The item's Status: NeedsAttention while posts are unread, which bars show with the attention icon. */
+    fun status(now: TrayNow): String = if (now.unread > 0) "NeedsAttention" else "Active"
 
     fun menuProperties(now: TrayNow): Map<String, Variant> = mapOf(
         "Version" to Variant("u", 3L),
@@ -173,6 +221,8 @@ object StatusNotifier {
         LINE_ID -> mapOf("type" to Variant("s", "separator"))
         QUIT_ID -> mapOf("label" to Variant("s", label(now.words.quit)))
         SEARCH_ID -> mapOf("label" to Variant("s", label(now.words.newSearch)))
+        REFRESH_ID -> mapOf("label" to Variant("s", label(now.words.refresh)))
+        MARK_READ_ID -> mapOf("label" to Variant("s", label(now.words.markAllRead)), "enabled" to Variant("b", now.unread > 0))
         MEDIA_ID -> when (now.media) {
             null -> null
             TrayMedia.PLAY -> mapOf("label" to Variant("s", label(now.words.play)))
@@ -196,12 +246,14 @@ object StatusNotifier {
         TOGGLE_ID -> TrayAction.TOGGLE
         QUIT_ID -> TrayAction.QUIT
         SEARCH_ID -> TrayAction.NEW_SEARCH
+        REFRESH_ID -> TrayAction.REFRESH
+        MARK_READ_ID -> TrayAction.MARK_ALL_READ.takeIf { now.unread > 0 }
         MEDIA_ID -> TrayAction.PLAY_PAUSE.takeIf { now.media != null }
         else -> null
     }
 
     /** The answer to [call] at the item's or the menu's path, while [now] stands; the icon [iconName] and [pixmaps]. */
-    fun answer(call: DBusMessage, now: TrayNow, iconName: String, pixmaps: List<List<Any>>): TrayAnswer {
+    fun answer(call: DBusMessage, now: TrayNow, iconName: String, pixmaps: List<List<Any>>, attention: List<List<Any>> = pixmaps): TrayAnswer {
         val args = call.body
         val path = call.path
         if (call.iface == PEER && call.member == "Ping") return TrayAnswer()
@@ -215,7 +267,7 @@ object StatusNotifier {
         }
         if (call.iface == PROPERTIES) {
             val all = when (args.getOrNull(0) as? String) {
-                ITEM -> itemProperties(now, iconName, pixmaps).takeIf { path == ITEM_PATH }
+                ITEM -> itemProperties(now, iconName, pixmaps, attention).takeIf { path == ITEM_PATH }
                 MENU -> menuProperties(now).takeIf { path == MENU_PATH }
                 else -> null
             }
@@ -236,8 +288,9 @@ object StatusNotifier {
     }
 
     private fun itemCall(call: DBusMessage): TrayAnswer = when (call.member) {
-        // A click on the icon, and a middle click: the window comes on screen, in front.
-        "Activate", "SecondaryActivate" -> TrayAnswer(action = TrayAction.SHOW)
+        // A click on the icon toggles the window, as other tray apps' do; a middle click only brings it up, in front.
+        "Activate" -> TrayAnswer(action = TrayAction.ACTIVATE)
+        "SecondaryActivate" -> TrayAnswer(action = TrayAction.SHOW)
         // The menu is ours ([MENU_PATH]); a host that asks for one anyway, and a scroll, change nothing.
         "ContextMenu", "Scroll" -> TrayAnswer()
         else -> TrayAnswer(error = DBusConnection.UNKNOWN_METHOD)

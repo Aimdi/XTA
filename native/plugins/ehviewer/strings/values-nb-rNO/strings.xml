@@ -31,6 +31,7 @@
     <string name="error_not_found">Fant ikke galleriet</string>
     <string name="error_response">Nettstedet svarte med noe uventet</string>
     <string name="error_ban">Nettstedet har midlertidig utestengt denne IP-adressen</string>
+    <string name="error_ban_until">Nettstedet har midlertidig utestengt denne IP-adressen. XTA laster ingen sider derfra før %1$s</string>
     <string name="rating">Vurdering %1$s</string>
     <plurals name="pages">
         <item quantity="one">%1$d side</item>

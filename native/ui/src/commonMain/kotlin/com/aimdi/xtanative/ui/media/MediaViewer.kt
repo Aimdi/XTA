@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -28,9 +29,11 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.SnackbarHost
@@ -71,6 +74,7 @@ import com.aimdi.xtanative.data.LocalPostCache
 import com.aimdi.xtanative.ui.common.AltBadge
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
+import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.common.rememberScreenReaderOn
@@ -80,6 +84,9 @@ import com.aimdi.xtanative.ui.downloads.MediaSharing
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.posts_open_post
 import com.aimdi.xtanative.ui.generated.resources.reader_back
+import com.aimdi.xtanative.ui.generated.resources.reader_close
+import androidx.compose.ui.text.style.TextOverflow
+import com.aimdi.xtanative.ui.settings.isDesktop
 import com.aimdi.xtanative.ui.generated.resources.reader_download
 import com.aimdi.xtanative.ui.generated.resources.reader_link_copied
 import com.aimdi.xtanative.ui.generated.resources.reader_link_share
@@ -89,6 +96,7 @@ import com.aimdi.xtanative.ui.generated.resources.reader_media_previous
 import com.aimdi.xtanative.ui.generated.resources.reader_media_unknown
 import com.aimdi.xtanative.ui.generated.resources.reader_share_image
 import com.aimdi.xtanative.ui.home.HoldsKeys
+import com.aimdi.xtanative.ui.home.skippedByTab
 import com.aimdi.xtanative.ui.links.LocalLinks
 import com.aimdi.xtanative.ui.post.PostIcons
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -197,6 +205,8 @@ private fun MediaPages(viewed: ViewerMedia, start: Int, onClose: () -> Unit, onO
     // The zoom and pan keys, for the photo shown, and which pages' photos are zoomed in.
     val zoomKeys = remember { MutableSharedFlow<ViewerKey>(extraBufferCapacity = 8) }
     val zoomedPages = remember { mutableStateMapOf<Int, Boolean>() }
+    // How far each page's photo is zoomed, in percent; only the bar's readout reads it, so a pinch redraws only that.
+    val zoomPercents = remember { mutableStateMapOf<Int, Int>() }
     // A video page's keys: Space, k, j, l, m, f, < > and 0 to 9, for the page shown.
     val videoKeys = remember { MutableSharedFlow<VideoKey>(extraBufferCapacity = 8) }
     // A tap on a photo hides the bar and its ALT, and the next brings them back.
@@ -223,20 +233,23 @@ private fun MediaPages(viewed: ViewerMedia, start: Int, onClose: () -> Unit, onO
                     ViewerKey.FIRST -> true.also { turn(-pager.currentPage) }
                     ViewerKey.LAST -> true.also { turn(items.size - 1 - pager.currentPage) }
                     ViewerKey.CLOSE -> true.also { onClose() }
-                    ViewerKey.COPY, ViewerKey.SAVE_AS -> fileMenu?.key(key) ?: false
+                    ViewerKey.COPY, ViewerKey.SAVE_AS, ViewerKey.MENU -> fileMenu?.key(key) ?: false
                     // The photo shown zooms and moves about; a video's page leaves the keys alone.
                     ViewerKey.ZOOM_IN, ViewerKey.ZOOM_OUT, ViewerKey.ZOOM_RESET, ViewerKey.PAN_LEFT, ViewerKey.PAN_RIGHT, ViewerKey.PAN_UP, ViewerKey.PAN_DOWN ->
                         (items.getOrNull(pager.currentPage)?.kind == XMedia.Kind.PHOTO).also { if (it) zoomKeys.tryEmit(key) }
                     ViewerKey.NONE -> false
                 }
             }
+            // It holds the keys, yet Tab goes round the bar's buttons without stopping on it, where nothing would show.
+            .skippedByTab()
             .focusRequester(focus)
             .focusable(),
     ) {
         Column(Modifier.fillMaxSize()) {
             val current = viewed.pages.getOrNull(pager.currentPage)
+            val zoom = { zoomPercents[pager.currentPage]?.takeIf { zoomedPages[pager.currentPage] == true } }
             // Hidden, the bar keeps its room, so the photo under it does not jump, and is out of reach.
-            ViewerBar(pager, items.size, backdrop, onClose, Modifier.alpha(chromeAlpha).then(if (chromeShown) Modifier else Modifier.outOfReach())) {
+            ViewerBar(pager, items.size, backdrop, onClose, zoom, Modifier.alpha(chromeAlpha).then(if (chromeShown) Modifier else Modifier.outOfReach())) {
                 if (onOpenPost != null && current != null) {
                     IconTip(stringResource(Res.string.posts_open_post)) { IconButton(onClick = { onOpenPost(current) }) { Icon(PostIcons.OpenInNew, stringResource(Res.string.posts_open_post), tint = Color.White) } }
                 }
@@ -271,6 +284,7 @@ private fun MediaPages(viewed: ViewerMedia, start: Int, onClose: () -> Unit, onO
                                 onClose = onClose,
                                 zoomKeys = zoomKeys.takeIf { pager.currentPage == page },
                                 onZoomed = { zoomedPages[page] = it },
+                                onPercent = { zoomPercents[page] = it },
                                 onTap = { chromeHidden = !chromeHidden },
                                 sharpUrl = SharpPhoto.url(viewed.shownUrl(item, PhotoSize.LARGE), savesData),
                             )
@@ -284,9 +298,12 @@ private fun MediaPages(viewed: ViewerMedia, start: Int, onClose: () -> Unit, onO
                         }
                     }
                     if (viewerPageButtons && items.size > 1) PageButtons(pager, items.size, ::turn)
-                    // The picture's description, at the foot's corner: clear of the bar, and of all but a corner of a pan.
-                    ViewerChrome.alt(shownItem?.alt, shownItem?.kind == XMedia.Kind.PHOTO, chromeShown)?.let { alt ->
-                        key(pager.currentPage) { AltBadge(alt, Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(8.dp).alpha(chromeAlpha)) }
+                    // On the desktop the picture's description (its alt text) reads under it while it is not zoomed in.
+                    val alt = items.getOrNull(pager.currentPage)?.alt?.takeIf { it.isNotBlank() }
+                    if (isDesktop && alt != null && zoomedPages[pager.currentPage] != true) AltCaption(alt, Modifier.align(Alignment.BottomCenter))
+                    // On a phone it is a badge at the foot's corner: clear of the bar, and of all but a corner of a pan.
+                    if (!isDesktop) ViewerChrome.alt(shownItem?.alt, shownItem?.kind == XMedia.Kind.PHOTO, chromeShown)?.let { badge ->
+                        key(pager.currentPage) { AltBadge(badge, Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(8.dp).alpha(chromeAlpha)) }
                     }
                 }
             }
@@ -296,15 +313,32 @@ private fun MediaPages(viewed: ViewerMedia, start: Int, onClose: () -> Unit, onO
     fileMenu?.Menu()
 }
 
-/** The black bar over the pages: back, "2 / 4" rolling with the page, and [actions] for the page shown. */
+/** A picture's description over its foot, white on a dark band, a few lines at most. */
 @Composable
-private fun ViewerBar(pager: PagerState, count: Int, backdrop: Float, onClose: () -> Unit, modifier: Modifier = Modifier, actions: @Composable () -> Unit) {
+private fun AltCaption(alt: String, modifier: Modifier) {
+    Text(
+        alt,
+        color = Color.White,
+        style = MaterialTheme.typography.bodyMedium,
+        maxLines = ALT_LINES,
+        overflow = TextOverflow.Ellipsis,
+        modifier = modifier.fillMaxWidth().background(Color.Black.copy(alpha = 0.6f)).padding(horizontal = 24.dp, vertical = 12.dp),
+    )
+}
+
+/** The most lines of a picture's description the viewer shows. */
+private const val ALT_LINES = 4
+
+/** The black bar over the pages: back, "2 / 4" rolling with the page, on the desktop how far the photo is zoomed while it is ([zoom]), and [actions] for the page shown. */
+@Composable
+private fun ViewerBar(pager: PagerState, count: Int, backdrop: Float, onClose: () -> Unit, zoom: () -> Int?, modifier: Modifier = Modifier, actions: @Composable () -> Unit) {
     val media = stringResource(Res.string.reader_media)
     Row(
         modifier.fillMaxWidth().background(Color.Black.copy(alpha = backdrop)).statusBarsPadding().heightIn(min = 56.dp).padding(end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconTip(stringResource(Res.string.reader_back)) { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.reader_back), tint = Color.White) } }
+        // A phone's viewer goes back from its start; a desktop's closes with ✕ at its end, as a window does.
+        if (isDesktop) Spacer(Modifier.width(12.dp)) else IconTip(stringResource(Res.string.reader_back)) { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.reader_back), tint = Color.White) } }
         if (count > 1) {
             val page = pager.currentPage + 1
             Row(Modifier.padding(start = 8.dp).semantics { contentDescription = "$media $page/$count" }) {
@@ -318,9 +352,19 @@ private fun ViewerBar(pager: PagerState, count: Int, backdrop: Float, onClose: (
                 Text(" / $count", color = Color.White)
             }
         }
+        if (isDesktop) ZoomReadout(zoom)
         Spacer(Modifier.weight(1f))
         actions()
+        if (isDesktop) IconTip(stringResource(Res.string.reader_close)) { IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(Res.string.reader_close), tint = Color.White) } }
     }
+}
+
+/** "200 %" while the photo shown is zoomed in, as the reader's language writes it; nothing at its fitted size. */
+@Composable
+private fun ZoomReadout(zoom: () -> Int?) {
+    val percent = zoom() ?: return
+    val locale = currentLocale()
+    Text(remember(percent, locale) { ViewerZoom.percentText(percent, locale) }, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(start = 16.dp))
 }
 
 /** What is drawn but hidden: no press reaches it, the keyboard's focus passes it by, and a screen reader hears nothing of it. */

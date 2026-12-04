@@ -7,13 +7,9 @@ import com.aimdi.xtanative.core.x.model.XThread
 import com.aimdi.xtanative.core.x.model.XUser
 import com.aimdi.xtanative.data.AppGraph
 import com.aimdi.xtanative.data.Problem
-import com.aimdi.xtanative.ui.feed.HiddenPosts
-import com.aimdi.xtanative.ui.feed.MutedEverywhere
-import com.aimdi.xtanative.ui.search.Narrowed
 import com.aimdi.xtanative.ui.search.Page
 import com.aimdi.xtanative.ui.search.PageEnd
 import com.aimdi.xtanative.ui.search.PagedRead
-import com.aimdi.xtanative.ui.search.PastEmptied
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -39,9 +35,6 @@ class CommunityViewModel(private val graph: AppGraph, private val id: String, ab
 
     init {
         load()
-        viewModelScope.launch { HiddenPosts.of(graph.profileFilters).collect { hidden -> posts.narrow { HiddenPosts.withoutAuthors(it, hidden) } } }
-        // The words muted in every feed: a community folds nothing, so a word set to fold hides here.
-        viewModelScope.launch { MutedEverywhere.of(graph.settings).collect { muted -> posts.narrow { MutedEverywhere.shown(it, muted) } } }
     }
 
     fun load() {
@@ -60,14 +53,11 @@ class CommunityViewModel(private val graph: AppGraph, private val id: String, ab
     }
 
     private fun readPosts() {
-        posts.start(viewModelScope) { from ->
-            PastEmptied.read(from) { cursor ->
-                val page = graph.client.communityPosts(id, cursor)
-                graph.posts.remember(page.threads)
-                state.update { it.copy(pinnedIds = it.pinnedIds + page.pinnedIds) }
-                val kept = HiddenPosts.withoutAuthors(page.threads, graph.profileFilters.filters())
-                Narrowed(MutedEverywhere.shown(kept, MutedEverywhere.of(graph.settings.load())), page.threads.size, page.bottomCursor)
-            }
+        posts.start(viewModelScope) { cursor ->
+            val page = graph.client.communityPosts(id, cursor)
+            graph.posts.remember(page.threads)
+            state.update { it.copy(pinnedIds = it.pinnedIds + page.pinnedIds) }
+            Page(page.threads, page.bottomCursor)
         }
     }
 

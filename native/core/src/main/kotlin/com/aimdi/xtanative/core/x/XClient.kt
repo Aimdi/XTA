@@ -59,12 +59,23 @@ class XClient(
     disabledAccounts: () -> Set<String> = { emptySet() },
     /** How long a read may take in all, every account, signer and retry it tries included (XTA's 30 seconds). */
     requestTimeoutMillis: Long = XRequestBudget.READ_MILLIS,
+    /** The random gap between two requests of one account ([XPacer]); none unless the app asks for one. */
+    requestGapMillis: LongRange = 0L..0L,
+    /** Persists dated 429 refusals across restarts when provided. */
+    rateLimitStore: XRateLimitStore? = null,
 ) {
-    private val transport = XTransport(http, accounts, signers, endpoints, clock, guest, health, disabledAccounts, requestTimeoutMillis)
+    private val health = health as? XObservedHealthStore ?: XObservedHealthStore(health)
+    private val transport = XTransport(http, accounts, signers, endpoints, clock, guest, this.health, disabledAccounts, requestTimeoutMillis, XPacer(requestGapMillis), rateLimitStore)
+
+    /** Counts the reads' changes to the accounts' health: a notice of signed-out accounts reads it again on each. */
+    val accountHealthChanges: kotlinx.coroutines.flow.StateFlow<Int> get() = health.changes
     private val kept = ConcurrentHashMap<String, Pair<Long, Any>>()
 
     /** What X said of each account's limits: when a rate-limited read may be tried again. */
     val rateLimits: XRateLimits get() = transport.limits
+
+    /** Until when every X read is paused because X called two accounts automated; null, or a time passed, while none is. */
+    val readsPausedUntil: kotlinx.coroutines.flow.StateFlow<Long?> get() = transport.pause.pausedUntil
 
     /** The reads asked of X lately, how each ended and how long it took (Diagnostics' recent reads). */
     val reads: XReadLog get() = transport.reads
@@ -167,7 +178,7 @@ class XClient(
         // XTA sends the toggles under both names, the typo included, as x.com has.
         val toggles = json { put("withArticlePlainText", false) }
         XParser.timeline(
-            transport.graphql(
+            timelineGraphql(
                 XEndpoints.USER_MEDIA,
                 mapOf(
                     "variables" to JsonObject(userVariables(userId, cursor, count)).toString(),
@@ -187,7 +198,7 @@ class XClient(
         extra: Map<String, JsonPrimitive> = emptyMap(),
     ): XTimelinePage = parsing {
         XParser.timeline(
-            transport.graphql(
+            timelineGraphql(
                 endpoint,
                 mapOf(
                     "variables" to JsonObject(userVariables(userId, cursor, count) + extra).toString(),
@@ -240,7 +251,7 @@ class XClient(
      */
     suspend fun conversation(postId: String, cursor: String? = null, ranking: XReplyRanking = XReplyRanking.RELEVANCE): XTimelinePage = parsing {
         XParser.conversation(
-            transport.graphql(
+            timelineGraphql(
                 XEndpoints.TWEET_DETAIL,
                 mapOf(
                     "variables" to json {
@@ -533,7 +544,10 @@ class XClient(
         val registry = url.trim().toHttpUrlOrNull()?.takeIf { it.isHttps } ?: return null
         return try {
             val response = withRequestBudget(XRequestBudget.REGISTRY_MILLIS, "endpoint registry") { http.get(registry, emptyMap(), followRedirects = true) }
-            response.body.takeIf { response.isSuccessful }?.also { endpoints.applyOverrides(J.parse(it)) }
+            val registryBody = response.body.takeIf { response.isSuccessful } ?: return null
+            val parsed = J.parse(registryBody).takeIf { XEndpoints.isDocument(it) } ?: return null
+            endpoints.applyOverrides(parsed)
+            registryBody
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
@@ -542,6 +556,9 @@ class XClient(
     }
 
     /** X's answers are parsed away from the caller's thread, which may be the UI's. */
+    /** A GraphQL read that answers with a timeline: X's errors in place of one are thrown ([XParser.timelineOrError]). */
+    private suspend fun timelineGraphql(endpoint: String, params: Map<String, String>): J = XParser.timelineOrError(transport.graphql(endpoint, params))
+
     private suspend fun <T> parsing(block: suspend () -> T): T = withContext(Dispatchers.Default) { block() }
 
     companion object {

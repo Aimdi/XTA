@@ -12,8 +12,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
 
 /** One cached listing: a community read in one order and window. The page size is not part of it: every surface asks for the same page. */
 data class RedditListingKey(val subreddit: String, val sort: RedditSort, val timeFilter: RedditTimeFilter?)
@@ -40,6 +38,7 @@ class RedditListingCache(
     private inner class Entry(read: suspend () -> Page<RedditPost>) {
         @Volatile var settledAt: Long? = null
 
+        /** Kept only briefly: a failure, or an empty first page, which is what a passing refusal can look like. */
         @Volatile var failed = false
 
         /** Settled with a listing: what a forced read that fails can still answer with. */
@@ -47,7 +46,7 @@ class RedditListingCache(
 
         val fetch: Deferred<Page<RedditPost>> = scope.async(start = CoroutineStart.LAZY) {
             try {
-                read().also { settle(failed = false) }
+                read().also { settle(failed = it.items.isEmpty()) }
             } catch (e: Throwable) {
                 settle(failed = true)
                 throw e
@@ -147,8 +146,8 @@ class RedditFollowingFeed(
      * At most [limit] posts of each of [subreddits], newest first. One
      * unreachable community does not empty the feed of the others: it adds
      * nothing. An empty answer is a real one: a community that is gone takes
-     * its posts with it. They are read [AT_ONCE] at a time, and when none
-     * answers the failure is not kept, so a retry reads again.
+     * its posts with it. When none answers the failure is not kept, so a
+     * retry reads again.
      */
     suspend fun posts(
         subreddits: Collection<String>,
@@ -158,20 +157,26 @@ class RedditFollowingFeed(
         limit: Int = RedditClient.PAGE_SIZE,
         forceRefresh: Boolean = false,
         session: RedditSession = RedditSession.ANONYMOUS,
-    ): List<RedditPost> {
+    ): List<RedditPost> = read(subreddits, sort, timeFilter, hideNsfw, limit, forceRefresh, session).posts
+
+    /** [posts], with why the communities that could not be read were not, so a feed missing some can say so. */
+    suspend fun read(
+        subreddits: Collection<String>,
+        sort: RedditSort = RedditSort.HOT,
+        timeFilter: RedditTimeFilter = RedditTimeFilter.DAY,
+        hideNsfw: Boolean = false,
+        limit: Int = RedditClient.PAGE_SIZE,
+        forceRefresh: Boolean = false,
+        session: RedditSession = RedditSession.ANONYMOUS,
+    ): RedditFeedRead {
         val names = subreddits.distinct()
-        if (names.isEmpty()) return emptyList()
+        if (names.isEmpty()) return RedditFeedRead(emptyList())
         forgetOnSessionChange(session)
         val window = timeFilter.takeIf { sort.usesTimeFilter }
         val keys = names.map { RedditListingKey(it, sort, window) }
-        val gate = Semaphore(AT_ONCE)
         val pages = coroutineScope {
             keys.map { key ->
-                async {
-                    gate.withPermit {
-                        postsOf(key, forceRefresh, hideNsfw, limit) { client.listing(key.subreddit, sort, timeFilter, session = session) }
-                    }
-                }
+                async { postsOf(key, forceRefresh, hideNsfw, limit) { client.listing(key.subreddit, sort, timeFilter, session = session) } }
             }.awaitAll()
         }
         // None of them could be read (offline, refused): that is a failed read to say so, not a feed with nothing new.
@@ -179,7 +184,8 @@ class RedditFollowingFeed(
             cache.forgetFailures(keys)
             throw mostTelling(pages.mapNotNull { it.exceptionOrNull() })
         }
-        return newestFirst(pages.flatMap { it.getOrDefault(emptyList()) })
+        val failures = names.zip(pages).mapNotNull { (name, page) -> page.exceptionOrNull()?.let { name to it } }.toMap()
+        return RedditFeedRead(newestFirst(pages.flatMap { it.getOrDefault(emptyList()) }), failures)
     }
 
     /** The failure to report for all of [failures]: one that says when to come back, else the first. */
@@ -205,16 +211,12 @@ class RedditFollowingFeed(
         if (lastSession != session) cache.clear()
         lastSession = session
     }
+}
 
-    companion object {
-        /**
-         * How many communities are read at the same moment. Every followed
-         * community at once is the burst Reddit answers with 429 and 403,
-         * which then rests each route for minutes; a few at a time is how a
-         * browser's tabs would ask.
-         */
-        const val AT_ONCE = 3
-    }
+/** The merged feed and the communities that could not be read into it, by name. */
+data class RedditFeedRead(val posts: List<RedditPost>, val failures: Map<String, Throwable> = emptyMap()) {
+    /** What to say about the communities missing: the first one's failure, or null when none is. */
+    val failure: Throwable? get() = failures.values.firstOrNull()
 }
 
 /**
@@ -247,20 +249,25 @@ private fun newer(a: RedditPost, b: RedditPost): Boolean {
  * `RedditGalleryLoader`), from the post's own JSON: one request per post,
  * remembered for the session, shared by two cards asking at once, and
  * bounded so it does not grow for the app's life. An empty answer is also
- * what a refusal looks like, so it is asked again a few times before it is
- * taken as final.
+ * what a refusal looks like, so it is asked once more, a while later, before
+ * it is taken as final: not again each time the card is drawn.
  */
 class RedditGalleryLoader(
     private val fetch: suspend (String) -> List<String>,
     private val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default),
+    private val clock: () -> Long = System::currentTimeMillis,
 ) {
-    constructor(client: RedditClient) : this(client::galleryImages)
+    constructor(client: RedditClient, session: suspend () -> RedditSession = { RedditSession.ANONYMOUS }) :
+        this({ permalink -> client.galleryImages(permalink, session()) })
 
     private val lock = Any()
 
     /** Answers by permalink, oldest first. */
     private val known = LinkedHashMap<String, List<String>>()
     private val emptyAnswers = LinkedHashMap<String, Int>()
+
+    /** When each empty answer came. */
+    private val emptyAt = HashMap<String, Long>()
     private val inFlight = HashMap<String, Deferred<List<String>>>()
 
     val size: Int get() = synchronized(lock) { known.size }
@@ -272,7 +279,7 @@ class RedditGalleryLoader(
     suspend fun images(permalink: String): List<String> {
         val fetching = synchronized(lock) {
             val answer = known[permalink]
-            if (answer != null && (answer.isNotEmpty() || (emptyAnswers[permalink] ?: 0) >= EMPTY_RETRIES)) return answer
+            if (answer != null && (answer.isNotEmpty() || settledEmpty(permalink))) return answer
             inFlight[permalink] ?: start(permalink)
         }
         return fetching.await()
@@ -294,12 +301,19 @@ class RedditGalleryLoader(
         return job
     }
 
+    /** An empty answer stands: it was asked again already, or it is too recent to ask again. */
+    private fun settledEmpty(permalink: String): Boolean =
+        (emptyAnswers[permalink] ?: 0) >= EMPTY_RETRIES || clock() - (emptyAt[permalink] ?: 0L) < EMPTY_RETRY_AFTER_MILLIS
+
     private fun remember(permalink: String, images: List<String>): List<String> = synchronized(lock) {
         if (images.isEmpty()) {
             emptyAnswers[permalink] = (emptyAnswers.remove(permalink) ?: 0) + 1
+            emptyAt[permalink] = clock()
             trim(emptyAnswers)
+            emptyAt.keys.retainAll(emptyAnswers.keys)
         } else {
             emptyAnswers.remove(permalink)
+            emptyAt.remove(permalink)
         }
         known.remove(permalink)
         known[permalink] = images
@@ -315,7 +329,10 @@ class RedditGalleryLoader(
         /** A session's worth of scrolling, not the app's lifetime. */
         const val CACHE_CAP = 200
 
-        /** How often an empty answer is asked again before it is final: enough for a refusal to pass, few enough not to pelt Reddit. */
-        const val EMPTY_RETRIES = 3
+        /** How many empty answers make one final: one more ask, after [EMPTY_RETRY_AFTER_MILLIS], is enough for a refusal to pass. */
+        const val EMPTY_RETRIES = 2
+
+        /** How long an empty answer stands before it is asked again: not on every draw of the card. */
+        const val EMPTY_RETRY_AFTER_MILLIS = 2 * 60 * 1000L
     }
 }

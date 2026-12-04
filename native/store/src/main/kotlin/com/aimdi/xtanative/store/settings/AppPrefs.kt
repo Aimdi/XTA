@@ -53,7 +53,7 @@ object ThemePrefs : PrefSection() {
     val background = choice("theme.x_look.background", ThemeBackground.SYSTEM, ThemeBackground.entries)
     val accent = choice("theme.x_look.accent", ThemeAccent.BLUE, ThemeAccent.entries)
 
-    /** True black for the dark theme; XTA's switch sets [trueBlackPostCards] along with it. */
+    /** XTA's true-black switches, kept only so settings import and export round-trip with XTA; the Lights out background is the black theme here. */
     val trueBlack = flag("theme.true_black", true)
     val trueBlackPostCards = flag("theme.true_black_tweet_cards", true)
     val showNavigationLabels = flag("theme.show_navigation_labels", false)
@@ -167,12 +167,8 @@ object PostsPrefs : PrefSection() {
     val languages = text("feed.languages", "")
     val languageAction = choice("feed.language_action", LanguageFilterAction.OFF, LanguageFilterAction.entries)
 
-    /**
-     * The words muted in every X feed, as `MutedKeywords.encodeStored` writes
-     * them (a JSON array of term, expiry and action; empty with none). A
-     * group's own muted words add to these.
-     */
-    val mutedWords = text("feed.muted_words", "", seeded = false)
+    /** The app-wide mute list (words, phrases and accounts) as JSON ([com.aimdi.xtanative.core.feed.MuteList]); XTA Native's own. */
+    val muteList = text("feed.app_mute_list", "", seeded = false)
 
     /** When For you last cached a first page (ISO-8601), for the strip's unread dot. */
     val forYouNewestCachedAt = text("feed.for_you_newest_cached_at", "", seeded = false)
@@ -223,12 +219,11 @@ object MediaPrefs : PrefSection() {
 
 /** Settings › Accessibility, gestures among them. */
 object AccessibilityPrefs : PrefSection() {
-    /** The text's size beside the system's: a little smaller for more on a small phone, up to half again as large. */
-    val textScale = real("accessibility.text_scale_factor", 1.0, range = 0.85..1.5)
+    val textScale = real("accessibility.text_scale_factor", 1.0, range = 0.8..1.5)
     val disableAnimations = flag("accessibility.disable_animations", false)
     val haptics = flag("accessibility.haptic_feedback", true)
 
-    /** The chart on a ticker screen, which Settings › Accessibility also offers: Stocks' own ([StocksPrefs.tickerChart]). */
+    /** The chart on a ticker screen, which Settings › Posts also offers: Stocks' own ([StocksPrefs.tickerChart]). */
     val tickerChart: Pref<Boolean> get() = StocksPrefs.tickerChart
 
     /** Off by default: a double-tap handler makes every single tap wait for a second. */
@@ -263,12 +258,30 @@ object UpdatePrefs : PrefSection() {
 }
 
 /**
+ * XTA Native's own Deck workspaces and auto-refresh cadence: outside [XtaPrefs],
+ * as [UpdatePrefs] and [DesktopPrefs] are.
+ */
+object DeckPrefs : PrefSection() {
+    /** Saved named Deck layouts (columns + per-column options), stored as JSON. */
+    val presets = text("home.deck_presets.v1", "", seeded = false)
+
+    /** Automatic Deck refresh interval in minutes (0 = off). */
+    val autoRefreshMinutes = whole("home.deck_auto_refresh_minutes", 0, choices = setOf(0, 5, 15, 30), seeded = false)
+}
+
+/**
  * The desktop app's own settings, which XTA never had: kept beside XTA's in
  * the same store, but outside [XtaPrefs] (no XTA backup or seed knows them).
  */
 object DesktopPrefs : PrefSection() {
     /** The desktop's own notification tells of a finished download while another window is in use. */
     val notifications = flag("desktop.notifications", true, seeded = false)
+
+    /** The window's title, the tray's icon and the launcher say how many posts are unread while the window is not in use: the count alone, never what they say. */
+    val unreadOutside = flag("desktop.unread_outside", true, seeded = false)
+
+    /** The desktop's media controls (lock screen, media widget, a phone linked to it) are told what plays: its author, words and poster. */
+    val mediaDetails = flag("desktop.media_details", true, seeded = false)
 
     /** Closing the window hides it to the tray's icon, while a tray shows it, instead of quitting. */
     val closeToTray = flag("desktop.close_to_tray", false, seeded = false)

@@ -23,7 +23,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -43,6 +46,7 @@ import com.aimdi.xtanative.ui.plugins.MessageText
 import com.aimdi.xtanative.ui.plugins.NoticeHost
 import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
+import com.aimdi.xtanative.ui.plugins.PluginReadingWidth
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.RetryMessage
 import com.aimdi.xtanative.ui.plugins.currentLanguage
@@ -162,23 +166,30 @@ internal fun ThreadsCommunityScreen(app: ThreadsApp, start: ThreadsTopic) {
     val pager = remember(found) { model.pager }
     val paged by pager.state.collectAsState()
     val topic = remember(start, found) { ThreadsCommunityReads.refined(start, found) }
+    val options by app.options.collectAsState()
+    var content by rememberSaveable(start.key) { mutableStateOf(ThreadsFeedContent.ALL) }
     LaunchedEffect(found) { found?.let { pager.start(it.posts, it.next) } }
     val list = rememberLazyListState()
     ReadsMoreNear(list, pager, paged)
     val web = ThreadsCommunityReads.webUrl(topic)
-    PluginScaffold(title = topic.name, onBack = app.host::back, actions = { CommunityActions(app, web) }) { padding ->
+    PluginScaffold(title = topic.name, onBack = app.host::back, column = PluginReadingWidth, actions = { CommunityActions(app, web) }) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             PullToRefreshBox(isRefreshing = state.loading && found != null, onRefresh = { model.page.load(force = true) }, modifier = Modifier.fillMaxSize()) {
                 PluginReadingColumn(PaddingValues(), list) { column -> LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = column) {
                     item(key = "header") { ThreadsTopicHeader(app, topic) }
                     if (usedAccount) item(key = "account") { AccountInUse(app) }
-                    val posts = found?.posts.orEmpty() + paged.items
+                    val unmuted = options.unmuted(found?.posts.orEmpty() + paged.items).distinctBy { it.id }
+                    val posts = if (content == ThreadsFeedContent.ALL) unmuted else ThreadsFeedOptions(content = content).shown(unmuted)
+                    if (unmuted.isNotEmpty()) {
+                        item(key = "community-content") { ContentFilterStrip(content) { content = it } }
+                    }
                     when {
                         found == null && state.problem != null ->
                             item(key = "problem") { RetryMessage(ThreadsFailures.search(state.problem, currentLanguage()), onRetry = { model.page.load() }) }
                         found == null -> item(key = "loading") { PluginFeedSkeleton() }
+                        posts.isEmpty() && unmuted.isNotEmpty() -> item(key = "filtered") { MessageText(pluginString(Strings.empty_filter)) }
                         posts.isEmpty() -> item(key = "empty") { NothingHere(web) }
-                        else -> items(posts.distinctBy { it.id }, key = { "post:" + it.id }, contentType = { "post" }) { ThreadsPostCard(app, it) }
+                        else -> items(posts, key = { "post:" + it.id }, contentType = { "post" }) { ThreadsPostCard(app, it) }
                     }
                     sessionMoreFoot("community", paged, pager::loadMore.takeIf { usedAccount }, pager::retry)
                 } }

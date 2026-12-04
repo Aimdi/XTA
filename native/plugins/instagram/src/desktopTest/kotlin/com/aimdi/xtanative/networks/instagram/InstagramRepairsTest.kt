@@ -28,6 +28,12 @@ class InstagramRepairsTest {
     }
 
     @Test
+    fun itReadsAsACurrentDesktopChrome() {
+        assertTrue("Chrome/157.0.0.0" in InstagramRepairs().userAgent)
+        assertTrue(InstagramRepairs().userAgent.startsWith("Mozilla/5.0 (Windows NT 10.0; Win64; x64)"))
+    }
+
+    @Test
     fun everyShippedValueFitsItsKindAndIsDeclaredOnce() {
         InstagramRepairs.SLOTS.forEach { assertTrue(it.kind.fits(it.shipped), it.key) }
         assertEquals(InstagramRepairs.SLOTS.size, InstagramRepairs.SLOTS.map { it.key }.toSet().size)

@@ -54,7 +54,7 @@
     <string name="reader_speech_no_text">Пакуль няма тэксту для агучвання</string>
     <string name="reader_speech_voice_settings">Налады голасу</string>
     <string name="reader_speech_unavailable">На гэтай прыладзе няма рухавіка маўлення</string>
-    <string name="reader_speech_no_engine">Для чытання ўслых патрэбны рухавік маўлення, а ў праграмы для камп'ютара яго няма.</string>
+    <string name="reader_speech_no_engine">Гэтая копія праграмы для камп'ютара не можа чытаць услых: у ёй няма галасавога рухавіка, які запускае спампаваныя галасы. Ён ёсць у архіве выпуску і ў пакеце для Arch.</string>
     <string name="reader_speech_voices_only">Праграма для камп'ютара чытае ўслых спампаванымі галасамі: спампуйце голас для кожнай мовы, на якой чытаеце.</string>
     <string name="reader_speech_no_voice">Ніводзін спампаваны голас не можа гэта прачытаць</string>
     <string name="reader_speech_sherpa_missing">Sherpa TTS яшчэ не ўсталяваны</string>
@@ -72,6 +72,7 @@
     <string name="reader_voices_use">Выкарыстоўваць спампаваны голас</string>
     <string name="reader_voices_use_description">Чытае спампаваным голасам, калі ён гаворыць на мове артыкула; інакш выкарыстоўвае рухавік ніжэй.</string>
     <string name="reader_voices_note">Галасы спампоўваюцца з GitHub (k2-fsa/sherpa-onnx), толькі калі вы націскаеце «Спампаваць». Яны працуюць цалкам на гэтай прыладзе.</string>
+    <string name="reader_voices_note_desktop">Галасы спампоўваюцца з GitHub (k2-fsa/sherpa-onnx), толькі калі вы пстрыкаеце «Спампаваць». Яны працуюць цалкам на гэтай прыладзе.</string>
     <string name="reader_voices_synthesis_missing">Гэтая версія можа спампоўваць галасы, але пакуль не можа імі чытаць. Да таго часу ўслых чытае рухавік маўлення ніжэй.</string>
     <string name="reader_voice_licence">Ліцэнзія: %1$s</string>
     <string name="reader_voice_installing">Праверка і распакоўванне…</string>

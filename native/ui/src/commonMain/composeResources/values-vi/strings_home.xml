@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">Dành cho bạn</string>
     <string name="home_search_in">Tìm trong %1$s</string>
     <string name="home_open_menu">Mở menu điều hướng</string>
     <string name="home_add_timeline">Thêm dòng thời gian</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Tệp tải xuống</string>
     <string name="home_antennas">Ăng-ten</string>
     <string name="home_deck">Cột</string>
-    <string name="home_deck_empty">Ghim các nhóm để xem chúng cạnh nhau trên màn hình rộng</string>
+    <string name="home_deck_empty">Thêm cột để xem các bảng tin và nhóm cạnh nhau trên màn hình rộng</string>
     <string name="home_deck_add">Thêm cột</string>
     <string name="home_deck_move_left">Chuyển sang trái</string>
     <string name="home_deck_move_right">Chuyển sang phải</string>
@@ -50,6 +51,7 @@
     <string name="home_filter_accounts_explained">Tắt các tài khoản dự phòng bạn chỉ giữ vì giới hạn tốc độ. Dành cho bạn gộp dòng thời gian trang chủ từ các tài khoản còn bật; Đang theo dõi vẫn dùng đăng ký cục bộ nhưng bỏ qua tài khoản đã tắt khi tải. Bình luận và hồ sơ vẫn có thể dùng bất kỳ tài khoản nào nếu cần.</string>
     <string name="home_filter_groups_explained">Tắt một nhóm để ẩn thành viên khỏi Đang theo dõi. Tab của nhóm vẫn còn. Bài của họ cũng bị gỡ khỏi Dành cho bạn.</string>
     <string name="home_filter_only_hint">Nhấn giữ một mục để chỉ bật mục đó.</string>
+    <string name="home_filter_only_hint_desktop">Nhấp chuột phải vào một mục để chỉ bật mục đó.</string>
     <string name="home_filter_keep_one">Phải để ít nhất một tài khoản bật</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">Tất cả</string>
@@ -87,4 +89,24 @@
     <string name="home_plugin_settings">Cài đặt %1$s</string>
     <string name="home_switch_account">Đổi tài khoản</string>
     <string name="home_unread_count">%1$d chưa đọc</string>
+    <string name="home_mark_all_read">Đánh dấu tất cả đã đọc</string>
+    <string name="home_deck_width_same">Giống các cột khác</string>
+    <string name="home_deck_show_unread">Hiện số chưa đọc</string>
+    <string name="home_deck_profile">Bài đăng của một tài khoản</string>
+    <string name="home_deck_add_to">Thêm vào Cột</string>
+    <string name="home_deck_show_in">Hiện trong Cột</string>
+    <string name="home_deck_added">Đã thêm vào Cột</string>
+    <string name="home_deck_layouts">Bố cục</string>
+    <string name="home_deck_layout_save">Lưu bố cục hiện tại</string>
+    <string name="home_deck_layout_update">Cập nhật "%1$s"</string>
+    <string name="home_deck_layout_name">Tên bố cục</string>
+    <string name="home_deck_layout_saved">Đã lưu bố cục: %1$s</string>
+    <string name="home_deck_layout_loaded">Đã tải bố cục: %1$s</string>
+    <string name="home_deck_layout_empty">Chưa có bố cục đã lưu</string>
+    <string name="home_deck_refresh_all">Làm mới tất cả cột</string>
+    <string name="home_deck_scroll_top_all">Cuộn tất cả lên đầu</string>
+    <string name="home_deck_auto_refresh">Tự động làm mới</string>
+    <string name="home_deck_auto_refresh_off">Tắt</string>
+    <string name="home_deck_auto_refresh_minutes">Mỗi %1$d phút</string>
+    <string name="home_deck_clear_all">Xóa tất cả cột</string>
 </resources>

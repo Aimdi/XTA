@@ -14,6 +14,11 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.text.TextStyle
+import com.aimdi.xtanative.ui.post.LocalMenuRowMetrics
+import com.aimdi.xtanative.ui.post.MenuRowMetrics
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,25 +29,27 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.Button
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -52,6 +59,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -85,9 +94,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.KeyedSheet
-import com.aimdi.xtanative.ui.common.rememberSheetState
+import com.aimdi.xtanative.ui.common.RingedFocus
+import com.aimdi.xtanative.ui.common.keyboardFocusRing
 import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.close
 import com.aimdi.xtanative.ui.generated.resources.reader_download
 import com.aimdi.xtanative.ui.generated.resources.reader_more_options
 import com.aimdi.xtanative.ui.generated.resources.reader_video
@@ -105,7 +115,7 @@ import com.aimdi.xtanative.ui.generated.resources.video_fullscreen
 import com.aimdi.xtanative.ui.generated.resources.video_fullscreen_exit
 import com.aimdi.xtanative.ui.generated.resources.video_picture_in_picture
 import com.aimdi.xtanative.ui.generated.resources.video_rotate
-import com.aimdi.xtanative.ui.home.verticalScrollByKeys
+import com.aimdi.xtanative.ui.theme.keyboardFocusShown
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 
@@ -118,7 +128,9 @@ private enum class VideoSheet { MORE, SPEED, QUALITY }
  * ([MuteCorner]) and the seek bar stops short of it. [onFullscreen] goes full
  * screen in place and leaves it full screen; [onPictureInPicture] shrinks
  * the app into a floating window where the platform has one; [onTurn]
- * turns full screen sideways and back, on a phone. A [live] stream is not
+ * turns full screen sideways and back, on a phone; [onClose] leaves full
+ * screen from a close button in the top-start corner, where a desktop's
+ * viewers keep theirs. A [live] stream is not
  * sped up by a held press.
  */
 internal class VideoChrome(
@@ -129,8 +141,37 @@ internal class VideoChrome(
     val onToggleFill: (() -> Unit)? = null,
     val onDownload: (() -> Unit)? = null,
     val onTurn: (() -> Unit)? = null,
+    val onClose: (() -> Unit)? = null,
+    val keys: ControlsKeys? = null,
+    /** The mute button in the bar in place too, as full screen has it, rather than in the corner: the desktop viewer's. */
+    val muteInBar: Boolean = false,
     val live: Boolean = false,
-)
+) {
+    /** Whether the bar holds the mute button, and the seek bar runs its full width. */
+    val barMute: Boolean get() = fullscreen || muteInBar
+}
+
+/**
+ * Full screen's keys and its controls between them: [show] brings the
+ * controls up for Tab, which can only reach them shown; [shown] says
+ * whether they are; and [holder], the full screen's own focus, gets the
+ * keys back when the controls hide with the focus on one of them, so Esc
+ * and the video's keys never go dead.
+ */
+@Stable
+internal class ControlsKeys(val holder: FocusRequester) {
+    /** Goes up each time the controls are asked to show. */
+    var asked by mutableIntStateOf(0)
+        private set
+
+    /** Whether the controls are shown now, set by them. */
+    var shown = false
+        internal set
+
+    fun show() {
+        asked++
+    }
+}
 
 /**
  * XTA's video controls (_video_controls.dart): a tap shows or hides them, and
@@ -151,11 +192,25 @@ internal fun VideoControls(playback: VideoPlayback, chrome: VideoChrome, modifie
     var skipped by remember { mutableIntStateOf(0) }
     var sheet by remember { mutableStateOf<VideoSheet?>(null) }
     val touch: () -> Unit = { touches++ }
-    LaunchedEffect(visible, touches, sheet) {
-        if (visible && sheet == null) {
+    // A control the keyboard moved to keeps them up: hidden, it would take the focus with it.
+    var keyFocusInside by remember { mutableStateOf(false) }
+    val keyboard = keyboardFocusShown()
+    LaunchedEffect(visible, touches, sheet, keyFocusInside && keyboard) {
+        if (VideoRules.controlsHide(visible, sheet != null, keyFocusInside && keyboard)) {
             delay(VideoRules.CONTROLS_SHOWN_MS)
             visible = false
         }
+    }
+    chrome.keys?.let { keys ->
+        SideEffect { keys.shown = visible }
+        LaunchedEffect(keys.asked) {
+            if (keys.asked > 0) {
+                visible = true
+                touch()
+            }
+        }
+        // Hiding with the focus on one of them: the keys to full screen's own focus, while the control is still there to leave.
+        LaunchedEffect(visible) { if (!visible && keyFocusInside) runCatching { keys.holder.requestFocus() } }
     }
     LaunchedEffect(skipped) {
         if (skipped != 0) {
@@ -229,12 +284,17 @@ internal fun VideoControls(playback: VideoPlayback, chrome: VideoChrome, modifie
             },
     ) {
         AnimatedVisibility(visible, enter = fadeIn(tween(MOTION_STANDARD_MS)), exit = fadeOut(tween(MOTION_STANDARD_MS))) {
-            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f))) {
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.45f)).onFocusChanged { keyFocusInside = it.hasFocus }) {
                 PlayPauseButton(state, Modifier.align(Alignment.Center)) {
                     touch()
                     playback.playOrPause()
                 }
-                BottomBar(state, playback, chrome, touch, onMenu = { sheet = VideoSheet.MORE }, modifier = Modifier.align(Alignment.BottomCenter))
+                BottomBar(state, playback, chrome, touch, onMenu = { sheet = VideoSheet.MORE }, modifier = Modifier.align(Alignment.BottomCenter)) {
+                    VideoMenu(sheet, state, playback, chrome) { sheet = it }
+                }
+                chrome.onClose?.let { close ->
+                    Box(Modifier.align(Alignment.TopStart).padding(4.dp)) { ControlButton(Icons.Filled.Close, stringResource(Res.string.close), close) }
+                }
             }
         }
         if (skipped != 0) SkipBadge(skipped, Modifier.align(if (skipped < 0) Alignment.CenterStart else Alignment.CenterEnd))
@@ -242,7 +302,6 @@ internal fun VideoControls(playback: VideoPlayback, chrome: VideoChrome, modifie
         if (state.qualityFailed) QualityFailed(playback, Modifier.align(Alignment.TopCenter))
         if (state.failed) FailedOverlay(playback)
     }
-    VideoSheets(sheet, state, playback, chrome) { sheet = it }
 }
 
 /** The viewer's controls as they were before full screen came: the mute button in the bar and fit or fill in the menu, clear of the navigation bar. */
@@ -250,14 +309,14 @@ internal fun VideoControls(playback: VideoPlayback, chrome: VideoChrome, modifie
 internal fun VideoControls(playback: VideoPlayback, fill: Boolean, onToggleFill: () -> Unit, onDownload: (() -> Unit)?, modifier: Modifier = Modifier) =
     VideoControls(playback, VideoChrome(fullscreen = true, fill = fill, onToggleFill = onToggleFill, onDownload = onDownload), modifier.navigationBarsPadding())
 
-/** The time, then the buttons, over the seek bar; in place, the bar stops short of the mute corner. */
+/** The time, then the buttons, over the seek bar, the ⋮ [menu] at its button; in place, the bar stops short of the mute corner. */
 @Composable
-private fun BottomBar(state: VideoState, playback: VideoPlayback, chrome: VideoChrome, touch: () -> Unit, onMenu: () -> Unit, modifier: Modifier) {
+private fun BottomBar(state: VideoState, playback: VideoPlayback, chrome: VideoChrome, touch: () -> Unit, onMenu: () -> Unit, modifier: Modifier, menu: @Composable () -> Unit) {
     Column(modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(start = 14.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             PositionText(state)
             Spacer(Modifier.weight(1f))
-            if (chrome.fullscreen) {
+            if (chrome.barMute) {
                 MuteButton(state.muted) {
                     touch()
                     toggleMute(playback, state.muted)
@@ -270,7 +329,11 @@ private fun BottomBar(state: VideoState, playback: VideoPlayback, chrome: VideoC
                 }
             }
             chrome.onPictureInPicture?.let { enter -> ControlButton(ReaderIcons.PictureInPicture, stringResource(Res.string.video_picture_in_picture), enter) }
-            ControlButton(Icons.Filled.MoreVert, stringResource(Res.string.reader_more_options), onMenu)
+            // The menu stands at its button where it is a pointer's menu (the desktop).
+            Box {
+                ControlButton(Icons.Filled.MoreVert, stringResource(Res.string.reader_more_options), onMenu)
+                menu()
+            }
             chrome.onFullscreen?.let { toggle ->
                 if (chrome.fullscreen) {
                     ControlButton(ReaderIcons.FullscreenExit, stringResource(Res.string.video_fullscreen_exit), toggle)
@@ -279,7 +342,7 @@ private fun BottomBar(state: VideoState, playback: VideoPlayback, chrome: VideoC
                 }
             }
         }
-        val end = if (chrome.fullscreen) 16.dp else MuteCornerReserve
+        val end = if (chrome.barMute) 16.dp else MuteCornerReserve
         SeekBar(state, Modifier.offset(y = (-8).dp).padding(start = 14.dp, end = end, bottom = 6.dp), onTouch = touch) { playback.seekTo(it) }
     }
 }
@@ -295,13 +358,15 @@ private fun ControlButton(icon: ImageVector, label: String, onClick: () -> Unit)
     IconTip(label) { IconButton(onClick = onClick) { Icon(icon, contentDescription = label, tint = Color.White) } }
 }
 
-/** Full screen's sound button, said as on or off. */
+/** Full screen's sound button, said as on or off, with its name under the pointer and a ring for the keyboard as the bar's other buttons have. */
 @Composable
 private fun MuteButton(muted: Boolean, onToggle: () -> Unit) {
     val label = stringResource(Res.string.reader_video_mute)
-    IconToggleButton(checked = muted, onCheckedChange = { onToggle() }, modifier = Modifier.semantics { contentDescription = label }) {
-        Crossfade(targetState = muted, animationSpec = tween(MOTION_FAST_MS)) { quiet ->
-            Icon(if (quiet) ReaderIcons.VolumeOff else ReaderIcons.VolumeUp, contentDescription = null, tint = Color.White)
+    IconTip(label) {
+        IconToggleButton(checked = muted, onCheckedChange = { onToggle() }, modifier = Modifier.semantics { contentDescription = label }) {
+            Crossfade(targetState = muted, animationSpec = tween(MOTION_FAST_MS)) { quiet ->
+                Icon(if (quiet) ReaderIcons.VolumeOff else ReaderIcons.VolumeUp, contentDescription = null, tint = Color.White)
+            }
         }
     }
 }
@@ -321,26 +386,31 @@ private val MuteCornerReserve = MuteInset + MuteDisc + MuteInset + 2.dp
 @Composable
 internal fun MuteCorner(muted: Boolean, onToggle: () -> Unit, modifier: Modifier = Modifier, disc: Dp = MuteDisc, inset: Dp = MuteInset) {
     val label = stringResource(Res.string.reader_video_mute)
-    Box(
-        modifier
-            .padding(inset - (TouchTarget - disc) / 2)
-            .size(TouchTarget)
-            .clip(CircleShape)
-            .toggleable(value = muted, role = Role.Switch, onValueChange = { onToggle() })
-            .semantics { contentDescription = label },
-        contentAlignment = Alignment.Center,
-    ) {
+    // The round ring alone marks the keyboard's focus, no white disc under it.
+    RingedFocus {
         Box(
-            Modifier
-                .size(disc)
+            modifier
+                .padding(inset - (TouchTarget - disc) / 2)
+                .size(TouchTarget)
+                .keyboardFocusRing()
                 .clip(CircleShape)
-                .background(Color.Black.copy(alpha = 0.4f))
-                .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.16f), 0.5f to Color.Transparent))
-                .border(0.75.dp, Color.White.copy(alpha = 0.24f), CircleShape),
+                // The round ring above is the keyboard's one; the row's lighting would ring it a second time.
+                .toggleable(value = muted, interactionSource = null, indication = ripple(color = Color.White), role = Role.Switch, onValueChange = { onToggle() })
+                .semantics { contentDescription = label },
             contentAlignment = Alignment.Center,
         ) {
-            Crossfade(targetState = muted, animationSpec = tween(MOTION_FAST_MS)) { quiet ->
-                Icon(if (quiet) ReaderIcons.VolumeOff else ReaderIcons.VolumeUp, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+            Box(
+                Modifier
+                    .size(disc)
+                    .clip(CircleShape)
+                    .background(Color.Black.copy(alpha = 0.4f))
+                    .background(Brush.verticalGradient(0f to Color.White.copy(alpha = 0.16f), 0.5f to Color.Transparent))
+                    .border(0.75.dp, Color.White.copy(alpha = 0.24f), CircleShape),
+                contentAlignment = Alignment.Center,
+            ) {
+                Crossfade(targetState = muted, animationSpec = tween(MOTION_FAST_MS)) { quiet ->
+                    Icon(if (quiet) ReaderIcons.VolumeOff else ReaderIcons.VolumeUp, contentDescription = null, tint = Color.White, modifier = Modifier.size(16.dp))
+                }
             }
         }
     }
@@ -350,29 +420,34 @@ internal fun MuteCorner(muted: Boolean, onToggle: () -> Unit, modifier: Modifier
 @Composable
 private fun PlayPauseButton(state: VideoState, modifier: Modifier, onClick: () -> Unit) {
     val label = stringResource(if (state.completed) Res.string.reader_video_restart else Res.string.reader_video)
-    Box(
-        modifier
-            .size(64.dp)
-            .clip(CircleShape)
-            .background(Color.Black.copy(alpha = 0.54f))
-            .clickable(onClick = onClick)
-            .clearAndSetSemantics {
-                contentDescription = label
-                role = Role.Button
-                onClick {
-                    onClick()
-                    true
-                }
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        val shown = when {
-            state.completed -> ReaderIcons.Replay
-            state.playing -> ReaderIcons.Pause
-            else -> Icons.Filled.PlayArrow
-        }
-        Crossfade(targetState = shown, animationSpec = tween(MOTION_STANDARD_MS)) { icon ->
-            Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
+    // The round ring alone marks the keyboard's focus, no white disc under it.
+    RingedFocus {
+        Box(
+            modifier
+                .size(64.dp)
+                // Its own ring: on black, an icon button's focus shade is not seen.
+                .keyboardFocusRing()
+                .clip(CircleShape)
+                .background(Color.Black.copy(alpha = 0.54f))
+                .clickable(interactionSource = null, indication = ripple(color = Color.White), onClick = onClick)
+                .clearAndSetSemantics {
+                    contentDescription = label
+                    role = Role.Button
+                    onClick {
+                        onClick()
+                        true
+                    }
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            val shown = when {
+                state.completed -> ReaderIcons.Replay
+                state.playing -> ReaderIcons.Pause
+                else -> Icons.Filled.PlayArrow
+            }
+            Crossfade(targetState = shown, animationSpec = tween(MOTION_STANDARD_MS)) { icon ->
+                Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(32.dp))
+            }
         }
     }
 }
@@ -535,76 +610,94 @@ private fun FailedOverlay(playback: VideoPlayback) {
     }
 }
 
-/** The ⋮ menu, and the speed and quality lists it leads to. */
-@OptIn(ExperimentalMaterial3Api::class)
+/** The ⋮ menu, and the speed and quality lists it leads to, in the platform's [VideoMenuSurface]. */
 @Composable
-private fun VideoSheets(sheet: VideoSheet?, state: VideoState, playback: VideoPlayback, chrome: VideoChrome, show: (VideoSheet?) -> Unit) {
+private fun VideoMenu(sheet: VideoSheet?, state: VideoState, playback: VideoPlayback, chrome: VideoChrome, show: (VideoSheet?) -> Unit) {
     sheet ?: return
-    KeyedSheet(sheetState = rememberSheetState(), onDismissRequest = { show(null) }) {
-        Column(Modifier.verticalScrollByKeys(rememberScrollState()).navigationBarsPadding().padding(bottom = 8.dp)) {
-            when (sheet) {
-                VideoSheet.MORE -> MoreRows(state, playback, chrome, show)
-                VideoSheet.SPEED -> VideoRules.SPEEDS.reversed().forEach { speed ->
-                    CheckRow(stringResource(Res.string.reader_video_speed_value, VideoRules.speedText(speed)), kotlin.math.abs(speed - state.speed) < 0.01) {
-                        show(null)
-                        playback.setSpeed(speed)
-                    }
+    VideoMenuSurface(onDismiss = { show(null) }) { close ->
+        when (sheet) {
+            VideoSheet.MORE -> MoreRows(state, playback, chrome, show, close)
+            VideoSheet.SPEED -> VideoRules.SPEEDS.reversed().forEach { speed ->
+                CheckRow(stringResource(Res.string.reader_video_speed_value, VideoRules.speedText(speed)), kotlin.math.abs(speed - state.speed) < 0.01) {
+                    close { playback.setSpeed(speed) }
                 }
-                VideoSheet.QUALITY -> state.qualities.forEach { quality ->
-                    CheckRow(quality.label, quality.url == state.url) {
-                        show(null)
-                        playback.setQuality(quality.url)
-                    }
+            }
+            VideoSheet.QUALITY -> state.qualities.forEach { quality ->
+                CheckRow(quality.label, quality.url == state.url) {
+                    close { playback.setQuality(quality.url) }
                 }
             }
         }
     }
 }
 
+/**
+ * Where the video's ⋮ menu shows its rows ([content]): on a phone, a sheet
+ * rising from the foot of the screen; on the desktop, a dark menu standing
+ * at the ⋮ button over the video, as a desktop player's settings menu does.
+ * Composed beside the button. [content]'s `close` closes it, then does what
+ * it is given.
+ */
+@Composable
+internal expect fun VideoMenuSurface(onDismiss: () -> Unit, content: @Composable ColumnScope.(close: (then: () -> Unit) -> Unit) -> Unit)
+
 /** The ⋮ menu's rows, in XTA's order: speed, quality, subtitles, fit or fill, download. */
 @Composable
-private fun MoreRows(state: VideoState, playback: VideoPlayback, chrome: VideoChrome, show: (VideoSheet?) -> Unit) {
+private fun MoreRows(state: VideoState, playback: VideoPlayback, chrome: VideoChrome, show: (VideoSheet?) -> Unit, close: (then: () -> Unit) -> Unit) {
     SheetRow(ReaderIcons.Speed, stringResource(Res.string.reader_video_speed)) { show(VideoSheet.SPEED) }
     if (state.qualities.size > 1) SheetRow(ReaderIcons.HighQuality, stringResource(Res.string.reader_video_quality)) { show(VideoSheet.QUALITY) }
     if (state.hasSubtitles) {
         SheetRow(if (state.subtitles) ReaderIcons.ClosedCaption else ReaderIcons.ClosedCaptionOff, stringResource(Res.string.reader_video_subtitles), checked = state.subtitles) {
-            show(null)
-            playback.setSubtitles(!state.subtitles)
+            close { playback.setSubtitles(!state.subtitles) }
         }
     }
     chrome.onToggleFill?.let { toggle ->
         SheetRow(if (chrome.fill) ReaderIcons.FullscreenExit else ReaderIcons.AspectRatio, stringResource(if (chrome.fill) Res.string.reader_video_fit else Res.string.reader_video_fill)) {
-            show(null)
-            toggle()
+            close(toggle)
         }
     }
     chrome.onDownload?.let { download ->
         SheetRow(ReaderIcons.Download, stringResource(Res.string.reader_download)) {
-            show(null)
-            download()
+            close(download)
         }
     }
 }
 
 @Composable
 private fun SheetRow(icon: ImageVector, label: String, checked: Boolean = false, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().clickable(onClick = onClick).semantics { if (checked) selected = true }.padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Icon(icon, contentDescription = null)
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).padding(start = 16.dp))
-        if (checked) Icon(Icons.Filled.Check, contentDescription = null)
+    val look = VideoMenuRowLook.of(LocalMenuRowMetrics.current)
+    Row(look.row(onClick).semantics { if (checked) selected = true }, verticalAlignment = Alignment.CenterVertically) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(look.icon))
+        Text(label, style = look.text(), modifier = Modifier.weight(1f).padding(start = look.gap))
+        if (checked) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(look.icon))
     }
 }
 
 @Composable
 private fun CheckRow(label: String, selected: Boolean, onClick: () -> Unit) {
-    Row(
-        Modifier.fillMaxWidth().selectable(selected = selected, role = Role.RadioButton, onClick = onClick).padding(horizontal = 16.dp, vertical = 14.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (selected) Icon(Icons.Filled.Check, contentDescription = null) else Spacer(Modifier.width(24.dp))
-        Text(label, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 16.dp))
+    val look = VideoMenuRowLook.of(LocalMenuRowMetrics.current)
+    Row(look.choice(selected, onClick), verticalAlignment = Alignment.CenterVertically) {
+        if (selected) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(look.icon)) else Spacer(Modifier.width(look.icon))
+        Text(label, style = look.text(), modifier = Modifier.padding(start = look.gap))
+    }
+}
+
+/** A row of the video's menu: a sheet's roomy one, or a pointer menu's denser one ([MenuRowMetrics.Pointer]). */
+private class VideoMenuRowLook(val vertical: Dp, val icon: Dp, val gap: Dp, val minHeight: Dp, val pointer: Boolean) {
+    fun row(onClick: () -> Unit): Modifier =
+        Modifier.fillMaxWidth().heightIn(min = minHeight).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = vertical)
+
+    /** [row] for one of a set of choices, said as the chosen one or not. */
+    fun choice(selected: Boolean, onClick: () -> Unit): Modifier =
+        Modifier.fillMaxWidth().heightIn(min = minHeight).selectable(selected = selected, role = Role.RadioButton, onClick = onClick).padding(horizontal = 16.dp, vertical = vertical)
+
+    @Composable
+    fun text(): TextStyle = if (pointer) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge
+
+    companion object {
+        private val Sheet = VideoMenuRowLook(vertical = 14.dp, icon = 24.dp, gap = 16.dp, minHeight = 0.dp, pointer = false)
+
+        fun of(metrics: MenuRowMetrics): VideoMenuRowLook =
+            if (metrics == MenuRowMetrics.Pointer) VideoMenuRowLook(metrics.verticalPadding, metrics.iconSize, metrics.gap, metrics.minHeight, pointer = true) else Sheet
     }
 }

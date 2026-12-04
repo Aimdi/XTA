@@ -73,10 +73,10 @@
     <string name="discover_community_created">Utworzono %1$s</string>
     <string name="discover_community_members">Członkowie</string>
     <plurals name="discover_member_count">
-        <item quantity="one">%1$d członek</item>
-        <item quantity="few">%1$d członków</item>
-        <item quantity="many">%1$d członków</item>
-        <item quantity="other">%1$d członka</item>
+        <item quantity="one">%1$s członek</item>
+        <item quantity="few">%1$s członków</item>
+        <item quantity="many">%1$s członków</item>
+        <item quantity="other">%1$s członka</item>
     </plurals>
     <string name="discover_list_import_title">Importuj listę z X jako grupę</string>
     <string name="discover_list_import_intro">Aby zaimportować listę z X jako grupę subskrypcji, wpisz poniżej link do listy lub jej ID</string>
@@ -97,9 +97,12 @@
     <string name="discover_antenna_exclude">Wyklucz wyrażenia</string>
     <string name="discover_antenna_scope_search">Całe wyszukiwanie</string>
     <string name="discover_antenna_scope_following">Tylko obserwowane konta</string>
+    <string name="discover_antenna_about">Antena wypatruje na X wybranych przez Ciebie słów i zbiera najnowsze wpisy, które je zawierają.</string>
+    <string name="discover_antenna_terms_hint">Oddzielaj słowa przecinkami. Wpis się pojawi, gdy zawiera którekolwiek z uwzględnionych słów i żadnego z wykluczonych.</string>
     <string name="discover_are_you_sure">Czy na pewno?</string>
     <string name="discover_show_menu">Pokaż menu</string>
     <string name="discover_no_posts_match">Żadne wpisy nie pasują do wyszukiwania</string>
     <string name="discover_trends_unable">Nie można załadować trendów dla %1$s</string>
+    <string name="discover_trends_worldwide">Cały świat</string>
     <string name="discover_trends_none">Nie zwrócono żadnych trendów. To nieoczekiwane! Jeśli to możliwe, zgłoś błąd.</string>
 </resources>

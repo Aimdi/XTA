@@ -31,6 +31,7 @@
     <string name="error_not_found">Không tìm thấy thư viện đó</string>
     <string name="error_response">Trang trả về nội dung không mong đợi</string>
     <string name="error_ban">Trang đã tạm thời chặn IP này</string>
+    <string name="error_ban_until">Trang đã tạm thời chặn IP này. XTA sẽ không tải trang nào từ đó cho đến %1$s</string>
     <string name="rating">Đánh giá %1$s</string>
     <plurals name="pages">
         <item quantity="other">%1$d trang</item>

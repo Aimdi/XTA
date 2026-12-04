@@ -1,10 +1,15 @@
 package com.aimdi.xtanative.data
 
+import com.aimdi.xtanative.core.feed.EarlyReads
+import com.aimdi.xtanative.core.feed.feedReads
 import com.aimdi.xtanative.core.session.Session
 import com.aimdi.xtanative.core.x.FileAccountHealthStore
+import com.aimdi.xtanative.core.x.FileRateLimitStore
 import com.aimdi.xtanative.core.x.XAccountHealthStore
 import com.aimdi.xtanative.core.x.XClient
 import com.aimdi.xtanative.core.x.XGuest
+import com.aimdi.xtanative.core.x.XObservedHealthStore
+import com.aimdi.xtanative.core.x.XPacer
 import com.aimdi.xtanative.core.x.XSigners
 import com.aimdi.xtanative.core.x.http.OkHttpXHttp
 import com.aimdi.xtanative.core.x.signing.FileSignerStore
@@ -12,7 +17,10 @@ import com.aimdi.xtanative.core.x.signing.SigningBootstrap
 import com.aimdi.xtanative.data.plugins.PluginPrefs
 import com.aimdi.xtanative.store.StoreDir
 import com.aimdi.xtanative.store.antenna.AntennaStore
+import com.aimdi.xtanative.store.backup.BackupRotation
+import com.aimdi.xtanative.store.history.ViewHistory
 import com.aimdi.xtanative.store.backup.StoredWebDavBaselines
+import com.aimdi.xtanative.store.backup.WebDavSyncStateStore
 import com.aimdi.xtanative.store.crash.CrashReport
 import com.aimdi.xtanative.store.crash.CrashReporter
 import com.aimdi.xtanative.store.crash.CrashReports
@@ -39,20 +47,25 @@ import com.aimdi.xtanative.store.saved.ProfileFiltersStore
 import com.aimdi.xtanative.store.saved.ProfileNotesStore
 import com.aimdi.xtanative.store.saved.SavedStore
 import com.aimdi.xtanative.store.search.RecentSearches
+import com.aimdi.xtanative.store.settings.AccountPrefs
 import com.aimdi.xtanative.store.settings.CrashReportPrefs
 import com.aimdi.xtanative.store.settings.SettingsStore
 import com.aimdi.xtanative.ui.downloads.Downloading
 import com.aimdi.xtanative.ui.downloads.PlatformFiles
+import com.aimdi.xtanative.ui.home.UnreadTally
 import com.aimdi.xtanative.ui.media.VideoPlaces
 import com.aimdi.xtanative.ui.saved.Keeper
 import com.aimdi.xtanative.ui.settings.ChromeAvatar
 import com.aimdi.xtanative.ui.settings.DeviceBackup
 import com.aimdi.xtanative.ui.settings.KeptSections
+import com.aimdi.xtanative.ui.settings.LocalBackups
 import com.aimdi.xtanative.ui.settings.MainThreadStalls
 import com.aimdi.xtanative.ui.settings.PluginBackups
 import com.aimdi.xtanative.ui.settings.SettingsStart
+import com.aimdi.xtanative.ui.settings.WebDavSyncCoordinator
 import com.aimdi.xtanative.ui.signin.forgetLeftWebSessionsOnce
 import java.io.File
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -64,6 +77,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.shareIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -84,7 +98,7 @@ class AppGraph(
     val platformFiles: PlatformFiles = PlatformFiles.Unavailable,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    private val writes = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val writes = CoroutineScope(SupervisorJob() + Dispatchers.IO + keptWriteFailures())
 
     val sessions = SessionStore(File(files, "session.json"), initial = if (mockX == null) Session() else MockX.session)
     private val feedCaches = HashMap<String, FeedCache>()
@@ -93,15 +107,21 @@ class AppGraph(
     /** What the device keeps beside the session (XTA's database and preferences), each store in its own files. */
     private val store = StoreDir(File(files, "store"))
     val settings = SettingsStore(store)
+
+    /** The store's files found unreadable, which nothing writes over meanwhile (Settings › Data names them). */
+    val unreadableFiles: StateFlow<Set<String>> get() = store.unreadable
     val recentSearches = RecentSearches(settings)
-    val saved = SavedStore(store)
-    val likes = LikesStore(store)
+    val saved = SavedStore(store, scope = scope)
+    val likes = LikesStore(store, scope = scope)
     val localPosts = LocalPostsStore(store)
     val archiveNotes = ArchiveNotesStore(store)
     /** The reader's private notes on profiles, and the profiles whose reposts or replies the feeds hide. */
     val profileNotes = ProfileNotesStore(store)
     val profileFilters = ProfileFiltersStore(store)
     val antennas = AntennaStore(store)
+
+    /** The posts and profiles opened, on this device only: no backup or sync reads it. */
+    val history = ViewHistory(store)
     val readingJournal = ReadingJournal(store)
     val readingAppearance = ReadingAppearanceStore(store)
     val timelineCache = TimelineCache(store)
@@ -150,9 +170,14 @@ class AppGraph(
     /** The running plugins' sections of the full backup, which the screens attach as the plugins run. */
     val pluginBackups = PluginBackups(kept, sessions)
     val webDavBaselines = StoredWebDavBaselines(store)
+    val webDavSyncState = WebDavSyncStateStore(store)
+    val webDavSync: WebDavSyncCoordinator by lazy { WebDavSyncCoordinator(this) }
 
     /** Crash reports, written down on the device only while the reader has them on, and filed on GitHub with their token. */
     val crashReports = CrashReports(File(files, "crash-reports"))
+
+    /** The app's own copies of the data: one a day, and one before each import or restore (Settings › Data lists them). */
+    val localBackups = BackupRotation(File(files, "backups"))
     /** Where the Android app's main-thread watchdog writes down stalls; Diagnostics reads it. */
     val mainThreadStallFile = File(files, MainThreadStalls.FILE)
     val crashReporter = CrashReporter(OkHttpCrashReports(), { settings.load() }, crashReports, version)
@@ -171,6 +196,9 @@ class AppGraph(
     /** Why the device's data could not be opened at start (XTA's failed database migrations); null while it opened. */
     val startFailure: StateFlow<Throwable?> = startFailed.asStateFlow()
 
+    /** Which home feeds have unread posts, and how many: Home's dots, and the title, tray and launcher on the desktop. */
+    val unread: UnreadTally by lazy { UnreadTally(this, scope) }
+
     /** Whether there is a connection, as it changes: the present state first. */
     val online: SharedFlow<Boolean> = connection.shareIn(scope, SharingStarted.WhileSubscribed(5_000), replay = 1)
 
@@ -184,7 +212,16 @@ class AppGraph(
     var accountsOff: Set<String> = emptySet()
         private set
     /** Each account's sign-in health, kept across launches as XTA's accounts table keeps it: Diagnostics shows it. */
-    val accountHealth: XAccountHealthStore = FileAccountHealthStore(File(files, "account-health.json"))
+    val accountHealth: XAccountHealthStore = XObservedHealthStore(FileAccountHealthStore(File(files, "account-health.json")))
+
+    private val dismissedPause = MutableStateFlow<Long?>(null)
+
+    /** Global X read pause already dismissed by the reader, kept across Home navigations. */
+    val dismissedReadPauseUntil: StateFlow<Long?> = dismissedPause.asStateFlow()
+
+    fun dismissReadPause(until: Long) {
+        dismissedPause.update { current -> maxOf(current ?: 0L, until) }
+    }
 
     val client = XClient(
         http,
@@ -192,8 +229,19 @@ class AppGraph(
         signers = signers,
         guest = XGuest(http),
         health = accountHealth,
-        disabledAccounts = { accountsOff },
+        // Accounts hidden from feeds (accountsOff) still contribute all of their requests equally.
+        disabledAccounts = { emptySet() },
+        requestGapMillis = XPacer.PEOPLE_PACE,
+        rateLimitStore = FileRateLimitStore(File(files, "rate-limits.json")),
     )
+
+    /** X's reads for the feeds, with those of the feed the app opens on made ahead as it starts ([EarlyReads]). */
+    val feedReads = EarlyReads(client.feedReads(), scope)
+
+    private val readsReady = CompletableDeferred<Unit>()
+
+    /** Waits until X is read as the reader set it up: the accounts they turned off and the kept query ids in force. */
+    suspend fun awaitReadsReady() = readsReady.await()
 
     /** The Following feed's cache for null, else the group's. */
     @Synchronized
@@ -212,7 +260,8 @@ class AppGraph(
 
     /**
      * Runs [write] to its end even when the screen that asked for it goes
-     * away: the reading place, kept as the app stops or a window closes.
+     * away: the reading place, kept as the app stops or a window closes. One
+     * that fails tells the reader so ([keptWriteFailures]).
      */
     fun keep(write: suspend () -> Unit) {
         writes.launch { write() }
@@ -241,12 +290,16 @@ class AppGraph(
         // Files a deleted note's undo set aside, left by the last run: no undo is offered any more.
         scope.launch { runCatching { localPosts.discardSetAside() } }
         scope.launch {
-            try {
+            val loaded = try {
                 settings.load()
             } catch (e: Exception) {
                 startFailed.value = e
                 return@launch
             }
+            // In force before any feed reads, which keepAccountsOffInStep and refreshEndpoints, launched below, keep up to date.
+            accountsOff = loaded[AccountPrefs.disabledAccountIds].toSet()
+            if (mockX == null) SettingsStart.applyKeptEndpoints(loaded, client)
+            readsReady.complete(Unit)
             // XTA's launch steps on the settings, once; then the feeds' switches follow the settings.
             scope.launch { SettingsStart.keepSessionInStep(settings, sessions) }
             if (mockX == null) forgetLeftWebSessionsOnce(files)
@@ -255,9 +308,12 @@ class AppGraph(
                 DeviceBackup(this@AppGraph).adoptKeptProfiles()
                 DeviceBackup(this@AppGraph).adoptKeptGroups()
             }
+            scope.launch { LocalBackups.keepDaily(DeviceBackup(this@AppGraph)) }
+            scope.launch { webDavSyncState.load() }
             if (mockX == null) {
                 scope.launch { SettingsStart.refreshEndpoints(settings, client) }
                 scope.launch { crashReporter.sendKept() }
+                scope.launch { webDavSync.keepAutoSynced() }
             }
         }
         scope.launch {

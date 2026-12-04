@@ -7,7 +7,6 @@
     <string name="groups_ai_fallback">AI nu a oferit un rezultat utilizabil. Sunt afișate sugestiile locale.</string>
     <string name="groups_antennas">Antennas</string>
     <string name="groups_are_you_sure">Ești sigur?</string>
-    <string name="groups_batch_progress">Loturi verificate: %1$d/%2$d</string>
     <string name="groups_broken_found">Aceste conturi nu mai există:</string>
     <string name="groups_catch_up_end">Asta e tot de la ultima dată când ai citit acest flux.</string>
     <string name="groups_catch_up_incomplete">Ai ajuns la postări pe care le citiseși deja, dar nu s-a putut încărca tot ce se află între ele — s-ar putea să fie mai multe deasupra acestui punct.</string>
@@ -24,6 +23,7 @@
     <string name="groups_columns">Coloane</string>
     <string name="groups_combine_clear">Șterge</string>
     <string name="groups_combine_hint">Țineți apăsat un grup pentru a-l citi împreună cu acesta</string>
+    <string name="groups_combine_hint_desktop">Faceți clic dreapta pe un grup pentru a-l citi împreună cu acesta</string>
     <string name="groups_combined_count">Se mai citesc %1$d împreună</string>
     <string name="groups_compact">Compact</string>
     <string name="groups_content_default">Implicit</string>
@@ -40,6 +40,7 @@
     <string name="groups_deck_pin">Pin to deck</string>
     <string name="groups_deck_unpin">Unpin from deck</string>
     <string name="groups_delete">Ștergeți</string>
+    <string name="groups_edit">Editează grupul</string>
     <string name="groups_delete_confirm">Ești sigur că vrei să ștergi grupul de abonamente %1$s?</string>
     <string name="groups_engagement">Interacțiune</string>
     <string name="groups_engagement_description">Ascunde postările cu mai puține aprecieri sau repostări decât alegi.</string>
@@ -76,7 +77,7 @@
     <string name="groups_import_sort">Sortează abonamentele noi în grupuri</string>
     <string name="groups_import_subscriptions">Importați abonamente</string>
     <string name="groups_imported_so_far">%1$s utilizatori importați până acum</string>
-    <string name="groups_in_following">Include în Urmărești și Pentru tine</string>
+    <string name="groups_in_following">Include în Urmăresc și Pentru tine</string>
     <string name="groups_include_replies">Includeți răspunsuri</string>
     <string name="groups_include_reposts">Includeți repostări</string>
     <string name="groups_invalid_list">Acesta nu pare a fi un link sau un ID de listă</string>
@@ -114,6 +115,7 @@
     <string name="groups_no_results">Niciun rezultat</string>
     <string name="groups_no_subscriptions">Niciun abonament. Încercați să căutați sau să importați câteva!</string>
     <string name="groups_none_description">Grupurile combină abonamentele în feeduri personalizate. Apasă lung un grup pentru a-l edita.</string>
+    <string name="groups_none_description_desktop">Grupurile combină abonamentele în feeduri personalizate. Fă clic dreapta pe un grup pentru a-l edita.</string>
     <string name="groups_none_yet">Niciun grup încă</string>
     <string name="groups_not_all_posts">Notă: Din cauza limitărilor X, este posibil ca nu toate postările să fie incluse</string>
     <string name="groups_ok">OK</string>
@@ -152,6 +154,7 @@
     <string name="groups_sheet_search_or_create">Caută sau creează</string>
     <string name="groups_show_in_main_feed">Afișați în fluxul principal</string>
     <string name="groups_skip">Omite</string>
+    <string name="groups_some_not_loaded">Nu toate postările au putut fi încărcate</string>
     <string name="groups_some_unchecked">Unele conturi nu au putut fi verificate și au fost păstrate.</string>
     <string name="groups_sort_ai">Sortează cu AI</string>
     <string name="groups_sort_ai_note">Sortat cu furnizorul tău de IA.</string>

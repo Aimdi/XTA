@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">Для вас</string>
     <string name="home_search_in">Искать в %1$s</string>
     <string name="home_open_menu">Открыть меню навигации</string>
     <string name="home_add_timeline">Добавить ленту</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Загрузки</string>
     <string name="home_antennas">Антенны</string>
     <string name="home_deck">Колонки</string>
-    <string name="home_deck_empty">Закрепите группы, чтобы видеть их рядом на широком экране</string>
+    <string name="home_deck_empty">Добавьте колонки, чтобы видеть ленты и группы рядом на широком экране</string>
     <string name="home_deck_add">Добавить колонку</string>
     <string name="home_deck_move_left">Сдвинуть влево</string>
     <string name="home_deck_move_right">Сдвинуть вправо</string>
@@ -53,6 +54,7 @@
     <string name="home_filter_accounts_explained">Отключайте запасные аккаунты, которые вы держите только ради лимитов. «Для вас» объединяет ленты включённых аккаунтов; «Читаю» по-прежнему использует локальные подписки, но при загрузке пропускает отключённые. Комментарии и профили при необходимости могут использовать любой аккаунт.</string>
     <string name="home_filter_groups_explained">Выключите группу, чтобы спрятать её участников из «Читаю». Вкладка группы остаётся. Их посты также убираются из «Для вас».</string>
     <string name="home_filter_only_hint">Долгое нажатие оставит включённым только этот пункт.</string>
+    <string name="home_filter_only_hint_desktop">Щелчок правой кнопкой мыши оставит включённым только этот пункт.</string>
     <string name="home_filter_keep_one">Хотя бы один аккаунт должен остаться включённым</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">Все</string>
@@ -90,4 +92,24 @@
     <string name="home_plugin_settings">Настройки %1$s</string>
     <string name="home_switch_account">Сменить аккаунт</string>
     <string name="home_unread_count">Непрочитанные: %1$d</string>
+    <string name="home_mark_all_read">Отметить всё прочитанным</string>
+    <string name="home_deck_width_same">Как у других колонок</string>
+    <string name="home_deck_show_unread">Показывать число непрочитанных</string>
+    <string name="home_deck_profile">Посты аккаунта</string>
+    <string name="home_deck_add_to">Добавить в колонки</string>
+    <string name="home_deck_show_in">Показать в колонках</string>
+    <string name="home_deck_added">Добавлено в колонки</string>
+    <string name="home_deck_layouts">Макеты</string>
+    <string name="home_deck_layout_save">Сохранить текущий макет</string>
+    <string name="home_deck_layout_update">Обновить «%1$s»</string>
+    <string name="home_deck_layout_name">Название макета</string>
+    <string name="home_deck_layout_saved">Макет сохранён: %1$s</string>
+    <string name="home_deck_layout_loaded">Макет загружен: %1$s</string>
+    <string name="home_deck_layout_empty">Пока нет сохранённых макетов</string>
+    <string name="home_deck_refresh_all">Обновить все столбцы</string>
+    <string name="home_deck_scroll_top_all">Прокрутить все вверх</string>
+    <string name="home_deck_auto_refresh">Автообновление</string>
+    <string name="home_deck_auto_refresh_off">Выкл.</string>
+    <string name="home_deck_auto_refresh_minutes">Каждые %1$d мин</string>
+    <string name="home_deck_clear_all">Очистить все столбцы</string>
 </resources>

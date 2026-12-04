@@ -65,4 +65,8 @@
     <string name="show_tab">Montri langeton Instagram</string>
     <string name="show_tab_description">Aldonas Instagram al la malsupra navigado kiam la kromaĵo estas ŝaltita</string>
     <string name="error_hidden">Instagram ne montris ĉi tiun profilon al gasto el via reto. Algluu kuketojn aŭ kopiu ilin el Threads, aŭ reprovu poste.</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">1 konto ne legeblis</item>
+        <item quantity="other">%1$d kontoj ne legeblis</item>
+    </plurals>
 </resources>

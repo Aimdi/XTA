@@ -73,10 +73,10 @@
     <string name="discover_community_created">Створана %1$s</string>
     <string name="discover_community_members">Удзельнікі</string>
     <plurals name="discover_member_count">
-        <item quantity="one">%1$d удзельнік</item>
-        <item quantity="few">%1$d удзельнікі</item>
-        <item quantity="many">%1$d удзельнікаў</item>
-        <item quantity="other">%1$d удзельніка</item>
+        <item quantity="one">%1$s удзельнік</item>
+        <item quantity="few">%1$s удзельнікі</item>
+        <item quantity="many">%1$s удзельнікаў</item>
+        <item quantity="other">%1$s удзельніка</item>
     </plurals>
     <string name="discover_list_import_title">Імпартаваць спіс X як групу</string>
     <string name="discover_list_import_intro">Каб імпартаваць спіс X як групу падпісак, увядзіце ніжэй спасылку на спіс або яго ідэнтыфікатар</string>
@@ -97,9 +97,12 @@
     <string name="discover_antenna_exclude">Выключаць словы</string>
     <string name="discover_antenna_scope_search">Увесь пошук</string>
     <string name="discover_antenna_scope_following">Толькі акаўнты, якія вы чытаеце</string>
+    <string name="discover_antenna_about">Антэна сочыць у X за словамі, якія вы выбіраеце, і збірае найноўшыя допісы з імі.</string>
+    <string name="discover_antenna_terms_hint">Раздзяляйце словы коскамі. Допіс з'явіцца, калі ў ім ёсць любое ўключанае слова і няма ніводнага выключанага.</string>
     <string name="discover_are_you_sure">Вы ўпэўнены?</string>
     <string name="discover_show_menu">Паказаць меню</string>
     <string name="discover_no_posts_match">Няма пастоў, якія адпавядаюць вашаму запыту</string>
     <string name="discover_trends_unable">Немагчыма загрузіць актуальнае для %1$s</string>
+    <string name="discover_trends_worldwide">Увесь свет</string>
     <string name="discover_trends_none">Не было вернута нічога з актуальнага. Гэта нечакана! Калі ласка, паведаміце аб гэтым як аб памылцы, калі гэта магчыма.</string>
 </resources>

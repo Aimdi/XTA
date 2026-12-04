@@ -4,13 +4,17 @@ import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.networks.NetworkRequestException
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 
 class HackerNewsClientTest {
@@ -164,6 +168,42 @@ class HackerNewsClientTest {
         assertNull(second.next)
         assertTrue(past.items.isEmpty())
         assertNull(past.next)
+    }
+
+    @Test
+    fun aBestStoryThatFailsIsLeftOutAndTheRestStay() = runBlocking {
+        val hn = FakeHn { url ->
+            when (url.encodedPath) {
+                "/v0/beststories.json" -> XResponse(200, "[1, 2, 3]")
+                "/v0/item/2.json" -> XResponse(503, "")
+                else -> XResponse(200, """{"id": ${url.pathSegments.last().removeSuffix(".json")}, "type": "story", "title": "t"}""")
+            }
+        }
+        assertEquals(listOf(1L, 3L), HackerNewsClient(hn).feed(HnFeed.BEST).items.map { it.id })
+    }
+
+    @Test
+    fun aBestPageWhoseStoriesAllFailSaysSo() {
+        val hn = FakeHn { url -> if (url.encodedPath == "/v0/beststories.json") XResponse(200, "[1, 2]") else XResponse(503, "") }
+        val error = assertFailsWith<NetworkRequestException> { runBlocking { HackerNewsClient(hn).feed(HnFeed.BEST) } }
+        assertEquals(503, error.code)
+    }
+
+    @Test
+    fun bestAsksAtMostSixStoriesAtOnce() = runBlocking {
+        val open = AtomicInteger()
+        val most = AtomicInteger()
+        val hn = object : XHttp {
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse {
+                if (url.encodedPath == "/v0/beststories.json") return XResponse(200, (1..30).joinToString(prefix = "[", postfix = "]"))
+                most.accumulateAndGet(open.incrementAndGet(), ::maxOf)
+                delay(5)
+                open.decrementAndGet()
+                return XResponse(200, """{"id": ${url.pathSegments.last().removeSuffix(".json")}, "type": "story", "title": "t"}""")
+            }
+        }
+        assertEquals(30, withContext(Dispatchers.Default) { HackerNewsClient(hn).feed(HnFeed.BEST) }.items.size)
+        assertEquals(HackerNewsClient.ITEMS_AT_ONCE, most.get())
     }
 
     @Test

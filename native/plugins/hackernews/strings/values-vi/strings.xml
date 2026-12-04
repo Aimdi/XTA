@@ -40,4 +40,7 @@
     </plurals>
     <string name="more_options">Tùy chọn khác</string>
     <string name="updated_ago">Cập nhật %1$s trước</string>
+    <plurals name="accounts_failed">
+        <item quantity="other">Không tải được %1$d tài khoản</item>
+    </plurals>
 </resources>

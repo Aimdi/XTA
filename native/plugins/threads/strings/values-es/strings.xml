@@ -153,6 +153,7 @@
     <string name="spoiler">Spoiler</string>
     <string name="sticker">Sticker</string>
     <string name="tap_to_show_spoiler">Toca para mostrar el spoiler</string>
+    <string name="tap_to_show_spoiler_desktop">Haz clic para mostrar el spoiler</string>
     <string name="copy_text">Copiar texto</string>
     <string name="copy_link">Copiar enlace</string>
     <string name="text_copied">Texto copiado</string>
@@ -306,4 +307,38 @@
     <string name="song_explicit">Explícita</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Ahora no se puede reproducir esta canción</string>
+    <string name="import_follows">Importar seguidos de Threads</string>
+    <string name="imported_follows">Se importaron %1$d cuentas</string>
+    <string name="imported_follows_none">No hay cuentas nuevas para importar</string>
+    <string name="max_posts_per_account">Máximo de publicaciones por cuenta</string>
+    <string name="max_posts_per_account_description">Evita que una sola cuenta acapare la cronología de Inicio.</string>
+    <string name="mute_forever">Siempre</string>
+    <string name="mute_24h">24 h</string>
+    <string name="mute_7d">7 d</string>
+    <string name="mute_30d">30 d</string>
+    <string name="song_search">Buscar canción</string>
+    <string name="song_lyrics">Letra</string>
+    <string name="song_hide_lyrics">Ocultar letra</string>
+    <string name="sort_most_liked">Más me gusta</string>
+    <string name="sort_most_discussed">Más comentados</string>
+    <string name="filter_following_hint">Filtrar cuentas</string>
+    <string name="search_liked_hint">Buscar en publicaciones con me gusta</string>
+    <string name="copy_markdown">Copiar Markdown</string>
+    <string name="markdown_copied">Markdown copiado</string>
+    <string name="article_read_time">%1$d min de lectura</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d publicación</item>
+        <item quantity="other">%1$d publicaciones</item>
+    </plurals>
+    <string name="clear_all">Borrar todo</string>
+    <string name="max_posts_chip">Máx. %1$d / cuenta</string>
+    <string name="muted_badge">Silenciado</string>
+    <string name="retry_all">Reintentar todo</string>
+    <string name="search_replies_hint">Buscar en respuestas</string>
+    <string name="copy_handles">Copiar usuarios</string>
+    <string name="handles_copied">Se copiaron %1$d usuarios</string>
+    <string name="clear_cache">Borrar caché</string>
+    <string name="clear_cache_description">Borra los feeds de Threads en caché para que la próxima actualización cargue publicaciones nuevas. Tus seguidos, me gusta, temas, notas y sesión no se modifican.</string>
+    <string name="cache_cleared">Caché de Threads borrada</string>
+    <string name="not_followed_only">No seguidos</string>
 </resources>

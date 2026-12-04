@@ -58,6 +58,14 @@ class PostRulesTest {
     }
 
     @Test
+    fun aCommunitysOwnPageLeavesOutItsLineButNotAnotherCommunitys() {
+        val lines = listOf(ContextLine.Pinned, ContextLine.Community("77"))
+        assertEquals(listOf(ContextLine.Pinned), PostView.inCommunityPage(lines, "77"))
+        assertEquals(lines, PostView.inCommunityPage(lines, "88"))
+        assertEquals(lines, PostView.inCommunityPage(lines, null))
+    }
+
+    @Test
     fun replyingToShowsUnderTheHeaderButNotInAQuoteNorMidThread() {
         val reply = post("2", replyTo = "maya")
         assertEquals("maya", PostView.replyingTo(reply, quoted = false, midThread = false))
@@ -86,6 +94,13 @@ class PostRulesTest {
         assertTrue(PostView.textMissing(post("1", text = " ")))
         assertFalse(PostView.textMissing(post("1")))
         assertFalse(PostView.textMissing(post("1", text = "").copy(media = listOf(XMedia(XMedia.Kind.PHOTO, "https://pbs.twimg.com/a.jpg", 1, 1)))), "a picture alone is a post")
+    }
+
+    @Test
+    fun copyTextTakesTheWordsAsDrawnWithEachLinkWhole() {
+        val link = XEntity.Link(5, 20, "https://t.co/a1", "https://example.com/read?id=7", "example.com/read…")
+        val shown = post("1", text = "Read https://t.co/a1 now &amp; then").copy(entities = listOf(link))
+        assertEquals("Read https://example.com/read?id=7 now & then", PostView.copiedText(shown))
     }
 
     @Test
@@ -209,6 +224,8 @@ class PostRulesTest {
         val memory = TranslationMemory { 0 }
         memory.write("k", "v", ttlMillis = 1)
         assertEquals("v", memory.read("k"))
+        memory.clear()
+        assertNull(memory.read("k"), "cleared")
     }
 
     @Test

@@ -21,6 +21,7 @@
     <string name="error">That is not a ticker symbol</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Posts about your tickers show up below. Tap a symbol to filter; long-press opens its page.</string>
+    <string name="feed_hint_desktop">Posts about your tickers show up below. Click a symbol to filter; right-click opens its page.</string>
     <string name="fold_signal_posts">Fold signal-group posts</string>
     <string name="hide">Hide</string>
     <string name="liquidity">Liquidity</string>
@@ -34,6 +35,7 @@
     <string name="news">News</string>
     <string name="no_price">No price</string>
     <string name="no_price_reason">The data source returns no price</string>
+    <string name="price_stale">Could not update, showing the last price</string>
     <string name="no_results">No results</string>
     <string name="open">Open</string>
     <string name="open_in_browser">Open in browser</string>

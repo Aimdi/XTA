@@ -3,9 +3,11 @@ package com.aimdi.xtanative.ui.settings
 import com.aimdi.xtanative.core.x.FileAccountHealthStore
 import com.aimdi.xtanative.core.x.XAccount
 import com.aimdi.xtanative.core.x.XAccountHealth
+import com.aimdi.xtanative.core.x.XAccountHealthStore
 import com.aimdi.xtanative.core.x.XAccountPolicy
 import com.aimdi.xtanative.core.x.XClient
 import com.aimdi.xtanative.core.x.XEndpoints
+import com.aimdi.xtanative.core.x.XObservedHealthStore
 import com.aimdi.xtanative.core.x.XRateLimits
 import com.aimdi.xtanative.core.x.XSigners
 import com.aimdi.xtanative.core.x.http.XHttp
@@ -156,9 +158,18 @@ class DiagnosticsHealthTest {
         val flaggedAt = now.toEpochMilli() - 60_000
         health.write("made-up-ct0", XAccountHealth(XAccountPolicy.NOT_FOUND_THRESHOLD, flaggedAt))
         health.write("stale-ct0", XAccountHealth(XAccountPolicy.NOT_FOUND_THRESHOLD, now.toEpochMilli() - XAccountPolicy.NOT_FOUND_COOLDOWN_MILLIS - 1))
+        val pausedUntil = now.toEpochMilli() + 600_000
+        health.write("paused-ct0", XAccountHealth(lastStatus = 403, lastCode = 226, pausedUntil = pausedUntil))
+        val lockedAt = now.toEpochMilli() - 60_000
+        health.write("locked-ct0", XAccountHealth(lastStatus = 403, lastCode = 326, lockedAt = lockedAt))
         val report = DiagnosticsReport.of(
             appVersion = "1.0",
-            accounts = listOf(XAccount("made-up-ct0", "reader", emptyMap()), XAccount("stale-ct0", "rested", emptyMap())),
+            accounts = listOf(
+                XAccount("made-up-ct0", "reader", emptyMap()),
+                XAccount("stale-ct0", "rested", emptyMap()),
+                XAccount("paused-ct0", "paused", emptyMap()),
+                XAccount("locked-ct0", "locked", emptyMap()),
+            ),
             endpoints = XEndpoints(),
             limits = XRateLimits(),
             settings = Settings(),
@@ -167,14 +178,69 @@ class DiagnosticsHealthTest {
             health = health,
             operations = listOf("2026-11-03T09:59:00Z UserTweets failed (unavailable 404) 120ms"),
         )
-        val (broken, rested) = report.accounts
+        val (broken, rested, paused, locked) = report.accounts
+        assertEquals(Instant.ofEpochMilli(pausedUntil), paused.pausedUntil)
+        assertFalse(paused.isHealthy)
+        assertEquals(Instant.ofEpochMilli(lockedAt + XAccountPolicy.LOCKED_COOLDOWN_MILLIS), locked.lockedUntil)
+        assertFalse(locked.isHealthy)
         assertEquals(Instant.ofEpochMilli(flaggedAt + XAccountPolicy.NOT_FOUND_COOLDOWN_MILLIS), broken.signInBrokenUntil)
         assertFalse(broken.isHealthy)
         assertNull(rested.signInBrokenUntil, "its rest is over")
         assertTrue(rested.isHealthy)
         val text = report.toPlainText()
         assertTrue("@reader: auth broken until ${broken.signInBrokenUntil}" in text, text)
+        assertTrue("@paused: paused (automation) until ${paused.pausedUntil}; last refusal HTTP 403, X code 226" in text, text)
+        assertTrue("@locked: locked until ${locked.lockedUntil}; last refusal HTTP 403, X code 326" in text, text)
         assertTrue(text.endsWith("recent reads (local timing, no request content):\n2026-11-03T09:59:00Z UserTweets failed (unavailable 404) 120ms"), text)
         assertFalse("made-up-ct0" in text)
+    }
+
+    @Test
+    fun directHealthResetNotifiesClientObservers() {
+        val observed = XObservedHealthStore(XAccountHealthStore.inMemory())
+        val client = XClient(
+            http = XHttp { _, _, _ -> XResponse(200, "{}") },
+            accounts = { emptyList() },
+            signers = XSigners({ TransactionSigner(IntArray(48) { it }, "animation") }),
+            health = observed,
+        )
+        val before = client.accountHealthChanges.value
+        observed.write("a", XAccountHealth(lockedAt = 1_000L, lastCode = 326))
+        assertEquals(before + 1, client.accountHealthChanges.value)
+        observed.write("a", XAccountHealth())
+        assertEquals(before + 2, client.accountHealthChanges.value)
+    }
+
+    @Test
+    fun accountHubSummarisesFiltersAndRetriesRestingAccounts() {
+        val now = 1_800_000_000_000L
+        val accounts = listOf(
+            XAccount("id-1", "alice", emptyMap()),
+            XAccount("id-2", "bob", emptyMap()),
+            XAccount("id-3", "carol", emptyMap()),
+            XAccount("id-4", "dave", emptyMap()),
+        )
+        val health = XAccountHealthStore.inMemory()
+        health.write("id-2", XAccountHealth(3, now - 60_000, lastStatus = 401, lastCode = 32))
+        health.write("id-3", XAccountHealth(lockedAt = now - 60_000, lastCode = 326))
+        val limits = XRateLimits(clock = { now })
+        limits.flag("id-1", "/SearchTimeline", now + 300_000, refused = true)
+        limits.flag("id-1", "/HomeTimeline", now + 120_000, refused = true)
+
+        val (summary, items) = AccountHub.inspect(accounts, disabledIds = listOf("id-4"), healthStore = health, limits = limits, now = now)
+        assertEquals(AccountHealthSummary(total = 4, healthy = 2, attention = 2, rateLimited = 1, hidden = 1), summary)
+        assertEquals(now + 120_000, items.first().nextLimitResetAt)
+        assertTrue(items[1].looksSignedOut)
+        assertFalse(items[2].looksSignedOut)
+
+        assertEquals(listOf("bob", "carol"), AccountHub.filter(items, AccountFilter.ATTENTION, "").map { it.account.screenName })
+        assertEquals(listOf("dave"), AccountHub.filter(items, AccountFilter.HIDDEN, "").map { it.account.screenName })
+        assertEquals(listOf("alice", "bob", "carol"), AccountHub.filter(items, AccountFilter.IN_FEEDS, "").map { it.account.screenName })
+        assertEquals(listOf("carol"), AccountHub.filter(items, AccountFilter.ALL, "@CAR").map { it.account.screenName })
+
+        val retried = AccountHub.retryAll(items, health)
+        assertEquals(2, retried)
+        assertTrue(health.read("id-2").isClean)
+        assertTrue(health.read("id-3").isClean)
     }
 }

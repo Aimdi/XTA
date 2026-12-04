@@ -65,4 +65,10 @@
     <string name="show_tab">Паказваць укладку Instagram</string>
     <string name="show_tab_description">Дадае Instagram у ніжнюю навігацыю, калі ўбудова ўключана</string>
     <string name="error_hidden">Instagram не паказаў гэты профіль госцю з вашай сеткі. Устаўце cookies або скапіруйце іх з Threads, ці паспрабуйце пазней.</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Не ўдалося прачытаць %1$d акаўнт</item>
+        <item quantity="few">Не ўдалося прачытаць %1$d акаўнты</item>
+        <item quantity="many">Не ўдалося прачытаць %1$d акаўнтаў</item>
+        <item quantity="other">Не ўдалося прачытаць %1$d акаўнта</item>
+    </plurals>
 </resources>

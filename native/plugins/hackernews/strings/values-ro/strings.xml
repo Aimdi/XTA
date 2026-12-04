@@ -46,4 +46,9 @@
     </plurals>
     <string name="more_options">Mai multe opțiuni</string>
     <string name="updated_ago">Actualizat acum %1$s</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Nu s-a putut încărca %1$d cont</item>
+        <item quantity="few">Nu s-au putut încărca %1$d conturi</item>
+        <item quantity="other">Nu s-au putut încărca %1$d de conturi</item>
+    </plurals>
 </resources>

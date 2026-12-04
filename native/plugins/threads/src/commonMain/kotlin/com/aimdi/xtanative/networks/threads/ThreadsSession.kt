@@ -71,6 +71,7 @@ data class ThreadsKept(
     val guestLsdAt: Long? = null,
     val cooldownUntil: Long? = null,
     val guard: ThreadsGuardKept = ThreadsGuardKept(),
+    val guestRestUntil: Long? = null,
 )
 
 /** Where [ThreadsKept] lives: the app's own storage, or memory alone. */
@@ -192,8 +193,9 @@ data class ThreadsRepairs(
         val APP_USER_AGENT = RepairSlot("threads.app_user_agent", "Barcelona 289.0.0.77.109 Android", RepairKind.HEADER)
         val WEB_USER_AGENT = RepairSlot(
             "threads.web_user_agent",
-            "Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) " +
-                "Version/16.6 Mobile/15E148 Safari/604.1",
+            // Safari 26 on iOS 26.2 and later: Safari reports a frozen OS version (18_7) and its own in Version/.
+            "Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) " +
+                "Version/26.2 Mobile/15E148 Safari/604.1",
             RepairKind.HEADER,
         )
 

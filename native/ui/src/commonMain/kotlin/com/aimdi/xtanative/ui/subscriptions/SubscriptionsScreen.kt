@@ -1,5 +1,13 @@
 package com.aimdi.xtanative.ui.subscriptions
 
+import com.aimdi.xtanative.ui.generated.resources.groups_no
+import com.aimdi.xtanative.ui.generated.resources.groups_yes
+import com.aimdi.xtanative.ui.generated.resources.groups_delete_confirm
+import com.aimdi.xtanative.ui.generated.resources.groups_are_you_sure
+import com.aimdi.xtanative.ui.common.dialogDefault
+import com.aimdi.xtanative.ui.common.destructiveTextColors
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,13 +35,12 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -59,9 +66,12 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.ui.common.BackHandling
+import com.aimdi.xtanative.ui.common.CenteredPage
+import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.ProblemView
+import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.groups_create
@@ -122,6 +132,8 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
     var menu by rememberSaveable { mutableStateOf(false) }
     var cleanup by rememberSaveable { mutableStateOf(false) }
     var editing by remember { mutableStateOf<Editing?>(null) }
+    // The group whose Delete its menu chose, asked about first.
+    var deleting by remember { mutableStateOf<String?>(null) }
     var picking by remember { mutableStateOf<SubscriptionRow?>(null) }
     val choosePack = rememberPackChooser(onChosen = vm::importPack)
     val savePack = rememberPackSaver()
@@ -180,7 +192,8 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
                 ProblemView(Problem.Other, vm::retryRead, Modifier.padding(content), context = stringResource(context))
                 return@HorizontalPager
             }
-            when (tab) {
+            // Its rows and tiles in the bar's column in a wide window, not from the window's corner.
+            CenteredPage { when (tab) {
                 SubscriptionsTab.GROUPS -> GroupsPage(
                     state,
                     onOpen = navigation.openGroup,
@@ -191,6 +204,7 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
                     onStep = vm::stepGroup,
                     contentPadding = content,
                     onDiscover = navigation.discoverGroup?.takeIf { state.aiReady },
+                    onDelete = { deleting = it },
                 )
                 SubscriptionsTab.PEOPLE -> PeoplePage(
                     state,
@@ -213,7 +227,7 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
                     onSearch = { navigation.search("") },
                     contentPadding = content,
                 )
-            }
+            } }
         }
     }
 
@@ -231,6 +245,20 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
                 settings = navigation.settings,
             ),
             onDismiss = { menu = false },
+        )
+    }
+    deleting?.let { id -> state.session.groups.firstOrNull { it.id == id } }?.let { group ->
+        AlertDialog(
+            onDismissRequest = { deleting = null },
+            title = { Text(stringResource(Res.string.groups_are_you_sure)) },
+            text = { Text(stringResource(Res.string.groups_delete_confirm, group.name)) },
+            confirmButton = {
+                TextButton(onClick = {
+                    deleting = null
+                    vm.groups.delete(group.id)
+                }, colors = destructiveTextColors()) { Text(stringResource(Res.string.groups_yes)) }
+            },
+            dismissButton = { TextButton(onClick = { deleting = null }, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.groups_no)) } },
         )
     }
     editing?.let { edit ->
@@ -264,9 +292,9 @@ private fun Header(
     onMenu: () -> Unit,
     onTab: (SubscriptionsTab) -> Unit,
 ) {
-    TopAppBar(
+    ColumnTopAppBar(
         navigationIcon = {
-            if (onBack != null) IconTip(stringResource(Res.string.back)) { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } }
+            if (onBack != null) TopBarBack(onBack)
         },
         title = {
             Row(Modifier.height(56.dp)) {
@@ -318,7 +346,7 @@ private fun HeaderTab(icon: ImageVector, label: String, selected: Boolean, onCli
 private fun SearchBar(state: SubscriptionsUi, vm: SubscriptionsViewModel) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    TopAppBar(
+    ColumnTopAppBar(
         navigationIcon = { IconTip(stringResource(Res.string.back)) { IconButton(onClick = vm::closeSearch) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } } },
         title = {
             TextField(

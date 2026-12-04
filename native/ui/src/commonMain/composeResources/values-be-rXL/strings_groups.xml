@@ -7,7 +7,6 @@
     <string name="groups_ai_fallback">ŠI nie daŭ prydatnaha vyniku. Pakazany lakalnyja prapanovy.</string>
     <string name="groups_antennas">Anteny</string>
     <string name="groups_are_you_sure">Vy ŭpeŭnieny?</string>
-    <string name="groups_batch_progress">Pravierana pakietaŭ: %1$d/%2$d</string>
     <string name="groups_broken_found">Hetyja ŭlikovyja zapisy bolš nie isnujuć:</string>
     <string name="groups_catch_up_end">Heta ŭsio z času vašaha apošniaha čytannia hetaj stužki.</string>
     <string name="groups_catch_up_incomplete">Vy dajšli da dopisaŭ, jakija ŭžo čytali, ale nie ŭsio pamiž imi ŭdałosia zahruzić — vyšej moža być bolš.</string>
@@ -24,6 +23,7 @@
     <string name="groups_columns">Slupki</string>
     <string name="groups_combine_clear">Skinuć</string>
     <string name="groups_combine_hint">Utrymlivajcie hrupu, kab čytać jaje razam z hetaj</string>
+    <string name="groups_combine_hint_desktop">Nacisnicie na hrupu pravaj knopkaj myšy, kab čytać jaje razam z hetaj</string>
     <string name="groups_combined_count">Razam čytajecca jašče: %1$d</string>
     <string name="groups_compact">Kampaktna</string>
     <string name="groups_content_default">Standartna</string>
@@ -40,6 +40,7 @@
     <string name="groups_deck_pin">Zamacavać u kałonkach</string>
     <string name="groups_deck_unpin">Admacavać z kałonak</string>
     <string name="groups_delete">Vydalić</string>
+    <string name="groups_edit">Redahavać hrupu</string>
     <string name="groups_delete_confirm">Vy ŭpeŭnienyja, što žadajecie vydalić hrupu padpisak %1$s?</string>
     <string name="groups_engagement">Aktyŭnasć</string>
     <string name="groups_engagement_description">Chavaje pasty, u jakich mienš lajkaŭ ci repostaŭ, čym vy vybrali.</string>
@@ -114,6 +115,7 @@
     <string name="groups_no_results">Niama vyniku</string>
     <string name="groups_no_subscriptions">Niama padpisak. Pasprabujcie pašukać abo impartavać nešta!</string>
     <string name="groups_none_description">Hrupy zbirajuć padpiski ŭ svaje stužki. Doŭhaje naciskannie — redahavannie.</string>
+    <string name="groups_none_description_desktop">Hrupy zbirajuć padpiski ŭ svaje stužki. Pravaja knopka myšy na hrupie — redahavannie.</string>
     <string name="groups_none_yet">Pakul niama hrup</string>
     <string name="groups_not_all_posts">Zaŭvaha: U suviazi z abmiežavańniem Twitter, nie ŭsie tvity mohuć być uklučany</string>
     <string name="groups_ok">Dobra</string>
@@ -152,6 +154,7 @@
     <string name="groups_sheet_search_or_create">Šukać abo stvaryć</string>
     <string name="groups_show_in_main_feed">Pakazać u hałoŭnaj stužcy</string>
     <string name="groups_skip">Prapuscić</string>
+    <string name="groups_some_not_loaded">Nie ŭsie dopisy ŭdałosia zahruzić</string>
     <string name="groups_some_unchecked">Niekatoryja ŭlikovyja zapisy nie ŭdałosia pravieryć, jany byli pakinuty.</string>
     <string name="groups_sort_ai">Razmerkavać z dapamohaj ŠI</string>
     <string name="groups_sort_ai_note">Razmerkavana z dapamohaj vašaha pastaŭščyka ŠI.</string>

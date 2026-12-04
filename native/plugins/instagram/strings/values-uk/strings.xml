@@ -65,4 +65,10 @@
     <string name="show_tab">Показувати вкладку Instagram</string>
     <string name="show_tab_description">Додає Instagram у нижню навігацію, коли додаток увімкнено</string>
     <string name="error_hidden">Instagram не показав цей профіль гостю з вашої мережі. Вставте cookies або скопіюйте їх із Threads, чи спробуйте пізніше.</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Не вдалося прочитати %1$d акаунт</item>
+        <item quantity="few">Не вдалося прочитати %1$d акаунти</item>
+        <item quantity="many">Не вдалося прочитати %1$d акаунтів</item>
+        <item quantity="other">Не вдалося прочитати %1$d акаунта</item>
+    </plurals>
 </resources>

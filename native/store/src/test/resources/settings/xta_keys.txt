@@ -290,6 +290,7 @@ feed.language_action
 home.deck_group_ids
 home.deck_column_width
 feed.reading_position
+feed.app_mute_list
 feed.for_you_newest_cached_at
 feed.global_include_replies
 feed.global_include_retweets
@@ -299,7 +300,6 @@ feed.collapse_boosts_default_off_v1
 media.grid_layout
 media.save_data_on_mobile
 app_lock
-feed.muted_words
 api.endpoint_registry.enabled
 api.endpoint_registry.url
 api.endpoint_registry.cache

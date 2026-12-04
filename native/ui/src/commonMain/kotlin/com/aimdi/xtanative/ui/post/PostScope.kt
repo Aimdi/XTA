@@ -7,6 +7,7 @@ import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +27,7 @@ import com.aimdi.xtanative.ui.common.rememberLoadsManually
 import com.aimdi.xtanative.ui.media.LocalSavesMobileData
 import com.aimdi.xtanative.ui.media.rememberSavesMobileData
 import com.aimdi.xtanative.ui.saved.SharedKeep
+import java.io.IOException
 import kotlinx.coroutines.flow.StateFlow
 
 /**
@@ -110,14 +112,15 @@ private val LocalSharedReads = staticCompositionLocalOf<SharedReads?> { null }
 internal fun SharedPostPrefs(content: @Composable () -> Unit) {
     val store = LocalSettingsStore.current
     val settings = store.state.collectAsStateWithLifecycle()
-    LaunchedEffect(store) { store.load() }
+    LaunchedEffect(store) { store.loadUnlessUnreadable() }
     val now = settings.value
     val prefs = remember(now) { now?.let(PostPrefs::of) ?: PostPrefs() }
     val sessions = LocalSessions.current
     val session = sessions.state.collectAsStateWithLifecycle()
     val reads = remember(store, settings, sessions, session) { SharedReads(store.state, settings, sessions, session) }
+    val mutes = remember(now?.get(PostsPrefs.muteList)) { Mutes.of(now) }
     val savesMobileData = rememberSavesMobileData(now?.get(MediaPrefs.saveDataOnMobile) == true)
-    CompositionLocalProvider(LocalPostPrefs provides prefs, LocalSharedReads provides reads, LocalSavesMobileData provides savesMobileData) { SharedKeep(content) }
+    CompositionLocalProvider(LocalPostPrefs provides prefs, LocalSharedReads provides reads, LocalMuteList provides mutes, LocalSavesMobileData provides savesMobileData) { SharedKeep(content) }
 }
 
 /**
@@ -139,13 +142,16 @@ internal fun sharedSession(store: SessionStore): State<Session?>? = LocalSharedR
 @ReadOnlyComposable
 internal fun sharedPostPrefs(store: SettingsStore): PostPrefs? = LocalPostPrefs.current?.takeIf { sharedSettings(store.state) != null }
 
-/** [store]'s settings as they change: read from [SharedPostPrefs] where it follows them, else followed here. */
+/**
+ * The part [read] of the settings [flow] keeps as it changes, the settings
+ * read from [SharedPostPrefs] where it follows them, else followed here: the
+ * caller is redrawn when that part changes, not at every other setting's write.
+ * [read] is taken once, so it reads nothing but the settings it is given.
+ */
 @Composable
-internal fun settingsNow(store: SettingsStore): Settings? {
-    val shared = sharedSettings(store.state)
-    if (shared != null) return shared.value
-    val settings by store.state.collectAsStateWithLifecycle()
-    return settings
+internal fun <T> settingNow(flow: StateFlow<Settings?>, read: (Settings?) -> T): T {
+    val settings = sharedSettings(flow) ?: flow.collectAsStateWithLifecycle()
+    return remember(settings) { derivedStateOf { read(settings.value) } }.value
 }
 
 /**
@@ -159,12 +165,20 @@ internal fun loadsManually(): Boolean {
     return if (shared != null) shared.value?.get(MediaPrefs.loadManually) == true else rememberLoadsManually()
 }
 
+/** Reads the settings; ones that cannot be read leave the defaults, while the start-failure screen says why. */
+private suspend fun SettingsStore.loadUnlessUnreadable() {
+    try {
+        load()
+    } catch (_: IOException) {
+    }
+}
+
 /** The reader's settings for the post screens, read and then followed as they change. */
 @Composable
 fun rememberPostPrefs(): PostPrefs {
     val store = LocalSettingsStore.current
     val settings by store.state.collectAsStateWithLifecycle()
-    LaunchedEffect(store) { store.load() }
+    LaunchedEffect(store) { store.loadUnlessUnreadable() }
     return remember(settings) { settings?.let(PostPrefs::of) ?: PostPrefs() }
 }
 

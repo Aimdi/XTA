@@ -31,6 +31,7 @@
     <string name="error_not_found">वह गैलरी नहीं मिली</string>
     <string name="error_response">साइट ने कुछ अनपेक्षित लौटाया</string>
     <string name="error_ban">साइट ने इस IP को अस्थायी रूप से प्रतिबंधित किया है</string>
+    <string name="error_ban_until">साइट ने इस IP को अस्थायी रूप से प्रतिबंधित किया है। XTA %1$s तक उससे कोई पेज लोड नहीं करेगा</string>
     <string name="rating">रेटिंग %1$s</string>
     <plurals name="pages">
         <item quantity="one">%1$d पृष्ठ</item>

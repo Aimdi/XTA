@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -67,6 +69,7 @@ import com.aimdi.xtanative.ui.plugins.ShellFeeds
 import com.aimdi.xtanative.ui.plugins.ShellMenuButton
 import com.aimdi.xtanative.ui.plugins.SwipeToUnfollow
 import com.aimdi.xtanative.ui.plugins.WithSettings
+import com.aimdi.xtanative.ui.plugins.PartialFailureButton
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.search.DiscoverIcons
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
@@ -147,12 +150,22 @@ private fun tabLook(tab: TikTokTab): Pair<ImageVector, PluginText> = when (tab) 
 private fun FollowingTab(app: TikTokApp, follows: List<TikTokSubscriptionRow>?, settings: Settings, padding: PaddingValues, list: LazyListState) {
     val state by app.feed.state.collectAsState()
     val error = state.problem
+    val failed by app.followingFailed.collectAsState()
     val likes = remember(settings) { TikTokMarks.likes(settings).toSet() }
     // The pull covers the empty pane and the failure too, as XTA's RefreshIndicator wraps them.
     PullToRefreshBox(isRefreshing = state.loading && state.items.isNotEmpty(), onRefresh = { app.feed.refresh(force = true) }, modifier = Modifier.fillMaxSize()) {
         PluginReadingColumn(padding, list) { column -> LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
             when {
-                state.items.isNotEmpty() -> items(state.items, key = { it.id }) { post -> TikTokPostCard(app, post, post.id in likes) }
+                state.items.isNotEmpty() -> {
+                    if (failed > 0) {
+                        item(key = "failed") {
+                            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
+                                PartialFailureButton(pluginString(Strings.following_failed, failed), app::retryFollowing)
+                            }
+                        }
+                    }
+                    items(state.items, key = { it.id }) { post -> TikTokPostCard(app, post, post.id in likes) }
+                }
                 state.loading || !state.loaded || follows == null -> item(key = "loading") { FeedSkeleton() }
                 error != null -> item(key = "problem") { RetryMessage(pluginString(TikTokText.error(error)), { app.feed.refresh(force = true) }) }
                 else -> item(key = "empty") { NothingFollowed(app, hasAccounts = !follows.isNullOrEmpty(), PaddingValues()) }

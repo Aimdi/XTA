@@ -2,6 +2,7 @@ package com.aimdi.xtanative.core.x.client
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.x.XAccount
+import com.aimdi.xtanative.core.x.XAnswerException
 import com.aimdi.xtanative.core.x.XClient
 import com.aimdi.xtanative.core.x.XEndpoints
 import com.aimdi.xtanative.core.x.XGuest
@@ -9,12 +10,15 @@ import com.aimdi.xtanative.core.x.XNoAccountException
 import com.aimdi.xtanative.core.x.XRateLimitedException
 import com.aimdi.xtanative.core.x.XRequestException
 import com.aimdi.xtanative.core.x.XSigners
+import com.aimdi.xtanative.core.x.XTransport
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.core.x.signing.TransactionSigner
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl
@@ -54,7 +58,7 @@ class XClientTest {
         assertEquals("quax_tests", user.screenName)
 
         val (url, headers) = x.asked.single()
-        assertEquals("twitter.com", url.host)
+        assertEquals("x.com", url.host)
         assertEquals("/i/api/graphql/AMIBMjtxEEATh4z8V9GtRg/UserByScreenName", url.encodedPath)
         assertTrue(url.queryParameter("variables")!!.contains("\"screen_name\":\"quax_tests\""))
         assertEquals("auth_token=maya; ct0=ct0-maya", headers["Cookie"])
@@ -86,8 +90,10 @@ class XClientTest {
         assertEquals(listOf("auth_token=a; ct0=ct0-a", "auth_token=b; ct0=ct0-b", "auth_token=b; ct0=ct0-b"), x.cookies)
 
         now += 61_000
+        val path = "/i/api/graphql/AMIBMjtxEEATh4z8V9GtRg/UserByScreenName"
+        assertFalse(reader.rateLimits.isRefused("ct0-a", path, now), "past the reset the account may be asked again")
         reader.profile("quax_tests")
-        assertEquals("auth_token=a; ct0=ct0-a", x.cookies.last(), "past the reset the account is asked again")
+        assertEquals("auth_token=b; ct0=ct0-b", x.cookies.last(), "while the reads stay with the account that has quota")
     }
 
     @Test
@@ -132,11 +138,37 @@ class XClientTest {
     }
 
     @Test
-    fun aServerErrorIsNotPassedToTheNextAccount() {
+    fun aServerErrorIsAskedOfTheSameAccountOnceMoreAndNeverOfTheNext() {
         val x = FakeX { _, _ -> XResponse(500, "") }
         val error = assertFailsWith<XRequestException> { runBlocking { client(x, listOf(account("a"), account("b"))).profile("quax_tests") } }
         assertEquals(500, error.code)
-        assertEquals(1, x.asked.size)
+        assertEquals(2, x.asked.size, "one retry after a short pause")
+        assertEquals(1, x.cookies.toSet().size, "both with the same account")
+    }
+
+    @Test
+    fun aServerErrorThatPassesOnIsAnswered() = runBlocking {
+        val x = FakeX { call, _ -> if (call == 1) XResponse(500, "") else XResponse(200, profileBody) }
+        client(x, listOf(account("a"), account("b"))).profile("quax_tests")
+        assertEquals(1, x.cookies.toSet().size)
+    }
+
+    @Test
+    fun onlyTheServerErrorsHttpDidNotTryAgainAreTriedHere() {
+        assertTrue(XTransport.triedAgainHere(500))
+        assertTrue(XTransport.triedAgainHere(507))
+        listOf(200, 404, 429, 501, 502, 503, 504).forEach { assertFalse(XTransport.triedAgainHere(it), "$it") }
+    }
+
+    @Test
+    fun aProfileTabOrThreadAnsweredWithOnlyXsErrorsIsAnErrorNotEmpty() = runBlocking {
+        val errors = """{"errors":[{"message":"Timeout: Unspecified","code":29}]}"""
+        val reader = client(FakeX { _, _ -> XResponse(200, errors) }, listOf(account("a")))
+        listOf<suspend () -> Unit>({ reader.userPosts("42") }, { reader.userReplies("42") }, { reader.userMedia("42") }, { reader.conversation("1") }).forEach { read ->
+            assertEquals(29, assertFailsWith<XAnswerException> { read() }.errorCode)
+        }
+        val gone = client(FakeX { _, _ -> XResponse(200, """{"errors":[{"message":"_Missing: No status found with that ID.","code":144}]}""") }, listOf(account("a")))
+        assertTrue(gone.conversation("1").threads.isEmpty(), "a deleted post's thread stays empty")
     }
 
     @Test

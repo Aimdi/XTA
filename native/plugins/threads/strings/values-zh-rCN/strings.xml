@@ -146,6 +146,7 @@
     <string name="spoiler">剧透</string>
     <string name="sticker">贴纸</string>
     <string name="tap_to_show_spoiler">点按显示剧透</string>
+    <string name="tap_to_show_spoiler_desktop">点击显示剧透</string>
     <string name="copy_text">复制文字</string>
     <string name="copy_link">复制链接</string>
     <string name="text_copied">文字已复制</string>
@@ -293,4 +294,38 @@
     <string name="song_explicit">含露骨内容</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">暂时无法播放这首歌</string>
+    <string name="import_follows">从 Threads 导入关注列表</string>
+    <string name="imported_follows">已导入 %1$d 个账号</string>
+    <string name="imported_follows_none">没有可导入的新账号</string>
+    <string name="max_posts_per_account">每个账号最多显示帖子数</string>
+    <string name="max_posts_per_account_description">防止单个账号刷屏主页时间线。</string>
+    <string name="mute_forever">永久</string>
+    <string name="mute_24h">24小时</string>
+    <string name="mute_7d">7天</string>
+    <string name="mute_30d">30天</string>
+    <string name="song_search">搜索歌曲</string>
+    <string name="song_lyrics">歌词</string>
+    <string name="song_hide_lyrics">隐藏歌词</string>
+    <string name="sort_most_liked">最多赞</string>
+    <string name="sort_most_discussed">最多讨论</string>
+    <string name="filter_following_hint">筛选账号</string>
+    <string name="search_liked_hint">搜索已赞帖子</string>
+    <string name="copy_markdown">复制 Markdown</string>
+    <string name="markdown_copied">已复制 Markdown</string>
+    <string name="article_read_time">阅读约 %1$d 分钟</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d 篇帖子</item>
+        <item quantity="other">%1$d 篇帖子</item>
+    </plurals>
+    <string name="clear_all">全部清除</string>
+    <string name="max_posts_chip">每账号最多 %1$d 条</string>
+    <string name="muted_badge">已屏蔽</string>
+    <string name="retry_all">全部重试</string>
+    <string name="search_replies_hint">搜索回复</string>
+    <string name="copy_handles">复制账号列表</string>
+    <string name="handles_copied">已复制 %1$d 个账号</string>
+    <string name="clear_cache">清除缓存数据</string>
+    <string name="clear_cache_description">清除已缓存的 Threads 信息流，以便下次刷新加载最新帖子。关注、点赞、话题、备注和登录会话均不受影响。</string>
+    <string name="cache_cleared">已清除 Threads 缓存</string>
+    <string name="not_followed_only">未关注</string>
 </resources>

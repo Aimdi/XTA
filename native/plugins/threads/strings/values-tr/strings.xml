@@ -150,6 +150,7 @@
     <string name="spoiler">Spoiler</string>
     <string name="sticker">Çıkartma</string>
     <string name="tap_to_show_spoiler">Spoiler\'ı göstermek için dokun</string>
+    <string name="tap_to_show_spoiler_desktop">Spoiler\'ı göstermek için tıkla</string>
     <string name="copy_text">Metni kopyala</string>
     <string name="copy_link">Bağlantıyı kopyala</string>
     <string name="text_copied">Metin kopyalandı</string>
@@ -300,4 +301,38 @@
     <string name="song_explicit">Müstehcen</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Bu şarkı şu anda çalınamıyor</string>
+    <string name="import_follows">Threads’ten takip edilenleri içe aktar</string>
+    <string name="imported_follows">%1$d hesap içe aktarıldı</string>
+    <string name="imported_follows_none">İçe aktarılacak yeni hesap yok</string>
+    <string name="max_posts_per_account">Hesap başına maks. gönderi</string>
+    <string name="max_posts_per_account_description">Tek bir hesabın Ana akışı doldurmasını önler.</string>
+    <string name="mute_forever">Süresiz</string>
+    <string name="mute_24h">24 sa</string>
+    <string name="mute_7d">7 g</string>
+    <string name="mute_30d">30 g</string>
+    <string name="song_search">Şarkıyı ara</string>
+    <string name="song_lyrics">Şarkı sözleri</string>
+    <string name="song_hide_lyrics">Sözleri gizle</string>
+    <string name="sort_most_liked">En çok beğenilen</string>
+    <string name="sort_most_discussed">En çok konuşulan</string>
+    <string name="filter_following_hint">Hesapları filtrele</string>
+    <string name="search_liked_hint">Beğenilen gönderilerde ara</string>
+    <string name="copy_markdown">Markdown kopyala</string>
+    <string name="markdown_copied">Markdown kopyalandı</string>
+    <string name="article_read_time">%1$d dk okuma</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d gönderi</item>
+        <item quantity="other">%1$d gönderi</item>
+    </plurals>
+    <string name="clear_all">Tümünü temizle</string>
+    <string name="max_posts_chip">Hesap başına maks. %1$d</string>
+    <string name="muted_badge">Sessize alındı</string>
+    <string name="retry_all">Tümünü yeniden dene</string>
+    <string name="search_replies_hint">Yanıtlarda ara</string>
+    <string name="copy_handles">Kullanıcı adlarını kopyala</string>
+    <string name="handles_copied">%1$d kullanıcı adı kopyalandı</string>
+    <string name="clear_cache">Önbelleği temizle</string>
+    <string name="clear_cache_description">Bir sonraki yenilemede taze gönderilerin yüklenmesi için önbellekteki Threads akışlarını temizler. Takipler, beğeniler, konular, notlar ve oturumunuz korunur.</string>
+    <string name="cache_cleared">Threads önbelleği temizlendi</string>
+    <string name="not_followed_only">Takip edilmeyenler</string>
 </resources>

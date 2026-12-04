@@ -43,4 +43,8 @@
     </plurals>
     <string name="more_options">Aukera gehiago</string>
     <string name="updated_ago">Duela %1$s eguneratua</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Ezin izan da kontu %1$d kargatu</item>
+        <item quantity="other">Ezin izan dira %1$d kontu kargatu</item>
+    </plurals>
 </resources>

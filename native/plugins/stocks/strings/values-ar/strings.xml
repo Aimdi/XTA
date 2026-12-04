@@ -21,6 +21,7 @@
     <string name="error">هذا ليس رمز سهم</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">تظهر المنشورات عن رموزك بالأسفل. المس رمزًا للتصفية؛ اضغط مطولًا لفتح صفحته.</string>
+    <string name="feed_hint_desktop">تظهر المنشورات عن رموزك بالأسفل. انقر رمزًا للتصفية؛ انقر بزر الفأرة الأيمن لفتح صفحته.</string>
     <string name="fold_signal_posts">طيّ منشورات مجموعات الإشارات</string>
     <string name="hide">إخفاء</string>
     <string name="liquidity">السيولة</string>
@@ -34,6 +35,7 @@
     <string name="news">أخبار</string>
     <string name="no_price">لا سعر</string>
     <string name="no_price_reason">مصدر البيانات لا يعرض سعرًا</string>
+    <string name="price_stale">تعذّر التحديث، يُعرض آخر سعر</string>
     <string name="no_results">لا نتائج</string>
     <string name="open">سعر الافتتاح</string>
     <string name="open_in_browser">فتح في المتصفح</string>

@@ -65,4 +65,9 @@
     <string name="show_tab">Afișează fila Instagram</string>
     <string name="show_tab_description">Adaugă Instagram în navigarea de jos când modulul este activat</string>
     <string name="error_hidden">Instagram nu a afișat acest profil unui vizitator din rețeaua ta. Lipește cookie-urile sau copiază-le din Threads, ori încearcă mai târziu.</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">1 cont nu a putut fi citit</item>
+        <item quantity="few">%1$d conturi nu au putut fi citite</item>
+        <item quantity="other">%1$d de conturi nu au putut fi citite</item>
+    </plurals>
 </resources>

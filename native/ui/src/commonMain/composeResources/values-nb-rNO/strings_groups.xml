@@ -7,7 +7,6 @@
     <string name="groups_ai_fallback">KI ga ikke et brukbart resultat. Lokale forslag vises.</string>
     <string name="groups_antennas">Antennas</string>
     <string name="groups_are_you_sure">Er du sikker?</string>
-    <string name="groups_batch_progress">Kontrollerte grupper: %1$d/%2$d</string>
     <string name="groups_broken_found">Disse kontoene finnes ikke lenger:</string>
     <string name="groups_catch_up_end">Det var alt siden sist du leste denne strømmen.</string>
     <string name="groups_catch_up_incomplete">Du har nådd innlegg du allerede har lest, men alt imellom kunne ikke lastes – det kan finnes mer over dette punktet.</string>
@@ -24,6 +23,7 @@
     <string name="groups_columns">Kolonner</string>
     <string name="groups_combine_clear">Fjern</string>
     <string name="groups_combine_hint">Hold inne en gruppe for å lese den sammen med denne</string>
+    <string name="groups_combine_hint_desktop">Høyreklikk på en gruppe for å lese den sammen med denne</string>
     <string name="groups_combined_count">Leser %1$d til samtidig</string>
     <string name="groups_compact">Kompakt</string>
     <string name="groups_content_default">Standard</string>
@@ -40,6 +40,7 @@
     <string name="groups_deck_pin">Pin to deck</string>
     <string name="groups_deck_unpin">Unpin from deck</string>
     <string name="groups_delete">Slett</string>
+    <string name="groups_edit">Rediger gruppe</string>
     <string name="groups_delete_confirm">Slett %1$s-abonnementsgruppen?</string>
     <string name="groups_engagement">Engasjement</string>
     <string name="groups_engagement_description">Skjuler innlegg med færre likes eller reposter enn du velger.</string>
@@ -114,6 +115,7 @@
     <string name="groups_no_results">Ingen resultater</string>
     <string name="groups_no_subscriptions">Ingen abonnementer. Prøv å søke eller importere noen!</string>
     <string name="groups_none_description">Grupper blander abonnementer til egne feeds. Trykk lenge for å redigere en gruppe.</string>
+    <string name="groups_none_description_desktop">Grupper blander abonnementer til egne feeds. Høyreklikk på en gruppe for å redigere den.</string>
     <string name="groups_none_yet">Ingen grupper ennå</string>
     <string name="groups_not_all_posts">Merk: På grunn av en Twitter-begrensning kan det hende at ikke alle tweets er inkludert</string>
     <string name="groups_ok">OK</string>
@@ -152,6 +154,7 @@
     <string name="groups_sheet_search_or_create">Søk eller opprett</string>
     <string name="groups_show_in_main_feed">Vis i hoved-feed</string>
     <string name="groups_skip">Hopp over</string>
+    <string name="groups_some_not_loaded">Ikke alle innlegg kunne lastes inn</string>
     <string name="groups_some_unchecked">Noen kontoer kunne ikke kontrolleres og ble beholdt.</string>
     <string name="groups_sort_ai">Sorter med KI</string>
     <string name="groups_sort_ai_note">Sortert med KI-leverandøren din.</string>

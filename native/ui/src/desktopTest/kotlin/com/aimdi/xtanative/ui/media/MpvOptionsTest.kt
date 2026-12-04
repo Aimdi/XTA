@@ -31,10 +31,28 @@ class MpvOptionsTest {
     }
 
     @Test
+    fun whatASourceLeadsToIsWebOnly() {
+        listOf(MpvOptions.AUDIO, MpvOptions.video(0, loop = false, muted = false)).forEach {
+            assertEquals("protocol_whitelist=[http,https,tls,tcp,httpproxy,crypto,data]", it.of("demuxer-lavf-o"))
+        }
+    }
+
+    @Test
     fun aPodcastIsSoundAlone() {
         assertEquals("no", MpvOptions.AUDIO.of("vid"))
         assertEquals("no", MpvOptions.AUDIO.of("audio-display"))
         assertNull(MpvOptions.AUDIO.of("vo"))
+    }
+
+    @Test
+    fun aPodcastGoesThroughTheOutputItIsGivenOrMpvsChoice() {
+        assertEquals("null", MpvOptions.audio("null").of("ao"))
+        assertEquals("pipewire", MpvOptions.audio("pipewire").of("ao"))
+        assertEquals(MpvOptions.AUDIO, MpvOptions.audio(null))
+        assertEquals(MpvOptions.AUDIO, MpvOptions.audio(""))
+        val given = MpvOptions.audio("null")
+        assertEquals(given.size, given.map { it.first }.toSet().size, "each option once")
+        assertEquals("no", given.of("vid"))
     }
 
     @Test

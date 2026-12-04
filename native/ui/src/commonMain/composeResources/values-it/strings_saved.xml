@@ -54,7 +54,7 @@
     <string name="saved_empty_folder">Questa cartella è vuota</string>
     <string name="saved_empty_notes">Nessuna nota ancora. Non lasciano questo dispositivo se non fai un backup o una sync.</string>
     <string name="saved_note_button">Nota</string>
-    <string name="saved_add_note">Aggiungi una nota a questo post salvato</string>
+    <string name="saved_add_note">Aggiungi una nota a questo post</string>
     <string name="saved_edit_note">Modifica nota</string>
     <string name="saved_new_note">Nuova nota</string>
     <string name="saved_too_large">Non è stato possibile visualizzare questo tweet salvato, poiché è troppo grande per essere caricato. Si prega di segnalarlo agli sviluppatori.</string>
@@ -122,7 +122,7 @@
     <string name="saved_no_media_file">Impossibile effettuare il download. Questo contenuto potrebbe essere disponibile soltanto come stream, che XTA non è ancora in grado di scaricare.</string>
     <string name="saved_open_in_browser">Apri nel browser</string>
     <string name="saved_ok">Ok</string>
-    <string name="saved_something_wrong">Ops! Qualcosa è andato storto 🥲</string>
+    <string name="saved_something_wrong">Qualcosa è andato storto</string>
     <string name="archive_tags">Tag</string>
     <string name="archive_extract">Estrai testo da schermata</string>
     <string name="archive_extract_notice">L’immagine PNG o JPEG scelta verrà inviata a %1$s usando il modello IA configurato. Il testo estratto potrebbe contenere errori.</string>
@@ -139,6 +139,7 @@
     <string name="offline_storage_limit">Lo spazio offline è limitato a %1$s. I file di grandi dimensioni o i flussi non supportati potrebbero restare non disponibili.</string>
     <string name="offline_storage_error">Impossibile leggere o aggiornare l’archivio offline. Controlla lo spazio disponibile e riprova.</string>
     <string name="offline_empty">Conserva offline articoli o contenuti multimediali dei post salvati per trovarli qui.</string>
+    <string name="offline_empty_title">Ancora niente offline</string>
     <string name="offline_remove">Rimuovi copia offline</string>
     <string name="offline_available">Disponibile offline</string>
     <string name="offline_partial">Parzialmente disponibile offline</string>
@@ -154,6 +155,7 @@
     <string name="downloads_clear_finished">Cancella la cronologia dei download completati</string>
     <string name="downloads_history_unavailable">Impossibile salvare la cronologia dei download. Controlla lo spazio disponibile e riprova.</string>
     <string name="downloads_empty">I tuoi download appariranno qui. Salva un contenuto multimediale da un post per iniziare.</string>
+    <string name="downloads_empty_title">Ancora nessun download</string>
     <string name="downloads_progress">%1$s / %2$s</string>
     <string name="downloads_retry_hint">Controlla la connessione e la cartella dei download, poi riprova.</string>
     <string name="downloads_open_file">Apri file</string>
@@ -168,7 +170,17 @@
     <string name="saved_media_status">Impossibile salvare il contenuto. Twitter ha restituito uno stato di %1$d</string>
     <string name="downloads_cancelled">Annullato</string>
     <string name="downloads_interrupted">Interrotto · Riprova per continuare</string>
+    <string name="downloads_interrupted_desktop">Interrotto · Fai clic su Riprova per continuare</string>
     <string name="downloads_batch">File salvati: %1$d / %2$d</string>
     <string name="downloads_saved_to">Salvato in %1$s</string>
     <string name="set_a_download_folder_to_auto_download">Imposta una cartella di download in Impostazioni &gt; Media per il download automatico.</string>
+    <string name="saved_export_folder">Esporta cartella</string>
+    <string name="history_title">Cronologia</string>
+    <string name="history_clear">Cancella cronologia</string>
+    <string name="history_clear_ask">Cancellare tutta la cronologia?</string>
+    <string name="history_empty">Qui compaiono i post e i profili che apri</string>
+    <string name="history_keep">Tieni una cronologia</string>
+    <string name="history_keep_description">Fino a 500 post e profili aperti, solo su questo dispositivo: mai inclusi nei backup né sincronizzati.</string>
+    <string name="history_remove">Rimuovi dalla cronologia</string>
+    <string name="history_search">Cerca nella cronologia</string>
 </resources>

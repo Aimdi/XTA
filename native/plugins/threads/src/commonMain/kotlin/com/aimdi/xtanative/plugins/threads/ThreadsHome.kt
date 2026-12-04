@@ -28,6 +28,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -39,11 +40,22 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.threads.ThreadsDiscovery
 import com.aimdi.xtanative.networks.threads.ThreadsException
@@ -71,6 +83,7 @@ import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.saved.SavedIcons
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -88,9 +101,34 @@ internal fun ThreadsHome(app: ThreadsApp, frame: PluginFrame) {
     val section by app.section.collectAsState()
     var searching by remember { mutableStateOf(false) }
     var adding by remember { mutableStateOf(false) }
-    LaunchedEffect(app) { app.restoreForYou() }
-    RefreshesOn(frame.refresh) { app.feed.refresh(force = true) }
-    Box(Modifier.fillMaxSize()) {
+    var likedSearchFocused by remember { mutableStateOf(false) }
+    val focusManager = LocalFocusManager.current
+    LaunchedEffect(section) { if (section != ThreadsSection.LIKED) likedSearchFocused = false }
+    LaunchedEffect(app) {
+        app.restoreForYou()
+        app.likes.load()
+        app.topics.load()
+    }
+    val keyShortcuts = Modifier.onPreviewKeyEvent { event ->
+        if (searching || adding || event.type != KeyEventType.KeyDown || event.isCtrlPressed || event.isAltPressed || event.isMetaPressed) {
+            return@onPreviewKeyEvent false
+        }
+        if (likedSearchFocused) {
+            if (event.key == Key.Escape) {
+                focusManager.clearFocus()
+                return@onPreviewKeyEvent true
+            }
+            return@onPreviewKeyEvent false
+        }
+        when (event.key) {
+            Key.One -> { app.show(ThreadsSection.HOME); true }
+            Key.Two -> { app.show(ThreadsSection.FOR_YOU); true }
+            Key.Three -> { app.show(ThreadsSection.LIKED); true }
+            Key.Slash -> { searching = true; true }
+            else -> false
+        }
+    }
+    Box(Modifier.fillMaxSize().then(keyShortcuts)) {
         Column(Modifier.fillMaxSize()) {
             ReadingControlsBar { HomeBar(app, section, onSearch = { searching = true }, onAdd = { adding = true }) }
             Hairline()
@@ -100,7 +138,7 @@ internal fun ThreadsHome(app: ThreadsApp, frame: PluginFrame) {
                     when (section) {
                         ThreadsSection.HOME -> HomePane(app, frame, onAdd = { adding = true }, onSearch = { searching = true })
                         ThreadsSection.FOR_YOU -> ThreadsForYouPane(app, frame)
-                        ThreadsSection.LIKED -> LikedPane(app, frame)
+                        ThreadsSection.LIKED -> LikedPane(app, frame, onSearchFocus = { likedSearchFocused = it })
                     }
                 }
             }
@@ -137,20 +175,21 @@ private fun labelOf(section: ThreadsSection): PluginText = when (section) {
 
 @Composable
 private fun HomeMenu(app: ThreadsApp, onAdd: () -> Unit) {
+    // Hoisted outside the dropdown so closing the menu does not cancel opening "Your profile".
+    val scope = rememberCoroutineScope()
     ShellMenuButton { close ->
         MenuRow(ThreadsIcons.PersonAdd, Strings.add_account) { close(); onAdd() }
         MenuRow(SavedIcons.BookmarkBorder, Strings.saved) { close(); app.host.open(ThreadsRoutes.SAVED) }
-        SignedInRows(app) { close() }
+        SignedInRows(app, scope) { close() }
         MenuRow(Icons.Filled.Settings, Strings.settings) { close(); app.host.openSettings() }
     }
 }
 
 /** What a signed-in reader is offered of their own Threads ([ThreadsSignedInRules]); nothing without a session. */
 @Composable
-private fun SignedInRows(app: ThreadsApp, close: () -> Unit) {
+private fun SignedInRows(app: ThreadsApp, scope: CoroutineScope, close: () -> Unit) {
     val settings by app.prefs.collectAsState()
     val offered = remember(settings) { ThreadsSignedInRules.offered(ThreadsSessions.of(settings)) }
-    val scope = rememberCoroutineScope()
     if (offered.isEmpty()) return
     HorizontalDivider()
     offered.forEach { place ->
@@ -184,6 +223,7 @@ private fun HomePane(app: ThreadsApp, frame: PluginFrame, onAdd: () -> Unit, onS
     val options by app.options.collectAsState()
     DisposableEffect(app) { onDispose(app.homeLoads.show()) }
     // Read when Home is the section shown: a reader on For you does not pay for the followed accounts' pages.
+    RefreshesOn(frame.refresh) { app.feed.refresh(force = true) }
     LaunchedEffect(app) {
         app.restoreFeed()
         app.feed.refresh()
@@ -265,7 +305,7 @@ private fun FeedOrFiltered(app: ThreadsApp, frame: PluginFrame, posts: List<Thre
             }
         }
     } else {
-        Feed(app, frame, shown)
+        Feed(app, frame, shown, options)
     }
 }
 
@@ -276,13 +316,20 @@ private fun FeedOrFiltered(app: ThreadsApp, frame: PluginFrame, posts: List<Thre
  * wait under a "N new posts" pill that goes to the top.
  */
 @Composable
-private fun Feed(app: ThreadsApp, frame: PluginFrame, posts: List<ThreadsPost>) {
+private fun Feed(app: ThreadsApp, frame: PluginFrame, posts: List<ThreadsPost>, options: ThreadsFeedOptions) {
     val rows by app.accounts.state.collectAsState()
     val people = remember(posts, rows) { ThreadsDiscovery.peopleToFollow(posts, { ThreadsAccounts.follows(rows, it) }) }
     val pending = remember(posts, rows) { app.reader.pending(ThreadsAccounts.handles(rows)) }
     val at = minOf(PEOPLE_AFTER, posts.size)
     val ids = remember(posts) { posts.map { it.id } }
     val list = rememberPlacedList(app.homePlace.place, ids, people.isNotEmpty())
+    var lastSort by remember { mutableStateOf(options.sort) }
+    LaunchedEffect(options.sort) {
+        if (options.sort != lastSort) {
+            lastSort = options.sort
+            list.scrollToItem(0)
+        }
+    }
     KeepsPlace(list, app.homePlace::keep)
     Box(Modifier.fillMaxSize()) {
         Refreshable(app, frame, list) {
@@ -291,7 +338,7 @@ private fun Feed(app: ThreadsApp, frame: PluginFrame, posts: List<ThreadsPost>) 
             items(posts.drop(at), key = { "post:" + it.id }, contentType = { "post" }) { ThreadsPostCard(app, it) }
             if (pending > 0) item(key = "pending") { PendingNote(pending) }
         }
-        FreshPill(list, ids, frame.padding, Modifier.align(Alignment.TopCenter))
+        FreshPill(list, ids, frame.padding, Modifier.align(Alignment.TopCenter), resetKey = options)
     }
 }
 
@@ -349,21 +396,52 @@ private fun NothingYet(app: ThreadsApp, onAdd: () -> Unit, onSearch: () -> Unit)
     }
 }
 
-/** The posts liked on this device, newest like first. */
+/** The posts liked on this device, newest like first, with local search and media/link filters. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun LikedPane(app: ThreadsApp, frame: PluginFrame) {
+private fun LikedPane(app: ThreadsApp, frame: PluginFrame, onSearchFocus: (Boolean) -> Unit = {}) {
     val settings by app.prefs.collectAsState()
     val ids by app.likes.state.collectAsState()
     // Read again only when the kept posts or the likes change, not at every setting written.
-    val posts = remember(settings[ThreadsPrefs.likedPosts], ids) { ThreadsLikes.liked(settings, ids).distinctBy { it.id } }
+    val all = remember(settings[ThreadsPrefs.likedPosts], ids) { ThreadsLikes.liked(settings, ids).distinctBy { it.id } }
+    var query by rememberSaveable { mutableStateOf("") }
+    var content by rememberSaveable { mutableStateOf(ThreadsFeedContent.ALL) }
+    val posts = remember(all, query, content) { ThreadsLikes.filter(all, query, content) }
     val scope = rememberCoroutineScope()
     val list = rememberLazyListState()
     ScrollsToTop(list, frame.toTop)
     PullToRefreshBox(isRefreshing = false, onRefresh = { scope.launch { app.likes.load() } }, modifier = Modifier.fillMaxSize()) {
         PluginReadingColumn(frame.padding, list) { column -> LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = column) {
-            if (posts.isEmpty()) item(key = "empty") { EmptyPane(ThreadsHeart.Outlined, pluginString(Strings.liked_empty)) }
-            items(posts, key = { "liked:" + it.id }, contentType = { "post" }) { ThreadsPostCard(app, it) }
+            if (all.isNotEmpty()) {
+                item(key = "liked-search") {
+                    Column(Modifier.fillMaxWidth().padding(top = 8.dp)) {
+                        OutlinedTextField(
+                            value = query,
+                            onValueChange = { query = it },
+                            singleLine = true,
+                            leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
+                            placeholder = { Text(pluginString(Strings.search_liked_hint)) },
+                            trailingIcon = if (query.isEmpty()) null else {
+                                { IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Clear, contentDescription = pluginString(Strings.clear)) } }
+                            },
+                            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).onFocusChanged { onSearchFocus(it.isFocused) },
+                        )
+                        ContentFilterStrip(content) { content = it }
+                    }
+                }
+            }
+            when {
+                all.isEmpty() -> item(key = "empty") { EmptyPane(ThreadsHeart.Outlined, pluginString(Strings.liked_empty)) }
+                posts.isEmpty() -> item(key = "filtered") {
+                    EmptyPane(PostIcons.Tune, pluginString(Strings.empty_filter)) {
+                        TextButton(onClick = { query = ""; content = ThreadsFeedContent.ALL }) {
+                            Icon(Icons.Filled.Clear, contentDescription = null, modifier = Modifier.size(18.dp))
+                            Text(pluginString(Strings.reset_filters), modifier = Modifier.padding(start = 8.dp))
+                        }
+                    }
+                }
+                else -> items(posts, key = { "liked:" + it.id }, contentType = { "post" }) { ThreadsPostCard(app, it) }
+            }
         } }
     }
 }

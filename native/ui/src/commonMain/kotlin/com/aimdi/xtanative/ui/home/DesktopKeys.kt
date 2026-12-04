@@ -4,7 +4,7 @@ import androidx.compose.ui.geometry.Offset
 import kotlin.math.abs
 
 /** The keys the desktop's navigation answers (XTA's desktop_navigation and desktop_pager). */
-enum class DeskKey { ESCAPE, LEFT, RIGHT, F5, R, BACK, UP, DOWN, PAGE_UP, PAGE_DOWN, SPACE, HOME, END, TAB, Q, F, SLASH, PLUS, MINUS, ZERO, F1, QUESTION, COMMA, W, J, K, V, A, DELETE, ENTER, O, L, B, C, MENU, F10, N, Z, F3, OTHER }
+enum class DeskKey { ESCAPE, LEFT, RIGHT, F5, R, BACK, UP, DOWN, PAGE_UP, PAGE_DOWN, SPACE, HOME, END, TAB, Q, F, SLASH, PLUS, MINUS, ZERO, F1, QUESTION, COMMA, W, J, K, V, A, DELETE, ENTER, O, L, B, C, MENU, F10, N, Z, F3, F6, U, T, M, P, H, OTHER }
 
 /** A mouse's side buttons: back and forward, as in a browser. */
 enum class SideButton { BACK, FORWARD }
@@ -77,8 +77,23 @@ enum class DeskAction {
     /** The list of the desktop's keys opens ([DesktopShortcuts]). */
     SHOW_KEYS,
 
+    /** The timeline shown counts as read, as its Mark all as read does ([DesktopActions.markRead]). */
+    MARK_READ,
+
+    /** The quick switcher opens: a field that goes to one of the reader's own places by its name (QuickSwitch). */
+    QUICK_SWITCH,
+
+    /** The command palette opens in command mode (`>`), for built-in actions (Ctrl+Shift+P). */
+    COMMAND_PALETTE,
+
+    /** The keys go from the page to the navigation beside it, or back, as a browser's F6 moves between its bars and its page ([DesktopActions.otherRegion]). */
+    OTHER_REGION,
+
     /** Settings open, as Ctrl+, opens a desktop app's preferences. */
     OPEN_SETTINGS,
+
+    /** History opens ([com.aimdi.xtanative.ui.history.HistoryScreen]), as a browser's Ctrl+H does. */
+    OPEN_HISTORY,
 
     /** The page's own New opens ([DesktopActions.create]): a note in Saved, a group in Subscriptions, an antenna, as a desktop app's Ctrl+N makes a new document. */
     CREATE,
@@ -113,6 +128,18 @@ enum class DeskAction {
 
     /** That post's ⋯ menu opens, at the post, as the Menu key opens a desktop app's context menu. */
     POST_MENU,
+
+    /** That post's author's profile opens, as a click on the name does. */
+    POST_AUTHOR,
+
+    /** That post opens in a window of its own, as a Ctrl+click on it does. */
+    POST_IN_WINDOW,
+
+    /** That post's first picture or video opens in the media viewer, as a click on it does. */
+    POST_MEDIA,
+
+    /** That post is translated, or shown in its own words again, as its translate button does. */
+    TRANSLATE_POST,
     NONE,
 }
 
@@ -122,8 +149,10 @@ object DesktopKeys {
      * [key], with Alt or Ctrl held, while something inside the page has the
      * focus ([focusInside]: a text field, a button reached with Tab) or not,
      * and while the page has something open that going back closes
-     * ([somethingOpen]). Esc leaves the field first, then closes, then goes
-     * back; Alt+←, the Back key and the mouse's back button close or go back
+     * ([somethingOpen]). Esc leaves the field first ([leavesFirst]: a field
+     * being typed in, the navigation beside the page), then closes, then goes
+     * back; from a button reached with Tab it closes or goes back at once,
+     * leaving it only where there is nowhere to go back to; Alt+←, the Back key and the mouse's back button close or go back
      * from anywhere; F5 and Ctrl+R refresh; ← and → turn the page only when
      * nothing in it takes the arrows, in the reading direction ([rtl]).
      * ↑ ↓, Page Up and Down, Space (with Shift, up), Home and End move the
@@ -131,14 +160,16 @@ object DesktopKeys {
      * something is open over the page. Ctrl+Tab and Ctrl+Page Down turn to
      * the next page, Ctrl+Shift+Tab and Ctrl+Page Up to the one before, as a
      * browser turns its tabs, even from a field. Ctrl+Q closes the app, as
-     * Linux apps quit, asking first as the mouse's back button on the first
-     * screen does. Tab while the window's frame holds the focus (at launch,
+     * Linux apps quit, asking first. Tab while the window's frame holds the focus (at launch,
      * after a screen changes) moves it into the page, to its first control,
      * where Tab and Shift+Tab then go on from one to the next. Ctrl+F, even
      * from a field, and / while nothing is being typed in, go to the search,
      * as a desktop app's do: the page's own field, else the app's search;
-     * Ctrl+K and Ctrl+L, as a browser's go to its search and address bar,
-     * do the same. On a page with a find bar (an opened post, an article)
+     * Shift+Esc, while nothing is being typed in and nothing is open over the
+     * page, marks the timeline shown read, as its Mark all as read does.
+     * Ctrl+L, as a browser's goes to its address bar, does the same; Ctrl+P
+     * and Ctrl+K, as an editor's and a chat app's, open the quick switcher
+     * over the reader's own places, from a field too. On a page with a find bar (an opened post, an article)
      * Ctrl+F opens it instead, as a browser finds in its page, over the
      * opened post's card too; F3 and Shift+F3 go to its next match and the
      * one before.
@@ -152,6 +183,10 @@ object DesktopKeys {
      * X's site, while nothing is being typed in. Ctrl+V, while nothing is
      * being typed in, opens a link copied elsewhere, as dropping it does.
      * Alt+Home goes back to Home, as a browser's goes to its home page.
+     * F6 and Shift+F6, from a field too, move the focus between the page and
+     * the navigation beside it (a wide desktop window's column or rail), as
+     * a browser's move between its bars and its page; not while something
+     * is open over the page.
      * Ctrl+← and Ctrl+→, while nothing is being typed in (where they go a
      * word at a time) and nothing is open over the page, give the reading
      * keys the column before or the next, in the reading direction, on a
@@ -172,7 +207,11 @@ object DesktopKeys {
      * acted on as on X's site, while nothing is being typed in and nothing is
      * open over the page: Enter and o open it, l likes it on this device (or
      * no longer), b saves it on this device (or no longer), Ctrl+Shift+C
-     * copies its link, and the Menu key and Shift+F10 open its ⋯ menu. Enter
+     * copies its link, and the Menu key and Shift+F10 open its ⋯ menu; u
+     * opens its author's profile, m and v its first picture or video in the
+     * viewer, t translates it (or shows it untranslated again), and
+     * Shift+Enter or Ctrl+Enter open it in a window of its own, as a
+     * browser's open a link in a new window or tab. Enter
      * leaves a button or tab that has the focus to press ([focusHeld]: one
      * the mouse clicked too), as in a browser.
      * Ctrl+N, while nothing is being typed in and nothing is open over the
@@ -200,11 +239,13 @@ object DesktopKeys {
         openIsRead: Boolean = false,
         focusHeld: Boolean = focusInside,
         backOpen: Boolean = false,
+        leavesFirst: Boolean = focusInside,
     ): DeskAction {
         // Only what is open over the page stops the reading keys; a column opened beside it is read with them.
         val covered = somethingOpen && !openIsRead
         return when {
-            key == DeskKey.ESCAPE && focusInside -> DeskAction.LEAVE_FIELD
+            key == DeskKey.ESCAPE && shift && !alt && !ctrl && !focusInside -> if (somethingOpen) DeskAction.NONE else DeskAction.MARK_READ
+            key == DeskKey.ESCAPE && focusInside && (leavesFirst || back(canGoBack, somethingOpen || backOpen) == DeskAction.NONE) -> DeskAction.LEAVE_FIELD
             key == DeskKey.ESCAPE && selecting && !somethingOpen -> DeskAction.LEAVE_SELECTION
             key == DeskKey.ESCAPE || key == DeskKey.BACK || (key == DeskKey.LEFT && alt) -> back(canGoBack, somethingOpen || backOpen)
             // Over an opened post (a card the page counts as open) too, as Alt+Home.
@@ -213,12 +254,14 @@ object DesktopKeys {
             key == DeskKey.Q && ctrl && !alt -> DeskAction.LEAVE_APP
             key == DeskKey.W && ctrl && !alt && !shift -> if (somethingOpen) DeskAction.CLOSE else DeskAction.NONE
             key == DeskKey.COMMA && ctrl && !alt && !shift -> if (somethingOpen) DeskAction.NONE else DeskAction.OPEN_SETTINGS
+            key == DeskKey.H && ctrl && !alt && !shift -> if (somethingOpen) DeskAction.NONE else DeskAction.OPEN_HISTORY
             ctrl && !alt && key in TAB_KEYS -> if (somethingOpen) DeskAction.NONE else tabTurn(key, shift)
             key == DeskKey.TAB && !focusInside && !alt && !ctrl -> DeskAction.ENTER_PAGE
             ctrl && !alt && key in TEXT_KEYS -> textSize(key)
             ctrl && alt && key in TEXT_KEYS -> interfaceSize(key)
             (key == DeskKey.F1 && !alt && !ctrl) || (key == DeskKey.QUESTION && !focusInside && !alt && !ctrl) ->
                 if (somethingOpen) DeskAction.NONE else DeskAction.SHOW_KEYS
+            key == DeskKey.F6 && !alt && !ctrl -> if (somethingOpen) DeskAction.NONE else DeskAction.OTHER_REGION
             // Over an opened post (a card the page counts as open) too: going home leaves it with the rest.
             key == DeskKey.HOME && alt && !ctrl && !shift -> DeskAction.GO_HOME
             key == DeskKey.V && ctrl && !alt && !shift && !focusInside -> if (somethingOpen) DeskAction.NONE else DeskAction.OPEN_PASTED_LINK
@@ -231,6 +274,8 @@ object DesktopKeys {
             }
             (key in FIND_KEYS && ctrl && !alt && !shift) || (key == DeskKey.SLASH && !focusInside && !alt && !ctrl) ->
                 if (somethingOpen) DeskAction.NONE else DeskAction.FIND
+            key in SWITCH_KEYS && ctrl && !alt && !shift -> if (somethingOpen) DeskAction.NONE else DeskAction.QUICK_SWITCH
+            key == DeskKey.P && ctrl && !alt && shift -> if (somethingOpen) DeskAction.NONE else DeskAction.COMMAND_PALETTE
             ctrl && !alt && !shift && !focusInside && (key == DeskKey.LEFT || key == DeskKey.RIGHT) -> when {
                 covered -> DeskAction.NONE
                 (key == DeskKey.RIGHT) != rtl -> DeskAction.NEXT_COLUMN
@@ -247,6 +292,7 @@ object DesktopKeys {
                 else -> DeskAction.MOVE_ROW_DOWN
             }
             key == DeskKey.C && ctrl && shift && !alt && !focusInside -> if (covered) DeskAction.NONE else DeskAction.COPY_POST_LINK
+            key == DeskKey.ENTER && !alt && !focusInside && ctrl != shift -> if (covered || focusHeld) DeskAction.NONE else DeskAction.POST_IN_WINDOW
             focusInside || alt || ctrl -> DeskAction.NONE
             (key == DeskKey.MENU && !shift) || (key == DeskKey.F10 && shift) -> if (covered) DeskAction.NONE else DeskAction.POST_MENU
             key in POST_KEYS && !shift -> when {
@@ -295,6 +341,13 @@ object DesktopKeys {
     }
 
     /**
+     * The Tab [step] still being taken once the window's focus is
+     * [windowFocused]: none when the window lost it, as Tab's release then
+     * goes to another window and would never end the step.
+     */
+    fun tabStepKept(step: TabStep?, windowFocused: Boolean): TabStep? = step.takeIf { windowFocused }
+
+    /**
      * Whether what has the focus inside the page ([focusInside]) keeps the
      * keys from [action]: a field being typed in ([typing]), or anything the
      * keyboard moved the focus to (Tab), where Space and Enter press it. A
@@ -304,6 +357,13 @@ object DesktopKeys {
      * browser, where only a field keeps the keys after a click.
      */
     fun keysInside(focusInside: Boolean, typing: Boolean, clicked: Boolean): Boolean = focusInside && (typing || !clicked)
+
+    /**
+     * Whether the window does [action] itself while an overlay may hold the
+     * keys ([overlayHolds]: the media viewer, a video full screen, the rail's
+     * menu): then only Ctrl+Q; Esc, Tab, F6 and the rest are the overlay's.
+     */
+    fun windowActs(action: DeskAction, overlayHolds: Boolean): Boolean = !overlayHolds || action == DeskAction.LEAVE_APP
 
     /**
      * Whether the scrolling [action] goes first to the control the mouse
@@ -317,6 +377,21 @@ object DesktopKeys {
     fun controlFirst(action: DeskAction, focusHeld: Boolean, wholePage: Boolean): Boolean =
         focusHeld && wholePage && action in PAGE_SCROLLS
 
+    /**
+     * Whether [action], a reading key's, goes first to a place that answers
+     * its own keys ([DesktopActions.ownKeysPlace]: a plugin's grid) while the
+     * keys go to it: the moves through a list, the turns, and what the keys
+     * do to the post they are on. Esc, Tab, the F keys and everything with
+     * Ctrl or Alt stay the window's.
+     */
+    fun ownKeysFirst(action: DeskAction): Boolean = action in PAGE_SCROLLS || action in OWN_KEYS_TOO
+
+    private val OWN_KEYS_TOO = setOf(
+        DeskAction.NEXT_ITEM, DeskAction.PREVIOUS_ITEM, DeskAction.NEXT_PAGE, DeskAction.PREVIOUS_PAGE,
+        DeskAction.OPEN_POST, DeskAction.POST_MENU, DeskAction.LIKE_POST, DeskAction.SAVE_POST,
+        DeskAction.POST_AUTHOR, DeskAction.POST_MEDIA, DeskAction.TRANSLATE_POST,
+    )
+
     private val PAGE_SCROLLS = setOf(
         DeskAction.LINE_UP, DeskAction.LINE_DOWN, DeskAction.SCREEN_UP, DeskAction.SCREEN_DOWN, DeskAction.TO_TOP, DeskAction.TO_END,
     )
@@ -328,10 +403,17 @@ object DesktopKeys {
         DeskKey.O to DeskAction.OPEN_POST,
         DeskKey.L to DeskAction.LIKE_POST,
         DeskKey.B to DeskAction.SAVE_POST,
+        DeskKey.U to DeskAction.POST_AUTHOR,
+        DeskKey.M to DeskAction.POST_MEDIA,
+        DeskKey.V to DeskAction.POST_MEDIA,
+        DeskKey.T to DeskAction.TRANSLATE_POST,
     )
 
-    /** The letters Ctrl takes to the search: F as a desktop app's find, K and L as a browser's search and address bar. */
-    private val FIND_KEYS = setOf(DeskKey.K, DeskKey.L)
+    /** The letter Ctrl takes to the search, besides F as a desktop app's find: L as a browser's address bar. */
+    private val FIND_KEYS = setOf(DeskKey.L)
+
+    /** The letters Ctrl takes to the quick switcher: P as an editor's, K as a chat app's. */
+    private val SWITCH_KEYS = setOf(DeskKey.P, DeskKey.K)
 
     private val TAB_KEYS = setOf(DeskKey.TAB, DeskKey.PAGE_UP, DeskKey.PAGE_DOWN)
 
@@ -370,17 +452,14 @@ object DesktopKeys {
     /**
      * The text size [scale] after [action], kept in [range] (the setting's)
      * and on the slider's steps; [scale] itself for any other action. Reset
-     * is the system's own size, which the slider goes a little under.
+     * is the size the range starts at, the system's.
      */
     fun textScaled(scale: Double, action: DeskAction, range: ClosedFloatingPointRange<Double>): Double = when (action) {
         DeskAction.TEXT_BIGGER -> stepped(scale + TEXT_STEP).coerceIn(range)
         DeskAction.TEXT_SMALLER -> stepped(scale - TEXT_STEP).coerceIn(range)
-        DeskAction.TEXT_RESET -> SYSTEM_TEXT.coerceIn(range)
+        DeskAction.TEXT_RESET -> range.start
         else -> scale
     }
-
-    /** The system's own text size, which the reader's is set beside. */
-    private const val SYSTEM_TEXT = 1.0
 
     /** On a step, in hundredths as the slider keeps it (1.15, not 1.1500000000000001). */
     private fun stepped(scale: Double): Double = kotlin.math.round(scale / TEXT_STEP) * (TEXT_STEP * 100).toInt() / 100.0
@@ -491,11 +570,13 @@ object DesktopKeys {
      * or its start, steps to the next drawn post, or the one before, so every
      * post there is reached one by one while the list moves as far as it can.
      * Null where there is nowhere to go: the mark stays. Without a mark, the
-     * step goes from the list's place ([itemStep]).
+     * step goes from the list's place ([itemStep]), except that j in a list
+     * still at its start marks its first post ([firstPost]) rather than pass
+     * it by, as nothing in it has been read yet.
      */
     fun keyStep(shown: List<ShownItem>, count: Int, tops: List<Int>, marked: Int?, forward: Boolean): KeyStep? {
         val item = itemStep(shown, count, forward)?.let { (index, offset) -> KeyStep.ToItem(index, offset) }
-        val top = marked?.let(tops::getOrNull) ?: return item
+        val top = marked?.let(tops::getOrNull) ?: return (if (forward) firstPost(shown, tops) else null) ?: item
         val items = shown.sortedBy { it.index }
         val line = pinnedOf(items)?.let { it.offset + it.size } ?: 0
         val target = tops.withIndex().let { all ->
@@ -511,6 +592,21 @@ object DesktopKeys {
         // An item step that would take the mark back the way it came (the list at its end) is none.
         if (!atLine && home != null && (if (forward) item.index <= home else item.index >= home)) return null
         return item
+    }
+
+    /**
+     * The first post of a list at its start (its first item in view, not
+     * scrolled into), among those drawn at [tops], and how far the list moves
+     * to bring it to the line under any pinned header; null where the list
+     * has been scrolled, or shows no post.
+     */
+    fun firstPost(shown: List<ShownItem>, tops: List<Int>): KeyStep.ToPost? {
+        val items = shown.sortedBy { it.index }
+        val first = items.firstOrNull() ?: return null
+        if (first.index != 0 || first.offset < -SLACK) return null
+        val line = pinnedOf(items)?.let { it.offset + it.size } ?: 0
+        val post = tops.withIndex().filter { it.value >= line - SLACK }.minByOrNull { it.value } ?: return null
+        return KeyStep.ToPost(post.index, post.value - line)
     }
 
     /**
@@ -599,9 +695,14 @@ object DesktopKeys {
     fun closesWindow(key: DeskKey, alt: Boolean, ctrl: Boolean, shift: Boolean, action: DeskAction): Boolean =
         action == DeskAction.NONE && !alt && !shift && ((key == DeskKey.ESCAPE && !ctrl) || (key == DeskKey.W && ctrl))
 
-    /** The mouse's back button: as the keys, but on the first screen it closes the app, as XTA's goes back from Home. */
-    fun mouseBack(canGoBack: Boolean, somethingOpen: Boolean): DeskAction =
-        back(canGoBack, somethingOpen).takeIf { it != DeskAction.NONE } ?: DeskAction.LEAVE_APP
+    /**
+     * The mouse's back button: as the keys, and where they would do nothing
+     * (a first screen, such as a page of the sidebar) it goes to Home's start
+     * page, as Alt+Home does; a click too many never quits, which is Ctrl+Q's.
+     * A window of the app's own beside the main one ([ownWindow]) closes instead.
+     */
+    fun mouseBack(canGoBack: Boolean, somethingOpen: Boolean, ownWindow: Boolean = false): DeskAction =
+        back(canGoBack, somethingOpen).takeIf { it != DeskAction.NONE } ?: if (ownWindow) DeskAction.LEAVE_APP else DeskAction.GO_HOME
 
     /**
      * The column of [count] that Ctrl+← or Ctrl+→ ([by] -1 or 1) gives the

@@ -31,6 +31,7 @@
     <string name="error_not_found">Nie znaleziono tej galerii</string>
     <string name="error_response">Strona zwróciła coś nieoczekiwanego</string>
     <string name="error_ban">Strona tymczasowo zablokowała ten adres IP</string>
+    <string name="error_ban_until">Strona tymczasowo zablokowała ten adres IP. XTA nie wczyta z niej żadnej strony do %1$s</string>
     <string name="rating">Ocena %1$s</string>
     <plurals name="pages">
         <item quantity="one">%1$d strona</item>

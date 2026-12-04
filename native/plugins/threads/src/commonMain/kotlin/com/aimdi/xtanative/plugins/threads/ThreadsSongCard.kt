@@ -16,13 +16,18 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.KeyboardArrowDown
+import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,7 +35,10 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -56,6 +64,7 @@ import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.media.rememberContinuityPlayers
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.plugins.onContextClick
+import com.aimdi.xtanative.ui.plugins.pluginEdgeColor
 import com.aimdi.xtanative.ui.plugins.pluginString
 import kotlinx.coroutines.isActive
 
@@ -77,16 +86,18 @@ internal fun ThreadsSongCard(app: ThreadsApp, post: ThreadsPost, focal: Boolean,
     val key = post.id
     val players = rememberContinuityPlayers()
     val turn by app.songs.turn.collectAsState()
+    val songProgress by app.songs.progress.collectAsState()
+    val active = turn.key == key
     val playing = turn.plays(key)
     val offers = ThreadsSongRules.offersPlay(music, players != null)
     val focused = LocalWindowInfo.current.isWindowFocused
     LaunchedEffect(focused) { if (!focused) app.songs.pause(key) }
     DisposableEffect(key) { onDispose { app.songs.stop(key) } }
     val press = { players?.let { app.songs.press(key, music, it) } ?: Unit }
-    val openPage = music.pageUrl?.let { url -> { app.host.openLink(url) } }
+    val openPage: () -> Unit = { app.host.openLink(music.pageUrl ?: music.searchUrl()) }
     SongCard(
         music,
-        SongCardState(playing = playing, offers = offers, failed = turn.failed(key)),
+        SongCardState(playing = playing, offers = offers, failed = turn.failed(key), progress = if (active) songProgress else 0f),
         focal,
         modifier.onGloballyPositioned { if (it.boundsInWindow().height <= 0f) app.songs.pause(key) },
         press,
@@ -94,8 +105,8 @@ internal fun ThreadsSongCard(app: ThreadsApp, post: ThreadsPost, focal: Boolean,
     )
 }
 
-/** What a song's card shows besides its song: whether it plays, whether it has a button, and whether its file failed. */
-internal data class SongCardState(val playing: Boolean = false, val offers: Boolean = false, val failed: Boolean = false)
+/** What a song's card shows besides its song: whether it plays, whether it has a button, whether its file failed, and its preview progress. */
+internal data class SongCardState(val playing: Boolean = false, val offers: Boolean = false, val failed: Boolean = false, val progress: Float = 0f)
 
 /** The song's card as drawn ([ThreadsSongCard] keeps its state): a tap is [onPress] where it [SongCardState.offers] play, a long press [onPage]. */
 @OptIn(ExperimentalFoundationApi::class)
@@ -103,6 +114,7 @@ internal data class SongCardState(val playing: Boolean = false, val offers: Bool
 internal fun SongCard(music: ThreadsMusic, state: SongCardState, focal: Boolean, modifier: Modifier, onPress: () -> Unit, onPage: (() -> Unit)?) {
     val label = ThreadsSongRules.label(music, state.playing, currentLanguage())
     val unavailable = pluginString(Strings.song_unavailable)
+    val pageLabel = pluginString(if (music.pageUrl != null) Strings.song_open_page else Strings.song_search)
     val said = listOfNotNull(
         pluginString(Strings.music) + ": " + music.line,
         pluginString(Strings.song_explicit).takeIf { music.explicit },
@@ -110,55 +122,103 @@ internal fun SongCard(music: ThreadsMusic, state: SongCardState, focal: Boolean,
     ).joinToString(", ")
     val cover = if (focal) 96.dp else 72.dp
     val shape = RoundedCornerShape(14.dp)
+    var lyricsOpen by rememberSaveable(music.title, music.artist) { mutableStateOf(false) }
     val actions = when {
         state.offers -> Modifier.then(onPage?.let { Modifier.onContextClick(it) } ?: Modifier).combinedClickable(
             onClickLabel = label,
             onClick = onPress,
-            onLongClickLabel = onPage?.let { pluginString(Strings.song_open_page) },
+            onLongClickLabel = onPage?.let { pageLabel },
             onLongClick = onPage,
         )
-        onPage != null -> Modifier.combinedClickable(onClickLabel = pluginString(Strings.song_open_page), onClick = onPage)
+        onPage != null -> Modifier.onContextClick(onPage).combinedClickable(onClickLabel = pageLabel, onClick = onPage)
         else -> Modifier
     }
-    Row(
+    Column(
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .border(1.dp, MaterialTheme.colorScheme.outlineVariant, shape)
-            .then(actions)
-            .semantics(mergeDescendants = true) { contentDescription = said }
-            .padding(10.dp),
-        verticalAlignment = Alignment.CenterVertically,
+            .border(1.dp, pluginEdgeColor(), shape),
     ) {
-        SongArt(music, cover, spinning = state.playing && !LocalReducedMotion.current)
-        Spacer(Modifier.width(12.dp))
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(
-                music.title,
-                style = if (focal) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-                fontWeight = FontWeight.Bold,
-                maxLines = 4,
-                overflow = TextOverflow.Ellipsis,
-            )
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                if (music.explicit) ExplicitMark()
-                music.artist?.let {
-                    Text(
-                        it,
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 2,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .then(actions)
+                .semantics(mergeDescendants = true) { contentDescription = said }
+                .padding(10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            SongArt(music, cover, spinning = state.playing && !LocalReducedMotion.current)
+            Spacer(Modifier.width(12.dp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    music.title,
+                    style = if (focal) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.Bold,
+                    maxLines = 4,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (music.explicit) ExplicitMark()
+                    val subtitle = listOfNotNull(music.artist, ThreadsSongRules.durationLabel(music.durationMs)).joinToString(" · ")
+                    if (subtitle.isNotEmpty()) {
+                        Text(
+                            subtitle,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+                if (state.failed) {
+                    Text(unavailable, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
-            if (state.failed) {
-                Text(unavailable, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (state.offers) {
+                Spacer(Modifier.width(8.dp))
+                PlayButton(state.playing, label, onPress)
             }
         }
-        if (state.offers) {
-            Spacer(Modifier.width(8.dp))
-            PlayButton(state.playing, label, onPress)
+        if (state.playing || state.progress > 0f) {
+            LinearProgressIndicator(
+                progress = { state.progress.coerceIn(0f, 1f) },
+                modifier = Modifier.fillMaxWidth().height(2.5.dp),
+                drawStopIndicator = {},
+            )
+        }
+        if (music.lyrics.isNotEmpty()) {
+            SongLyricsSection(music.lyrics, open = lyricsOpen, onToggle = { lyricsOpen = !lyricsOpen })
+        }
+    }
+}
+
+@Composable
+private fun SongLyricsSection(lines: List<String>, open: Boolean, onToggle: () -> Unit) {
+    val label = pluginString(if (open) Strings.song_hide_lyrics else Strings.song_lyrics)
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button, onClickLabel = label, onClick = onToggle)
+                .padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(label, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(
+                if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.size(18.dp),
+            )
+        }
+        if (open) {
+            Text(
+                lines.joinToString("\n"),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(start = 12.dp, end = 12.dp, bottom = 10.dp),
+            )
         }
     }
 }

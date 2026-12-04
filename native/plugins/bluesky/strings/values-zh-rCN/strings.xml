@@ -149,4 +149,7 @@
     <string name="in_home_feed_description">把你关注的 Bluesky 账号的帖子混入「关注」和「为你推荐」</string>
     <string name="media">媒体</string>
     <string name="search_more">加载更多结果</string>
+    <plurals name="accounts_failed">
+        <item quantity="other">有 %1$d 个账号无法加载</item>
+    </plurals>
 </resources>

@@ -52,7 +52,7 @@
     <string name="reader_speech_no_text">Oraindik ez dago irakurri beharreko testurik</string>
     <string name="reader_speech_voice_settings">Ahots-ezarpenak</string>
     <string name="reader_speech_unavailable">Gailu honek ez du ahots-motorrik</string>
-    <string name="reader_speech_no_engine">Ozen irakurtzeko ahots-motor bat behar da, eta mahaigaineko aplikazioak ez du bat ere.</string>
+    <string name="reader_speech_no_engine">Mahaigaineko aplikazioaren kopia honek ezin du ozen irakurri: ez dauka deskargatutako ahotsak exekutatzen dituen ahots-motorra. Bertsioaren artxiboak eta Arch paketeak badaukate.</string>
     <string name="reader_speech_voices_only">Mahaigaineko aplikazioak deskargatutako ahotsekin irakurtzen du ozen: deskargatu ahots bat irakurtzen duzun hizkuntza bakoitzeko.</string>
     <string name="reader_speech_no_voice">Deskargatutako ahotsik ezin du hau irakurri</string>
     <string name="reader_speech_sherpa_missing">Sherpa TTS oraindik ez dago instalatuta</string>
@@ -70,6 +70,7 @@
     <string name="reader_voices_use">Erabili deskargatutako ahotsa</string>
     <string name="reader_voices_use_description">Deskargatutako ahots batekin irakurtzen du artikuluaren hizkuntza hitz egiten badu; bestela, beheko motorra erabiltzen du.</string>
     <string name="reader_voices_note">Ahotsak GitHub-etik (k2-fsa/sherpa-onnx) deskargatzen dira, Deskargatu sakatzen duzunean bakarrik. Gailu honetan bertan exekutatzen dira osorik.</string>
+    <string name="reader_voices_note_desktop">Ahotsak GitHub-etik (k2-fsa/sherpa-onnx) deskargatzen dira, Deskargatu aukeran klik egiten duzunean bakarrik. Gailu honetan bertan exekutatzen dira osorik.</string>
     <string name="reader_voices_synthesis_missing">Bertsio honek ahotsak deskarga ditzake, baina oraindik ezin du haiekin irakurri. Bitartean, beheko ahots-motorrak irakurtzen du ozen.</string>
     <string name="reader_voice_licence">Lizentzia: %1$s</string>
     <string name="reader_voice_installing">Egiaztatzen eta deskonprimatzen…</string>

@@ -116,4 +116,7 @@
     <string name="add_to_group">그룹에 추가</string>
     <string name="in_home_feed">홈 타임라인에 표시</string>
     <string name="in_home_feed_description">팔로우한 Mastodon 계정의 게시물을 팔로잉과 추천에 함께 표시합니다</string>
+    <plurals name="accounts_failed">
+        <item quantity="other">계정 %1$d개를 불러오지 못했습니다</item>
+    </plurals>
 </resources>

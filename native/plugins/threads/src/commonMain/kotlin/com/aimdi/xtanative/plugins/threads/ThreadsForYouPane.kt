@@ -1,5 +1,7 @@
 package com.aimdi.xtanative.plugins.threads
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -10,11 +12,15 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Badge
+import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
@@ -25,15 +31,20 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.threads.ThreadsDiscovery
 import com.aimdi.xtanative.networks.threads.ThreadsFailure
 import com.aimdi.xtanative.networks.threads.ThreadsForYouState
+import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.plugins.EmptyPane
 import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
@@ -93,7 +104,13 @@ internal fun ThreadsForYouPane(app: ThreadsApp, frame: PluginFrame) {
 private fun ForYouList(app: ThreadsApp, frame: PluginFrame, read: ThreadsForYouState) {
     val followed by app.accounts.state.collectAsState()
     val options by app.options.collectAsState()
-    val state = remember(read, options) { read.copy(posts = options.unmuted(read.posts)) }
+    var content by rememberSaveable { mutableStateOf(ThreadsFeedContent.ALL) }
+    var filtering by remember { mutableStateOf(false) }
+    val unmuted = remember(read, options) { options.unmuted(read.posts) }
+    val filteredPosts = remember(unmuted, content) {
+        if (content == ThreadsFeedContent.ALL) unmuted else ThreadsFeedOptions(content = content).shown(unmuted)
+    }
+    val state = remember(read, filteredPosts) { read.copy(posts = filteredPosts) }
     val followedTopics by app.topics.state.collectAsState()
     val people = remember(state.posts, followed) { ThreadsDiscovery.peopleToFollow(state.posts, { ThreadsAccounts.follows(followed, it) }) }
     val topics = remember(state.posts, followedTopics) { app.discoveredTopics() }
@@ -108,20 +125,54 @@ private fun ForYouList(app: ThreadsApp, frame: PluginFrame, read: ThreadsForYouS
     ReadsMoreNearTheEnd(app, list, rows.size)
     StartsAnewAtTheTop(list, state.readAt)
     AsksSuggestionsWhenReached(app, list, hasRow = rows.any { it is ThreadsForYouRow.People })
-    ForYouRefreshable(app, frame, state, list) {
-        items(rows, key = { it.key }, contentType = { it::class }) { row ->
-            when (row) {
-                is ThreadsForYouRow.SessionNotice -> SessionNotice(app, row.problem)
-                ThreadsForYouRow.PublicNote -> NoteText(pluginString(Strings.for_you_public), Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
-                is ThreadsForYouRow.Post -> ThreadsPostCard(app, row.post)
-                is ThreadsForYouRow.People -> ForYouPeople(app, row.people)
-                is ThreadsForYouRow.Topics -> TopicStrip(app, row.topics)
-                ThreadsForYouRow.LoadingMore -> LoadingRow()
-                is ThreadsForYouRow.MoreProblem -> RetryRow(pluginString(ThreadsFailures.forYou(row.problem)), onRetry = app::retryMoreForYou)
-                ThreadsForYouRow.End -> NoteText(pluginString(Strings.for_you_end), Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 28.dp))
+    Column(Modifier.fillMaxSize()) {
+        Row(Modifier.fillMaxWidth().padding(end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.weight(1f)) { ContentFilterStrip(content) { content = it } }
+            val mutedCount = listOf(options.activeMutedWords().isNotEmpty(), options.mutedAccounts.isNotEmpty()).count { it }
+            IconTip(pluginString(Strings.filters)) {
+                IconButton(onClick = { filtering = true }) {
+                    BadgedBox(badge = { if (mutedCount > 0) Badge { Text("$mutedCount") } }) {
+                        Icon(PostIcons.Tune, contentDescription = pluginString(Strings.filters), modifier = Modifier.size(18.dp))
+                    }
+                }
+            }
+        }
+        if (filteredPosts.isEmpty()) {
+            ForYouRefreshable(app, frame, state, list) {
+                item(key = "filtered") {
+                    EmptyPane(PostIcons.Tune, pluginString(Strings.empty_filter)) {
+                        if (content != ThreadsFeedContent.ALL) {
+                            TextButton(onClick = { content = ThreadsFeedContent.ALL }) {
+                                Icon(Icons.Filled.Clear, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Text(pluginString(Strings.reset_filters), modifier = Modifier.padding(start = 8.dp))
+                            }
+                        } else {
+                            TextButton(onClick = { filtering = true }) {
+                                Icon(PostIcons.Tune, contentDescription = null, modifier = Modifier.size(18.dp))
+                                Text(pluginString(Strings.filters), modifier = Modifier.padding(start = 8.dp))
+                            }
+                        }
+                    }
+                }
+            }
+        } else {
+            ForYouRefreshable(app, frame, state, list) {
+                items(rows, key = { it.key }, contentType = { it::class }) { row ->
+                    when (row) {
+                        is ThreadsForYouRow.SessionNotice -> SessionNotice(app, row.problem)
+                        ThreadsForYouRow.PublicNote -> NoteText(pluginString(Strings.for_you_public), Modifier.padding(horizontal = 16.dp, vertical = 10.dp))
+                        is ThreadsForYouRow.Post -> ThreadsPostCard(app, row.post)
+                        is ThreadsForYouRow.People -> ForYouPeople(app, row.people)
+                        is ThreadsForYouRow.Topics -> TopicStrip(app, row.topics)
+                        ThreadsForYouRow.LoadingMore -> LoadingRow()
+                        is ThreadsForYouRow.MoreProblem -> RetryRow(pluginString(ThreadsFailures.forYou(row.problem)), onRetry = app::retryMoreForYou)
+                        ThreadsForYouRow.End -> NoteText(pluginString(Strings.for_you_end), Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 28.dp))
+                    }
+                }
             }
         }
     }
+    if (filtering) FilterSheet(app, onDismiss = { filtering = false }, mutedOnly = true)
 }
 
 

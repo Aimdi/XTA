@@ -7,7 +7,6 @@
     <string name="groups_ai_fallback">AI could not provide a usable result. Showing local suggestions.</string>
     <string name="groups_antennas">Antennas</string>
     <string name="groups_are_you_sure">Are you sure?</string>
-    <string name="groups_batch_progress">Batches checked: %1$d/%2$d</string>
     <string name="groups_broken_found">These accounts no longer exist:</string>
     <string name="groups_catch_up_end">That's everything since you last read this feed.</string>
     <string name="groups_catch_up_incomplete">You've reached posts you had already read, but the feed could not load everything in between — there may be more above this point.</string>
@@ -24,6 +23,7 @@
     <string name="groups_columns">Columns</string>
     <string name="groups_combine_clear">Clear</string>
     <string name="groups_combine_hint">Hold a group to read it alongside this one</string>
+    <string name="groups_combine_hint_desktop">Right-click a group to read it alongside this one</string>
     <string name="groups_combined_count">Reading %1$d more alongside</string>
     <string name="groups_compact">Compact</string>
     <string name="groups_content_default">Default</string>
@@ -40,6 +40,7 @@
     <string name="groups_deck_pin">Pin to deck</string>
     <string name="groups_deck_unpin">Unpin from deck</string>
     <string name="groups_delete">Delete</string>
+    <string name="groups_edit">Edit group</string>
     <string name="groups_delete_confirm">Are you sure you want to delete the subscription group %1$s?</string>
     <string name="groups_engagement">Engagement</string>
     <string name="groups_engagement_description">Hide posts that have fewer likes or reposts than you choose.</string>
@@ -114,6 +115,7 @@
     <string name="groups_no_results">No results</string>
     <string name="groups_no_subscriptions">No subscriptions. Try searching or importing some!</string>
     <string name="groups_none_description">Groups let you mix subscriptions into custom feeds. Long-press a group to edit it.</string>
+    <string name="groups_none_description_desktop">Groups let you mix subscriptions into custom feeds. Right-click a group to edit it.</string>
     <string name="groups_none_yet">No groups yet</string>
     <string name="groups_not_all_posts">Note: Due to a X limitation, not all posts may be included</string>
     <string name="groups_ok">OK</string>
@@ -152,6 +154,7 @@
     <string name="groups_sheet_search_or_create">Search or create</string>
     <string name="groups_show_in_main_feed">Show in main feed</string>
     <string name="groups_skip">Skip</string>
+    <string name="groups_some_not_loaded">Not all posts could be loaded</string>
     <string name="groups_some_unchecked">Some accounts could not be checked and were kept.</string>
     <string name="groups_sort_ai">Sort with AI</string>
     <string name="groups_sort_ai_note">Sorted with your AI provider.</string>
@@ -173,7 +176,7 @@
     <string name="groups_subscriptions">Subscriptions</string>
     <string name="groups_switch_group">Switch group</string>
     <string name="groups_threshold_off">Off</string>
-    <string name="groups_toggle_all">Toggle All</string>
+    <string name="groups_toggle_all">Toggle all</string>
     <string name="groups_unable_to_import">Unable to import</string>
     <string name="groups_undo">Undo</string>
     <string name="groups_unmark_nsfw">Unmark NSFW</string>

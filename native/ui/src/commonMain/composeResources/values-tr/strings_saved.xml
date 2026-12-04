@@ -54,7 +54,7 @@
     <string name="saved_empty_folder">Bu klasör boş</string>
     <string name="saved_empty_notes">Henüz not yok. Yedekleme veya senkron yapmadıkça bu cihazdan çıkmazlar.</string>
     <string name="saved_note_button">Not</string>
-    <string name="saved_add_note">Bu kaydedilen gönderiye not ekle</string>
+    <string name="saved_add_note">Bu gönderiye not ekle</string>
     <string name="saved_edit_note">Notu düzenle</string>
     <string name="saved_new_note">Yeni not</string>
     <string name="saved_too_large">Kaydedilen bu tweet, yüklenemeyecek kadar büyük olduğu için görüntülenemedi. Lütfen bunu geliştiricilere bildirin.</string>
@@ -122,7 +122,7 @@
     <string name="saved_no_media_file">İndirilemiyor. Bu medya yalnızca XTA'ın henüz indiremediği bir akış olarak mevcut olabilir.</string>
     <string name="saved_open_in_browser">Tarayıcıda aç</string>
     <string name="saved_ok">TAMAM</string>
-    <string name="saved_something_wrong">Hop! Bir şeyler ters gitti 🥲</string>
+    <string name="saved_something_wrong">Bir şeyler ters gitti</string>
     <string name="archive_tags">Etiketler</string>
     <string name="archive_extract">Ekran görüntüsünden metin çıkar</string>
     <string name="archive_extract_notice">Seçilen PNG veya JPEG, yapılandırdığınız yapay zekâ modeliyle %1$s adresine gönderilecek. Çıkarılan metin hata içerebilir.</string>
@@ -139,6 +139,7 @@
     <string name="offline_storage_limit">Çevrimdışı depolama %1$s ile sınırlıdır. Büyük dosyalar veya desteklenmeyen akışlar kullanılamayabilir.</string>
     <string name="offline_storage_error">Çevrimdışı depolama okunamadı veya güncellenemedi. Kullanılabilir depolama alanını kontrol edip tekrar deneyin.</string>
     <string name="offline_empty">Burada bulmak için makaleleri veya kayıtlı gönderilerin medyalarını çevrimdışı saklayın.</string>
+    <string name="offline_empty_title">Henüz çevrimdışı saklanan bir şey yok</string>
     <string name="offline_remove">Çevrimdışı kopyayı kaldır</string>
     <string name="offline_available">Çevrimdışı kullanılabilir</string>
     <string name="offline_partial">Kısmen çevrimdışı kullanılabilir</string>
@@ -154,6 +155,7 @@
     <string name="downloads_clear_finished">Tamamlanan indirme geçmişini temizle</string>
     <string name="downloads_history_unavailable">İndirme geçmişi kaydedilemedi. Kullanılabilir depolama alanını kontrol edip tekrar deneyin.</string>
     <string name="downloads_empty">İndirilen dosyalarınız burada görünecek. Başlamak için bir gönderideki medyayı kaydedin.</string>
+    <string name="downloads_empty_title">Henüz indirme yok</string>
     <string name="downloads_progress">%1$s / %2$s</string>
     <string name="downloads_retry_hint">Bağlantınızı ve indirme klasörünü kontrol edip tekrar deneyin.</string>
     <string name="downloads_open_file">Dosyayı aç</string>
@@ -168,7 +170,17 @@
     <string name="saved_media_status">Medya kaydedilemiyor. Twitter %1$d durumuyla döndü</string>
     <string name="downloads_cancelled">İptal edildi</string>
     <string name="downloads_interrupted">Kesildi · Devam etmek için yeniden deneyin</string>
+    <string name="downloads_interrupted_desktop">Kesildi · Devam etmek için Yeniden dene'ye tıklayın</string>
     <string name="downloads_batch">Kaydedilen dosyalar: %1$d / %2$d</string>
     <string name="downloads_saved_to">%1$s klasörüne kaydedildi</string>
     <string name="set_a_download_folder_to_auto_download">Otomatik indirmek için Ayarlar &gt; Medya bölümünde bir indirme klasörü belirleyin.</string>
+    <string name="saved_export_folder">Klasörü dışa aktar</string>
+    <string name="history_title">Geçmiş</string>
+    <string name="history_clear">Geçmişi temizle</string>
+    <string name="history_clear_ask">Tüm geçmiş temizlensin mi?</string>
+    <string name="history_empty">Açtığınız gönderiler ve profiller burada listelenir</string>
+    <string name="history_keep">Geçmiş tut</string>
+    <string name="history_keep_description">Açılan en fazla 500 gönderi ve profil, yalnızca bu cihazda: asla yedeklenmez veya eşitlenmez.</string>
+    <string name="history_remove">Geçmişten kaldır</string>
+    <string name="history_search">Geçmişte ara</string>
 </resources>

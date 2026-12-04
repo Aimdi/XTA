@@ -14,7 +14,6 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 
 /** The shared listing cache, the merged following feed and the gallery loader, as XTA's reddit_listing_cache_test and reddit_gallery_loader_test hold them. */
@@ -231,24 +230,6 @@ class RedditFeedsTest {
     }
 
     @Test
-    fun theCommunitiesAreReadAFewAtATimeAndAllOfThemAnswer() = runBlocking {
-        val reading = AtomicInteger()
-        val most = AtomicInteger()
-        val names = List(8) { "sub$it" }
-        val http = FakeReddit { asked ->
-            most.accumulateAndGet(reading.incrementAndGet(), ::maxOf)
-            delay(30)
-            reading.decrementAndGet()
-            val name = asked.url.pathSegments[1]
-            page(listingBody(children = post(name, "p$name", at = 1_769_000_000L - names.indexOf(name))))
-        }
-        val posts = RedditFollowingFeed(RedditClient(http)).posts(names, session = signedIn)
-
-        assertEquals(names, posts.map { it.subreddit }, "every community, newest first")
-        assertEquals(RedditFollowingFeed.AT_ONCE, most.get(), "never the burst Reddit throttles")
-    }
-
-    @Test
     fun aReadThatFailedForEveryCommunityIsReadAgainByTheRetry(): Unit = runBlocking {
         val none = Communities(emptyMap(), failing = setOf("gone", "private"))
         assertFailsWith<NetworkRequestException> { none.feed.posts(listOf("gone", "private"), session = signedIn) }
@@ -268,19 +249,6 @@ class RedditFeedsTest {
 
         assertEquals(429, failure.code, "the failure that says when, not the first")
         assertNotNull(failure.retryAt)
-    }
-
-    @Test
-    fun whenToComeBackIsReadFromEitherHeaderOnlyForAThrottleAndNeverPastRedditsPeriod() {
-        val at = 1_700_000_000_000L
-        assertEquals(Instant.ofEpochMilli(at + 30_000), redditRetryAt(429, "30", null, at))
-        assertEquals(Instant.ofEpochMilli(at + 12_500), redditRetryAt(429, null, " 12.5 ", at))
-        assertEquals(Instant.ofEpochMilli(at + 30_000), redditRetryAt(429, "30", "400", at), "retry-after is the answer to this request")
-        assertEquals(Instant.ofEpochMilli(at + 45_000), redditRetryAt(429, "soon", "45", at))
-        assertEquals(Instant.ofEpochMilli(at + 600_000), redditRetryAt(429, "86400", null, at))
-        assertNull(redditRetryAt(429, null, null, at), "nothing said: nothing to wait for")
-        assertNull(redditRetryAt(429, "-5", "later", at))
-        assertNull(redditRetryAt(403, "30", "30", at), "a refusal is not a throttle")
     }
 
     @Test
@@ -372,11 +340,12 @@ class RedditFeedsTest {
     /** A loader whose answers per permalink are scripted call by call, counting what it was asked. */
     private class Scripted(val script: Map<String, List<List<String>>>) {
         val asked = HashMap<String, Int>()
+        var now = 1_000_000L
         val loader = RedditGalleryLoader(fetch = { permalink ->
             val n = synchronized(asked) { asked.merge(permalink, 1, Int::plus)!! }
             val answers = script[permalink] ?: listOf(emptyList())
             answers[(n - 1).coerceAtMost(answers.size - 1)]
-        })
+        }, clock = { now })
     }
 
     @Test
@@ -393,11 +362,17 @@ class RedditFeedsTest {
     fun anEmptyAnswerIsAskedAgainAndCanRecoverButNotForever() = runBlocking {
         val recovering = Scripted(mapOf("/p/a" to listOf(emptyList(), two)))
         assertTrue(recovering.loader.images("/p/a").isEmpty())
+        assertTrue(recovering.loader.images("/p/a").isEmpty(), "not asked again on the next draw of the card")
+        assertEquals(1, recovering.asked["/p/a"])
+        recovering.now += RedditGalleryLoader.EMPTY_RETRY_AFTER_MILLIS
         assertEquals(two, recovering.loader.images("/p/a"))
         assertEquals(2, recovering.asked["/p/a"])
 
         val plain = Scripted(mapOf("/p/plain" to listOf(emptyList())))
-        repeat(10) { plain.loader.images("/p/plain") }
+        repeat(10) {
+            plain.loader.images("/p/plain")
+            plain.now += RedditGalleryLoader.EMPTY_RETRY_AFTER_MILLIS
+        }
         assertEquals(RedditGalleryLoader.EMPTY_RETRIES, plain.asked["/p/plain"], "more than once, far fewer than every scroll-past")
     }
 

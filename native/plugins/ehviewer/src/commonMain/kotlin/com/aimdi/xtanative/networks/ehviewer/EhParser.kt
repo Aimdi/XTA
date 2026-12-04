@@ -40,6 +40,9 @@ object EhParser {
     private val spaces = Regex("""\s+""")
     private val lineEnds = Regex("""\s+\n""")
     private val runs = Regex("""[ \t]{2,}""")
+    private val banExpiry = Regex("""ban expires in ([^.<]*)""", RegexOption.IGNORE_CASE)
+    private val banPart = Regex("""(\d+)\s*(day|hour|minute|second)s?""", RegexOption.IGNORE_CASE)
+    private val banUnits = mapOf("day" to 86_400_000L, "hour" to 3_600_000L, "minute" to 60_000L, "second" to 1_000L)
     private val banned = Regex("""your ip (?:address )?has been temporarily banned|this ip address has been banned""", RegexOption.IGNORE_CASE)
     private val listTagClasses = setOf("gt", "gtl", "gtw")
     private val sizeUnits = mapOf("B" to 1L, "KiB" to 1024L, "MiB" to 1024L * 1024, "GiB" to 1024L * 1024 * 1024)
@@ -299,6 +302,17 @@ object EhParser {
      * "address") never matched, or XTA's other phrase.
      */
     fun isBanned(body: String): Boolean = banned.containsMatchIn(body)
+
+    /**
+     * How long the ban page says the ban still runs ("The ban expires in 59
+     * minutes and 49 seconds", or days and hours), in milliseconds; null when
+     * it names no time.
+     */
+    fun banRemainingMillis(body: String): Long? {
+        val after = banExpiry.find(body)?.groupValues?.get(1) ?: return null
+        val parts = banPart.findAll(after).map { it.groupValues[1].toLong() * banUnits.getValue(it.groupValues[2].lowercase()) }.toList()
+        return parts.takeIf { it.isNotEmpty() }?.sum()?.takeIf { it > 0 }
+    }
 
     /** The site's content warning, which offers to view the gallery once (`?nw=session`) or never warn again (`?nw=always`). */
     fun isContentWarning(html: String): Boolean =

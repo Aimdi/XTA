@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">Zuretzat</string>
     <string name="home_search_in">Bilatu %1$s(e)n</string>
     <string name="home_open_menu">Ireki nabigazio-menua</string>
     <string name="home_add_timeline">Gehitu denbora-lerroa</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Deskargak</string>
     <string name="home_antennas">Antenak</string>
     <string name="home_deck">Zutabeak</string>
-    <string name="home_deck_empty">Ainguratu taldeak pantaila zabal batean elkarren ondoan ikusteko</string>
+    <string name="home_deck_empty">Gehitu zutabeak jarioak eta taldeak pantaila zabal batean elkarren ondoan ikusteko</string>
     <string name="home_deck_add">Gehitu zutabea</string>
     <string name="home_deck_move_left">Mugitu ezkerrera</string>
     <string name="home_deck_move_right">Mugitu eskuinera</string>
@@ -51,6 +52,7 @@
     <string name="home_filter_accounts_explained">Itzali tasa-mugetarako bakarrik gordetzen dituzun erreserba-kontuak. Zuretzat piztuta dauden kontuen hasierako kronologiak biltzen ditu; Jarraitzen tokiko harpidetzak erabiltzen jarraitzen du, baina itzalitakoak saltatzen ditu eskuratzean. Iruzkinek eta profilek edozein kontu erabil dezakete behar izanez gero.</string>
     <string name="home_filter_groups_explained">Desaktibatu talde bat kideak Jarraitzen ataletik ezkutatzeko. Taldearen fitxa geratzen da. Haien argitalpenak Zuretzat ataletik ere kentzen dira.</string>
     <string name="home_filter_only_hint">Sakatu luze bat hori bakarrik aktibo uzteko.</string>
+    <string name="home_filter_only_hint_desktop">Egin eskuineko klik bati hori bakarrik aktibo uzteko.</string>
     <string name="home_filter_keep_one">Gutxienez kontu bat piztuta utzi behar da</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">Dena</string>
@@ -88,4 +90,24 @@
     <string name="home_plugin_settings">%1$s ezarpenak</string>
     <string name="home_switch_account">Aldatu kontua</string>
     <string name="home_unread_count">Irakurri gabeak: %1$d</string>
+    <string name="home_mark_all_read">Markatu dena irakurrita</string>
+    <string name="home_deck_width_same">Beste zutabeen berdina</string>
+    <string name="home_deck_show_unread">Erakutsi irakurri gabeen kopurua</string>
+    <string name="home_deck_profile">Kontu baten argitalpenak</string>
+    <string name="home_deck_add_to">Gehitu zutabeetara</string>
+    <string name="home_deck_show_in">Erakutsi zutabeetan</string>
+    <string name="home_deck_added">Zutabeetara gehitu da</string>
+    <string name="home_deck_layouts">Diseinuak</string>
+    <string name="home_deck_layout_save">Gorde uneko diseinua</string>
+    <string name="home_deck_layout_update">Eguneratu "%1$s"</string>
+    <string name="home_deck_layout_name">Diseinuaren izena</string>
+    <string name="home_deck_layout_saved">Diseinua gordeta: %1$s</string>
+    <string name="home_deck_layout_loaded">Diseinua kargatuta: %1$s</string>
+    <string name="home_deck_layout_empty">Oraindik ez dago gordetako diseinurik</string>
+    <string name="home_deck_refresh_all">Freskatu zutabe guztiak</string>
+    <string name="home_deck_scroll_top_all">Joan guztien goialdera</string>
+    <string name="home_deck_auto_refresh">Auto-freskatzea</string>
+    <string name="home_deck_auto_refresh_off">Desaktibatuta</string>
+    <string name="home_deck_auto_refresh_minutes">%1$d minuturo</string>
+    <string name="home_deck_clear_all">Garbitu zutabe guztiak</string>
 </resources>

@@ -70,7 +70,7 @@
     <string name="discover_community_created">Đã tạo %1$s</string>
     <string name="discover_community_members">Thành viên</string>
     <plurals name="discover_member_count">
-        <item quantity="other">%1$d thành viên</item>
+        <item quantity="other">%1$s thành viên</item>
     </plurals>
     <string name="discover_list_import_title">Nhập danh sách X làm nhóm</string>
     <string name="discover_list_import_intro">Để nhập danh sách X làm nhóm theo dõi, hãy nhập liên kết danh sách hoặc ID của nó bên dưới</string>
@@ -91,9 +91,12 @@
     <string name="discover_antenna_exclude">Từ cần loại trừ</string>
     <string name="discover_antenna_scope_search">Toàn bộ tìm kiếm</string>
     <string name="discover_antenna_scope_following">Chỉ tài khoản bạn theo dõi</string>
+    <string name="discover_antenna_about">Ăng-ten theo dõi trên X những từ bạn chọn và gom các bài đăng mới nhất nhắc đến chúng.</string>
+    <string name="discover_antenna_terms_hint">Phân tách các từ bằng dấu phẩy. Bài đăng sẽ hiện khi có bất kỳ từ nào được bao gồm và không có từ nào bị loại trừ.</string>
     <string name="discover_are_you_sure">Bạn có chắc không </string>
     <string name="discover_show_menu">Hiển thị menu</string>
     <string name="discover_no_posts_match">Không có bài đăng nào khớp với tìm kiếm của bạn</string>
     <string name="discover_trends_unable">Không thể tải xu hướng cho %1$s</string>
+    <string name="discover_trends_worldwide">Toàn cầu</string>
     <string name="discover_trends_none">Không có xu hướng nào được tải, có thể đây là lỗi</string>
 </resources>

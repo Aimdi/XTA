@@ -171,10 +171,41 @@ class EhPageResolverTest {
     }
 
     @Test
-    fun preloadsTheNextThreePagesAndTheOneBeforeInsideTheGallery() {
-        assertEquals(listOf(6, 7, 8, 4), EhPageResolver.preloadPages(5, 30))
-        assertEquals(listOf(2, 3, 4), EhPageResolver.preloadPages(1, 30))
+    fun preloadsTheNextTwoPagesAndTheOneBeforeInsideTheGallery() {
+        assertEquals(listOf(6, 7, 4), EhPageResolver.preloadPages(5, 30))
+        assertEquals(listOf(2, 3), EhPageResolver.preloadPages(1, 30))
         assertEquals(listOf(30, 28), EhPageResolver.preloadPages(29, 30))
+    }
+
+    @Test
+    fun theColumnFetchesOnlyThePagesNearTheOneItIsOn() {
+        assertEquals(listOf(4, 5, 6, 7), (1..30).filter { EhPageResolver.withinReach(it, current = 5) })
+        assertEquals(listOf(1, 2, 3), (1..30).filter { EhPageResolver.withinReach(it, current = 1) })
+    }
+
+    @Test
+    fun atMostTwoPagesLoadAtOnceHoweverManyAreAskedFor() = runBlocking<Unit> {
+        val site = EhFakeSite(total = 30, sheetSize = 30)
+        var loading = 0
+        var most = 0
+        val gate = Any()
+        val slow = object : com.aimdi.xtanative.core.x.http.XHttp by site {
+            override suspend fun get(url: okhttp3.HttpUrl, headers: Map<String, String>, followRedirects: Boolean): com.aimdi.xtanative.core.x.http.XResponse {
+                synchronized(gate) { loading++; most = maxOf(most, loading) }
+                try {
+                    kotlinx.coroutines.delay(20)
+                    return site.get(url, headers, followRedirects)
+                } finally {
+                    synchronized(gate) { loading-- }
+                }
+            }
+        }
+        coroutineScope {
+            val resolver = EhPageResolver(EhClient(slow), site.gallery, 30, pages(1, 30), scope = this)
+            (1..12).map { resolver.resolve(it) }.awaitAll()
+            resolver.close()
+        }
+        assertEquals(EhPageResolver.MAX_LOADS, most)
     }
 
     @Test

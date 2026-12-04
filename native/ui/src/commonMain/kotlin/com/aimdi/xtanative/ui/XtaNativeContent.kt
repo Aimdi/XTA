@@ -18,7 +18,6 @@ import com.aimdi.xtanative.data.plugins.AppPlugins
 import com.aimdi.xtanative.store.crash.CrashIssue
 import com.aimdi.xtanative.ui.common.FullPageError
 import com.aimdi.xtanative.ui.common.LocalOnline
-import com.aimdi.xtanative.ui.common.LocalProfileFilters
 import com.aimdi.xtanative.ui.common.LocalSessions
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
 import com.aimdi.xtanative.ui.common.LocalXClient
@@ -60,7 +59,6 @@ fun XtaNativeContent(graph: AppGraph, plugins: AppPlugins, window: SecondaryWind
         // The narrow parts, for what reads one or two of them rather than the whole graph.
         LocalSettingsStore provides graph.settings,
         LocalKeeper provides graph.keeper,
-        LocalProfileFilters provides graph.profileFilters,
         LocalOnline provides graph.online,
         LocalSessions provides graph.sessions,
         LocalXClient provides graph.client,
@@ -118,5 +116,14 @@ fun appImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(
     .build()
     .also(::trimImageCache)
 
-/** The pictures' client: [AppProxy]'s, built when the first picture loads. */
-private val pictureClient by lazy { AppProxy.client.newBuilder().dispatcher(Dispatcher()).build() }
+/**
+ * The pictures' client: [AppProxy]'s, built when the first picture loads. Nearly every picture of a feed comes
+ * from one host, where OkHttp's default of 5 calls at once left a screen of thumbnails and avatars queued behind
+ * each other; a few more at once (still a handful of streams on one HTTP/2 connection) fill a screen sooner.
+ */
+private val pictureClient by lazy {
+    AppProxy.client.newBuilder().dispatcher(Dispatcher().apply { maxRequestsPerHost = PICTURES_PER_HOST }).build()
+}
+
+/** How many pictures load from one host at once. */
+internal const val PICTURES_PER_HOST = 12

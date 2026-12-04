@@ -70,7 +70,7 @@
     <string name="discover_community_created">Dibuat %1$s</string>
     <string name="discover_community_members">Anggota</string>
     <plurals name="discover_member_count">
-        <item quantity="other">%1$d anggota</item>
+        <item quantity="other">%1$s anggota</item>
     </plurals>
     <string name="discover_list_import_title">Impor daftar X sebagai grup</string>
     <string name="discover_list_import_intro">Untuk mengimpor daftar X sebagai grup langganan, masukkan tautan daftar atau ID-nya di bawah</string>
@@ -91,9 +91,12 @@
     <string name="discover_antenna_exclude">Istilah yang dikecualikan</string>
     <string name="discover_antenna_scope_search">Seluruh pencarian</string>
     <string name="discover_antenna_scope_following">Hanya akun yang Anda ikuti</string>
+    <string name="discover_antenna_about">Antena memantau X untuk kata-kata yang Anda pilih dan mengumpulkan postingan terbaru yang menyebutkannya.</string>
+    <string name="discover_antenna_terms_hint">Pisahkan istilah dengan koma. Postingan muncul jika memuat salah satu istilah yang disertakan dan tidak memuat istilah yang dikecualikan.</string>
     <string name="discover_are_you_sure">Apakah Anda yakin?</string>
     <string name="discover_show_menu">Tampilkan menu</string>
     <string name="discover_no_posts_match">Tidak ada postingan yang cocok dengan pencarian Anda</string>
     <string name="discover_trends_unable">Tidak bisa memuat tren untuk %1$s</string>
+    <string name="discover_trends_worldwide">Seluruh dunia</string>
     <string name="discover_trends_none">Tidak ada tren yang dikembalikan. Ini tidak terduga! Mohon laporkan sebagai masalah, jika mungkin.</string>
 </resources>

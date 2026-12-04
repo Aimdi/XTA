@@ -38,7 +38,13 @@ import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.data.inFirstKinds
 import com.aimdi.xtanative.networks.NetworkFailure
 import com.aimdi.xtanative.networks.Page
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Warning
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.STATE_MARK
+import com.aimdi.xtanative.ui.common.StateActions
+import com.aimdi.xtanative.ui.common.StateFrame
+import com.aimdi.xtanative.ui.common.StateTitle
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.ReadFailureSheet
 import com.aimdi.xtanative.ui.common.ReadSource
@@ -90,14 +96,12 @@ fun networkProblemText(problem: Problem, network: String): String = when (val fi
 /** A read of [network] that brought nothing: why, and a way to try again; its ⓘ opens why in a sheet ([RetryNotice]). */
 @Composable
 fun NetworkProblemView(problem: Problem, network: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    Column(
-        modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 40.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(12.dp),
-    ) {
+    // The app's own failed pages' frame and words ([ProblemView]).
+    StateFrame(modifier) {
         val message = networkProblemText(problem, network)
-        Text(message, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
-        RetryNotice(message, onRetry, problem)
+        Icon(Icons.Outlined.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp).size(STATE_MARK.dp))
+        StateTitle(message)
+        StateActions { RetryNotice(message, onRetry, problem) }
     }
 }
 
@@ -189,8 +193,9 @@ data class PagedState<T>(
  * A list a network hands out page by page: [read] gives the page that starts
  * at a cursor (null for the first), and each item is shown once by [key]. The
  * first page is read at once; [refresh] reads it again and [more] the next
- * one. A cursor that comes round again, or a page with nothing new, ends the
- * list. Reads run in [scope]: [rememberKept]'s, or a view model's.
+ * one. A cursor that comes round again, or a few pages in a row with nothing
+ * new, ends the list: one page of repeats (a ranking that shifted under the
+ * cursor) does not. Reads run in [scope]: [rememberKept]'s, or a view model's.
  */
 class PagedItems<T : Any>(
     private val scope: CoroutineScope,
@@ -203,6 +208,9 @@ class PagedItems<T : Any>(
     private var job: Job? = null
     private val used = HashSet<String>()
 
+    /** Pages in a row that brought nothing new. */
+    @Volatile private var barren = 0
+
     init {
         refresh()
     }
@@ -214,6 +222,7 @@ class PagedItems<T : Any>(
             try {
                 val page = read(null)
                 used.clear()
+                barren = 0
                 mutable.value = PagedState(items = page.items.distinctBy(key), next = page.next?.ifEmpty { null }, loaded = true)
             } catch (e: CancellationException) {
                 throw e
@@ -232,12 +241,16 @@ class PagedItems<T : Any>(
             try {
                 val page = read(cursor)
                 used += cursor
+                val before = barren
+                var after = before
                 mutable.update { shown ->
                     val known = shown.items.mapTo(HashSet(), key)
                     val fresh = page.items.filter { key(it) !in known }.distinctBy(key)
-                    val next = page.next?.takeIf { it.isNotEmpty() && it !in used && fresh.isNotEmpty() }
+                    after = if (fresh.isEmpty()) before + 1 else 0
+                    val next = page.next?.takeIf { it.isNotEmpty() && it !in used && after <= BARREN_PAGES }
                     shown.copy(items = shown.items + fresh, next = next, loadingMore = false)
                 }
+                barren = after
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -252,6 +265,9 @@ class PagedItems<T : Any>(
         more()
     }
 }
+
+/** How many pages in a row may bring nothing new before a list is taken to have ended. */
+private const val BARREN_PAGES = 2
 
 /**
  * [pages] as a list that reads more as its end comes into view and is pulled

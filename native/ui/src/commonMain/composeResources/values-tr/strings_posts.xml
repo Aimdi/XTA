@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">Hesap askıya alındı</string>
     <string name="posts_add_to_group">Gruba ekle</string>
+    <string name="posts_copy_text">Metni kopyala</string>
     <string name="posts_article_on_x">X'te makale</string>
     <string name="posts_boosts">Reposts</string>
     <string name="posts_collapse">Daralt</string>
     <string name="posts_expand">Genişlet</string>
-    <string name="posts_hide_all">Gönderileri gizle</string>
-    <string name="posts_hide_all_description">Bu kullanıcının gönderileri akışlarınızda görünmesin; yalnızca bu cihazda geçerlidir. Profili okunmaya devam eder.</string>
-    <string name="posts_hide_from">@%1$s gönderilerini gizle</string>
     <string name="posts_link_more">Bu bağlantıyı paylaşan diğer gönderiler: %1$d</string>
     <string name="posts_community">Topluluk</string>
     <string name="posts_community_notes">Topluluk notları</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">Yer imleri</string>
     <string name="posts_filter_broadcasts">Yayınlar</string>
     <string name="posts_filter_likes">Beğeniler</string>
+    <string name="posts_filter_own_posts">Kendi tweet'leri</string>
     <string name="posts_filter_photos">Fotoğraflar</string>
-    <string name="posts_filter_posts">Tweet'ler</string>
     <string name="posts_filter_reposts">Retweetler</string>
     <string name="posts_filter_videos">Videolar</string>
     <string name="posts_filters">Filtreler</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">Off</string>
     <string name="posts_quotes">Alıntılar</string>
     <string name="posts_replies_missing">Yanıtlar yüklenemedi</string>
+    <string name="posts_no_replies_yet">Henüz yanıt yok</string>
     <string name="posts_replying_to">Yanıtlıyor</string>
     <string name="posts_reposted">%1$s %2$s retweet'ledi</string>
     <string name="posts_reposted_by">Yeniden paylaşanlar</string>
     <string name="posts_retry">Yeniden dene</string>
-    <string name="posts_retweets">Retweetler</string>
     <string name="posts_scroll_to_top">En üste kaydır</string>
     <string name="posts_sensitive_always">Always show sensitive media</string>
     <string name="posts_sensitive_show">Show</string>
     <string name="posts_show_additional_replies">Daha fazla yanıt göster</string>
-    <string name="posts_show_from">@%1$s gönderilerini göster</string>
     <string name="posts_show_more">Daha fazlasını görmek için tıkla</string>
     <string name="posts_show_original">Özgün gönderiyi göster</string>
     <string name="posts_sort_most_followers">En çok takipçi</string>
@@ -100,6 +97,7 @@
     <string name="posts_verified_organization">Doğrulanmış kuruluş</string>
     <string name="posts_view_quoted">Alıntılanan gönderiyi görüntüle</string>
     <string name="posts_zen_replies">Yanıtları göstermek için yorum düğmesini basılı tut</string>
+    <string name="posts_zen_replies_desktop">Yanıtları göstermek için yorum düğmesine sağ tıkla</string>
     <plurals name="posts_views_count">
         <item quantity="other">%1$s görüntülenme</item>
     </plurals>
@@ -123,6 +121,15 @@
     <string name="posts_unable_to_load_the_next_page_of_replies">Yanıtların bir sonraki sayfası yüklenemedi</string>
     <string name="posts_unable_to_load_who_retweeted">Bu tweeti retweetleyenler yüklenemiyor</string>
     <string name="posts_unable_to_load_more_retweets">Bu tweeti retweetleyen diğer kişiler yüklenemiyor</string>
+    <string name="posts_muted_reason">Sessize alındı: %1$s</string>
+    <string name="posts_muted_show">Göster</string>
+    <string name="posts_mute_account">@%1$s hesabını sessize al</string>
+    <string name="posts_unmute_account">@%1$s sesini aç</string>
+    <string name="posts_mute_word">Bir kelimeyi sessize al…</string>
+    <string name="posts_mute_word_title">Bir kelimeyi veya ifadeyi sessize al</string>
+    <string name="posts_mute_confirm">Sessize al</string>
+    <string name="posts_export_markdown">Markdown olarak kaydet…</string>
+    <string name="posts_export_html">Yazdırılabilir sayfa olarak kaydet…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="one">%1$d yanıt gizlendi</item>
         <item quantity="other">%1$d yanıt gizlendi</item>

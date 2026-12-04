@@ -68,6 +68,7 @@ import com.aimdi.xtanative.ui.common.fullTimeText
 import com.aimdi.xtanative.ui.plugins.PluginAvatar
 import com.aimdi.xtanative.ui.plugins.NetworkBookmark
 import com.aimdi.xtanative.ui.plugins.onContextClick
+import com.aimdi.xtanative.ui.plugins.pluginEdgeColor
 import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberOpenOutside
@@ -386,16 +387,44 @@ internal fun ThreadsQuote(app: ThreadsApp, quote: ThreadsPost, modifier: Modifie
         modifier
             .fillMaxWidth()
             .clip(shape)
-            .border(Dp.Hairline, MaterialTheme.colorScheme.outlineVariant, shape)
+            .border(Dp.Hairline, pluginEdgeColor(), shape)
             .clickable { app.openPost(quote) }
             .padding(12.dp),
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.clickable(role = Role.Button, onClickLabel = quote.authorName) { app.openProfile(quote.handle) },
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             PluginAvatar(quote.avatarUrl, quote.authorName, quote.handle, 20.dp)
             Spacer(Modifier.width(8.dp))
             AuthorLine(quote.authorName, quote.handle, agoText(quote.publishedAt), verified = quote.isVerified, modifier = Modifier.weight(1f))
         }
+        quote.topicTag?.takeIf { it.isNotBlank() }?.let { tag ->
+            Text(
+                tag,
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.primary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier
+                    .padding(top = 4.dp)
+                    .clickable(role = Role.Button) { ThreadsTopics.of(quote)?.let(app::openTopic) ?: app.openTag(tag) },
+            )
+        }
         ThreadsCaptionText(app, quote, Modifier.padding(top = 6.dp), style = MaterialTheme.typography.bodyMedium, selectable = false, maxLines = 6)
+        quote.facts.music?.let { music ->
+            Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(ThreadsIcons.MusicNote, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))
+                Spacer(Modifier.width(4.dp))
+                Text(
+                    music.line,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
         quote.facts.poll?.let { ThreadsPollView(it, Modifier.padding(top = 8.dp)) }
         ThreadsPostMedia(app, quote, Modifier.padding(top = 8.dp))
         quote.linkCard?.let { ThreadsLink(app, quote, it, Modifier.padding(top = 8.dp)) }
@@ -413,7 +442,7 @@ private fun QuoteUnavailable(modifier: Modifier) {
         modifier = modifier
             .fillMaxWidth()
             .clip(shape)
-            .border(Dp.Hairline, MaterialTheme.colorScheme.outlineVariant, shape)
+            .border(Dp.Hairline, pluginEdgeColor(), shape)
             .padding(horizontal = 12.dp, vertical = 14.dp),
     )
 }

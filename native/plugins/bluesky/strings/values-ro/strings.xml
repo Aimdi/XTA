@@ -151,4 +151,9 @@
     <string name="in_home_feed_description">Adaugă postările din conturile Bluesky urmărite în „Urmăriți” și „Pentru tine”</string>
     <string name="media">Media</string>
     <string name="search_more">Încarcă mai multe rezultate</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Nu s-a putut încărca %1$d cont</item>
+        <item quantity="few">Nu s-au putut încărca %1$d conturi</item>
+        <item quantity="other">Nu s-au putut încărca %1$d de conturi</item>
+    </plurals>
 </resources>

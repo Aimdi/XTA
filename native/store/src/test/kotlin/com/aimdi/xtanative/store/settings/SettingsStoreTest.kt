@@ -1,5 +1,10 @@
 package com.aimdi.xtanative.store.settings
 
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.coroutines.flow.first
+import kotlin.test.assertFailsWith
+import java.nio.file.attribute.PosixFilePermissions
+import java.io.IOException
 import com.aimdi.xtanative.store.StoreDir
 import java.io.File
 import java.nio.file.Files
@@ -9,6 +14,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -84,9 +90,60 @@ class SettingsStoreTest {
         File(root, "settings.json").writeText("{not json")
         val store = SettingsStore(StoreDir(root))
         assertEquals(MediaQuality.MEDIUM, store.get(MediaPrefs.imageQuality))
-        assertEquals("{not json", File(root, "settings.json.unreadable").readText())
+        assertEquals(listOf("{not json"), asides())
         assertTrue(store.get(GeneralPrefs.introSeen), "it was no first launch")
         store.set(PostsPrefs.calmMode, true)
         assertTrue(SettingsStore(StoreDir(root)).get(PostsPrefs.calmMode))
+
+        File(root, "settings.json").writeText("{damaged again")
+        SettingsStore(StoreDir(root)).get(PostsPrefs.calmMode)
+        assertEquals(setOf("{not json", "{damaged again"), asides().toSet(), "a second damaged file does not replace the first one kept")
+    }
+
+    private fun asides(): List<String> =
+        root.listFiles { f -> f.name.startsWith("settings.json.unreadable") }.orEmpty().map { it.readText() }
+
+    @Test
+    fun aChangeIsMadeOffTheCallersThreadAndTheLastOneAskedIsKept() {
+        val window = java.util.concurrent.Executors.newSingleThreadExecutor { Thread(it, "window") }
+        try {
+            runBlocking(window.asCoroutineDispatcher()) {
+                val store = SettingsStore(StoreDir(root))
+                var madeOn = ""
+                store.update { madeOn = Thread.currentThread().name; it.with(MediaPrefs.gridColumns, 2) }
+                assertTrue(madeOn != "window", "made on $madeOn")
+                (1..5).map { columns -> launch { store.set(MediaPrefs.gridColumns, columns) } }.forEach { it.join() }
+                assertEquals(5, SettingsStore(StoreDir(root)).get(MediaPrefs.gridColumns))
+            }
+        } finally {
+            window.shutdown()
+        }
+    }
+
+    @Test
+    fun launchStepsThatCannotBeWrittenKeepTheSettingsForThisRun() = runBlocking {
+        // A file where the store's folder should be: nothing can be written under it, as on a full disk or a read-only folder.
+        val blocked = File(root, "blocked").apply { writeText("") }
+        val store = SettingsStore(StoreDir(blocked))
+        assertTrue(store.load()[MediaPrefs.qualitySplitMigrated], "XTA's launch steps ran, in memory")
+        store.set(PostsPrefs.calmMode, true)
+        assertTrue(store.get(PostsPrefs.calmMode))
+    }
+
+    @Test
+    fun settingsThatCannotBeOpenedFailTheLoadButNoObserverAndAreLeftAsTheyAre() = runBlocking {
+        val file = File(root, "settings.json").apply { writeText(SettingsStore.encode(Settings().with(PostsPrefs.calmMode, true))) }
+        val text = file.readText()
+        Files.setPosixFilePermissions(file.toPath(), PosixFilePermissions.fromString("---------"))
+        try {
+            if (file.canRead()) return@runBlocking // run as root: nothing to test
+            val store = SettingsStore(StoreDir(root))
+            assertFailsWith<IOException> { store.load() }
+            assertNull(withTimeoutOrNull(300) { store.observe(PostsPrefs.calmMode).first() }, "an observer waits rather than breaks")
+            assertFailsWith<IOException> { store.set(PostsPrefs.calmMode, false) }
+        } finally {
+            Files.setPosixFilePermissions(file.toPath(), PosixFilePermissions.fromString("rw-------"))
+        }
+        assertEquals(text, file.readText())
     }
 }

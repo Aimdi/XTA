@@ -25,7 +25,7 @@ import androidx.navigation.NavHostController
  * remote or a headset is acted on.
  */
 @Composable
-actual fun DesktopNavigation(nav: NavHostController, openSearch: () -> Unit, openSettings: () -> Unit, openHome: () -> Unit, goForward: () -> Boolean, content: @Composable () -> Unit) {
+actual fun DesktopNavigation(nav: NavHostController, openSearch: () -> Unit, openSettings: () -> Unit, openHome: () -> Unit, goForward: () -> Boolean, openHistory: () -> Unit, content: @Composable () -> Unit) {
     val actions = remember { DesktopActions() }
     val view = LocalView.current
     val scope = rememberCoroutineScope()

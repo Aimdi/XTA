@@ -71,8 +71,8 @@
     <string name="discover_community_created">Sortze-data: %1$s</string>
     <string name="discover_community_members">Kideak</string>
     <plurals name="discover_member_count">
-        <item quantity="one">Kide %1$d</item>
-        <item quantity="other">%1$d kide</item>
+        <item quantity="one">Kide %1$s</item>
+        <item quantity="other">%1$s kide</item>
     </plurals>
     <string name="discover_list_import_title">Inportatu X zerrenda bat talde gisa</string>
     <string name="discover_list_import_intro">X zerrenda bat harpidetza talde gisa inportatzeko, sartu behean zerrendaren esteka edo IDa</string>
@@ -93,9 +93,12 @@
     <string name="discover_antenna_exclude">Baztertu beharreko hitzak</string>
     <string name="discover_antenna_scope_search">Bilaketa osoa</string>
     <string name="discover_antenna_scope_following">Jarraitzen dituzun kontuak soilik</string>
+    <string name="discover_antenna_about">Antena batek X zaintzen du zuk aukeratutako hitzen bila, eta haiek aipatzen dituzten argitalpen berrienak biltzen ditu.</string>
+    <string name="discover_antenna_terms_hint">Bereizi terminoak komaz. Argitalpen bat agertzen da sartutako terminoren bat duenean eta baztertutakorik ez duenean.</string>
     <string name="discover_are_you_sure">Ziur zaude?</string>
     <string name="discover_show_menu">Erakutsi menua</string>
     <string name="discover_no_posts_match">Ez dago zure bilaketarekin bat datorren argitalpenik</string>
     <string name="discover_trends_unable">Ezin dira joerak kargatu %1$s</string>
+    <string name="discover_trends_worldwide">Mundu osoa</string>
     <string name="discover_trends_none">Ez da joerarik itzuli. Hau ezustekoa! Mesedez, jakinarazi akats gisa, ahal baduzu.</string>
 </resources>

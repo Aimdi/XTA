@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">Compte suspés</string>
     <string name="posts_add_to_group">Afegir al grup</string>
+    <string name="posts_copy_text">Copia el text</string>
     <string name="posts_article_on_x">Article a X</string>
     <string name="posts_boosts">Reposts</string>
     <string name="posts_collapse">Redueix</string>
     <string name="posts_expand">Amplia</string>
-    <string name="posts_hide_all">Amaga les publicacions</string>
-    <string name="posts_hide_all_description">No mostrar les publicacions d’aquest usuari als teus canals, només en aquest dispositiu. El seu perfil es pot continuar llegint.</string>
-    <string name="posts_hide_from">Amaga les publicacions de @%1$s</string>
     <string name="posts_link_more">Més publicacions amb aquest enllaç: %1$d</string>
     <string name="posts_community">Comunitat</string>
     <string name="posts_community_notes">Notes de la comunitat</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">Adreces d’interès</string>
     <string name="posts_filter_broadcasts">Emissions</string>
     <string name="posts_filter_likes">M'agrada</string>
+    <string name="posts_filter_own_posts">Tuits propis</string>
     <string name="posts_filter_photos">Fotos</string>
-    <string name="posts_filter_posts">Tuits</string>
     <string name="posts_filter_reposts">Retuits</string>
     <string name="posts_filter_videos">Vídeos</string>
     <string name="posts_filters">Filtres</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">Off</string>
     <string name="posts_quotes">Citacions</string>
     <string name="posts_replies_missing">No s'han pogut carregar les respostes</string>
+    <string name="posts_no_replies_yet">Encara no hi ha respostes</string>
     <string name="posts_replying_to">Responent a</string>
     <string name="posts_reposted">%1$s retuitejat %2$s</string>
     <string name="posts_reposted_by">Compartit per</string>
     <string name="posts_retry">Reintentar</string>
-    <string name="posts_retweets">Retuits</string>
     <string name="posts_scroll_to_top">Ves a dalt</string>
     <string name="posts_sensitive_always">Always show sensitive media</string>
     <string name="posts_sensitive_show">Show</string>
     <string name="posts_show_additional_replies">Mostra més respostes</string>
-    <string name="posts_show_from">Mostra les publicacions de @%1$s</string>
     <string name="posts_show_more">Fes clic per mostrar-ne més</string>
     <string name="posts_show_original">Mostra la publicació original</string>
     <string name="posts_sort_most_followers">Amb més seguidors</string>
@@ -100,6 +97,7 @@
     <string name="posts_verified_organization">Organització verificada</string>
     <string name="posts_view_quoted">Veure el tuit citat</string>
     <string name="posts_zen_replies">Mantén premut el botó de comentaris per mostrar les respostes</string>
+    <string name="posts_zen_replies_desktop">Fes clic amb el botó dret al botó de comentaris per mostrar les respostes</string>
     <plurals name="posts_views_count">
         <item quantity="one">%1$s visualització</item>
         <item quantity="other">%1$s visualitzacions</item>
@@ -124,6 +122,15 @@
     <string name="posts_unable_to_load_the_next_page_of_replies">No s\'ha pogut carregar la pròxima pàgina de respostes</string>
     <string name="posts_unable_to_load_who_retweeted">No es pot carregar qui ha retuitat aquest tuit</string>
     <string name="posts_unable_to_load_more_retweets">No es pot carregar més gent que hagi retuitat aquest tuit</string>
+    <string name="posts_muted_reason">Silenciat: %1$s</string>
+    <string name="posts_muted_show">Mostra</string>
+    <string name="posts_mute_account">Silencia @%1$s</string>
+    <string name="posts_unmute_account">Deixa de silenciar @%1$s</string>
+    <string name="posts_mute_word">Silencia una paraula…</string>
+    <string name="posts_mute_word_title">Silencia una paraula o frase</string>
+    <string name="posts_mute_confirm">Silencia</string>
+    <string name="posts_export_markdown">Desa com a Markdown…</string>
+    <string name="posts_export_html">Desa com a pàgina imprimible…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="one">%1$d resposta amagada</item>
         <item quantity="other">%1$d respostes amagades</item>

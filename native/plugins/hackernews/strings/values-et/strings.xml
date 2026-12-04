@@ -43,4 +43,8 @@
     </plurals>
     <string name="more_options">Rohkem valikuid</string>
     <string name="updated_ago">Uuendatud %1$s tagasi</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">%1$d kontot ei õnnestunud laadida</item>
+        <item quantity="other">%1$d kontot ei õnnestunud laadida</item>
+    </plurals>
 </resources>

@@ -14,7 +14,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import com.aimdi.xtanative.networks.Page
 import com.aimdi.xtanative.networks.threads.ThreadsGuardLimits
@@ -74,19 +77,28 @@ private fun QuotesList(app: ThreadsApp, mediaId: String) {
     LaunchedEffect(model) { model.first.ensure() }
     val first by model.first.state.collectAsState()
     val more by model.more.state.collectAsState()
+    val options by app.options.collectAsState()
+    var content by rememberSaveable(mediaId) { mutableStateOf(ThreadsFeedContent.ALL) }
     LaunchedEffect(first.value) { first.value?.let { model.more.start(it.items, it.next) } }
-    val posts = remember(first.value, more.items) { ThreadsPostLists.shown(first.value?.items.orEmpty(), more.items) }
-    val body = ThreadsPeopleView.body(signedIn = true, read = first.value != null, problem = first.problem != null, people = posts.size, typed = "")
+    val unmuted = remember(first.value, more.items, options) { options.unmuted(ThreadsPostLists.shown(first.value?.items.orEmpty(), more.items)) }
+    val posts = remember(unmuted, content) {
+        if (content == ThreadsFeedContent.ALL) unmuted else ThreadsFeedOptions(content = content).shown(unmuted)
+    }
+    val body = ThreadsPeopleView.body(signedIn = true, read = first.value != null, problem = first.problem != null, people = unmuted.size, typed = "")
     val state = rememberLazyListState()
     ReadsMoreNear(state, model.more, more)
     PullToRefreshBox(isRefreshing = first.loading && first.value != null, onRefresh = { model.first.load(force = true) }, modifier = Modifier.fillMaxSize()) {
         PluginReadingColumn(PaddingValues(), state) { column -> LazyColumn(state = state, contentPadding = column, modifier = Modifier.fillMaxSize()) {
-            when (body) {
-                ThreadsPeopleView.Body.PROBLEM -> item(key = "problem") {
+            if (unmuted.isNotEmpty()) {
+                item(key = "quotes-content") { ContentFilterStrip(content) { content = it } }
+            }
+            when {
+                body == ThreadsPeopleView.Body.PROBLEM -> item(key = "problem") {
                     RetryMessage(ThreadsFailures.postList(first.problem, currentLanguage()), onRetry = { model.first.load(force = true) })
                 }
-                ThreadsPeopleView.Body.LOADING -> item(key = "loading") { LoadingRow() }
-                ThreadsPeopleView.Body.PEOPLE -> items(posts, key = { "quote:" + (it.shortcode ?: it.id) }, contentType = { "post" }) { post -> ThreadsPostCard(app, post) }
+                body == ThreadsPeopleView.Body.LOADING -> item(key = "loading") { LoadingRow() }
+                body == ThreadsPeopleView.Body.PEOPLE && posts.isEmpty() -> item(key = "filtered") { MessageText(pluginString(Strings.empty_filter)) }
+                body == ThreadsPeopleView.Body.PEOPLE -> items(posts, key = { "quote:" + (it.shortcode ?: it.id) }, contentType = { "post" }) { post -> ThreadsPostCard(app, post) }
                 else -> item(key = "empty") { MessageText(pluginString(Strings.quotes_empty)) }
             }
             if (body == ThreadsPeopleView.Body.PEOPLE) sessionMoreFoot("quotes", more, model.more::loadMore) { model.more.retry() }

@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -31,9 +32,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -43,7 +44,10 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.threads.ThreadsDiscovery
@@ -61,6 +65,7 @@ import com.aimdi.xtanative.ui.plugins.MessageText
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginSearch
+import com.aimdi.xtanative.ui.plugins.PluginSheet
 import com.aimdi.xtanative.ui.plugins.RetryMessage
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.plugins.pluginString
@@ -199,8 +204,12 @@ internal fun ThreadsSearchSheet(app: ThreadsApp, initial: String?, onDismiss: ()
             }
         }
     }
-    LaunchedEffect(Unit) { if (initial?.isNotBlank() == true) search(initial) }
-    ModalBottomSheet(onDismissRequest = onDismiss, sheetState = rememberPluginSheetState(alwaysFull = true)) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) {
+        if (initial?.isNotBlank() == true) search(initial)
+        runCatching { focus.requestFocus() }
+    }
+    PluginSheet(onDismissRequest = onDismiss, sheetState = rememberPluginSheetState(alwaysFull = true)) {
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.7f).imePadding()) {
             OutlinedTextField(
                 value = text,
@@ -208,10 +217,17 @@ internal fun ThreadsSearchSheet(app: ThreadsApp, initial: String?, onDismiss: ()
                 singleLine = true,
                 placeholder = { Text(pluginString(Strings.search_posts_hint)) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-                trailingIcon = { IconTip(pluginString(Strings.search)) { IconButton(onClick = { search(text) }) { Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = pluginString(Strings.search)) } } },
+                trailingIcon = {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (text.isNotEmpty()) {
+                            IconTip(pluginString(Strings.clear)) { IconButton(onClick = { text = ""; listed = null }) { Icon(Icons.Filled.Close, contentDescription = pluginString(Strings.clear)) } }
+                        }
+                        IconTip(pluginString(Strings.search)) { IconButton(onClick = { search(text) }) { Icon(Icons.AutoMirrored.Filled.ArrowForward, contentDescription = pluginString(Strings.search)) } }
+                    }
+                },
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { search(text) }),
-                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 8.dp).focusRequester(focus),
             )
             if (!withSession) NoteText(pluginString(Strings.search_guest_posts_hint), Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
             Box(Modifier.weight(1f)) {
@@ -265,7 +281,16 @@ private fun BeforeSearch(app: ThreadsApp, text: String, onOpenProfile: (String) 
         ThreadsSuggestionRows(app, text) { picked -> if (picked is ThreadsSuggestion.Account) onOpenProfile(picked.handle) else onRecent(picked.text) }
         val recent = settings[ThreadsPrefs.searchHistory].take(8)
         if (recent.isNotEmpty()) {
-            Text(pluginString(Strings.recent_searches), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 8.dp))
+            Row(
+                Modifier.fillMaxWidth().padding(top = 8.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+            ) {
+                Text(pluginString(Strings.recent_searches), style = MaterialTheme.typography.titleSmall)
+                if (recent.size >= 2) {
+                    TextButton(onClick = app::clearSearchHistory) { Text(pluginString(Strings.clear_all)) }
+                }
+            }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 recent.forEach { item -> RecentChip(item, onClick = { onRecent(item) }, onForget = { app.forget(item) }) }
             }

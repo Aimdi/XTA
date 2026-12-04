@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.ui.speech
 
+import com.aimdi.xtanative.ui.common.destructiveTextColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -16,7 +17,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
@@ -28,12 +28,12 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
-import androidx.compose.material3.Scaffold
+import com.aimdi.xtanative.ui.common.Scaffold
+import com.aimdi.xtanative.ui.common.TopBarBack
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -54,6 +54,7 @@ import com.aimdi.xtanative.services.speech.VoiceFailure
 import com.aimdi.xtanative.services.speech.VoiceInstall
 import com.aimdi.xtanative.services.util.formatByteSize
 import com.aimdi.xtanative.ui.common.CenteredPage
+import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
@@ -94,13 +95,17 @@ import com.aimdi.xtanative.ui.generated.resources.reader_voice_progress
 import com.aimdi.xtanative.ui.generated.resources.reader_voice_ready
 import com.aimdi.xtanative.ui.generated.resources.reader_voices
 import com.aimdi.xtanative.ui.generated.resources.reader_voices_note
+import com.aimdi.xtanative.ui.generated.resources.reader_voices_note_desktop
 import com.aimdi.xtanative.ui.generated.resources.reader_voices_synthesis_missing
 import com.aimdi.xtanative.ui.generated.resources.reader_voices_use
 import com.aimdi.xtanative.ui.generated.resources.reader_voices_use_description
 import com.aimdi.xtanative.ui.home.rememberSheetList
 import com.aimdi.xtanative.ui.links.LocalLinks
 import com.aimdi.xtanative.ui.media.ReaderIcons
+import com.aimdi.xtanative.ui.theme.xSwitchColors
 import org.jetbrains.compose.resources.stringResource
+import com.aimdi.xtanative.ui.settings.SETTINGS_MAX_WIDTH
+import com.aimdi.xtanative.ui.settings.isDesktop
 
 /** Settings › Accessibility › Read aloud as its own screen (TtsSettingsScreen). */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -110,22 +115,20 @@ fun VoiceSettingsScreen(onBack: () -> Unit) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
+            ColumnTopAppBar(
                 title = { Text(stringResource(Res.string.reader_speech_title)) },
-                navigationIcon = { IconTip(stringResource(Res.string.reader_back)) { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.reader_back)) } } },
+                navigationIcon = { TopBarBack(onBack, stringResource(Res.string.reader_back)) },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                column = SETTINGS_MAX_WIDTH,
             )
         },
     ) { padding ->
         // As the other settings pages: a readable column, centred in a wide window.
-        CenteredPage(extra = SETTINGS_EXTRA) {
+        CenteredPage {
             VoiceSettingsList(vm, PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 24.dp), Modifier.fillMaxSize())
         }
     }
 }
-
-/** What a settings page is wider than the reading column (SettingsPage's 840 dp). */
-private val SETTINGS_EXTRA = 120.dp
 
 /**
  * The same settings as a sheet over a reader ("Voice settings" in its menu,
@@ -146,6 +149,38 @@ fun VoiceSettingsSheet(onDismiss: () -> Unit) {
     }
 }
 
+/**
+ * What the read-aloud page shows, from what this device reads with: a system
+ * engine (Android's text-to-speech; the desktop has none) and synthesis
+ * with downloaded voices (the voice engine the desktop's packages carry).
+ * Only what can do something is shown.
+ */
+internal data class VoicePage(
+    /** The page's first words: this device reads with downloaded voices alone. */
+    val voicesOnlyIntro: Boolean,
+    /** The switch between a downloaded voice and the system engine: only where there is a system engine to fall back to. */
+    val offlineSwitch: Boolean,
+    /** The voices and the voice engine to download, with their notes. */
+    val downloads: Boolean,
+    /** That downloaded voices cannot read in this build yet, while the system engine does. */
+    val synthesisMissing: Boolean,
+    /** That nothing here can read aloud, in place of every other row. */
+    val cannotRead: Boolean,
+    /** The system's engines, voices and speed. */
+    val systemEngine: Boolean,
+) {
+    companion object {
+        fun of(systemEngine: Boolean, synthesis: Boolean): VoicePage = VoicePage(
+            voicesOnlyIntro = !systemEngine && synthesis,
+            offlineSwitch = systemEngine,
+            downloads = systemEngine || synthesis,
+            synthesisMissing = systemEngine && !synthesis,
+            cannotRead = !systemEngine && !synthesis,
+            systemEngine = systemEngine,
+        )
+    }
+}
+
 @Composable
 private fun voiceSettingsViewModel(): VoiceSettingsViewModel {
     val settings = LocalSettingsStore.current
@@ -157,13 +192,13 @@ private fun voiceSettingsViewModel(): VoiceSettingsViewModel {
 private fun VoiceSettingsList(vm: VoiceSettingsViewModel, padding: PaddingValues, modifier: Modifier) {
     val ui by vm.ui.collectAsStateWithLifecycle()
     val parts = rememberSpeechParts()
+    val page = VoicePage.of(systemEngine = parts.systemVoices != null, synthesis = parts.synthesisAvailable)
     LazyColumn(modifier, state = rememberSheetList(), contentPadding = padding) {
-        offlineVoices(ui, vm, parts)
-        if (parts.systemVoices == null) {
-            item(key = "no-engine") {
-                Note(stringResource(if (parts.synthesisAvailable) Res.string.reader_speech_voices_only else Res.string.reader_speech_no_engine))
-            }
-        } else {
+        // The desktop reads with downloaded voices or not at all: it says which first, and offers only what does something.
+        if (page.voicesOnlyIntro) item(key = "voices-only") { Note(stringResource(Res.string.reader_speech_voices_only)) }
+        if (page.cannotRead) item(key = "no-engine") { Note(stringResource(Res.string.reader_speech_no_engine)) }
+        if (page.downloads) offlineVoices(ui, vm, parts, page)
+        if (page.systemEngine) {
             engines(ui, vm)
             voices(ui, vm)
             item(key = "speed") { SpeedRow(ui.choice.rate, vm::setRate) }
@@ -171,14 +206,14 @@ private fun VoiceSettingsList(vm: VoiceSettingsViewModel, padding: PaddingValues
     }
 }
 
-/** "Downloaded voices": the switch, the engine that runs them where it is downloaded, each voice, and what to know about them. */
-private fun LazyListScope.offlineVoices(ui: VoiceSettingsUi, vm: VoiceSettingsViewModel, parts: SpeechParts) {
+/** "Downloaded voices": the switch where another engine reads, the engine that runs them where it is downloaded, each voice, and what to know about them. */
+private fun LazyListScope.offlineVoices(ui: VoiceSettingsUi, vm: VoiceSettingsViewModel, parts: SpeechParts, page: VoicePage) {
     val engine = parts.voices.engine
     item(key = "voices-header") { Header(stringResource(Res.string.reader_voices)) }
-    item(key = "voices-switch") {
+    if (page.offlineSwitch) item(key = "voices-switch") {
         SwitchRow(stringResource(Res.string.reader_voices_use), stringResource(Res.string.reader_voices_use_description), ui.offlineVoice, vm::setOfflineVoice)
     }
-    if (!parts.synthesisAvailable) item(key = "voices-synthesis") { Note(stringResource(Res.string.reader_voices_synthesis_missing)) }
+    if (page.synthesisMissing) item(key = "voices-synthesis") { Note(stringResource(Res.string.reader_voices_synthesis_missing)) }
     if (!engine.bundled) {
         item(key = "voice-engine") {
             val archive = engine.engine?.archiveBytes ?: 0
@@ -202,7 +237,7 @@ private fun LazyListScope.offlineVoices(ui: VoiceSettingsUi, vm: VoiceSettingsVi
         }
     }
     items(parts.voices.catalog, key = { "voice-" + it.id }) { voice -> VoiceRow(voice, ui, vm, parts) }
-    item(key = "voices-note") { Note(stringResource(Res.string.reader_voices_note)) }
+    item(key = "voices-note") { Note(stringResource(if (isDesktop) Res.string.reader_voices_note_desktop else Res.string.reader_voices_note)) }
     if (!engine.bundled) item(key = "engine-note") { Note(stringResource(Res.string.reader_voice_engine_note)) }
 }
 
@@ -350,7 +385,7 @@ private fun DownloadRow(
                 TextButton(onClick = {
                     confirm = false
                     onDelete()
-                }) { Text(stringResource(Res.string.reader_delete)) }
+                }, colors = destructiveTextColors()) { Text(stringResource(Res.string.reader_delete)) }
             },
             dismissButton = { TextButton(onClick = { confirm = false }, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.reader_cancel)) } },
         )
@@ -395,7 +430,7 @@ private fun SwitchRow(title: String, description: String, checked: Boolean, onCh
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
-        Switch(checked = checked, onCheckedChange = null)
+        Switch(checked = checked, onCheckedChange = null, colors = xSwitchColors())
     }
 }
 

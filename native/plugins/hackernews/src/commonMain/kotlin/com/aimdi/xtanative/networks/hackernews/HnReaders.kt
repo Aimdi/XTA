@@ -11,6 +11,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 
 /**
  * Something one screen reads as a whole, as XTA's Hacker News stores read
@@ -59,25 +61,21 @@ class HnUserReader(private val client: HackerNewsClient, private val id: String,
 /** What a user's page shows: the account, and its latest stories. */
 data class HnUserPage(val user: HnUser, val stories: List<HnStory>)
 
+/** Following's stories, and how many followed accounts could not be read. */
+data class HnFollowingPage(val stories: List<HnStory>, val failed: Int = 0)
+
 /**
  * Following: the latest stories of each account followed here, merged
- * ([HnDevice.following]). An account that fails leaves the others' stories;
- * the failure shows only when none could be read.
+ * ([HnDevice.following]), [HackerNewsClient.ITEMS_AT_ONCE] accounts at a
+ * time. An account that fails leaves the others' stories and is counted;
+ * the failure is thrown only when none could be read.
  */
 class HnFollowingReader(private val client: HackerNewsClient, private val authors: () -> List<String>, scope: CoroutineScope) :
-    HnReader<List<HnStory>>(scope, null) {
-    override suspend fun read(): List<HnStory> = coroutineScope {
-        val names = authors()
-        val pages = names.map { name -> async { submissions(name) } }.awaitAll()
+    HnReader<HnFollowingPage>(scope, null) {
+    override suspend fun read(): HnFollowingPage = coroutineScope {
+        val gate = Semaphore(HackerNewsClient.ITEMS_AT_ONCE)
+        val pages = authors().map { name -> async { gate.withPermit { attempt { client.submissions(name).items } } } }.awaitAll()
         pages.firstNotNullOfOrNull { it.exceptionOrNull() }?.takeIf { pages.none { page -> page.isSuccess } }?.let { throw it }
-        HnDevice.following(pages.mapNotNull { it.getOrNull() })
-    }
-
-    private suspend fun submissions(name: String): Result<List<HnStory>> = try {
-        Result.success(client.submissions(name).items)
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        Result.failure(e)
+        HnFollowingPage(HnDevice.following(pages.mapNotNull { it.getOrNull() }), pages.count { it.isFailure })
     }
 }

@@ -6,6 +6,8 @@ import com.aimdi.xtanative.networks.threads.ThreadsSearchFound
 import kotlinx.coroutines.runBlocking
 import com.aimdi.xtanative.networks.threads.ThreadsPostFacts
 import com.aimdi.xtanative.networks.threads.ThreadsTopic
+import com.aimdi.xtanative.store.StoreFile
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -64,5 +66,33 @@ class ThreadsTopicsTest {
         assertEquals(filed to false, ThreadsCommunityReads.read(cosplay, { error("down") }, search), "its own page failing")
         assertEquals(filed to false, ThreadsCommunityReads.read(cosplay, { ThreadsSearchFound(emptyList()) }, search), "its own page empty")
         assertEquals(filed to false, ThreadsCommunityReads.read(cosplay.copy(url = null), { own }, search), "no address of its own: as CI saw every one")
+    }
+
+    @Test
+    fun followedTopicsAndAccountNotesExportAndMergeOnImport() = runBlocking {
+        val dir = Files.createTempDirectory("threads-backup-test")
+        try {
+            val topicsA = ThreadsTopics(StoreFile(dir.resolve("topics-a.json").toFile()))
+            assertNull(topicsA.export(), "empty topics export nothing")
+            topicsA.follow(cosplay)
+            val exportedTopics = topicsA.export()!!
+
+            val topicsB = ThreadsTopics(StoreFile(dir.resolve("topics-b.json").toFile()))
+            topicsB.follow(ThreadsTopic("Kotlin"))
+            topicsB.import(exportedTopics)
+            assertEquals(setOf("kotlin", cosplay.key), topicsB.load().map { it.key }.toSet())
+
+            val notesA = ThreadsAccountNotes(StoreFile(dir.resolve("notes-a.json").toFile()))
+            assertNull(notesA.export(), "empty notes export nothing")
+            notesA.keep("alice", "Met at conf")
+            val exportedNotes = notesA.export()!!
+
+            val notesB = ThreadsAccountNotes(StoreFile(dir.resolve("notes-b.json").toFile()))
+            notesB.keep("bob", "Podcast host")
+            notesB.import(exportedNotes)
+            assertEquals(mapOf("bob" to "Podcast host", "alice" to "Met at conf"), notesB.load())
+        } finally {
+            dir.toFile().deleteRecursively()
+        }
     }
 }

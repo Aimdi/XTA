@@ -76,8 +76,8 @@ class InstagramClientTest {
     }
 
     @Test
-    fun webProfileInfoFallsBackToWwwWhenTheApiHostLimitsOrWantsALogin() = runBlocking<Unit> {
-        for (code in listOf(429, 401, 403)) {
+    fun webProfileInfoFallsBackToWwwWhenTheApiHostWantsALogin() = runBlocking<Unit> {
+        for (code in listOf(401, 403)) {
             val instagram = FakeInstagram { url ->
                 when {
                     url.encodedPath == "/" -> home
@@ -89,6 +89,91 @@ class InstagramClientTest {
             assertEquals("25025320", InstagramClient(instagram).profile("instagram").id)
             assertEquals(listOf("i.instagram.com", "www.instagram.com"), instagram.urls.filter { isWebProfile(it) }.map { it.host }, "$code")
         }
+    }
+
+    @Test
+    fun aLimitAtTheApiHostRestsTheGuestInsteadOfAskingWww() = runBlocking<Unit> {
+        var now = 1_000_000L
+        val instagram = FakeInstagram { url ->
+            when {
+                url.encodedPath == "/" -> home
+                url.host == "i.instagram.com" -> XResponse(429, "")
+                else -> ok(profileJson())
+            }
+        }
+        val client = InstagramClient(instagram, guard = InstagramReadGuard(clock = { now }), clock = { now })
+        val first = refusal { client.profile("instagram") }
+        assertEquals(InstagramClient.RATE_LIMITED, first.code)
+        assertEquals(now + 15 * 60_000L, first.retryAt?.toEpochMilli())
+        assertEquals(listOf("i.instagram.com"), instagram.urls.filter { isWebProfile(it) }.map { it.host })
+
+        now += 60_000L
+        assertEquals(InstagramClient.RATE_LIMITED, refusal { client.profile("nasa") }.code)
+        assertEquals(1, instagram.urls.count { isWebProfile(it) }, "nothing leaves while the guest rests")
+
+        now += 15 * 60_000L
+        refusal { client.profile("nasa") }
+        assertEquals(2, instagram.urls.count { isWebProfile(it) }, "the rest ended")
+    }
+
+    @Test
+    fun aGuestRestLastsAsLongAsRetryAfterSays() {
+        val now = 1_000_000L
+        val limited = XResponse(429, "", mapOf("Retry-After" to listOf("90")))
+        val instagram = FakeInstagram { url -> if (url.encodedPath == "/") home else limited }
+        val refused = refusal { InstagramClient(instagram, guard = InstagramReadGuard(clock = { now }), clock = { now }).profile("instagram") }
+        assertEquals(now + 90_000L, refused.retryAt?.toEpochMilli())
+    }
+
+    @Test
+    fun pleaseWaitAFewMinutesIsALimitToo() {
+        val instagram = FakeInstagram { XResponse(400, """{"message":"Please wait a few minutes before you try again.","status":"fail"}""") }
+        assertEquals(InstagramClient.RATE_LIMITED, refusal { InstagramClient(instagram, cookies = session).profile("instagram") }.code)
+    }
+
+    @Test
+    fun aLimitedSessionRestsHalfAnHourThenLongerWhenWarnedAgain() {
+        var now = 1_000_000L
+        val instagram = FakeInstagram { XResponse(429, "") }
+        val guard = InstagramReadGuard(clock = { now })
+        val client = InstagramClient(instagram, cookies = session, guard = guard, clock = { now })
+        assertEquals(now + 30 * 60_000L, refusal { client.profile("instagram") }.retryAt?.toEpochMilli())
+        now += 31 * 60_000L
+        assertEquals(now + 6 * 60 * 60_000L, refusal { client.profile("instagram") }.retryAt?.toEpochMilli())
+        assertEquals(2, instagram.urls.size)
+    }
+
+    @Test
+    fun aSessionReadsWithinItsFiveMinuteBudget() = runBlocking<Unit> {
+        val now = 1_000_000L
+        val instagram = FakeInstagram { guestSite(it) }
+        val client = InstagramClient(instagram, cookies = session, guard = InstagramReadGuard(clock = { now }), clock = { now })
+        repeat(15) { client.profile("instagram") }
+        val refused = refusal { client.profile("instagram") }
+        assertEquals(InstagramClient.RATE_LIMITED, refused.code)
+        assertEquals(now + 5 * 60_000L, refused.retryAt?.toEpochMilli())
+        assertEquals(15, instagram.urls.size)
+    }
+
+    @Test
+    fun aGuestIsNotCountedAgainstTheSessionBudget() = runBlocking<Unit> {
+        val instagram = FakeInstagram { guestSite(it) }
+        val client = InstagramClient(instagram, guard = InstagramReadGuard(clock = { 1_000_000L }))
+        repeat(20) { client.profile("instagram") }
+        assertEquals(21, instagram.urls.size)
+    }
+
+    @Test
+    fun whatTheGuardKeptReadsBack() {
+        var kept: InstagramGuardKept? = null
+        val guard = InstagramReadGuard(clock = { 5_000L }, onChange = { kept = it })
+        guard.depart(session = true)
+        guard.limited(session = false, retryAfterMillis = null)
+        val back = InstagramGuardKept.decode(kept!!.encode())
+        assertEquals(kept, back)
+        assertEquals(listOf(5_000L), back.sent)
+        assertEquals(InstagramGuardKept(), InstagramGuardKept.decode("not json"))
+        assertEquals(InstagramClient.RATE_LIMITED, InstagramReadGuard(back, clock = { 6_000L }).depart(session = false)?.code)
     }
 
     @Test
@@ -275,7 +360,7 @@ class InstagramClientTest {
     fun exploreFallsBackToTopicalExploreWhenTheGridIsRefused() = runBlocking<Unit> {
         val instagram = FakeInstagram { url ->
             when (url.encodedPath) {
-                "/api/v1/discover/web/explore_grid/" -> XResponse(429, "")
+                "/api/v1/discover/web/explore_grid/" -> XResponse(403, "")
                 "/api/v1/discover/topical_explore/" -> ok(fixture("explore_grid.json"))
                 else -> missing
             }

@@ -7,7 +7,6 @@
     <string name="groups_ai_fallback">AAk ez du emaitza erabilgarririk eman. Tokiko iradokizunak erakusten dira.</string>
     <string name="groups_antennas">Antennas</string>
     <string name="groups_are_you_sure">Ziur zaude?</string>
-    <string name="groups_batch_progress">Egiaztatutako sortak: %1$d/%2$d</string>
     <string name="groups_broken_found">Kontu hauek jada ez dira existitzen:</string>
     <string name="groups_catch_up_end">Hori da guztia jario hau azkenekoz irakurri zenuenetik.</string>
     <string name="groups_catch_up_incomplete">Jada irakurrita zenituen argitalpenetara iritsi zara, baina tartekoak ezin izan dira guztiak kargatu: puntu honen gainetik gehiago egon liteke.</string>
@@ -24,6 +23,7 @@
     <string name="groups_columns">Zutabeak</string>
     <string name="groups_combine_clear">Garbitu</string>
     <string name="groups_combine_hint">Eutsi talde bati hau honekin batera irakurtzeko</string>
+    <string name="groups_combine_hint_desktop">Egin eskuineko klik talde batean hau honekin batera irakurtzeko</string>
     <string name="groups_combined_count">Beste %1$d batera irakurtzen</string>
     <string name="groups_compact">Trinkoa</string>
     <string name="groups_content_default">Lehenetsia</string>
@@ -40,6 +40,7 @@
     <string name="groups_deck_pin">Pin to deck</string>
     <string name="groups_deck_unpin">Unpin from deck</string>
     <string name="groups_delete">Ezabatu</string>
+    <string name="groups_edit">Editatu taldea</string>
     <string name="groups_delete_confirm">Ziur %1$s harpidetza taldea ezabatu nahi duzula?</string>
     <string name="groups_engagement">Interakzioa</string>
     <string name="groups_engagement_description">Aukeratzen duzuna baino atsegite edo repost gutxiago dituzten argitalpenak ezkutatzen ditu.</string>
@@ -114,6 +115,7 @@
     <string name="groups_no_results">Ez dago emaitzarik</string>
     <string name="groups_no_subscriptions">Ez dago harpidetzarik. Saiatu batzuk bilatzen edo inportatzen!</string>
     <string name="groups_none_description">Taldeek harpidetzak feed pertsonalizatuetan biltzen dituzte. Luze sakatu taldea editatzeko.</string>
+    <string name="groups_none_description_desktop">Taldeek harpidetzak feed pertsonalizatuetan biltzen dituzte. Egin eskuineko klik taldean editatzeko.</string>
     <string name="groups_none_yet">Oraindik ez dago talderik</string>
     <string name="groups_not_all_posts">Oharra: Twitter-eko muga bat dela eta, litekeena da txio guztiak ez agertzea</string>
     <string name="groups_ok">Ados</string>
@@ -152,6 +154,7 @@
     <string name="groups_sheet_search_or_create">Bilatu edo sortu</string>
     <string name="groups_show_in_main_feed">Erakutsi jario nagusian</string>
     <string name="groups_skip">Saltatu</string>
+    <string name="groups_some_not_loaded">Ezin izan dira argitalpen guztiak kargatu</string>
     <string name="groups_some_unchecked">Kontu batzuk ezin izan dira egiaztatu eta gorde egin dira.</string>
     <string name="groups_sort_ai">Ordenatu AArekin</string>
     <string name="groups_sort_ai_note">Zure AA hornitzailearekin ordenatuta.</string>

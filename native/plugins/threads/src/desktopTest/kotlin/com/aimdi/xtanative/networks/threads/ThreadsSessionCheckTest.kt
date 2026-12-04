@@ -38,4 +38,27 @@ class ThreadsSessionCheckTest {
         assertFalse(ThreadsSessionCheck.badBearer("Bearer IGT:2:abc"))
         assertTrue(ThreadsSessionCheck.badBearer("abc123"))
     }
+
+    @Test
+    fun copyAsCurlAndRawHttpHeadersExtractTheCookieHeader() {
+        val curlH = """
+            curl 'https://www.threads.com/' \
+              -H 'accept: text/html' \
+              -H 'cookie: rur=x; $whole; ps_l=1' \
+              -H 'user-agent: Mozilla/5.0'
+        """.trimIndent()
+        assertEquals(ThreadsCookiePaste.Complete(whole), ThreadsSessionCheck.cookies(curlH))
+        assertEquals(whole, ThreadsSessionCheck.kept(curlH))
+
+        val curlB = """curl "https://www.threads.com/" -b "$whole""""
+        assertEquals(ThreadsCookiePaste.Complete(whole), ThreadsSessionCheck.cookies(curlB))
+
+        val rawHeaders = """
+            GET / HTTP/2
+            Host: www.threads.com
+            Cookie: $whole
+            Accept: */*
+        """.trimIndent()
+        assertEquals(ThreadsCookiePaste.Complete(whole), ThreadsSessionCheck.cookies(rawHeaders))
+    }
 }

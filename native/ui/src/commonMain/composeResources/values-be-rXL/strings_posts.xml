@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">Ulikovy zapis prypynieny</string>
     <string name="posts_add_to_group">Dadać u hrupu</string>
+    <string name="posts_copy_text">Skapijavać tekst</string>
     <string name="posts_article_on_x">Artykuł na X</string>
     <string name="posts_boosts">Reposty</string>
     <string name="posts_collapse">Zharnuć</string>
     <string name="posts_expand">Razharnuć</string>
-    <string name="posts_hide_all">Schavać dopisy</string>
-    <string name="posts_hide_all_description">Nie pakazvać dopisy hetaha karystalnika ŭ vašych stužkach, tolki na hetaj pryladzie. Jaho profil pa-raniejšamu možna čytać.</string>
-    <string name="posts_hide_from">Schavać dopisy @%1$s</string>
     <string name="posts_link_more">Inšyja dopisy z hetaj spasyłkaj: %1$d</string>
     <string name="posts_community">Supolnasć</string>
     <string name="posts_community_notes">Natatki supolnasci</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">Zakladki</string>
     <string name="posts_filter_broadcasts">Translacyi</string>
     <string name="posts_filter_likes">Upadabanaje</string>
+    <string name="posts_filter_own_posts">Ułasnyja tvity</string>
     <string name="posts_filter_photos">Fota</string>
-    <string name="posts_filter_posts">Tvity</string>
     <string name="posts_filter_reposts">Retvity</string>
     <string name="posts_filter_videos">Videa</string>
     <string name="posts_filters">Filtry</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">Vykl</string>
     <string name="posts_quotes">Cytaty</string>
     <string name="posts_replies_missing">Nie ŭdałosia zahruzić adkazy</string>
+    <string name="posts_no_replies_yet">Pakul niama adkazaŭ</string>
     <string name="posts_replying_to">Adkazać</string>
     <string name="posts_reposted">%1$s retvitnuŭ(ła) %2$s</string>
     <string name="posts_reposted_by">Pašyryli</string>
     <string name="posts_retry">Paŭtaryć</string>
-    <string name="posts_retweets">Retvity</string>
     <string name="posts_scroll_to_top">Prakrucić uvierch</string>
     <string name="posts_sensitive_always">Zaŭsiody pakazvać čułlivyja medyja</string>
     <string name="posts_sensitive_show">Pakazać</string>
     <string name="posts_show_additional_replies">Pakazać dadatkovyja adkazy</string>
-    <string name="posts_show_from">Pakazvać dopisy @%1$s</string>
     <string name="posts_show_more">Nacisnicie, kab pakazać bolš</string>
     <string name="posts_show_original">Pakazać aryhinal dopisu</string>
     <string name="posts_sort_most_followers">Bolš za ŭsio padpisčykaŭ</string>
@@ -100,6 +97,7 @@
     <string name="posts_verified_organization">Paćvierdžanaja arhanizacyja</string>
     <string name="posts_view_quoted">Prahladzieć cytavany post</string>
     <string name="posts_zen_replies">Utrymlivajcie knopku kamentaryjaŭ, kab pakazać adkazy</string>
+    <string name="posts_zen_replies_desktop">Nacisnicie na knopku kamentaryjaŭ pravaj knopkaj myšy, kab pakazać adkazy</string>
     <plurals name="posts_views_count">
         <item quantity="one">%1$s prahliad</item>
         <item quantity="few">%1$s prahliady</item>
@@ -130,6 +128,15 @@
     <string name="posts_unable_to_load_the_next_page_of_replies">Nie ŭdajecca zahruzić nastupnuju staronku adkazaŭ</string>
     <string name="posts_unable_to_load_who_retweeted">Nie atrymoŭvajecca zahruzić, chto retvitnuŭ hety tvit</string>
     <string name="posts_unable_to_load_more_retweets">Nie atrymoŭvajecca zahruzić bolš liudziej, jakija retvitnuli hety tvit</string>
+    <string name="posts_muted_reason">Scišana: %1$s</string>
+    <string name="posts_muted_show">Pakazać</string>
+    <string name="posts_mute_account">Scišyć @%1$s</string>
+    <string name="posts_unmute_account">Nie scišać @%1$s</string>
+    <string name="posts_mute_word">Scišyć słova…</string>
+    <string name="posts_mute_word_title">Scišyć słova abo frazu</string>
+    <string name="posts_mute_confirm">Scišyć</string>
+    <string name="posts_export_markdown">Zachavać jak Markdown…</string>
+    <string name="posts_export_html">Zachavać jak staronku dla druku…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="one">%1$d adkaz schavany</item>
         <item quantity="few">%1$d adkazy schavanyja</item>

@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">Sinu jaoks</string>
     <string name="home_search_in">Otsi: %1$s</string>
     <string name="home_open_menu">Ava navigeerimismenüü</string>
     <string name="home_add_timeline">Lisa ajajoon</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Allalaadimised</string>
     <string name="home_antennas">Antennid</string>
     <string name="home_deck">Veerud</string>
-    <string name="home_deck_empty">Kinnita grupid, et näha neid laial ekraanil kõrvuti</string>
+    <string name="home_deck_empty">Lisa veerge, et näha vooge ja gruppe laial ekraanil kõrvuti</string>
     <string name="home_deck_add">Lisa veerg</string>
     <string name="home_deck_move_left">Liiguta vasakule</string>
     <string name="home_deck_move_right">Liiguta paremale</string>
@@ -51,6 +52,7 @@
     <string name="home_filter_accounts_explained">Lülita välja varukontod, mida hoiad vaid limiitide pärast. Sinu jaoks ühendab sisselülitatud kontode avalehe ajajooned; Jälgin kasutab endiselt kohalikke tellimusi, kuid jätab väljalülitatud kontod laadimisel vahele. Kommentaarid ja profiilid võivad vajadusel kasutada ükskõik millist kontot.</string>
     <string name="home_filter_groups_explained">Lülita grupp välja, et peita selle liikmed voost Jälgin. Grupi vahekaart jääb. Nende postitused kaovad ka voost Sinu jaoks.</string>
     <string name="home_filter_only_hint">Vajuta pikalt, et jätta sisse ainult see.</string>
+    <string name="home_filter_only_hint_desktop">Tee paremklõps, et jätta sisse ainult see.</string>
     <string name="home_filter_keep_one">Vähemalt üks konto peab jääma sisse</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">Kõik</string>
@@ -88,4 +90,24 @@
     <string name="home_plugin_settings">%1$s seaded</string>
     <string name="home_switch_account">Vaheta kontot</string>
     <string name="home_unread_count">Lugemata: %1$d</string>
+    <string name="home_mark_all_read">Märgi kõik loetuks</string>
+    <string name="home_deck_width_same">Sama mis teistel veergudel</string>
+    <string name="home_deck_show_unread">Näita lugemata arvu</string>
+    <string name="home_deck_profile">Konto postitused</string>
+    <string name="home_deck_add_to">Lisa veergudesse</string>
+    <string name="home_deck_show_in">Näita veergudes</string>
+    <string name="home_deck_added">Lisatud veergudesse</string>
+    <string name="home_deck_layouts">Paigutused</string>
+    <string name="home_deck_layout_save">Salvesta praegune paigutus</string>
+    <string name="home_deck_layout_update">Uuenda „%1$s”</string>
+    <string name="home_deck_layout_name">Paigutuse nimi</string>
+    <string name="home_deck_layout_saved">Paigutus salvestatud: %1$s</string>
+    <string name="home_deck_layout_loaded">Paigutus laaditud: %1$s</string>
+    <string name="home_deck_layout_empty">Salvestatud paigutusi pole veel</string>
+    <string name="home_deck_refresh_all">Värskenda kõiki veerge</string>
+    <string name="home_deck_scroll_top_all">Keri kõik üles</string>
+    <string name="home_deck_auto_refresh">Automaatne värskendamine</string>
+    <string name="home_deck_auto_refresh_off">Väljas</string>
+    <string name="home_deck_auto_refresh_minutes">Iga %1$d min järel</string>
+    <string name="home_deck_clear_all">Tühjenda kõik veerud</string>
 </resources>

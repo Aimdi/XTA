@@ -21,6 +21,7 @@
     <string name="error">それはティッカーシンボルではありません</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">ティッカーに関する投稿が下に表示されます。タップで絞り込み、長押しでページを開きます。</string>
+    <string name="feed_hint_desktop">ティッカーに関する投稿が下に表示されます。クリックで絞り込み、右クリックでページを開きます。</string>
     <string name="fold_signal_posts">シグナルグループの投稿を折りたたむ</string>
     <string name="hide">非表示</string>
     <string name="liquidity">流動性</string>
@@ -34,6 +35,7 @@
     <string name="news">ニュース</string>
     <string name="no_price">価格なし</string>
     <string name="no_price_reason">データ提供元から価格を取得できません</string>
+    <string name="price_stale">更新できませんでした。最後の価格を表示しています</string>
     <string name="no_results">結果なし</string>
     <string name="open">始値</string>
     <string name="open_in_browser">ブラウザで開く</string>

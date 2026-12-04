@@ -3,12 +3,9 @@ package com.aimdi.xtanative.networks.stocks
 import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.networks.NetworkRequestException
 import java.io.IOException
-import java.time.Duration
-import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -36,7 +33,7 @@ class TickerClientTest {
     /** Yahoo alone: no exchanges, so coins go to Yahoo too, as in XTA's own client tests. */
     private fun yahooOnly(respond: suspend (HttpUrl) -> XResponse): Pair<TickerClient, FakeHttp> {
         val http = FakeHttp(respond)
-        return TickerClient(http, coinSources = emptyList(), health = PriceSourceHealth(), retryWait = Duration.ZERO) to http
+        return TickerClient(http, coinSources = emptyList(), health = PriceSourceHealth()) to http
     }
 
     @Test
@@ -178,7 +175,7 @@ class TickerClientTest {
     fun aCoinIsAskedOfTheExchangesAndARefusingOneRests() = runBlocking {
         val health = PriceSourceHealth()
         val http = FakeHttp { exchanges(it) }
-        val client = TickerClient(http, health = health, retryWait = Duration.ZERO)
+        val client = TickerClient(http, health = health)
         val quote = client.fetchQuote("BTC", TickerRange.WEEK.range, TickerRange.WEEK.interval)
         assertEquals("BTC-USD", quote.symbol)
         assertEquals(109.0, quote.price)
@@ -192,7 +189,7 @@ class TickerClientTest {
     @Test
     fun aStockIsAskedOfYahooAloneAndANameYahooDoesNotListIsThenTriedAsACoin() = runBlocking {
         val http = FakeHttp { exchanges(it) }
-        val client = TickerClient(http, health = PriceSourceHealth(), retryWait = Duration.ZERO)
+        val client = TickerClient(http, health = PriceSourceHealth())
         val week = TickerRange.WEEK
         assertFailsWith<NetworkRequestException> { client.fetchQuote("AAPL", week.range, week.interval, prefer = TickerInstrument.STOCK) }
         assertEquals(listOf(YahooFinance.HOST), http.hosts)
@@ -200,73 +197,5 @@ class TickerClientTest {
         val unpriced = assertFailsWith<TickerException> { client.fetchQuote("NOPE", week.range, week.interval) }
         assertEquals(TickerErrorKind.UNAVAILABLE, unpriced.kind, "Coinbase refused, so the coin may exist")
         assertEquals(listOf(YahooFinance.HOST, "api.exchange.coinbase.com", "api.kraken.com", "api.binance.com", YahooFinance.HOST), http.hosts)
-    }
-
-    @Test
-    fun aBusyYahooIsTriedOnItsSecondHostAndAnswersThere() = runBlocking {
-        val health = PriceSourceHealth()
-        val http = FakeHttp { url -> if (url.host == YahooFinance.HOST) answer("", 429) else chart(url.symbol) }
-        val client = TickerClient(http, coinSources = emptyList(), health = health, retryWait = Duration.ZERO)
-        assertEquals("AAPL", client.fetchQuote("AAPL").symbol)
-        assertEquals(listOf(YahooFinance.HOST, YahooFinance.SECOND_HOST), http.hosts)
-        assertEquals(http.asked[0].encodedPath to http.asked[0].query, http.asked[1].encodedPath to http.asked[1].query, "the same read, on the other host")
-        assertFalse(health.resting(PriceHosts.YAHOO))
-    }
-
-    @Test
-    fun aYahooBusyOnBothHostsIsAskedOnceMoreAndThenRests() = runBlocking {
-        val health = PriceSourceHealth()
-        var busy = true
-        val http = FakeHttp { url -> if (busy) answer("", if (url.host == YahooFinance.HOST) 429 else 503) else chart(url.symbol) }
-        val client = TickerClient(http, coinSources = emptyList(), health = health, retryWait = Duration.ZERO)
-        val refused = assertFailsWith<NetworkRequestException> { client.fetchQuote("AAPL") }
-        assertEquals(TickerErrorKind.UNAVAILABLE, TickerErrorKind.of(refused))
-        assertEquals(listOf(YahooFinance.HOST, YahooFinance.SECOND_HOST, YahooFinance.HOST), http.hosts, "no other name is tried: the name was never the problem")
-        assertTrue(health.resting(PriceHosts.YAHOO))
-
-        http.clear()
-        busy = false
-        val resting = assertFailsWith<TickerException> { client.fetchQuote("MSFT") }
-        assertEquals(TickerErrorKind.UNAVAILABLE, resting.kind)
-        assertTrue(http.asked.isEmpty(), "a resting host is not asked")
-        client.searchSymbols("apple")
-        assertEquals(1, http.asked.size, "what the reader types is still asked for")
-        assertTrue(health.resting(PriceHosts.YAHOO), "and its answer says nothing of the charts")
-
-        http.clear()
-        client.askAgain()
-        assertEquals("MSFT", client.fetchQuote("MSFT").symbol, "the reader asked again themselves")
-        assertFalse(health.resting(PriceHosts.YAHOO))
-    }
-
-    @Test
-    fun onlyABusyHostIsAskedAgain() = runBlocking {
-        for (code in listOf(400, 401, 403, 404)) {
-            val health = PriceSourceHealth()
-            val http = FakeHttp { answer("", code) }
-            val client = TickerClient(http, coinSources = emptyList(), health = health, retryWait = Duration.ZERO)
-            assertFailsWith<NetworkRequestException> { client.fetchQuote("AAPL", prefer = TickerInstrument.STOCK) }
-            assertEquals(1, http.asked.size, "$code says nothing a second try would change")
-            assertFalse(health.resting(PriceHosts.YAHOO))
-        }
-        assertTrue(listOf(429, 500, 502, 503).all { PriceHttp.busy(NetworkRequestException(PriceHosts.YAHOO, it, "")) })
-        assertFalse(PriceHttp.busy(IOException("no route")))
-        assertEquals(
-            listOf(YahooFinance.HOST, YahooFinance.SECOND_HOST, YahooFinance.HOST),
-            YahooFinance.attempts(YahooFinance.chartUrl("^NDX")).map { it.host },
-        )
-        assertTrue(YahooFinance.attempts(YahooFinance.chartUrl("^NDX")).all { it.encodedPath == "/v8/finance/chart/%5ENDX" })
-    }
-
-    @Test
-    fun aWokenHostThatRefusesAgainRestsLonger() {
-        var now = Instant.parse("2026-11-02T15:00:00Z")
-        val health = PriceSourceHealth { now }
-        health.refused(PriceHosts.YAHOO)
-        health.wake(PriceHosts.YAHOO)
-        assertFalse(health.resting(PriceHosts.YAHOO))
-        health.refused(PriceHosts.YAHOO)
-        now = now.plus(PriceSourceHealth.FIRST_REST).plusSeconds(1)
-        assertTrue(health.resting(PriceHosts.YAHOO), "waking it did not forget that it refused")
     }
 }

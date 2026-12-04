@@ -21,6 +21,7 @@
     <string name="error">Dette er ikke et tickersymbol</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Innlegg om tickerne dine vises under. Trykk for å filtrere; langt trykk åpner siden.</string>
+    <string name="feed_hint_desktop">Innlegg om tickerne dine vises under. Klikk for å filtrere; høyreklikk åpner siden.</string>
     <string name="fold_signal_posts">Fold sammen innlegg fra signalgrupper</string>
     <string name="hide">Skjul</string>
     <string name="liquidity">Likviditet</string>
@@ -34,6 +35,7 @@
     <string name="news">Nyheter</string>
     <string name="no_price">Ingen kurs</string>
     <string name="no_price_reason">Datakilden gir ingen kurs</string>
+    <string name="price_stale">Kunne ikke oppdatere, viser siste pris</string>
     <string name="no_results">Ingen resultater</string>
     <string name="open">Åpning</string>
     <string name="open_in_browser">Åpne i nettleser</string>

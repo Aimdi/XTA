@@ -21,6 +21,7 @@
     <string name="error">Das ist kein Tickersymbol</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Beiträge zu deinen Tickern erscheinen unten. Tippen filtert; langes Drücken öffnet die Seite.</string>
+    <string name="feed_hint_desktop">Beiträge zu deinen Tickern erscheinen unten. Klicken filtert; Rechtsklick öffnet die Seite.</string>
     <string name="fold_signal_posts">Signal-Gruppen-Beiträge einklappen</string>
     <string name="hide">Ausblenden</string>
     <string name="liquidity">Liquidität</string>
@@ -34,12 +35,13 @@
     <string name="news">Nachrichten</string>
     <string name="no_price">Kein Kurs</string>
     <string name="no_price_reason">Datenquelle liefert keinen Kurs</string>
+    <string name="price_stale">Nicht aktualisiert, letzter Kurs wird gezeigt</string>
     <string name="no_results">Keine Ergebnisse</string>
     <string name="open">Eröffnung</string>
     <string name="open_in_browser">Im Browser öffnen</string>
     <string name="plugin_description">Watchlist, Märkte und Cashtag-Beiträge — ohne Konto</string>
     <string name="plugin_name">Aktien</string>
-    <string name="posts">Tweets</string>
+    <string name="posts">Beiträge</string>
     <string name="posts_empty">Keine Beiträge entsprechen deiner Suche</string>
     <string name="posts_followed">Konten, denen du folgst</string>
     <string name="posts_others">Alle anderen</string>

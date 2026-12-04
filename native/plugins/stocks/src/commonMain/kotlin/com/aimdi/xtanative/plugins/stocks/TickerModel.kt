@@ -85,8 +85,6 @@ internal class TickerModel(private val app: StocksApp, val symbol: String, priva
         val (range, instrument) = state.value.let { it.range to it.instrument }
         if (!silent) mutable.update { it.copy(loading = true, failed = false, notFound = false) }
         loadedAt = Instant.now()
-        // The reader opened the page, changed its range or pressed Retry: the host is asked even while it rests.
-        if (!silent) app.tickers.askAgain()
         scope.launch {
             var error: Exception? = null
             val page = try {

@@ -14,15 +14,12 @@ import com.aimdi.xtanative.core.x.model.XThread
 import com.aimdi.xtanative.data.AppGraph
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.store.settings.AccountPrefs
-import com.aimdi.xtanative.store.saved.ProfileFilters
 import com.aimdi.xtanative.store.settings.PostsPrefs
-import com.aimdi.xtanative.core.feed.MutedKeyword
-import com.aimdi.xtanative.ui.feed.HiddenPosts
-import com.aimdi.xtanative.ui.feed.MutedEverywhere
 import com.aimdi.xtanative.ui.group.GroupFeedPaging
 import com.aimdi.xtanative.ui.group.ReadMarks
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -56,6 +53,8 @@ data class ForYouUi(
     val lastSeen: ReadPosition? = null,
     /** Back to the last read post, once, when the first page has posts above it: the divider's row. */
     val jump: Int? = null,
+    /** The posts a refresh brought while the reader was down the list, which wait for them: what the new-posts pill counts. */
+    val newPosts: Int = 0,
 ) {
     /** Where "You're caught up" goes: above the first read post, when something new sits above it. */
     val divider: Int? get() = GroupFeedPaging.dividerIndex(threads, lastSeen, tracks, catchUp = false)
@@ -64,54 +63,39 @@ data class ForYouUi(
 /**
  * For you (XTA's `x` source, its X timeline): the home timelines of the X
  * accounts left on in Home feed accounts, merged newest first, without
- * replies, without the posts of the groups kept off the home feeds and of
- * the accounts whose posts the reader hid, and in
+ * replies and without the posts of the groups kept off the home feeds, and in
  * zen mode paused after its pages. It mixes in no other network: the plugins'
  * home-timeline posts join Following alone. With Settings › Posts › Remember
  * reading position it keeps where the reader left off (_for_you.dart): the
  * divider over the posts read before, the timeline opened at it, and the
  * newest post read from the top recorded, whose mark the unread dot compares.
  */
-class ForYouViewModel(private val graph: AppGraph) : ViewModel() {
+class ForYouViewModel(
+    private val graph: AppGraph,
+    private val reads: HomeReads = HomeReads { account, cursor, count -> graph.client.homeTimeline(account, cursor, count) },
+) : ViewModel() {
     private val state = MutableStateFlow(ForYouUi())
     val ui: StateFlow<ForYouUi> = state.asStateFlow()
 
     private data class Shape(val accounts: List<XAccount>, val off: Set<String>, val excluded: Set<String>, val pageCap: Int?, val tracks: Boolean)
 
-    private val reads = HomeReads { account, cursor, count -> graph.client.homeTimeline(account, cursor, count) }
     private val marks = ReadMarks(graph.feedCache(ReadMarks.key(FeedKeys.FOR_YOU)))
     private var shape: Shape? = null
     private var cursor: String? = null
     private var stops = FeedStops()
     private var refreshJob: Job? = null
+    private var pending: Job? = null
     private var resets = 0
-
-    /** The profiles' filters as last heard of: what zen mode held back is shown under them. */
-    private var hidden = ProfileFilters()
-
-    /** The words muted in every feed as last heard of, for the same. */
-    private var muted = emptyList<MutedKeyword>()
-
-    private fun hide(filters: ProfileFilters) {
-        hidden = filters
-        state.update { it.copy(threads = ForYouRules.shown(it.threads, filters, muted)) }
-    }
-
-    private fun mute(words: List<MutedKeyword>) {
-        muted = words
-        state.update { it.copy(threads = ForYouRules.shown(it.threads, hidden, words)) }
-    }
 
     /** The divider is placed once per visit, on the first page that has posts above the last read one. */
     private var placed = false
     private var atTop = true
 
+    /** A first page read while the reader was down the list with posts on screen: shown once they are back at the top or ask for it. */
+    private var held: ForYouPage? = null
+
     init {
         viewModelScope.launch { retryWhenBackOnline() }
-        // An account hidden while its posts are on screen leaves at once; one shown again comes back with the next read.
-        viewModelScope.launch { HiddenPosts.of(graph.profileFilters).collect(::hide) }
-        // So does a post with a word muted while it is on screen; a word unmuted shows its posts with the next read.
-        viewModelScope.launch { MutedEverywhere.of(graph.settings).collect(::mute) }
         viewModelScope.launch {
             state.update { it.copy(lastSeen = marks.position()) }
             combine(graph.sessions.state.filterNotNull(), graph.settings.settings) { session, settings ->
@@ -123,9 +107,19 @@ class ForYouViewModel(private val graph: AppGraph) : ViewModel() {
                     tracks = settings[PostsPrefs.rememberReadingPosition],
                 )
             }.distinctUntilChanged().collect { next ->
+                val first = shape == null
                 shape = next
                 state.update { it.copy(tracks = next.tracks) }
-                refresh(byReader = false)
+                // A burst of toggles (disabling/enabling several accounts) makes one reload, never held.
+                if (first) {
+                    reload(byReader = false, mayHold = false)
+                } else {
+                    pending?.cancel()
+                    pending = viewModelScope.launch {
+                        delay(CHANGE_DEBOUNCE_MILLIS)
+                        reload(byReader = false, mayHold = false)
+                    }
+                }
             }
         }
     }
@@ -140,12 +134,27 @@ class ForYouViewModel(private val graph: AppGraph) : ViewModel() {
         }
     }
 
-    /** The newest page, in place of what is shown; [byReader] is a pull, which also goes back to the top. */
-    fun refresh(byReader: Boolean = true) {
+    /**
+     * The newest page, in place of what is shown; [byReader] is a pull, which
+     * also goes back to the top. One the reader did not ask for, while they
+     * are down the list, waits for them ([showNew]), so nothing moves under
+     * their eyes, as Following holds what its plugins bring.
+     */
+    fun refresh(byReader: Boolean = true) = reload(byReader, mayHold = !byReader)
+
+    /**
+     * [refresh]; [mayHold] lets a page read while the reader is down the
+     * list wait for them. Until a page is shown ([show]), the next pages
+     * under what is shown still load and are kept.
+     */
+    private fun reload(byReader: Boolean, mayHold: Boolean) {
         val shape = shape ?: return
+        pending?.cancel()
         refreshJob?.cancel()
-        resets++
+        held = null
+        state.update { it.copy(newPosts = 0) }
         if (shape.accounts.isEmpty()) {
+            resets++
             state.value = ForYouUi(noAccount = true, answered = true)
             return
         }
@@ -160,25 +169,50 @@ class ForYouViewModel(private val graph: AppGraph) : ViewModel() {
                 state.update { it.copy(refreshing = false, problem = problem.takeIf { _ -> it.threads.isEmpty() }, notice = problem.takeIf { _ -> it.threads.isNotEmpty() }) }
                 return@launch
             }
-            val step = FeedStops(pageCap = shape.pageCap).page(page.threads, first = true, isSeen = null, hasMore = page.next != null)
-            stops = step.stops
-            cursor = page.next
-            graph.posts.remember(step.shown)
-            val action = firstPageAction(step.shown, shape.tracks)
-            state.update {
-                it.copy(
-                    threads = step.shown,
-                    refreshing = false,
-                    answered = true,
-                    hasMore = page.next != null && stops.pause == null,
-                    paused = stops.pause != null,
-                    toTop = if (byReader) it.toTop + 1 else it.toTop,
-                    jump = (action as? FirstPageAction.RestoreToBoundary)?.index ?: it.jump,
-                )
+            if (mayHold && !atTop && state.value.threads.isNotEmpty()) {
+                held = page
+                state.update { it.copy(refreshing = false, newPosts = ForYouRules.newCount(it.threads, page.threads)) }
+                return@launch
             }
-            if (shape.tracks) step.shown.firstOrNull()?.let { marks.noteNewest(it) }
-            if (action is FirstPageAction.RecordPosition) marks.record(action.thread, System.currentTimeMillis())
+            show(page, shape, byReader)
         }
+    }
+
+    /** [page] as the first page, in place of what is shown; [byReader] goes back to the top. */
+    private suspend fun show(page: ForYouPage, shape: Shape, byReader: Boolean) {
+        // A next page still on its way belongs under what this replaces: dropped.
+        resets++
+        val step = FeedStops(pageCap = shape.pageCap).page(page.threads, first = true, isSeen = null, hasMore = page.next != null)
+        stops = step.stops
+        cursor = page.next
+        graph.posts.remember(step.shown)
+        val action = firstPageAction(step.shown, shape.tracks)
+        state.update {
+            it.copy(
+                threads = step.shown,
+                refreshing = false,
+                answered = true,
+                hasMore = page.next != null && stops.pause == null,
+                paused = stops.pause != null,
+                toTop = if (byReader) it.toTop + 1 else it.toTop,
+                jump = (action as? FirstPageAction.RestoreToBoundary)?.index ?: it.jump,
+            )
+        }
+        if (shape.tracks) step.shown.firstOrNull()?.let { marks.noteNewest(it) }
+        if (action is FirstPageAction.RecordPosition) marks.record(action.thread, System.currentTimeMillis())
+    }
+
+    /**
+     * What a refresh held while the reader was down the list, shown at the
+     * top of the list: the new-posts pill tapped, or the reader back at the
+     * top, where the posts kept in view would otherwise hide the new ones above.
+     */
+    fun showNew() {
+        val page = held ?: return
+        val shape = shape ?: return
+        held = null
+        state.update { it.copy(newPosts = 0, loadingMore = false) }
+        refreshJob = viewModelScope.launch { show(page, shape, byReader = true) }
     }
 
     /** What a first page does with the read position: back to the divider once per visit, else a record while the reader is at the top. */
@@ -227,8 +261,7 @@ class ForYouViewModel(private val graph: AppGraph) : ViewModel() {
         if (!stops.canContinue) return
         val step = stops.resume()
         stops = step.stops
-        // What zen mode held back was read before the filters as they are now.
-        state.update { it.copy(threads = ForYouRules.appended(it.threads, ForYouRules.shown(step.shown, hidden, muted)), paused = false, hasMore = cursor != null) }
+        state.update { it.copy(threads = ForYouRules.appended(it.threads, step.shown), paused = false, hasMore = cursor != null) }
         loadMore()
     }
 
@@ -236,6 +269,7 @@ class ForYouViewModel(private val graph: AppGraph) : ViewModel() {
     fun atTop(top: Boolean) {
         if (top == atTop) return
         atTop = top
+        if (top) showNew()
         val now = state.value
         if (!top || !now.tracks) return
         ReadPosition.newestRecordable(now.threads)?.let { viewModelScope.launch { marks.record(it, System.currentTimeMillis()) } }
@@ -247,6 +281,11 @@ class ForYouViewModel(private val graph: AppGraph) : ViewModel() {
 
     private suspend fun read(shape: Shape, cursor: String?): ForYouPage {
         val page = ForYou.page(shape.accounts, shape.off, cursor, reads, ForYouRules.PAGE_SIZE, shape.excluded)
-        return page.copy(threads = ForYouRules.shown(ForYouRules.withoutReplies(page.threads), graph.profileFilters.filters(), MutedEverywhere.of(graph.settings.load())))
+        return page.copy(threads = ForYouRules.withoutReplies(page.threads))
+    }
+
+    companion object {
+        /** Coalesces rapid account or settings toggles into a single For you reload. */
+        const val CHANGE_DEBOUNCE_MILLIS = 600L
     }
 }

@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">Pentru dvs.</string>
     <string name="home_search_in">Caută în %1$s</string>
     <string name="home_open_menu">Deschide meniul de navigare</string>
     <string name="home_add_timeline">Adaugă timeline</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Descărcări</string>
     <string name="home_antennas">Antene</string>
     <string name="home_deck">Coloane</string>
-    <string name="home_deck_empty">Fixează grupuri ca să le vezi unul lângă altul pe un ecran lat</string>
+    <string name="home_deck_empty">Adaugă coloane ca să vezi fluxuri și grupuri una lângă alta pe un ecran lat</string>
     <string name="home_deck_add">Adaugă coloană</string>
     <string name="home_deck_move_left">Mută la stânga</string>
     <string name="home_deck_move_right">Mută la dreapta</string>
@@ -52,6 +53,7 @@
     <string name="home_filter_accounts_explained">Dezactivează conturile de rezervă ținute doar pentru limite. Pentru tine îmbină cronologiile conturilor lăsate pe pornit; Urmăresc tot folosește abonamentele locale, dar sare peste conturile oprite la încărcare. Comentariile și profilurile pot folosi orice cont dacă e nevoie.</string>
     <string name="home_filter_groups_explained">Oprește un grup ca să-i ascunzi membrii din Urmăresc. Fila grupului rămâne. Postările lor dispar și din Pentru tine.</string>
     <string name="home_filter_only_hint">Apasă lung pe unul ca să rămână activ doar acela.</string>
+    <string name="home_filter_only_hint_desktop">Fă clic dreapta pe unul ca să rămână activ doar acela.</string>
     <string name="home_filter_keep_one">Cel puțin un cont trebuie să rămână pornit</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">Toate</string>
@@ -89,4 +91,24 @@
     <string name="home_plugin_settings">Setări %1$s</string>
     <string name="home_switch_account">Schimbă contul</string>
     <string name="home_unread_count">Necitite: %1$d</string>
+    <string name="home_mark_all_read">Marchează totul ca citit</string>
+    <string name="home_deck_width_same">La fel ca celelalte coloane</string>
+    <string name="home_deck_show_unread">Afișează numărul de necitite</string>
+    <string name="home_deck_profile">Postările unui cont</string>
+    <string name="home_deck_add_to">Adaugă la Coloane</string>
+    <string name="home_deck_show_in">Arată în Coloane</string>
+    <string name="home_deck_added">Adăugat la Coloane</string>
+    <string name="home_deck_layouts">Aspecte</string>
+    <string name="home_deck_layout_save">Salvează aspectul curent</string>
+    <string name="home_deck_layout_update">Actualizează „%1$s”</string>
+    <string name="home_deck_layout_name">Numele aspectului</string>
+    <string name="home_deck_layout_saved">Aspect salvat: %1$s</string>
+    <string name="home_deck_layout_loaded">Aspect încărcat: %1$s</string>
+    <string name="home_deck_layout_empty">Niciun aspect salvat încă</string>
+    <string name="home_deck_refresh_all">Reîmprospătează toate coloanele</string>
+    <string name="home_deck_scroll_top_all">Derulează totul în sus</string>
+    <string name="home_deck_auto_refresh">Reîmprospătare automată</string>
+    <string name="home_deck_auto_refresh_off">Oprit</string>
+    <string name="home_deck_auto_refresh_minutes">La fiecare %1$d min</string>
+    <string name="home_deck_clear_all">Șterge toate coloanele</string>
 </resources>

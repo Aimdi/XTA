@@ -179,8 +179,10 @@ class OfflineStoreTest {
         assertTrue(library.listFiles().orEmpty().isEmpty())
     }
 
-    /** A folder where the manifest's next version is written makes that write fail. */
-    private fun blockManifestWrites() = File(library, "manifest.json.part").mkdirs()
+    /** A library folder that takes no new file makes the manifest's next version fail to be staged. */
+    private fun blockManifestWrites() = blockWrites(library)
+
+    private fun blockWrites(folder: File) = folder.setWritable(false)
 
     @Test
     fun aFailedReplacementKeepsTheCopyBeforeIt() = timed {
@@ -213,11 +215,24 @@ class OfflineStoreTest {
         val otherDir = tempStore()
         val other = OfflineStore(otherDir, servesPng)
         other.keepArticle(kept)
-        File(otherDir.root, "offline/manifest.json.part").mkdirs()
+        blockWrites(File(otherDir.root, "offline"))
         other.clear()
         assertTrue(other.state.value.storageError)
         assertEquals(OfflineAvailability.UNAVAILABLE, other.state.value.entry(kept.id)?.availability)
         assertEquals(0, other.state.value.bytes)
+    }
+
+    @Test
+    fun aLoadClearsTheManifestCopiesACrashLeftButNotOneBeingWritten() = timed {
+        store().keepArticle(article())
+        val hour = 60L * 60 * 1000
+        val left = File(library, ".manifest.json.4815162342.part").apply { writeText("{\"ver"); setLastModified(System.currentTimeMillis() - hour) }
+        val writing = File(library, ".manifest.json.777.part").apply { writeText("{"); setLastModified(System.currentTimeMillis() + hour) }
+        val cold = store()
+        cold.load()
+        assertFalse(left.exists())
+        assertTrue(writing.exists())
+        assertEquals(1, cold.state.value.entries.size)
     }
 
     @Test
@@ -260,5 +275,40 @@ class OfflineStoreTest {
         assertTrue(entry.sensitive)
         assertEquals("image/png", entry.files.single().mime)
         assertContentEquals(png, cold.mediaFile(entry, entry.files.single())!!.readBytes())
+    }
+
+    @Test
+    fun aRowThisBuildCannotReadKeepsItsFolderAndRowThroughLaterChanges() = timed {
+        store().keepMedia("saved:1", "Photo", "Maya", photo)
+        val manifest = File(library, "manifest.json")
+        val newer = buildJsonObject {
+            put("id", "saved:2")
+            put("directory", "${"a".repeat(64)}-1")
+            put("kind", "hologram")
+            put("comesFrom", "a newer build")
+        }
+        val unsafe = buildJsonObject { put("id", "saved:3"); put("directory", "../../outside") }
+        val root = J.parse(manifest.readText())
+        manifest.writeText(
+            buildJsonObject {
+                put("version", 1)
+                put("entries", kotlinx.serialization.json.JsonArray(root["entries"].list.mapNotNull { it.raw } + newer + unsafe))
+            }.toString(),
+        )
+        val folder = File(library, "${"a".repeat(64)}-1").apply { mkdirs(); File(this, "media-0").writeBytes(png) }
+        val orphan = File(library, "${"b".repeat(64)}-1").apply { mkdirs() }
+
+        val cold = store()
+        cold.load()
+        assertEquals(listOf("saved:1"), cold.state.value.entries.map { it.id })
+        assertTrue(folder.isDirectory, "a copy this build cannot read is not deleted")
+        assertFalse(orphan.exists(), "a folder no row names still goes")
+
+        cold.keepMedia("saved:4", "Other", "Maya", photo)
+        val rows = J.parse(manifest.readText())["entries"].list
+        assertEquals(listOf("saved:4", "saved:1", "saved:2", "saved:3"), rows.map { it["id"].string })
+        assertEquals("a newer build", rows.first { it["id"].string == "saved:2" }["comesFrom"].string, "its row is written back as it was")
+        store().load()
+        assertTrue(folder.isDirectory)
     }
 }

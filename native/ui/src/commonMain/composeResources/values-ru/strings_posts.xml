@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">Учётная запись приостановлена</string>
     <string name="posts_add_to_group">Добавить в группу</string>
+    <string name="posts_copy_text">Копировать текст</string>
     <string name="posts_article_on_x">Статья в X</string>
     <string name="posts_boosts">Reposts</string>
     <string name="posts_collapse">Свернуть</string>
     <string name="posts_expand">Развернуть</string>
-    <string name="posts_hide_all">Скрыть посты</string>
-    <string name="posts_hide_all_description">Не показывать посты этого пользователя в ваших лентах, только на этом устройстве. Его профиль по-прежнему можно читать.</string>
-    <string name="posts_hide_from">Скрыть посты @%1$s</string>
     <string name="posts_link_more">Другие публикации с этой ссылкой: %1$d</string>
     <string name="posts_community">Сообщество</string>
     <string name="posts_community_notes">Заметки сообщества</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">Закладки</string>
     <string name="posts_filter_broadcasts">Трансляции</string>
     <string name="posts_filter_likes">Нравится</string>
+    <string name="posts_filter_own_posts">Собственные твиты</string>
     <string name="posts_filter_photos">Фото</string>
-    <string name="posts_filter_posts">Твиты</string>
     <string name="posts_filter_reposts">Ретвиты</string>
     <string name="posts_filter_videos">Видео</string>
     <string name="posts_filters">Фильтры</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">Off</string>
     <string name="posts_quotes">Цитаты</string>
     <string name="posts_replies_missing">Не удалось загрузить ответы</string>
+    <string name="posts_no_replies_yet">Пока нет ответов</string>
     <string name="posts_replying_to">Ответить</string>
     <string name="posts_reposted">%1$s ретвитнул(а) %2$s</string>
     <string name="posts_reposted_by">Репостнули</string>
     <string name="posts_retry">Повторить</string>
-    <string name="posts_retweets">Ретвиты</string>
     <string name="posts_scroll_to_top">Прокрутить вверх</string>
     <string name="posts_sensitive_always">Always show sensitive media</string>
     <string name="posts_sensitive_show">Show</string>
     <string name="posts_show_additional_replies">Показать больше ответов</string>
-    <string name="posts_show_from">Показывать посты @%1$s</string>
     <string name="posts_show_more">Нажмите, чтобы показать больше</string>
     <string name="posts_show_original">Показать оригинал поста</string>
     <string name="posts_sort_most_followers">Больше всего подписчиков</string>
@@ -100,6 +97,7 @@
     <string name="posts_verified_organization">Подтверждённая организация</string>
     <string name="posts_view_quoted">Посмотреть цитируемый пост</string>
     <string name="posts_zen_replies">Удерживайте кнопку комментариев, чтобы показать ответы</string>
+    <string name="posts_zen_replies_desktop">Щёлкните кнопку комментариев правой кнопкой мыши, чтобы показать ответы</string>
     <plurals name="posts_views_count">
         <item quantity="one">%1$s просмотр</item>
         <item quantity="few">%1$s просмотра</item>
@@ -130,6 +128,15 @@
     <string name="posts_unable_to_load_the_next_page_of_replies">Не удаётся загрузить следующую страницу ответов</string>
     <string name="posts_unable_to_load_who_retweeted">Не удаётся загрузить тех, кто ретвитнул этот твит</string>
     <string name="posts_unable_to_load_more_retweets">Не удаётся загрузить больше людей, которые ретвитнули этот твит</string>
+    <string name="posts_muted_reason">Скрыто: %1$s</string>
+    <string name="posts_muted_show">Показать</string>
+    <string name="posts_mute_account">Скрыть @%1$s</string>
+    <string name="posts_unmute_account">Не скрывать @%1$s</string>
+    <string name="posts_mute_word">Скрыть слово…</string>
+    <string name="posts_mute_word_title">Скрыть слово или фразу</string>
+    <string name="posts_mute_confirm">Скрыть</string>
+    <string name="posts_export_markdown">Сохранить как Markdown…</string>
+    <string name="posts_export_html">Сохранить как страницу для печати…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="one">%1$d ответ скрыт</item>
         <item quantity="few">%1$d ответа скрыто</item>

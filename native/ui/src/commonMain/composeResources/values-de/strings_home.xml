@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">Für dich</string>
     <string name="home_search_in">%1$s durchsuchen</string>
     <string name="home_open_menu">Navigationsmenü öffnen</string>
     <string name="home_add_timeline">Timeline hinzufügen</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Downloads</string>
     <string name="home_antennas">Antennen</string>
     <string name="home_deck">Deck</string>
-    <string name="home_deck_empty">Gruppen anheften, um sie auf großen Bildschirmen nebeneinander zu sehen</string>
+    <string name="home_deck_empty">Spalten hinzufügen, um Feeds und Gruppen auf großen Bildschirmen nebeneinander zu sehen</string>
     <string name="home_deck_add">Spalte hinzufügen</string>
     <string name="home_deck_move_left">Nach links</string>
     <string name="home_deck_move_right">Nach rechts</string>
@@ -48,9 +49,10 @@
 
     <string name="home_feed_accounts">Konten für die Start-Timeline</string>
     <string name="home_filter_accounts">Konten</string>
-    <string name="home_filter_accounts_explained">Schalte Reservekonten aus, die du nur für höhere Ratenlimits behältst. „Für dich“ führt die Timelines eingeschalteter Konten zusammen; „Folge ich“ verwendet weiter deine lokalen Abos, überspringt beim Abrufen aber ausgeschaltete Konten. Kommentare und Profile können bei Bedarf weiterhin jedes Konto nutzen.</string>
+    <string name="home_filter_accounts_explained">Schalte Konten aus, die du in „Für dich“ und „Folge ich“ nicht sehen möchtest. Ausgeschaltete Konten bleiben aus deinen Feeds ausgeblendet, liefern aber weiterhin voll ihre Anfragen und Ratenlimits.</string>
     <string name="home_filter_groups_explained">Schalte eine Gruppe aus, um ihre Mitglieder im Folge-ich-Feed auszublenden. Der Tab der Gruppe bleibt. Ihre Beiträge fallen auch aus „Für dich“ heraus.</string>
     <string name="home_filter_only_hint">Lange drücken, um nur diesen Eintrag aktiv zu lassen.</string>
+    <string name="home_filter_only_hint_desktop">Rechtsklick, um nur diesen Eintrag aktiv zu lassen.</string>
     <string name="home_filter_keep_one">Mindestens ein Konto muss an bleiben</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">Alle</string>
@@ -58,7 +60,7 @@
     <string name="home_filter_reset">Filter zurücksetzen</string>
     <string name="home_filter_apply">Übernehmen</string>
 
-    <string name="home_for_you_empty">Die Posts für den Feed lassen sich nicht laden</string>
+    <string name="home_for_you_empty">Die Beiträge für den Feed lassen sich nicht laden</string>
     <string name="home_for_you_no_account">Importiere XTAs Sicherung mit ihren Konten, um „Für dich“ zu laden.</string>
     <string name="home_import">XTA-Sicherung importieren</string>
 
@@ -69,7 +71,7 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Microblogging-Dienste gruppieren</string>
     <string name="home_alt_microblogging_group_detail">Mastodon, Bluesky und Threads in einem Bereich auf der Startseite anzeigen. Ausschalten, um sie wieder einzeln anzuzeigen. Daten und Einstellungen bleiben erhalten.</string>
-    <string name="home_posts">Tweets</string>
+    <string name="home_posts">Beiträge</string>
     <string name="home_media">Medien</string>
     <string name="home_missing_page">Fehlende Seite</string>
     <string name="home_two_pages_required">Du musst mindestens 2 Tabs auf der Startseite haben.</string>
@@ -88,4 +90,24 @@
     <string name="home_plugin_settings">%1$s-Einstellungen</string>
     <string name="home_switch_account">Konto wechseln</string>
     <string name="home_unread_count">%1$d ungelesen</string>
+    <string name="home_mark_all_read">Alles als gelesen markieren</string>
+    <string name="home_deck_width_same">Wie die anderen Spalten</string>
+    <string name="home_deck_show_unread">Anzahl ungelesener anzeigen</string>
+    <string name="home_deck_profile">Beiträge eines Kontos</string>
+    <string name="home_deck_add_to">Zum Deck hinzufügen</string>
+    <string name="home_deck_show_in">Im Deck zeigen</string>
+    <string name="home_deck_added">Zum Deck hinzugefügt</string>
+    <string name="home_deck_layouts">Layouts</string>
+    <string name="home_deck_layout_save">Aktuelles Layout speichern</string>
+    <string name="home_deck_layout_update">„%1$s“ aktualisieren</string>
+    <string name="home_deck_layout_name">Layout-Name</string>
+    <string name="home_deck_layout_saved">Layout gespeichert: %1$s</string>
+    <string name="home_deck_layout_loaded">Layout geladen: %1$s</string>
+    <string name="home_deck_layout_empty">Noch keine gespeicherten Layouts</string>
+    <string name="home_deck_refresh_all">Alle Spalten aktualisieren</string>
+    <string name="home_deck_scroll_top_all">Alle nach oben scrollen</string>
+    <string name="home_deck_auto_refresh">Auto-Aktualisierung</string>
+    <string name="home_deck_auto_refresh_off">Aus</string>
+    <string name="home_deck_auto_refresh_minutes">Alle %1$d Min.</string>
+    <string name="home_deck_clear_all">Alle Spalten leeren</string>
 </resources>

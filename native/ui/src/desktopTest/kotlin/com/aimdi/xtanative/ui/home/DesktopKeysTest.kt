@@ -37,6 +37,13 @@ class DesktopKeysTest {
     }
 
     @Test
+    fun aTabStepEndsWhenTheWindowLosesTheFocusAsItsReleaseGoesElsewhere() {
+        assertEquals(TabStep.FORWARD, DesktopKeys.tabStepKept(TabStep.FORWARD, windowFocused = true))
+        assertNull(DesktopKeys.tabStepKept(TabStep.BACKWARD, windowFocused = false), "Tab held as the window lost the focus")
+        assertNull(DesktopKeys.tabStepKept(null, windowFocused = true))
+    }
+
+    @Test
     fun aButtonClickedKeepsNoKeysButAFieldOrWhatTabReachedDoes() {
         assertFalse(DesktopKeys.keysInside(focusInside = false, typing = false, clicked = false), "the frame itself has them")
         assertFalse(DesktopKeys.keysInside(focusInside = true, typing = false, clicked = true), "a tab, chip or refresh button clicked")
@@ -170,8 +177,10 @@ class DesktopKeysTest {
     }
 
     @Test
-    fun onTheFirstScreenTheMouseBackButtonClosesTheAppAndTheKeysDoNothing() {
-        assertEquals(DeskAction.LEAVE_APP, DesktopKeys.mouseBack(canGoBack = false, somethingOpen = false))
+    fun onTheFirstScreenTheMouseBackButtonGoesHomeNeverQuitsAndTheKeysDoNothing() {
+        assertEquals(DeskAction.GO_HOME, DesktopKeys.mouseBack(canGoBack = false, somethingOpen = false))
+        assertEquals(DeskAction.LEAVE_APP, DesktopKeys.mouseBack(canGoBack = false, somethingOpen = false, ownWindow = true), "a post's own window closes")
+        assertEquals(DeskAction.BACK, DesktopKeys.mouseBack(canGoBack = true, somethingOpen = false, ownWindow = true))
         assertEquals(DeskAction.CLOSE, DesktopKeys.mouseBack(canGoBack = false, somethingOpen = true))
         assertEquals(DeskAction.BACK, DesktopKeys.mouseBack(canGoBack = true, somethingOpen = false))
         assertEquals(DeskAction.NONE, action(DeskKey.ESCAPE, canGoBack = false))
@@ -369,12 +378,14 @@ class DesktopKeysTest {
     }
 
     @Test
-    fun ctrlKAndCtrlLGoToTheSearchAsABrowsersDo() {
-        for (key in listOf(DeskKey.K, DeskKey.L)) {
-            assertEquals(DeskAction.FIND, action(key, ctrl = true), "$key")
-            assertEquals(DeskAction.FIND, action(key, ctrl = true, focusInside = true), "$key from a field, as Ctrl+F")
+    fun ctrlLGoesToTheSearchAndCtrlKToTheQuickSwitcher() {
+        for (key in listOf(DeskKey.K, DeskKey.L, DeskKey.P)) {
+            val does = if (key == DeskKey.L) DeskAction.FIND else DeskAction.QUICK_SWITCH
+            assertEquals(does, action(key, ctrl = true), "$key")
+            assertEquals(does, action(key, ctrl = true, focusInside = true), "$key from a field, as Ctrl+F")
             assertEquals(DeskAction.NONE, action(key, ctrl = true, open = true), "$key not under what is open")
-            assertEquals(DeskAction.NONE, action(key, ctrl = true, shift = true), "$key with Shift")
+            val shifted = if (key == DeskKey.P) DeskAction.COMMAND_PALETTE else DeskAction.NONE
+            assertEquals(shifted, action(key, ctrl = true, shift = true), "$key with Shift")
             assertEquals(DeskAction.NONE, action(key, ctrl = true, alt = true), "$key with Alt")
         }
         // Alone they stay the reading keys.
@@ -456,6 +467,21 @@ class DesktopKeysTest {
     }
 
     @Test
+    fun aPageOverSettingsHandsCtrlFToTheSearchItGoesBackTo() {
+        val actions = DesktopActions()
+        val found = mutableListOf<String>()
+        actions.addFinder("settings") { found += "settings" }
+        actions.removeFinder("settings")
+        actions.findOnReturn()
+        assertTrue(found.isEmpty(), "nothing is focused before the page under it is back")
+        actions.addFinder("settings") { found += "settings" }
+        assertEquals(listOf("settings"), found, "the field shown next takes the keys as it comes")
+        actions.removeFinder("settings")
+        actions.addFinder("settings") { found += "again" }
+        assertEquals(listOf("settings"), found, "only once: coming back later leaves the keys where they are")
+    }
+
+    @Test
     fun ctrlPlusMinusAndZeroSizeTheTextAsABrowsersZoom() {
         assertEquals(DeskAction.TEXT_BIGGER, action(DeskKey.PLUS, ctrl = true))
         assertEquals(DeskAction.TEXT_BIGGER, action(DeskKey.PLUS, ctrl = true, shift = true), "Ctrl+Shift+= on a US keyboard")
@@ -498,11 +524,7 @@ class DesktopKeysTest {
         assertEquals(1.05, DesktopKeys.textScaled(1.0, DeskAction.TEXT_BIGGER, range))
         assertEquals(1.15, DesktopKeys.textScaled(1.1, DeskAction.TEXT_BIGGER, range))
         assertEquals(1.5, DesktopKeys.textScaled(1.5, DeskAction.TEXT_BIGGER, range), "never above the slider's end")
-        assertEquals(1.0, DesktopKeys.textScaled(1.0, DeskAction.TEXT_SMALLER, range), "never below the slider's start")
-        val wider = 0.85..1.5
-        assertEquals(0.95, DesktopKeys.textScaled(1.0, DeskAction.TEXT_SMALLER, wider), "below the system's size where the slider goes there")
-        assertEquals(0.85, DesktopKeys.textScaled(0.85, DeskAction.TEXT_SMALLER, wider))
-        assertEquals(1.0, DesktopKeys.textScaled(0.9, DeskAction.TEXT_RESET, wider), "back to the system's size, not the slider's start")
+        assertEquals(1.0, DesktopKeys.textScaled(1.0, DeskAction.TEXT_SMALLER, range), "never below the system's size")
         assertEquals(1.25, DesktopKeys.textScaled(1.3, DeskAction.TEXT_SMALLER, range))
         assertEquals(1.1, DesktopKeys.textScaled(1.07, DeskAction.TEXT_BIGGER, range), "a size between steps goes onto one")
         assertEquals(1.0, DesktopKeys.textScaled(1.35, DeskAction.TEXT_RESET, range))
@@ -532,6 +554,31 @@ class DesktopKeysTest {
         assertTrue(DesktopShortcuts.all.isNotEmpty())
         DesktopShortcuts.all.forEach { shortcut -> assertTrue(shortcut.keys.isNotEmpty() && shortcut.keys.all { it.isNotEmpty() }, "${shortcut.does}") }
         assertEquals(DesktopShortcuts.all.size, DesktopShortcuts.all.map { it.does }.distinct().size)
+        assertTrue(DesktopShortcuts.sections.none { it.shortcuts.isEmpty() }, "no group without keys")
+    }
+
+    @Test
+    fun theShortcutGroupsSplitIntoTwoColumnsOfAlikeHeightInTheirOrder() {
+        val (first, second) = DesktopShortcuts.twoColumns(DesktopShortcuts.sections)
+        assertEquals(DesktopShortcuts.sections, first + second)
+        assertTrue(first.isNotEmpty() && second.isNotEmpty())
+        val rows = { column: List<ShortcutSection> -> column.sumOf { it.shortcuts.size + 2 } }
+        val gap = kotlin.math.abs(rows(first) - rows(second))
+        // No other split point is closer.
+        (0..DesktopShortcuts.sections.size).forEach { at ->
+            val a = DesktopShortcuts.sections.take(at)
+            val b = DesktopShortcuts.sections.drop(at)
+            assertTrue(gap <= kotlin.math.abs(rows(a) - rows(b)))
+        }
+    }
+
+    @Test
+    fun ctrlHOpensTheHistoryAsABrowsersDoes() {
+        assertEquals(DeskAction.OPEN_HISTORY, action(DeskKey.H, ctrl = true))
+        assertEquals(DeskAction.OPEN_HISTORY, action(DeskKey.H, ctrl = true, focusInside = true), "from a field too")
+        assertEquals(DeskAction.NONE, action(DeskKey.H, ctrl = true, open = true), "not over a sheet")
+        assertEquals(DeskAction.NONE, action(DeskKey.H, ctrl = true, shift = true))
+        assertEquals(DeskAction.NONE, action(DeskKey.H), "h alone is no key of the app's")
     }
 
     @Test
@@ -617,7 +664,8 @@ class DesktopKeysTest {
         assertEquals(DeskAction.NONE, DesktopKeys.action(DeskKey.V, alt = false, ctrl = true, focusInside = true, canGoBack = false))
         assertEquals(DeskAction.NONE, DesktopKeys.action(DeskKey.V, alt = false, ctrl = true, focusInside = false, canGoBack = false, somethingOpen = true))
         assertEquals(DeskAction.NONE, DesktopKeys.action(DeskKey.V, alt = false, ctrl = true, focusInside = false, canGoBack = false, shift = true))
-        assertEquals(DeskAction.NONE, DesktopKeys.action(DeskKey.V, alt = false, ctrl = false, focusInside = false, canGoBack = false))
+        // Plain v is the reading keys' own: the marked post's media.
+        assertEquals(DeskAction.POST_MEDIA, DesktopKeys.action(DeskKey.V, alt = false, ctrl = false, focusInside = false, canGoBack = false))
     }
 
     @Test
@@ -919,6 +967,48 @@ class DesktopKeysTest {
     }
 
     @Test
+    fun theReadingKeysOpenTheAuthorTheMediaAWindowAndTranslate() {
+        assertEquals(DeskAction.POST_AUTHOR, action(DeskKey.U))
+        assertEquals(DeskAction.POST_MEDIA, action(DeskKey.M))
+        assertEquals(DeskAction.POST_MEDIA, action(DeskKey.V))
+        assertEquals(DeskAction.TRANSLATE_POST, action(DeskKey.T))
+        assertEquals(DeskAction.POST_IN_WINDOW, action(DeskKey.ENTER, shift = true))
+        assertEquals(DeskAction.POST_IN_WINDOW, action(DeskKey.ENTER, ctrl = true))
+        assertEquals(DeskAction.OPEN_PASTED_LINK, action(DeskKey.V, ctrl = true), "Ctrl+V stays the pasted link's")
+        assertEquals(DeskAction.NONE, action(DeskKey.ENTER, ctrl = true, shift = true))
+        assertEquals(DeskAction.NONE, action(DeskKey.ENTER, alt = true, shift = true))
+        listOf(DeskKey.U, DeskKey.M, DeskKey.V, DeskKey.T).forEach { key ->
+            assertEquals(DeskAction.NONE, action(key, focusInside = true), "$key typed in a field")
+            assertEquals(DeskAction.NONE, action(key, open = true), "$key under a sheet")
+            assertEquals(DeskAction.NONE, action(key, shift = true), "Shift+$key")
+            assertEquals(DeskAction.NONE, action(key, alt = true), "Alt+$key")
+        }
+        assertEquals(DeskAction.NONE, action(DeskKey.ENTER, shift = true, focusInside = true), "a field keeps Shift+Enter")
+        assertEquals(DeskAction.NONE, action(DeskKey.ENTER, ctrl = true, open = true))
+        assertEquals(DeskAction.POST_IN_WINDOW, action(DeskKey.ENTER, shift = true, open = true, openIsRead = true))
+        // A button the mouse clicked keeps Enter with Shift or Ctrl too.
+        assertEquals(DeskAction.NONE, DesktopKeys.action(DeskKey.ENTER, alt = false, ctrl = true, focusInside = false, canGoBack = true, focusHeld = true))
+    }
+
+    @Test
+    fun shiftEscMarksTheTimelineReadWhereEscGoesBack() {
+        assertEquals(DeskAction.MARK_READ, action(DeskKey.ESCAPE, shift = true))
+        assertEquals(DeskAction.MARK_READ, action(DeskKey.ESCAPE, shift = true, canGoBack = false))
+        assertEquals(DeskAction.NONE, action(DeskKey.ESCAPE, shift = true, open = true), "not under what is open")
+        assertEquals(DeskAction.LEAVE_FIELD, action(DeskKey.ESCAPE, shift = true, focusInside = true), "out of a field first")
+        assertEquals(DeskAction.BACK, action(DeskKey.ESCAPE))
+        val actions = DesktopActions()
+        assertFalse(actions.markRead(), "no timeline shown")
+        var marked = 0
+        val home = Any()
+        actions.addReadMarker(home) { marked++; true }
+        assertTrue(actions.markRead())
+        actions.removeReadMarker(home)
+        assertFalse(actions.markRead())
+        assertEquals(1, marked)
+    }
+
+    @Test
     fun theCurrentPostIsTheFirstStartingUnderTheLine() {
         fun item(index: Int, offset: Int, size: Int = 300) = DesktopKeys.ShownItem(index, offset, size)
         // Posts at 0, 300 and 600: the first.
@@ -992,6 +1082,48 @@ class DesktopKeysTest {
         assertEquals(DesktopKeys.KeyStep.ToItem(5, -48), DesktopKeys.keyStep(pinned, 6, listOf(48, 348, 500), marked = 0, forward = true))
         // The list at its end, item 5's first post marked below them: on to its second.
         assertEquals(DesktopKeys.KeyStep.ToPost(2, 452), DesktopKeys.keyStep(pinned, 6, listOf(48, 348, 500), marked = 1, forward = true))
+    }
+
+    @Test
+    fun slashAndCtrlCommaOpenTheirScreenAsTheColumnsRowDoes() {
+        val opens = com.aimdi.xtanative.ui.FrameOpens()
+        val done = mutableListOf<String>()
+        // No column beside the screens (a narrow window, a post's own window): over the screen shown.
+        opens.open(HomeDestination.SEARCH.route) { done += "pushed" }
+        // Beside the column: its own way, which leaves no Back beside the screen.
+        opens.screen = { route -> done += "column $route" }
+        opens.open(HomeDestination.SETTINGS.route) { done += "pushed" }
+        assertEquals(listOf("pushed", "column settings"), done)
+    }
+
+    @Test
+    fun escFromAButtonReachedWithTabGoesBackAtOnce() {
+        fun esc(leavesFirst: Boolean, canGoBack: Boolean = true, open: Boolean = false) =
+            DesktopKeys.action(DeskKey.ESCAPE, alt = false, ctrl = false, focusInside = true, canGoBack = canGoBack, somethingOpen = open, leavesFirst = leavesFirst)
+        // The opened post's Back, reached with Tab: the first Esc goes back.
+        assertEquals(DeskAction.BACK, esc(leavesFirst = false))
+        assertEquals(DeskAction.CLOSE, esc(leavesFirst = false, open = true), "what is open closes first")
+        // Nowhere to go back to: the button is let go of, as before.
+        assertEquals(DeskAction.LEAVE_FIELD, esc(leavesFirst = false, canGoBack = false))
+        // A field being typed in, or the navigation beside the page: left first.
+        assertEquals(DeskAction.LEAVE_FIELD, esc(leavesFirst = true))
+    }
+
+    @Test
+    fun theFirstJInAListAtItsStartMarksItsFirstPost() {
+        fun item(index: Int, offset: Int, size: Int = 300) = DesktopKeys.ShownItem(index, offset, size)
+        val start = listOf(item(0, 0), item(1, 300), item(2, 600))
+        val tops = listOf(0, 300, 600)
+        // Nothing marked yet, Home just shown: its first post, not the second.
+        assertEquals(DesktopKeys.KeyStep.ToPost(0, 0), DesktopKeys.keyStep(start, 9, tops, marked = null, forward = true))
+        // k there has nowhere to go.
+        assertNull(DesktopKeys.keyStep(start, 9, tops, marked = null, forward = false))
+        // Once marked, j goes on to the next.
+        assertEquals(DesktopKeys.KeyStep.ToItem(1, 0), DesktopKeys.keyStep(start, 9, tops, marked = 0, forward = true))
+        // A row with no post at the top (a notice): to the first post under it.
+        assertEquals(DesktopKeys.KeyStep.ToPost(0, 60), DesktopKeys.keyStep(listOf(item(0, 0, 60), item(1, 60)), 9, listOf(60), marked = null, forward = true))
+        // Scrolled into, even a little: from the list's place, as before.
+        assertEquals(DesktopKeys.KeyStep.ToItem(1, 0), DesktopKeys.keyStep(listOf(item(0, -40), item(1, 260)), 9, listOf(-40, 260), marked = null, forward = true))
     }
 
     @Test

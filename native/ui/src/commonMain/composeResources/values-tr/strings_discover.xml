@@ -71,8 +71,8 @@
     <string name="discover_community_created">%1$s tarihinde oluşturuldu</string>
     <string name="discover_community_members">Üyeler</string>
     <plurals name="discover_member_count">
-        <item quantity="one">%1$d üye</item>
-        <item quantity="other">%1$d üye</item>
+        <item quantity="one">%1$s üye</item>
+        <item quantity="other">%1$s üye</item>
     </plurals>
     <string name="discover_list_import_title">X listesini grup olarak içe aktar</string>
     <string name="discover_list_import_intro">Bir X listesini abonelik grubu olarak içe aktarmak için aşağıya listenin bağlantısını veya kimliğini girin</string>
@@ -93,9 +93,12 @@
     <string name="discover_antenna_exclude">Hariç tutulacak terimler</string>
     <string name="discover_antenna_scope_search">Tüm arama</string>
     <string name="discover_antenna_scope_following">Yalnızca takip ettiğin hesaplar</string>
+    <string name="discover_antenna_about">Anten, X'te seçtiğin kelimeleri izler ve onlardan bahseden en yeni gönderileri toplar.</string>
+    <string name="discover_antenna_terms_hint">Terimleri virgülle ayır. Bir gönderi, dahil edilen terimlerden birini içerdiğinde ve hariç tutulanların hiçbirini içermediğinde görünür.</string>
     <string name="discover_are_you_sure">Emin misiniz?</string>
     <string name="discover_show_menu">Menüyü göster</string>
     <string name="discover_no_posts_match">Aramanızla eşleşen gönderi yok</string>
     <string name="discover_trends_unable">%1$s için trendler yüklenemiyor</string>
+    <string name="discover_trends_worldwide">Dünya geneli</string>
     <string name="discover_trends_none">Geri dönen trend yoktu. Bu beklenmedik! Mümkünse lütfen bir hata olarak bildirin.</string>
 </resources>

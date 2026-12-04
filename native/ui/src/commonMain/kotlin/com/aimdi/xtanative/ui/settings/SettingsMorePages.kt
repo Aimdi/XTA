@@ -1,5 +1,8 @@
 package com.aimdi.xtanative.ui.settings
 
+import com.aimdi.xtanative.ui.common.currentLocale
+import com.aimdi.xtanative.core.x.XAccountPolicy
+import java.time.Instant
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -22,20 +25,26 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.Add
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Delete
+import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
 import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Star
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -66,7 +75,9 @@ import com.aimdi.xtanative.store.settings.AiPrefs
 import com.aimdi.xtanative.store.settings.HomePrefs
 import com.aimdi.xtanative.store.settings.NetworkPrefs
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.saved.KeepNotices
 import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.home.AccountMark
@@ -156,15 +167,24 @@ internal fun HomeSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
 
 // ---- Accounts (_account.dart) ----
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun AccountSettings(title: String, vm: SettingsViewModel, onBack: () -> Unit, onOpen: (String) -> Unit, onStartOver: () -> Unit) {
     val settings by vm.settings.collectAsStateWithLifecycle()
     val session by vm.session.collectAsStateWithLifecycle()
+    val healthChanges by vm.graph.client.accountHealthChanges.collectAsStateWithLifecycle()
     var deleting by remember { mutableStateOf<String?>(null) }
     var clearing by remember { mutableStateOf(false) }
     var avatar by remember { mutableStateOf(false) }
+    var filter by remember { mutableStateOf(AccountFilter.ALL) }
+    var query by remember { mutableStateOf("") }
     val hidden = settings[AccountPrefs.disabledAccountIds]
     val ids = session.accounts.map { it.id }
+    val (summary, items) = remember(session.accounts, hidden, healthChanges) {
+        AccountHub.inspect(session.accounts, hidden, vm.graph.accountHealth, vm.graph.client.rateLimits, System.currentTimeMillis())
+    }
+    val visible = remember(items, filter, query) { AccountHub.filter(items, filter, query) }
+    val retriedTemplate = stringResource(Res.string.palette_accounts_retried, summary.attention)
     SettingsPage(
         title,
         onBack,
@@ -178,18 +198,63 @@ internal fun AccountSettings(title: String, vm: SettingsViewModel, onBack: () ->
             if (session.accounts.isEmpty()) {
                 Text(stringResource(Res.string.settings_accounts_empty), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(24.dp))
             } else {
+                AccountHealthCard(
+                    summary = summary,
+                    onRetryAll = if (summary.attention > 0) {
+                        {
+                            vm.graph.keep { AccountHub.retryAll(items, vm.graph.accountHealth) }
+                            KeepNotices.say(retriedTemplate)
+                        }
+                    } else null,
+                    onDiagnostics = { onOpen(SettingsRoutes.of(SettingsSection.DIAGNOSTICS)) },
+                )
                 Text(
                     stringResource(Res.string.settings_accounts_description),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 6.dp),
                 )
-                session.accounts.forEach { account ->
-                    val on = ForYouAccounts.isOn(account.id, hidden)
-                    AccountRow(account, on, locked = on && !ForYouAccounts.canTurnOff(account.id, ids, hidden), onDelete = { deleting = account.id }) { next ->
-                        vm.update { current ->
-                            ForYouAccounts.toggled(current[AccountPrefs.disabledAccountIds], account.id, next, ids)
-                                ?.let { current.with(AccountPrefs.disabledAccountIds, it) } ?: current
+                if (items.size > 4) {
+                    SearchField(
+                        query,
+                        { query = it },
+                        stringResource(Res.string.account_search_hint),
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                    )
+                }
+                if (items.size > 2 || summary.attention > 0 || summary.hidden > 0) {
+                    AccountFilterRow(summary, filter) { filter = it }
+                }
+                if (visible.isEmpty()) {
+                    Text(
+                        stringResource(Res.string.settings_no_results),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
+                    )
+                } else {
+                    visible.forEach { item ->
+                        val account = item.account
+                        val on = item.inFeeds
+                        val rest = accountRest(item.health)
+                        val limitNote = item.nextLimitResetAt?.let { reset ->
+                            stringResource(Res.string.account_rate_limited_until, item.activeLimits.size, shortDateTime(Instant.ofEpochMilli(reset), currentLocale()))
+                        }
+                        AccountRow(
+                            account = account,
+                            on = on,
+                            locked = on && !ForYouAccounts.canTurnOff(account.id, ids, hidden),
+                            needsAttention = item.needsAttention,
+                            rest = rest,
+                            limitNote = limitNote,
+                            onRetry = if (rest != null) { { vm.graph.keep { vm.graph.accountHealth.write(account.id, XAccountHealth()) } } } else null,
+                            onResignIn = if (item.looksSignedOut) { { onOpen(SettingsRoutes.SIGN_IN) } } else null,
+                            onDelete = { deleting = account.id },
+                        ) { next ->
+                            vm.update { current ->
+                                ForYouAccounts.toggled(current[AccountPrefs.disabledAccountIds], account.id, next, ids)
+                                    ?.let { current.with(AccountPrefs.disabledAccountIds, it) } ?: current
+                            }
                         }
                     }
                 }
@@ -252,7 +317,7 @@ private fun AvatarRow(account: XAccount?, revision: Int, onClick: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(stringResource(Res.string.settings_avatar_title), style = MaterialTheme.typography.bodyLarge)
             Text(
-                stringResource(if (revision > 0) Res.string.settings_avatar_change else Res.string.settings_avatar_description),
+                stringResource(if (revision > 0) GestureWording.avatarChange else Res.string.settings_avatar_description),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -261,31 +326,182 @@ private fun AvatarRow(account: XAccount?, revision: Int, onClick: () -> Unit) {
     }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AccountHealthCard(summary: AccountHealthSummary, onRetryAll: (() -> Unit)?, onDiagnostics: () -> Unit) {
+    Surface(
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
+    ) {
+        Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                val warn = summary.attention > 0
+                Icon(
+                    imageVector = if (warn) Icons.Outlined.Warning else Icons.Outlined.CheckCircle,
+                    contentDescription = null,
+                    tint = if (warn) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
+                    modifier = Modifier.size(20.dp),
+                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        stringResource(Res.string.account_summary_pool, summary.total, summary.healthy),
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    val extras = buildList {
+                        if (summary.attention > 0) add(stringResource(Res.string.account_summary_attention, summary.attention))
+                        if (summary.rateLimited > 0) add(stringResource(Res.string.account_summary_rate_limited, summary.rateLimited))
+                    }
+                    if (extras.isNotEmpty()) {
+                        Text(
+                            extras.joinToString(" · "),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = if (summary.attention > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+            }
+            FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                if (onRetryAll != null) {
+                    FilledTonalButton(onClick = onRetryAll) {
+                        Icon(Icons.Outlined.Refresh, contentDescription = null, modifier = Modifier.size(16.dp))
+                        Spacer(Modifier.width(6.dp))
+                        Text(stringResource(Res.string.account_retry_all))
+                    }
+                }
+                TextButton(onClick = onDiagnostics) {
+                    Icon(Icons.Outlined.Info, contentDescription = null, modifier = Modifier.size(16.dp))
+                    Spacer(Modifier.width(6.dp))
+                    Text(stringResource(Res.string.settings_diagnostics))
+                }
+            }
+        }
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun AccountFilterRow(summary: AccountHealthSummary, selected: AccountFilter, onSelect: (AccountFilter) -> Unit) {
+    FlowRow(
+        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        FilterChip(
+            selected = selected == AccountFilter.ALL,
+            onClick = { onSelect(AccountFilter.ALL) },
+            label = { Text("${stringResource(Res.string.account_filter_all)} (${summary.total})") },
+        )
+        if (summary.attention > 0 || selected == AccountFilter.ATTENTION) {
+            FilterChip(
+                selected = selected == AccountFilter.ATTENTION,
+                onClick = { onSelect(AccountFilter.ATTENTION) },
+                label = { Text("${stringResource(Res.string.account_filter_attention)} (${summary.attention})") },
+            )
+        }
+        val inFeeds = summary.total - summary.hidden
+        if (summary.hidden > 0 || selected == AccountFilter.IN_FEEDS) {
+            FilterChip(
+                selected = selected == AccountFilter.IN_FEEDS,
+                onClick = { onSelect(AccountFilter.IN_FEEDS) },
+                label = { Text("${stringResource(Res.string.account_filter_in_feeds)} ($inFeeds)") },
+            )
+        }
+        if (summary.hidden > 0 || selected == AccountFilter.HIDDEN) {
+            FilterChip(
+                selected = selected == AccountFilter.HIDDEN,
+                onClick = { onSelect(AccountFilter.HIDDEN) },
+                label = { Text("${stringResource(Res.string.account_filter_hidden)} (${summary.hidden})") },
+            )
+        }
+    }
+}
+
 /**
  * One account (XTA's HomeAccountToggleTile): on or off for the feeds, a tap
  * turning it, and why it cannot be turned off when it is the last one on;
- * then the way to remove it.
+ * live health/rate-limit state, quick retry/re-sign-in, and removal.
  */
 @Composable
-private fun AccountRow(account: XAccount, on: Boolean, locked: Boolean, onDelete: () -> Unit, onToggle: (Boolean) -> Unit) {
+private fun AccountRow(
+    account: XAccount,
+    on: Boolean,
+    locked: Boolean,
+    needsAttention: Boolean,
+    rest: String?,
+    limitNote: String?,
+    onRetry: (() -> Unit)?,
+    onResignIn: (() -> Unit)?,
+    onDelete: () -> Unit,
+    onToggle: (Boolean) -> Unit,
+) {
+    val badgeBg = when {
+        needsAttention -> MaterialTheme.colorScheme.errorContainer
+        on -> MaterialTheme.colorScheme.primaryContainer
+        else -> MaterialTheme.colorScheme.surfaceVariant
+    }
+    val badgeFg = when {
+        needsAttention -> MaterialTheme.colorScheme.onErrorContainer
+        on -> MaterialTheme.colorScheme.onPrimaryContainer
+        else -> MaterialTheme.colorScheme.onSurfaceVariant
+    }
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp)
             .selectable(selected = on, enabled = !locked, role = Role.Checkbox) { onToggle(!on) }
-            .padding(start = 16.dp, end = 4.dp),
+            .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
-            Icon(if (on) Icons.Filled.Person else Icons.Outlined.Person, null, tint = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.size(18.dp))
+        Box(Modifier.size(32.dp).clip(CircleShape).background(badgeBg), contentAlignment = Alignment.Center) {
+            Icon(
+                if (needsAttention) Icons.Outlined.Warning else if (on) Icons.Filled.Person else Icons.Outlined.Person,
+                null,
+                tint = badgeFg,
+                modifier = Modifier.size(18.dp),
+            )
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             TipText(account.screenName ?: stringResource(Res.string.settings_unknown_username), style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (locked) {
+            if (!on) {
+                TipText(stringResource(Res.string.account_requests_only), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            } else if (locked) {
                 TipText(stringResource(Res.string.home_filter_keep_one), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+            if (rest != null) {
+                TipText(rest, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            }
+            if (limitNote != null) {
+                TipText(limitNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.tertiary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
+        }
+        if (onResignIn != null) {
+            TextButton(onClick = onResignIn) { Text(stringResource(Res.string.account_resign_in)) }
+        }
+        if (onRetry != null) {
+            IconTip(stringResource(Res.string.retry)) { IconButton(onClick = onRetry) { Icon(Icons.Outlined.Refresh, stringResource(Res.string.retry)) } }
         }
         Checkbox(checked = on, onCheckedChange = null, enabled = !locked)
         IconTip(stringResource(Res.string.settings_delete)) { IconButton(onClick = onDelete) { Icon(Icons.Outlined.Delete, stringResource(Res.string.settings_delete)) } }
+    }
+}
+
+/** Why an account gets no reads now, and until when: X called it automated, locked it, or its sign-in looks broken. */
+@Composable
+private fun accountRest(health: XAccountHealth): String? {
+    val now = System.currentTimeMillis()
+    val locale = currentLocale()
+    return when {
+        health.paused(now) -> stringResource(Res.string.settings_diagnostics_paused, shortDateTime(Instant.ofEpochMilli(health.pausedUntil!!), locale))
+        health.locked(now) -> stringResource(
+            Res.string.settings_diagnostics_locked,
+            shortDateTime(Instant.ofEpochMilli(health.lockedAt!! + XAccountPolicy.LOCKED_COOLDOWN_MILLIS), locale),
+        )
+        health.flagged(now) -> stringResource(
+            Res.string.settings_diagnostics_sign_in_broken,
+            shortDateTime(Instant.ofEpochMilli(health.notFoundAt!! + XAccountPolicy.NOT_FOUND_COOLDOWN_MILLIS), locale),
+        )
+        health.needsProbe(now) -> stringResource(Res.string.account_recheck_pending)
+        else -> null
     }
 }
 

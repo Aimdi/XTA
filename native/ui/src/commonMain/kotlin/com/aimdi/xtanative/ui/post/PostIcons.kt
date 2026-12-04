@@ -124,6 +124,20 @@ object PostIcons {
                 "L19,6.41V10h2V3h-7z",
         )
     }
+    val ContentCopy: ImageVector by lazy {
+        icon(
+            "ContentCopy",
+            "M16,1H4c-1.1,0 -2,0.9 -2,2v14h2V3h12V1zM19,5H8c-1.1,0 -2,0.9 -2,2v14c0,1.1 0.9,2 2,2h11c1.1,0 2,-0.9 2,-2V7c0,-1.1 -0.9,-2 -2,-2z" +
+                "M19,21H8V7h11v14z",
+        )
+    }
+    val PersonOutline: ImageVector by lazy {
+        icon(
+            "PersonOutline",
+            "M12,6c1.1,0 2,0.9 2,2s-0.9,2 -2,2 -2,-0.9 -2,-2 0.9,-2 2,-2m0,10c2.7,0 5.8,1.29 6,2H6c0.23,-0.72 3.31,-2 6,-2m0,-12" +
+                "C9.79,4 8,5.79 8,8s1.79,4 4,4 4,-1.79 4,-4 -1.79,-4 -4,-4zM12,14c-2.67,0 -8,1.34 -8,4v2h16v-2c0,-2.66 -5.33,-4 -8,-4z",
+        )
+    }
     val UnfoldMore: ImageVector by lazy {
         icon("UnfoldMore", "M12,5.83L15.17,9l1.41,-1.41L12,3 7.41,7.59 8.83,9 12,5.83zM12,18.17L8.83,15l-1.41,1.41L12,21l4.59,-4.59L15.17,15 12,18.17z")
     }
@@ -188,8 +202,23 @@ object PostIcons {
         )
     }
 
-    private fun icon(name: String, path: String): ImageVector =
+    internal fun icon(name: String, path: String): ImageVector =
         ImageVector.Builder(name = name, defaultWidth = 24.dp, defaultHeight = 24.dp, viewportWidth = 24f, viewportHeight = 24f)
             .addPath(pathData = PathParser().parsePathString(path).toNodes(), fill = SolidColor(Color.Black))
             .build()
+}
+
+/**
+ * The app's own post icons beside [PostIcons], kept out of the plugin
+ * contract (PostIcons is in it, so an icon added there is a plugin API change).
+ */
+internal object LiveIcons {
+    /** A broadcast, on a post's live badge and the profile's media filter: not the antennas' waves. */
+    val LiveTv: ImageVector by lazy {
+        PostIcons.icon(
+            "LiveTv",
+            "M21,6h-7.59l3.29,-3.29L16,2l-4,4 -4,-4 -0.71,0.71L10.59,6H3c-1.1,0 -2,0.89 -2,2v12c0,1.1 0.9,2 2,2h18c1.1,0 2,-0.9 2,-2V8" +
+                "c0,-1.11 -0.9,-2 -2,-2zM21,20H3V8h18v12zM9,10v8l7,-4z",
+        )
+    }
 }

@@ -117,4 +117,8 @@
     <string name="add_to_group">Aggiungi al gruppo</string>
     <string name="in_home_feed">Mostra nella timeline principale</string>
     <string name="in_home_feed_description">Inserisce i post degli account Mastodon che segui in «Seguiti» e «Per te»</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Impossibile caricare %1$d account</item>
+        <item quantity="other">Impossibile caricare %1$d account</item>
+    </plurals>
 </resources>

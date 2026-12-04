@@ -35,6 +35,7 @@ import coil3.compose.AsyncImage
 import com.aimdi.xtanative.networks.ehviewer.EhCategory
 import com.aimdi.xtanative.networks.ehviewer.EhNamespace
 import com.aimdi.xtanative.ui.plugins.RetryMessage
+import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberImageRequest
 
@@ -119,7 +120,7 @@ internal fun SectionTitle(text: String, modifier: Modifier = Modifier) {
 /** A read that brought nothing: XTA's words for why, and Retry. */
 @Composable
 internal fun EhProblem(error: Throwable?, onRetry: () -> Unit, modifier: Modifier = Modifier) {
-    RetryMessage(pluginString(EhText.error(error)), onRetry, modifier)
+    RetryMessage(EhText.describe(error, currentLanguage()), onRetry, modifier)
 }
 
 /**

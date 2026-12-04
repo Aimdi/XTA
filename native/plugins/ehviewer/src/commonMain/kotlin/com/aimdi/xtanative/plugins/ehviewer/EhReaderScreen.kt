@@ -60,7 +60,7 @@ private sealed interface ReaderAsk {
 /**
  * The page reader (eh_reader_screen.dart) on black: left to right, right to
  * left or one long column, pages found as the site links them and read ahead
- * three after and one before. The outer thirds turn pages (mirrored right to
+ * two after and one before. The outer thirds turn pages (mirrored right to
  * left), the middle shows or hides the bars; a long press offers the page's
  * actions. Each page read goes into the history.
  */

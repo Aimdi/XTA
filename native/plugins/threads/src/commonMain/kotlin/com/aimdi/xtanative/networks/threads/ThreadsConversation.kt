@@ -7,7 +7,7 @@ import java.time.Instant
  * order its page sends; the others are sorted here, each reply thread moving
  * whole by its first reply.
  */
-enum class ThreadsReplyOrder { TOP, NEWEST, OLDEST }
+enum class ThreadsReplyOrder { TOP, NEWEST, OLDEST, MOST_LIKED }
 
 /**
  * A post page arranged the way the Threads app reads it: what the post
@@ -40,8 +40,10 @@ data class ThreadsConversation(
 ) {
     val replyCount: Int get() = replies.sumOf { it.size }
 
-    /** A link stub carries no words or pictures: there is nothing to draw yet. */
-    val focusIsStub: Boolean get() = focus.text.isEmpty() && !focus.hasMedia && focus.linkCard == null && focus.quoted == null
+    /** A link stub carries no words, media or attachments: there is nothing to draw yet. */
+    val focusIsStub: Boolean get() = focus.text.isEmpty() && !focus.hasStickers && !focus.hasMedia && focus.linkCard == null &&
+        focus.quoted == null && !focus.facts.quoteUnavailable && focus.facts.music == null && focus.facts.poll == null &&
+        focus.facts.attachment == null
 
     /** The reply threads the post's author took part in. */
     val authorReplies: List<List<ThreadsPost>> get() = replies.filter { chain -> chain.any(::byAuthor) }
@@ -49,13 +51,27 @@ data class ThreadsConversation(
     /** Whether [post] is the opened post's author's, which a reply marks "Author". */
     fun byAuthor(post: ThreadsPost): Boolean = focus.handle.isNotEmpty() && post.handle == focus.handle
 
-    /** The reply threads in [order], the author's alone with [authorOnly]. */
-    fun orderedReplies(order: ThreadsReplyOrder, authorOnly: Boolean = false): List<List<ThreadsPost>> {
-        val chains = if (authorOnly) authorReplies else replies
+    /** The reply threads in [order], the author's alone with [authorOnly], and narrowed to [query] when non-blank. */
+    fun orderedReplies(order: ThreadsReplyOrder, authorOnly: Boolean = false, query: String = ""): List<List<ThreadsPost>> {
+        val base = if (authorOnly) authorReplies else replies
+        val needle = query.trim().lowercase()
+        val chains = if (needle.isEmpty()) base else base.filter { chain ->
+            chain.any { post ->
+                post.handle.lowercase().contains(needle) ||
+                    post.authorName.lowercase().contains(needle) ||
+                    post.text.lowercase().contains(needle) ||
+                    post.facts.attachment?.title.orEmpty().lowercase().contains(needle) ||
+                    post.facts.attachment?.text.orEmpty().lowercase().contains(needle)
+            }
+        }
         return when (order) {
             ThreadsReplyOrder.TOP -> chains
             ThreadsReplyOrder.NEWEST -> chains.sortedWith { a, b -> compareTimes(a.firstOrNull()?.publishedAt, b.firstOrNull()?.publishedAt, newestFirst = true) }
             ThreadsReplyOrder.OLDEST -> chains.sortedWith { a, b -> compareTimes(a.firstOrNull()?.publishedAt, b.firstOrNull()?.publishedAt, newestFirst = false) }
+            ThreadsReplyOrder.MOST_LIKED -> chains.sortedWith(
+                compareByDescending<List<ThreadsPost>> { it.firstOrNull()?.likeCount ?: -1L }
+                    .thenComparator { a, b -> compareTimes(a.firstOrNull()?.publishedAt, b.firstOrNull()?.publishedAt, newestFirst = true) },
+            )
         }
     }
 
@@ -64,12 +80,14 @@ data class ThreadsConversation(
      * until it is opened, and an opened one ending in the row that cuts it again.
      */
     fun replyRows(view: ThreadsThreadView = ThreadsThreadView()): List<ThreadsReplyRow> =
-        orderedReplies(view.order, view.authorOnly).flatMap { chain -> chainRows(chain, view.isExpanded(chain)) }
+        orderedReplies(view.order, view.authorOnly, view.query).flatMap { chain ->
+            chainRows(chain, view.isExpanded(chain) || view.query.isNotBlank())
+        }
 
     /** The conversation with [more] reply threads after its own, as later pages brought them. */
     fun withMore(more: List<ThreadsReplyThread>): ThreadsConversation {
         if (more.isEmpty()) return this
-        val shown = replies.flatten().mapTo(HashSet()) { it.id }.apply { add(focus.id) }
+        val shown = HashSet(shownIds())
         val fresh = more.map { thread -> thread.copy(posts = thread.posts.filter { shown.add(it.id) }) }.filter { it.posts.isNotEmpty() }
         return copy(
             replies = replies + fresh.map { it.posts },
@@ -83,11 +101,12 @@ data class ThreadsConversation(
      * reply threads ([ThreadsDirectClient.deeperReplies]), each by its
      * thread's first post's id: the posts not shown yet go on the end of
      * their thread, which is unfinished from then on only if Meta holds
-     * still more. A thread that brought nothing new stays as it was.
+     * still more. A thread that brought nothing new stays as it was, while
+     * one Meta says is finished drops its unfinished mark.
      */
     fun withDeeper(deeper: Map<String, ThreadsReplyThread>): ThreadsConversation {
         if (deeper.isEmpty()) return this
-        val shown = replies.flatten().mapTo(HashSet()) { it.id }.apply { add(focus.id) }
+        val shown = HashSet(shownIds())
         val fresh = deeper.mapValues { (_, thread) -> thread.copy(posts = thread.posts.filter { shown.add(it.id) }) }.filterValues { it.posts.isNotEmpty() }
         if (fresh.isEmpty()) return this
         return copy(
@@ -99,7 +118,7 @@ data class ThreadsConversation(
 
     /** Whether [thread] holds a post this conversation does not show yet. */
     fun brings(thread: ThreadsReplyThread): Boolean {
-        val shown = replies.flatten().mapTo(HashSet()) { it.id }.apply { add(focus.id) }
+        val shown = shownIds()
         return thread.posts.any { it.id !in shown }
     }
 
@@ -108,8 +127,15 @@ data class ThreadsConversation(
 
     /** What reading the conversation aloud says: each post's author and words, the post first, then every reply. */
     fun spokenText(): String = (ancestors + focus + continuation + replies.flatten())
-        .filter { it.text.isNotBlank() }
-        .joinToString("\n\n") { "${it.authorName}. ${it.text}" }
+        .mapNotNull { post ->
+            val words = listOfNotNull(
+                post.text.trim().ifEmpty { null },
+                post.facts.attachment?.title?.trim()?.ifEmpty { null },
+                post.facts.attachment?.text?.trim()?.ifEmpty { null },
+            ).joinToString("\n\n").ifEmpty { null }
+            words?.let { "${post.authorName}. $it" }
+        }
+        .joinToString("\n\n")
 
     private fun chainRows(chain: List<ThreadsPost>, expanded: Boolean): List<ThreadsReplyRow> {
         val shown = if (expanded) chain else chain.take(REPLY_CHAIN_PREVIEW)
@@ -218,6 +244,8 @@ data class ThreadsThreadView(
     /** Reply threads opened past their first few posts, by their first post's id. */
     val expanded: Set<String> = emptySet(),
     val order: ThreadsReplyOrder = ThreadsReplyOrder.TOP,
+    /** Optional case-insensitive text/author filter over loaded reply chains. */
+    val query: String = "",
 ) {
     fun isExpanded(chain: List<ThreadsPost>): Boolean = chain.isNotEmpty() && chain.first().id in expanded
 }

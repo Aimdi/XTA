@@ -21,6 +21,7 @@
     <string name="error">यह टिकर सिंबल नहीं है</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">आपके टिकरों के पोस्ट नीचे दिखते हैं। फ़िल्टर के लिए टैप करें; पेज खोलने के लिए देर तक दबाएँ।</string>
+    <string name="feed_hint_desktop">आपके टिकरों के पोस्ट नीचे दिखते हैं। फ़िल्टर के लिए क्लिक करें; पेज खोलने के लिए राइट-क्लिक करें।</string>
     <string name="fold_signal_posts">सिग्नल ग्रुप वाली पोस्ट समेटें</string>
     <string name="hide">छिपाएँ</string>
     <string name="liquidity">तरलता</string>
@@ -34,6 +35,7 @@
     <string name="news">समाचार</string>
     <string name="no_price">कोई भाव नहीं</string>
     <string name="no_price_reason">डेटा स्रोत कोई भाव नहीं देता</string>
+    <string name="price_stale">अपडेट नहीं हो सका, आख़िरी कीमत दिखाई जा रही है</string>
     <string name="no_results">कोई परिणाम नहीं</string>
     <string name="open">शुरुआती भाव</string>
     <string name="open_in_browser">ब्राउज़र में खोलें</string>

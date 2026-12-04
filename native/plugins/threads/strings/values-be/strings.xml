@@ -158,6 +158,7 @@
     <string name="spoiler">Спойлер</string>
     <string name="sticker">Стыкер</string>
     <string name="tap_to_show_spoiler">Націсніце, каб паказаць спойлер</string>
+    <string name="tap_to_show_spoiler_desktop">Пстрыкніце, каб паказаць спойлер</string>
     <string name="copy_text">Скапіяваць тэкст</string>
     <string name="copy_link">Скапіяваць спасылку</string>
     <string name="text_copied">Тэкст скапіяваны</string>
@@ -314,4 +315,38 @@
     <string name="song_explicit">Ненарматыўны змест</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Гэтую песню зараз немагчыма прайграць</string>
+    <string name="import_follows">Імпартаваць падпіскі з Threads</string>
+    <string name="imported_follows">Імпартавана акаўнтаў: %1$d</string>
+    <string name="imported_follows_none">Няма новых акаўнтаў для імпарту</string>
+    <string name="max_posts_per_account">Макс. допісаў на акаўнт</string>
+    <string name="max_posts_per_account_description">Не дазваляе аднаму акаўнту запаўняць галоўную стужку.</string>
+    <string name="mute_forever">Назаўжды</string>
+    <string name="mute_24h">24 г</string>
+    <string name="mute_7d">7 д</string>
+    <string name="mute_30d">30 д</string>
+    <string name="song_search">Шукаць песню</string>
+    <string name="song_lyrics">Тэкст песні</string>
+    <string name="song_hide_lyrics">Схаваць тэкст</string>
+    <string name="sort_most_liked">Найбольш упадабаныя</string>
+    <string name="sort_most_discussed">Найбольш абмяркоўваемыя</string>
+    <string name="filter_following_hint">Фільтраваць акаўнты</string>
+    <string name="search_liked_hint">Пошук сярод упадабаных</string>
+    <string name="copy_markdown">Скапіраваць Markdown</string>
+    <string name="markdown_copied">Markdown скапіраваны</string>
+    <string name="article_read_time">%1$d хв чытання</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d допіс</item>
+        <item quantity="other">%1$d допісаў</item>
+    </plurals>
+    <string name="clear_all">Ачысціць усё</string>
+    <string name="max_posts_chip">Макс. %1$d / акаўнт</string>
+    <string name="muted_badge">Заглушаны</string>
+    <string name="retry_all">Паўтарыць усе</string>
+    <string name="search_replies_hint">Пошук сярод адказаў</string>
+    <string name="copy_handles">Скапіраваць імёны</string>
+    <string name="handles_copied">Скапіравана акаўнтаў: %1$d</string>
+    <string name="clear_cache">Ачысціць кэш</string>
+    <string name="clear_cache_description">Ачышчае закэшаваныя стужкі Threads, каб наступнае абнаўленне загрузіла свежыя допісы. Падпіскі, упадабанні, тэмы, нататкі і сесія застануцца некранутымі.</string>
+    <string name="cache_cleared">Кэш Threads ачышчаны</string>
+    <string name="not_followed_only">Не падпісаны</string>
 </resources>

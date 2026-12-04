@@ -4,7 +4,6 @@ import com.aimdi.xtanative.core.json.J
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
-import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.jsoup.Jsoup
 
 /** One of the links a profile lists under its bio (`bio_links`): where it goes, and the title its owner gave it. */
@@ -37,8 +36,6 @@ data class ThreadsProfileFacts(
  * it. Every field is optional: what the object lacks, the meta tags' card keeps.
  */
 object ThreadsProfileOwner {
-    private val outboundHosts = setOf("l.threads.com", "l.threads.net", "l.instagram.com")
-
     /** The meta tags' [card] with what the page's own user object adds; [card] alone when the page embeds none. */
     fun enrich(card: ThreadsProfile?, html: String, handle: String): ThreadsProfile? {
         val owner = owner(html, handle)
@@ -67,8 +64,8 @@ object ThreadsProfileOwner {
 
     /** [card] with [owner]'s exact and fuller facts in place of what the meta tags guessed. */
     fun merge(card: ThreadsProfile, owner: ThreadsProfile): ThreadsProfile = card.copy(
-        pk = card.pk.ifEmpty { owner.pk },
-        id = card.id.ifEmpty { owner.id },
+        pk = owner.pk.ifEmpty { card.pk },
+        id = owner.id.ifEmpty { card.id },
         fullName = owner.fullName.trim().ifEmpty { card.fullName },
         isVerified = card.isVerified || owner.isVerified,
         isPrivate = card.isPrivate || owner.isPrivate,
@@ -86,10 +83,12 @@ object ThreadsProfileOwner {
         ),
     )
 
-    /** The links under a bio, each once, unwrapped from Meta's redirect; an entry without an address is skipped. */
+    /** The links under a bio, each once, unwrapped from Meta's redirect; an entry without an http(s) address is skipped. */
     fun links(user: J): List<ThreadsBioLink> = user["bio_links"].list.mapNotNull { link ->
-        val url = link["url"].string?.trim()?.ifEmpty { null } ?: return@mapNotNull null
-        ThreadsBioLink(unwrap(url), link["title"].string?.trim()?.ifEmpty { null })
+        val raw = link["url"].string?.trim()?.ifEmpty { null } ?: return@mapNotNull null
+        val url = ThreadsLinks.unwrapOutbound(raw)
+        if (!url.startsWith("https://", ignoreCase = true) && !url.startsWith("http://", ignoreCase = true)) return@mapNotNull null
+        ThreadsBioLink(url, link["title"].string?.trim()?.ifEmpty { null })
     }.distinctBy { it.url }
 
     /** The bio as Meta split it (`text_app_biography.text_fragments`); empty unless its pieces spell [bio]. */
@@ -124,12 +123,6 @@ object ThreadsProfileOwner {
     private fun <T : Any> List<J>.firstOf(read: (J) -> T?): T? = firstNotNullOfOrNull(read)
 
     private fun fullness(user: J): Int = user.keys.size + if (user["follower_count"].exists) 100 else 0
-
-    private fun unwrap(url: String): String {
-        val link = url.toHttpUrlOrNull() ?: return url
-        if (link.host !in outboundHosts) return url
-        return link.queryParameter("u")?.trim()?.ifEmpty { null } ?: url
-    }
 
     private fun objects(node: JsonElement): List<JsonObject> = when (node) {
         is JsonObject -> listOf(node) + node.values.flatMap(::objects)

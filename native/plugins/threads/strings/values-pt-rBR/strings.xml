@@ -153,6 +153,7 @@
     <string name="spoiler">Spoiler</string>
     <string name="sticker">Figurinha</string>
     <string name="tap_to_show_spoiler">Toque para mostrar o spoiler</string>
+    <string name="tap_to_show_spoiler_desktop">Clique para mostrar o spoiler</string>
     <string name="copy_text">Copiar texto</string>
     <string name="copy_link">Copiar link</string>
     <string name="text_copied">Texto copiado</string>
@@ -306,4 +307,38 @@
     <string name="song_explicit">Explícita</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Não dá para tocar esta música agora</string>
+    <string name="import_follows">Importar seguidos do Threads</string>
+    <string name="imported_follows">%1$d contas importadas</string>
+    <string name="imported_follows_none">Nenhuma conta nova para importar</string>
+    <string name="max_posts_per_account">Máx. de posts por conta</string>
+    <string name="max_posts_per_account_description">Evita que uma única conta domine a timeline inicial.</string>
+    <string name="mute_forever">Para sempre</string>
+    <string name="mute_24h">24 h</string>
+    <string name="mute_7d">7 d</string>
+    <string name="mute_30d">30 d</string>
+    <string name="song_search">Buscar música</string>
+    <string name="song_lyrics">Letra</string>
+    <string name="song_hide_lyrics">Ocultar letra</string>
+    <string name="sort_most_liked">Mais curtidos</string>
+    <string name="sort_most_discussed">Mais comentados</string>
+    <string name="filter_following_hint">Filtrar contas</string>
+    <string name="search_liked_hint">Buscar nos posts curtidos</string>
+    <string name="copy_markdown">Copiar Markdown</string>
+    <string name="markdown_copied">Markdown copiado</string>
+    <string name="article_read_time">%1$d min de leitura</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d post</item>
+        <item quantity="other">%1$d posts</item>
+    </plurals>
+    <string name="clear_all">Limpar tudo</string>
+    <string name="max_posts_chip">Máx. %1$d / conta</string>
+    <string name="muted_badge">Silenciado</string>
+    <string name="retry_all">Tentar todos novamente</string>
+    <string name="search_replies_hint">Buscar nas respostas</string>
+    <string name="copy_handles">Copiar nomes de usuário</string>
+    <string name="handles_copied">%1$d nomes de usuário copiados</string>
+    <string name="clear_cache">Limpar cache</string>
+    <string name="clear_cache_description">Limpa os feeds do Threads em cache para que a próxima atualização carregue posts recentes. Seguidos, curtidas, tópicos, notas e sua sessão continuam intactos.</string>
+    <string name="cache_cleared">Cache do Threads limpo</string>
+    <string name="not_followed_only">Não seguidos</string>
 </resources>

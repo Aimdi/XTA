@@ -52,7 +52,7 @@
     <string name="reader_speech_no_text">Henüz okunacak metin yok</string>
     <string name="reader_speech_voice_settings">Ses ayarları</string>
     <string name="reader_speech_unavailable">Bu cihazda konuşma motoru yüklü değil</string>
-    <string name="reader_speech_no_engine">Sesli okuma için bir konuşma motoru gerekir ve masaüstü uygulamasında hiç yok.</string>
+    <string name="reader_speech_no_engine">Masaüstü uygulamasının bu kopyası sesli okuyamaz: indirilen sesleri çalıştıran ses motoru içinde yok. Sürüm arşivi ve Arch paketi bunu içerir.</string>
     <string name="reader_speech_voices_only">Masaüstü uygulaması indirilen seslerle sesli okur: okuduğunuz her dil için bir ses indirin.</string>
     <string name="reader_speech_no_voice">İndirilen hiçbir ses bunu okuyamaz</string>
     <string name="reader_speech_sherpa_missing">Sherpa TTS henüz yüklü değil</string>
@@ -70,6 +70,7 @@
     <string name="reader_voices_use">İndirilen bir sesi kullan</string>
     <string name="reader_voices_use_description">Makalenin dilini konuşan indirilmiş bir ses varsa onunla okur; yoksa aşağıdaki motoru kullanır.</string>
     <string name="reader_voices_note">Sesler yalnızca İndir'e dokunduğunuzda GitHub'dan (k2-fsa/sherpa-onnx) indirilir. Tamamen bu cihazda çalışırlar.</string>
+    <string name="reader_voices_note_desktop">Sesler yalnızca İndir'e tıkladığınızda GitHub'dan (k2-fsa/sherpa-onnx) indirilir. Tamamen bu cihazda çalışırlar.</string>
     <string name="reader_voices_synthesis_missing">Bu sürüm sesleri indirebilir ancak henüz onlarla okuyamaz. O zamana kadar aşağıdaki konuşma motoru sesli okur.</string>
     <string name="reader_voice_licence">Lisans: %1$s</string>
     <string name="reader_voice_installing">Denetleniyor ve açılıyor…</string>

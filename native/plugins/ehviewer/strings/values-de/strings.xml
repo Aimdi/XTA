@@ -31,6 +31,7 @@
     <string name="error_not_found">Diese Galerie wurde nicht gefunden</string>
     <string name="error_response">Die Seite hat etwas Unerwartetes zurückgegeben</string>
     <string name="error_ban">Diese IP ist von der Seite vorübergehend gesperrt</string>
+    <string name="error_ban_until">Die Seite hat diese IP vorübergehend gesperrt. XTA lädt bis %1$s keine Seiten von ihr</string>
     <string name="rating">Bewertung %1$s</string>
     <plurals name="pages">
         <item quantity="one">%1$d Seite</item>

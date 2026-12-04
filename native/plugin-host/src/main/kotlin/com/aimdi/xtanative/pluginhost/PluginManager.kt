@@ -40,6 +40,8 @@ data class PluginStoreState(
     val plugins: List<PluginState> = emptyList(),
     val catalogue: CatalogueStatus = CatalogueStatus(),
     val showPrivate: Boolean = false,
+    /** Whether private plugins the catalogue offers are hidden ([hidesPrivate]). */
+    val privateHidden: Boolean = false,
 ) {
     val installed: List<PluginState> get() = plugins.filter { it.installed != null }
 
@@ -172,6 +174,18 @@ class PluginManager(
 
     /** Shows private plugins on offer, or hides them again; the app keeps the switch with its settings. */
     fun showPrivate(show: Boolean) = change { it.copy(showPrivate = show) }
+
+    /**
+     * Why the last install, update or uninstall of [id] failed, in English for
+     * the log: also for a plugin the store does not list, whose [state] says
+     * nothing. Null when none failed.
+     */
+    fun failureText(id: String): String? {
+        val known = current()
+        val failure = known.failures[id] ?: return null
+        if (failure != PluginFailure.NotOffered) return failure.toString()
+        return "not offered" + (notOfferedBecause(known.catalogue?.entry(id), host.platform, api, known.showPrivate)?.let { ": $it" } ?: "")
+    }
 
     /** What is installed, for the app to load at start. */
     suspend fun installed(): List<InstalledPlugin> {
@@ -361,11 +375,18 @@ class PluginManager(
         plugins = storeListing(catalogue, installed, host.platform, api, showPrivate).map { it.over(busy[it.id], failures[it.id]) },
         catalogue = catalogueStatus,
         showPrivate = showPrivate,
+        privateHidden = hidesPrivate(catalogue, installed, host.platform, api, showPrivate),
     )
 
-    /** What is under way, or went wrong last, wins over where the plugin otherwise stands. */
+    /**
+     * What is under way, or went wrong last, wins over where the plugin
+     * otherwise stands. A plugin the store lists as on offer is offered now,
+     * whatever an earlier install found (a private one asked for while
+     * private plugins were hidden, or before the catalogue came): that
+     * failure no longer holds, and the row offers Install.
+     */
     private fun PluginState.over(busy: PluginStatus?, failure: PluginFailure?) =
-        copy(status = busy ?: failure?.let { PluginStatus.Failed(it, installed?.version, (status as? PluginStatus.UpdateAvailable)?.available) } ?: status)
+        copy(status = busy ?: failure?.takeUnless { it == PluginFailure.NotOffered && installed == null }?.let { PluginStatus.Failed(it, installed?.version, (status as? PluginStatus.UpdateAvailable)?.available) } ?: status)
 
     /** Whether [block] went through; what it threw, cancellation aside, is only a false. */
     private suspend fun quietly(block: suspend () -> Unit): Boolean = try {

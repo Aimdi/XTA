@@ -1,6 +1,8 @@
 package com.aimdi.xtanative.plugins.stocks
 
 import com.aimdi.xtanative.networks.stocks.CryptoAsset
+import com.aimdi.xtanative.networks.stocks.QuoteRound
+import com.aimdi.xtanative.networks.stocks.failingSoftly
 import com.aimdi.xtanative.networks.stocks.Tickers
 import com.aimdi.xtanative.ui.plugins.PluginText
 import kotlinx.coroutines.CancellationException
@@ -9,7 +11,8 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.launch
 
 /** Stocks' four tabs, in XTA's order. */
@@ -60,8 +63,13 @@ internal class StocksHomeModel(private val app: StocksApp, private val scope: Co
     /** [symbol] left the watchlist: no tab stays filtered to it. */
     fun removed(symbol: String) = mutable.update { view -> view.copy(filters = view.filters.filterValues { it != symbol }) }
 
-    /** The quotes the tab shows, asked again when [force]d, else when they are stale; the trending tickers on their tab, once. */
-    suspend fun refreshQuotes(force: Boolean = false) {
+    /**
+     * The quotes the tab shows, asked again when [force]d, else when they are
+     * stale; the trending tickers on their tab, once. A lookup that fails
+     * shows on its row; what the hosts' failures say comes back, so the
+     * screen's poll waits longer while they refuse ([QuotePoll]).
+     */
+    suspend fun refreshQuotes(force: Boolean = false): QuoteRound {
         val view = state.value
         if (view.tab == StocksTab.TRENDING && view.trending.isEmpty() && !view.trendingLoading && !view.trendingFailed) loadTrending()
         val entries = app.watchlist.entries
@@ -71,12 +79,17 @@ internal class StocksHomeModel(private val app: StocksApp, private val scope: Co
             else -> entries.ids
         }
         val stocks = symbols.filter { CryptoAsset.contractForId(it) == null }
-        listOfNotNull(
-            scope.launch { app.quietly { if (force) app.quotes.refresh(stocks) else app.quotes.ensure(stocks) } },
-            if (view.tab == StocksTab.WATCHLIST) scope.launch { app.quietly { app.quotes.ensureReadings(stocks) } } else null,
-            if (view.tab <= StocksTab.POSTS) scope.launch { app.quietly { app.crypto.ensure(entries.assets.values, force) } } else null,
-        ).joinAll()
+        val readings = if (view.tab == StocksTab.WATCHLIST) scope.launch { app.quietly { app.quotes.ensureReadings(stocks) } } else null
+        val rounds = listOfNotNull(
+            scope.async { reading { if (force) app.quotes.refresh(stocks) else app.quotes.ensure(stocks) } },
+            if (view.tab <= StocksTab.POSTS) scope.async { reading { app.crypto.ensure(entries.assets.values, force) } } else null,
+        ).awaitAll()
+        readings?.join()
+        return rounds.fold(QuoteRound.CLEAN, QuoteRound::plus)
     }
+
+    /** [block]'s round; one that broke off counts as a host not answering, so the poll still backs off. */
+    private suspend fun reading(block: suspend () -> QuoteRound): QuoteRound = failingSoftly { block() }.getOrElse { QuoteRound(unavailable = 1) }
 
     /** A pull on a list: its quotes read again, and on Trending the tickers too. */
     fun pull() {

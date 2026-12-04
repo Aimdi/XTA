@@ -54,7 +54,7 @@
     <string name="saved_empty_folder">Karpeta hau hutsik dago</string>
     <string name="saved_empty_notes">Oraindik ez dago oharrik. Gailutik ez dira irteten babeskopia edo sinkronizazioa egin ezean.</string>
     <string name="saved_note_button">Oharra</string>
-    <string name="saved_add_note">Gehitu ohar bat gordetako argitalpen honi</string>
+    <string name="saved_add_note">Gehitu ohar bat argitalpen honi</string>
     <string name="saved_edit_note">Editatu oharra</string>
     <string name="saved_new_note">Ohar berria</string>
     <string name="saved_too_large">Gordetako txioa handiegia da</string>
@@ -122,7 +122,7 @@
     <string name="saved_no_media_file">Ezin da deskargatu. Baliteke multimedia hau korronte gisa soilik egotea, XTA-ek oraindik deskargatu ezin duena.</string>
     <string name="saved_open_in_browser">Ireki nabigatzailean</string>
     <string name="saved_ok">Ados</string>
-    <string name="saved_something_wrong">Hara! Zerbait gaizki atera da 🥲</string>
+    <string name="saved_something_wrong">Zerbait gaizki atera da</string>
     <string name="archive_tags">Etiketak</string>
     <string name="archive_extract">Atera testua pantaila-argazkitik</string>
     <string name="archive_extract_notice">Hautatutako PNG edo JPEG irudia %1$s zerbitzura bidaliko da konfiguratutako AA ereduarekin. Ateratako testuak akatsak izan ditzake.</string>
@@ -139,6 +139,7 @@
     <string name="offline_storage_limit">Lineaz kanpoko biltegiratzea %1$s-ra mugatuta dago. Fitxategi handiak edo onartzen ez diren korronteak erabilgarri egon gabe gera daitezke.</string>
     <string name="offline_storage_error">Ezin izan da lineaz kanpoko biltegiratzea irakurri edo eguneratu. Egiaztatu biltegiratze-leku librea eta saiatu berriro.</string>
     <string name="offline_empty">Gorde artikuluak edo gordetako argitalpenen multimedia-edukia lineaz kanpo, hemen aurkitzeko.</string>
+    <string name="offline_empty_title">Oraindik ez dago ezer lineaz kanpo</string>
     <string name="offline_remove">Kendu lineaz kanpoko kopia</string>
     <string name="offline_available">Lineaz kanpo erabilgarri</string>
     <string name="offline_partial">Zati bat lineaz kanpo erabilgarri</string>
@@ -154,6 +155,7 @@
     <string name="downloads_clear_finished">Garbitu amaitutako deskargen historia</string>
     <string name="downloads_history_unavailable">Ezin izan da deskargen historia gorde. Egiaztatu biltegiratze-leku librea eta saiatu berriro.</string>
     <string name="downloads_empty">Zure deskargak hemen agertuko dira. Hasteko, gorde argitalpen bateko multimedia-edukia.</string>
+    <string name="downloads_empty_title">Oraindik ez dago deskargarik</string>
     <string name="downloads_progress">%1$s / %2$s</string>
     <string name="downloads_retry_hint">Egiaztatu konexioa eta deskargen karpeta, eta saiatu berriro.</string>
     <string name="downloads_open_file">Ireki fitxategia</string>
@@ -168,7 +170,17 @@
     <string name="saved_media_status">Ezin da multimedia gorde. Twitter-ek %1$d egoerara itzuli du</string>
     <string name="downloads_cancelled">Bertan behera utzita</string>
     <string name="downloads_interrupted">Etenda · Saiatu berriro jarraitzeko</string>
+    <string name="downloads_interrupted_desktop">Etenda · Egin klik Saiatu berriro aukeran jarraitzeko</string>
     <string name="downloads_batch">Gordetako fitxategiak: %1$d / %2$d</string>
     <string name="downloads_saved_to">%1$s karpetan gorde da</string>
     <string name="set_a_download_folder_to_auto_download">Automatikoki deskargatzeko, ezarri deskarga-karpeta bat Ezarpenak &gt; Multimedia atalean.</string>
+    <string name="saved_export_folder">Esportatu karpeta</string>
+    <string name="history_title">Historia</string>
+    <string name="history_clear">Garbitu historia</string>
+    <string name="history_clear_ask">Historia osoa garbitu?</string>
+    <string name="history_empty">Irekitzen dituzun argitalpenak eta profilak hemen agertzen dira</string>
+    <string name="history_keep">Gorde historia</string>
+    <string name="history_keep_description">Irekitako 500 argitalpen eta profil arte, gailu honetan bakarrik: ez dira inoiz babeskopian sartzen ezta sinkronizatzen ere.</string>
+    <string name="history_remove">Kendu historiatik</string>
+    <string name="history_search">Bilatu historian</string>
 </resources>

@@ -14,6 +14,9 @@ internal interface PlayerCore : VideoPlayback {
     fun stop()
 
     fun release()
+
+    /** [away] says whether its feed is out of sight now: a video another one paused does not play again then ([OneVideo.gone]). */
+    fun staysPausedWhile(away: () -> Boolean) {}
 }
 
 /**
@@ -107,7 +110,7 @@ internal class PlayerTurns<P : PlayerCore>(
         openedSource = turn?.value
         resumeOnReturn = false
         when {
-            turn != null -> (made ?: make().also { made = it }).apply {
+            turn != null -> (made ?: make().also { made = it; it.staysPausedWhile { away } }).apply {
                 open(turn.value.let { if (it.gif) it else it.copy(startMs = places.startOf(it.url)) })
                 setActive(!away)
             }

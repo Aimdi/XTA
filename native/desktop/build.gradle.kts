@@ -131,12 +131,22 @@ compose.desktop {
         // The desktop's file chooser opens over the window it names by its X id,
         // which only AWT's peer knows (ParentWindow); without these it opens unparented.
         jvmArgs("--add-opens=java.desktop/java.awt=ALL-UNNAMED", "--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED")
+        // An idle window gives back the heap it no longer uses: G1 collects every 30 s while nothing else made it,
+        // and only then returns free regions to the system (measured: 23-37 MB less after a minute idle, 0.1 s of
+        // processor time in two minutes). A smaller MaxHeapFreeRatio gave little more and was left out.
+        jvmArgs("-XX:G1PeriodicGCInterval=30000")
+        // Skia's frame watcher asks for a full collection (System.gc) every 30 s while frames are drawn: a 33-49 ms
+        // stop in the middle of a scroll, two thirds of the pause time of one (measured with JFR). G1 collects
+        // as it goes and the periodic collection above gives memory back when idle, so it is turned off.
+        jvmArgs("-Dskiko.gc.auto=false")
         nativeDistributions {
             packageName = "xta-native"
             packageVersion = versionName
             // Beside the modules Compose always ships: German month names and
             // separators (jdk.localedata), and what the libraries may load.
-            modules("jdk.localedata", "jdk.unsupported", "java.naming", "java.management", "java.instrument", "java.sql")
+            // jdk.accessibility: what a screen reader's bridge (java-atk-wrapper)
+            // builds on; nothing loads it unless an assistive technology is named.
+            modules("jdk.localedata", "jdk.unsupported", "java.naming", "java.management", "java.instrument", "java.sql", "jdk.accessibility")
             // The voice engine downloaded voices read with, as XTA's Linux bundle
             // carries it: tool/voice_engine.py puts it in linux-x64/voice-engine
             // here (CI does before it builds), and the app finds it under

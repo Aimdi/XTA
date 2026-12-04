@@ -89,7 +89,36 @@ class XtaTweetJsonTest {
             viewCount = 77,
             replyToScreenName = "bob",
             conversationId = "40",
+            lang = "en",
         )
         assertEquals(post, XtaTweetJson.decode(J(XtaTweetJson.encode(post))))
+        val likedOnX = post.copy(likedOnX = true)
+        assertEquals(likedOnX, XtaTweetJson.decode(J(XtaTweetJson.encode(likedOnX))), "X's word that the reader liked it is kept")
+    }
+
+    @Test
+    fun aKeptPostKeepsTheLanguageXDetectedAndAnOldOneWithoutItReadsAsUnknown() {
+        val post = XPost("43", XUser("7", "amy", "Amy"), null, "Bonjour", lang = "fr", reposted = XPost("44", XUser("9", "dan", "Dan"), null, "Hallo", lang = "de"))
+        val back = XtaTweetJson.decode(J(XtaTweetJson.encode(post)))!!
+        assertEquals("fr", back.lang)
+        assertEquals("de", back.reposted?.lang)
+        assertNull(XtaTweetJson.decode(J(json("""{"id_str":"5","full_text":"old","user":{"id_str":"1","screen_name":"a","name":"A"}}""")))?.lang)
+    }
+
+    @Test
+    fun aQuoteXNamedWithoutSendingItIsKeptSoTheKeptPostStillOffersToOpenIt() {
+        val post = XPost(
+            id = "300",
+            text = "Quoting a deleted tweet",
+            author = XUser("7", "amy", "Amy"),
+            createdAt = null,
+            quotedWithheld = com.aimdi.xtanative.core.x.model.XWithheld("299", null, screenName = "cid"),
+        )
+        val kept = XtaTweetJson.decode(J(XtaTweetJson.encode(post)))!!
+        assertNull(kept.quoted)
+        assertEquals(com.aimdi.xtanative.core.x.model.XWithheld("299", null, screenName = "cid"), kept.quotedWithheld)
+        // One that named no post at all stays a quote that could not be read.
+        val nameless = XtaTweetJson.decode(J(XtaTweetJson.encode(post.copy(quotedWithheld = com.aimdi.xtanative.core.x.model.XWithheld("", null)))))!!
+        assertEquals("", nameless.quotedWithheld?.id)
     }
 }

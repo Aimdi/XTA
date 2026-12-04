@@ -150,6 +150,7 @@
     <string name="spoiler">स्पॉइलर</string>
     <string name="sticker">स्टिकर</string>
     <string name="tap_to_show_spoiler">स्पॉइलर देखने के लिए टैप करें</string>
+    <string name="tap_to_show_spoiler_desktop">स्पॉइलर देखने के लिए क्लिक करें</string>
     <string name="copy_text">टेक्स्ट कॉपी करें</string>
     <string name="copy_link">लिंक कॉपी करें</string>
     <string name="text_copied">टेक्स्ट कॉपी हो गया</string>
@@ -300,4 +301,38 @@
     <string name="song_explicit">अश्लील</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">यह गाना अभी नहीं चल सकता</string>
+    <string name="import_follows">Threads से फ़ॉलो आयात करें</string>
+    <string name="imported_follows">%1$d खाते आयात किए गए</string>
+    <string name="imported_follows_none">आयात करने के लिए कोई नए खाते नहीं</string>
+    <string name="max_posts_per_account">प्रति खाता अधिकतम पोस्ट</string>
+    <string name="max_posts_per_account_description">किसी एक खाते को होम टाइमलाइन भरने से रोकें।</string>
+    <string name="mute_forever">हमेशा</string>
+    <string name="mute_24h">24 घंटे</string>
+    <string name="mute_7d">7 दिन</string>
+    <string name="mute_30d">30 दिन</string>
+    <string name="song_search">गाना खोजें</string>
+    <string name="song_lyrics">बोल</string>
+    <string name="song_hide_lyrics">बोल छिपाएँ</string>
+    <string name="sort_most_liked">सबसे ज़्यादा पसंद किए गए</string>
+    <string name="sort_most_discussed">सबसे ज़्यादा चर्चित</string>
+    <string name="filter_following_hint">खाते फ़िल्टर करें</string>
+    <string name="search_liked_hint">पसंद की गई पोस्ट खोजें</string>
+    <string name="copy_markdown">Markdown कॉपी करें</string>
+    <string name="markdown_copied">Markdown कॉपी किया गया</string>
+    <string name="article_read_time">%1$d मि. पढ़ने का समय</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d पोस्ट</item>
+        <item quantity="other">%1$d पोस्ट</item>
+    </plurals>
+    <string name="clear_all">सब साफ़ करें</string>
+    <string name="max_posts_chip">अधिकतम %1$d / खाता</string>
+    <string name="muted_badge">म्यूट</string>
+    <string name="retry_all">सभी पुनः प्रयास करें</string>
+    <string name="search_replies_hint">जवाब खोजें</string>
+    <string name="copy_handles">हैंडल कॉपी करें</string>
+    <string name="handles_copied">%1$d हैंडल कॉपी किए गए</string>
+    <string name="clear_cache">कैश डेटा साफ़ करें</string>
+    <string name="clear_cache_description">कैश किए गए Threads फ़ीड साफ़ करता है ताकि अगली बार ताज़ा पोस्ट लोड हों। फ़ॉलो, लाइक, विषय, नोट्स और आपका सत्र सुरक्षित रहते हैं।</string>
+    <string name="cache_cleared">Threads कैश साफ़ किया गया</string>
+    <string name="not_followed_only">फ़ॉलो नहीं किए गए</string>
 </resources>

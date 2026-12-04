@@ -65,4 +65,8 @@
     <string name="show_tab">Instagram-tabblad tonen</string>
     <string name="show_tab_description">Voegt Instagram toe aan de onderste navigatie als de plugin aan staat</string>
     <string name="error_hidden">Instagram wilde dit profiel niet tonen aan een gast vanaf je netwerk. Plak cookies of kopieer ze uit Threads, of probeer het later opnieuw.</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">1 account kon niet worden gelezen</item>
+        <item quantity="other">%1$d accounts konden niet worden gelezen</item>
+    </plurals>
 </resources>

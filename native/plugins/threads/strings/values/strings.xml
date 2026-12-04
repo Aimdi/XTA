@@ -152,6 +152,7 @@
     <string name="spoiler">Spoiler</string>
     <string name="sticker">Sticker</string>
     <string name="tap_to_show_spoiler">Tap to show spoiler</string>
+    <string name="tap_to_show_spoiler_desktop">Click to show spoiler</string>
     <string name="copy_text">Copy text</string>
     <string name="copy_link">Copy link</string>
     <string name="text_copied">Text copied</string>
@@ -302,4 +303,38 @@
     <string name="song_explicit">Explicit</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">This song can’t be played right now</string>
+    <string name="import_follows">Import follows from Threads</string>
+    <string name="imported_follows">Imported %1$d accounts</string>
+    <string name="imported_follows_none">No new accounts to import</string>
+    <string name="max_posts_per_account">Max posts per account</string>
+    <string name="max_posts_per_account_description">Keep any single account from crowding the Home timeline.</string>
+    <string name="mute_forever">Forever</string>
+    <string name="mute_24h">24h</string>
+    <string name="mute_7d">7d</string>
+    <string name="mute_30d">30d</string>
+    <string name="song_search">Search song</string>
+    <string name="song_lyrics">Lyrics</string>
+    <string name="song_hide_lyrics">Hide lyrics</string>
+    <string name="sort_most_liked">Most liked</string>
+    <string name="sort_most_discussed">Most discussed</string>
+    <string name="filter_following_hint">Filter accounts</string>
+    <string name="search_liked_hint">Search liked posts</string>
+    <string name="copy_markdown">Copy Markdown</string>
+    <string name="markdown_copied">Markdown copied</string>
+    <string name="article_read_time">%1$d min read</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d post</item>
+        <item quantity="other">%1$d posts</item>
+    </plurals>
+    <string name="clear_all">Clear all</string>
+    <string name="max_posts_chip">Max %1$d / account</string>
+    <string name="muted_badge">Muted</string>
+    <string name="retry_all">Retry all</string>
+    <string name="search_replies_hint">Search replies</string>
+    <string name="copy_handles">Copy handles</string>
+    <string name="handles_copied">Copied %1$d handles</string>
+    <string name="clear_cache">Clear cached data</string>
+    <string name="clear_cache_description">Clears cached Threads feeds so the next refresh loads fresh posts. Follows, likes, topics, notes and your session stay untouched.</string>
+    <string name="cache_cleared">Threads cache cleared</string>
+    <string name="not_followed_only">Not followed</string>
 </resources>

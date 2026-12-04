@@ -3,6 +3,7 @@
 <resources>
     <string name="settings_avatar_title">Avataren din</string>
     <string name="settings_avatar_change">Trykk for å endre bildet øverst til venstre</string>
+    <string name="settings_avatar_change_desktop">Klikk for å endre bildet øverst til venstre</string>
     <string name="settings_avatar_description">Bilde øverst til venstre og i menyen — blir på denne enheten</string>
     <string name="settings_avatar_choose">Velg fra enheten</string>
     <string name="settings_avatar_from_account">Bruk X-profilbilde</string>
@@ -10,4 +11,22 @@
     <string name="settings_avatar_clear">Bruk monogram</string>
     <string name="settings_diagnostics_recent_reads">Nylige leseoperasjoner</string>
     <string name="settings_diagnostics_sign_in_broken">Innloggingen ser ikke ut til å gjelde lenger, pause til %1$s</string>
+    <string name="settings_diagnostics_locked">Kontoen ser ut til å være låst på X, hviler til %1$s</string>
+    <string name="settings_diagnostics_paused">X anså forespørslene som automatiserte, pause til %1$s</string>
+    <string name="home_notice_signed_out">%1$s ser ut til å være logget ut — logg inn på nytt</string>
+    <string name="home_notice_reads_paused">X anså forespørslene som automatiserte: lesing fra X er satt på pause til %1$s</string>
+    <string name="account_requests_only">Skjult i strømmer · brukt til forespørsler</string>
+    <string name="home_notice_locked">%1$s ser ut til å være låst på X — sjekk i X eller vent</string>
+    <string name="account_recheck_pending">Venter på ny sjekk — prøv igjen for å teste nå</string>
+    <string name="account_summary_pool">%1$d kontoer · %2$d friske</string>
+    <string name="account_summary_attention">%1$d trenger oppmerksomhet</string>
+    <string name="account_summary_rate_limited">%1$d begrenset</string>
+    <string name="account_retry_all">Prøv alle på nytt</string>
+    <string name="account_resign_in">Logg inn igjen</string>
+    <string name="account_filter_all">Alle</string>
+    <string name="account_filter_attention">Oppmerksomhet</string>
+    <string name="account_filter_in_feeds">I strømmer</string>
+    <string name="account_filter_hidden">Skjult</string>
+    <string name="account_search_hint">Filtrer kontoer</string>
+    <string name="account_rate_limited_until">Begrenset (%1$d) til %2$s</string>
 </resources>

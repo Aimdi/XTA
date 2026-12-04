@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">Для вас</string>
     <string name="home_search_in">Шукати в %1$s</string>
     <string name="home_open_menu">Відкрити меню навігації</string>
     <string name="home_add_timeline">Додати стрічку</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Завантаження</string>
     <string name="home_antennas">Антени</string>
     <string name="home_deck">Колонки</string>
-    <string name="home_deck_empty">Закріпіть групи, щоб бачити їх поруч на широкому екрані</string>
+    <string name="home_deck_empty">Додайте колонки, щоб бачити стрічки й групи поруч на широкому екрані</string>
     <string name="home_deck_add">Додати колонку</string>
     <string name="home_deck_move_left">Посунути ліворуч</string>
     <string name="home_deck_move_right">Посунути праворуч</string>
@@ -53,6 +54,7 @@
     <string name="home_filter_accounts_explained">Вимикайте запасні акаунти, які тримаєте лише заради лімітів. «Для вас» об’єднує стрічки увімкнених акаунтів; «Стежу» й далі використовує локальні підписки, але під час завантаження пропускає вимкнені. Коментарі й профілі за потреби можуть використати будь-який акаунт.</string>
     <string name="home_filter_groups_explained">Вимкніть групу, щоб сховати її учасників зі «Стежу». Вкладка групи лишається. Їхні дописи також зникають з «Для вас».</string>
     <string name="home_filter_only_hint">Довге натискання залишить увімкненим лише цей пункт.</string>
+    <string name="home_filter_only_hint_desktop">Клацання правою кнопкою миші залишить увімкненим лише цей пункт.</string>
     <string name="home_filter_keep_one">Принаймні один обліковий запис має лишитися увімкненим</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">Все</string>
@@ -90,4 +92,24 @@
     <string name="home_plugin_settings">Налаштування %1$s</string>
     <string name="home_switch_account">Змінити обліковий запис</string>
     <string name="home_unread_count">Непрочитані: %1$d</string>
+    <string name="home_mark_all_read">Позначити все як прочитане</string>
+    <string name="home_deck_width_same">Як в інших колонок</string>
+    <string name="home_deck_show_unread">Показувати кількість непрочитаних</string>
+    <string name="home_deck_profile">Дописи облікового запису</string>
+    <string name="home_deck_add_to">Додати до колонок</string>
+    <string name="home_deck_show_in">Показати в колонках</string>
+    <string name="home_deck_added">Додано до колонок</string>
+    <string name="home_deck_layouts">Макети</string>
+    <string name="home_deck_layout_save">Зберегти поточний макет</string>
+    <string name="home_deck_layout_update">Оновити «%1$s»</string>
+    <string name="home_deck_layout_name">Назва макета</string>
+    <string name="home_deck_layout_saved">Макет збережено: %1$s</string>
+    <string name="home_deck_layout_loaded">Макет завантажено: %1$s</string>
+    <string name="home_deck_layout_empty">Ще немає збережених макетів</string>
+    <string name="home_deck_refresh_all">Оновити всі стовпці</string>
+    <string name="home_deck_scroll_top_all">Прокрутити всі догори</string>
+    <string name="home_deck_auto_refresh">Автооновлення</string>
+    <string name="home_deck_auto_refresh_off">Вимк.</string>
+    <string name="home_deck_auto_refresh_minutes">Кожні %1$d хв</string>
+    <string name="home_deck_clear_all">Очистити всі стовпці</string>
 </resources>

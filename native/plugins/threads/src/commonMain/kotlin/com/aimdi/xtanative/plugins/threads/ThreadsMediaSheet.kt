@@ -7,18 +7,20 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
+import com.aimdi.xtanative.networks.threads.ThreadsLinks
 import com.aimdi.xtanative.networks.threads.ThreadsPost
 import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.plugins.MediaItem
 import com.aimdi.xtanative.ui.plugins.PluginMenuRow
+import com.aimdi.xtanative.ui.plugins.PluginSheet
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberPluginSheetState
 import com.aimdi.xtanative.ui.plugins.rememberShareText
+import com.aimdi.xtanative.ui.plugins.rememberSheetClose
 import com.aimdi.xtanative.ui.post.PostIcons
 
 /**
@@ -36,8 +38,9 @@ internal fun ThreadsMediaSheet(app: ThreadsApp, post: ThreadsPost, index: Int, i
     val copy = rememberCopyText()
     val share = rememberShareText()
     val copied = pluginString(Strings.link_copied)
-    val done = { action: () -> Unit -> { onDismiss(); action() } }
-    ModalBottomSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDismiss) {
+    PluginSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDismiss) {
+        val closeSheet = rememberSheetClose()
+        val done = { action: () -> Unit -> { closeSheet(action) } }
         Column(Modifier.navigationBarsPadding().padding(bottom = 8.dp)) {
             for (entry in ThreadsMediaActions.of(post, index, items, opens)) {
                 when (entry) {
@@ -45,8 +48,8 @@ internal fun ThreadsMediaSheet(app: ThreadsApp, post: ThreadsPost, index: Int, i
                     ThreadsMediaAction.DOWNLOAD -> PluginMenuRow(ThreadsMediaIcons.Download, pluginString(Strings.media_download), done { app.saveMedia(post, index, item) })
                     ThreadsMediaAction.DOWNLOAD_ALL -> PluginMenuRow(ThreadsMediaIcons.Collections, pluginString(Strings.media_download_all), done { app.saveAllMedia(post, items) })
                     ThreadsMediaAction.OPEN_POST -> PluginMenuRow(PostIcons.Forum, pluginString(Strings.open_post), done { app.openPost(post) })
-                    ThreadsMediaAction.COPY_LINK -> PluginMenuRow(ThreadsMediaIcons.Copy, pluginString(Strings.media_copy_link), done { post.url?.let { copy(it); app.host.tell(copied) } })
-                    ThreadsMediaAction.SHARE_LINK -> PluginMenuRow(Icons.Filled.Share, pluginString(Strings.share_link), done { post.url?.let { if (!share(it)) app.host.tell(copied) } })
+                    ThreadsMediaAction.COPY_LINK -> PluginMenuRow(ThreadsMediaIcons.Copy, pluginString(Strings.media_copy_link), done { post.url?.let { copy(ThreadsLinks.cleanShareUrl(it)); app.host.tell(copied) } })
+                    ThreadsMediaAction.SHARE_LINK -> PluginMenuRow(Icons.Filled.Share, pluginString(Strings.share_link), done { post.url?.let { if (!share(ThreadsLinks.cleanShareUrl(it))) app.host.tell(copied) } })
                 }
             }
         }

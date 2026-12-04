@@ -20,8 +20,8 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Clear
-import androidx.compose.material.icons.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -217,7 +217,7 @@ private fun ProfileRow(app: ThreadsApp, handle: String) {
     ListItem(
         leadingContent = { Icon(Icons.Filled.Person, contentDescription = null) },
         headlineContent = { Text(pluginString(Strings.open_handle, handle)) },
-        trailingContent = { Icon(Icons.Filled.KeyboardArrowRight, contentDescription = null) },
+        trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.clickable { app.openProfile(handle) },
     )
@@ -245,6 +245,8 @@ private fun Results(app: ThreadsApp, terms: ThreadsSearchTerms, tab: ThreadsSear
         ThreadsPaging(scope, ThreadsPost::id) { cursor -> app.nextPage { app.direct.moreFound(terms.query, terms.tag, tab.recent, cursor) } }
     }
     val paged by more.state.collectAsState()
+    val options by app.options.collectAsState()
+    var content by rememberSaveable(terms, tab) { mutableStateOf(ThreadsFeedContent.ALL) }
     val postsTab = tab == ThreadsSearchTab.TOP || tab == ThreadsSearchTab.RECENT
     LaunchedEffect(found) { found?.let { more.start(it.posts, it.next) } }
     if (postsTab) ReadsMoreNear(list, more, paged)
@@ -260,7 +262,12 @@ private fun Results(app: ThreadsApp, terms: ThreadsSearchTerms, tab: ThreadsSear
                 }
                 tab == ThreadsSearchTab.TOPICS -> foundTopics(app, terms, found)
                 else -> {
-                    foundPosts(app, terms, found.copy(posts = found.posts + paged.items))
+                    val unmuted = options.unmuted(found.posts + paged.items).distinctBy { it.id }
+                    val filtered = unmuted.filter { ThreadsFeedOptions(content = content).shown(listOf(it)).isNotEmpty() }
+                    if (unmuted.isNotEmpty()) {
+                        item(key = "search-content") { ContentFilterStrip(content) { content = it } }
+                    }
+                    foundPosts(app, terms, found.copy(posts = filtered), filteredEmpty = unmuted.isNotEmpty() && filtered.isEmpty())
                     moreFoot("search", paged, more::retry)
                 }
             }
@@ -268,8 +275,21 @@ private fun Results(app: ThreadsApp, terms: ThreadsSearchTerms, tab: ThreadsSear
     }
 }
 
-private fun LazyListScope.foundPosts(app: ThreadsApp, terms: ThreadsSearchTerms, found: ThreadsSearchFound) {
+@Composable
+internal fun ContentFilterStrip(selected: ThreadsFeedContent, onSelect: (ThreadsFeedContent) -> Unit) {
+    val options = listOf(ThreadsFeedContent.ALL to Strings.all, ThreadsFeedContent.MEDIA to Strings.media, ThreadsFeedContent.LINKS to Strings.links)
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        options.forEach { (option, label) ->
+            PluginFilterChip(pluginString(label), selected = selected == option, onClick = { onSelect(option) })
+        }
+    }
+}
+
+private fun LazyListScope.foundPosts(app: ThreadsApp, terms: ThreadsSearchTerms, found: ThreadsSearchFound, filteredEmpty: Boolean = false) {
     if (terms.tag) item(key = "topic") { ThreadsTopicHeader(app, found.topic(terms.query)) }
-    if (found.posts.isEmpty()) item(key = "none") { MessageText(pluginString(Strings.no_results)) }
+    if (found.posts.isEmpty()) item(key = "none") { MessageText(pluginString(if (filteredEmpty) Strings.empty_filter else Strings.no_results)) }
     items(found.posts, key = { "post:" + it.id }, contentType = { "post" }) { ThreadsPostCard(app, it) }
 }

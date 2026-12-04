@@ -42,6 +42,11 @@ class MediaRulesTest {
         assertEquals(qualities[2].url, VideoRules.defaultUrl(qualities, null, MediaQuality.SMALL))
         assertEquals(qualities[2].url, VideoRules.defaultUrl(qualities, null, MediaQuality.THUMB))
         assertEquals("fallback", VideoRules.defaultUrl(emptyList(), "fallback", MediaQuality.LARGE))
+        val four = listOf("1080", "720", "540", "320").map { VideoQuality(it, it + "p") }
+        assertEquals("720", VideoRules.defaultUrl(four, null, MediaQuality.MEDIUM), "medium is the upper middle of an even count")
+        assertEquals("320", VideoRules.defaultUrl(four, null, MediaQuality.SMALL))
+        val two = listOf("720", "320").map { VideoQuality(it, it + "p") }
+        assertEquals("720", VideoRules.defaultUrl(two, null, MediaQuality.MEDIUM), "of two, medium is not the lowest")
     }
 
     @Test
@@ -119,6 +124,16 @@ class MediaRulesTest {
         assertEquals(listOf(photo, video), grid.items)
         assertEquals("maya-Fa.jpg", grid.save(pages[0])?.fileName)
         assertEquals(MediaSave(VideoRules.qualities(video).first().url, "jo-high.mp4", XMedia.Kind.VIDEO, "2"), grid.save(pages[1]))
+    }
+
+    @Test
+    fun theZoomReadsInWholePercentAsTheLanguageWritesIt() {
+        assertEquals(100, ViewerZoom.wholePercent(ViewerZoom.MIN))
+        assertEquals(400, ViewerZoom.wholePercent(ViewerZoom.MAX))
+        assertEquals(144, ViewerZoom.wholePercent(ViewerZoom.keyed(ViewerZoom.keyed(1f, ViewerKey.ZOOM_IN), ViewerKey.ZOOM_IN)))
+        assertEquals("200%", ViewerZoom.percentText(200, java.util.Locale.ENGLISH))
+        assertEquals("200\u00a0%", ViewerZoom.percentText(200, java.util.Locale.GERMAN))
+        assertEquals("1,000%", ViewerZoom.percentText(1000, java.util.Locale.US))
     }
 
     @Test
@@ -293,5 +308,22 @@ class MediaRulesTest {
         assertEquals(30_000L, VideoRules.jumpTarget(5, 60_000))
         assertEquals(54_000L, VideoRules.jumpTarget(9, 60_000))
         assertEquals(0L, VideoRules.jumpTarget(5, 0))
+    }
+
+    @Test
+    fun controlsHideUnlessAMenuOrTheKeyboardsFocusIsOnThem() {
+        assertTrue(VideoRules.controlsHide(visible = true, sheetOpen = false, keyFocused = false))
+        assertFalse(VideoRules.controlsHide(visible = false, sheetOpen = false, keyFocused = false))
+        assertFalse(VideoRules.controlsHide(visible = true, sheetOpen = true, keyFocused = false))
+        assertFalse(VideoRules.controlsHide(visible = true, sheetOpen = false, keyFocused = true))
+    }
+
+    @Test
+    fun fullscreenTabShowsHiddenControlsThenEntersThenMovesAmongThem() {
+        assertEquals(FullscreenTab.SHOW, VideoRules.fullscreenTab(controlsShown = false, onControl = false))
+        // A control still fading out counts as hidden: they come back first.
+        assertEquals(FullscreenTab.SHOW, VideoRules.fullscreenTab(controlsShown = false, onControl = true))
+        assertEquals(FullscreenTab.ENTER, VideoRules.fullscreenTab(controlsShown = true, onControl = false))
+        assertEquals(FullscreenTab.MOVE, VideoRules.fullscreenTab(controlsShown = true, onControl = true))
     }
 }

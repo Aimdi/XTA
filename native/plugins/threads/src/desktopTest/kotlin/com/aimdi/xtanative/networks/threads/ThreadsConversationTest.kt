@@ -169,4 +169,34 @@ class ThreadsConversationTest {
         assertEquals(listOf("507", "504", "505"), conversation.orderedReplies(ThreadsReplyOrder.OLDEST).map { it.first().id })
         assertEquals(Instant.ofEpochSecond(1761000600), conversation.focus.publishedAt)
     }
+
+    @Test
+    fun mostLikedOrderAndReplySearchFilterChainsCleanly() {
+        val conv = ThreadsConversation(
+            focus = post("1", handle = "author"),
+            replies = listOf(
+                listOf(on("a", 1).copy(handle = "alice", text = "Great insight", likeCount = 5)),
+                listOf(on("b", 2).copy(handle = "bob", text = "Kotlin rocks", likeCount = 42), on("b2", 3).copy(handle = "carol", text = "Agree on Compose")),
+                listOf(on("c", 4).copy(handle = "dave", text = "Hello there", likeCount = 12)),
+            ),
+            loaded = true,
+        )
+        assertEquals(listOf("b", "c", "a"), conv.orderedReplies(ThreadsReplyOrder.MOST_LIKED).map { it.first().id })
+        assertEquals(listOf("b", "b2"), shownIds(conv.replyRows(ThreadsThreadView(query = "compose"))))
+        assertEquals(listOf("a"), shownIds(conv.replyRows(ThreadsThreadView(query = "alice"))))
+    }
+
+    @Test
+    fun attachmentAndMusicOnlyPostsAreNotStubsAndAncestorsAreNotDuplicatedInReplies() {
+        val withAttachment = post("1").copy(text = "", facts = ThreadsPostFacts(attachment = ThreadsTextAttachment("Note", "Body")))
+        val withMusic = post("2").copy(text = "", facts = ThreadsPostFacts(music = ThreadsMusic("Song", "Artist")))
+        assertFalse(ThreadsConversation(focus = withAttachment).focusIsStub)
+        assertFalse(ThreadsConversation(focus = withMusic).focusIsStub)
+
+        val ancestor = post("anc").copy(text = "parent")
+        val reply = post("r1").copy(text = "reply")
+        val conv = ThreadsConversation(ancestors = listOf(ancestor), focus = post("1"), replies = listOf(listOf(reply)), unfinished = setOf("r1"), loaded = true)
+        assertFalse(conv.brings(ThreadsReplyThread(listOf(ancestor))), "ancestor is already shown")
+        assertEquals(conv.replies, conv.withMore(listOf(ThreadsReplyThread(listOf(ancestor)))).replies, "ancestor is not duplicated into replies")
+    }
 }

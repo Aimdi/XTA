@@ -2,12 +2,17 @@ package com.aimdi.xtanative.networks.hackernews
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.x.http.XHttp
+import com.aimdi.xtanative.core.x.http.XRequestBudget
+import com.aimdi.xtanative.core.x.http.withRequestBudget
 import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.Page
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 
@@ -54,13 +59,22 @@ class HackerNewsClient(private val http: XHttp) {
             ?: throw NetworkRequestException(NETWORK, 404, "No Hacker News user $id")
     }
 
-    /** Best has no search: Firebase's ranked ids, then each story of the page, read together. */
-    private suspend fun best(page: Int): Page<HnStory> {
+    /**
+     * Best has no search: Firebase's ranked ids, then each story of the page,
+     * [ITEMS_AT_ONCE] at a time, all within one [BEST_MILLIS] budget. A story
+     * that fails or runs out of time is left out; the page fails only when
+     * none of its stories could be read.
+     */
+    private suspend fun best(page: Int): Page<HnStory> = withContext(XRequestBudget(BEST_MILLIS)) {
         val ids = HnParser.ids(J.parse(read(url(FIREBASE).addPathSegments("v0/beststories.json").build())))
         val start = page * PAGE_SIZE
-        if (start >= ids.size) return Page(emptyList(), next = null)
-        val stories = coroutineScope { ids.drop(start).take(PAGE_SIZE).map { id -> async { firebaseStory(id) } }.awaitAll() }
-        return Page(stories.filterNotNull(), next = if (start + PAGE_SIZE < ids.size) "${page + 1}" else null)
+        if (start >= ids.size) return@withContext Page(emptyList(), next = null)
+        val gate = Semaphore(ITEMS_AT_ONCE)
+        val reads = coroutineScope {
+            ids.drop(start).take(PAGE_SIZE).map { id -> async { gate.withPermit { attempt { withRequestBudget(ITEM_MILLIS, "Hacker News item $id") { firebaseStory(id) } } } } }.awaitAll()
+        }
+        reads.firstNotNullOfOrNull { it.exceptionOrNull() }?.takeIf { reads.none { read -> read.isSuccess } }?.let { throw it }
+        Page(reads.mapNotNull { it.getOrNull() }, next = if (start + PAGE_SIZE < ids.size) "${page + 1}" else null)
     }
 
     private suspend fun firebaseStory(id: Long): HnStory? {
@@ -99,10 +113,26 @@ class HackerNewsClient(private val http: XHttp) {
         const val ALGOLIA = "hn.algolia.com"
         const val FIREBASE = "hacker-news.firebaseio.com"
         const val PAGE_SIZE = 30
+
+        /** How many Firebase items, or followed authors, are asked at once. */
+        const val ITEMS_AT_ONCE = 6
+
+        /** How long a Best page may take in all, and one of its stories. */
+        const val BEST_MILLIS = 20_000L
+        const val ITEM_MILLIS = 8_000L
         const val USER_AGENT = "XTA Hacker News plugin"
 
         private const val SEARCH = "api/v1/search"
         private const val SEARCH_BY_DATE = "api/v1/search_by_date"
         private val HEADERS = mapOf("User-Agent" to USER_AGENT, "Accept" to "application/json")
     }
+}
+
+/** [block]'s value or its failure; a cancellation is not a failure and goes on up. */
+internal suspend fun <T> attempt(block: suspend () -> T): Result<T> = try {
+    Result.success(block())
+} catch (e: CancellationException) {
+    throw e
+} catch (e: Exception) {
+    Result.failure(e)
 }

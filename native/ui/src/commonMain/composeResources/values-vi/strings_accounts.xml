@@ -3,6 +3,7 @@
 <resources>
     <string name="settings_avatar_title">Ảnh đại diện của bạn</string>
     <string name="settings_avatar_change">Chạm để đổi ảnh góc trên bên trái</string>
+    <string name="settings_avatar_change_desktop">Nhấp để đổi ảnh góc trên bên trái</string>
     <string name="settings_avatar_description">Ảnh góc trên bên trái và trong ngăn kéo — chỉ lưu trên thiết bị này</string>
     <string name="settings_avatar_choose">Chọn từ thiết bị</string>
     <string name="settings_avatar_from_account">Dùng ảnh hồ sơ X</string>
@@ -10,4 +11,22 @@
     <string name="settings_avatar_clear">Dùng chữ cái viết tắt</string>
     <string name="settings_diagnostics_recent_reads">Các thao tác đọc gần đây</string>
     <string name="settings_diagnostics_sign_in_broken">Đăng nhập có vẻ không còn hiệu lực, tạm dừng đến %1$s</string>
+    <string name="settings_diagnostics_locked">Tài khoản có vẻ bị khóa trên X, tạm nghỉ đến %1$s</string>
+    <string name="settings_diagnostics_paused">X cho rằng các yêu cầu là tự động, tạm nghỉ đến %1$s</string>
+    <string name="home_notice_signed_out">%1$s có vẻ đã đăng xuất — hãy đăng nhập lại</string>
+    <string name="home_notice_reads_paused">X cho rằng các yêu cầu là tự động: việc đọc X tạm dừng đến %1$s</string>
+    <string name="account_requests_only">Ẩn khỏi bảng tin · dùng cho yêu cầu</string>
+    <string name="home_notice_locked">%1$s có vẻ bị khóa trên X — hãy kiểm tra trên X hoặc chờ</string>
+    <string name="account_recheck_pending">Đang chờ kiểm tra lại — thử lại để kiểm tra ngay</string>
+    <string name="account_summary_pool">%1$d tài khoản · %2$d ổn định</string>
+    <string name="account_summary_attention">%1$d cần chú ý</string>
+    <string name="account_summary_rate_limited">%1$d bị giới hạn</string>
+    <string name="account_retry_all">Thử lại tất cả</string>
+    <string name="account_resign_in">Đăng nhập lại</string>
+    <string name="account_filter_all">Tất cả</string>
+    <string name="account_filter_attention">Cần chú ý</string>
+    <string name="account_filter_in_feeds">Trong bảng tin</string>
+    <string name="account_filter_hidden">Đã ẩn</string>
+    <string name="account_search_hint">Lọc tài khoản</string>
+    <string name="account_rate_limited_until">Giới hạn (%1$d) đến %2$s</string>
 </resources>

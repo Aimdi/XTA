@@ -150,4 +150,8 @@
     <string name="in_home_feed_description">आप जिन Bluesky खातों को फ़ॉलो करते हैं उनकी पोस्ट को \"फ़ॉलोइंग\" और \"आपके लिए\" में मिलाता है</string>
     <string name="media">मीडिया</string>
     <string name="search_more">और नतीजे लोड करें</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">%1$d खाता लोड नहीं हो सका</item>
+        <item quantity="other">%1$d खाते लोड नहीं हो सके</item>
+    </plurals>
 </resources>

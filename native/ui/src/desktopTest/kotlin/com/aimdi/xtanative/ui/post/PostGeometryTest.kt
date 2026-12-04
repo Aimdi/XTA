@@ -103,6 +103,49 @@ class AuthorLineLayoutTest {
         assertTrue(center + badge / 2 <= avatar + inset)
     }
 
+    @Test
+    fun aHeaderTargetCentredOnItsGlyphStandsAboveTheGlyphsSlot() {
+        // The glyph's centre, 3 dp down its slot, is the lifted target's centre.
+        assertEquals(12f, PostGeometry.GLYPH_LIFT)
+        assertEquals(PostGeometry.GLYPH_TOP + PostGeometry.GLYPH_SIZE / 2, PostGeometry.TOUCH_TARGET / 2 - PostGeometry.GLYPH_LIFT)
+        // It reaches no higher than the post's own top padding.
+        assertTrue(PostGeometry.GLYPH_LIFT <= PostGeometry.COLUMN_TOP)
+    }
+
+    @Test
+    fun theFollowBadgeLeavesTheFaceToTheProfile() {
+        val disc = PostGeometry.followBadgeSize(PostGeometry.AVATAR_SIZE)
+        val center = PostGeometry.followBadgeCenter(PostGeometry.AVATAR_SIZE)
+        // A pointer reaches the badge on its disc and a hair round it: the face's centre opens the profile.
+        val pointer = PostGeometry.followBadgeDiscHit(disc, pointer = true)
+        assertTrue(pointer < disc + 8f)
+        assertTrue(center - pointer / 2 > PostGeometry.AVATAR_SIZE / 2)
+        assertEquals(null, PostGeometry.followBadgeTouchTarget(pointer = true))
+        // A touch has its 48 dp target, under the avatar, and the disc alone above it.
+        assertEquals(disc, PostGeometry.followBadgeDiscHit(disc, pointer = false))
+        assertEquals(PostGeometry.TOUCH_TARGET, PostGeometry.followBadgeTouchTarget(pointer = false))
+    }
+
+    @Test
+    fun aTouchsBadgeTargetIsAWhole48DpRoundTheDiscAndOffTheText() {
+        val avatar = PostGeometry.AVATAR_SIZE
+        val target = PostGeometry.followBadgeTouchTarget(pointer = false)!!
+        val left = PostGeometry.followBadgeTouchLeft(avatar, target)
+        val top = PostGeometry.followBadgeTouchTop(avatar, target)
+        val center = PostGeometry.followBadgeCenter(avatar)
+        val radius = PostGeometry.followBadgeSize(avatar) / 2
+        // The whole disc lies in it.
+        assertTrue(left <= center - radius && center + radius <= left + target)
+        assertTrue(top <= center - radius && center + radius <= top + target)
+        // It reaches past the avatar's box, so that box must not bound it (it would squeeze it to 40 dp).
+        assertTrue(left + target > avatar && top + target > avatar)
+        assertTrue(target > avatar)
+        // It ends where the text column starts: a tap on the text is never a follow.
+        assertEquals(PostGeometry.COLUMN_START, PostGeometry.AVATAR_START + left + target)
+        // The face's centre is under it, where the avatar above takes the tap; its top-left stays clear of it.
+        assertTrue(left > 0f && top > 0f)
+    }
+
 
     @Test
     fun theRailsTouchTargetIs48WideAboutTheAvatarsCentreOnEitherSide() {

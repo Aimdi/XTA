@@ -1,6 +1,10 @@
 package com.aimdi.xtanative.core.x
 
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 
 /** An X session XTA stored: its id (the `ct0`), its name and the headers it signs in with. */
 data class XAccount(val id: String, val screenName: String?, val headers: Map<String, String>) {
@@ -12,11 +16,29 @@ object XAccountPolicy {
     /** How long an account rate-limited without a reset X named is set aside. */
     const val RATE_LIMIT_FALLBACK_MILLIS = 15 * 60 * 1000L
 
-    /** How long an account whose sign-in looks broken is tried last. */
+    /** How long an account that hit X's daily limit (344) without a reset header is set aside. */
+    const val DAILY_LIMIT_FALLBACK_MILLIS = 6 * 60 * 60 * 1000L
+
+    /** How long an account whose sign-in looks broken is not asked. */
     const val NOT_FOUND_COOLDOWN_MILLIS = 6 * 60 * 60 * 1000L
+
+    /** How long an account X locked (326) is parked before a single probe checks if it was unlocked. */
+    const val LOCKED_COOLDOWN_MILLIS = 12 * 60 * 60 * 1000L
 
     /** Refusals in a row, each proven by another account, before an account is flagged. */
     const val NOT_FOUND_THRESHOLD = 3
+
+    /** How long a probe that settled nothing keeps the next one back. */
+    const val PROBE_RETRY_MILLIS = 15 * 60 * 1000L
+
+    /** How long an account X called automated (226) is not asked. */
+    const val AUTOMATION_PAUSE_MILLIS = 60 * 60 * 1000L
+
+    /** Two accounts called automated within this pause every X read... */
+    const val AUTOMATION_WINDOW_MILLIS = 10 * 60 * 1000L
+
+    /** ...for this long. */
+    const val GLOBAL_PAUSE_MILLIS = 30 * 60 * 1000L
 
     /** The latest reset X's headers may name, in seconds: beyond it a header is junk. */
     internal const val LATEST_RESET_SECONDS = 8_640_000_000_000L
@@ -24,19 +46,87 @@ object XAccountPolicy {
 
 /**
  * What XTA's accounts table remembers of an account's sign-in: how many
- * refusals in a row other accounts proved were its own, and since when it is
- * flagged. Flags only order accounts; a flagged one is still asked when no
- * other is left.
+ * refusals in a row other accounts proved were its own, since when it is
+ * flagged, and the HTTP status and X error code of the last refusal
+ * ([lastStatus], [lastCode], for Diagnostics). A flagged account is not
+ * asked at all while its cooldown runs; once it ran out, one probe request
+ * decides whether it is back ([needsProbe]). One X called automated rests
+ * until [pausedUntil].
  */
-data class XAccountHealth(val consecutiveNotFound: Int = 0, val notFoundAt: Long? = null) {
-    val isClean: Boolean get() = consecutiveNotFound == 0 && notFoundAt == null
+data class XAccountHealth(
+    val consecutiveNotFound: Int = 0,
+    val notFoundAt: Long? = null,
+    val lastStatus: Int? = null,
+    val lastCode: Int? = null,
+    val pausedUntil: Long? = null,
+    val lockedAt: Long? = null,
+    val signedOutNoticeDismissed: Boolean = false,
+    val lockedNoticeDismissed: Boolean = false,
+) {
+    val isClean: Boolean get() = consecutiveNotFound == 0 && notFoundAt == null && pausedUntil == null && lockedAt == null
 
     fun flagged(now: Long): Boolean = notFoundAt?.let { now < it + XAccountPolicy.NOT_FOUND_COOLDOWN_MILLIS } ?: false
 
-    /** One more refusal; the account is flagged once [XAccountPolicy.NOT_FOUND_THRESHOLD] are in a row. */
-    fun afterRefusal(at: Long): XAccountHealth {
+    /** Whether X locked the account (code 326) and its lock cooldown still runs. */
+    fun locked(now: Long): Boolean = lockedAt?.let { now < it + XAccountPolicy.LOCKED_COOLDOWN_MILLIS } ?: false
+
+    /** Whether X called the account automated and its pause still runs. */
+    fun paused(now: Long): Boolean = pausedUntil?.let { now < it } ?: false
+
+    /** Not to be asked now: flagged, locked, or paused. */
+    fun resting(now: Long): Boolean = flagged(now) || locked(now) || paused(now)
+
+    /** Flagged or locked once, its cooldown over, and not answered since: one probe request may check if it works again. */
+    fun needsProbe(now: Long): Boolean =
+        (notFoundAt != null && consecutiveNotFound >= XAccountPolicy.NOT_FOUND_THRESHOLD && !flagged(now)) ||
+            (lockedAt != null && !locked(now))
+
+    /**
+     * One more refusal, [status] its HTTP status and [code] X's; the account
+     * is flagged once [XAccountPolicy.NOT_FOUND_THRESHOLD] are in a row. A
+     * flagged account's count stops there: a refused probe only starts its
+     * cooldown again.
+     */
+    fun afterRefusal(at: Long, status: Int? = lastStatus, code: Int? = null): XAccountHealth {
+        if (consecutiveNotFound >= XAccountPolicy.NOT_FOUND_THRESHOLD) return copy(notFoundAt = at, lastStatus = status, lastCode = code)
         val count = consecutiveNotFound + 1
-        return XAccountHealth(count, if (count >= XAccountPolicy.NOT_FOUND_THRESHOLD) at else notFoundAt)
+        return copy(consecutiveNotFound = count, notFoundAt = if (count >= XAccountPolicy.NOT_FOUND_THRESHOLD) at else notFoundAt, lastStatus = status, lastCode = code)
+    }
+
+    /** X answered [code] from [XErrorCodes.AUTOMATION] with [status] at [at]: the account rests an hour. */
+    fun afterAutomation(at: Long, status: Int, code: Int): XAccountHealth =
+        copy(lastStatus = status, lastCode = code, pausedUntil = at + XAccountPolicy.AUTOMATION_PAUSE_MILLIS)
+
+    /** X answered [XErrorCodes.ACCOUNT_LOCKED] (326) with [status] at [at]: the account parks for a long cooldown. */
+    fun afterLocked(at: Long, status: Int, code: Int = XErrorCodes.ACCOUNT_LOCKED): XAccountHealth =
+        copy(lastStatus = status, lastCode = code, lockedAt = at)
+
+    /** Hides the Home signed-out notice for this unbroken signed-out state until the account recovers. */
+    fun withSignedOutNoticeDismissed(): XAccountHealth =
+        if (isClean || signedOutNoticeDismissed) this else copy(signedOutNoticeDismissed = true)
+
+    /** Hides the Home locked notice for this unbroken locked state until the account recovers. */
+    fun withLockedNoticeDismissed(): XAccountHealth =
+        if (isClean || lockedNoticeDismissed) this else copy(lockedNoticeDismissed = true)
+}
+
+/**
+ * The accounts whose cooldown ran out and that are being probed: one request
+ * each, and another only after [retryMillis] when that one settled nothing
+ * (a 429, a lost connection).
+ */
+internal class XProbes(private val retryMillis: Long = XAccountPolicy.PROBE_RETRY_MILLIS) {
+    private val started = ConcurrentHashMap<String, Long>()
+
+    /** Whether [account] may send its probe now; true claims it. */
+    fun claim(account: String, now: Long): Boolean {
+        var claimed = false
+        started.compute(account) { _, at -> if (at == null || now - at >= retryMillis) now.also { claimed = true } else at }
+        return claimed
+    }
+
+    fun settled(account: String) {
+        started.remove(account)
     }
 }
 
@@ -61,11 +151,32 @@ interface XAccountHealthStore {
 }
 
 /**
+ * [store], counting its writes ([changes]), so a screen that shows the
+ * accounts' health knows when to read it again.
+ */
+class XObservedHealthStore(private val store: XAccountHealthStore) : XAccountHealthStore {
+    private val writes = MutableStateFlow(0)
+
+    val changes: StateFlow<Int> = writes.asStateFlow()
+
+    override fun read(accountId: String): XAccountHealth = store.read(accountId)
+
+    override fun write(accountId: String, health: XAccountHealth) {
+        store.write(accountId, health)
+        writes.update { it + 1 }
+    }
+}
+
+/**
  * Which account asks X next, as XTA's AccountSelector picks: one not tried yet
  * for this request, healthy ones (not flagged, not rate-limited here) before
- * the rest, which are still asked when nothing else is left. Among those, the
- * least busy, then the one with the most requests left; an account whose
- * quota is unknown ties with the best known one rather than beating it.
+ * the rest, which are still asked when nothing else is left; among the
+ * healthy, those with quota to spare before those [low] on it. Within that,
+ * the [preferred] account keeps the reads while it has fewer than
+ * [STICKY_IN_FLIGHT] in flight, so one user action reads with one account;
+ * otherwise the least busy, then the one with the most requests left (an
+ * account whose quota is unknown ties with the best known one rather than
+ * beating it).
  *
  * XTA picks at random among the ties; this takes turns by [turn], which
  * spreads the reads as evenly and can be followed in a test.
@@ -77,6 +188,8 @@ class XAccountSelector(
     private val remaining: (XAccount) -> Int? = { null },
     private val inFlight: (XAccount) -> Int = { 0 },
     private val spare: (XAccount) -> Boolean = { false },
+    private val low: (XAccount) -> Boolean = { false },
+    private val preferred: String? = null,
 ) {
     /**
      * The next account, healthy ones first; among each, the accounts left on
@@ -84,11 +197,20 @@ class XAccountSelector(
      * which stand in once every account left on is limited or flagged.
      */
     fun pick(exclude: Set<String>, turn: Int = 0): XAccount? {
-        val left = accounts.filter { it.id !in exclude }
+        val tier = best(accounts.filter { it.id !in exclude }) ?: return null
+        tier.firstOrNull { it.id == preferred && inFlight(it) < STICKY_IN_FLIGHT }?.let { return it }
+        val pool = leastUsed(tier)
+        return pool[Math.floorMod(turn, pool.size)]
+    }
+
+    /** Whether the reads may stay with [id]: it is among the best accounts there are, however busy. */
+    fun keeps(id: String?): Boolean = id != null && best(accounts)?.any { it.id == id } == true
+
+    private fun best(left: List<XAccount>): List<XAccount>? {
         if (left.isEmpty()) return null
         val healthy = left.filter { !flagged(it) && !rateLimited(it) }
-        val pool = leastUsed(preferringOn(healthy).ifEmpty { preferringOn(left) })
-        return pool[Math.floorMod(turn, pool.size)]
+        val roomy = healthy.filterNot(low)
+        return listOf(roomy.filterNot(spare), healthy.filterNot(spare), roomy, healthy).firstOrNull { it.isNotEmpty() } ?: preferringOn(left)
     }
 
     private fun preferringOn(pool: List<XAccount>): List<XAccount> = pool.filterNot(spare).ifEmpty { pool }
@@ -99,6 +221,21 @@ class XAccountSelector(
         val best = idle.mapNotNull(remaining).maxOrNull() ?: return idle
         return idle.filter { (remaining(it) ?: best) == best }
     }
+
+    companion object {
+        /** Requests in flight that one account takes before a parallel read goes to another. */
+        const val STICKY_IN_FLIGHT = 2
+    }
+}
+
+/**
+ * Persists dated 429 refusals across restarts so reopening the app does not
+ * walk straight back into rate limits X already dated.
+ */
+interface XRateLimitStore {
+    fun read(accountId: String): Map<String, Long>
+
+    fun write(accountId: String, refusals: Map<String, Long>)
 }
 
 /**
@@ -106,10 +243,14 @@ class XAccountSelector(
  * in memory: X limits each endpoint on its own, so an account refused 429 on
  * search still serves conversations. Besides 429s, the quota X reports with
  * every answer is followed, so an account is set aside once it is spent,
- * before X refuses it. Times are epoch milliseconds.
+ * before X refuses it. Dated refusals are optionally persisted in [store] so
+ * restarts do not hit them again. Times are epoch milliseconds.
  */
-class XRateLimits {
-    private class Quota(val remaining: Int, val resetAt: Long)
+class XRateLimits(
+    private val store: XRateLimitStore? = null,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    private class Quota(val remaining: Int, val resetAt: Long, val limit: Int?)
 
     private val resets = HashMap<Pair<String, String>, Long>()
     private val quotas = HashMap<Pair<String, String>, Quota>()
@@ -117,20 +258,43 @@ class XRateLimits {
     /** Where X itself refused with 429 and dated the end: asking again before it only spends another refusal. */
     private val refusals = HashMap<Pair<String, String>, Long>()
 
+    private val loaded = HashSet<String>()
+
     @Synchronized
-    fun isLimited(account: String, endpoint: String, now: Long): Boolean = (resets[account to endpoint] ?: 0) > now
+    fun isLimited(account: String, endpoint: String, now: Long): Boolean {
+        ensureLoaded(account, now)
+        return (resets[account to endpoint] ?: 0) > now
+    }
 
     /** Whether X refused [account] on [endpoint] with a 429 whose dated reset is still ahead. */
     @Synchronized
-    fun isRefused(account: String, endpoint: String, now: Long): Boolean = (refusals[account to endpoint] ?: 0) > now
+    fun isRefused(account: String, endpoint: String, now: Long): Boolean {
+        ensureLoaded(account, now)
+        return (refusals[account to endpoint] ?: 0) > now
+    }
 
     /** Requests left in the running window, or null when X reported none that still runs. */
     @Synchronized
     fun remaining(account: String, endpoint: String, now: Long): Int? = active(account, endpoint, now)?.remaining
 
+    /**
+     * Whether [account] is into the last [HEADROOM] of its quota on
+     * [endpoint]: the reads move on to an account with more to spare before
+     * X's limit is near. Unknown while X named no limit.
+     */
+    @Synchronized
+    fun isLow(account: String, endpoint: String, now: Long): Boolean {
+        val quota = active(account, endpoint, now) ?: return false
+        val limit = quota.limit ?: return false
+        return quota.remaining <= Math.ceil(limit * HEADROOM).toInt()
+    }
+
     /** When [account] frees up on [endpoint], or null when it is not limited there. */
     @Synchronized
-    fun resetAt(account: String, endpoint: String, now: Long): Long? = resets[account to endpoint]?.takeIf { it > now }
+    fun resetAt(account: String, endpoint: String, now: Long): Long? {
+        ensureLoaded(account, now)
+        return resets[account to endpoint]?.takeIf { it > now }
+    }
 
     /**
      * Sets [account] aside on [endpoint] until [resetAt]. [refused] when X
@@ -139,15 +303,22 @@ class XRateLimits {
      */
     @Synchronized
     fun flag(account: String, endpoint: String, resetAt: Long, refused: Boolean = false) {
+        val now = clock()
+        ensureLoaded(account, now)
         resets[account to endpoint] = resetAt
-        if (refused) refusals[account to endpoint] = resetAt
+        if (refused) {
+            refusals[account to endpoint] = resetAt
+            persist(account, now)
+        }
     }
 
     @Synchronized
     fun clear(account: String, endpoint: String) {
+        val now = clock()
+        ensureLoaded(account, now)
         resets.remove(account to endpoint)
         quotas.remove(account to endpoint)
-        refusals.remove(account to endpoint)
+        if (refusals.remove(account to endpoint) != null) persist(account, now)
     }
 
     /**
@@ -158,30 +329,55 @@ class XRateLimits {
      */
     @Synchronized
     fun record(account: String, endpoint: String, header: (String) -> String?, now: Long) {
+        ensureLoaded(account, now)
         val reported = quotaOf(header)
-        refusals.remove(account to endpoint)
+        val hadRefusal = refusals.remove(account to endpoint) != null
         if (reported == null) {
-            clear(account, endpoint)
+            resets.remove(account to endpoint)
+            quotas.remove(account to endpoint)
+            if (hadRefusal) persist(account, now)
             return
         }
         val known = active(account, endpoint, now)
         val left = if (known != null && known.resetAt == reported.resetAt && known.remaining < reported.remaining) known.remaining else reported.remaining
-        set(account, endpoint, left, reported.resetAt)
+        set(account, endpoint, left, reported.resetAt, reported.limit)
+        if (hadRefusal) persist(account, now)
     }
 
     /** Counts a request against the known quota as it is sent; an unknown quota stays unknown. */
     @Synchronized
     fun consume(account: String, endpoint: String, now: Long) {
-        active(account, endpoint, now)?.let { set(account, endpoint, it.remaining - 1, it.resetAt) }
+        active(account, endpoint, now)?.let { set(account, endpoint, it.remaining - 1, it.resetAt, it.limit) }
     }
 
     /** The endpoints still limited for [account], with when each frees up. */
     @Synchronized
-    fun activeFor(account: String, now: Long): Map<String, Long> =
-        resets.filter { (key, reset) -> key.first == account && reset > now }.mapKeys { it.key.second }
+    fun activeFor(account: String, now: Long): Map<String, Long> {
+        ensureLoaded(account, now)
+        return resets.filter { (key, reset) -> key.first == account && reset > now }.mapKeys { it.key.second }
+    }
 
-    private fun set(account: String, endpoint: String, remaining: Int, resetAt: Long) {
-        quotas[account to endpoint] = Quota(remaining, resetAt)
+    private fun ensureLoaded(account: String, now: Long) {
+        val target = store ?: return
+        if (!loaded.add(account)) return
+        target.read(account).forEach { (endpoint, resetAt) ->
+            if (resetAt > now) {
+                resets.putIfAbsent(account to endpoint, resetAt)
+                refusals.putIfAbsent(account to endpoint, resetAt)
+            }
+        }
+    }
+
+    private fun persist(account: String, now: Long) {
+        val target = store ?: return
+        val active = refusals.entries
+            .filter { (key, reset) -> key.first == account && reset > now }
+            .associate { (key, reset) -> key.second to reset }
+        target.write(account, active)
+    }
+
+    private fun set(account: String, endpoint: String, remaining: Int, resetAt: Long, limit: Int?) {
+        quotas[account to endpoint] = Quota(remaining, resetAt, limit)
         if (remaining > 0) resets.remove(account to endpoint) else resets[account to endpoint] = resetAt
     }
 
@@ -190,10 +386,13 @@ class XRateLimits {
     private fun quotaOf(header: (String) -> String?): Quota? {
         val remaining = header("x-rate-limit-remaining")?.toIntOrNull() ?: return null
         val reset = resetSeconds(header("x-rate-limit-reset")) ?: return null
-        return Quota(remaining, reset * 1000)
+        return Quota(remaining, reset * 1000, header("x-rate-limit-limit")?.toIntOrNull()?.takeIf { it > 0 })
     }
 
     companion object {
+        /** The share of X's limit left alone: the reads rotate on before it is spent. */
+        const val HEADROOM = 0.2
+
         /** X's `x-rate-limit-reset`, in seconds, when it is one. */
         internal fun resetSeconds(value: String?): Long? =
             value?.toLongOrNull()?.takeIf { it in 1..XAccountPolicy.LATEST_RESET_SECONDS }

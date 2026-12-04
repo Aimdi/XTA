@@ -9,9 +9,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.store.settings.AccessibilityPrefs
+import com.aimdi.xtanative.store.settings.DesignPrefs
 import com.aimdi.xtanative.store.settings.DesktopPrefs
 import com.aimdi.xtanative.store.settings.GeneralPrefs
 import com.aimdi.xtanative.store.settings.Settings
+import com.aimdi.xtanative.ui.common.LocalLayoutDensity
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
 import com.aimdi.xtanative.ui.settings.isDesktop
@@ -32,7 +34,19 @@ fun XtaTheme(content: @Composable () -> Unit) {
     val systemDark = systemPrefersDark()
     val reducesMotion = systemReducesMotion()
     val tokens = XLook.tokens(settings, systemDark, systemAccent())
+        .let { if (systemHighContrast() || settings[DesignPrefs.highContrast]) XLook.highContrast(it) else it }
     val scheme = remember(tokens) { XLook.scheme(tokens) }
+    // Made once per look: Material's colours are handed down as a static value, so a new one at every settings write would redraw every screen.
+    val colors = remember(scheme) { colorSchemeOf(scheme) }
+    val design = DesignStyle(
+        font = settings[DesignPrefs.font],
+        corners = settings[DesignPrefs.corners],
+        avatarShape = settings[DesignPrefs.avatarShape],
+        density = settings[DesignPrefs.density],
+        columnWidth = settings[DesignPrefs.columnWidth],
+    )
+    val shapes = remember(design.corners) { shapesOf(design.corners) }
+    val typography = remember(design.font) { typographyOf(design.font) }
     val density = LocalDensity.current
     val textScale = settings[AccessibilityPrefs.textScale].toFloat()
     val interfaceScale = if (isDesktop) settings[DesktopPrefs.uiScale].toFloat() else 1f
@@ -41,13 +55,15 @@ fun XtaTheme(content: @Composable () -> Unit) {
     val language = AppLocale.of(settings[GeneralPrefs.locale])
     CompositionLocalProvider(
         LocalXLook provides scheme,
+        LocalDesignStyle provides design,
         // The app's own switch, or the desktop's settings turning animations off.
         LocalReducedMotion provides (settings[AccessibilityPrefs.disableAnimations] || reducesMotion),
         LocalDensity provides scaled,
+        LocalLayoutDensity provides scaled,
     ) {
         // Inside the reader's text size: the desktop marks the density with the language.
         ProvideAppLanguage(language) {
-            MaterialTheme(colorScheme = colorSchemeOf(scheme), shapes = XtaShapes, typography = XtaTypography) {
+            MaterialTheme(colorScheme = colors, shapes = shapes, typography = typography) {
                 ProvidePlatformLook(content)
             }
         }

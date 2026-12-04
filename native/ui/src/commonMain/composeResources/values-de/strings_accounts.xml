@@ -3,6 +3,7 @@
 <resources>
     <string name="settings_avatar_title">Dein Avatar</string>
     <string name="settings_avatar_change">Tippen, um das Bild oben links zu ändern</string>
+    <string name="settings_avatar_change_desktop">Klicken, um das Bild oben links zu ändern</string>
     <string name="settings_avatar_description">Bild oben links und in der Seitenleiste — bleibt auf diesem Gerät</string>
     <string name="settings_avatar_choose">Vom Gerät wählen</string>
     <string name="settings_avatar_from_account">X-Profilbild verwenden</string>
@@ -10,4 +11,22 @@
     <string name="settings_avatar_clear">Monogramm verwenden</string>
     <string name="settings_diagnostics_recent_reads">Letzte Ladevorgänge</string>
     <string name="settings_diagnostics_sign_in_broken">Die Anmeldung scheint nicht mehr zu gelten, Pause bis %1$s</string>
+    <string name="settings_diagnostics_locked">Konto scheint auf X gesperrt zu sein, Pause bis %1$s</string>
+    <string name="settings_diagnostics_paused">X hält die Anfragen für automatisiert, Pause bis %1$s</string>
+    <string name="home_notice_signed_out">%1$s scheint abgemeldet zu sein – bitte neu anmelden</string>
+    <string name="home_notice_reads_paused">X hält die Anfragen für automatisiert: Laden von X pausiert bis %1$s</string>
+    <string name="account_requests_only">In Feeds ausgeblendet · für Anfragen aktiv</string>
+    <string name="home_notice_locked">%1$s scheint auf X gesperrt zu sein – auf X prüfen oder warten</string>
+    <string name="account_recheck_pending">Wartet auf erneute Prüfung – zum Testen erneut versuchen</string>
+    <string name="account_summary_pool">%1$d Accounts · %2$d aktiv</string>
+    <string name="account_summary_attention">%1$d brauchen Aufmerksamkeit</string>
+    <string name="account_summary_rate_limited">%1$d limitiert</string>
+    <string name="account_retry_all">Alle erneut prüfen</string>
+    <string name="account_resign_in">Neu anmelden</string>
+    <string name="account_filter_all">Alle</string>
+    <string name="account_filter_attention">Achtung</string>
+    <string name="account_filter_in_feeds">In Feeds</string>
+    <string name="account_filter_hidden">Ausgeblendet</string>
+    <string name="account_search_hint">Accounts filtern</string>
+    <string name="account_rate_limited_until">Limitiert (%1$d) bis %2$s</string>
 </resources>

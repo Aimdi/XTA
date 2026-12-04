@@ -4,7 +4,8 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,8 +30,8 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -65,6 +66,7 @@ import com.aimdi.xtanative.core.feed.FeedStrip
 import com.aimdi.xtanative.core.session.DeckColumn
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.settings.HomePrefs
+import com.aimdi.xtanative.ui.common.BarFirstScaffold
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LocalParentTurnsPages
 import com.aimdi.xtanative.ui.common.TipText
@@ -88,6 +90,7 @@ import com.aimdi.xtanative.ui.generated.resources.home_saved
 import com.aimdi.xtanative.ui.generated.resources.home_search_in
 import com.aimdi.xtanative.ui.generated.resources.home_subscriptions
 import com.aimdi.xtanative.ui.generated.resources.home_unread
+import com.aimdi.xtanative.ui.generated.resources.home_column_for_you
 import com.aimdi.xtanative.ui.generated.resources.home_x
 import com.aimdi.xtanative.ui.generated.resources.home_xta_settings
 import com.aimdi.xtanative.ui.group.GroupFeedBody
@@ -103,15 +106,18 @@ import com.aimdi.xtanative.ui.plugins.ShellMenu
 import com.aimdi.xtanative.ui.plugins.rememberHomeReading
 import com.aimdi.xtanative.ui.pluginstore.PluginRoutes
 import com.aimdi.xtanative.ui.post.PostActions
+import com.aimdi.xtanative.ui.saved.noticeArea
 import com.aimdi.xtanative.ui.settings.SettingsRoutes
 import com.aimdi.xtanative.ui.settings.SettingsSection
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import kotlin.coroutines.cancellation.CancellationException
+import com.aimdi.xtanative.ui.settings.isDesktop
 import org.jetbrains.compose.resources.stringResource
 
 /** Where the feed page's controls lead, in the shell that holds the drawer, the sheets and what opens over Home. */
 internal class FeedPageCalls(
-    val openMenu: () -> Unit,
+    /** The account menu opened; null while it stands beside Home ([PluginSwitcher.offersMenu]). */
+    val openMenu: (() -> Unit)?,
     val openSheet: (HomeSheet) -> Unit,
     val openLayer: (HomeLayer) -> Unit,
     /** The timeline at an index of [HomeUi.tabs] shown; the one shown, back to its top. */
@@ -160,11 +166,17 @@ internal fun HomeFeedPage(
             // Ctrl+← and Ctrl+→ choose the column the reading keys move, as on the Deck.
             ReadColumns(listOfNotNull(shown) + beside.map { it.key })
             val chosen = chosenReadColumn()
-            Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.Center) {
+            // Beside the desktop frame's navigation, as the deck's columns: from the start edge, a line closing them
+            // off where the window is wider still. Elsewhere (a tablet) centred, as before.
+            val framed = LocalWideFrame.current != null
+            val spare = framed && maxWidth.value - each.value * (beside.size + 1) - beside.size >= 1f
+            Row(Modifier.fillMaxSize(), horizontalArrangement = if (framed) Arrangement.Start else Arrangement.Center) {
                 ReadColumn(shown ?: Unit) {
                     ShownTimeline(
                         ui, vm, timelines, following, networks, actions, routes, refresh, calls,
-                        Modifier.width(each).fillMaxHeight().chosenMark(shown != null && chosen == shown),
+                        // The foot's notices centre under the timeline read, not across the line beside it.
+                        Modifier.width(each).fillMaxHeight().chosenMark(shown != null && chosen == shown).noticeArea(),
+                        column = true,
                     )
                 }
                 beside.forEach { tab ->
@@ -173,7 +185,7 @@ internal fun HomeFeedPage(
                         ReadColumn(tab.key) {
                             DeckColumnView(
                                 columnOf(tab),
-                                tabLabel(tab, ui),
+                                columnLabel(tab, ui),
                                 ColumnPlace(first = false, last = false),
                                 ColumnCalls(onTitle = { calls.onTab(ui.tabs.indexOf(tab)) }, menu = false),
                                 toTop = 0,
@@ -184,6 +196,7 @@ internal fun HomeFeedPage(
                         }
                     }
                 }
+                if (spare) VerticalDivider()
             }
         }
     }
@@ -211,6 +224,7 @@ private fun ShownTimeline(
     refresh: () -> Unit,
     calls: FeedPageCalls,
     modifier: Modifier,
+    column: Boolean = false,
 ) {
     val tabs = ui.tabs
     val reader = rememberScreenReaderOn()
@@ -229,7 +243,7 @@ private fun ShownTimeline(
     // The bar's house, while a network has it, leads back to Following and so to the app's own bar.
     val toFollowing by rememberUpdatedState({ calls.onTab(tabs.indexOf(HomeTab.Following).coerceAtLeast(0)) })
     DisposableEffect(takeover, source, client) {
-        takeover?.show(NetworkBarRules.FEED, source, client.takeIf { source != null }, onHome = { toFollowing() }, house = false)
+        takeover?.show(NetworkBarRules.FEED, source, client.takeIf { source != null }, onHome = { toFollowing() }, house = false, inColumn = column)
         onDispose { takeover?.show(NetworkBarRules.FEED, null, null) }
     }
     val sectionsBelow = takeover?.on(BarPage.Feed)?.network == source && source != null
@@ -248,10 +262,14 @@ private fun ShownTimeline(
             false
         }
     }
+    // Read beside other columns, a network's sections are this column's own bar, not one across all of Home.
+    val columnBar = takeover?.on(BarPage.Feed)?.takeIf { column && it.inColumn && it.network == source }
     CompositionLocalProvider(LocalHomeReading provides reading.takeIf { source != null }) {
-    Scaffold(
-        modifier = modifier.nestedScroll(reading.connection).nestedScroll(bar.nestedScrollConnection),
-        containerColor = MaterialTheme.colorScheme.background,
+    Column(modifier) {
+    // On the desktop Tab walks the bar before the timeline under it, as the eye reads them.
+    BarFirstScaffold(
+        barFirst = desktop,
+        modifier = Modifier.weight(1f).nestedScroll(reading.connection).nestedScroll(bar.nestedScrollConnection),
         topBar = {
             if (current == HomeTab.Following) {
                 FollowingTopBar(following, followingCalls(calls, desktop, refresh), bar)
@@ -298,6 +316,8 @@ private fun ShownTimeline(
                 }
             }
         }
+    }
+    if (columnBar != null) NetworkSectionsBar(ui, rememberHomeBars(enabled = false), columnBar) { toFollowing() }
     }
     }
 }
@@ -356,11 +376,15 @@ private fun TimelineTopBar(
     onPins: (String, List<String>) -> Unit,
 ) {
     val ui = look.ui
+    // In the desktop's frame as low as Following's bar and the columns' heads beside it, the name as theirs.
+    val framed = LocalWideFrame.current != null
     TopAppBar(
+        expandedHeight = if (framed) FollowingBar.HEIGHT.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
         navigationIcon = { if (current != null) PickerMark(current, ui, networks, look.anyUnread, calls.onTab) { calls.openSheet(HomeSheet.PICKER) } },
         title = {
             TipText(
                 current?.let { tabLabel(it, ui) }.orEmpty(),
+                style = if (framed) MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold) else LocalTextStyle.current,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.clickable(onClick = calls.toTitleTop),
@@ -384,7 +408,8 @@ private fun PickerMark(tab: HomeTab, ui: HomeUi, networks: HomeNetworks, unread:
     val label = listOfNotNull(tabLabel(tab, ui), stringResource(Res.string.home_unread).takeIf { unread }, stringResource(Res.string.home_networks)).joinToString(", ")
     val names = ui.tabs.map { tabLabel(it, ui) }
     val others = ui.tabs.indices.filter { ui.tabs[it] != tab }.map { index -> CustomAccessibilityAction(names[index]) { onTab(index); true } }
-    IconTip(label) { IconButton(onClick = onClick, modifier = Modifier.semantics { contentDescription = label; customActions = others }) {
+    val opener = switcherButton("timeline", onClick)
+    IconTip(label) { IconButton(onClick = opener.onClick, modifier = opener.modifier.semantics { contentDescription = label; customActions = others }) {
         // The label says the dot already.
         Box(Modifier.clearAndSetSemantics {}) { UnreadDot(unread) { TimelineMark(tab, networks, 24.dp) } }
     } }
@@ -401,6 +426,11 @@ internal fun TimelineMark(tab: HomeTab, networks: HomeNetworks, size: Dp) {
         is HomeTab.Group -> Unit
     }
 }
+
+/** What a timeline's column beside the one shown calls it: as the deck's columns do, X's For you by that name beside X's mark. */
+@Composable
+private fun columnLabel(tab: HomeTab, ui: HomeUi): String =
+    if (tab == HomeTab.ForYou) stringResource(Res.string.home_column_for_you) else tabLabel(tab, ui)
 
 /** What the strip, the picker and the menus call a timeline: Following, X, a network by its title. */
 @Composable
@@ -485,9 +515,11 @@ private fun PluginSheet(
                 onDismiss()
                 calls.openSheet(HomeSheet.STRIP)
             },
-            onMenu = {
-                onDismiss()
-                calls.openMenu()
+            onMenu = calls.openMenu?.let { open ->
+                {
+                    onDismiss()
+                    open()
+                }
             },
             onManage = {
                 onDismiss()
@@ -562,7 +594,7 @@ internal fun NetworkActions(
     extras: List<PluginHomeTab> = emptyList(),
     menu: Boolean = true,
 ) {
-    PinnedOptions(id, networks.options(id), ui.topBarPins[id].orEmpty(), onPins, menu = menu) { close -> AppEntries(extras, routes, close) }
+    PinnedOptions(id, networks.options(id), ui.topBarPins[id].orEmpty(), onPins, menu = menu) { close -> AppEntries(extras, routes, close, deckColumnOfStrip(id)) }
 }
 
 /**
@@ -575,12 +607,12 @@ internal fun NetworkActions(
 internal fun ColumnScope.ShellEntries(id: String, ui: HomeUi, networks: HomeNetworks, extras: List<PluginHomeTab>, routes: HomeRoutes?, onPins: (String, List<String>) -> Unit, close: () -> Unit) {
     ReadingControlsPinRow()
     OptionItems(id, networks.options(id), ui.topBarPins[id].orEmpty(), onPins, close)
-    AppEntries(extras, routes, close)
+    AppEntries(extras, routes, close, deckColumnOfStrip(id))
 }
 
-/** The network's sections in its menu, then the plugin store and XTA's settings, where the app has them. */
+/** The network's sections in its menu, Add to Deck ([deck]), then the plugin store and XTA's settings, where the app has them. */
 @Composable
-private fun AppEntries(extras: List<PluginHomeTab>, routes: HomeRoutes?, close: () -> Unit) {
+private fun AppEntries(extras: List<PluginHomeTab>, routes: HomeRoutes?, close: () -> Unit, deck: DeckColumn) {
     extras.forEach { section ->
         DropdownMenuItem(
             text = { Text(section.label, fontWeight = if (section.selected) FontWeight.Bold else null) },
@@ -591,6 +623,8 @@ private fun AppEntries(extras: List<PluginHomeTab>, routes: HomeRoutes?, close: 
             },
         )
     }
+    // The desktop's deck stands beside the sidebar: the network goes on it from here.
+    if (isDesktop) DeckMenuItem(deck, close)
     if (routes == null) return
     if (routes.exists(HomeDestination.PLUGINS.route)) {
         DropdownMenuItem(text = { Text(stringResource(Res.string.home_manage_plugins)) }, onClick = {

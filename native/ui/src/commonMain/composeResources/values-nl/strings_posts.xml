@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">Account uitgeschakeld</string>
     <string name="posts_add_to_group">Aan groep toevoegen</string>
+    <string name="posts_copy_text">Tekst kopiëren</string>
     <string name="posts_article_on_x">Artikel op X</string>
     <string name="posts_boosts">Reposts</string>
     <string name="posts_collapse">Inklappen</string>
     <string name="posts_expand">Uitklappen</string>
-    <string name="posts_hide_all">Berichten verbergen</string>
-    <string name="posts_hide_all_description">Berichten van deze gebruiker niet in je feeds tonen, alleen op dit apparaat. Het profiel blijft leesbaar.</string>
-    <string name="posts_hide_from">Berichten van @%1$s verbergen</string>
     <string name="posts_link_more">Meer berichten met deze link: %1$d</string>
     <string name="posts_community">Community</string>
     <string name="posts_community_notes">Communitynotities</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">Bladwijzers</string>
     <string name="posts_filter_broadcasts">Uitzendingen</string>
     <string name="posts_filter_likes">Likes</string>
+    <string name="posts_filter_own_posts">Eigen berichten</string>
     <string name="posts_filter_photos">Foto's</string>
-    <string name="posts_filter_posts">Berichten</string>
     <string name="posts_filter_reposts">Retweets</string>
     <string name="posts_filter_videos">Video's</string>
     <string name="posts_filters">Filters</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">Off</string>
     <string name="posts_quotes">Citaten</string>
     <string name="posts_replies_missing">Kon antwoorden niet laden</string>
+    <string name="posts_no_replies_yet">Nog geen antwoorden</string>
     <string name="posts_replying_to">Reagerend op</string>
     <string name="posts_reposted">%1$s heeft opnieuw geplaatst %2$s</string>
     <string name="posts_reposted_by">Opnieuw gedeeld door</string>
     <string name="posts_retry">Opnieuw</string>
-    <string name="posts_retweets">Retweets</string>
     <string name="posts_scroll_to_top">Naar boven scrollen</string>
     <string name="posts_sensitive_always">Always show sensitive media</string>
     <string name="posts_sensitive_show">Show</string>
     <string name="posts_show_additional_replies">Meer reacties tonen</string>
-    <string name="posts_show_from">Berichten van @%1$s tonen</string>
     <string name="posts_show_more">Klik om meer te tonen</string>
     <string name="posts_show_original">Oorspronkelijk bericht tonen</string>
     <string name="posts_sort_most_followers">Meeste volgers</string>
@@ -100,6 +97,7 @@
     <string name="posts_verified_organization">Geverifieerde organisatie</string>
     <string name="posts_view_quoted">Bekijk geciteerde post</string>
     <string name="posts_zen_replies">Houd de reactieknop ingedrukt om de reacties te tonen</string>
+    <string name="posts_zen_replies_desktop">Klik met de rechtermuisknop op de reactieknop om de reacties te tonen</string>
     <plurals name="posts_views_count">
         <item quantity="one">%1$s weergave</item>
         <item quantity="other">%1$s weergaven</item>
@@ -124,6 +122,15 @@
     <string name="posts_unable_to_load_the_next_page_of_replies">Laden van meer reacties is mislukt</string>
     <string name="posts_unable_to_load_who_retweeted">Kan niet laden wie deze tweet heeft geretweet</string>
     <string name="posts_unable_to_load_more_retweets">Kan niet meer mensen laden die deze tweet hebben geretweet</string>
+    <string name="posts_muted_reason">Gedempt: %1$s</string>
+    <string name="posts_muted_show">Tonen</string>
+    <string name="posts_mute_account">@%1$s dempen</string>
+    <string name="posts_unmute_account">@%1$s niet meer dempen</string>
+    <string name="posts_mute_word">Woord dempen…</string>
+    <string name="posts_mute_word_title">Woord of zin dempen</string>
+    <string name="posts_mute_confirm">Dempen</string>
+    <string name="posts_export_markdown">Opslaan als Markdown…</string>
+    <string name="posts_export_html">Opslaan als afdrukbare pagina…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="one">%1$d reactie verborgen</item>
         <item quantity="other">%1$d reacties verborgen</item>

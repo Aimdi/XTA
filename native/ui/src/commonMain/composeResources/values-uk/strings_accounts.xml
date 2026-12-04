@@ -3,6 +3,7 @@
 <resources>
     <string name="settings_avatar_title">Ваш аватар</string>
     <string name="settings_avatar_change">Торкніться, щоб змінити зображення зліва вгорі</string>
+    <string name="settings_avatar_change_desktop">Клацніть, щоб змінити зображення зліва вгорі</string>
     <string name="settings_avatar_description">Зображення зліва вгорі та в меню — залишається на цьому пристрої</string>
     <string name="settings_avatar_choose">Вибрати з пристрою</string>
     <string name="settings_avatar_from_account">Узяти фото профілю X</string>
@@ -10,4 +11,22 @@
     <string name="settings_avatar_clear">Використовувати монограму</string>
     <string name="settings_diagnostics_recent_reads">Останні операції читання</string>
     <string name="settings_diagnostics_sign_in_broken">Схоже, вхід більше не дійсний, пауза до %1$s</string>
+    <string name="settings_diagnostics_locked">Схоже, акаунт заблоковано на X, пауза до %1$s</string>
+    <string name="settings_diagnostics_paused">X визнав запити автоматизованими, пауза до %1$s</string>
+    <string name="home_notice_signed_out">%1$s, схоже, вийшов з облікового запису — увійдіть знову</string>
+    <string name="home_notice_reads_paused">X визнав запити автоматизованими: завантаження з X призупинено до %1$s</string>
+    <string name="account_requests_only">Приховано у стрічках · використовується для запитів</string>
+    <string name="home_notice_locked">Схоже, %1$s заблоковано на X — перевірте в X або зачекайте</string>
+    <string name="account_recheck_pending">Очікує повторної перевірки — повторіть, щоб перевірити зараз</string>
+    <string name="account_summary_pool">%1$d акаунтів · %2$d справні</string>
+    <string name="account_summary_attention">%1$d потребують уваги</string>
+    <string name="account_summary_rate_limited">%1$d обмежені</string>
+    <string name="account_retry_all">Повторити всі</string>
+    <string name="account_resign_in">Увійти знову</string>
+    <string name="account_filter_all">Усі</string>
+    <string name="account_filter_attention">Увага</string>
+    <string name="account_filter_in_feeds">У стрічках</string>
+    <string name="account_filter_hidden">Приховані</string>
+    <string name="account_search_hint">Фільтрувати акаунти</string>
+    <string name="account_rate_limited_until">Обмежено (%1$d) до %2$s</string>
 </resources>

@@ -7,7 +7,8 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 /**
  * What XTA reads E-Hentai with: the account's pasted [cookies], whether to
  * read ExHentai, the [categories] the front page keeps to, and the reader's
- * [adultConsent].
+ * [adultConsent], and the browser it reads as ([userAgent]: XTA's shipped
+ * one, or `ehviewer.user_agent` as XTA's published repairs replace it).
  *
  * [adultConsent] is the reader's answer to the site's content warning ("This
  * gallery has been flagged as Offensive For Everyone"). Given, as XTA always
@@ -19,6 +20,7 @@ data class EhSettings(
     val useExhentai: Boolean = false,
     val categories: Set<EhCategory> = EhCategory.entries.toSet(),
     val adultConsent: Boolean = true,
+    val userAgent: String = EhClient.USER_AGENT,
 ) {
     val accountCookies: String get() = cookies.trim()
 
@@ -38,7 +40,7 @@ data class EhSettings(
      * follows `fullimg`'s redirect to an image server should not carry them on.
      */
     fun imageHeaders(url: String): Map<String, String> = buildMap {
-        put("User-Agent", EhClient.USER_AGENT)
+        put("User-Agent", userAgent)
         put("Referer", "$host/")
         put("Accept", "image/avif,image/webp,image/apng,image/*,*/*;q=0.8")
         if (isSiteUrl(url)) put("Cookie", requestCookies)

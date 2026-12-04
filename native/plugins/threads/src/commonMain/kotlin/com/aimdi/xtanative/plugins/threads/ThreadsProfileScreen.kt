@@ -28,6 +28,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.sp
@@ -122,10 +130,32 @@ internal fun ThreadsProfileScreen(app: ThreadsApp, username: String) {
     val kept by model.kept.collectAsState()
     var searching by rememberSaveable { mutableStateOf(false) }
     var query by rememberSaveable { mutableStateOf("") }
+    var tab by rememberSaveable { mutableStateOf(ProfileTab.POSTS) }
+    var grid by rememberSaveable { mutableStateOf(false) }
     val closeSearch = { searching = false; query = "" }
     val card by model.card.collectAsState()
     val url = "${ThreadsLinks.WEB}/@$handle"
     val page = ThreadsProfileView.shownPage(state.value, card, kept?.page)
+    val shortcuts = Modifier.onPreviewKeyEvent { event ->
+        if (event.type != KeyEventType.KeyDown || event.isCtrlPressed || event.isAltPressed || event.isMetaPressed) return@onPreviewKeyEvent false
+        if (searching) {
+            if (event.key == Key.Escape) {
+                closeSearch()
+                return@onPreviewKeyEvent true
+            }
+            return@onPreviewKeyEvent false
+        }
+        when (event.key) {
+            Key.Slash -> { searching = true; true }
+            Key.One -> { tab = ProfileTab.POSTS; true }
+            Key.Two -> { tab = ProfileTab.REPLIES; true }
+            Key.Three -> { tab = ProfileTab.MEDIA; true }
+            Key.Four -> { tab = ProfileTab.REPOSTS; true }
+            Key.Five -> { tab = ProfileTab.SAVED; true }
+            Key.G -> if (tab == ProfileTab.MEDIA) { grid = !grid; true } else false
+            else -> false
+        }
+    }
     PluginScaffold(
         title = {
             if (searching) {
@@ -147,6 +177,7 @@ internal fun ThreadsProfileScreen(app: ThreadsApp, username: String) {
                 ProfileActions(app, url, onSearch = { searching = true })
             }
         },
+        modifier = shortcuts,
     ) { padding ->
         Box(Modifier.fillMaxSize().padding(padding)) {
             val showingKept = state.value == null && page != null
@@ -154,10 +185,25 @@ internal fun ThreadsProfileScreen(app: ThreadsApp, username: String) {
             when {
                 page == null && problem != null -> RetryMessage(problem, onRetry = { model.page.load() })
                 page?.profile == null -> LoadingRow()
-                else -> ProfileBody(app, model, page, page.profile, refreshing = state.loading && !showingKept, postsPending = state.value == null && state.loading, query = query)
+                else -> ProfileBody(
+                    app, model, page, page.profile,
+                    refreshing = state.loading && !showingKept,
+                    postsPending = state.value == null && state.loading,
+                    query = query,
+                    tab = tab,
+                    onTab = { tab = it },
+                    grid = grid,
+                    onGrid = { grid = it },
+                )
             }
             if (page?.profile != null) {
-                ReloadStatus(state.loading && showingKept, problem, onRetry = { model.page.load(force = true) }, updating = state.value == null && kept != null)
+                ReloadStatus(
+                    state.loading && showingKept,
+                    problem,
+                    onRetry = { model.page.load(force = true) },
+                    updating = state.value == null && kept != null,
+                    retryAfter = state.problem?.let(ThreadsFailures::retryBlockedUntil),
+                )
             }
             NoticeHost(app.notices)
         }
@@ -184,8 +230,11 @@ private fun ProfileBody(
     refreshing: Boolean,
     postsPending: Boolean,
     query: String,
+    tab: ProfileTab,
+    onTab: (ProfileTab) -> Unit,
+    grid: Boolean,
+    onGrid: (Boolean) -> Unit,
 ) {
-    var tab by rememberSaveable { mutableStateOf(ProfileTab.POSTS) }
     var content by rememberSaveable { mutableStateOf(ThreadsFeedContent.ALL) }
     var sheet by rememberSaveable { mutableStateOf(false) }
     val replies by model.replies.state.collectAsState()
@@ -219,7 +268,6 @@ private fun ProfileBody(
     val mediaTab = tab == ProfileTab.MEDIA
     val chosen = ThreadsProfileView.chosen(content, mediaTab)
     val posts = remember(all, chosen, query) { ThreadsProfileView.shown(all, chosen, query) }
-    var grid by rememberSaveable { mutableStateOf(false) }
     val paging = if (mediaTab && ownMedia.isNotEmpty()) moreMedia else ThreadsProfilePaging.of(tab.paged, morePosts, moreReplies, moreReposts)
     val pager = when {
         paging == null -> null
@@ -241,7 +289,7 @@ private fun ProfileBody(
     val select: (ProfileTab) -> Unit = { option ->
         // The tab already shown, tapped again, goes back to its top.
         if (option == tab) scope.launch { list.animateScrollToItem(0) }
-        tab = option
+        onTab(option)
     }
     LaunchedEffect(tab) {
         if (tab == ProfileTab.REPLIES) model.replies.ensure()
@@ -267,6 +315,7 @@ private fun ProfileBody(
         Unit
     }
     val firstPage = when {
+        tab == ProfileTab.REPLIES -> replies.value?.items?.size ?: 0
         tab == ProfileTab.REPOSTS -> reposts.value?.items?.size ?: 0
         mediaTab && ownMedia.isNotEmpty() -> media.value?.items?.size ?: 0
         else -> read.posts.size
@@ -282,7 +331,7 @@ private fun ProfileBody(
                 item(key = "card") { ThreadsProfileCard(app, profile, onFilters = { sheet = true }) }
                 item(key = "tabs") { ProfileTabStrip(ProfileTab.entries, tab, label = { pluginString(it.label) }, onSelect = select) }
                 item(key = "filters") {
-                    ContentToggles(ThreadsProfileView.filters(mediaTab), chosen, grid = grid.takeIf { mediaTab }, onGrid = { grid = it }) { content = it }
+                    ContentToggles(ThreadsProfileView.filters(mediaTab), chosen, grid = grid.takeIf { mediaTab }, onGrid = onGrid) { content = it }
                 }
                 when {
                     waiting -> item(key = "waiting") { LoadingRow() }

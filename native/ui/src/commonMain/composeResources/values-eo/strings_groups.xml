@@ -7,7 +7,6 @@
     <string name="groups_ai_fallback">La artefarita intelekto ne donis uzeblan rezulton. Lokaj proponoj estas montrataj.</string>
     <string name="groups_antennas">Antennas</string>
     <string name="groups_are_you_sure">Ĉu vi certas?</string>
-    <string name="groups_batch_progress">Kontrolitaj aroj: %1$d/%2$d</string>
     <string name="groups_broken_found">Ĉi tiuj kontoj ne plu ekzistas:</string>
     <string name="groups_catch_up_end">Jen ĉio ekde kiam vi laste legis ĉi tiun fluon.</string>
     <string name="groups_catch_up_incomplete">Vi atingis afiŝojn, kiujn vi jam legis, sed ne ĉio intera povis ŝargiĝi — super ĉi tiu punkto povas esti pli.</string>
@@ -24,6 +23,7 @@
     <string name="groups_columns">Kolumnoj</string>
     <string name="groups_combine_clear">Vakigi</string>
     <string name="groups_combine_hint">Tenu grupon por legi ĝin kune kun ĉi tiu</string>
+    <string name="groups_combine_hint_desktop">Dekstre alklaku grupon por legi ĝin kune kun ĉi tiu</string>
     <string name="groups_combined_count">Kune legiĝas ankoraŭ %1$d</string>
     <string name="groups_compact">Kompakta</string>
     <string name="groups_content_default">Defaŭlta</string>
@@ -40,6 +40,7 @@
     <string name="groups_deck_pin">Pin to deck</string>
     <string name="groups_deck_unpin">Unpin from deck</string>
     <string name="groups_delete">Forigi</string>
+    <string name="groups_edit">Redakti grupon</string>
     <string name="groups_delete_confirm">Ĉu vi certas, vi volas forigi la grupon de abonoj %1$s?</string>
     <string name="groups_engagement">Interago</string>
     <string name="groups_engagement_description">Kaŝas afiŝojn kun malpli da ŝatoj aŭ reafiŝoj ol vi elektas.</string>
@@ -76,7 +77,7 @@
     <string name="groups_import_sort">Ordigi la novajn abonojn en grupojn</string>
     <string name="groups_import_subscriptions">Importi abonojn</string>
     <string name="groups_imported_so_far">%1$s uzantoj importiĝis ĝis nun</string>
-    <string name="groups_in_following">Inkluzivi en Sekvataj kaj Por vi</string>
+    <string name="groups_in_following">Inkluzivi en Abonoj kaj Por vi</string>
     <string name="groups_include_replies">Ampleksi respondojn</string>
     <string name="groups_include_reposts">Ampleksi repepojn</string>
     <string name="groups_invalid_list">Ĉi tio ne aspektas kiel ligilo aŭ identigilo de listo</string>
@@ -114,6 +115,7 @@
     <string name="groups_no_results">Ne rezultoj</string>
     <string name="groups_no_subscriptions">Ne abonoj. Provu serĉi aŭ importi iujn!</string>
     <string name="groups_none_description">Grupoj miksas abonojn en proprajn fluojn. Longa tuŝo redaktas grupon.</string>
+    <string name="groups_none_description_desktop">Grupoj miksas abonojn en proprajn fluojn. Dekstra alklako redaktas grupon.</string>
     <string name="groups_none_yet">Ankoraŭ neniuj grupoj</string>
     <string name="groups_not_all_posts">Noto: Pro limigo de Twitter, ne ĉiuj pepoj eble estas ampleksitaj</string>
     <string name="groups_ok">Bone</string>
@@ -152,6 +154,7 @@
     <string name="groups_sheet_search_or_create">Serĉi aŭ krei</string>
     <string name="groups_show_in_main_feed">Montri en ĉefa fluo</string>
     <string name="groups_skip">Preterpasi</string>
+    <string name="groups_some_not_loaded">Ne ĉiuj afiŝoj povis esti ŝargitaj</string>
     <string name="groups_some_unchecked">Kelkaj kontoj ne povis esti kontrolitaj kaj estis konservitaj.</string>
     <string name="groups_sort_ai">Ordigi per artefarita intelekto</string>
     <string name="groups_sort_ai_note">Ordigita per via AI-provizanto.</string>

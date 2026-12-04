@@ -1,22 +1,20 @@
 package com.aimdi.xtanative.ui.downloads
 
-import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.draganddrop.dragAndDropTarget
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draganddrop.DragAndDropEvent
-import androidx.compose.ui.draganddrop.DragAndDropTarget
 import androidx.compose.ui.draganddrop.awtTransferable
+import com.aimdi.xtanative.ui.common.showingDropTarget
 import com.aimdi.xtanative.store.saved.LocalPosts
 import com.aimdi.xtanative.ui.common.FileChoosers
 import com.aimdi.xtanative.ui.common.FileFilter
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.files_filter_media
 import com.aimdi.xtanative.ui.generated.resources.files_filter_pictures
+import com.aimdi.xtanative.ui.plugins.DroppedFiles
 import java.awt.datatransfer.DataFlavor
 import java.awt.datatransfer.Transferable
 import java.io.File
@@ -50,28 +48,30 @@ internal fun read(file: File): PickedFile {
     return PickedFile(file.name, LocalPosts.inferMime(file.name, null), file.readBytes())
 }
 
-/** The files of a drop the picker would take ([accepts]); none for a drop of anything else. */
-internal fun droppedFiles(transfer: Transferable): List<File> = runCatching {
-    if (!transfer.isDataFlavorSupported(DataFlavor.javaFileListFlavor)) return emptyList()
-    (transfer.getTransferData(DataFlavor.javaFileListFlavor) as? List<*>).orEmpty().filterIsInstance<File>().filter { it.isFile && accepts(it.name, images = false) }
-}.getOrDefault(emptyList())
+/**
+ * The files of a drop the picker would take by their names ([accepts]); none
+ * for a drop of anything else. None is looked at on disk, so a drop does not
+ * keep the window waiting on a slow mount: [readDropped] does that.
+ */
+internal fun droppedFiles(transfer: Transferable): List<File> = DroppedFiles.files(transfer).filter { accepts(it.name, images = false) }
 
-// Compose's desktop drag data (awtTransferable) still carries @ExperimentalComposeUiApi; the drop target @ExperimentalFoundationApi.
-@OptIn(ExperimentalComposeUiApi::class, ExperimentalFoundationApi::class)
+/** A dropped [file] read off the window's thread; null for one that is not a regular file (a folder named like a picture). */
+internal suspend fun readDropped(file: File): PickedFile? = withContext(Dispatchers.IO) { if (file.isFile) read(file) else null }
+
+// Compose's desktop drag data (awtTransferable) still carries @ExperimentalComposeUiApi.
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 internal actual fun Modifier.takesDroppedFiles(enabled: Boolean, onDropped: (List<suspend () -> PickedFile?>) -> Unit): Modifier {
     if (!enabled) return this
     val latest by rememberUpdatedState(onDropped)
-    val target = remember {
-        object : DragAndDropTarget {
-            override fun onDrop(event: DragAndDropEvent): Boolean {
-                val files = droppedFiles(event.awtTransferable).takeIf { it.isNotEmpty() } ?: return false
-                latest(files.map { file -> suspend { withContext(Dispatchers.IO) { read(file) } } })
-                return true
-            }
-        }
+    return showingDropTarget(
+        offered = { event -> DroppedFiles.offered(event.awtTransferable) },
+        takes = { event -> droppedFiles(event.awtTransferable).isNotEmpty() },
+    ) { event ->
+        val files = droppedFiles(event.awtTransferable).takeIf { it.isNotEmpty() }
+        files?.let { latest(it.map { file -> suspend { readDropped(file) } }) }
+        files != null
     }
-    return dragAndDropTarget(shouldStartDragAndDrop = { event -> event.awtTransferable.isDataFlavorSupported(DataFlavor.javaFileListFlavor) }, target = target)
 }
 
 @Composable

@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -14,10 +15,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalUriHandler
@@ -28,6 +32,7 @@ import androidx.compose.ui.window.LocalWindowExceptionHandlerFactory
 import androidx.compose.ui.window.Window
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
+import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import coil3.SingletonImageLoader
@@ -43,12 +48,16 @@ import com.aimdi.xtanative.ui.appImageLoader
 import com.aimdi.xtanative.ui.appName
 import com.aimdi.xtanative.ui.chrome.AppLog
 import com.aimdi.xtanative.ui.chrome.AppQuit
+import com.aimdi.xtanative.ui.chrome.ClosingWrites
 import com.aimdi.xtanative.ui.chrome.CommandLine
+import com.aimdi.xtanative.ui.chrome.Diagnostics
 import com.aimdi.xtanative.ui.chrome.InstanceMessage
+import com.aimdi.xtanative.ui.chrome.KeptWindowsFile
 import com.aimdi.xtanative.ui.chrome.SavedWindow
 import com.aimdi.xtanative.ui.chrome.SavedWindowFile
 import com.aimdi.xtanative.ui.chrome.ScreenArea
 import com.aimdi.xtanative.ui.chrome.SingleInstance
+import com.aimdi.xtanative.ui.links.OpenRequests
 import com.aimdi.xtanative.ui.chrome.WindowCrash
 import com.aimdi.xtanative.ui.chrome.WindowFullscreen
 import com.aimdi.xtanative.ui.chrome.tray.StatusNotifier
@@ -58,6 +67,7 @@ import com.aimdi.xtanative.ui.chrome.tray.trayWords
 import com.aimdi.xtanative.ui.home.ReorderDrags
 import com.aimdi.xtanative.ui.links.DesktopIncomingLinks
 import com.aimdi.xtanative.ui.media.VideoCheck
+import com.aimdi.xtanative.ui.media.mpris.MediaControlsPlainWords
 import com.aimdi.xtanative.ui.media.mpris.MprisSessions
 import com.aimdi.xtanative.ui.saved.DesktopNotices
 import com.aimdi.xtanative.ui.saved.DesktopNotifications
@@ -69,6 +79,7 @@ import java.awt.Toolkit
 import java.io.File
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.FutureTask
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.roundToInt
 import kotlin.system.exitProcess
 import kotlinx.coroutines.FlowPreview
@@ -104,30 +115,63 @@ fun main(args: Array<String>) {
     }
     val files = dataFolder()
     val link = InstanceMessage.linkIn(args)
-    val instance = SingleInstance.claim(files, link?.let(InstanceMessage::Open) ?: InstanceMessage.Raise) ?: exitProcess(0)
+    // A file named that is not there is no file to open: the start only raises the window, as before files were opened.
+    val file = CommandLine.filesIn(args).firstOrNull { File(it).isFile }
+    val place = CommandLine.placeIn(args)
+    val startHidden = "--minimized" in args
+    // A start from the session's autostart leaves a copy already running as it is, shown or hidden in the tray.
+    val asked = file?.let(InstanceMessage::OpenFile)
+        ?: link?.let(InstanceMessage::Open)
+        ?: place?.let(InstanceMessage::Show)
+        ?: if (startHidden) InstanceMessage.Hello else InstanceMessage.Raise
+    val instance = SingleInstance.claim(files, asked) ?: exitProcess(0)
     // What the app prints is kept in its log too, once this start is the one that runs: from the menu, nothing reads the terminal.
     AppLog.install()
-    link?.let(DesktopIncomingLinks::hand)
+    // `--verbose`: the system's facts and each request's line in the log as well.
+    val verbose = "--verbose" in args
+    if (verbose) Diagnostics.verbose()
+    when (asked) {
+        is InstanceMessage.OpenFile -> OpenRequests.file(asked.path)
+        is InstanceMessage.Open -> DesktopIncomingLinks.hand(asked.url)
+        is InstanceMessage.Show -> OpenRequests.place(asked.place)
+        else -> Unit
+    }
     val raises = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val trayClicks = MutableSharedFlow<TrayAction>(extraBufferCapacity = 4)
     val tray = TrayService.desktop
     tray.onAction = { action -> if (action == TrayAction.SHOW) raises.tryEmit(Unit) else trayClicks.tryEmit(action) }
-    val startHidden = "--minimized" in args
+    // The main window and its state once it is made, for the icon's click to ask whether it is minimized or in use.
+    val mainWindow = AtomicReference<Pair<WindowState, ComposeWindow>?>(null)
     // The desktop's dark or light is asked while the window starts, so "System" opens in it.
     DesktopColorScheme.desktop.start()
     MprisSessions.service.onRaise = { raises.tryEmit(Unit) }
     DesktopNotifications.desktop.onActivate = { raises.tryEmit(Unit) }
     instance.listen { message ->
-        if (message is InstanceMessage.Open) DesktopIncomingLinks.hand(message.url)
+        when (message) {
+            is InstanceMessage.Open -> DesktopIncomingLinks.hand(message.url)
+            is InstanceMessage.OpenFile -> OpenRequests.file(message.path)
+            is InstanceMessage.Show -> OpenRequests.place(message.place)
+            else -> Unit
+        }
         raises.tryEmit(Unit)
     }
     val windowFile = SavedWindowFile(File(files, "window.ini"))
     // Back where it was left, while a screen still shows enough of it there; else where the desktop puts a new window.
     val saved = windowFile.read().placedOn(screenAreas())
-    var kept = saved
+    val kept = AtomicReference(saved)
+    // The windows left open beside it at the last quit, opened again once the main window shows (not while it starts in the tray).
+    val keptWindows = KeptWindowsFile(File(files, "windows.ini"))
+    val unopened = AtomicReference(keptWindows.read())
+    val keepWindows = { keptWindows.write(DesktopWindows.keptOpen() + unopened.get()) }
     // The app is made and started on a thread of its own while the window's toolkit starts on this one: neither waits for the other.
     val starting = FutureTask { desktopApp(files).also { it.start() } }
     Thread(starting, "app-start").start()
+    // The window's place and the writes under way (the reading place), once the app ends: quit, or SIGTERM at logout while in the tray.
+    val closing = ClosingWrites {
+        windowFile.write(kept.get())
+        keepWindows()
+        if (starting.isDone) runBlocking { withTimeoutOrNull(2_000) { starting.started().graph.awaitWrites() } }
+    }.onShutdown()
     SingletonImageLoader.setSafe { context -> appImageLoader(context) }
     // The process waits for the writes the closing window asked for (the reading place) before it ends.
     application(exitProcessOnExit = false) {
@@ -136,6 +180,7 @@ fun main(args: Array<String>) {
         val graph = app.graph
         val name = appName()
         LaunchedEffect(name) { MprisSessions.service.identity = name }
+        MediaControlsPlainWords(graph.settings, name)
         val words = trayWords(name)
         LaunchedEffect(words) {
             tray.words(words)
@@ -150,11 +195,18 @@ fun main(args: Array<String>) {
         // Each raise counted, so the window comes in front once it is on screen.
         var fronts by remember { mutableStateOf(0) }
         val quit = {
-            windowFile.write(kept)
+            windowFile.write(kept.get())
+            keepWindows()
             exitApplication()
         }
         // A window that breaks is written down as a crash and quits the app ([WindowCrash]), not hidden to the tray behind Swing's dialog.
-        val crashes = remember(graph) { WindowCrash.handlers({ graph.crashReports.recordCaught(it, Thread.currentThread().name) }, quit) }
+        // The windows open are not kept then: one that breaks as it opens would break every start.
+        val crashes = remember(graph) {
+            WindowCrash.handlers({ graph.crashReports.recordCaught(it, Thread.currentThread().name) }) {
+                keptWindows.crashed()
+                quit()
+            }
+        }
         // Here, outside the window, as a hidden window's content may not run.
         LaunchedEffect(Unit) {
             raises.collect {
@@ -163,6 +215,11 @@ fun main(args: Array<String>) {
             }
         }
         LaunchedEffect(visible) { tray.windowShown(visible) }
+        LaunchedEffect(visible) {
+            if (!visible) return@LaunchedEffect
+            val areas = screenAreas()
+            DesktopWindows.restore(unopened.getAndSet(emptyList()).map { it.copy(bounds = it.bounds?.placedOn(areas)) })
+        }
         LaunchedEffect(Unit) {
             trayClicks.collect { action ->
                 when {
@@ -173,6 +230,12 @@ fun main(args: Array<String>) {
                         raises.tryEmit(Unit)
                     }
                     action == TrayAction.PLAY_PAUSE -> MprisSessions.service.playPause()
+                    // The icon clicked: hidden when it is the window in use, else brought up.
+                    action == TrayAction.ACTIVATE -> {
+                        val (shownState, shownWindow) = mainWindow.get() ?: (null to null)
+                        val hides = StatusNotifier.hidesOnActivate(visible, shownState?.isMinimized == true, shownWindow?.isActive == true)
+                        if (hides) visible = false else raises.tryEmit(Unit)
+                    }
                     visible -> visible = false
                     else -> raises.tryEmit(Unit)
                 }
@@ -209,6 +272,7 @@ fun main(args: Array<String>) {
                 onPreviewKeyEvent = { event ->
                     // Esc while a list's item is dragged puts it back, before anything else hears it ([ReorderDrags]).
                     if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && ReorderDrags.escape()) return@Window true
+                    if (event.reopensWindow()) return@Window true.also { DesktopWindows.reopen() }
                     val f11 = event.type == KeyEventType.KeyDown && event.key == Key.F11 && !event.isAltPressed && !event.isCtrlPressed
                     if (f11) {
                         val (placement, back) = WindowFullscreen.toggled(state.placement, beforeFullscreen)
@@ -225,11 +289,17 @@ fun main(args: Array<String>) {
                     snapshotFlow { Triple(state.placement, state.size, state.position) }
                         .map { (placement, size, position) ->
                             val (x, y) = if (position.isSpecified) position.x.value.roundToInt() to position.y.value.roundToInt() else null to null
-                            kept.after(placement, size.width.value.roundToInt(), size.height.value.roundToInt(), x, y).also { kept = it }
+                            kept.get().after(placement, size.width.value.roundToInt(), size.height.value.roundToInt(), x, y).also(kept::set)
                         }
                         .distinctUntilChanged()
                         .debounce(500)
                         .collect(windowFile::write)
+                }
+                DisposableEffect(window) {
+                    Diagnostics.renderer = { window.renderApi.name }
+                    if (verbose) println("XTA Native: Renderer: ${window.renderApi.name}")
+                    mainWindow.set(state to window)
+                    onDispose { mainWindow.set(null) }
                 }
                 LaunchedEffect(fronts) {
                     if (fronts == 0) return@LaunchedEffect
@@ -249,36 +319,46 @@ fun main(args: Array<String>) {
                         XtaNativeContent(graph, app.plugins)
                         // A download or offline save that ends while another window is in use is told by the desktop too.
                         val notifies by remember(graph) { graph.settings.observe(DesktopPrefs.notifications) }.collectAsState(initial = true)
-                        DesktopNotices(name, notifies) { window.isActive }
+                        DesktopNotices(name, notifies) { KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow != null }
                         VideoCheck.Shown()
                         WindowCrash.TestCrash("main")
                     }
                 }
             }
-            // The posts opened in windows of their own (Ctrl+click, a middle click, the post menu's Open in new window).
+            // The posts, profiles, searches and communities opened in windows of their own (Ctrl+click, a middle click, the post menu's Open in new window).
             val others by DesktopWindows.opened.collectAsState()
             for (opened in others) {
-                key(opened.serial) { PostWindow(opened, app, name, uiScale, quit, onQuitKey = { raises.tryEmit(Unit) }) }
+                key(opened.serial) { RouteWindow(opened, app, name, uiScale, quit, onQuitKey = { raises.tryEmit(Unit) }) }
             }
         }
     }
-    runBlocking { withTimeoutOrNull(2_000) { starting.started().graph.awaitWrites() } }
+    starting.started()
+    closing.run()
     instance.close()
     exitProcess(0)
 }
 
 /**
- * A window of the app's own beside the main one, [opened] on a post, about
- * as wide as the reading column at the interface size [uiScale]: closing it closes it alone, unless the app
+ * A window of the app's own beside the main one, [opened] on a post, a
+ * profile, a search or a community (a reading column each), about as wide
+ * as the reading column at the interface size [uiScale]: closing it closes it alone, unless the app
  * was asked to quit from it (Ctrl+Q, [onQuitKey] bringing the main window up
  * to ask), and only the main window keeps its size, the tray and the title
  * the bar shows for the app.
  */
 @Composable
-private fun ApplicationScope.PostWindow(opened: OpenedWindow, app: DesktopApp, name: String, uiScale: Double, quit: () -> Unit, onQuitKey: () -> Unit) {
+private fun ApplicationScope.RouteWindow(opened: OpenedWindow, app: DesktopApp, name: String, uiScale: Double, quit: () -> Unit, onQuitKey: () -> Unit) {
     val secondary = remember(opened) { SecondaryWindow(opened.route) { DesktopWindows.close(opened) } }
     val part by secondary.titlePart.collectAsState()
-    val state = rememberWindowState(size = remember { postWindowSize(uiScale) })
+    // Where it was left, when it comes back (Ctrl+Shift+T, or at start); else a reading column's size where the desktop puts it.
+    val bounds = opened.bounds
+    // Wholly on a screen's work area, as the main window is.
+    val placed = remember { bounds?.placedOn(screenAreas()) ?: SavedWindow.newPostWindow(uiScale, screenAreas(), opened.serial) }
+    val state = rememberWindowState(
+        placement = if (placed.maximized) WindowPlacement.Maximized else WindowPlacement.Floating,
+        size = DpSize(placed.width.dp, placed.height.dp),
+        position = savedPosition(placed),
+    )
     Window(
         onCloseRequest = { if (AppQuit.taken()) quit() else secondary.close() },
         title = WindowTitles.title(part, name),
@@ -286,10 +366,20 @@ private fun ApplicationScope.PostWindow(opened: OpenedWindow, app: DesktopApp, n
         state = state,
         onPreviewKeyEvent = { event ->
             if (event.type == KeyEventType.KeyDown && event.key == Key.Q && event.isCtrlPressed && !event.isAltPressed) onQuitKey()
+            if (event.reopensWindow()) return@Window true.also { DesktopWindows.reopen() }
             false
         },
     ) {
         LaunchedEffect(uiScale) { window.minimumSize = minimumSize(uiScale) }
+        // Its size and place as they change, for Ctrl+Shift+T and the next start to open it there again.
+        LaunchedEffect(state) {
+            var placed = bounds ?: SavedWindow(state.size.width.value.roundToInt(), state.size.height.value.roundToInt())
+            snapshotFlow { Triple(state.placement, state.size, state.position) }.collect { (placement, size, position) ->
+                val (x, y) = if (position.isSpecified) position.x.value.roundToInt() to position.y.value.roundToInt() else null to null
+                placed = placed.after(placement, size.width.value.roundToInt(), size.height.value.roundToInt(), x, y)
+                DesktopWindows.placed(opened, placed)
+            }
+        }
         CompositionLocalProvider(LocalUriHandler provides SystemBrowser) {
             XtaNativeContent(app.graph, app.plugins, secondary)
             WindowCrash.TestCrash("post")
@@ -297,13 +387,10 @@ private fun ApplicationScope.PostWindow(opened: OpenedWindow, app: DesktopApp, n
     }
 }
 
-/** A post window's size at the interface size [scale] ([SavedWindow.postWindow]), on the primary screen's work area. */
-private fun postWindowSize(scale: Double): DpSize {
-    val area = screenArea()
-    val (width, height) = SavedWindow.postWindow(scale, area?.first ?: 0, area?.second ?: 0)
-    return DpSize(width.dp, height.dp)
-}
+/** Ctrl+Shift+T: the window closed last opens again, as a browser's closed tab does. */
+private fun KeyEvent.reopensWindow(): Boolean = type == KeyEventType.KeyDown && key == Key.T && isCtrlPressed && isShiftPressed && !isAltPressed
 
+/** A post window's size at the interface size [scale] ([SavedWindow.postWindow]), on the primary screen's work area. */
 /** The smallest a window may be at the interface size [scale] ([SavedWindow.minimum]), on the primary screen's work area. */
 private fun minimumSize(scale: Double): Dimension {
     val area = screenArea()

@@ -21,6 +21,7 @@
     <string name="error">這不是股票代號</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">與自選相關的貼文顯示在下方。點一下符號可篩選；長按開啟其頁面。</string>
+    <string name="feed_hint_desktop">與自選相關的貼文顯示在下方。按一下符號可篩選；按右鍵開啟其頁面。</string>
     <string name="fold_signal_posts">摺疊訊號群貼文</string>
     <string name="hide">隱藏</string>
     <string name="liquidity">流動性</string>
@@ -34,6 +35,7 @@
     <string name="news">新聞</string>
     <string name="no_price">無價格</string>
     <string name="no_price_reason">資料來源未提供價格</string>
+    <string name="price_stale">無法更新，顯示的是最後價格</string>
     <string name="no_results">沒有結果</string>
     <string name="open">開盤價</string>
     <string name="open_in_browser">在瀏覽器中開啟</string>

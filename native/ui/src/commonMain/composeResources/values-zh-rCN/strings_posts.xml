@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">账号已被冻结</string>
     <string name="posts_add_to_group">添加到订阅组</string>
+    <string name="posts_copy_text">复制文本</string>
     <string name="posts_article_on_x">X 上的文章</string>
     <string name="posts_boosts">转发</string>
     <string name="posts_collapse">收起</string>
     <string name="posts_expand">展开</string>
-    <string name="posts_hide_all">隐藏帖子</string>
-    <string name="posts_hide_all_description">不在你的信息流中显示该用户的帖子，仅在此设备上生效。仍可查看其个人资料。</string>
-    <string name="posts_hide_from">隐藏 @%1$s 的帖子</string>
     <string name="posts_link_more">分享此链接的其他帖子：%1$d</string>
     <string name="posts_community">社群</string>
     <string name="posts_community_notes">社区备注</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">书签</string>
     <string name="posts_filter_broadcasts">直播</string>
     <string name="posts_filter_likes">喜欢</string>
+    <string name="posts_filter_own_posts">本人推文</string>
     <string name="posts_filter_photos">照片</string>
-    <string name="posts_filter_posts">推文</string>
     <string name="posts_filter_reposts">转推</string>
     <string name="posts_filter_videos">视频</string>
     <string name="posts_filters">过滤器</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">关闭</string>
     <string name="posts_quotes">引用</string>
     <string name="posts_replies_missing">无法加载回复</string>
+    <string name="posts_no_replies_yet">暂无回复</string>
     <string name="posts_replying_to">回复</string>
     <string name="posts_reposted">%1$s 于 %2$s 前转推了</string>
     <string name="posts_reposted_by">转发者</string>
     <string name="posts_retry">重试</string>
-    <string name="posts_retweets">转推</string>
     <string name="posts_scroll_to_top">滚动到顶部</string>
     <string name="posts_sensitive_always">始终显示敏感媒体</string>
     <string name="posts_sensitive_show">显示</string>
     <string name="posts_show_additional_replies">显示更多回复</string>
-    <string name="posts_show_from">显示 @%1$s 的帖子</string>
     <string name="posts_show_more">点击显示更多</string>
     <string name="posts_show_original">显示原帖</string>
     <string name="posts_sort_most_followers">粉丝最多</string>
@@ -100,6 +97,7 @@
     <string name="posts_verified_organization">已认证机构</string>
     <string name="posts_view_quoted">查看引用的帖子</string>
     <string name="posts_zen_replies">长按评论按钮以显示回复</string>
+    <string name="posts_zen_replies_desktop">右键点击评论按钮以显示回复</string>
     <plurals name="posts_views_count">
         <item quantity="other">%1$s 次查看</item>
     </plurals>
@@ -121,6 +119,15 @@
     <string name="posts_unable_to_load_the_next_page_of_replies">无法载入下一页回复</string>
     <string name="posts_unable_to_load_who_retweeted">无法加载转推此推文的用户</string>
     <string name="posts_unable_to_load_more_retweets">无法载入更多转推此推文的用户</string>
+    <string name="posts_muted_reason">已屏蔽：%1$s</string>
+    <string name="posts_muted_show">显示</string>
+    <string name="posts_mute_account">屏蔽 @%1$s</string>
+    <string name="posts_unmute_account">取消屏蔽 @%1$s</string>
+    <string name="posts_mute_word">屏蔽词语…</string>
+    <string name="posts_mute_word_title">屏蔽词语或短语</string>
+    <string name="posts_mute_confirm">屏蔽</string>
+    <string name="posts_export_markdown">另存为 Markdown…</string>
+    <string name="posts_export_html">另存为可打印页面…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="other">已隐藏 %1$d 条回复</item>
     </plurals>

@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.ui.chrome
 
 import androidx.compose.ui.window.WindowPlacement
+import com.aimdi.xtanative.store.replaceWith
 import java.io.File
 import kotlin.math.roundToInt
 
@@ -80,8 +81,37 @@ data class SavedWindow(val width: Int, val height: Int, val maximized: Boolean =
             return (if (areaWidth > 0) minOf(width, areaWidth) else width) to (if (areaHeight > 0) minOf(POST_HEIGHT, areaHeight) else POST_HEIGHT)
         }
 
+        /**
+         * A new post window on the desktop's [screens] (work areas, the
+         * primary first) at the interface size [scale]: [postWindow]'s width,
+         * no taller than [POST_AREA_SHARE] of the primary screen's work area,
+         * centred on it and stepped down and along a little for each window
+         * opened before it ([serial]), so they do not hide each other, but
+         * always wholly on it. Without screens, [postWindow]'s size with no
+         * place, which the desktop then picks.
+         */
+        fun newPostWindow(scale: Double, screens: List<ScreenArea>, serial: Int): SavedWindow {
+            val area = screens.firstOrNull() ?: return postWindow(scale).let { (width, height) -> SavedWindow(width, height) }
+            val width = postWindow(scale, area.width, area.height).first
+            val height = minOf(POST_HEIGHT, (area.height * POST_AREA_SHARE).roundToInt()).coerceAtLeast(1)
+            val step = Math.floorMod(serial, CASCADE) * CASCADE_STEP
+            return SavedWindow(
+                width,
+                height,
+                x = (area.x + (area.width - width) / 2 + step).coerceIn(area.x, maxOf(area.x, area.x + area.width - width)),
+                y = (area.y + (area.height - height) / 2 + step).coerceIn(area.y, maxOf(area.y, area.y + area.height - height)),
+            )
+        }
+
         private const val POST_WIDTH = 680
         private const val POST_HEIGHT = 900
+
+        /** The most of a work area's height a new post window takes: a window as tall as the screen reads as maximized, and its edges are lost under the panels. */
+        private const val POST_AREA_SHARE = 0.9
+
+        /** How many new windows step on from the one before before they start over at the centre, and how far each step is. */
+        private const val CASCADE = 6
+        private const val CASCADE_STEP = 32
 
         /** A first window, tall rather than wide: the layouts are a reading column. */
         val FIRST = SavedWindow(1100, 820)
@@ -97,8 +127,10 @@ data class SavedWindow(val width: Int, val height: Int, val maximized: Boolean =
         private const val GROUP = "window"
 
         /** The window [text] keeps; a size missing or out of range is [FIRST]'s, and an unreadable file is [FIRST]. */
-        fun parse(text: String?): SavedWindow {
-            val values = text?.let(::windowGroup) ?: return FIRST
+        fun parse(text: String?): SavedWindow = text?.let { groups(it)[GROUP] }?.let(::of) ?: FIRST
+
+        /** The window a key file's group of [values] keeps, as [parse] reads one. */
+        fun of(values: Map<String, String>): SavedWindow {
             val width = values["width"]?.toIntOrNull()
             val height = values["height"]?.toIntOrNull()
             val sized = width != null && height != null && width in 1..MAX_SIDE && height in 1..MAX_SIDE
@@ -114,16 +146,18 @@ data class SavedWindow(val width: Int, val height: Int, val maximized: Boolean =
             )
         }
 
-        private fun windowGroup(text: String): Map<String, String> {
+        /** Each group of a key file's [text] by its name, with its keys and values; lines outside a group are skipped. */
+        fun groups(text: String): Map<String, Map<String, String>> {
             var group: String? = null
-            val values = HashMap<String, String>()
+            val groups = LinkedHashMap<String, HashMap<String, String>>()
             text.lineSequence().map { it.trim() }.forEach { line ->
+                val current = group
                 when {
-                    line.startsWith("[") && line.endsWith("]") -> group = line.substring(1, line.length - 1)
-                    group == GROUP && '=' in line -> values[line.substringBefore('=').trim()] = line.substringAfter('=').trim()
+                    line.startsWith("[") && line.endsWith("]") -> group = line.substring(1, line.length - 1).also { groups.getOrPut(it) { HashMap() } }
+                    current != null && '=' in line -> groups.getValue(current)[line.substringBefore('=').trim()] = line.substringAfter('=').trim()
                 }
             }
-            return values
+            return groups
         }
     }
 }
@@ -142,16 +176,8 @@ data class ScreenArea(val x: Int, val y: Int, val width: Int, val height: Int) {
 class SavedWindowFile(private val file: File) {
     fun read(): SavedWindow = SavedWindow.parse(runCatching { file.takeIf { it.isFile }?.readText() }.getOrNull())
 
-    /** Writes [window] through a file beside, so a write cut short never leaves half a file. */
+    /** Writes [window] through a synced file beside, so neither a crash nor a power cut leaves half a file. */
     fun write(window: SavedWindow) {
-        runCatching {
-            file.parentFile?.mkdirs()
-            val next = File(file.path + ".new")
-            next.writeText(window.toIni())
-            if (!next.renameTo(file)) {
-                file.writeText(window.toIni())
-                next.delete()
-            }
-        }
+        runCatching { file.replaceWith(window.toIni()) }
     }
 }

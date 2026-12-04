@@ -89,6 +89,7 @@ import com.aimdi.xtanative.ui.common.mediaShown
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.onSecondaryClickAt
 import com.aimdi.xtanative.ui.common.rememberPicture
+import com.aimdi.xtanative.ui.common.rememberPictureIndication
 import com.aimdi.xtanative.ui.common.turnTo
 import com.aimdi.xtanative.ui.downloads.PluginDownloads
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -100,6 +101,7 @@ import com.aimdi.xtanative.ui.generated.resources.reader_link_copied
 import com.aimdi.xtanative.ui.generated.resources.reader_link_share
 import com.aimdi.xtanative.ui.generated.resources.reader_media
 import com.aimdi.xtanative.ui.home.HoldsKeys
+import com.aimdi.xtanative.ui.home.skippedByTab
 import com.aimdi.xtanative.ui.media.GifCorner
 import com.aimdi.xtanative.ui.media.LocalViewerVideoKeys
 import com.aimdi.xtanative.ui.media.MOTION_FAST_MS
@@ -202,7 +204,8 @@ private fun MediaTile(item: MediaItem, hidden: Boolean, modifier: Modifier, onCl
         return
     }
     val poster = rememberPicture(item.tileUrl)
-    Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant).combinedClickable(onClick = onClick, onLongClick = onHold)) {
+    // Lit as XTA's own media tiles are (MediaGrid): a press washes it, the pointer resting on it leaves its colours alone.
+    Box(modifier.background(MaterialTheme.colorScheme.surfaceVariant).combinedClickable(interactionSource = null, indication = rememberPictureIndication(), onClick = onClick, onLongClick = onHold)) {
         AsyncImage(
             model = poster,
             contentDescription = item.alt,
@@ -295,13 +298,15 @@ fun MediaPager(
                     ViewerKey.FIRST -> true.also { turn(-pager.currentPage) }
                     ViewerKey.LAST -> true.also { turn(items.size - 1 - pager.currentPage) }
                     ViewerKey.CLOSE -> true.also { onClose() }
-                    ViewerKey.COPY, ViewerKey.SAVE_AS -> fileMenu?.key(key) ?: false
+                    ViewerKey.COPY, ViewerKey.SAVE_AS, ViewerKey.MENU -> fileMenu?.key(key) ?: false
                     // The photo shown zooms and moves about, as the app's viewer's; a video's page leaves the keys alone.
                     ViewerKey.ZOOM_IN, ViewerKey.ZOOM_OUT, ViewerKey.ZOOM_RESET, ViewerKey.PAN_LEFT, ViewerKey.PAN_RIGHT, ViewerKey.PAN_UP, ViewerKey.PAN_DOWN ->
                         (shown == MediaItem.Kind.PHOTO).also { if (it) zoomKeys.tryEmit(key) }
                     ViewerKey.NONE -> false
                 }
             }
+            // It holds the keys, yet Tab goes round the viewer's buttons without stopping on it, where nothing would show.
+            .skippedByTab()
             .focusRequester(focus)
             .focusable(),
     ) {

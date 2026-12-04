@@ -3,6 +3,7 @@
 <resources>
     <string name="settings_avatar_title">O seu avatar</string>
     <string name="settings_avatar_change">Toque para alterar a imagem no canto superior esquerdo</string>
+    <string name="settings_avatar_change_desktop">Clique para alterar a imagem no canto superior esquerdo</string>
     <string name="settings_avatar_description">Imagem no canto superior esquerdo e no menu — fica neste dispositivo</string>
     <string name="settings_avatar_choose">Escolher do dispositivo</string>
     <string name="settings_avatar_from_account">Usar foto de perfil do X</string>
@@ -10,4 +11,22 @@
     <string name="settings_avatar_clear">Usar monograma</string>
     <string name="settings_diagnostics_recent_reads">Operações de leitura recentes</string>
     <string name="settings_diagnostics_sign_in_broken">A sessão parece já não ser válida, em pausa até às %1$s</string>
+    <string name="settings_diagnostics_locked">A conta parece bloqueada no X, em pausa até %1$s</string>
+    <string name="settings_diagnostics_paused">O X considerou os pedidos automatizados, em pausa até %1$s</string>
+    <string name="home_notice_signed_out">%1$s parece ter terminado sessão — inicie sessão novamente</string>
+    <string name="home_notice_reads_paused">O X considerou os pedidos automatizados: a leitura do X está em pausa até %1$s</string>
+    <string name="account_requests_only">Oculto nos feeds · usado para pedidos</string>
+    <string name="home_notice_locked">%1$s parece bloqueada no X — verifique no X ou aguarde</string>
+    <string name="account_recheck_pending">À espera de nova verificação — tente novamente para testar agora</string>
+    <string name="account_summary_pool">%1$d contas · %2$d ativas</string>
+    <string name="account_summary_attention">%1$d precisam de atenção</string>
+    <string name="account_summary_rate_limited">%1$d limitadas</string>
+    <string name="account_retry_all">Tentar todas</string>
+    <string name="account_resign_in">Iniciar sessão novamente</string>
+    <string name="account_filter_all">Todas</string>
+    <string name="account_filter_attention">Atenção</string>
+    <string name="account_filter_in_feeds">Nos feeds</string>
+    <string name="account_filter_hidden">Ocultas</string>
+    <string name="account_search_hint">Filtrar contas</string>
+    <string name="account_rate_limited_until">Limitada (%1$d) até %2$s</string>
 </resources>

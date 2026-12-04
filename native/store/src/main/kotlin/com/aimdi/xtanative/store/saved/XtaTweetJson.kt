@@ -35,6 +35,8 @@ object XtaTweetJson {
         put("id_str", post.id)
         post.createdAt?.let { put("created_at", it.toString()) }
         put("full_text", post.text)
+        // X's own field, which XTA's tweet JSON keeps too: without it a kept post offers translation even in the reader's language.
+        post.lang?.let { put("lang", it) }
         put("display_text_range", JsonArray(listOf(JsonPrimitive(post.displayStart), JsonPrimitive(post.displayEnd ?: post.text.codePointCount(0, post.text.length)))))
         put("user", user(post.author))
         put("entities", entities(post.entities))
@@ -43,6 +45,7 @@ object XtaTweetJson {
         put("retweet_count", post.repostCount)
         put("quote_count", post.quoteCount)
         put("favorite_count", post.likeCount)
+        if (post.likedOnX) put("favorited", true)
         post.viewCount?.let { put("viewCount", it) }
         post.replyToScreenName?.let { put("in_reply_to_screen_name", it) }
         post.conversationId?.let { put("conversationIdStr", it) }
@@ -51,6 +54,15 @@ object XtaTweetJson {
             put("is_quote_status", true)
             put("quoted_status_id_str", it.id)
             put("quotedStatusWithCard", encode(it))
+        }
+        if (post.quoted == null) post.quotedWithheld?.let { withheld ->
+            // A quote X named without sending (deleted, or just left out): kept as X's own fields say it, so the
+            // kept post still offers to open the post it quotes rather than reading as no quote at all.
+            put("is_quote_status", true)
+            withheld.id.takeIf { it.isNotEmpty() }?.let { id ->
+                put("quoted_status_id_str", id)
+                withheld.screenName?.let { put("quoted_status_permalink", buildJsonObject { put("expanded", "https://x.com/$it/status/$id") }) }
+            }
         }
         post.reposted?.let { put("retweetedStatusWithCard", encode(it)) }
     }

@@ -61,12 +61,14 @@ class ThreadsAccountViewTest {
             rung = 1,
             restEnd = 1_700_021_605_000,
         )
-        val settings = ThreadsSettingsMemory.written(Settings(), ThreadsKept(cooldownUntil = 1_700_021_605_000, guard = guard))
+        val settings = ThreadsSettingsMemory.written(Settings(), ThreadsKept(cooldownUntil = 1_700_021_605_000, guestRestUntil = 1_700_000_600_000, guard = guard))
         assertEquals(guard, ThreadsSettingsMemory.read(settings).guard, "what a restart reads back")
         assertEquals(1_700_021_605_000, ThreadsSettingsMemory.read(settings).cooldownUntil)
+        assertEquals(1_700_000_600_000, ThreadsSettingsMemory.read(settings).guestRestUntil)
         val stored = (settings.values[ThreadsSettingsMemory.GUARD_KEY] as PrefValue.Text).value
         assertFalse(listOf("sessionid", "csrftoken", "IGT:2", "Bearer").any { it in stored }, stored)
         assertEquals(ThreadsGuardKept(), ThreadsSettingsMemory.read(Settings()).guard, "nothing kept reads as nothing")
+        assertEquals("5m: 3/15 · 1h: 12/60", ThreadsAccountView.windowUsage(ThreadsAccountStatus(usedFiveMinutes = 3, fiveMinuteBudget = 15, usedHour = 12, hourlyBudget = 60)))
     }
 
     @Test

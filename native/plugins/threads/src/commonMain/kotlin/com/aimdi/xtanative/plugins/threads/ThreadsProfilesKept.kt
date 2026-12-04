@@ -168,6 +168,12 @@ internal class ThreadsProfileShelf(file: (String) -> StoreFile, private val lega
         shelf.keep(key(handle), ThreadsProfilesKept.trimmed(page), at)
     }
 
+    /** Removes every cached profile from disk. */
+    suspend fun clear() {
+        adoptLegacy()
+        shelf.clear()
+    }
+
     private suspend fun adoptLegacy() = adopting.withLock {
         val old = legacy?.takeIf { !adopted } ?: return@withLock
         adopted = true

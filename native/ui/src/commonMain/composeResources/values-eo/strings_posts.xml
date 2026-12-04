@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">Konto haltiĝis</string>
     <string name="posts_add_to_group">Aldoni al grupo</string>
+    <string name="posts_copy_text">Kopii tekston</string>
     <string name="posts_article_on_x">Artikolo ĉe X</string>
     <string name="posts_boosts">Reposts</string>
     <string name="posts_collapse">Faldi</string>
     <string name="posts_expand">Etendi</string>
-    <string name="posts_hide_all">Kaŝi afiŝojn</string>
-    <string name="posts_hide_all_description">Ne montri la afiŝojn de ĉi tiu uzanto en viaj fluoj, nur en ĉi tiu aparato. Lia profilo restas legebla.</string>
-    <string name="posts_hide_from">Kaŝi afiŝojn de @%1$s</string>
     <string name="posts_link_more">Pliaj afiŝoj kun ĉi tiu ligilo: %1$d</string>
     <string name="posts_community">Komunumo</string>
     <string name="posts_community_notes">Komunumaj notoj</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">Legosignoj</string>
     <string name="posts_filter_broadcasts">Elsendoj</string>
     <string name="posts_filter_likes">Ŝatoj</string>
+    <string name="posts_filter_own_posts">Propraj pepoj</string>
     <string name="posts_filter_photos">Fotoj</string>
-    <string name="posts_filter_posts">Pepoj</string>
     <string name="posts_filter_reposts">Repepoj</string>
     <string name="posts_filter_videos">Videoj</string>
     <string name="posts_filters">Filtriloj</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">Off</string>
     <string name="posts_quotes">Citaĵoj</string>
     <string name="posts_replies_missing">Ne eblis ŝargi la respondojn</string>
+    <string name="posts_no_replies_yet">Ankoraŭ neniuj respondoj</string>
     <string name="posts_replying_to">Respondas al</string>
     <string name="posts_reposted">%1$s repepis %2$s</string>
     <string name="posts_reposted_by">Resendita de</string>
     <string name="posts_retry">Reprovi</string>
-    <string name="posts_retweets">Repepoj</string>
     <string name="posts_scroll_to_top">Rulumi supren</string>
     <string name="posts_sensitive_always">Always show sensitive media</string>
     <string name="posts_sensitive_show">Show</string>
     <string name="posts_show_additional_replies">Montri pliajn respondojn</string>
-    <string name="posts_show_from">Montri afiŝojn de @%1$s</string>
     <string name="posts_show_more">Alklaki por montri pli</string>
     <string name="posts_show_original">Montri la originalan afiŝon</string>
     <string name="posts_sort_most_followers">Plej multe da sekvantoj</string>
@@ -100,6 +97,7 @@
     <string name="posts_verified_organization">Kontrolita organizo</string>
     <string name="posts_view_quoted">Vidi la cititan pecon</string>
     <string name="posts_zen_replies">Longpremu la komentan butonon por montri la respondojn</string>
+    <string name="posts_zen_replies_desktop">Dekstre alklaku la komentan butonon por montri la respondojn</string>
     <plurals name="posts_views_count">
         <item quantity="one">%1$s vido</item>
         <item quantity="other">%1$s vidoj</item>
@@ -124,6 +122,15 @@
     <string name="posts_unable_to_load_the_next_page_of_replies">Ne eblas ŝarĝi la sekvan paĝon de respondoj</string>
     <string name="posts_unable_to_load_who_retweeted">Ne eblas ŝarĝi, kiu repepis ĉi tiun pepon</string>
     <string name="posts_unable_to_load_more_retweets">Ne eblas ŝarĝi pliajn homojn, kiuj repepis ĉi tiun pepon</string>
+    <string name="posts_muted_reason">Silentigita: %1$s</string>
+    <string name="posts_muted_show">Montri</string>
+    <string name="posts_mute_account">Silentigi @%1$s</string>
+    <string name="posts_unmute_account">Malsilentigi @%1$s</string>
+    <string name="posts_mute_word">Silentigi vorton…</string>
+    <string name="posts_mute_word_title">Silentigi vorton aŭ frazon</string>
+    <string name="posts_mute_confirm">Silentigi</string>
+    <string name="posts_export_markdown">Konservi kiel Markdown…</string>
+    <string name="posts_export_html">Konservi kiel presebla paĝo…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="one">%1$d respondo kaŝita</item>
         <item quantity="other">%1$d respondoj kaŝitaj</item>

@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">Dla vas</string>
     <string name="home_search_in">Pošuk u %1$s</string>
     <string name="home_open_menu">Adkryć mieniu navihacyi</string>
     <string name="home_add_timeline">Dadać stužku</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Spampoŭki</string>
     <string name="home_antennas">Anteny</string>
     <string name="home_deck">Kałonki</string>
-    <string name="home_deck_empty">Zamacujcie hrupy, kab bačyć ich pobač na šyrokim ekranie</string>
+    <string name="home_deck_empty">Dadajcie slupki, kab bačyć stužki i hrupy pobač na šyrokim ekranie</string>
     <string name="home_deck_add">Dadać słupok</string>
     <string name="home_deck_move_left">Pieramiascić uleva</string>
     <string name="home_deck_move_right">Pieramiascić uprava</string>
@@ -53,6 +54,7 @@
     <string name="home_filter_accounts_explained">Adkliučajcie zapasnyja akaŭnty, jakija trymajecie tolki dziela limitaŭ. «Dla vas» abjadnoŭvaje stužki ŭklučanych akaŭntaŭ; «Čytaju» dalej vykarystoŭvaje lakalnyja padpiski, ale pry zahruzcy prapuskaje adklučanyja. Kamentary i profili pry patrebie mohuć vykarystać luby akaŭnt.</string>
     <string name="home_filter_groups_explained">Vyklučycie hrupu, kab schavać jaje ŭdzielnikaŭ z «Čytaju». Układka hrupy zastajecca. Ich dopisy taksama znikajuć z «Dla vas».</string>
     <string name="home_filter_only_hint">Doŭha nacisnicie na punkt, kab pakinuć uklučanym tolki jaho.</string>
+    <string name="home_filter_only_hint_desktop">Nacisnicie na punkt pravaj knopkaj myšy, kab pakinuć uklučanym tolki jaho.</string>
     <string name="home_filter_keep_one">Choć adzin ulikovy zapis musić zastacca ŭklučanym</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">Usio</string>
@@ -90,4 +92,24 @@
     <string name="home_plugin_settings">Nalady %1$s</string>
     <string name="home_switch_account">Zmianić ulikovy zapis</string>
     <string name="home_unread_count">Niepračytanyja: %1$d</string>
+    <string name="home_mark_all_read">Paznačyć usio jak pračytanaje</string>
+    <string name="home_deck_width_same">Jak u inšych kałonak</string>
+    <string name="home_deck_show_unread">Pakazvać kolkasć niepračytanaha</string>
+    <string name="home_deck_profile">Dopisy akaŭnta</string>
+    <string name="home_deck_add_to">Dadać u kałonki</string>
+    <string name="home_deck_show_in">Pakazać u kałonkach</string>
+    <string name="home_deck_added">Dadadziena ŭ kałonki</string>
+    <string name="home_deck_layouts">Makiety</string>
+    <string name="home_deck_layout_save">Zachavać biahučy makiet</string>
+    <string name="home_deck_layout_update">Abnavić «%1$s»</string>
+    <string name="home_deck_layout_name">Nazva makieta</string>
+    <string name="home_deck_layout_saved">Makiet zachavany: %1$s</string>
+    <string name="home_deck_layout_loaded">Makiet zahružany: %1$s</string>
+    <string name="home_deck_layout_empty">Pakul niama zachavanych makietaŭ</string>
+    <string name="home_deck_refresh_all">Abnavić usie słupki</string>
+    <string name="home_deck_scroll_top_all">Prakrucić usie ŭvierch</string>
+    <string name="home_deck_auto_refresh">Aŭtaabnaŭleńnie</string>
+    <string name="home_deck_auto_refresh_off">Vykł.</string>
+    <string name="home_deck_auto_refresh_minutes">Kožnyja %1$d chv</string>
+    <string name="home_deck_clear_all">Ačyścić usie słupki</string>
 </resources>

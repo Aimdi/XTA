@@ -11,6 +11,7 @@ import com.aimdi.xtanative.core.x.model.XThread
 import com.aimdi.xtanative.core.x.model.XTimelinePage
 import com.aimdi.xtanative.core.x.model.XUser
 import com.aimdi.xtanative.data.AppGraph
+import com.aimdi.xtanative.ui.history.HistoryRecorder
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.store.follows.RememberedFollows
 import com.aimdi.xtanative.store.offline.KeptProfile
@@ -20,11 +21,12 @@ import com.aimdi.xtanative.store.saved.XtaTweetJson
 import com.aimdi.xtanative.store.saved.profileArchive
 import com.aimdi.xtanative.store.settings.GeneralPrefs
 import com.aimdi.xtanative.store.settings.ProfileTab as StoredTab
-import com.aimdi.xtanative.ui.feed.HiddenPosts
 import com.aimdi.xtanative.ui.media.MediaGridItem
 import com.aimdi.xtanative.ui.media.MediaGridItems
 import com.aimdi.xtanative.ui.post.cached
 import com.aimdi.xtanative.ui.post.page
+import com.aimdi.xtanative.ui.saved.KeepNotice
+import com.aimdi.xtanative.ui.saved.KeepNotices
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -76,9 +78,6 @@ data class ProfileUi(
 
     val repostsHidden: Boolean get() = user?.let { filters.repostsHidden(it.id) } == true
     val repliesHidden: Boolean get() = user?.let { filters.repliesHidden(it.id) } == true
-
-    /** Every post of the account is hidden in the feeds; its profile still shows them. */
-    val allHidden: Boolean get() = user?.let { filters.allHidden(it.id) } == true
 }
 
 /** How the account is followed here: in XTA Native alone, never on X; its feed cap; who of the follows follows it. */
@@ -120,6 +119,8 @@ internal class ProfileViewModel(
     private val userId: String? = null,
     private val openingTab: ProfileTab? = null,
     private val reads: ProfileReads = graph.client.profileReads(),
+    /** Whether opening it adds it to History: a Deck column showing its posts is not opening it. */
+    private val records: Boolean = true,
 ) : ViewModel() {
     private val state = MutableStateFlow(ProfileUi(user = graph.posts.user(screenName)?.takeIf { userId == null || it.id == userId }))
     val ui: StateFlow<ProfileUi> = state.asStateFlow()
@@ -159,8 +160,7 @@ internal class ProfileViewModel(
             state.update { it.copy(tab = opening) }
             load()
         }
-        // Followed, not read once: a post's menu on this very page hides the account too.
-        viewModelScope.launch { HiddenPosts.of(graph.profileFilters).collect { filters -> state.update { it.copy(filters = filters) } } }
+        viewModelScope.launch { graph.profileFilters.filters().let { filters -> state.update { it.copy(filters = filters) } } }
     }
 
     /** The profile and its tab read again from X, as a pull asks. */
@@ -212,6 +212,7 @@ internal class ProfileViewModel(
     private suspend fun show(user: XUser, pins: List<String>, reloadTabs: Boolean) {
         pinnedIds = pins.toSet()
         graph.posts.remember(user)
+        if (records) HistoryRecorder.profile(graph, user)
         if (!reloadTabs) {
             state.update { it.copy(user = user, complete = true, loading = false) }
             return
@@ -418,7 +419,7 @@ internal class ProfileViewModel(
     fun saveNote(note: String) {
         val user = state.value.user ?: return
         viewModelScope.launch {
-            graph.profileNotes.set(user.id, note)
+            if (!written { graph.profileNotes.set(user.id, note) }) return@launch
             state.update { it.copy(note = note.trim()) }
         }
     }
@@ -427,13 +428,21 @@ internal class ProfileViewModel(
 
     fun hideReplies(hidden: Boolean) = changeFilters { user -> graph.profileFilters.setRepliesHidden(user.id, user.screenName, hidden) }
 
-    /** Every post of the account out of the feeds, on this device only: X is told nothing, and the profile stays readable. */
-    fun hideAll(hidden: Boolean) = changeFilters { user -> graph.profileFilters.setAllHidden(user.id, user.screenName, hidden) }
+    /** Whether [write] went through; one the disk refused (full, or a file that could not be read) is said, not thrown. */
+    private suspend fun written(write: suspend () -> Unit): Boolean = try {
+        write()
+        true
+    } catch (error: CancellationException) {
+        throw error
+    } catch (_: Exception) {
+        KeepNotices.show(KeepNotice.SomethingWentWrong)
+        false
+    }
 
     private fun changeFilters(change: suspend (XUser) -> Unit) {
         val user = state.value.user ?: return
         viewModelScope.launch {
-            change(user)
+            if (!written { change(user) }) return@launch
             val filters = graph.profileFilters.filters()
             state.update { it.copy(filters = filters) }
         }

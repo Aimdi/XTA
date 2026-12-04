@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -72,7 +73,9 @@ import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aimdi.xtanative.ui.common.Hairline
+import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
+import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.onSecondaryClickIf
@@ -266,7 +269,7 @@ internal fun HomeBottomBar(
  * the network's menu, not here.
  */
 @Composable
-private fun NetworkSectionsBar(ui: HomeUi, state: HomeBarsState, takeover: NetworkBarSections, onHome: () -> Unit) {
+internal fun NetworkSectionsBar(ui: HomeUi, state: HomeBarsState, takeover: NetworkBarSections, onHome: () -> Unit) {
     val accent = pluginAccent(takeover.accent)
     val split = takeover.split
     Column(
@@ -333,10 +336,30 @@ private fun RowScope.BarItem(
     menu: @Composable () -> Unit = {},
     icon: @Composable (Boolean) -> Unit,
 ) {
+    // Without its label (a network's sections, a bar set to icons), its name shows as the pointer rests on it.
+    if (!labels) {
+        return Box(Modifier.weight(1f).fillMaxHeight()) {
+            IconTip(label) { BarItemBody(Modifier.fillMaxSize(), label, selected, labels, onClick, onHold, tint, menu, icon) }
+        }
+    }
+    BarItemBody(Modifier.weight(1f).fillMaxHeight(), label, selected, labels, onClick, onHold, tint, menu, icon)
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun BarItemBody(
+    modifier: Modifier,
+    label: String,
+    selected: Boolean,
+    labels: Boolean,
+    onClick: () -> Unit,
+    onHold: (() -> Unit)?,
+    tint: Color?,
+    menu: @Composable () -> Unit,
+    icon: @Composable (Boolean) -> Unit,
+) {
     Column(
-        Modifier
-            .weight(1f)
-            .fillMaxHeight()
+        modifier
             .onSecondaryClickIf(onHold)
             .combinedClickable(role = Role.Tab, onClick = onClick, onLongClick = onHold)
             .semantics(mergeDescendants = true) {
@@ -401,8 +424,9 @@ internal fun barLabel(page: BarPage, ui: HomeUi): String = when (page) {
 internal fun NetworksSheet(ui: HomeUi, networks: HomeNetworks, current: String?, onPick: (String) -> Unit, onAdd: () -> Unit, onDismiss: () -> Unit) {
     val onBar = HomeBar.networks(ui.bar)
     val (recent, rest) = AltMicroblogging.sections(onBar, ui.recentNetworks, ui.microblogsGrouped)
-    val sheet = NetworkRows(ui, networks, current, AltMicroblogging.members(onBar), onPick)
     KeyedSheet(sheetState = rememberSheetState(), onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.background) {
+        val closer = LocalSheetCloser.current
+        val sheet = NetworkRows(ui, networks, current, AltMicroblogging.members(onBar), closer.closing(onPick))
         LazyColumn(Modifier.padding(bottom = 16.dp), state = rememberSheetList()) {
             item(key = "title") {
                 Text(stringResource(Res.string.home_networks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp))
@@ -411,7 +435,7 @@ internal fun NetworksSheet(ui: HomeUi, networks: HomeNetworks, current: String?,
             networkSection("all", rest, Res.string.home_networks_all, sheet)
             item(key = "add") {
                 HorizontalDivider()
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onAdd).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = closer.closing(onAdd)).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Add, contentDescription = null)
                     Text(stringResource(Res.string.home_add_timeline), modifier = Modifier.padding(start = 16.dp))
                 }

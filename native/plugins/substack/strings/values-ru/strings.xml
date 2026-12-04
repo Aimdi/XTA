@@ -82,6 +82,7 @@
     <string name="no_results">Ничего не найдено</string>
     <string name="notes_empty">Сейчас нет Notes для показа</string>
     <string name="notes_intro">Публичные Notes с Substack — не ваша личная лента Following. Нажмите заметку, чтобы открыть её на сайте, или подпишитесь на издание.</string>
+    <string name="notes_intro_desktop">Публичные Notes с Substack — не ваша личная лента Following. Щёлкните заметку, чтобы открыть её на сайте, или подпишитесь на издание.</string>
     <string name="open_in_browser">Открыть в браузере</string>
     <string name="open_pasted_post">Открыть вставленный пост</string>
     <string name="opml_empty">В этом файле нет изданий</string>
@@ -89,6 +90,7 @@
     <string name="opml_export_description">Файл, который могут импортировать другие читалки лент.</string>
     <string name="opml_import">Импортировать подписки из OPML</string>
     <string name="opml_import_description">Подписывается на каждое издание из файла; существующие подписки остаются как есть.</string>
+    <string name="opml_import_description_desktop">Подписывается на каждое издание из файла; существующие подписки остаются как есть. Файл OPML можно также перетащить на этот экран.</string>
     <string name="opml_importing">Импорт: %1$d из %2$d</string>
     <string name="opml_result">Добавлено: %1$d · Уже в подписках: %2$d · Не удалось: %3$d</string>
     <string name="order_newest">Сначала новые</string>

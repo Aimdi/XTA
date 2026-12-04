@@ -31,6 +31,16 @@ internal class ThreadsAccountNotes(private val file: StoreFile) {
         mutable.value = next
     }
 
+    suspend fun export(): String? = mutex.withLock { loaded().takeIf { it.isNotEmpty() }?.let(::encode) }
+
+    suspend fun import(text: String) = mutex.withLock {
+        val incoming = decode(text)
+        if (incoming.isEmpty()) return@withLock
+        val next = loaded() + incoming
+        file.write(encode(next))
+        mutable.value = next
+    }
+
     private suspend fun loaded(): Map<String, String> {
         if (!read) {
             mutable.value = decode(file.read())

@@ -58,7 +58,7 @@
     <string name="saved_empty_folder">Ця тека порожня</string>
     <string name="saved_empty_notes">Ще немає нотаток. Вони не залишають пристрій, доки ви не зробите резервну копію або синхронізацію.</string>
     <string name="saved_note_button">Нотатка</string>
-    <string name="saved_add_note">Додати нотатку до цього збереженого допису</string>
+    <string name="saved_add_note">Додати нотатку до цього допису</string>
     <string name="saved_edit_note">Редагувати нотатку</string>
     <string name="saved_new_note">Нова нотатка</string>
     <string name="saved_too_large">Ця збережена публікація не може бути відображена, оскільки вона надто велика для завантаження. Будь ласка, повідомте розробників.</string>
@@ -128,7 +128,7 @@
     <string name="saved_no_media_file">Не вдалося завантажити. Це медіа може бути доступне лише у вигляді потоку, який XTA ще не може завантажити.</string>
     <string name="saved_open_in_browser">Відкрити у браузері</string>
     <string name="saved_ok">Добре</string>
-    <string name="saved_something_wrong">Ой! Щось пішло не так 🥲</string>
+    <string name="saved_something_wrong">Щось пішло не так</string>
     <string name="archive_tags">Теги</string>
     <string name="archive_extract">Розпізнати текст зі знімка екрана</string>
     <string name="archive_extract_notice">Вибране зображення PNG або JPEG буде надіслано на %1$s з налаштованою моделлю ШІ. Розпізнаний текст може містити помилки.</string>
@@ -145,6 +145,7 @@
     <string name="offline_storage_limit">Обсяг офлайн-сховища обмежено до %1$s. Великі файли або непідтримувані потоки можуть залишитися недоступними.</string>
     <string name="offline_storage_error">Не вдалося прочитати або оновити офлайн-сховище. Перевірте вільне місце й повторіть спробу.</string>
     <string name="offline_empty">Зберігайте статті або медіа зі збережених дописів офлайн, щоб знаходити їх тут.</string>
+    <string name="offline_empty_title">Поки нічого не збережено офлайн</string>
     <string name="offline_remove">Видалити офлайн-копію</string>
     <string name="offline_available">Доступно офлайн</string>
     <string name="offline_partial">Частково доступно офлайн</string>
@@ -160,6 +161,7 @@
     <string name="downloads_clear_finished">Очистити історію завершених завантажень</string>
     <string name="downloads_history_unavailable">Не вдалося зберегти історію завантажень. Перевірте вільне місце й повторіть спробу.</string>
     <string name="downloads_empty">Тут з’являться ваші завантаження. Для початку збережіть медіа з допису.</string>
+    <string name="downloads_empty_title">Поки немає завантажень</string>
     <string name="downloads_progress">%1$s / %2$s</string>
     <string name="downloads_retry_hint">Перевірте з’єднання та папку завантажень, а потім повторіть спробу.</string>
     <string name="downloads_open_file">Відкрити файл</string>
@@ -174,7 +176,17 @@
     <string name="saved_media_status">Не вдалося зберегти медіа. X повернув статус %1$d</string>
     <string name="downloads_cancelled">Скасовано</string>
     <string name="downloads_interrupted">Перервано · Повторіть спробу, щоб продовжити</string>
+    <string name="downloads_interrupted_desktop">Перервано · Клацніть «Повторити», щоб продовжити</string>
     <string name="downloads_batch">Збережені файли: %1$d / %2$d</string>
     <string name="downloads_saved_to">Збережено в %1$s</string>
     <string name="set_a_download_folder_to_auto_download">Щоб завантажувати автоматично, задайте теку завантажень у Налаштування &gt; Медіа.</string>
+    <string name="saved_export_folder">Експортувати теку</string>
+    <string name="history_title">Історія</string>
+    <string name="history_clear">Очистити історію</string>
+    <string name="history_clear_ask">Очистити всю історію?</string>
+    <string name="history_empty">Тут будуть дописи й профілі, які ви відкриваєте</string>
+    <string name="history_keep">Вести історію</string>
+    <string name="history_keep_description">До 500 відкритих дописів і профілів, лише на цьому пристрої: ніколи не потрапляють до резервної копії й не синхронізуються.</string>
+    <string name="history_remove">Вилучити з історії</string>
+    <string name="history_search">Пошук в історії</string>
 </resources>

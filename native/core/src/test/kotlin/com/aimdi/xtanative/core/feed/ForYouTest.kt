@@ -104,4 +104,15 @@ class ForYouTest {
         assertEquals(listOf("3"), ids(page.threads))
         assertEquals(listOf<Pair<String, String?>>("2" to null), homes.asked, "a turned-off account is not read")
     }
+
+    @Test
+    fun postsByTurnedOffAccountsAreDroppedByHandleEvenWhenIdIsCt0() = runBlocking {
+        val ct0Account = XAccount("ct0-token-1", "HiddenHandle", emptyMap())
+        val main = XAccount("ct0-token-2", "main", emptyMap())
+        val hiddenPost = thread(post(10, by = "999", screenName = "hiddenhandle", at = Instant.parse("2024-01-01T00:00:00Z")))
+        val visiblePost = thread(post(11, by = "888", screenName = "someone", at = Instant.parse("2024-01-01T00:00:00Z")))
+        val homes = Homes(mapOf(("ct0-token-2" to null) to page(hiddenPost, visiblePost, next = null)))
+        val page = ForYou.page(listOf(ct0Account, main), setOf("ct0-token-1"), null, homes)
+        assertEquals(listOf("11"), ids(page.threads))
+    }
 }

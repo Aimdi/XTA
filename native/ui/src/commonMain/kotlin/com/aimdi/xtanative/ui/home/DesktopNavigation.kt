@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.ui.home
 
 import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.verticalScroll
@@ -15,8 +16,12 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
@@ -38,12 +43,14 @@ import androidx.navigation.NavHostController
  * to the frame unless something in the page holds them; [takeKeys] takes
  * them from whatever in the page holds them. [screen] is the screen shown
  * now (the back stack's top entry), so a sheet knows whether it closes over
- * the screen it opened on.
+ * the screen it opened on. [tabbing] is whether Tab or Shift+Tab is moving
+ * the focus now ([skippedByTab]).
  */
 class DesktopActions(
     private val refocus: (FocusRequester?) -> Unit = {},
     private val takeKeys: () -> Unit = {},
     private val screen: () -> Any? = { null },
+    private val tabbing: () -> Boolean = { false },
 ) {
     private var owner: Any? = null
     private var refreshing: (() -> Unit)? = null
@@ -110,6 +117,50 @@ class DesktopActions(
         if (back == null || open?.invoke() == true) closing?.invoke() else back()
     }
 
+    /** The navigation beside the screens ([FrameRegion]), F6's other place; null where the window has none. */
+    private var region: FrameRegion? = null
+
+    internal fun setRegion(owner: FrameRegion?) {
+        region = owner
+    }
+
+    internal fun dropRegion(owner: FrameRegion) {
+        if (region === owner) region = null
+    }
+
+    /**
+     * F6 and Shift+F6, as a browser moves between its bars and its page: from
+     * the page to the navigation beside it ([FrameRegion.enter]), and from
+     * there back to the page ([toPage]). False where the window has no
+     * navigation beside its screens, or it took no focus.
+     */
+    fun otherRegion(toPage: () -> Unit): Boolean {
+        val side = region ?: return false
+        if (!side.holds()) return side.enter()
+        toPage()
+        return true
+    }
+
+    /** Whether something in the navigation beside the screens has the focus ([FrameRegion.holds]): Esc there goes back to the page first. */
+    fun inRegion(): Boolean = region?.holds?.invoke() == true
+
+    /**
+     * Tab from the window's frame: the keys into the page beside the
+     * navigation ([FrameRegion.page]), not into the navigation, which stands
+     * first in the window; null where the window has no navigation beside its
+     * screens, false where nothing in the page took them.
+     */
+    fun enterPage(): Boolean? = region?.page?.invoke()
+
+    /**
+     * Shift+Tab onto the window's frame (from the navigation's first control,
+     * Tab's order wrapping round): the keys onto the page's last control
+     * ([FrameRegion.pageEnd]), as Shift+Tab goes round, rather than onto the
+     * frame, which shows nothing; null where the window has no navigation
+     * beside its screens, false where nothing in the page took them.
+     */
+    fun enterPageEnd(): Boolean? = region?.pageEnd?.invoke()
+
     /** The states the screen shown closes on Back ([com.aimdi.xtanative.ui.common.BackHandling]), the last enabled on top. */
     private val backs = mutableListOf<Pair<Any, () -> Unit>>()
 
@@ -128,9 +179,25 @@ class DesktopActions(
     /** The search fields that Ctrl+F and / go to, the last shown on top ([FindsWithKeys]). */
     private val finders = mutableListOf<Pair<Any, () -> Unit>>()
 
+    /** Whether the next search field shown takes the keyboard as it comes ([findOnReturn]). */
+    private var findingOnReturn = false
+
     internal fun addFinder(owner: Any, find: () -> Unit) {
         finders.removeAll { it.first === owner }
         finders += owner to find
+        if (findingOnReturn) {
+            findingOnReturn = false
+            find()
+        }
+    }
+
+    /**
+     * Ctrl+F on a page that has no search of its own but sits over one that
+     * does (a settings section over Settings): the caller goes back, and the
+     * search field shown next takes the keyboard as soon as it is there.
+     */
+    fun findOnReturn() {
+        findingOnReturn = true
     }
 
     internal fun removeFinder(owner: Any) {
@@ -172,6 +239,21 @@ class DesktopActions(
 
     /** The New of the page shown opens; false when it has none, or none now (its editor already open). */
     fun create(): Boolean = creators.lastOrNull()?.second?.invoke() ?: false
+
+    /** What Shift+Esc marks read, the last shown on top ([MarksReadWithKeys]). */
+    private val readMarkers = mutableListOf<Pair<Any, () -> Boolean>>()
+
+    internal fun addReadMarker(owner: Any, mark: () -> Boolean) {
+        readMarkers.removeAll { it.first === owner }
+        readMarkers += owner to mark
+    }
+
+    internal fun removeReadMarker(owner: Any) {
+        readMarkers.removeAll { it.first === owner }
+    }
+
+    /** The timeline shown is marked read; false where the page shows none. */
+    fun markRead(): Boolean = readMarkers.lastOrNull()?.second?.invoke() ?: false
 
     /** The selections Ctrl+A, Delete and Esc work on, the last shown on top ([SelectsWithKeys]). */
     private val selections = mutableListOf<Pair<Any, KeySelection>>()
@@ -260,19 +342,41 @@ class DesktopActions(
 
     internal fun addPost(post: KeyedPost) {
         posts += post
+        if (lostMark != null && post.spot == lostMark) markedPost = post
     }
 
     internal fun removePost(post: KeyedPost) {
         posts -= post
-        if (markedPost === post) markedPost = null
+        if (markedPost === post) loseMark()
     }
+
+    private var mark: KeyedPost? by mutableStateOf(null)
 
     /**
      * The post a step of j or k landed on, marked while the keyboard reads
      * the list; null once the pointer moves or the list moves otherwise.
      */
-    var markedPost: KeyedPost? by mutableStateOf(null)
-        private set
+    var markedPost: KeyedPost?
+        get() = mark
+        private set(value) {
+            mark = value
+            lostMark = null
+        }
+
+    /**
+     * Where the post marked was ([KeyedPost.spot]) when its screen went away
+     * under another (a post opened from it): drawn there again on the way
+     * back, it is marked again, as the list is back where it was. Forgotten
+     * once anything else is marked or unmarked.
+     */
+    private var lostMark: Any? = null
+
+    /** The marked post's screen going: unmarked, but marked again when it comes back ([lostMark]). */
+    private fun loseMark() {
+        val spot = markedPost?.spot
+        markedPost = null
+        lostMark = spot
+    }
 
     /**
      * The post the reading keys are on: the one j or k last landed on while
@@ -346,6 +450,17 @@ class DesktopActions(
         markedPost = null
     }
 
+    /**
+     * Tab from the window's frame while j or k has marked a post in the list
+     * the keys move: the focus onto that post, so Tab goes on from where the
+     * reader is rather than from the page's top; false where none is marked
+     * or it took no focus.
+     */
+    internal fun tabToMarked(): Boolean {
+        val post = markedIn(readList()) ?: return false
+        return runCatching { post.focus.requestFocus(FocusDirection.Enter) }.getOrDefault(false)
+    }
+
     /** [act] done to the post the reading keys are on; false when there is none. */
     fun onPost(act: (PostKeys) -> Unit): Boolean = currentPost()?.let { act(it.keys); true } ?: false
 
@@ -365,8 +480,60 @@ class DesktopActions(
         pointer = at
         if (pointed !== list) markedPost = null
         pointed = list
+        pointedOwn = null
         if (listColumns[list] != chosenColumn) chosenColumn = null
         if (listColumns[list] != opened) opened = null
+    }
+
+    /**
+     * The places on screen that answer the reading keys themselves ([OwnKeys]:
+     * a plugin's page, whose grid has keys of its own), and the one the
+     * pointer was last over, off any of the app's lists in it.
+     */
+    private val ownKeys = mutableListOf<OwnKeys>()
+    private var pointedOwn: OwnKeys? = null
+
+    internal fun addOwnKeys(place: OwnKeys) {
+        ownKeys += place
+    }
+
+    internal fun removeOwnKeys(place: OwnKeys) {
+        ownKeys -= place
+        if (pointedOwn === place) pointedOwn = null
+    }
+
+    /**
+     * The pointer over [place], [at] that place in the window, and over none
+     * of the app's lists in it (each of those had the move first, [point]):
+     * the reading keys go to the place's own handling, not to a list the
+     * pointer was over before (another column, Home's timeline).
+     */
+    internal fun pointOwnKeys(place: OwnKeys, at: Offset?) {
+        if (!DesktopKeys.pointerMoved(pointer, at)) return
+        pointer = at
+        markedPost = null
+        pointed = null
+        pointedOwn = place
+        if (place.column != chosenColumn) chosenColumn = null
+        if (place.column != opened) opened = null
+    }
+
+    /**
+     * The place answering its own keys that the reading keys go to now: the
+     * chosen column's, while that shows none of the app's lists; else the
+     * one the pointer was last over; else, while the pointer chose nothing,
+     * the one holding the keyboard's focus. Null while the keys go to a list
+     * of the app's ([readList]).
+     */
+    internal fun ownKeysPlace(): OwnKeys? {
+        chosen()?.let { column ->
+            if (lists.any { listColumns[it] == column }) return null
+            return ownKeys.lastOrNull { it.column == column }
+        }
+        if (opened?.takeIf { it in columnOrder() } != null) return null
+        pointedOwn?.let { return it.takeIf { place -> place in ownKeys } }
+        if (pointed != null) return null
+        return ownKeys.lastOrNull { it.holds() }
     }
 
     /** The page's columns side by side ([ReadColumns]), in their order on screen, and the page that shows them. */
@@ -384,6 +551,8 @@ class DesktopActions(
     internal fun takeColumns(owner: Any, order: () -> List<Any>) {
         columnsOwner = owner
         columnOrder = order
+        // Back on a page whose posts stayed drawn while it was covered: the one marked before is marked again.
+        lostMark?.let { spot -> posts.firstOrNull { it.spot == spot }?.let { markedPost = it } }
     }
 
     internal fun releaseColumns(owner: Any) {
@@ -392,7 +561,7 @@ class DesktopActions(
         columnOrder = { emptyList() }
         chosenColumn = null
         opened = null
-        markedPost = null
+        loseMark()
     }
 
     /** The column just opened beside the others ([readOpened]); null once the pointer or Ctrl+← and Ctrl+→ go elsewhere. */
@@ -419,9 +588,22 @@ class DesktopActions(
      */
     fun stepColumn(by: Int): Boolean {
         val order = columnOrder()
-        val current = chosen() ?: readList()?.let { listColumns[it] }
+        val current = chosen() ?: ownKeysPlace()?.column ?: readList()?.let { listColumns[it] }
         val index = DesktopKeys.columnStep(order.size, order.indexOf(current).takeIf { it >= 0 }, by) ?: return false
         chosenColumn = order[index]
+        opened = null
+        markedPost = null
+        return true
+    }
+
+    /**
+     * [column] chosen as Ctrl+← and Ctrl+→ choose one, the page brought to it:
+     * a column shown from elsewhere (the Deck's Show in Deck); false while the
+     * page shows no such column.
+     */
+    fun chooseColumn(column: Any): Boolean {
+        if (column !in columnOrder()) return false
+        chosenColumn = column
         opened = null
         markedPost = null
         return true
@@ -461,6 +643,9 @@ class DesktopActions(
 
     /** Whether an overlay holds the keys: its own Esc and arrows then come before the window's. */
     fun overlayHoldsKeys(): Boolean = holders.isNotEmpty()
+
+    /** Whether Tab or Shift+Tab is moving the focus now, from its press to its release. */
+    internal fun tabStepping(): Boolean = tabbing()
 
     /** [holder] going: the keys to the one under it, else back to the window's frame, so they always have a taker. */
     internal fun releaseKeys(holder: FocusRequester) {
@@ -509,11 +694,14 @@ class DesktopActions(
      * ([readOpened]) once its list is shown, else the one the pointer was
      * last over, else the first on screen (the page's own, before any column
      * beside it). A column gone from the page (the Deck's detail closed)
-     * counts as none chosen or opened.
+     * counts as none chosen or opened. None while the keys go to a place
+     * answering its own ([ownKeysPlace]), so a key it leaves unused never
+     * moves another column's list.
      */
     internal fun readList(): ScrollableState? {
         chosen()?.let { column -> return lists.lastOrNull { listColumns[it] == column } }
         opened?.takeIf { it in columnOrder() }?.let { column -> lists.lastOrNull { listColumns[it] == column }?.let { return it } }
+        if (pointed == null && ownKeysPlace() != null) return null
         return pointed ?: lists.firstOrNull()
     }
 
@@ -586,8 +774,61 @@ private fun Modifier.keyMoved(list: ScrollableState): Modifier {
     }
 }
 
+/**
+ * A place that answers the reading keys itself ([answersOwnKeys]), in
+ * [column] of a page of columns, if any: [holds] says whether the keyboard's
+ * focus is inside it, [enter] puts it there (where it last was inside, else
+ * on the first thing that takes it), true once it is.
+ */
+internal class OwnKeys(val column: Any?, val holds: () -> Boolean, val enter: () -> Boolean)
+
+/**
+ * What is drawn here (a plugin's page) answers the reading keys itself
+ * before the window does: j and k, the arrows, Page Up and Down, Home, End,
+ * Enter go first to what in it holds the focus (a plugin's grid), while the
+ * pointer rests on it or its column is chosen, and never move a list of
+ * another column or of Home under it ([DesktopActions.ownKeysPlace]). The
+ * app's own lists inside it still take them as anywhere. Nothing off the
+ * desktop.
+ */
+@Composable
+internal fun Modifier.answersOwnKeys(): Modifier {
+    val actions = LocalDesktopActions.current ?: return this
+    val column = LocalReadColumn.current
+    val focused = remember { booleanArrayOf(false) }
+    val requester = remember { FocusRequester() }
+    val place = remember(column) {
+        OwnKeys(
+            column,
+            holds = { focused[0] },
+            enter = { runCatching { requester.requestFocus(FocusDirection.Enter) }.getOrDefault(false) && focused[0] },
+        )
+    }
+    DisposableEffect(actions, place) {
+        actions.addOwnKeys(place)
+        onDispose { actions.removeOwnKeys(place) }
+    }
+    val origin = remember { arrayOf(Offset.Zero) }
+    return onGloballyPositioned { origin[0] = it.positionInWindow() }
+        .pointerInput(actions, place) {
+            awaitPointerEventScope {
+                while (true) {
+                    // After the app's lists inside had the move first ([keyMoved], at the Initial pass).
+                    val event = awaitPointerEvent(PointerEventPass.Main)
+                    if (event.type == PointerEventType.Enter || event.type == PointerEventType.Move) {
+                        actions.pointOwnKeys(place, event.changes.firstOrNull()?.let { origin[0] + it.position })
+                    }
+                }
+            }
+        }
+        .onFocusChanged { focused[0] = it.hasFocus }
+        .focusRequester(requester)
+        .focusRestorer()
+        .focusGroup()
+}
+
 /** The column of a page of columns ([ReadColumn]) that what is drawn here is in; null outside one. */
-private val LocalReadColumn = staticCompositionLocalOf<Any?> { null }
+internal val LocalReadColumn = staticCompositionLocalOf<Any?> { null }
 
 /**
  * [content] as the column [key] of a page of columns side by side
@@ -648,6 +889,7 @@ expect fun DesktopNavigation(
     openSettings: () -> Unit,
     openHome: () -> Unit = {},
     goForward: () -> Boolean = { false },
+    openHistory: () -> Unit = {},
     content: @Composable () -> Unit,
 )
 
@@ -665,6 +907,21 @@ fun FindsWithKeys(find: () -> Unit) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { actions.addFinder(owner) { latest() } }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { actions.removeFinder(owner) }
     DisposableEffect(actions) { onDispose { actions.removeFinder(owner) } }
+}
+
+/**
+ * Lets Ctrl+F and / ([DesktopKeys]) on a page with no search of its own go
+ * [back] to the page under it whose search it belongs to, with the keyboard
+ * in that page's field, as a settings app's search reaches every section.
+ * Nothing off the desktop.
+ */
+@Composable
+fun FindsBackWithKeys(back: () -> Unit) {
+    val actions = LocalDesktopActions.current ?: return
+    FindsWithKeys {
+        actions.findOnReturn()
+        back()
+    }
 }
 
 /** A page's find bar as the desktop's keys reach it: [open] it (Ctrl+F), or [step] it on (F3; false while it is closed). */
@@ -703,6 +960,21 @@ fun CreatesWithKeys(create: () -> Boolean) {
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { actions.addCreator(owner) { latest() } }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { actions.removeCreator(owner) }
     DisposableEffect(actions) { onDispose { actions.removeCreator(owner) } }
+}
+
+/**
+ * Shift+Esc on the page shown: [markRead] marks the timeline it shows read,
+ * as its Mark all as read does, answering false where it shows none. While
+ * the page is shown (resumed), as Ctrl+N's [CreatesWithKeys].
+ */
+@Composable
+fun MarksReadWithKeys(markRead: () -> Boolean) {
+    val actions = LocalDesktopActions.current ?: return
+    val latest by rememberUpdatedState(markRead)
+    val owner = remember { Any() }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { actions.addReadMarker(owner) { latest() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { actions.removeReadMarker(owner) }
+    DisposableEffect(actions) { onDispose { actions.removeReadMarker(owner) } }
 }
 
 /**
@@ -779,6 +1051,27 @@ internal fun DesktopShortcuts(
 }
 
 /**
+ * The navigation beside a desktop window's screens (the wide frame's column
+ * or rail) as F6 reaches it: [enter] gives the focus to its row of where the
+ * reader is, true if something in it took it; [holds] while something in it
+ * has the focus; [page] gives it to the page's first control beside it (Tab
+ * from the window's frame), true if something there took it; [pageEnd] to
+ * the page's last control (Shift+Tab from the navigation's first, wrapping
+ * round to the window's frame), true if something there took it.
+ */
+class FrameRegion(val enter: () -> Boolean, val holds: () -> Boolean, val page: () -> Boolean = { false }, val pageEnd: () -> Boolean = { false })
+
+/** [region] is the window's navigation for F6 while this is composed ([DesktopActions.otherRegion]). Nothing off the desktop. */
+@Composable
+internal fun ReachedByF6(region: FrameRegion) {
+    val actions = LocalDesktopActions.current ?: return
+    DisposableEffect(actions, region) {
+        actions.setRegion(region)
+        onDispose { actions.dropRegion(region) }
+    }
+}
+
+/**
  * For something drawn over the screens that keeps no keys of its own (a
  * sheet): when it goes, the keys go back to what it covered, the overlay
  * under it (a video full screen) or the window's frame, so they never
@@ -807,6 +1100,19 @@ fun HoldsKeys(focus: FocusRequester) {
         actions.holdKeys(focus)
         onDispose { actions.releaseKeys(focus) }
     }
+}
+
+/**
+ * The focus of an overlay that holds the keys ([HoldsKeys]) as one Tab steps
+ * over: it takes the focus when asked, so the overlay's keys work, yet is no
+ * stop of Tab's, where it would show nothing; Tab and Shift+Tab go round the
+ * controls inside it instead. Nothing off the desktop.
+ */
+@Composable
+fun Modifier.skippedByTab(): Modifier {
+    val actions = LocalDesktopActions.current
+    val host = LocalDesktopActionsHost.current
+    return focusProperties { canFocus = (actions ?: host.actions)?.tabStepping() != true }
 }
 
 /**

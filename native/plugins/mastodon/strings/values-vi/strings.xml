@@ -116,4 +116,7 @@
     <string name="add_to_group">Thêm vào nhóm</string>
     <string name="in_home_feed">Hiển thị trong dòng thời gian chính</string>
     <string name="in_home_feed_description">Trộn bài viết từ các tài khoản Mastodon bạn theo dõi vào Đang theo dõi và Dành cho bạn</string>
+    <plurals name="accounts_failed">
+        <item quantity="other">Không tải được %1$d tài khoản</item>
+    </plurals>
 </resources>

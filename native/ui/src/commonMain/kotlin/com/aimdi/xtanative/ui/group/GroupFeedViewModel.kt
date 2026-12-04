@@ -16,7 +16,6 @@ import com.aimdi.xtanative.core.feed.GroupFeedPlan
 import com.aimdi.xtanative.core.feed.HeldRefresh
 import com.aimdi.xtanative.core.feed.ReadPosition
 import com.aimdi.xtanative.core.feed.SavedFeed
-import com.aimdi.xtanative.core.feed.feedReads
 import com.aimdi.xtanative.core.session.CombinedGroups
 import com.aimdi.xtanative.core.session.ProfileRefresh
 import com.aimdi.xtanative.core.session.Session
@@ -154,7 +153,7 @@ class GroupFeedViewModel(
     private val graph: AppGraph,
     private val groupId: String?,
     private val feeds: PluginFeeds = PluginFeeds.None,
-    private val reads: FeedReads = graph.client.feedReads(),
+    private val reads: FeedReads = graph.feedReads,
     private val sessions: FeedSessionCache = FeedSessions.feeds,
 ) : ViewModel() {
     /** The feed's key: its group's id, or the Following feed's. */
@@ -267,7 +266,9 @@ class GroupFeedViewModel(
     private fun build(session: Session, settings: Settings, combined: CombinedGroups, plugins: Set<String>): GroupFeedUi {
         val feedSettings = session.settingsOf(key)
         val alsoRead = alsoReadOf(combined)
-        val memberIds = (if (groupId == null) session.feedMembers else session.membersOf(groupId, alsoRead)).mapTo(HashSet()) { it.id }
+        val prefs = FeedPrefs.of(settings)
+        val memberIds = (if (groupId == null) GroupFeedRules.visibleFollowingMembers(session, prefs.disabledAccountIds) else session.membersOf(groupId, alsoRead))
+            .mapTo(HashSet()) { it.id }
         val pluginMembers = groupId?.let { PluginMembers.of(session, it, alsoRead, plugins).values.sumOf { members -> members.size } } ?: 0
         return GroupFeedUi(
             loaded = true,
@@ -277,7 +278,7 @@ class GroupFeedViewModel(
             settings = feedSettings,
             includeReplies = feedSettings.includeReplies ?: session.includeReplies,
             includeReposts = feedSettings.includeReposts ?: session.includeReposts,
-            prefs = FeedPrefs.of(settings),
+            prefs = prefs,
             inDeck = groupId != null && groupId in session.deck,
             alsoRead = alsoRead,
             groups = GroupBoardModel.ordered(session.groups, settings[SubscriptionPrefs.groupsOrder], settings[SubscriptionPrefs.groupsAscending]),
@@ -393,7 +394,9 @@ class GroupFeedViewModel(
             val page = try {
                 // Merged and sorted off the screen's thread; what a chunk brought is shown from the screen's.
                 val preview: ((FeedPage) -> Unit)? = if (previewing) ({ page -> viewModelScope.launch { arrived(page) } }) else null
-                withContext(Dispatchers.Default) { saved?.let { feed.reopen(it) } ?: feed.first(preview) }
+                // A first page the feed's hiding stopped reads only the searches that had not answered.
+                val resumed: suspend () -> FeedPage? = { if (byReader) null else feed.resumeFirst(preview) }
+                withContext(Dispatchers.Default) { saved?.let { feed.reopen(it) } ?: resumed() ?: feed.first(preview) }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Throwable) {

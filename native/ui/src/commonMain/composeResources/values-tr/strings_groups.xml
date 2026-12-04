@@ -7,7 +7,6 @@
     <string name="groups_ai_fallback">Yapay zekâ kullanılabilir bir sonuç sunamadı. Yerel öneriler gösteriliyor.</string>
     <string name="groups_antennas">Antennas</string>
     <string name="groups_are_you_sure">Emin misiniz?</string>
-    <string name="groups_batch_progress">Kontrol edilen gruplar: %1$d/%2$d</string>
     <string name="groups_broken_found">Bu hesaplar artık mevcut değil:</string>
     <string name="groups_catch_up_end">Bu akışı en son okuduğunuzdan beri hepsi bu.</string>
     <string name="groups_catch_up_incomplete">Daha önce okuduğunuz gönderilere ulaştınız, ancak aradaki her şey yüklenemedi; bu noktanın üzerinde daha fazlası olabilir.</string>
@@ -24,6 +23,7 @@
     <string name="groups_columns">Sütunlar</string>
     <string name="groups_combine_clear">Temizle</string>
     <string name="groups_combine_hint">Bir grubu bununla birlikte okumak için basılı tutun</string>
+    <string name="groups_combine_hint_desktop">Bir grubu bununla birlikte okumak için ona sağ tıklayın</string>
     <string name="groups_combined_count">%1$d grup daha birlikte okunuyor</string>
     <string name="groups_compact">Kompakt</string>
     <string name="groups_content_default">Varsayılan</string>
@@ -40,6 +40,7 @@
     <string name="groups_deck_pin">Pin to deck</string>
     <string name="groups_deck_unpin">Unpin from deck</string>
     <string name="groups_delete">Sil</string>
+    <string name="groups_edit">Grubu düzenle</string>
     <string name="groups_delete_confirm">%1$s abonelik grubunu silmek istediğinizden emin misiniz?</string>
     <string name="groups_engagement">Etkileşim</string>
     <string name="groups_engagement_description">Seçtiğinizden az beğeni veya repost alan gönderileri gizler.</string>
@@ -114,6 +115,7 @@
     <string name="groups_no_results">Sonuç yok</string>
     <string name="groups_no_subscriptions">Abonelik yok. Bazılarını aramayı veya içe aktarmayı deneyin!</string>
     <string name="groups_none_description">Gruplar abonelikleri özel akışlarda birleştirir. Düzenlemek için gruba uzun basın.</string>
+    <string name="groups_none_description_desktop">Gruplar abonelikleri özel akışlarda birleştirir. Düzenlemek için gruba sağ tıklayın.</string>
     <string name="groups_none_yet">Henüz grup yok</string>
     <string name="groups_not_all_posts">Not: Twitter sınırlaması nedeniyle, tüm tweet'ler dahil edilmeyebilir</string>
     <string name="groups_ok">TAMAM</string>
@@ -152,6 +154,7 @@
     <string name="groups_sheet_search_or_create">Ara veya oluştur</string>
     <string name="groups_show_in_main_feed">Ana akışta göster</string>
     <string name="groups_skip">Atla</string>
+    <string name="groups_some_not_loaded">Gönderilerin tümü yüklenemedi</string>
     <string name="groups_some_unchecked">Bazı hesaplar denetlenemedi ve olduğu gibi bırakıldı.</string>
     <string name="groups_sort_ai">Yapay zekâyla sırala</string>
     <string name="groups_sort_ai_note">Yapay zekâ sağlayıcınızla ayrıldı.</string>
@@ -173,7 +176,7 @@
     <string name="groups_subscriptions">Abonelikler</string>
     <string name="groups_switch_group">Grup değiştir</string>
     <string name="groups_threshold_off">Kapalı</string>
-    <string name="groups_toggle_all">Tümünü Aç/Kapat</string>
+    <string name="groups_toggle_all">Tümünü aç/kapat</string>
     <string name="groups_unable_to_import">İçe aktarılamıyor</string>
     <string name="groups_undo">Geri al</string>
     <string name="groups_unmark_nsfw">NSFW işaretini kaldır</string>

@@ -62,8 +62,14 @@ class RedditClient(
     /** The browser the website is asked as: XTA's repairable `reddit.web_user_agent`. */
     webUserAgent: String = WEB_USER_AGENT,
     private val clock: () -> Long = System::currentTimeMillis,
+    /** What one listing, thread or search may take in all, across every route it tries. */
+    private val readBudgetMillis: Long = READ_BUDGET_MILLIS,
+    /** How long one request may wait for its answer. */
+    timeoutMillis: Long = RedditTransport.REQUEST_TIMEOUT_MILLIS,
+    /** Told of an account's token Reddit answered with a 401: [RedditSignIn.rejected]. */
+    onUserTokenRejected: (String) -> Unit = {},
 ) {
-    private val transport = RedditTransport(http, webUserAgent, clock)
+    private val transport = RedditTransport(http, webUserAgent, clock, timeoutMillis, onUserTokenRejected)
     private val routes = PublicRoutes(clock)
 
     /** www.reddit.com's pages are a megabyte each, mostly styles: parsed two at a time, so a refresh of many communities does not hold a dozen. */
@@ -112,10 +118,12 @@ class RedditClient(
             if (!after.isNullOrEmpty()) put("after", after)
         }
         if (session.anonymous) {
-            publicListing(name, sort, query)
+            budgeted { publicListing(name, sort, query) }
         } else {
-            val token = transport.token(session)
-            listingOf(transport.read(redditUrl("$OAUTH/r/$name/${sort.path}", query), token))
+            // A token Reddit no longer takes is no reason for an empty feed: the public routes still serve one.
+            orElse({ listingOf(transport.read(redditUrl("$OAUTH/r/$name/${sort.path}", query), transport.token(session))) }) { failure ->
+                if (failure is NetworkRequestException && failure.code == 401) budgeted { publicListing(name, sort, query) } else throw failure
+            }
         }
     }
 
@@ -123,24 +131,43 @@ class RedditClient(
      * Routes are tried most likely first, and the first that answers ends the
      * search, so the common case costs one request. A verdict (private,
      * banned, quarantined, missing) ends it too: no other host will disagree.
-     * A login page is no verdict: it answers for its host alone.
+     * A login page is no verdict: it answers for its host alone. Nor is an
+     * empty first page from www, which is also what it serves for a missing
+     * community or in place of one it would not serve: the other routes are
+     * asked, and only when none of them answers is the community empty.
      */
     private suspend fun publicListing(name: String, sort: RedditSort, query: Map<String, String>): Page<RedditPost> {
         var worst: Exception? = null
+        var empty: Page<RedditPost>? = null
         for (route in routes.inOrder()) {
             when (val attempt = attempt(route, name, sort, query)) {
                 is RouteAttempt.Hit -> return attempt.page.also { routes.remember(route) }
+                is RouteAttempt.Empty -> empty = empty ?: attempt.page
                 is RouteAttempt.Verdict -> throw attempt.failure.also { routes.remember(route) }
                 is RouteAttempt.Miss -> {
-                    routes.refuse(route)
+                    cooldownOf(attempt.failure)?.let { routes.refuse(route, it) }
                     worst = moreTelling(worst, attempt.failure)
                 }
             }
         }
+        empty?.let { return it }
         throw publicFailure(worst, name)
     }
 
-    /** One route's turn: only what the answer says comes back; a failed connection is a miss like a refusal. */
+    /**
+     * How long a route that failed so is left alone, or null when it is not
+     * left alone at all: only a refusal (403, 429, a block or browser-check
+     * page, a login wall) is worth waiting out, for as long as Reddit said
+     * when it said. A timeout or a dropped connection says nothing about the
+     * route, so the next read asks it again.
+     */
+    private fun cooldownOf(failure: Exception): Long? {
+        val refusal = (failure as? NetworkRequestException)?.takeIf { it.code == 403 || it.code == 429 } ?: return null
+        val asked = refusal.retryAt?.toEpochMilli()?.minus(clock()) ?: return PublicRoutes.COOLDOWN_MILLIS
+        return asked.coerceIn(PublicRoutes.MIN_COOLDOWN_MILLIS, PublicRoutes.MAX_COOLDOWN_MILLIS)
+    }
+
+    /** One route's turn: only what the answer says comes back; a failed connection is a miss like a refusal, though not one that parks the route. */
     private suspend fun attempt(route: PublicRoute, name: String, sort: RedditSort, query: Map<String, String>): RouteAttempt =
         orElse({
             when (route) {
@@ -157,7 +184,11 @@ class RedditClient(
         val response = transport.read(url)
         if (response.code != 200) return RouteAttempt.Miss(transport.failureOf(response, url))
         val page = wwwParse(response.body, RedditWww::listing)
-        return if (page.kind == WwwPageKind.READ) RouteAttempt.Hit(Page(page.posts, page.after)) else RouteAttempt.Miss(wwwRefusal(page.kind, url))
+        return when {
+            page.kind != WwwPageKind.READ -> RouteAttempt.Miss(wwwRefusal(page.kind, url))
+            page.posts.isEmpty() && query["after"].isNullOrEmpty() -> RouteAttempt.Empty(Page(emptyList(), null))
+            else -> RouteAttempt.Hit(Page(page.posts, page.after))
+        }
     }
 
     /** A feed piece's query: whose, which window, and after which post, in the cursor form the site's own paging carries. */
@@ -245,7 +276,7 @@ class RedditClient(
      * community search says, then the public `about.json`, then the
      * old.reddit sidebar. The search shows no subscriber count.
      */
-    suspend fun about(subreddit: String, session: RedditSession = RedditSession.ANONYMOUS): RedditSubredditAbout = reading {
+    suspend fun about(subreddit: String, session: RedditSession = RedditSession.ANONYMOUS): RedditSubredditAbout = budgetedRead {
         val name = normaliseSubreddit(subreddit) ?: throw notFound("Not a subreddit name: $subreddit")
         if (session.anonymous) {
             aboutFromWww(name) ?: aboutFromPublicJson(name) ?: aboutFromSidebar(name)
@@ -282,13 +313,16 @@ class RedditClient(
 
     /**
      * [subreddit]'s own picture, or null when it has none to find (XTA's
-     * `fetchSubredditIcon`): one noticed before, its `about`, or its old.reddit
-     * page. Never throws: a feed must not fail because a picture did.
+     * `fetchSubredditIcon`): one noticed before, its `about`, or, when the API
+     * answered that, its old.reddit page; without an account `about` already
+     * ended on that page, so it is not asked twice. Never throws: a feed must
+     * not fail because a picture did.
      */
-    suspend fun icon(subreddit: String, session: RedditSession = RedditSession.ANONYMOUS): String? = reading {
-        val name = normaliseSubreddit(subreddit) ?: return@reading null
-        icons[name.lowercase()]?.let { return@reading it.ifEmpty { null } }
-        quietly { about(name, session).iconUrl }?.let { return@reading it }
+    suspend fun icon(subreddit: String, session: RedditSession = RedditSession.ANONYMOUS): String? = budgetedRead {
+        val name = normaliseSubreddit(subreddit) ?: return@budgetedRead null
+        icons[name.lowercase()]?.let { return@budgetedRead it.ifEmpty { null } }
+        quietly { about(name, session).iconUrl }?.let { return@budgetedRead it }
+        if (session.anonymous) return@budgetedRead icons[name.lowercase()]
         quietly {
             rememberIcon(name, scrape(redditUrl("$OLD/r/$name/", mapOf("limit" to "1")))?.let(RedditOldListing::subredditIcon))
             icons[name.lowercase()]
@@ -313,7 +347,7 @@ class RedditClient(
         subreddit: String? = null,
         sort: RedditSearchSort = RedditSearchSort.RELEVANCE,
         session: RedditSession = RedditSession.ANONYMOUS,
-    ): Page<RedditPost> = reading {
+    ): Page<RedditPost> = budgetedRead {
         val name = subreddit?.let(::normaliseSubreddit)
         val params = buildMap {
             put("q", query)
@@ -335,7 +369,7 @@ class RedditClient(
     }
 
     /** Communities matching [query]. */
-    suspend fun searchSubreddits(query: String, session: RedditSession = RedditSession.ANONYMOUS): Page<RedditSubredditResult> = reading {
+    suspend fun searchSubreddits(query: String, session: RedditSession = RedditSession.ANONYMOUS): Page<RedditSubredditResult> = budgetedRead {
         val routes = SearchRoutes(
             path = "/subreddits/search",
             params = mapOf("q" to query, "raw_json" to "1"),
@@ -348,7 +382,7 @@ class RedditClient(
     }
 
     /** Accounts matching [query]. */
-    suspend fun searchUsers(query: String, session: RedditSession = RedditSession.ANONYMOUS): Page<RedditUserResult> = reading {
+    suspend fun searchUsers(query: String, session: RedditSession = RedditSession.ANONYMOUS): Page<RedditUserResult> = budgetedRead {
         val routes = SearchRoutes(
             path = "/users/search",
             params = mapOf("q" to query, "raw_json" to "1"),
@@ -425,7 +459,7 @@ class RedditClient(
      * A page of [user]'s posts, newest first (XTA's `fetchUserPosts`):
      * www.reddit.com's profile, and old.reddit's where that is still served.
      */
-    suspend fun userPosts(user: String, after: String? = null, limit: Int = PAGE_SIZE): Page<RedditPost> = reading {
+    suspend fun userPosts(user: String, after: String? = null, limit: Int = PAGE_SIZE): Page<RedditPost> = budgetedRead {
         val name = user.replace(userPrefix, "").trim().ifEmpty { throw notFound("Not a username: $user") }
         orElse({ userPostsFromWww(name, after) }) { www ->
             recovering { userPostsFromOldReddit(name, after, limit) }?.takeIf { it.items.isNotEmpty() } ?: throw www
@@ -462,7 +496,7 @@ class RedditClient(
         permalink: String,
         sort: RedditCommentSort = RedditCommentSort.BEST,
         session: RedditSession = RedditSession.ANONYMOUS,
-    ): RedditThread = reading {
+    ): RedditThread = budgetedRead {
         if (session.anonymous) {
             threadWithoutAccount(permalink, sort)
         } else {
@@ -564,7 +598,7 @@ class RedditClient(
      * for an NSFW post whose card Reddit refuses. Never throws: this fills in
      * a post already open.
      */
-    suspend fun post(permalink: String, session: RedditSession = RedditSession.ANONYMOUS): RedditPost? = reading {
+    suspend fun post(permalink: String, session: RedditSession = RedditSession.ANONYMOUS): RedditPost? = budgetedRead {
         val fromApi = if (session.anonymous) null else recovering { postFromApi(permalink, transport.token(session)) }
         fromApi ?: postFromEmbed(permalink)
     }
@@ -583,15 +617,22 @@ class RedditClient(
     }
 
     /**
-     * The pictures of a gallery post, from the post's own public JSON, for a
-     * gallery an old.reddit listing carried as a link and a thumbnail. Never
-     * throws: a refusal costs that card its pictures, not the feed its posts.
+     * The pictures of a gallery post, for a gallery a listing carried as a
+     * link and a thumbnail: the API's `by_id` with an account, else the
+     * post's www embed card, which still carries its gallery; the public
+     * JSON, mostly shut down, only when neither had them. Never throws: a
+     * refusal costs that card its pictures, not the feed its posts.
      */
-    suspend fun galleryImages(permalink: String): List<String> = reading {
-        quietly {
-            val response = transport.read(redditUrl("$WWW${RedditLinks.commentsJsonPath(permalink)}", RAW_JSON))
-            if (response.code != 200) emptyList() else RedditJson.thread(transport.arrayOf(response)).postImages
-        }.orEmpty()
+    suspend fun galleryImages(permalink: String, session: RedditSession = RedditSession.ANONYMOUS): List<String> = budgetedRead {
+        val fromApi = if (session.anonymous) null else quietly { postFromApi(permalink, transport.token(session))?.galleryImages }
+        fromApi?.takeIf { it.isNotEmpty() }
+            ?: quietly { postFromEmbed(permalink)?.galleryImages }?.takeIf { it.isNotEmpty() }
+            ?: quietly { galleryFromPublicJson(permalink) }.orEmpty()
+    }
+
+    private suspend fun galleryFromPublicJson(permalink: String): List<String> {
+        val response = transport.read(redditUrl("$WWW${RedditLinks.commentsJsonPath(permalink)}", RAW_JSON))
+        return if (response.code != 200) emptyList() else RedditJson.thread(transport.arrayOf(response)).postImages
     }
 
     /** One page of old.reddit with the over-18 gate answered, or null when even the answered gate is all it shows. */
@@ -618,6 +659,11 @@ class RedditClient(
     /** Runs a read off the caller's thread: the pages are parsed where it runs. */
     private suspend fun <T> reading(block: suspend () -> T): T = withContext(Dispatchers.Default) { block() }
 
+    /** [reading] with one budget for the whole walk: a Reddit that stalls on every host fails in seconds, not minutes. */
+    private suspend fun <T> budgetedRead(block: suspend () -> T): T = reading { budgeted(block) }
+
+    private suspend fun <T> budgeted(block: suspend () -> T): T = withinBudget(readBudgetMillis, block)
+
     companion object {
         /**
          * How many posts a listing page asks for: one number for every
@@ -627,12 +673,33 @@ class RedditClient(
          */
         const val PAGE_SIZE = 50
 
-        /** For the API and its token endpoint: the shape Reddit's rules ask for, as XTA sends it. */
-        const val API_USER_AGENT = "android:com.aimdi.xta:1.0 (read-only, account-free)"
+        /**
+         * How long a reader waits for one listing, thread or search before
+         * it is a failure with a retry, whichever and however many hosts it
+         * tried: a little more than one request's twenty seconds, so the
+         * route most likely to answer gets its full wait.
+         */
+        const val READ_BUDGET_MILLIS = 25_000L
 
-        /** For the website, which turns away anything announcing itself as a bot: XTA's shipped `reddit.web_user_agent`. */
+        /** The plugin's version, as `plugin.json` gives it (RedditUserAgentTest holds them together). */
+        const val PLUGIN_VERSION = "1.0.0"
+
+        /**
+         * For the API and its token endpoint, in the shape Reddit's API rules
+         * ask for, `<platform>:<app id>:<version> (by /u/<name>)`. The app has
+         * no Reddit account of its own to name, so the parentheses name its
+         * maker as the other plugins' agents do, rather than a made-up user.
+         */
+        val API_USER_AGENT = "${platform()}:com.aimdi.xtanative.reddit:$PLUGIN_VERSION (by Aimdi; read-only XTA reader)"
+
+        /**
+         * For the website, which turns away anything announcing itself as a
+         * bot: XTA's shipped `reddit.web_user_agent`, a current stable desktop
+         * Chrome in its reduced form (Chrome 157, November 2026). A browser
+         * years out of date is itself a tell; keep it and `repairs.json` in step.
+         */
         const val WEB_USER_AGENT =
-            "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Mobile Safari/537.36"
+            "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
 
         /** The website's agent as `repairs.json` may replace it; give [RepairSlot.valueIn]'s answer as `webUserAgent`. */
         val WEB_USER_AGENT_SLOT = RepairSlot("reddit.web_user_agent", WEB_USER_AGENT, RepairKind.HEADER)
@@ -647,12 +714,21 @@ class RedditClient(
         private val OVER18 = mapOf("over18" to "1")
         private const val STYLES = "styles.redditmedia.com"
         private val userPrefix = Regex("^/?u(?:ser)?/", RegexOption.IGNORE_CASE)
+
+        /** Which system the plugin runs on, as Reddit's agent rules name it first. */
+        private fun platform(): String {
+            val vm = "${System.getProperty("java.vm.name")} ${System.getProperty("java.vm.vendor")}"
+            return if ("dalvik" in vm.lowercase() || "android" in vm.lowercase()) "android" else "linux"
+        }
     }
 }
 
 /** What one route made of a listing request. */
 internal sealed interface RouteAttempt {
     data class Hit(val page: Page<RedditPost>) : RouteAttempt
+
+    /** Nothing, from a route that may say so of a community another route can read: kept in case no other route answers. */
+    data class Empty(val page: Page<RedditPost>) : RouteAttempt
 
     /** An answer no other route will contradict. */
     data class Verdict(val failure: NetworkRequestException) : RouteAttempt
@@ -692,8 +768,9 @@ internal class PublicRoutes(private val clock: () -> Long) {
 
     private fun isRefused(route: PublicRoute) = (refusedUntil[route] ?: 0L) > clock()
 
-    fun refuse(route: PublicRoute) {
-        refusedUntil[route] = clock() + COOLDOWN_MILLIS
+    /** Leaves [route] last for [forMillis]: Reddit's Retry-After when it sent one. */
+    fun refuse(route: PublicRoute, forMillis: Long = COOLDOWN_MILLIS) {
+        refusedUntil[route] = clock() + forMillis
     }
 
     fun remember(route: PublicRoute) {
@@ -704,6 +781,10 @@ internal class PublicRoutes(private val clock: () -> Long) {
     companion object {
         /** Long enough that a refresh does not find the same refusal once per community, short enough that a passing throttle is forgotten. */
         const val COOLDOWN_MILLIS = 5 * 60 * 1000L
+
+        /** The bounds on a wait Reddit names: a Retry-After of zero is no reason to ask again at once, nor one of a day to give up on a route. */
+        const val MIN_COOLDOWN_MILLIS = 10 * 1000L
+        const val MAX_COOLDOWN_MILLIS = 30 * 60 * 1000L
     }
 }
 

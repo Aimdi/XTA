@@ -7,7 +7,6 @@
     <string name="groups_ai_fallback">AI nie zwróciła przydatnego wyniku. Wyświetlane są lokalne propozycje.</string>
     <string name="groups_antennas">Antennas</string>
     <string name="groups_are_you_sure">Czy na pewno?</string>
-    <string name="groups_batch_progress">Sprawdzone partie: %1$d/%2$d</string>
     <string name="groups_broken_found">Te konta już nie istnieją:</string>
     <string name="groups_catch_up_end">To wszystko od czasu, gdy ostatnio czytałeś ten kanał.</string>
     <string name="groups_catch_up_incomplete">Dotarłeś do postów, które już czytałeś, ale nie udało się wczytać wszystkiego pomiędzy – powyżej może być ich więcej.</string>
@@ -24,6 +23,7 @@
     <string name="groups_columns">Kolumny</string>
     <string name="groups_combine_clear">Wyczyść</string>
     <string name="groups_combine_hint">Przytrzymaj grupę, aby czytać ją razem z tą</string>
+    <string name="groups_combine_hint_desktop">Kliknij grupę prawym przyciskiem, aby czytać ją razem z tą</string>
     <string name="groups_combined_count">Czytasz razem jeszcze %1$d</string>
     <string name="groups_compact">Kompaktowy</string>
     <string name="groups_content_default">Domyślnie</string>
@@ -40,6 +40,7 @@
     <string name="groups_deck_pin">Pin to deck</string>
     <string name="groups_deck_unpin">Unpin from deck</string>
     <string name="groups_delete">Usuń</string>
+    <string name="groups_edit">Edytuj grupę</string>
     <string name="groups_delete_confirm">Czy na pewno chcesz usunąć grupę subskrypcji %1$s?</string>
     <string name="groups_engagement">Zaangażowanie</string>
     <string name="groups_engagement_description">Ukrywa wpisy z mniejszą liczbą polubień lub repostów niż wybrana.</string>
@@ -114,6 +115,7 @@
     <string name="groups_no_results">Brak wyników</string>
     <string name="groups_no_subscriptions">Brak subskrypcji. Spróbuj wyszukać lub zaimportować trochę!</string>
     <string name="groups_none_description">Grupy łączą subskrypcje w własne kanały. Przytrzymaj grupę, aby ją edytować.</string>
+    <string name="groups_none_description_desktop">Grupy łączą subskrypcje w własne kanały. Kliknij grupę prawym przyciskiem, aby ją edytować.</string>
     <string name="groups_none_yet">Brak grup</string>
     <string name="groups_not_all_posts">Uwaga: Ze względu na ograniczenia Twittera nie wszystkie tweety mogą zostać uwzględnione</string>
     <string name="groups_ok">OK</string>
@@ -152,6 +154,7 @@
     <string name="groups_sheet_search_or_create">Szukaj lub utwórz</string>
     <string name="groups_show_in_main_feed">Pokaż w głównym kanale</string>
     <string name="groups_skip">Pomiń</string>
+    <string name="groups_some_not_loaded">Nie udało się wczytać wszystkich wpisów</string>
     <string name="groups_some_unchecked">Niektórych kont nie udało się sprawdzić i zostały zachowane.</string>
     <string name="groups_sort_ai">Sortuj za pomocą AI</string>
     <string name="groups_sort_ai_note">Posortowano z Twoim dostawcą AI.</string>

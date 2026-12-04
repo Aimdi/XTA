@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">Účet pozastaven</string>
     <string name="posts_add_to_group">Přidat do skupiny</string>
+    <string name="posts_copy_text">Kopírovat text</string>
     <string name="posts_article_on_x">Článek na X</string>
     <string name="posts_boosts">Reposts</string>
     <string name="posts_collapse">Sbalit</string>
     <string name="posts_expand">Rozbalit</string>
-    <string name="posts_hide_all">Skrýt příspěvky</string>
-    <string name="posts_hide_all_description">Nezobrazovat příspěvky tohoto uživatele ve vašich kanálech, pouze na tomto zařízení. Jeho profil lze dál číst.</string>
-    <string name="posts_hide_from">Skrýt příspěvky od @%1$s</string>
     <string name="posts_link_more">Další příspěvky s tímto odkazem: %1$d</string>
     <string name="posts_community">Komunita</string>
     <string name="posts_community_notes">Komunitní poznámky</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">Záložky</string>
     <string name="posts_filter_broadcasts">Vysílání</string>
     <string name="posts_filter_likes">To se mi líbí</string>
+    <string name="posts_filter_own_posts">Vlastní tweety</string>
     <string name="posts_filter_photos">Fotky</string>
-    <string name="posts_filter_posts">Tweety</string>
     <string name="posts_filter_reposts">Retweety</string>
     <string name="posts_filter_videos">Videa</string>
     <string name="posts_filters">Filtry</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">Off</string>
     <string name="posts_quotes">Citace</string>
     <string name="posts_replies_missing">Nepodařilo se načíst odpovědi</string>
+    <string name="posts_no_replies_yet">Zatím žádné odpovědi</string>
     <string name="posts_replying_to">Odpověď uživateli</string>
     <string name="posts_reposted">%1$s retweetnul %2$s</string>
     <string name="posts_reposted_by">Sdíleli</string>
     <string name="posts_retry">Zkusit znovu</string>
-    <string name="posts_retweets">Retweety</string>
     <string name="posts_scroll_to_top">Přejít nahoru</string>
     <string name="posts_sensitive_always">Always show sensitive media</string>
     <string name="posts_sensitive_show">Show</string>
     <string name="posts_show_additional_replies">Zobrazit další odpovědi</string>
-    <string name="posts_show_from">Zobrazovat příspěvky od @%1$s</string>
     <string name="posts_show_more">Kliknutím zobrazíte více</string>
     <string name="posts_show_original">Zobrazit původní příspěvek</string>
     <string name="posts_sort_most_followers">Nejvíc sledujících</string>
@@ -100,6 +97,7 @@
     <string name="posts_verified_organization">Ověřená organizace</string>
     <string name="posts_view_quoted">Zobrazit citovaný tweet</string>
     <string name="posts_zen_replies">Podržením tlačítka komentářů zobrazíte odpovědi</string>
+    <string name="posts_zen_replies_desktop">Kliknutím pravým tlačítkem na tlačítko komentářů zobrazíte odpovědi</string>
     <plurals name="posts_views_count">
         <item quantity="one">%1$s zobrazení</item>
         <item quantity="few">%1$s zobrazení</item>
@@ -130,6 +128,15 @@
     <string name="posts_unable_to_load_the_next_page_of_replies">Nepodařilo se načíst další stránku odpovědí</string>
     <string name="posts_unable_to_load_who_retweeted">Nepodařilo se načíst, kdo retweetnul tento tweet</string>
     <string name="posts_unable_to_load_more_retweets">Nepodařilo se načíst další lidi, kteří retweetnuli tento tweet</string>
+    <string name="posts_muted_reason">Ztlumeno: %1$s</string>
+    <string name="posts_muted_show">Zobrazit</string>
+    <string name="posts_mute_account">Ztlumit @%1$s</string>
+    <string name="posts_unmute_account">Zrušit ztlumení @%1$s</string>
+    <string name="posts_mute_word">Ztlumit slovo…</string>
+    <string name="posts_mute_word_title">Ztlumit slovo nebo frázi</string>
+    <string name="posts_mute_confirm">Ztlumit</string>
+    <string name="posts_export_markdown">Uložit jako Markdown…</string>
+    <string name="posts_export_html">Uložit jako stránku k tisku…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="one">%1$d skrytá odpověď</item>
         <item quantity="few">%1$d skryté odpovědi</item>

@@ -7,7 +7,6 @@
     <string name="groups_ai_fallback">AIから有効な結果を得られませんでした。端末内の候補を表示しています。</string>
     <string name="groups_antennas">アンテナ</string>
     <string name="groups_are_you_sure">確認</string>
-    <string name="groups_batch_progress">確認済みのバッチ: %1$d/%2$d</string>
     <string name="groups_broken_found">以下のアカウントはもう存在しません：</string>
     <string name="groups_catch_up_end">このフィードを前回読んでから、これで全部です。</string>
     <string name="groups_catch_up_incomplete">すでに読んだ投稿に到達しましたが、その間のすべてを読み込めませんでした。この上にまだ投稿があるかもしれません。</string>
@@ -24,6 +23,7 @@
     <string name="groups_columns">列数</string>
     <string name="groups_combine_clear">解除</string>
     <string name="groups_combine_hint">グループを長押しすると、このグループと一緒に読めます</string>
+    <string name="groups_combine_hint_desktop">グループを右クリックすると、このグループと一緒に読めます</string>
     <string name="groups_combined_count">他に %1$d 件を一緒に表示中</string>
     <string name="groups_compact">コンパクト</string>
     <string name="groups_content_default">デフォルト</string>
@@ -40,6 +40,7 @@
     <string name="groups_deck_pin">デッキに固定</string>
     <string name="groups_deck_unpin">デッキから外す</string>
     <string name="groups_delete">削除</string>
+    <string name="groups_edit">グループを編集</string>
     <string name="groups_delete_confirm">登録グループ%1$sを削除してもよろしいですか？</string>
     <string name="groups_engagement">反応</string>
     <string name="groups_engagement_description">選んだ数より いいね や リポスト が少ない投稿を隠します。</string>
@@ -114,6 +115,7 @@
     <string name="groups_no_results">結果なし</string>
     <string name="groups_no_subscriptions">登録アカウントがありません。検索するか、インポートしてみてください！</string>
     <string name="groups_none_description">グループで購読をまとめたカスタムフィードを作れます。長押しで編集します。</string>
+    <string name="groups_none_description_desktop">グループで購読をまとめたカスタムフィードを作れます。右クリックで編集します。</string>
     <string name="groups_none_yet">グループはまだありません</string>
     <string name="groups_not_all_posts">注意：Twitterの制限により全てのツイートが含まれない可能性があります</string>
     <string name="groups_ok">OK</string>
@@ -152,6 +154,7 @@
     <string name="groups_sheet_search_or_create">検索または作成</string>
     <string name="groups_show_in_main_feed">メインフィードに表示</string>
     <string name="groups_skip">スキップ</string>
+    <string name="groups_some_not_loaded">一部の投稿を読み込めませんでした</string>
     <string name="groups_some_unchecked">一部のアカウントは確認できなかったため、そのまま残されました。</string>
     <string name="groups_sort_ai">AIで振り分ける</string>
     <string name="groups_sort_ai_note">指定した AI で分類しました。</string>

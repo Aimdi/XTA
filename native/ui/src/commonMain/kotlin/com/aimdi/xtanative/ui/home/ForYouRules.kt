@@ -1,11 +1,6 @@
 package com.aimdi.xtanative.ui.home
 
-import com.aimdi.xtanative.core.feed.MutedKeyword
 import com.aimdi.xtanative.core.x.model.XThread
-import com.aimdi.xtanative.store.saved.ProfileFilters
-import com.aimdi.xtanative.ui.feed.HiddenPosts
-import com.aimdi.xtanative.ui.feed.MutedEverywhere
-import java.time.Instant
 
 /** How Home's For you reads X's home timeline, as XTA's For you tab does. */
 object ForYouRules {
@@ -26,21 +21,16 @@ object ForYouRules {
         }
     }
 
-    /**
-     * [threads] as For you shows them under the profiles' [filters]: without
-     * the posts of an account hidden altogether, whoever reposted them. The
-     * reposts' and replies' filters are for the feeds of accounts followed;
-     * For you already reads no replies. The posts with a word of [muted]
-     * (Settings › Posts) are left out too; For you folds nothing, so a word
-     * set to fold hides here.
-     */
-    fun shown(threads: List<XThread>, filters: ProfileFilters, muted: List<MutedKeyword> = emptyList(), now: Instant = Instant.now()): List<XThread> =
-        MutedEverywhere.shown(HiddenPosts.withoutAuthors(threads, filters), muted, now)
-
     /** [more] under [shown], each thread once. */
     fun appended(shown: List<XThread>, more: List<XThread>): List<XThread> {
         val known = shown.mapTo(HashSet()) { it.id }
         return shown + more.filter { known.add(it.id) }
+    }
+
+    /** The threads of [page] not among those [shown]: what the new-posts pill counts. */
+    fun newCount(shown: List<XThread>, page: List<XThread>): Int {
+        val known = shown.mapTo(HashSet()) { it.id }
+        return page.count { it.id !in known }
     }
 
     /** Zen mode's pages per session (Settings › Posts), or no cap. */

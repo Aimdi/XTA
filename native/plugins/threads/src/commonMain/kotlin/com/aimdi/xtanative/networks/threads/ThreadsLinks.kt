@@ -35,36 +35,52 @@ object ThreadsLinks {
     fun normaliseHandle(input: String): String? {
         val trimmed = input.trim()
         if (trimmed.isEmpty()) return null
-        val link = trimmed.toHttpUrlOrNull()?.takeIf { it.host.contains("threads.") }
-        val value = (if (link != null) segments(link).firstOrNull().orEmpty() else trimmed)
-            .trimStart('@').trim().lowercase()
+        val link = webUrl(trimmed)?.takeIf { hostIs(it.host, "threads.net", "threads.com") }
+        val first = if (link != null) segments(link).firstOrNull().orEmpty() else trimmed
+        if (link != null && !first.startsWith("@") && (first.lowercase() in SITE_PAGES || first.lowercase() in COMMUNITY_PAGES)) return null
+        val value = first.trimStart('@').trim().lowercase()
         return value.takeIf { it.isNotEmpty() && handleShape.matches(it) }
     }
 
     /** The short code in a post link, `/@x/post/CODE` or `/t/CODE`, on either host and whatever its query. */
     fun shortcode(url: String?): String? {
-        val link = url?.trim()?.toHttpUrlOrNull()?.takeIf { it.host.contains("threads.") } ?: return null
+        val link = url?.trim()?.toHttpUrlOrNull()?.takeIf { hostIs(it.host, "threads.net", "threads.com") } ?: return null
         return segments(link).zipWithNext().firstOrNull { (segment, _) -> segment == "post" || segment == "t" }?.second
     }
 
     /** A post link as `www.threads.com` serves it, without the share sheet's query; null when it is not one. */
     fun canonicalPostUrl(postUrl: String): HttpUrl? {
         val link = postUrl.trim().toHttpUrlOrNull() ?: return null
-        if (!link.host.contains("threads.") || segments(link).isEmpty()) return null
+        if (!hostIs(link.host, "threads.net", "threads.com") || segments(link).isEmpty()) return null
         return "$WEB${link.encodedPath}".toHttpUrlOrNull()
     }
 
-    /** The destination behind Threads' `l.threads.com/?u=` outbound redirect, or [url] as it was. */
+    /** The destination behind Meta's `l.threads.com` / `l.threads.net` / `l.instagram.com` outbound redirect, or [url] as it was. */
     fun unwrapOutbound(url: String): String {
         val link = url.toHttpUrlOrNull() ?: return url
-        if (link.host != "l.threads.com" && link.host != "l.threads.net") return url
-        return link.queryParameter("u")?.trim()?.ifEmpty { null } ?: url
+        if (link.host.lowercase() !in OUTBOUND_SHIMS) return url
+        val target = link.queryParameter("u")?.trim()?.ifEmpty { null } ?: return url
+        return target.takeIf { it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true) } ?: url
+    }
+
+    /** Removes Meta share-sheet tracking query parameters (`xmt`, `slof`, `igshid`, `fbclid`, `utm_*`) from a Threads link for clean sharing/copying. */
+    fun cleanShareUrl(url: String): String {
+        val link = url.trim().toHttpUrlOrNull() ?: return url
+        if (!hostIs(link.host, "threads.net", "threads.com")) return url
+        val builder = link.newBuilder().scheme("https").host("www.threads.com").query(null)
+        for (i in 0 until link.querySize) {
+            val name = link.queryParameterName(i)
+            val lower = name.lowercase()
+            if (lower in TRACKING_PARAMS || lower.startsWith("utm_")) continue
+            builder.addQueryParameter(name, link.queryParameterValue(i))
+        }
+        return builder.build().toString()
     }
 
     /**
      * What a threads.net or threads.com link opens: a profile, a post, or a
-     * search or topic page; null for anything else, such as Threads' own
-     * pages (`/login`, `/settings`), which are no one's profile.
+     * search, topic or community page; null for anything else, such as Threads'
+     * own pages (`/login`, `/settings`), which are no one's profile.
      */
     fun parse(url: String): ThreadsLink? {
         val link = webUrl(url)?.takeIf { hostIs(it.host, "threads.net", "threads.com") } ?: return null
@@ -75,6 +91,9 @@ object ThreadsLinks {
             return parts.getOrNull(1)?.takeIf { it.isNotEmpty() }?.let { ThreadsLink.Post("$WEB/t/$it", "") }
         }
         if (first.lowercase() == "search") return searchLink(link)
+        if (first.lowercase() == "topic") {
+            return parts.getOrNull(1)?.trim()?.removePrefix("#")?.ifEmpty { null }?.let { ThreadsLink.Search(ThreadsSearchTerms(it, tag = true)) }
+        }
         // A community's own page, whatever its address form: never an account written without its `@`.
         if (first.lowercase() in COMMUNITY_PAGES) return ThreadsLink.Community(link.newBuilder().scheme("https").host("www.threads.com").build().toString())
         if (!first.startsWith("@") && first.lowercase() in SITE_PAGES) return null
@@ -113,8 +132,12 @@ object ThreadsLinks {
     /** First path segments of a community's own page. */
     private val COMMUNITY_PAGES = setOf("community", "communities")
 
+    private val OUTBOUND_SHIMS = setOf("l.threads.com", "l.threads.net", "lm.threads.com", "lm.threads.net", "l.instagram.com")
+
+    private val TRACKING_PARAMS = setOf("xmt", "slof", "igshid", "fbclid")
+
     /** First path segments that are Threads' own pages, never an account written without its `@`. */
-    private val SITE_PAGES = setOf("login", "logout", "settings", "activity", "saved", "liked", "insights", "about", "legal", "privacy", "terms", "intent", "accounts", "explore")
+    private val SITE_PAGES = setOf("login", "logout", "settings", "activity", "saved", "liked", "insights", "about", "legal", "privacy", "terms", "intent", "accounts", "explore", "topic")
 
     /** [path] on threads.com with [query], encoded as XTA's requests encode it. */
     internal fun web(path: String, query: List<Pair<String, String>> = emptyList()): HttpUrl = address(WEB, path, query)
@@ -146,7 +169,8 @@ object ThreadsLinks {
 
     private fun hostIs(host: String, vararg names: String): Boolean {
         val normalised = host.lowercase()
-        return normalised in names || normalised.removePrefix("www.") in names
+        val bare = normalised.removePrefix("www.").removePrefix("m.")
+        return normalised in names || bare in names
     }
 
     private fun atHandle(segment: String): String? =

@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">Dla Ciebie</string>
     <string name="home_search_in">Szukaj w %1$s</string>
     <string name="home_open_menu">Otwórz menu nawigacyjne</string>
     <string name="home_add_timeline">Dodaj oś czasu</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Pobrane pliki</string>
     <string name="home_antennas">Anteny</string>
     <string name="home_deck">Kolumny</string>
-    <string name="home_deck_empty">Przypnij grupy, by widzieć je obok siebie na szerokim ekranie</string>
+    <string name="home_deck_empty">Dodaj kolumny, by widzieć kanały i grupy obok siebie na szerokim ekranie</string>
     <string name="home_deck_add">Dodaj kolumnę</string>
     <string name="home_deck_move_left">Przesuń w lewo</string>
     <string name="home_deck_move_right">Przesuń w prawo</string>
@@ -53,6 +54,7 @@
     <string name="home_filter_accounts_explained">Wyłącz zapasowe konta trzymane tylko dla limitów. Dla Ciebie scala osi czasu włączonych kont; Obserwowani nadal używa lokalnych subskrypcji, ale pomija wyłączone konta przy pobieraniu. Komentarze i profile w razie potrzeby mogą użyć dowolnego konta.</string>
     <string name="home_filter_groups_explained">Wyłącz grupę, aby ukryć jej członków w Obserwowanych. Karta grupy zostaje. Ich wpisy znikają też z Dla Ciebie.</string>
     <string name="home_filter_only_hint">Przytrzymaj pozycję, aby zostawić włączoną tylko ją.</string>
+    <string name="home_filter_only_hint_desktop">Kliknij pozycję prawym przyciskiem, aby zostawić włączoną tylko ją.</string>
     <string name="home_filter_keep_one">Przynajmniej jedno konto musi zostać włączone</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">Wszystkie</string>
@@ -90,4 +92,24 @@
     <string name="home_plugin_settings">Ustawienia %1$s</string>
     <string name="home_switch_account">Przełącz konto</string>
     <string name="home_unread_count">Nieprzeczytane: %1$d</string>
+    <string name="home_mark_all_read">Oznacz wszystko jako przeczytane</string>
+    <string name="home_deck_width_same">Jak pozostałe kolumny</string>
+    <string name="home_deck_show_unread">Pokazuj liczbę nieprzeczytanych</string>
+    <string name="home_deck_profile">Posty konta</string>
+    <string name="home_deck_add_to">Dodaj do kolumn</string>
+    <string name="home_deck_show_in">Pokaż w kolumnach</string>
+    <string name="home_deck_added">Dodano do kolumn</string>
+    <string name="home_deck_layouts">Układy</string>
+    <string name="home_deck_layout_save">Zapisz bieżący układ</string>
+    <string name="home_deck_layout_update">Zaktualizuj „%1$s”</string>
+    <string name="home_deck_layout_name">Nazwa układu</string>
+    <string name="home_deck_layout_saved">Zapisano układ: %1$s</string>
+    <string name="home_deck_layout_loaded">Wczytano układ: %1$s</string>
+    <string name="home_deck_layout_empty">Brak zapisanych układów</string>
+    <string name="home_deck_refresh_all">Odśwież wszystkie kolumny</string>
+    <string name="home_deck_scroll_top_all">Przewiń wszystko na górę</string>
+    <string name="home_deck_auto_refresh">Automatyczne odświeżanie</string>
+    <string name="home_deck_auto_refresh_off">Wył.</string>
+    <string name="home_deck_auto_refresh_minutes">Co %1$d min</string>
+    <string name="home_deck_clear_all">Wyczyść wszystkie kolumny</string>
 </resources>

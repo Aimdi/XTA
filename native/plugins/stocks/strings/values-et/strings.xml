@@ -21,6 +21,7 @@
     <string name="error">See ei ole aktsia sümbol</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Sinu tickerite postitused ilmuvad all. Puuduta filtreerimiseks; hoia all lehe avamiseks.</string>
+    <string name="feed_hint_desktop">Sinu tickerite postitused ilmuvad all. Klõpsa filtreerimiseks; paremklõps avab lehe.</string>
     <string name="fold_signal_posts">Ahenda signaaligruppide postitused</string>
     <string name="hide">Peida</string>
     <string name="liquidity">Likviidsus</string>
@@ -34,6 +35,7 @@
     <string name="news">Uudised</string>
     <string name="no_price">Hind puudub</string>
     <string name="no_price_reason">Andmeallikas ei anna hinda</string>
+    <string name="price_stale">Uuendamine ebaõnnestus, näidatakse viimast hinda</string>
     <string name="no_results">Tulemusi pole</string>
     <string name="open">Avamine</string>
     <string name="open_in_browser">Ava brauseris</string>

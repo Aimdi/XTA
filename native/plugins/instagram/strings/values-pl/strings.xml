@@ -65,4 +65,10 @@
     <string name="show_tab">Pokaż kartę Instagram</string>
     <string name="show_tab_description">Dodaje Instagram do dolnej nawigacji, gdy wtyczka jest włączona</string>
     <string name="error_hidden">Instagram nie pokazał tego profilu gościowi z Twojej sieci. Wklej ciasteczka lub skopiuj je z Threads albo spróbuj ponownie później.</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Nie udało się odczytać 1 konta</item>
+        <item quantity="few">Nie udało się odczytać %1$d kont</item>
+        <item quantity="many">Nie udało się odczytać %1$d kont</item>
+        <item quantity="other">Nie udało się odczytać %1$d konta</item>
+    </plurals>
 </resources>

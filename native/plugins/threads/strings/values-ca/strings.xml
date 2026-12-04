@@ -153,6 +153,7 @@
     <string name="spoiler">Espòiler</string>
     <string name="sticker">Adhesiu</string>
     <string name="tap_to_show_spoiler">Toca per mostrar l\'espòiler</string>
+    <string name="tap_to_show_spoiler_desktop">Fes clic per mostrar l\'espòiler</string>
     <string name="copy_text">Copia el text</string>
     <string name="copy_link">Copia l\'enllaç</string>
     <string name="text_copied">Text copiat</string>
@@ -306,4 +307,38 @@
     <string name="song_explicit">Explícita</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Ara no es pot reproduir aquesta cançó</string>
+    <string name="import_follows">Importa els comptes seguits de Threads</string>
+    <string name="imported_follows">S’han importat %1$d comptes</string>
+    <string name="imported_follows_none">No hi ha comptes nous per importar</string>
+    <string name="max_posts_per_account">Màxim de publicacions per compte</string>
+    <string name="max_posts_per_account_description">Evita que un sol compte ompli la cronologia d’Inici.</string>
+    <string name="mute_forever">Per sempre</string>
+    <string name="mute_24h">24 h</string>
+    <string name="mute_7d">7 d</string>
+    <string name="mute_30d">30 d</string>
+    <string name="song_search">Cerca la cançó</string>
+    <string name="song_lyrics">Lletra</string>
+    <string name="song_hide_lyrics">Amaga la lletra</string>
+    <string name="sort_most_liked">Més m’agrada</string>
+    <string name="sort_most_discussed">Més comentats</string>
+    <string name="filter_following_hint">Filtra comptes</string>
+    <string name="search_liked_hint">Cerca a les publicacions amb m’agrada</string>
+    <string name="copy_markdown">Copia Markdown</string>
+    <string name="markdown_copied">Markdown copiat</string>
+    <string name="article_read_time">%1$d min de lectura</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d publicació</item>
+        <item quantity="other">%1$d publicacions</item>
+    </plurals>
+    <string name="clear_all">Esborra-ho tot</string>
+    <string name="max_posts_chip">Màx. %1$d / compte</string>
+    <string name="muted_badge">Silenciat</string>
+    <string name="retry_all">Reintenta-ho tot</string>
+    <string name="search_replies_hint">Cerca a les respostes</string>
+    <string name="copy_handles">Copia els noms d’usuari</string>
+    <string name="handles_copied">S’han copiat %1$d noms d’usuari</string>
+    <string name="clear_cache">Esborra la memòria cau</string>
+    <string name="clear_cache_description">Esborra els canals de Threads a la memòria cau perquè la propera actualització carregui publicacions noves. Els seguits, m’agrada, temes, notes i la sessió es mantenen intactes.</string>
+    <string name="cache_cleared">Memòria cau de Threads esborrada</string>
+    <string name="not_followed_only">No seguits</string>
 </resources>

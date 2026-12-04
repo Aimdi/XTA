@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -50,6 +51,7 @@ internal fun LazyListScope.replyRows(
     onCollapse: (List<ThreadsPost>) -> Unit,
     byAuthor: (ThreadsPost) -> Boolean = { false },
     onContinue: (ThreadsReplyRow.OnWeb) -> Unit = { row -> row.continuesAt?.let(app::openPost) },
+    loadingDeeper: Set<String> = emptySet(),
 ) {
     itemsIndexed(rows, key = { index, row -> "reply:$index:" + keyOf(row) }, contentType = { _, row -> if (row is ThreadsReplyRow.Post) "post" else "marker" }) { _, row ->
         when (row) {
@@ -58,7 +60,9 @@ internal fun LazyListScope.replyRows(
             }
             is ThreadsReplyRow.More -> MarkerRow(PostIcons.SubdirectoryArrow, pluginPlural(Strings.more_replies, row.hidden, row.hidden)) { onExpand(row.chain) }
             is ThreadsReplyRow.Less -> MarkerRow(PostIcons.SubdirectoryArrow, pluginString(Strings.fewer_replies)) { onCollapse(row.chain) }
-            is ThreadsReplyRow.OnWeb -> if (row.continuesAt != null) MarkerRow(PostIcons.Forum, pluginString(Strings.continue_thread)) { onContinue(row) }
+            is ThreadsReplyRow.OnWeb -> if (row.continuesAt != null) {
+                MarkerRow(PostIcons.Forum, pluginString(Strings.continue_thread), loading = row.chain.firstOrNull()?.id in loadingDeeper) { onContinue(row) }
+            }
         }
     }
 }
@@ -84,7 +88,7 @@ internal fun LazyListScope.fromAuthorRows(app: ThreadsApp, handle: String, posts
  */
 internal fun LazyListScope.onTopicRows(app: ThreadsApp, topic: String, found: ThreadsTopicBeside.Found?, posts: List<ThreadsPost>, onAsk: () -> Unit) {
     when {
-        found == null -> item(key = ON_TOPIC_KEY) { MarkerRow(PostIcons.Forum, pluginString(Strings.more_on_topic, topic), onAsk) }
+        found == null -> item(key = ON_TOPIC_KEY) { MarkerRow(PostIcons.Forum, pluginString(Strings.more_on_topic, topic), onClick = onAsk) }
         found.loading -> {
             item(key = ON_TOPIC_KEY) { SectionHeader(pluginString(Strings.more_on_topic, topic)) }
             item(key = "on-topic-loading") { LoadingRow() }
@@ -134,13 +138,17 @@ private fun androidx.compose.ui.graphics.drawscope.DrawScope.guides(depth: Int, 
 }
 
 @Composable
-private fun MarkerRow(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun MarkerRow(icon: ImageVector, label: String, loading: Boolean = false, onClick: () -> Unit) {
     val color = MaterialTheme.colorScheme.primary
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick).padding(start = 76.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(enabled = !loading, role = Role.Button, onClick = onClick).padding(start = 76.dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+        if (loading) {
+            CircularProgressIndicator(Modifier.size(16.dp), strokeWidth = 2.dp, color = color)
+        } else {
+            Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
+        }
         Text(label, style = MaterialTheme.typography.labelLarge, color = color, modifier = Modifier.padding(start = 8.dp))
     }
 }

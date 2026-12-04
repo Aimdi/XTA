@@ -31,6 +31,7 @@
     <string name="error_not_found">Tiu galerio ne troviĝis</string>
     <string name="error_response">La retejo respondis ion neatenditan</string>
     <string name="error_ban">La retejo provizore forbaris ĉi tiun IP-adreson</string>
+    <string name="error_ban_until">La retejo provizore forbaris ĉi tiun IP-adreson. XTA ŝargas neniun paĝon de ĝi ĝis %1$s</string>
     <string name="rating">Takso %1$s</string>
     <plurals name="pages">
         <item quantity="one">%1$d paĝo</item>

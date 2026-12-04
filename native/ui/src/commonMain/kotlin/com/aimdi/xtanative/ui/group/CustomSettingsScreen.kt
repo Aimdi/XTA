@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -22,19 +23,21 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
+import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -54,13 +57,20 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aimdi.xtanative.ui.common.SteadyChipLabel
+import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.core.backup.FollowedAccount
 import com.aimdi.xtanative.core.feed.ContentFilter
+import com.aimdi.xtanative.core.feed.KeywordAction
 import com.aimdi.xtanative.core.feed.LanguageAction
+import com.aimdi.xtanative.core.feed.MutedKeyword
 import com.aimdi.xtanative.ui.common.Avatar
+import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.WithReadingColumn
+import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.groups_content_filter
@@ -68,6 +78,13 @@ import com.aimdi.xtanative.ui.generated.resources.groups_content_filter_descript
 import com.aimdi.xtanative.ui.generated.resources.groups_custom
 import com.aimdi.xtanative.ui.generated.resources.groups_engagement
 import com.aimdi.xtanative.ui.generated.resources.groups_engagement_description
+import com.aimdi.xtanative.ui.generated.resources.groups_expire_day
+import com.aimdi.xtanative.ui.generated.resources.groups_expire_month
+import com.aimdi.xtanative.ui.generated.resources.groups_expire_never
+import com.aimdi.xtanative.ui.generated.resources.groups_expire_week
+import com.aimdi.xtanative.ui.generated.resources.groups_filter_fold
+import com.aimdi.xtanative.ui.generated.resources.groups_filter_hide
+import com.aimdi.xtanative.ui.generated.resources.groups_filter_timed
 import com.aimdi.xtanative.ui.generated.resources.groups_language_action
 import com.aimdi.xtanative.ui.generated.resources.groups_language_filter
 import com.aimdi.xtanative.ui.generated.resources.groups_language_filter_description
@@ -79,6 +96,7 @@ import com.aimdi.xtanative.ui.generated.resources.groups_min_likes
 import com.aimdi.xtanative.ui.generated.resources.groups_min_reposts
 import com.aimdi.xtanative.ui.generated.resources.groups_muted
 import com.aimdi.xtanative.ui.generated.resources.groups_muted_description
+import com.aimdi.xtanative.ui.generated.resources.groups_muted_hint
 import com.aimdi.xtanative.ui.generated.resources.groups_quiet_account
 import com.aimdi.xtanative.ui.generated.resources.groups_quiet_account_description
 import com.aimdi.xtanative.ui.generated.resources.groups_quiet_account_off
@@ -86,6 +104,7 @@ import com.aimdi.xtanative.ui.generated.resources.groups_threshold_off
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import com.aimdi.xtanative.ui.subscriptions.PostCapDialog
 import com.aimdi.xtanative.ui.subscriptions.SubscriptionList
+import com.aimdi.xtanative.ui.theme.edgeColor
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -101,7 +120,7 @@ fun CustomSettingsScreen(state: GroupFeedUi, actions: GroupSettingsActions, onBa
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
+            ColumnTopAppBar(
                 title = { Text(stringResource(Res.string.groups_custom)) },
                 navigationIcon = { IconTip(stringResource(Res.string.back)) { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
@@ -110,7 +129,7 @@ fun CustomSettingsScreen(state: GroupFeedUi, actions: GroupSettingsActions, onBa
     ) { padding ->
         rememberLazyListState().let { readList -> WithReadingColumn(padding, readList) { column -> LazyColumn(state = readList, modifier = Modifier.fillMaxSize(), contentPadding = column) {
             item(key = "content") {
-                Section(GroupIcons.FilterAltOutlined, Res.string.groups_content_filter, Res.string.groups_content_filter_description) {
+                Section(FilterIcons.Filter, Res.string.groups_content_filter, Res.string.groups_content_filter_description) {
                     ContentFilterRow(state.settings.rules.contentFilter, actions::setContentFilter)
                 }
             }
@@ -204,12 +223,93 @@ private fun ChoicePill(label: String, selected: Boolean, onClick: () -> Unit) {
         Modifier
             .heightIn(min = 48.dp)
             .clip(shape)
-            .border(1.dp, if (selected) accent else MaterialTheme.colorScheme.outlineVariant, shape)
+            .border(1.dp, if (selected) accent else edgeColor(), shape)
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(label, fontSize = 13.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, color = if (selected) accent else MaterialTheme.colorScheme.onSurface)
+        SteadyChipLabel(label, selected, color = if (selected) accent else MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
+    }
+}
+
+/** The feed's muted words: a field to add some, and a chip for each, whose options set what it does and for how long. */
+@OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3Api::class)
+@Composable
+private fun MutedWords(keywords: List<MutedKeyword>, actions: GroupSettingsActions) {
+    var typed by rememberSaveable { mutableStateOf("") }
+    var editing by remember { mutableStateOf<MutedKeyword?>(null) }
+    val add = {
+        actions.mute(typed)
+        typed = ""
+    }
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        TextField(
+            value = typed,
+            onValueChange = { typed = it },
+            singleLine = true,
+            placeholder = { Text(stringResource(Res.string.groups_muted_hint)) },
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done, autoCorrectEnabled = false),
+            keyboardActions = KeyboardActions(onDone = { add() }),
+            colors = TextFieldDefaults.colors(focusedContainerColor = Color.Transparent, unfocusedContainerColor = Color.Transparent),
+            modifier = Modifier.weight(1f),
+        )
+        IconTip(stringResource(Res.string.groups_muted_hint)) { IconButton(onClick = add) { Icon(Icons.Filled.Add, stringResource(Res.string.groups_muted_hint), tint = MaterialTheme.colorScheme.primary) } }
+    }
+    if (keywords.isNotEmpty()) {
+        FlowRow(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            keywords.forEach { keyword ->
+                val action = stringResource(if (keyword.action == KeywordAction.FOLD) Res.string.groups_filter_fold else Res.string.groups_filter_hide)
+                val label = listOfNotNull(keyword.term, action, keyword.until?.let { stringResource(Res.string.groups_filter_timed) }).joinToString(" · ")
+                InputChip(
+                    selected = false,
+                    onClick = { editing = keyword },
+                    label = { TipText(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    avatar = {
+                        Icon(
+                            if (keyword.action == KeywordAction.FOLD) GroupIcons.UnfoldMore else GroupIcons.VisibilityOffOutlined,
+                            contentDescription = null,
+                            modifier = Modifier.size(16.dp),
+                        )
+                    },
+                    trailingIcon = {
+                        Icon(Icons.Filled.Close, contentDescription = null, modifier = Modifier.size(16.dp).clickable { actions.unmute(keyword.term) })
+                    },
+                )
+            }
+        }
+    }
+    editing?.let { keyword ->
+        KeyedSheet(sheetState = rememberSheetState(), onDismissRequest = { editing = null }, containerColor = MaterialTheme.colorScheme.background) {
+            Column(Modifier.padding(bottom = 16.dp)) {
+                OptionRow(GroupIcons.VisibilityOffOutlined, stringResource(Res.string.groups_filter_hide)) {
+                    editing = null
+                    actions.setKeywordAction(keyword.term, KeywordAction.HIDE)
+                }
+                OptionRow(GroupIcons.UnfoldMore, stringResource(Res.string.groups_filter_fold)) {
+                    editing = null
+                    actions.setKeywordAction(keyword.term, KeywordAction.FOLD)
+                }
+                HorizontalDivider()
+                val expiries = listOf(Res.string.groups_expire_never, Res.string.groups_expire_day, Res.string.groups_expire_week, Res.string.groups_expire_month)
+                GroupFeedRules.EXPIRIES.zip(expiries).forEach { (duration, label) ->
+                    OptionRow(null, stringResource(label)) {
+                        editing = null
+                        actions.setKeywordExpiry(keyword.term, duration)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun OptionRow(icon: ImageVector?, label: String, onClick: () -> Unit) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (icon != null) {
+            Icon(icon, contentDescription = null)
+            Spacer(Modifier.width(16.dp))
+        }
+        Text(label)
     }
 }
 

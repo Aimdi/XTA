@@ -50,11 +50,13 @@ import com.aimdi.xtanative.ui.plugins.PluginText
 import com.aimdi.xtanative.ui.plugins.PullToReload
 import com.aimdi.xtanative.ui.plugins.ReadingControlsBar
 import com.aimdi.xtanative.ui.plugins.RefreshesOn
+import com.aimdi.xtanative.ui.plugins.RetryRow
 import com.aimdi.xtanative.ui.plugins.ScrollsToTop
 import com.aimdi.xtanative.ui.plugins.ShellMenuButton
 import com.aimdi.xtanative.ui.plugins.ShellStatus
 import com.aimdi.xtanative.ui.plugins.ShellSubtitle
 import com.aimdi.xtanative.ui.plugins.loaded
+import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.problemOf
 import com.aimdi.xtanative.ui.plugins.rememberKept
@@ -164,13 +166,14 @@ private fun SavedPane(app: HnApp, frame: PluginFrame) {
 @Composable
 private fun FollowingPane(app: HnApp, frame: PluginFrame) {
     val kept by app.kept.collectAsState()
-    val reader = rememberKept("hn-following") { scope -> HnFollowingReader(app.client, { app.kept.value.follows }, scope) }
+    val reader = rememberKept("hn-following-page") { scope -> HnFollowingReader(app.client, { app.kept.value.follows }, scope) }
     val state by reader.state.collectAsState()
     val list = rememberLazyListState()
     LaunchedEffect(kept.follows) { reader.refresh() }
     ScrollsToTop(list, frame.toTop)
     RefreshesOn(frame.refresh) { reader.refresh() }
-    val stories = state.value.orEmpty()
+    val stories = state.value?.stories.orEmpty()
+    val failed = state.value?.failed ?: 0
     val error = state.error
     PullToRefreshBox(isRefreshing = state.loading && stories.isNotEmpty(), onRefresh = reader::refresh, modifier = Modifier.fillMaxSize()) {
         PluginReadingColumn(frame.padding, list) { column -> LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = column) {
@@ -185,6 +188,7 @@ private fun FollowingPane(app: HnApp, frame: PluginFrame) {
                         }
                     }
                 }
+                failed > 0 -> item(key = "partly-failed") { RetryRow(pluginPlural(Strings.accounts_failed, failed, failed), reader::refresh) }
             }
             items(stories, key = { "${it.id}" }) { story -> HnStoryRow(app, story) }
         } }

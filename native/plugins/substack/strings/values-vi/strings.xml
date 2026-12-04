@@ -79,6 +79,7 @@
     <string name="no_results">Không có kết quả</string>
     <string name="notes_empty">Hiện không có Notes để hiện</string>
     <string name="notes_intro">Notes công khai trên Substack — không phải feed Following cá nhân. Chạm ghi chú để mở trên site, hoặc theo dõi ấn phẩm.</string>
+    <string name="notes_intro_desktop">Notes công khai trên Substack — không phải feed Following cá nhân. Nhấp vào ghi chú để mở trên site, hoặc theo dõi ấn phẩm.</string>
     <string name="open_in_browser">Mở trong trình duyệt</string>
     <string name="open_pasted_post">Mở bài đã dán</string>
     <string name="opml_empty">Tệp này không có ấn phẩm nào</string>
@@ -86,6 +87,7 @@
     <string name="opml_export_description">Một tệp mà các trình đọc nguồn cấp khác có thể nhập.</string>
     <string name="opml_import">Nhập danh sách theo dõi từ OPML</string>
     <string name="opml_import_description">Theo dõi từng ấn phẩm trong tệp; các ấn phẩm bạn đã theo dõi vẫn giữ nguyên.</string>
+    <string name="opml_import_description_desktop">Theo dõi từng ấn phẩm trong tệp; các ấn phẩm bạn đã theo dõi vẫn giữ nguyên. Bạn cũng có thể thả tệp OPML vào màn hình này.</string>
     <string name="opml_importing">Đang nhập %1$d/%2$d</string>
     <string name="opml_result">Đã thêm: %1$d · Đã theo dõi: %2$d · Thất bại: %3$d</string>
     <string name="order_newest">Mới nhất trước</string>

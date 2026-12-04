@@ -32,6 +32,14 @@ class TikTokRepairsTest {
     }
 
     @Test
+    fun tikTokIsAskedAsACurrentDesktopChrome() {
+        val agent = TikTokRepairs().userAgent
+        val major = Regex("""Chrome/(\d+)\.""").find(agent)?.groupValues?.get(1)?.toInt() ?: 0
+        assertTrue(major >= 157, "a browser years out of date is a bot tell: $agent")
+        assertTrue("Mobile" !in agent && "Windows NT 10.0; Win64; x64" in agent, agent)
+    }
+
+    @Test
     fun everyShippedValueFitsItsKindAndIsDeclaredOnce() {
         TikTokRepairs.SLOTS.forEach { assertTrue(it.kind.fits(it.shipped), it.key) }
         assertEquals(TikTokRepairs.SLOTS.size, TikTokRepairs.SLOTS.map { it.key }.toSet().size)

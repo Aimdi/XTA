@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">الحساب معلق</string>
     <string name="posts_add_to_group">أضف إلى المجموعة</string>
+    <string name="posts_copy_text">نسخ النص</string>
     <string name="posts_article_on_x">مقال على X</string>
     <string name="posts_boosts">Reposts</string>
     <string name="posts_collapse">طي</string>
     <string name="posts_expand">توسيع</string>
-    <string name="posts_hide_all">إخفاء المنشورات</string>
-    <string name="posts_hide_all_description">عدم إظهار منشورات هذا المستخدم في تغذياتك، على هذا الجهاز فقط. يبقى ملفه الشخصي متاحًا للقراءة.</string>
-    <string name="posts_hide_from">إخفاء منشورات @%1$s</string>
     <string name="posts_link_more">منشورات أخرى تشارك هذا الرابط: %1$d</string>
     <string name="posts_community">مجتمع</string>
     <string name="posts_community_notes">ملاحظات المجتمع</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">الإشارات المرجعية</string>
     <string name="posts_filter_broadcasts">البث</string>
     <string name="posts_filter_likes">الإعجابات</string>
+    <string name="posts_filter_own_posts">تغريداته فقط</string>
     <string name="posts_filter_photos">صور</string>
-    <string name="posts_filter_posts">التغريدات</string>
     <string name="posts_filter_reposts">إعادة التغريد</string>
     <string name="posts_filter_videos">مقاطع فيديو</string>
     <string name="posts_filters">المرشحات</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">Off</string>
     <string name="posts_quotes">الاقتباسات</string>
     <string name="posts_replies_missing">تعذر تحميل الردود</string>
+    <string name="posts_no_replies_yet">لا توجد ردود بعد</string>
     <string name="posts_replying_to">يرد على</string>
     <string name="posts_reposted">%1$s أعاد تغريد %2$s</string>
     <string name="posts_reposted_by">أعاد نشره</string>
     <string name="posts_retry">إعادة المحاولة</string>
-    <string name="posts_retweets">إعادة التغريد</string>
     <string name="posts_scroll_to_top">التمرير إلى الأعلى</string>
     <string name="posts_sensitive_always">Always show sensitive media</string>
     <string name="posts_sensitive_show">Show</string>
     <string name="posts_show_additional_replies">عرض المزيد من الردود</string>
-    <string name="posts_show_from">إظهار منشورات @%1$s</string>
     <string name="posts_show_more">انقر لعرض المزيد</string>
     <string name="posts_show_original">عرض المنشور الأصلي</string>
     <string name="posts_sort_most_followers">الأكثر متابعين</string>
@@ -100,6 +97,7 @@
     <string name="posts_verified_organization">مؤسسة موثّقة</string>
     <string name="posts_view_quoted">عرض التغريدة المقتبسة</string>
     <string name="posts_zen_replies">اضغط مطولًا على زر التعليقات لعرض الردود</string>
+    <string name="posts_zen_replies_desktop">انقر بزر الفأرة الأيمن على زر التعليقات لعرض الردود</string>
     <plurals name="posts_views_count">
         <item quantity="zero">%1$s مشاهدة</item>
         <item quantity="one">%1$s مشاهدة</item>
@@ -136,6 +134,15 @@
     <string name="posts_unable_to_load_the_next_page_of_replies">غير قادر على تحميل الصفحة التالية من الردود</string>
     <string name="posts_unable_to_load_who_retweeted">غير قادر على تحميل من أعاد تغريد هذه التغريدة</string>
     <string name="posts_unable_to_load_more_retweets">غير قادر على تحميل المزيد من الأشخاص الذين أعادوا تغريد هذه التغريدة</string>
+    <string name="posts_muted_reason">مكتوم: %1$s</string>
+    <string name="posts_muted_show">إظهار</string>
+    <string name="posts_mute_account">كتم ‎@%1$s</string>
+    <string name="posts_unmute_account">إلغاء كتم ‎@%1$s</string>
+    <string name="posts_mute_word">كتم كلمة…</string>
+    <string name="posts_mute_word_title">كتم كلمة أو عبارة</string>
+    <string name="posts_mute_confirm">كتم</string>
+    <string name="posts_export_markdown">حفظ بتنسيق Markdown…</string>
+    <string name="posts_export_html">حفظ كصفحة قابلة للطباعة…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="zero">%1$d رد مخفي</item>
         <item quantity="one">رد واحد مخفي</item>

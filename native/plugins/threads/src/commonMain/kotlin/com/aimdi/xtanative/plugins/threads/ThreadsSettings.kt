@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -51,6 +52,7 @@ import com.aimdi.xtanative.store.settings.Pref
 import com.aimdi.xtanative.store.settings.ThreadsPrefs
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.plugins.AddToGroupButton
 import com.aimdi.xtanative.ui.plugins.HomeTimelineSwitch
 import com.aimdi.xtanative.ui.plugins.NoticeHost
@@ -90,12 +92,14 @@ internal fun ThreadsSettingsBody(app: ThreadsApp, frame: PluginFrame) {
                 Toggle(Strings.use_session, Strings.use_session_description, settings[ThreadsPrefs.useSessionApis]) { on -> app.update { it.with(ThreadsPrefs.useSessionApis, on) } }
             }
             if (app.direct.isSessionParked) item(key = "parked") { Parked() }
+            app.direct.guestRestingUntil?.let { until -> item(key = "guest-resting") { GuestResting(until) } }
             if (ThreadsSessions.of(settings).hasDirectAuth) item(key = "guard") { Section(Strings.account_guard) { AccountProtection(app) } }
             item(key = "accounts") { Section(Strings.accounts) { Accounts(app) } }
             if (loaded) {
                 item(key = "session") { Section(Strings.session_section) { Session(app) } }
                 item(key = "rsshub") { Section(Strings.instance) { RssHub(app) } }
                 item(key = "xy") { Section(null) { Xy(app) } }
+                item(key = "cache") { Section(null) { CacheSection(app) } }
             }
         }
         NoticeHost(app.notices)
@@ -140,6 +144,19 @@ private fun Toggle(title: PluginText, detail: PluginText, on: Boolean, onChange:
     )
 }
 
+/** That guest reads are resting after a 429, and until when. */
+@Composable
+private fun GuestResting(untilMillis: Long) {
+    val language = currentLanguage()
+    val until = java.time.Instant.ofEpochMilli(untilMillis)
+    ListItem(
+        leadingContent = { Icon(ThreadsIcons.PauseCircle, contentDescription = null, tint = MaterialTheme.colorScheme.error) },
+        headlineContent = { Text(Strings.account_resting_until.get(language, ThreadsFailures.time(until, language))) },
+        supportingContent = { Text(pluginString(Strings.guest_card)) },
+        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+    )
+}
+
 /** A divided section: its title when it has one, then its rows. */
 @Composable
 private fun Section(title: PluginText?, content: @Composable () -> Unit) {
@@ -150,20 +167,80 @@ private fun Section(title: PluginText?, content: @Composable () -> Unit) {
     }
 }
 
-/** The accounts followed here, each to put in the app's groups or remove. */
+/** The accounts followed here: searchable, collapsible, clickable to open profile, plus Add, Import and Copy handles. */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Accounts(app: ThreadsApp) {
     val rows by app.accounts.state.collectAsState()
-    val accounts = ThreadsAccounts.accounts(rows)
+    val settings by app.prefs.collectAsState()
+    val accounts = remember(rows) { ThreadsAccounts.accounts(rows) }
+    val scope = rememberCoroutineScope()
+    val language = currentLanguage()
+    val copy = rememberCopyText()
+    var importing by remember { mutableStateOf(false) }
+    var adding by remember { mutableStateOf(false) }
+    var filter by rememberSaveable { mutableStateOf("") }
+    var showAll by rememberSaveable { mutableStateOf(false) }
+    val filtered = remember(accounts, filter) {
+        val needle = filter.trim().removePrefix("@").lowercase()
+        if (needle.isEmpty()) accounts else accounts.filter { it.handle.lowercase().contains(needle) || it.name.lowercase().contains(needle) }
+    }
+    FlowRow(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        TextButton(onClick = { adding = true }) { Text(pluginString(Strings.add_account)) }
+        if (ThreadsSessions.of(settings).hasCookies) {
+            TextButton(
+                enabled = !importing,
+                onClick = {
+                    importing = true
+                    scope.launch {
+                        val result = try {
+                            val added = app.importFollows()
+                            if (added > 0) Strings.imported_follows.get(language, added) else Strings.imported_follows_none.get(language)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            ThreadsFailures.settings(e).get(language)
+                        }
+                        app.notices.tell(result)
+                        importing = false
+                    }
+                },
+            ) { Text(pluginString(Strings.import_follows)) }
+        }
+        if (accounts.isNotEmpty()) {
+            TextButton(onClick = {
+                copy(accounts.joinToString("\n") { "@" + it.handle })
+                app.notices.tell(Strings.handles_copied.get(language, accounts.size))
+            }) { Text(pluginString(Strings.copy_handles)) }
+        }
+    }
+    if (adding) AddAccountDialog(app) { adding = false }
     if (accounts.isEmpty()) {
         Text(pluginString(Strings.no_accounts), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(16.dp))
         return
     }
+    if (accounts.size >= 8) {
+        OutlinedTextField(
+            value = filter,
+            onValueChange = { filter = it },
+            singleLine = true,
+            placeholder = { Text(pluginString(Strings.filter_following_hint)) },
+            trailingIcon = if (filter.isEmpty()) null else {
+                { IconButton(onClick = { filter = "" }) { Icon(Icons.Filled.Clear, contentDescription = pluginString(Strings.clear)) } }
+            },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+        )
+    }
+    val visible = if (filter.isNotBlank() || showAll || filtered.size <= SETTINGS_ACCOUNTS_PREVIEW) filtered else filtered.take(SETTINGS_ACCOUNTS_PREVIEW)
     var unfollowing by remember { mutableStateOf<String?>(null) }
-    accounts.forEach { account ->
+    if (visible.isEmpty() && filter.isNotBlank()) {
+        Text(pluginString(Strings.no_matching_accounts), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(16.dp))
+    }
+    visible.forEach { account ->
         ListItem(
             leadingContent = { PluginAvatar(account.avatarUrl, account.name, account.handle, 36.dp) },
             headlineContent = { Text("@" + account.handle) },
+            supportingContent = account.name.takeIf { it.isNotBlank() && !it.equals(account.handle, ignoreCase = true) }?.let { name -> { Text(name) } },
             trailingContent = {
                 Row {
                     AddToGroupButton(app.host, account.handle)
@@ -171,9 +248,40 @@ private fun Accounts(app: ThreadsApp) {
                 }
             },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+            modifier = Modifier.clickable { app.openProfile(account.handle) },
         )
     }
+    if (filter.isBlank() && filtered.size > SETTINGS_ACCOUNTS_PREVIEW) {
+        TextButton(onClick = { showAll = !showAll }, modifier = Modifier.padding(horizontal = 8.dp)) {
+            Text(pluginString(if (showAll) Strings.show_less else Strings.show_more))
+        }
+    }
     unfollowing?.let { handle -> UnfollowDialog(handle, onConfirm = { app.unfollow(handle) }) { unfollowing = null } }
+}
+
+private const val SETTINGS_ACCOUNTS_PREVIEW = 10
+
+/** Clears cached feeds and in-memory snapshots so the next refresh loads cleanly without affecting follows, likes or session. */
+@Composable
+private fun CacheSection(app: ThreadsApp) {
+    val scope = rememberCoroutineScope()
+    val language = currentLanguage()
+    var clearing by remember { mutableStateOf(false) }
+    Column(Modifier.padding(horizontal = 16.dp, vertical = 4.dp)) {
+        Text(pluginString(Strings.clear_cache_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        TextButton(
+            enabled = !clearing,
+            onClick = {
+                clearing = true
+                scope.launch {
+                    app.clearCache()
+                    app.notices.tell(Strings.cache_cleared.get(language))
+                    clearing = false
+                }
+            },
+            modifier = Modifier.padding(top = 4.dp),
+        ) { Text(pluginString(Strings.clear_cache)) }
+    }
 }
 
 /**

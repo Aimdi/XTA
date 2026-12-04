@@ -5,6 +5,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -35,8 +36,28 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEvent
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
+import com.aimdi.xtanative.ui.common.RingedFocus
+import com.aimdi.xtanative.ui.common.keyboardFocusRing
+import com.aimdi.xtanative.ui.settings.isDesktop
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +66,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.data.LocalGraph
@@ -66,7 +88,9 @@ import com.aimdi.xtanative.ui.settings.BackgroundPicker
 import com.aimdi.xtanative.ui.settings.SettingsRoutes
 import com.aimdi.xtanative.ui.settings.networkName
 import com.aimdi.xtanative.ui.settings.pluginIds
+import com.aimdi.xtanative.ui.theme.edgeColor
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -97,37 +121,68 @@ fun IntroScreen(onFinished: () -> Unit, onImport: () -> Unit, onOpen: (String) -
     BackHandling(enabled = shown.previous != null) { shown.previous?.let(show) }
     ConfirmCloseOnBack(enabled = shown.previous == null)
 
-    HorizontalPager(pager, Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) { index ->
-        val page = IntroPage.entries[index]
-        IntroFrame(
-            page,
-            onSkip = finish,
-            footer = {
-                Footer(
-                    page,
-                    noAccount = accounts.isEmpty(),
-                    onNext = { page.next?.let(show) ?: finish() },
-                    onSignIn = { onOpen(SettingsRoutes.SIGN_IN) },
-                    onImport = onImport,
-                    onFinish = finish,
-                )
-            },
-        ) { CardOf(page, settings, accounts.map { it.screenName.orEmpty() }, change, onOpen) }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val primary = remember { FocusRequester() }
+    // On the desktop the keys have a place from the start: Enter goes on, the arrows turn the cards.
+    if (isDesktop) LaunchedEffect(Unit) { runCatching { primary.requestFocus() } }
+    BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
+        val column = IntroLayout.columnWidth(maxWidth.value).dp
+        val drawing = IntroLayout.drawingHeight(maxWidth.value, maxHeight.value).dp
+        Column(
+            Modifier.fillMaxSize().safeDrawingPadding()
+                .onKeyEvent { event -> event.type == KeyEventType.KeyDown && turnByKey(event, IntroPage.entries[pager.targetPage], rtl, show) },
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 6.dp), horizontalArrangement = Arrangement.End) {
+                if (shown != IntroPage.SOURCES) IntroTextButton(stringResource(Res.string.intro_skip), onClick = finish)
+            }
+            HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { index ->
+                val page = IntroPage.entries[index]
+                CompositionLocalProvider(LocalDrawingHeight provides drawing) {
+                    IntroCard(column) { CardOf(page, settings, accounts.map { it.screenName.orEmpty() }, change, onOpen) }
+                }
+            }
+            // Under the cards rather than on each, so the button the keys are on stays theirs as the cards turn.
+            Footer(
+                shown,
+                column,
+                noAccount = accounts.isEmpty(),
+                primary = primary,
+                onNext = { shown.next?.let(show) ?: finish() },
+                onSignIn = { onOpen(SettingsRoutes.SIGN_IN) },
+                onImport = onImport,
+                onFinish = finish,
+            )
+        }
     }
 }
 
-/** One card's page, as XTA's IntroPageFrame lays it out: Skip, the card scrolling when it must, and its buttons under it. */
+/** An unmodified ← or → turning to the card it points to from [from]: true when it did. */
+private fun turnByKey(event: KeyEvent, from: IntroPage, rtl: Boolean, show: (IntroPage) -> Unit): Boolean {
+    if (event.isCtrlPressed || event.isAltPressed || event.isShiftPressed || event.isMetaPressed) return false
+    val towardsRight = when (event.key) {
+        Key.DirectionRight -> true
+        Key.DirectionLeft -> false
+        else -> return false
+    }
+    IntroKeys.turned(from, towardsRight, rtl)?.let(show)
+    return true
+}
+
+/**
+ * One card, as XTA's IntroPageFrame lays it out, scrolling when it must; in
+ * the middle of the room it has, [column] wide at most.
+ */
 @Composable
-private fun IntroFrame(page: IntroPage, onSkip: () -> Unit, footer: @Composable () -> Unit, card: @Composable () -> Unit) {
-    Column(Modifier.fillMaxSize().safeDrawingPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).padding(horizontal = 8.dp), horizontalArrangement = Arrangement.End) {
-            if (page != IntroPage.SOURCES) TextButton(onClick = onSkip) { Text(stringResource(Res.string.intro_skip)) }
+private fun IntroCard(column: Dp, card: @Composable () -> Unit) {
+    BoxWithConstraints(Modifier.fillMaxSize()) {
+        val room = maxHeight
+        Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(
+                Modifier.heightIn(min = room).widthIn(max = column).fillMaxWidth().padding(horizontal = 24.dp, vertical = 8.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp, Alignment.CenterVertically),
+            ) { card() }
         }
-        Column(
-            Modifier.weight(1f).widthIn(max = 560.dp).fillMaxWidth().verticalScroll(rememberScrollState()).padding(horizontal = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(16.dp),
-        ) { card() }
-        footer()
     }
 }
 
@@ -139,12 +194,12 @@ private fun CardOf(page: IntroPage, settings: Settings, accounts: List<String>, 
         }
         IntroPage.DEVICE -> Card(
             stringResource(Res.string.intro_device_title),
-            stringResource(Res.string.intro_device_body),
+            stringResource(IntroWording.deviceBody),
             stringResource(Res.string.intro_device_footnote),
         ) { PhoneIllustration() }
         IntroPage.APPEARANCE -> Card(
             stringResource(Res.string.intro_appearance_title),
-            stringResource(Res.string.intro_appearance_body),
+            stringResource(IntroWording.appearanceBody),
             label = stringResource(Res.string.intro_looks),
         ) {
             Column(Modifier.fillMaxWidth()) {
@@ -281,7 +336,7 @@ private fun Tile(
     val colors = MaterialTheme.colorScheme
     Box(
         Modifier.size(width = 100.dp, height = 72.dp).clip(shape)
-            .border(1.dp, if (selected && !fixed) colors.primary else colors.outlineVariant, shape)
+            .border(1.dp, if (selected && !fixed) colors.primary else edgeColor(), shape)
             .clickable(enabled = !fixed && !busy, onClick = onClick)
             .padding(6.dp),
         contentAlignment = Alignment.Center,
@@ -304,19 +359,58 @@ private fun Tile(
     }
 }
 
-/** The page indicator and the card's buttons, pinned under the card: on the account card, XTA's Add account, Not now and Import backup. */
+/**
+ * The page indicator and the card's buttons, pinned under the cards: on the
+ * account card, XTA's Add account, Not now and Import backup. The first
+ * button is always the same one, Next, Add account or Start reading, so the
+ * keyboard's focus ([primary]) stays on it from card to card.
+ */
 @Composable
-private fun Footer(page: IntroPage, noAccount: Boolean, onNext: () -> Unit, onSignIn: () -> Unit, onImport: () -> Unit, onFinish: () -> Unit) {
-    Column(Modifier.widthIn(max = 560.dp).fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+private fun Footer(
+    page: IntroPage,
+    column: Dp,
+    noAccount: Boolean,
+    primary: FocusRequester,
+    onNext: () -> Unit,
+    onSignIn: () -> Unit,
+    onImport: () -> Unit,
+    onFinish: () -> Unit,
+) {
+    val signIn = page == IntroPage.ACCOUNT && noAccount
+    val (label, action) = when {
+        page == IntroPage.SOURCES -> stringResource(Res.string.intro_start_reading) to onFinish
+        signIn -> stringResource(Res.string.signin_add_account) to onSignIn
+        else -> stringResource(Res.string.intro_next) to onNext
+    }
+    Column(Modifier.widthIn(max = column).fillMaxWidth().padding(horizontal = 24.dp, vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         PageIndicator(page.ordinal, IntroPage.entries.size)
-        when {
-            page == IntroPage.SOURCES -> Button(onClick = onFinish, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.intro_start_reading)) }
-            page == IntroPage.ACCOUNT && noAccount -> {
-                Button(onClick = onSignIn, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.signin_add_account)) }
-                TextButton(onClick = onNext, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.intro_not_now)) }
-                TextButton(onClick = onImport, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.settings_import_backup)) }
-            }
-            else -> Button(onClick = onNext, modifier = Modifier.fillMaxWidth()) { Text(stringResource(Res.string.intro_next)) }
+        RingedFocus {
+            Button(onClick = action, modifier = Modifier.fillMaxWidth().focusRequester(primary).keyboardFocusRing(outset = RING_GAP)) { Text(label) }
+        }
+        if (signIn) {
+            IntroTextButton(stringResource(Res.string.intro_not_now), Modifier.fillMaxWidth(), onNext)
+            IntroTextButton(stringResource(Res.string.settings_import_backup), Modifier.fillMaxWidth(), onImport)
         }
     }
+}
+
+/** A text button whose keyboard focus is a ring round it, as the app's other buttons show it, not a pale fill. */
+@Composable
+private fun IntroTextButton(text: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+    RingedFocus {
+        TextButton(onClick = onClick, modifier = modifier.keyboardFocusRing(outset = RING_GAP)) { Text(text) }
+    }
+}
+
+/** How far outside a button its keyboard ring is drawn. */
+private val RING_GAP = 3.dp
+
+/** The intro's words that name the device: this computer on the desktop, this phone on Android. */
+internal object IntroWording {
+    val deviceBody = pick(Res.string.intro_device_body, Res.string.intro_device_body_desktop)
+    val appearanceBody = pick(Res.string.intro_appearance_body, Res.string.intro_appearance_body_desktop)
+    val phonePicture = pick(Res.string.intro_illustration_phone, Res.string.intro_illustration_phone_desktop)
+    val flowPicture = pick(Res.string.intro_illustration_flow, Res.string.intro_illustration_flow_desktop)
+
+    private fun pick(phone: StringResource, desktop: StringResource) = if (isDesktop) desktop else phone
 }

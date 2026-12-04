@@ -28,6 +28,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
@@ -49,11 +50,15 @@ import com.aimdi.xtanative.ui.StartSteps
 import com.aimdi.xtanative.ui.article.ArticlePreviewCard
 import com.aimdi.xtanative.ui.common.Avatar
 import com.aimdi.xtanative.ui.common.Hairline
+import com.aimdi.xtanative.ui.common.RingedFocus
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.UnringedFocus
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.agoText
+import com.aimdi.xtanative.ui.common.keyboardFocusRing
 import com.aimdi.xtanative.ui.common.fullTimeText
 import com.aimdi.xtanative.ui.common.onSecondaryClick
+import com.aimdi.xtanative.ui.common.rememberBehindIndication
 import com.aimdi.xtanative.ui.common.rememberSwitchedHaptics
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.groups_open_profile
@@ -70,6 +75,7 @@ import com.aimdi.xtanative.ui.generated.resources.posts_subscribers_only_of_auth
 import com.aimdi.xtanative.ui.generated.resources.posts_thread
 import com.aimdi.xtanative.ui.generated.resources.posts_unavailable
 import com.aimdi.xtanative.ui.generated.resources.posts_view_quoted
+import com.aimdi.xtanative.ui.common.pressKeepsPlace
 import com.aimdi.xtanative.ui.generated.resources.saved_like
 import com.aimdi.xtanative.ui.generated.resources.saved_save_here
 import com.aimdi.xtanative.ui.generated.resources.saved_unlike
@@ -79,6 +85,7 @@ import com.aimdi.xtanative.ui.media.LiveRooms
 import com.aimdi.xtanative.ui.media.LocalLivePlayer
 import com.aimdi.xtanative.ui.saved.KeepNotices
 import com.aimdi.xtanative.ui.saved.LocalKeeper
+import com.aimdi.xtanative.ui.theme.LocalDesignStyle
 import com.aimdi.xtanative.ui.saved.likedHere
 import com.aimdi.xtanative.ui.saved.savedHere
 import org.jetbrains.compose.resources.stringResource
@@ -115,8 +122,19 @@ val LocalCashtagSheet = staticCompositionLocalOf<((symbol: String) -> Unit)?> { 
 @Suppress("UNUSED_PARAMETER")
 @Composable
 fun ThreadRows(thread: XThread, actions: PostActions, pinnedIds: Set<String> = emptySet(), playing: Boolean = false) {
+    // The app-wide mute list folds a thread behind why, wherever it is drawn ([Mutes]).
+    val mutes = muteList()
+    val scope = postScope()
+    val reason = remember(thread, mutes, scope.focalId, scope.profileScreenName) { Mutes.reason(mutes, thread, scope) }
+    if (reason != null) MutedFold(thread.id, reason) { ThreadPosts(thread, actions, pinnedIds) } else ThreadPosts(thread, actions, pinnedIds)
+}
+
+/** [ThreadRows]' posts, the gaps X left in it and the line under them. */
+@Composable
+private fun ThreadPosts(thread: XThread, actions: PostActions, pinnedIds: Set<String>) {
     val threaded = thread.posts.size > 1
-    Column(Modifier.fillMaxWidth()) {
+    // A post's menu saves the whole thread it is drawn in ([LocalShownThread]).
+    CompositionLocalProvider(LocalShownThread provides thread.takeIf { threaded }) { Column(Modifier.fillMaxWidth()) {
         thread.posts.forEachIndexed { index, post ->
             PostCard(
                 post,
@@ -137,10 +155,17 @@ fun ThreadRows(thread: XThread, actions: PostActions, pinnedIds: Set<String> = e
             )
         }
         Hairline()
-    }
+    } }
 }
 
+/** The thread of more than one post a card is drawn in by [ThreadRows], which "Save as Markdown…" saves whole; null for a post alone. */
+internal val LocalShownThread = staticCompositionLocalOf<XThread?> { null }
+
 private val AvatarSize = PostGeometry.AVATAR_SIZE.dp
+
+/** How far inside the avatar's 48 dp target its keyboard ring is drawn: just off the picture's rim. */
+private val AvatarRingGap = 1.dp
+
 private val RailStart = PostGeometry.AVATAR_START.dp
 
 /** How far a post's media row runs past its column: the post's own margin, to the screen's edge. */
@@ -178,18 +203,23 @@ fun PostCard(
     var menu by rememberSaveable(shown.id) { mutableStateOf(false) }
     // Opened from the keyboard: at the post, not at the pointer.
     var menuAtPost by remember(shown.id) { mutableStateOf(false) }
-    val keys = rememberPostKeys(post, actions) {
+    val keys = rememberPostKeys(post, actions, translation = translation) {
         menuAtPost = true
         menu = true
     }
     // Ctrl+click and a middle click open the post in a window of its own, on the desktop.
-    val windows = LocalPostWindows.current
-    val inWindow = windows?.let { open -> { open(shown.id) } }
+    val windows = LocalWindowOpens.current
+    val inWindow = windows?.let { open -> { open.post(shown.id) } }
     val presses = remember { CardPresses() }
+    // The author's picture the same way, to their profile.
+    val authorPresses = remember { CardPresses() }
+    val authorInWindow = windows?.let { open -> { open.profile(shown.author.screenName, shown.author.id) } }
+    val openAuthor = {
+        if (authorPresses.take() == PostPress.TAP_IN_WINDOW && authorInWindow != null) authorInWindow() else actions.openUser(shown.author.screenName, shown.author.id)
+    }
     // In an opened post's threaded replies, a press on the rail collapses the branch.
     val collapse = LocalBranchCollapse.current
     val showsAuthor = PostView.showsAuthor(shown, scope.prefs, scope.profileScreenName)
-    val openAuthor = { actions.openUser(shown.author.screenName, shown.author.id) }
     val openMenu = {
         menuAtPost = false
         menu = true
@@ -200,13 +230,14 @@ fun PostCard(
     Column(
         modifier
             .fillMaxWidth()
-            .keyedPost(keys)
+            .keyedPost(keys, shown.id)
             .onSecondaryClick {
                 menuAtPost = false
                 menu = true
             }
             .recordedIn(picture)
             .opensInWindow(inWindow, presses)
+            .pressKeepsPlace()
             .opening(
                 rememberDoubleTapLike(shown, scope.prefs, actions),
                 menu = openMenu,
@@ -214,6 +245,8 @@ fun PostCard(
             ) {
                 if (presses.take() == PostPress.TAP_IN_WINDOW && inWindow != null) inWindow() else actions.openPost(shown.id)
             }
+            // Dragged with the mouse, the card hands out its address, and a Saved folder's chip takes the post ([dragsPost]).
+            .dragsPost(post, PostView.url(post, scope.prefs))
             .collapsesBranch(collapse)
             .semantics { customActions = spoken }
             .drawBehind {
@@ -228,29 +261,37 @@ fun PostCard(
                     collapse != null -> drawLine(railColor, Offset(x, below + 4.dp.toPx()), Offset(x, size.height - 12.dp.toPx()), width)
                 }
             }
-            .padding(start = RailStart, top = PostGeometry.COLUMN_TOP.dp, bottom = if (continues) 4.dp else 12.dp),
+            .padding(
+                start = RailStart,
+                top = LocalDesignStyle.current.postTopPadding,
+                bottom = if (continues) 4.dp else LocalDesignStyle.current.postBottomPadding,
+            ),
     ) {
         Column(Modifier.padding(end = PostGeometry.END_PADDING.dp)) { ContextLines(post, actions, pinned, firstOfThread) }
         Row {
             // The avatar in its 48 dp target, which opens the author as the avatar does.
             val inset = PostGeometry.AVATAR_TARGET_INSET.dp
+            // The keyboard's focus as the accent's ring just off the picture's rim, not as a grey halo round it.
             val openProfile = stringResource(Res.string.groups_open_profile)
-            Box(
-                Modifier
-                    .offset(-inset, -inset)
-                    .size(PostGeometry.TOUCH_TARGET.dp)
-                    // An unbounded ripple, not a clip: a clip would cut the follow badge on the avatar's rim.
-                    .clickable(
-                        interactionSource = null,
-                        indication = ripple(bounded = false, radius = (PostGeometry.TOUCH_TARGET / 2).dp),
-                        enabled = showsAuthor,
-                        role = Role.Button,
-                        onClick = openAuthor,
-                    )
-                    // Said once: the picture inside opens the same profile, and is left out for a screen reader.
-                    .semantics { if (showsAuthor) contentDescription = openProfile else hideFromAccessibility() },
-                contentAlignment = Alignment.Center,
-            ) { PostAvatar(shown, scope, actions, AvatarSize, spoken = false) }
+            RingedFocus {
+                Box(
+                    Modifier
+                        .offset(-inset, -inset)
+                        .size(PostGeometry.TOUCH_TARGET.dp)
+                        .keyboardFocusRing(outset = -AvatarRingGap)
+                        .opensInWindow(authorInWindow.takeIf { showsAuthor }, authorPresses)
+                        // An unbounded ripple, not a clip: a clip would cut the follow badge on the avatar's rim.
+                        .clickable(
+                            interactionSource = null,
+                            indication = ripple(bounded = false, radius = (PostGeometry.TOUCH_TARGET / 2).dp),
+                            enabled = showsAuthor,
+                            role = Role.Button,
+                        ) { openAuthor() }
+                        // Said once: the picture inside opens the same profile, and is left out for a screen reader.
+                        .semantics { if (showsAuthor) contentDescription = openProfile else hideFromAccessibility() },
+                    contentAlignment = Alignment.Center,
+                ) { UnringedFocus { PostAvatar(shown, scope, actions, AvatarSize, inTarget = true, onOpen = openAuthor, spoken = false) } }
+            }
             Spacer(Modifier.width((PostGeometry.COLUMN_START - PostGeometry.AVATAR_START - PostGeometry.TOUCH_TARGET).dp))
             val buttons = if (translation != null) 2 else 1
             Box(Modifier.weight(1f)) {
@@ -290,8 +331,12 @@ fun PostCard(
  * [menuLabel] names the long press for a screen reader.
  */
 @OptIn(ExperimentalFoundationApi::class)
-internal fun Modifier.opening(like: (() -> Unit)?, menu: () -> Unit, menuLabel: String? = null, open: () -> Unit): Modifier =
-    combinedClickable(onDoubleClick = like, onLongClickLabel = menuLabel, onLongClick = menu, onClick = open)
+@Composable
+internal fun Modifier.opening(like: (() -> Unit)?, menu: () -> Unit, menuLabel: String? = null, open: () -> Unit): Modifier {
+    // Lit behind the post, so its pictures and videos keep their colours under the pointer.
+    val wash = rememberBehindIndication()
+    return combinedClickable(interactionSource = null, indication = wash, onDoubleClick = like, onLongClickLabel = menuLabel, onLongClick = menu, onClick = open)
+}
 
 /**
  * What a screen reader offers on [post]'s card, in [CardSpoken]'s order: the
@@ -352,9 +397,12 @@ internal fun rememberDoubleTapLike(post: XPost, prefs: PostPrefs, actions: PostA
     return like.takeIf { prefs.doubleTapLike }
 }
 
+/** The community whose own page the cards are on, if they are: they leave out its line ([PostView.inCommunityPage]). */
+internal val LocalCommunityPage = staticCompositionLocalOf<String?> { null }
+
 @Composable
 private fun ContextLines(post: XPost, actions: PostActions, pinned: Boolean, firstOfThread: Boolean) {
-    PostView.contextLines(post, pinned, firstOfThread, quoted = false).forEach { line ->
+    PostView.inCommunityPage(PostView.contextLines(post, pinned, firstOfThread, quoted = false), LocalCommunityPage.current).forEach { line ->
         when (line) {
             is ContextLine.Reposted -> ContextRow(XIcons.Repost, stringResource(Res.string.posts_reposted, line.by.name, agoText(post.createdAt))) {
                 actions.openUser(line.by.screenName, line.by.id)
@@ -366,21 +414,27 @@ private fun ContextLines(post: XPost, actions: PostActions, pinned: Boolean, fir
     }
 }
 
-/** The author's picture, opening the profile, with the author's card where the pointer rests on it; a plain face in non-confirmation-bias mode; XTA's follow badge on it. */
+/**
+ * The author's picture, opening the profile, with the author's card where the pointer rests on it; a plain face in non-confirmation-bias mode; XTA's follow badge on it.
+ * [inTarget] where a 48 dp target round it opens the author too: that target is Tab's stop, not the picture again.
+ * [onOpen], where given, opens the author in place of a plain tap: the target round it, which opens them in a window of its own on a Ctrl+click.
+ * [spoken] false where that target says the profile to a screen reader already.
+ */
 @Composable
-internal fun PostAvatar(post: XPost, scope: PostScope, actions: PostActions, size: Dp, spoken: Boolean = true) {
+internal fun PostAvatar(post: XPost, scope: PostScope, actions: PostActions, size: Dp, inTarget: Boolean = false, onOpen: (() -> Unit)? = null, spoken: Boolean = true) {
     if (!PostView.showsAuthor(post, scope.prefs, scope.profileScreenName)) {
         Icon(Icons.Filled.AccountCircle, null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(size))
         return
     }
-    val open = { actions.openUser(post.author.screenName, post.author.id) }
+    val open = onOpen ?: { actions.openUser(post.author.screenName, post.author.id) }
     // Where the target around the picture says it already ([spoken] false), the picture is not said again.
     val heard = if (spoken) Modifier else Modifier.semantics { hideFromAccessibility() }
+    val picture = (if (inTarget) Modifier.focusProperties { canFocus = false } else Modifier).then(heard)
     AuthorHoverCard(post.author, post.author.largeAvatarUrl, open) {
         if (scope.prefs.followBadge) {
-            FollowBadge(post.author, size) { Avatar(post.author.largeAvatarUrl, size, heard, onClick = open) }
+            FollowBadge(post.author, size) { Avatar(post.author.largeAvatarUrl, size, picture, onClick = open) }
         } else {
-            Avatar(post.author.largeAvatarUrl, size, heard, onClick = open)
+            Avatar(post.author.largeAvatarUrl, size, picture, onClick = open)
         }
     }
 }
@@ -438,8 +492,12 @@ internal fun PostAttachments(shown: XPost, scope: PostScope, actions: PostAction
                 { index -> actions.openMedia(shown.id, index) },
                 Modifier.padding(top = gap),
                 post = shown,
+                username = shown.author.screenName,
+                postId = shown.id,
                 start = startMedia,
                 bleed = if (quoted) 0.dp else MediaBleed,
+                // The post opened shows its picture whole; in a feed a tall one is cut to 4:5.
+                tallCapped = scope.focalId != shown.id,
             )
         }
         if (shown.sensitive) SensitiveGate(scope.sensitive, modifier = Modifier.padding(top = gap)) { media() } else media()

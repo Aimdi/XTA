@@ -189,10 +189,10 @@ object ThreadsParser {
         val url = when {
             rawUrl.isNotEmpty() -> ThreadsLinks.unwrapOutbound(rawUrl)
             display == null -> ""
-            display.startsWith("http") -> display
+            display.startsWith("https://", ignoreCase = true) || display.startsWith("http://", ignoreCase = true) -> display
             else -> "https://$display"
         }
-        if (url.isEmpty()) return null
+        if (url.isEmpty() || (!url.startsWith("https://", ignoreCase = true) && !url.startsWith("http://", ignoreCase = true))) return null
         return ThreadsLinkCard(
             url = url,
             title = title,
@@ -220,7 +220,7 @@ object ThreadsParser {
             followerCount = user["follower_count"].integer ?: 0,
             followingCount = user["following_count"].integer ?: 0,
             mediaCount = user["media_count"].integer ?: 0,
-            externalUrl = user["external_url"].string?.trim()?.ifEmpty { null },
+            externalUrl = user["external_url"].string?.trim()?.ifEmpty { null }?.let(ThreadsLinks::unwrapOutbound),
             hdPictureUrl = hdPicture(user),
             pictureSizes = pictureSizes(user),
             facts = ThreadsProfileFacts(
@@ -266,7 +266,8 @@ object ThreadsParser {
         val read = ThreadsPostFactsReader.of(post)
         // A quote of a post Threads no longer shows is drawn as such; one level down there is no box to draw it in.
         val facts = if (withQuote && quoted == null) read else read.copy(quoteUnavailable = false)
-        val shows = text.isNotEmpty() || fragments.any { it.isSticker } || media.isNotEmpty() || linkCard != null || quoted != null || facts.quoteUnavailable
+        val shows = text.isNotEmpty() || fragments.any { it.isSticker } || media.isNotEmpty() || linkCard != null || quoted != null ||
+            facts.quoteUnavailable || facts.music != null || facts.poll != null || facts.attachment != null
         if (handle.isEmpty() || !shows) return null
         val code = post["code"].string
         val id = idOf(post["pk"]) ?: post["id"].string ?: code
@@ -313,7 +314,8 @@ object ThreadsParser {
 
     private fun linkTarget(uri: String?): String? {
         val value = uri?.trim()?.ifEmpty { null } ?: return null
-        return ThreadsLinks.unwrapOutbound(value).takeIf(ThreadsLinks::hasScheme)
+        val target = ThreadsLinks.unwrapOutbound(value)
+        return target.takeIf { it.startsWith("https://", ignoreCase = true) || it.startsWith("http://", ignoreCase = true) }
     }
 
     private fun tagTarget(tag: J, text: String): String? =

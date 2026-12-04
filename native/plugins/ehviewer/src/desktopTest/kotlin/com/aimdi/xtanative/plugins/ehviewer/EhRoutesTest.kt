@@ -39,6 +39,14 @@ class EhRoutesTest {
     }
 
     @Test
+    fun aBanWithAnEndSaysUntilWhenInTheReadersClock() {
+        val until = java.time.ZonedDateTime.of(2026, 11, 28, 14, 5, 0, 0, java.time.ZoneOffset.UTC).toInstant().toEpochMilli()
+        val text = EhText.describe(EhException(EhErrorKind.BANNED, "banned", until), "en", java.time.ZoneOffset.UTC)
+        assertEquals(Strings.error_ban_until.get("en", "2:05\u202fPM").replace('\u202f', ' '), text.replace('\u202f', ' '))
+        assertEquals(Strings.error_ban.get("en"), EhText.describe(EhException(EhErrorKind.BANNED, "banned"), "en"))
+    }
+
+    @Test
     fun sizesBadgesAndStarsAreWrittenAsXtaWritesThem() {
         assertEquals("512 B", EhFormats.size(512))
         assertEquals("1.0 kB", EhFormats.size(1024))

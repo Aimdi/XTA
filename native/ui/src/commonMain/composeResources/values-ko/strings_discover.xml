@@ -70,7 +70,7 @@
     <string name="discover_community_created">%1$s에 생성됨</string>
     <string name="discover_community_members">멤버</string>
     <plurals name="discover_member_count">
-        <item quantity="other">멤버 %1$d명</item>
+        <item quantity="other">멤버 %1$s명</item>
     </plurals>
     <string name="discover_list_import_title">X 리스트를 그룹으로 가져오기</string>
     <string name="discover_list_import_intro">X 리스트를 구독 그룹으로 가져오려면 아래에 리스트 링크 또는 ID를 입력하세요</string>
@@ -91,9 +91,12 @@
     <string name="discover_antenna_exclude">제외할 단어</string>
     <string name="discover_antenna_scope_search">전체 검색</string>
     <string name="discover_antenna_scope_following">팔로우하는 계정만</string>
+    <string name="discover_antenna_about">안테나는 X에서 고른 단어를 지켜보고 그 단어가 들어간 최신 게시물을 모읍니다.</string>
+    <string name="discover_antenna_terms_hint">단어는 쉼표로 구분하세요. 포함할 단어 중 하나가 있고 제외할 단어가 없는 게시물이 표시됩니다.</string>
     <string name="discover_are_you_sure">확실합니까?</string>
     <string name="discover_show_menu">메뉴 표시</string>
     <string name="discover_no_posts_match">검색과 일치하는 게시물이 없습니다</string>
     <string name="discover_trends_unable">%1$s의 트렌드를 불러올 수 없습니다</string>
+    <string name="discover_trends_worldwide">전 세계</string>
     <string name="discover_trends_none">반환된 트렌드가 없습니다. 예상치 못한 일입니다! 가능하다면 버그로 보고해 주세요.</string>
 </resources>

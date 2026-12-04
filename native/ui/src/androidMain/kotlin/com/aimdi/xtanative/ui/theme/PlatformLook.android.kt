@@ -39,3 +39,9 @@ internal actual fun systemAccent(): Long? {
         runCatching { context.getColor(android.R.color.system_accent1_400).toLong() and 0xFFFFFFFFL or 0xFF000000L }.getOrNull()
     }
 }
+
+@Composable
+internal actual fun systemHighContrast(): Boolean = false
+
+@Composable
+internal actual fun keyboardFocusShown(): Boolean = true

@@ -3,6 +3,7 @@
 <resources>
     <string name="settings_avatar_title">El teu avatar</string>
     <string name="settings_avatar_change">Toqueu per canviar la imatge de dalt a l’esquerra</string>
+    <string name="settings_avatar_change_desktop">Feu clic per canviar la imatge de dalt a l’esquerra</string>
     <string name="settings_avatar_description">Imatge a dalt a l’esquerra i al calaix — es queda en aquest dispositiu</string>
     <string name="settings_avatar_choose">Tria del dispositiu</string>
     <string name="settings_avatar_from_account">Fes servir la foto de perfil d’X</string>
@@ -10,4 +11,22 @@
     <string name="settings_avatar_clear">Fes servir el monograma</string>
     <string name="settings_diagnostics_recent_reads">Operacions de lectura recents</string>
     <string name="settings_diagnostics_sign_in_broken">Sembla que la sessió ja no és vàlida; es reprendrà a les %1$s</string>
+    <string name="settings_diagnostics_locked">Sembla que el compte està bloquejat a X, en pausa fins a %1$s</string>
+    <string name="settings_diagnostics_paused">X ha considerat automatitzades les sol·licituds, en pausa fins a %1$s</string>
+    <string name="home_notice_signed_out">Sembla que %1$s ha tancat la sessió: torna a iniciar-la</string>
+    <string name="home_notice_reads_paused">X ha considerat automatitzades les sol·licituds: la lectura d’X està en pausa fins a %1$s</string>
+    <string name="account_requests_only">Amagat dels canals · usat per a peticions</string>
+    <string name="home_notice_locked">%1$s sembla bloquejat a X — comprova-ho a X o espera</string>
+    <string name="account_recheck_pending">Esperant una nova comprovació — torna-ho a provar ara</string>
+    <string name="account_summary_pool">%1$d comptes · %2$d actius</string>
+    <string name="account_summary_attention">%1$d necessiten atenció</string>
+    <string name="account_summary_rate_limited">%1$d limitats</string>
+    <string name="account_retry_all">Torna a provar-los tots</string>
+    <string name="account_resign_in">Inicia sessió de nou</string>
+    <string name="account_filter_all">Tots</string>
+    <string name="account_filter_attention">Atenció</string>
+    <string name="account_filter_in_feeds">Als fils</string>
+    <string name="account_filter_hidden">Ocults</string>
+    <string name="account_search_hint">Filtra comptes</string>
+    <string name="account_rate_limited_until">Limitat (%1$d) fins a %2$s</string>
 </resources>

@@ -81,10 +81,25 @@ object XSignIn {
         return XAccount(ct0, screenName, headers)
     }
 
-    /** [session] holding [account]: in place of the session of the same id, signed in again, else after the others. */
+    /** Whether [existing] represents the same signed-in account as [incoming] (same ct0 id, or same non-blank handle). */
+    private fun sameAccount(existing: XAccount, incoming: XAccount): Boolean =
+        existing.id == incoming.id ||
+            (!incoming.screenName.isNullOrBlank() && existing.screenName.equals(incoming.screenName, ignoreCase = true))
+
+    /** The id of an existing entry in [session] that [account] replaces when its `ct0` rotated; null otherwise. */
+    fun replacedId(session: Session, account: XAccount): String? =
+        session.accounts.firstOrNull { sameAccount(it, account) }?.id?.takeIf { it != account.id }
+
+    /** [session] holding [account]: in place of the session of the same id or handle, signed in again, else after the others. */
     fun signedIn(session: Session, account: XAccount): Session =
-        if (session.accounts.any { it.id == account.id }) {
-            session.copy(accounts = session.accounts.map { if (it.id == account.id) account else it })
+        if (session.accounts.any { sameAccount(it, account) }) {
+            var placed = false
+            val updated = session.accounts.mapNotNull { existing ->
+                if (!sameAccount(existing, account)) existing
+                else if (!placed) account.also { placed = true }
+                else null
+            }
+            session.copy(accounts = updated)
         } else {
             session.copy(accounts = session.accounts + account)
         }

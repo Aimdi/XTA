@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">Pro tebe</string>
     <string name="home_search_in">Hledat v %1$s</string>
     <string name="home_open_menu">Otevřít navigační nabídku</string>
     <string name="home_add_timeline">Přidat timeline</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Stahování</string>
     <string name="home_antennas">Antény</string>
     <string name="home_deck">Sloupce</string>
-    <string name="home_deck_empty">Připněte skupiny a uvidíte je na širokém displeji vedle sebe</string>
+    <string name="home_deck_empty">Přidejte sloupce a uvidíte své kanály a skupiny na širokém displeji vedle sebe</string>
     <string name="home_deck_add">Přidat sloupec</string>
     <string name="home_deck_move_left">Posunout doleva</string>
     <string name="home_deck_move_right">Posunout doprava</string>
@@ -53,6 +54,7 @@
     <string name="home_filter_accounts_explained">Vypněte náhradní účty, které držíte jen kvůli limitům. Pro vás sloučí časové osy zapnutých účtů; Sledování dál používá místní odběry, ale při načítání přeskočí vypnuté. Komentáře a profily můžou v případě potřeby použít kterýkoli účet.</string>
     <string name="home_filter_groups_explained">Vypněte skupinu, aby se její členové skryli ze Sledování. Karta skupiny zůstane. Jejich příspěvky zmizí i z Pro vás.</string>
     <string name="home_filter_only_hint">Dlouhým stisknutím položky necháte zapnutou jen ji.</string>
+    <string name="home_filter_only_hint_desktop">Kliknutím pravým tlačítkem na položku necháte zapnutou jen ji.</string>
     <string name="home_filter_keep_one">Alespoň jeden účet musí zůstat zapnutý</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">Vše</string>
@@ -90,4 +92,24 @@
     <string name="home_plugin_settings">Nastavení %1$s</string>
     <string name="home_switch_account">Přepnout účet</string>
     <string name="home_unread_count">Nepřečteno: %1$d</string>
+    <string name="home_mark_all_read">Označit vše jako přečtené</string>
+    <string name="home_deck_width_same">Stejná jako ostatní sloupce</string>
+    <string name="home_deck_show_unread">Zobrazit počet nepřečtených</string>
+    <string name="home_deck_profile">Příspěvky účtu</string>
+    <string name="home_deck_add_to">Přidat do sloupců</string>
+    <string name="home_deck_show_in">Zobrazit ve sloupcích</string>
+    <string name="home_deck_added">Přidáno do sloupců</string>
+    <string name="home_deck_layouts">Rozvržení</string>
+    <string name="home_deck_layout_save">Uložit aktuální rozvržení</string>
+    <string name="home_deck_layout_update">Aktualizovat „%1$s“</string>
+    <string name="home_deck_layout_name">Název rozvržení</string>
+    <string name="home_deck_layout_saved">Rozvržení uloženo: %1$s</string>
+    <string name="home_deck_layout_loaded">Rozvržení načteno: %1$s</string>
+    <string name="home_deck_layout_empty">Zatím žádná uložená rozvržení</string>
+    <string name="home_deck_refresh_all">Obnovit všechny sloupce</string>
+    <string name="home_deck_scroll_top_all">Posunout vše nahoru</string>
+    <string name="home_deck_auto_refresh">Automatické obnovení</string>
+    <string name="home_deck_auto_refresh_off">Vyp.</string>
+    <string name="home_deck_auto_refresh_minutes">Každých %1$d min</string>
+    <string name="home_deck_clear_all">Vymazat všechny sloupce</string>
 </resources>

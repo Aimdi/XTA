@@ -139,4 +139,14 @@ class ThreadsMusicTest {
         assertNull(music(mapOf("music_asset_info" to mapOf("title" to "T", "duration_in_ms" to -5)))!!.durationMs, "a time below zero is no time")
         assertEquals("https://cdn.example/page", music(mapOf("music_asset_info" to mapOf("title" to "T", "song_url" to "https://cdn.example/page")))!!.pageUrl)
     }
+
+    @Test
+    fun lyricsAreReadFromLinesOrPhrasesAndSearchUrlEncodesTitleAndArtist() {
+        val withLines = music(seen(seenAsset + ("lyrics" to mapOf("available" to true, "lines" to listOf(mapOf("text" to "First line"), mapOf("text" to "  "), mapOf("text" to "Second line"))))))!!
+        assertEquals(listOf("First line", "Second line"), withLines.lyrics)
+
+        val withPhrases = music(mapOf("music_asset_info" to mapOf("title" to "Neon Sky", "display_artist" to "The Waves", "lyrics_info" to mapOf("phrases" to listOf(mapOf("phrase" to "Hold on"), mapOf("phrase" to "Until dawn"))))))!!
+        assertEquals(listOf("Hold on", "Until dawn"), withPhrases.lyrics)
+        assertEquals("https://music.youtube.com/search?q=Neon+Sky+The+Waves", withPhrases.searchUrl())
+    }
 }

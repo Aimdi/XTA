@@ -54,7 +54,7 @@
     <string name="reader_speech_no_text">Pakul niama tekstu dla ahučvannia</string>
     <string name="reader_speech_voice_settings">Nalady hołasu</string>
     <string name="reader_speech_unavailable">Na hetaj pryladzie niama ruchavika maŭliennia</string>
-    <string name="reader_speech_no_engine">Dla čytannia ŭsłych patrebny ruchavik maŭliennia, a ŭ prahramy dla kampjutara jaho niama.</string>
+    <string name="reader_speech_no_engine">Hetaja kopija prahramy dla kampjutara nie moža čytać usłych: u joj niama hałasavoha ruchavika, jaki zapuskaje spampavanyja hałasy. Jon jość u archivie vypusku i ŭ pakiecie dla Arch.</string>
     <string name="reader_speech_voices_only">Prahrama dla kampjutara čytaje ŭsłych spampavanymi hałasami: spampujcie hołas dla kožnaj movy, na jakoj čytajecie.</string>
     <string name="reader_speech_no_voice">Nivodzin spampavany hołas nie moža heta pračytać</string>
     <string name="reader_speech_sherpa_missing">Sherpa TTS jašče nie ŭstalavany</string>
@@ -72,6 +72,7 @@
     <string name="reader_voices_use">Vykarystoŭvać spampavany hołas</string>
     <string name="reader_voices_use_description">Čytaje spampavanym hołasam, kali jon havoryć na movie artykuła; inakš vykarystoŭvaje ruchavik nižej.</string>
     <string name="reader_voices_note">Hałasy spampoŭvajucca z GitHub (k2-fsa/sherpa-onnx), tolki kali vy naciskajecie «Sćahnuć». Jany pracujuć całkam na hetaj pryladzie.</string>
+    <string name="reader_voices_note_desktop">Hałasy spampoŭvajucca z GitHub (k2-fsa/sherpa-onnx), tolki kali vy pstrykajecie «Spampavać». Jany pracujuć całkam na hetaj pryladzie.</string>
     <string name="reader_voices_synthesis_missing">Hetaja viersija moža spampoŭvać hałasy, ale pakul nie moža imi čytać. Da taho času ŭsłych čytaje ruchavik maŭliennia nižej.</string>
     <string name="reader_voice_licence">Licenzija: %1$s</string>
     <string name="reader_voice_installing">Pravierka i raspakoŭvańnie…</string>

@@ -43,4 +43,8 @@
     </plurals>
     <string name="more_options">Más opciones</string>
     <string name="updated_ago">Actualizado hace %1$s</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">No se pudo cargar %1$d cuenta</item>
+        <item quantity="other">No se pudieron cargar %1$d cuentas</item>
+    </plurals>
 </resources>

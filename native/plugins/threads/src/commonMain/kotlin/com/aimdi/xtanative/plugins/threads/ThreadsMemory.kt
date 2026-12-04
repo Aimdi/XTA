@@ -60,6 +60,9 @@ internal class ThreadsSettingsMemory(
          */
         const val GUARD_KEY = "plugin.threads.direct.account_guard"
 
+        /** Until when guest reads rest after a 429, kept across launches so restarts do not hit the same limit. */
+        const val GUEST_REST_KEY = "plugin.threads.direct.guest_rest_until"
+
         /** How long after a change it is written: long enough for a refresh's requests to be one write. */
         const val WRITE_AFTER_MILLIS = 1_000L
 
@@ -70,6 +73,7 @@ internal class ThreadsSettingsMemory(
             guestLsdAt = millis(settings[ThreadsPrefs.guestLsdAt]),
             cooldownUntil = millis(settings[ThreadsPrefs.directCooldownUntil]),
             guard = (settings.values[GUARD_KEY] as? PrefValue.Text)?.value?.let(ThreadsGuardKept::decode) ?: ThreadsGuardKept(),
+            guestRestUntil = (settings.values[GUEST_REST_KEY] as? PrefValue.Text)?.value?.let(::millis),
         )
 
         fun written(settings: Settings, kept: ThreadsKept): Settings = settings
@@ -79,6 +83,7 @@ internal class ThreadsSettingsMemory(
             .with(ThreadsPrefs.guestLsdAt, iso(kept.guestLsdAt))
             .with(ThreadsPrefs.directCooldownUntil, iso(kept.cooldownUntil))
             .with(GUARD_KEY, PrefValue.Text(kept.guard.encode()))
+            .with(GUEST_REST_KEY, PrefValue.Text(iso(kept.guestRestUntil)))
 
         private fun userIds(text: String): Map<String, String> {
             val root = J.parse(text)

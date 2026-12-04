@@ -79,6 +79,7 @@
     <string name="no_results">Tidak ada hasil</string>
     <string name="notes_empty">Tidak ada Notes untuk ditampilkan sekarang</string>
     <string name="notes_intro">Notes publik dari Substack — bukan umpan Following pribadi Anda. Ketuk catatan untuk membukanya di situs, atau ikuti publikasinya.</string>
+    <string name="notes_intro_desktop">Notes publik dari Substack — bukan umpan Following pribadi Anda. Klik catatan untuk membukanya di situs, atau ikuti publikasinya.</string>
     <string name="open_in_browser">Buka di browser</string>
     <string name="open_pasted_post">Buka postingan yang ditempel</string>
     <string name="opml_empty">Tidak ada publikasi di file ini</string>
@@ -86,6 +87,7 @@
     <string name="opml_export_description">File yang bisa diimpor pembaca feed lain.</string>
     <string name="opml_import">Impor langganan dari OPML</string>
     <string name="opml_import_description">Mengikuti setiap publikasi di file; yang sudah Anda ikuti tetap seperti semula.</string>
+    <string name="opml_import_description_desktop">Mengikuti setiap publikasi di file; yang sudah Anda ikuti tetap seperti semula. Anda juga bisa meletakkan file OPML di layar ini.</string>
     <string name="opml_importing">Mengimpor %1$d dari %2$d</string>
     <string name="opml_result">Ditambahkan: %1$d · Sudah diikuti: %2$d · Gagal: %3$d</string>
     <string name="order_newest">Terbaru dahulu</string>

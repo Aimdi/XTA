@@ -21,6 +21,7 @@
     <string name="error">Questo non è un simbolo di borsa</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">I post sui tuoi ticker compaiono sotto. Tocca un simbolo per filtrare; tieni premuto per aprire la pagina.</string>
+    <string name="feed_hint_desktop">I post sui tuoi ticker compaiono sotto. Fai clic su un simbolo per filtrare; clic destro per aprire la pagina.</string>
     <string name="fold_signal_posts">Comprimi i post dei gruppi di segnali</string>
     <string name="hide">Nascondi</string>
     <string name="liquidity">Liquidità</string>
@@ -34,6 +35,7 @@
     <string name="news">Notizie</string>
     <string name="no_price">Nessun prezzo</string>
     <string name="no_price_reason">La fonte dati non fornisce alcun prezzo</string>
+    <string name="price_stale">Impossibile aggiornare, è mostrato l\'ultimo prezzo</string>
     <string name="no_results">Nessun risultato</string>
     <string name="open">Apertura</string>
     <string name="open_in_browser">Apri nel browser</string>

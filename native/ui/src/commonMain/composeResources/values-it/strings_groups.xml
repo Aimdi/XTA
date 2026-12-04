@@ -7,7 +7,6 @@
     <string name="groups_ai_fallback">L’IA non ha fornito un risultato utilizzabile. Vengono mostrati i suggerimenti locali.</string>
     <string name="groups_antennas">Antennas</string>
     <string name="groups_are_you_sure">Sei sicuro?</string>
-    <string name="groups_batch_progress">Lotti controllati: %1$d/%2$d</string>
     <string name="groups_broken_found">Questi account non esistono più:</string>
     <string name="groups_catch_up_end">Questo è tutto da quando hai letto questo feed l'ultima volta.</string>
     <string name="groups_catch_up_incomplete">Sei arrivato a post che avevi già letto, ma non è stato possibile caricare tutto ciò che sta in mezzo: sopra questo punto potrebbe esserci altro.</string>
@@ -24,6 +23,7 @@
     <string name="groups_columns">Colonne</string>
     <string name="groups_combine_clear">Azzera</string>
     <string name="groups_combine_hint">Tieni premuto un gruppo per leggerlo insieme a questo</string>
+    <string name="groups_combine_hint_desktop">Fai clic destro su un gruppo per leggerlo insieme a questo</string>
     <string name="groups_combined_count">Altri %1$d letti insieme</string>
     <string name="groups_compact">Compatto</string>
     <string name="groups_content_default">Predefinito</string>
@@ -40,6 +40,7 @@
     <string name="groups_deck_pin">Pin to deck</string>
     <string name="groups_deck_unpin">Unpin from deck</string>
     <string name="groups_delete">Elimina</string>
+    <string name="groups_edit">Modifica gruppo</string>
     <string name="groups_delete_confirm">Sei sicuro/a di voler eliminare il gruppo di iscrizioni %1$s?</string>
     <string name="groups_engagement">Interazioni</string>
     <string name="groups_engagement_description">Nasconde i post con meno mi piace o repost di quelli che scegli.</string>
@@ -76,7 +77,7 @@
     <string name="groups_import_sort">Ordina le nuove iscrizioni nei gruppi</string>
     <string name="groups_import_subscriptions">Importa iscrizioni</string>
     <string name="groups_imported_so_far">%1$s utenti importati finora</string>
-    <string name="groups_in_following">Includi in Following e Per te</string>
+    <string name="groups_in_following">Includi in Seguiti e Per te</string>
     <string name="groups_include_replies">Includi risposte</string>
     <string name="groups_include_reposts">Includi retweet</string>
     <string name="groups_invalid_list">Questo non sembra un link o un ID di una lista</string>
@@ -114,6 +115,7 @@
     <string name="groups_no_results">Nessun risultato</string>
     <string name="groups_no_subscriptions">Nessuna iscrizione. Prova a cercare o importane alcuni!</string>
     <string name="groups_none_description">I gruppi uniscono le iscrizioni in feed personalizzati. Tieni premuto un gruppo per modificarlo.</string>
+    <string name="groups_none_description_desktop">I gruppi uniscono le iscrizioni in feed personalizzati. Fai clic destro su un gruppo per modificarlo.</string>
     <string name="groups_none_yet">Nessun gruppo ancora</string>
     <string name="groups_not_all_posts">Nota: a causa di una limitazione di Twitter, non tutti i tweet potrebbero essere inclusi</string>
     <string name="groups_ok">Ok</string>
@@ -152,6 +154,7 @@
     <string name="groups_sheet_search_or_create">Cerca o crea</string>
     <string name="groups_show_in_main_feed">Mostra nel feed principale</string>
     <string name="groups_skip">Salta</string>
+    <string name="groups_some_not_loaded">Non è stato possibile caricare tutti i post</string>
     <string name="groups_some_unchecked">Non è stato possibile verificare alcuni account, che sono stati mantenuti.</string>
     <string name="groups_sort_ai">Ordina con l’IA</string>
     <string name="groups_sort_ai_note">Ordinato con il tuo fornitore IA.</string>

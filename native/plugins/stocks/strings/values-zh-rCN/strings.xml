@@ -21,6 +21,7 @@
     <string name="error">这不是股票代码</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">与自选相关的帖子显示在下方。点按符号可筛选；长按打开其页面。</string>
+    <string name="feed_hint_desktop">与自选相关的帖子显示在下方。点击符号可筛选；右键点击打开其页面。</string>
     <string name="fold_signal_posts">折叠信号群帖子</string>
     <string name="hide">隐藏</string>
     <string name="liquidity">流动性</string>
@@ -34,6 +35,7 @@
     <string name="news">新闻</string>
     <string name="no_price">无价格</string>
     <string name="no_price_reason">数据源未提供价格</string>
+    <string name="price_stale">无法更新，显示的是最后价格</string>
     <string name="no_results">没有结果</string>
     <string name="open">开盘价</string>
     <string name="open_in_browser">在浏览器中打开</string>

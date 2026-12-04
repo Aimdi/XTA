@@ -69,4 +69,20 @@ class ThreadsProfileOwnerTest {
         assertEquals(5_812_345L, profile.followerCount)
         assertTrue(profile.isVerified)
     }
+
+    @Test
+    fun ownersAuthoritativeIdBeatsGuessedCardIdAndBioLinksUnwrapMobileShim() {
+        val card = ThreadsProfile(pk = "999", id = "999", username = "zuck", fullName = "Mark")
+        val owner = ThreadsProfile(pk = "314216", id = "314216", username = "zuck", fullName = "Mark Zuckerberg")
+        val merged = ThreadsProfileOwner.merge(card, owner)
+        assertEquals("314216", merged.pk)
+        assertEquals("314216", merged.id)
+
+        val userJson = com.aimdi.xtanative.core.json.J(
+            ThreadsJson.decode(
+                """{"bio_links":[{"url":"https://lm.threads.com/?u=https%3A%2F%2Fexample.org%2Fhome","title":"Home"},{"url":"javascript:alert(1)","title":"Bad"}]}""",
+            ),
+        )
+        assertEquals(listOf(ThreadsBioLink("https://example.org/home", "Home")), ThreadsProfileOwner.links(userJson))
+    }
 }

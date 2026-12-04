@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">Tài khoản đã dừng hoạt động</string>
     <string name="posts_add_to_group">Thêm vào nhóm</string>
+    <string name="posts_copy_text">Sao chép văn bản</string>
     <string name="posts_article_on_x">Bài viết trên X</string>
     <string name="posts_boosts">Reposts</string>
     <string name="posts_collapse">Thu gọn</string>
     <string name="posts_expand">Mở rộng</string>
-    <string name="posts_hide_all">Ẩn bài đăng</string>
-    <string name="posts_hide_all_description">Không hiển thị bài đăng của người dùng này trong bảng tin của bạn, chỉ trên thiết bị này. Hồ sơ của họ vẫn đọc được.</string>
-    <string name="posts_hide_from">Ẩn bài đăng của @%1$s</string>
     <string name="posts_link_more">Bài đăng khác chia sẻ liên kết này: %1$d</string>
     <string name="posts_community">Cộng đồng</string>
     <string name="posts_community_notes">Đã có người dùng thêm ghi chú</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">Dấu trang</string>
     <string name="posts_filter_broadcasts">Phát sóng</string>
     <string name="posts_filter_likes">Lượt thích</string>
+    <string name="posts_filter_own_posts">Bài viết của chính họ</string>
     <string name="posts_filter_photos">Ảnh</string>
-    <string name="posts_filter_posts">Bài viết</string>
     <string name="posts_filter_reposts">Bài đăng lại</string>
     <string name="posts_filter_videos">Video</string>
     <string name="posts_filters">Bộ lọc</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">Off</string>
     <string name="posts_quotes">Trích dẫn</string>
     <string name="posts_replies_missing">Không thể tải phản hồi</string>
+    <string name="posts_no_replies_yet">Chưa có phản hồi nào</string>
     <string name="posts_replying_to">Đang trả lời</string>
     <string name="posts_reposted">%1$s đã đăng lại %2$s</string>
     <string name="posts_reposted_by">Được đăng lại bởi</string>
     <string name="posts_retry">Thử lại</string>
-    <string name="posts_retweets">Bài đăng lại</string>
     <string name="posts_scroll_to_top">Cuộn lên đầu</string>
     <string name="posts_sensitive_always">Always show sensitive media</string>
     <string name="posts_sensitive_show">Show</string>
     <string name="posts_show_additional_replies">Hiển thị thêm phản hồi</string>
-    <string name="posts_show_from">Hiện bài đăng của @%1$s</string>
     <string name="posts_show_more"> 
 Bấm để xem thêm</string>
     <string name="posts_show_original">Hiện bài đăng gốc</string>
@@ -101,6 +98,7 @@ Bấm để xem thêm</string>
     <string name="posts_verified_organization">Tổ chức đã xác minh</string>
     <string name="posts_view_quoted">Xem bài đăng được trích dẫn</string>
     <string name="posts_zen_replies">Giữ nút bình luận để hiển thị các trả lời</string>
+    <string name="posts_zen_replies_desktop">Nhấp chuột phải vào nút bình luận để hiển thị các trả lời</string>
     <plurals name="posts_views_count">
         <item quantity="other">%1$s lượt xem</item>
     </plurals>
@@ -122,6 +120,15 @@ Bấm để xem thêm</string>
     <string name="posts_unable_to_load_the_next_page_of_replies">Không thể tải trang tiếp theo của phản hồi</string>
     <string name="posts_unable_to_load_who_retweeted">Không thể tải những người đã đăng lại bài viết này</string>
     <string name="posts_unable_to_load_more_retweets">Không thể tải thêm người đã đăng lại bài viết này</string>
+    <string name="posts_muted_reason">Đã ẩn: %1$s</string>
+    <string name="posts_muted_show">Hiện</string>
+    <string name="posts_mute_account">Ẩn @%1$s</string>
+    <string name="posts_unmute_account">Bỏ ẩn @%1$s</string>
+    <string name="posts_mute_word">Ẩn một từ…</string>
+    <string name="posts_mute_word_title">Ẩn một từ hoặc cụm từ</string>
+    <string name="posts_mute_confirm">Ẩn</string>
+    <string name="posts_export_markdown">Lưu dạng Markdown…</string>
+    <string name="posts_export_html">Lưu dạng trang để in…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="other">Đã ẩn %1$d trả lời</item>
     </plurals>

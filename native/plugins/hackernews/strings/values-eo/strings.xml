@@ -43,4 +43,8 @@
     </plurals>
     <string name="more_options">Pliaj opcioj</string>
     <string name="updated_ago">Ĝisdatigita antaŭ %1$s</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Ne eblis ŝargi %1$d konton</item>
+        <item quantity="other">Ne eblis ŝargi %1$d kontojn</item>
+    </plurals>
 </resources>

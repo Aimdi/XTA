@@ -3,6 +3,7 @@
 <resources>
     <string name="settings_avatar_title">صورتك الشخصية</string>
     <string name="settings_avatar_change">اضغط لتغيير الصورة في أعلى اليسار</string>
+    <string name="settings_avatar_change_desktop">انقر لتغيير الصورة في أعلى اليسار</string>
     <string name="settings_avatar_description">الصورة الظاهرة أعلى اليسار وفي الدرج — تبقى على هذا الجهاز</string>
     <string name="settings_avatar_choose">اختر من الجهاز</string>
     <string name="settings_avatar_from_account">استخدم صورة ملف X</string>
@@ -10,4 +11,22 @@
     <string name="settings_avatar_clear">استخدم الحرف الأول بدلًا من ذلك</string>
     <string name="settings_diagnostics_recent_reads">عمليات القراءة الأخيرة</string>
     <string name="settings_diagnostics_sign_in_broken">يبدو أن تسجيل الدخول لم يعد صالحًا، سيُعاد المحاولة في %1$s</string>
+    <string name="settings_diagnostics_locked">يبدو أن الحساب مقفل على X، متوقف حتى %1$s</string>
+    <string name="settings_diagnostics_paused">اعتبر X طلباته آلية، متوقف حتى %1$s</string>
+    <string name="home_notice_signed_out">يبدو أن %1$s سجّل الخروج — سجّل الدخول مجددًا</string>
+    <string name="home_notice_reads_paused">اعتبر X الطلبات آلية: القراءة من X متوقفة حتى %1$s</string>
+    <string name="account_requests_only">مخفي من الخلاصات · يُستخدم للطلبات</string>
+    <string name="home_notice_locked">يبدو أن %1$s مقفل على X — تحقّق في X أو انتظر</string>
+    <string name="account_recheck_pending">بانتظار إعادة الفحص — أعد المحاولة للاختبار الآن</string>
+    <string name="account_summary_pool">%1$d حسابات · %2$d سليمة</string>
+    <string name="account_summary_attention">%1$d تحتاج انتباهًا</string>
+    <string name="account_summary_rate_limited">%1$d محدودة مؤقتًا</string>
+    <string name="account_retry_all">إعادة محاولة الكل</string>
+    <string name="account_resign_in">تسجيل الدخول مجددًا</string>
+    <string name="account_filter_all">الكل</string>
+    <string name="account_filter_attention">انتباه</string>
+    <string name="account_filter_in_feeds">في الخلاصات</string>
+    <string name="account_filter_hidden">مخفية</string>
+    <string name="account_search_hint">تصفية الحسابات</string>
+    <string name="account_rate_limited_until">محدود (%1$d) حتى %2$s</string>
 </resources>

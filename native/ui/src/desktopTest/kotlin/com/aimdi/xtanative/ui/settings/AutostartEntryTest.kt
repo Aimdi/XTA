@@ -35,13 +35,31 @@ class AutostartEntryTest {
     }
 
     @Test
+    fun aTarballsEntryRunsTheLauncherThatGivesTheClassDataArchive() {
+        val app = Files.createTempDirectory("xta-native").toFile()
+        try {
+            val bin = File(app, "bin").apply { mkdirs() }
+            val main = File(bin, "xta-native").apply { writeText("#!/bin/sh\n"); setExecutable(true) }
+            val launch = File(bin, "xta-native-launch").apply { writeText("#!/bin/sh\n"); setExecutable(true) }
+            assertEquals("\"${launch.path}\"", AutostartEntry.execFor(main.path, "/nowhere", "/home/me"))
+            // Not executable (a copy that lost its mode): the app itself.
+            launch.setExecutable(false)
+            assertEquals("\"${main.path}\"", AutostartEntry.execFor(main.path, "/nowhere", "/home/me"))
+            launch.delete()
+            assertEquals("\"${main.path}\"", AutostartEntry.execFor(main.path, "/nowhere", "/home/me"))
+        } finally {
+            app.deleteRecursively()
+        }
+    }
+
+    @Test
     fun theEntryRunsThePackagesCommandOrTheLaunchersPath() {
         val dir = Files.createTempDirectory("bin").toFile()
         try {
             val bin = File(dir, "xta-native").apply { writeText("#!/bin/sh\n"); setExecutable(true) }
-            assertEquals("xta-native", AutostartEntry.execFor("/opt/xta-native/bin/xta-native", dir.path, "/home/me"))
+            assertEquals("xta-native", AutostartEntry.execFor("/nonexistent-xta-test/opt/xta-native/bin/xta-native", dir.path, "/home/me"))
             // Not on PATH, or a copy in the home folder: its own path, quoted.
-            assertEquals("\"/opt/xta-native/bin/xta-native\"", AutostartEntry.execFor("/opt/xta-native/bin/xta-native", "/nowhere", "/home/me"))
+            assertEquals("\"/nonexistent-xta-test/opt/xta-native/bin/xta-native\"", AutostartEntry.execFor("/nonexistent-xta-test/opt/xta-native/bin/xta-native", "/nowhere", "/home/me"))
             assertEquals("\"/home/me/My Apps/xta-native/bin/xta-native\"", AutostartEntry.execFor("/home/me/My Apps/xta-native/bin/xta-native", dir.path, "/home/me"))
             // The Desktop Entry spec's two levels: a backslash inside the quotes, then every backslash doubled; % as %%.
             val odd = "/home/me/a\$b\"c/100%/x\\y/xta"

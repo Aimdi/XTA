@@ -45,7 +45,7 @@
     <string name="section_session">Sitzung</string>
     <string name="session_cleared">Instagram-Cookies gelöscht</string>
     <string name="settings">Einstellungen</string>
-    <string name="share_link">Tweet-Link teilen</string>
+    <string name="share_link">Link zum Beitrag teilen</string>
     <string name="show">Anzeigen</string>
     <string name="stat_followers">Follower</string>
     <string name="stat_following">Folge ich</string>
@@ -65,4 +65,8 @@
     <string name="show_tab">Instagram-Tab anzeigen</string>
     <string name="show_tab_description">Fügt Instagram zur unteren Navigation hinzu, wenn das Plugin aktiv ist</string>
     <string name="error_hidden">Instagram zeigt dieses Profil Gästen aus deinem Netzwerk nicht. Cookies einfügen oder aus Threads kopieren, oder später erneut versuchen.</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">1 Konto konnte nicht gelesen werden</item>
+        <item quantity="other">%1$d Konten konnten nicht gelesen werden</item>
+    </plurals>
 </resources>

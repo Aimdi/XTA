@@ -58,7 +58,7 @@
     <string name="saved_empty_folder">Ten folder jest pusty</string>
     <string name="saved_empty_notes">Nie ma jeszcze notatek. Nie opuszczają tego urządzenia, dopóki nie zrobisz kopii lub synchronizacji.</string>
     <string name="saved_note_button">Notatka</string>
-    <string name="saved_add_note">Dodaj notatkę do tego zapisanego wpisu</string>
+    <string name="saved_add_note">Dodaj notatkę do tego wpisu</string>
     <string name="saved_edit_note">Edytuj notatkę</string>
     <string name="saved_new_note">Nowa notatka</string>
     <string name="saved_too_large">Ten zapisany tweet nie mógł zostać wyświetlony, ponieważ jest zbyt duży, aby go załadować. Zgłoś to programistom.</string>
@@ -128,7 +128,7 @@
     <string name="saved_no_media_file">Nie można pobrać. Te multimedia mogą być dostępne tylko jako strumień, którego XTA jeszcze nie obsługuje.</string>
     <string name="saved_open_in_browser">Otwórz w przeglądarce</string>
     <string name="saved_ok">OK</string>
-    <string name="saved_something_wrong">Ups! Coś poszło nie tak 🥲</string>
+    <string name="saved_something_wrong">Coś poszło nie tak</string>
     <string name="archive_tags">Tagi</string>
     <string name="archive_extract">Odczytaj tekst ze zrzutu ekranu</string>
     <string name="archive_extract_notice">Wybrany obraz PNG lub JPEG zostanie wysłany do %1$s przy użyciu skonfigurowanego modelu AI. Odczytany tekst może zawierać błędy.</string>
@@ -145,6 +145,7 @@
     <string name="offline_storage_limit">Pamięć offline jest ograniczona do %1$s. Duże pliki lub nieobsługiwane strumienie mogą pozostać niedostępne.</string>
     <string name="offline_storage_error">Nie udało się odczytać lub zaktualizować pamięci offline. Sprawdź ilość wolnego miejsca i spróbuj ponownie.</string>
     <string name="offline_empty">Zachowaj artykuły lub multimedia z zapisanych wpisów offline, aby znaleźć je tutaj.</string>
+    <string name="offline_empty_title">Nic jeszcze nie zachowano offline</string>
     <string name="offline_remove">Usuń kopię offline</string>
     <string name="offline_available">Dostępne offline</string>
     <string name="offline_partial">Częściowo dostępne offline</string>
@@ -160,6 +161,7 @@
     <string name="downloads_clear_finished">Wyczyść historię ukończonych pobrań</string>
     <string name="downloads_history_unavailable">Nie udało się zapisać historii pobierania. Sprawdź ilość wolnego miejsca i spróbuj ponownie.</string>
     <string name="downloads_empty">Tutaj pojawią się pobrane pliki. Na początek zapisz multimedia z wpisu.</string>
+    <string name="downloads_empty_title">Nic jeszcze nie pobrano</string>
     <string name="downloads_progress">%1$s / %2$s</string>
     <string name="downloads_retry_hint">Sprawdź połączenie i folder pobierania, a następnie spróbuj ponownie.</string>
     <string name="downloads_open_file">Otwórz plik</string>
@@ -174,7 +176,17 @@
     <string name="saved_media_status">Nie można zapisać multimediów. Twitter zwrócił status %1$d</string>
     <string name="downloads_cancelled">Anulowano</string>
     <string name="downloads_interrupted">Przerwano · Ponów, aby kontynuować</string>
+    <string name="downloads_interrupted_desktop">Przerwano · Kliknij Ponów, aby kontynuować</string>
     <string name="downloads_batch">Zapisane pliki: %1$d / %2$d</string>
     <string name="downloads_saved_to">Zapisano w %1$s</string>
     <string name="set_a_download_folder_to_auto_download">Aby pobierać automatycznie, ustaw folder pobierania w Ustawienia &gt; Multimedia.</string>
+    <string name="saved_export_folder">Eksportuj folder</string>
+    <string name="history_title">Historia</string>
+    <string name="history_clear">Wyczyść historię</string>
+    <string name="history_clear_ask">Wyczyścić całą historię?</string>
+    <string name="history_empty">Tu pojawią się otwierane posty i profile</string>
+    <string name="history_keep">Prowadź historię</string>
+    <string name="history_keep_description">Do 500 otwartych postów i profili, tylko na tym urządzeniu: nigdy nie trafiają do kopii zapasowej ani synchronizacji.</string>
+    <string name="history_remove">Usuń z historii</string>
+    <string name="history_search">Szukaj w historii</string>
 </resources>

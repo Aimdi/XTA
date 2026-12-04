@@ -65,4 +65,8 @@
     <string name="show_tab">Instagram sekmesini göster</string>
     <string name="show_tab_description">Eklenti açıkken Instagram’ı alt gezinmeye ekler</string>
     <string name="error_hidden">Instagram bu profili ağınızdaki bir misafire göstermedi. Çerezleri yapıştırın veya Threads\'ten kopyalayın ya da daha sonra tekrar deneyin.</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">1 hesap okunamadı</item>
+        <item quantity="other">%1$d hesap okunamadı</item>
+    </plurals>
 </resources>

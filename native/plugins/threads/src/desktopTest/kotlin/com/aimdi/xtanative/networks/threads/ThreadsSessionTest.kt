@@ -43,8 +43,9 @@ class ThreadsSessionTest {
         assertEquals("238260118697367", shipped.appId)
         assertEquals("129477", shipped.asbdId)
         assertEquals("Barcelona 289.0.0.77.109 Android", shipped.appUserAgent)
-        assertTrue(shipped.webUserAgent.startsWith("Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X)"))
+        assertTrue(shipped.webUserAgent.startsWith("Mozilla/5.0 (iPhone; CPU iPhone OS 18_7 like Mac OS X)"))
         assertTrue(shipped.webUserAgent.endsWith("Safari/604.1"))
+        assertTrue("Version/26." in shipped.webUserAgent, "a current Safari")
     }
 
     @Test

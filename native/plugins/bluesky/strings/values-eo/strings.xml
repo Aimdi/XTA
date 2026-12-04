@@ -150,4 +150,8 @@
     <string name="in_home_feed_description">Miksas afiŝojn el la Bluesky-kontoj kiujn vi sekvas en «Sekvataj» kaj «Por vi»</string>
     <string name="media">Plurmedio</string>
     <string name="search_more">Ŝargi pliajn rezultojn</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Ne eblis ŝargi %1$d konton</item>
+        <item quantity="other">Ne eblis ŝargi %1$d kontojn</item>
+    </plurals>
 </resources>

@@ -105,13 +105,17 @@ class ThreadsPlugin : XtaPlugin() {
     /** A post kept in XTA's record, as Saved draws it; one of another network, or kept as a link, is none of its. */
     override fun archived(content: JsonElement): NetworkPost? = ThreadsArchive.post(content)?.let(app::shown)
 
-    /** What XTA's backup holds of Threads as its rows: the accounts followed and the likes. Its preferences travel with the app's settings. */
+    /** What XTA's backup holds of Threads as its rows: the accounts followed, the likes, followed topics and private account notes. */
     override val backupSections: List<PluginBackupSection>
         get() = listOf(
             PluginBackupSection("threadsSubscriptions", export = { app.accounts.export() }, import = { app.restoreAccounts(it) }),
             PluginBackupSection("threadsLocalLikes", export = { app.likes.export() }, import = { app.likes.import(it) }),
+            PluginBackupSection("threads.topics", export = { app.topics.export() }, import = { app.restoreTopics(it) }),
+            PluginBackupSection("threads.accountNotes", export = { app.accountNotes.export() }, import = { app.restoreAccountNotes(it) }),
         )
 
-    /** The accounts followed and the posts liked on this device. */
-    override suspend fun footprint(): PluginFootprint = PluginFootprint(app.accounts.load().size + app.likes.load().size)
+    /** The accounts, topics, likes and notes kept on this device. */
+    override suspend fun footprint(): PluginFootprint = PluginFootprint(
+        app.accounts.load().size + app.likes.load().size + app.topics.load().size + app.accountNotes.load().size,
+    )
 }

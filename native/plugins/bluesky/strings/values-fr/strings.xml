@@ -150,4 +150,8 @@
     <string name="in_home_feed_description">Intègre les publications des comptes Bluesky que vous suivez dans « Abonnements » et « Pour vous »</string>
     <string name="media">Médias</string>
     <string name="search_more">Charger plus de résultats</string>
+    <plurals name="accounts_failed">
+        <item quantity="one">Impossible de charger %1$d compte</item>
+        <item quantity="other">Impossible de charger %1$d comptes</item>
+    </plurals>
 </resources>

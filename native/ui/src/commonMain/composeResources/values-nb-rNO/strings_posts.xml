@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">Kontoen er suspendert</string>
     <string name="posts_add_to_group">Legg til i gruppe</string>
+    <string name="posts_copy_text">Kopier tekst</string>
     <string name="posts_article_on_x">Artikkel på X</string>
     <string name="posts_boosts">Reposts</string>
     <string name="posts_collapse">Skjul</string>
     <string name="posts_expand">Utvid</string>
-    <string name="posts_hide_all">Skjul innlegg</string>
-    <string name="posts_hide_all_description">Ikke vis denne brukerens innlegg i strømmene dine, bare på denne enheten. Profilen kan fortsatt leses.</string>
-    <string name="posts_hide_from">Skjul innlegg fra @%1$s</string>
     <string name="posts_link_more">Flere innlegg med denne lenken: %1$d</string>
     <string name="posts_community">Fellesskap</string>
     <string name="posts_community_notes">Fellesskapsnotater</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">Bokmerker</string>
     <string name="posts_filter_broadcasts">Sendinger</string>
     <string name="posts_filter_likes">Liker</string>
+    <string name="posts_filter_own_posts">Egne tvitringer</string>
     <string name="posts_filter_photos">Bilder</string>
-    <string name="posts_filter_posts">Tvitringer</string>
     <string name="posts_filter_reposts">Retweets</string>
     <string name="posts_filter_videos">Videoer</string>
     <string name="posts_filters">Filtre</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">Off</string>
     <string name="posts_quotes">Sitater</string>
     <string name="posts_replies_missing">Kunne ikke laste svar</string>
+    <string name="posts_no_replies_yet">Ingen svar ennå</string>
     <string name="posts_replying_to">Svarer til</string>
-    <string name="posts_reposted">%1$s re-tvitret</string>
+    <string name="posts_reposted">%1$s re-tvitret %2$s</string>
     <string name="posts_reposted_by">Delt videre av</string>
     <string name="posts_retry">Prøv på nytt</string>
-    <string name="posts_retweets">Retweets</string>
     <string name="posts_scroll_to_top">Rull til toppen</string>
     <string name="posts_sensitive_always">Always show sensitive media</string>
     <string name="posts_sensitive_show">Show</string>
     <string name="posts_show_additional_replies">Vis flere svar</string>
-    <string name="posts_show_from">Vis innlegg fra @%1$s</string>
     <string name="posts_show_more">Klikk for å vise mer</string>
     <string name="posts_show_original">Vis det opprinnelige innlegget</string>
     <string name="posts_sort_most_followers">Flest følgere</string>
@@ -100,6 +97,7 @@
     <string name="posts_verified_organization">Verifisert organisasjon</string>
     <string name="posts_view_quoted">Vis sitert innlegg</string>
     <string name="posts_zen_replies">Hold inne kommentarknappen for å vise svarene</string>
+    <string name="posts_zen_replies_desktop">Høyreklikk på kommentarknappen for å vise svarene</string>
     <plurals name="posts_views_count">
         <item quantity="one">%1$s visning</item>
         <item quantity="other">%1$s visninger</item>
@@ -124,6 +122,15 @@
     <string name="posts_unable_to_load_the_next_page_of_replies">Kan ikke laste inn neste side med svar</string>
     <string name="posts_unable_to_load_who_retweeted">Kan ikke laste inn hvem som har retweetet denne tweeten</string>
     <string name="posts_unable_to_load_more_retweets">Kan ikke laste inn flere som har retweetet denne tweeten</string>
+    <string name="posts_muted_reason">Dempet: %1$s</string>
+    <string name="posts_muted_show">Vis</string>
+    <string name="posts_mute_account">Demp @%1$s</string>
+    <string name="posts_unmute_account">Opphev demping av @%1$s</string>
+    <string name="posts_mute_word">Demp et ord…</string>
+    <string name="posts_mute_word_title">Demp et ord eller uttrykk</string>
+    <string name="posts_mute_confirm">Demp</string>
+    <string name="posts_export_markdown">Lagre som Markdown…</string>
+    <string name="posts_export_html">Lagre som utskriftsvennlig side…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="one">%1$d svar skjult</item>
         <item quantity="other">%1$d svar skjult</item>

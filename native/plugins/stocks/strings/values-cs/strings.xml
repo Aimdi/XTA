@@ -21,6 +21,7 @@
     <string name="error">To není burzovní symbol</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Příspěvky o vašich tickerech jsou níže. Klepnutím filtrujete; dlouhým stiskem otevřete stránku.</string>
+    <string name="feed_hint_desktop">Příspěvky o vašich tickerech jsou níže. Kliknutím filtrujete; kliknutím pravým tlačítkem otevřete stránku.</string>
     <string name="fold_signal_posts">Sbalit příspěvky signálních skupin</string>
     <string name="hide">Skrýt</string>
     <string name="liquidity">Likvidita</string>
@@ -34,6 +35,7 @@
     <string name="news">Zprávy</string>
     <string name="no_price">Bez kurzu</string>
     <string name="no_price_reason">Zdroj dat nevrací žádný kurz</string>
+    <string name="price_stale">Nepodařilo se aktualizovat, zobrazena poslední cena</string>
     <string name="no_results">Žádné výsledky</string>
     <string name="open">Otevírací cena</string>
     <string name="open_in_browser">Otevřít v prohlížeči</string>

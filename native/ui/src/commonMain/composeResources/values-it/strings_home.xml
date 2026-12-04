@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">Per te</string>
     <string name="home_search_in">Cerca in %1$s</string>
     <string name="home_open_menu">Apri il menu di navigazione</string>
     <string name="home_add_timeline">Aggiungi timeline</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Download</string>
     <string name="home_antennas">Antenne</string>
     <string name="home_deck">Deck</string>
-    <string name="home_deck_empty">Fissa dei gruppi per vederli affiancati su uno schermo ampio</string>
+    <string name="home_deck_empty">Aggiungi delle colonne per vedere feed e gruppi affiancati su uno schermo ampio</string>
     <string name="home_deck_add">Aggiungi colonna</string>
     <string name="home_deck_move_left">Sposta a sinistra</string>
     <string name="home_deck_move_right">Sposta a destra</string>
@@ -51,6 +52,7 @@
     <string name="home_filter_accounts_explained">Disattiva gli account di riserva tenuti solo per i limiti di frequenza. Per te unisce le timeline degli account lasciati attivi; Seguiti usa ancora i tuoi abbonamenti locali ma salta gli account disattivati in fase di recupero. Commenti e profili possono ancora usare qualsiasi account se serve.</string>
     <string name="home_filter_groups_explained">Disattiva un gruppo per nasconderne i membri da Seguiti. La scheda del gruppo resta. I loro post vengono tolti anche da Per te.</string>
     <string name="home_filter_only_hint">Tieni premuto un elemento per lasciare attivo solo quello.</string>
+    <string name="home_filter_only_hint_desktop">Fai clic destro su un elemento per lasciare attivo solo quello.</string>
     <string name="home_filter_keep_one">Almeno un account deve restare attivo</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">Tutti</string>
@@ -88,4 +90,24 @@
     <string name="home_plugin_settings">Impostazioni di %1$s</string>
     <string name="home_switch_account">Cambia account</string>
     <string name="home_unread_count">Da leggere: %1$d</string>
+    <string name="home_mark_all_read">Segna tutto come letto</string>
+    <string name="home_deck_width_same">Come le altre colonne</string>
+    <string name="home_deck_show_unread">Mostra il numero di non letti</string>
+    <string name="home_deck_profile">Post di un account</string>
+    <string name="home_deck_add_to">Aggiungi al Deck</string>
+    <string name="home_deck_show_in">Mostra nel Deck</string>
+    <string name="home_deck_added">Aggiunto al Deck</string>
+    <string name="home_deck_layouts">Layout</string>
+    <string name="home_deck_layout_save">Salva layout attuale</string>
+    <string name="home_deck_layout_update">Aggiorna "%1$s"</string>
+    <string name="home_deck_layout_name">Nome layout</string>
+    <string name="home_deck_layout_saved">Layout salvato: %1$s</string>
+    <string name="home_deck_layout_loaded">Layout caricato: %1$s</string>
+    <string name="home_deck_layout_empty">Nessun layout salvato</string>
+    <string name="home_deck_refresh_all">Aggiorna tutte le colonne</string>
+    <string name="home_deck_scroll_top_all">Torna in cima in tutte le colonne</string>
+    <string name="home_deck_auto_refresh">Aggiornamento automatico</string>
+    <string name="home_deck_auto_refresh_off">Disattivo</string>
+    <string name="home_deck_auto_refresh_minutes">Ogni %1$d min</string>
+    <string name="home_deck_clear_all">Svuota tutte le colonne</string>
 </resources>

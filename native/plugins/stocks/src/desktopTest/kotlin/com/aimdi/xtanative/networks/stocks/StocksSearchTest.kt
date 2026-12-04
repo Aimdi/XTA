@@ -1,7 +1,6 @@
 package com.aimdi.xtanative.networks.stocks
 
 import com.aimdi.xtanative.networks.CryptoAddressKind
-import java.time.Duration
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -24,7 +23,7 @@ class StocksSearchTest {
         }
     }
     private val health = PriceSourceHealth()
-    private val search = StocksSearch(TickerClient(http, health = health, retryWait = Duration.ZERO), CryptoClient(http, health))
+    private val search = StocksSearch(TickerClient(http, health = health), CryptoClient(http, health))
 
     @Test
     fun aPastedAddressSwitchesToTokensAtOnceAndAsksForNoStock() = runBlocking {

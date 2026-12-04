@@ -126,8 +126,8 @@
     <string name="list_end">Keine weiteren Beiträge</string>
     <string name="retry_after">Versuche es nach %1$s erneut</string>
     <plurals name="new_posts">
-        <item quantity="one">%1$d neuer Post</item>
-        <item quantity="other">%1$d neue Posts</item>
+        <item quantity="one">%1$d neuer Beitrag</item>
+        <item quantity="other">%1$d neue Beiträge</item>
     </plurals>
     <string name="muted_words">Stummgeschaltete Wörter</string>
     <string name="muted_words_description">Blende Beiträge mit diesen Wörtern aus. Ein einzelnes Wort trifft nur ganze Wörter, eine Wortgruppe überall.</string>
@@ -150,6 +150,7 @@
     <string name="spoiler">Spoiler</string>
     <string name="sticker">Sticker</string>
     <string name="tap_to_show_spoiler">Tippen, um den Spoiler anzuzeigen</string>
+    <string name="tap_to_show_spoiler_desktop">Klicken, um den Spoiler anzuzeigen</string>
     <string name="copy_text">Text kopieren</string>
     <string name="copy_link">Link kopieren</string>
     <string name="text_copied">Text kopiert</string>
@@ -300,4 +301,38 @@
     <string name="song_explicit">Explizit</string>
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Dieser Song kann gerade nicht abgespielt werden</string>
+    <string name="import_follows">Gefolgte Konten aus Threads importieren</string>
+    <string name="imported_follows">%1$d Konten importiert</string>
+    <string name="imported_follows_none">Keine neuen Konten zum Importieren</string>
+    <string name="max_posts_per_account">Max. Beiträge pro Konto</string>
+    <string name="max_posts_per_account_description">Verhindert, dass ein einzelnes Konto den Start-Feed überflutet.</string>
+    <string name="mute_forever">Dauerhaft</string>
+    <string name="mute_24h">24 Std.</string>
+    <string name="mute_7d">7 Tage</string>
+    <string name="mute_30d">30 Tage</string>
+    <string name="song_search">Song suchen</string>
+    <string name="song_lyrics">Songtext</string>
+    <string name="song_hide_lyrics">Songtext ausblenden</string>
+    <string name="sort_most_liked">Meiste Likes</string>
+    <string name="sort_most_discussed">Meistdiskutiert</string>
+    <string name="filter_following_hint">Konten filtern</string>
+    <string name="search_liked_hint">Gefällt-mir-Beiträge durchsuchen</string>
+    <string name="copy_markdown">Als Markdown kopieren</string>
+    <string name="markdown_copied">Markdown kopiert</string>
+    <string name="article_read_time">%1$d Min. Lesezeit</string>
+    <plurals name="article_posts">
+        <item quantity="one">%1$d Beitrag</item>
+        <item quantity="other">%1$d Beiträge</item>
+    </plurals>
+    <string name="clear_all">Alle löschen</string>
+    <string name="max_posts_chip">Max. %1$d / Konto</string>
+    <string name="muted_badge">Stummgeschaltet</string>
+    <string name="retry_all">Alle wiederholen</string>
+    <string name="search_replies_hint">Antworten durchsuchen</string>
+    <string name="copy_handles">Handles kopieren</string>
+    <string name="handles_copied">%1$d Handles kopiert</string>
+    <string name="clear_cache">Cache leeren</string>
+    <string name="clear_cache_description">Löscht zwischengespeicherte Threads-Feeds, damit die nächste Aktualisierung frische Beiträge lädt. Gefolgte Konten, Likes, Themen, Notizen und deine Sitzung bleiben erhalten.</string>
+    <string name="cache_cleared">Threads-Cache geleert</string>
+    <string name="not_followed_only">Nicht gefolgt</string>
 </resources>

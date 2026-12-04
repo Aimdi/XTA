@@ -94,8 +94,12 @@ private fun OwnFeedList(app: ThreadsApp, feed: ThreadsOwnFeed) {
     LaunchedEffect(model) { model.first.ensure() }
     val first by model.first.state.collectAsState()
     val more by model.more.state.collectAsState()
+    val options by app.options.collectAsState()
     LaunchedEffect(first.value) { first.value?.let { model.more.start(it.items, it.next) } }
-    val posts = remember(first.value, more.items) { ThreadsPostLists.shown(first.value?.items.orEmpty(), more.items) }
+    val posts = remember(first.value, more.items, options, feed) {
+        val raw = ThreadsPostLists.shown(first.value?.items.orEmpty(), more.items)
+        if (feed == ThreadsOwnFeed.FOLLOWING) options.unmuted(raw) else options.unhidden(raw)
+    }
     val body = ThreadsPeopleView.body(signedIn = true, read = first.value != null, problem = first.problem != null, people = posts.size, typed = "")
     val state = rememberLazyListState()
     ReadsMoreNear(state, model.more, more)

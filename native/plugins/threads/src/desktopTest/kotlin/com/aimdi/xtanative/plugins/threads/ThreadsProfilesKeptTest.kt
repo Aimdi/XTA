@@ -99,4 +99,15 @@ class ThreadsProfilesKeptTest {
         assertEquals("a_b-c_.json", ThreadsKeptShelf.fileName("a/b-c."))
         assertFalse(ThreadsKeptShelf.fileName("../x").contains('/'))
     }
+
+    @Test
+    fun clearingTheShelfRemovesAllCachedEntriesAndIndex() = runBlocking {
+        val shelf = shelf()
+        shelf.keep("zuck", ThreadsProfilePage(zuck), at)
+        assertEquals(zuck.fullName, shelf.of("zuck")?.page?.profile?.fullName)
+        shelf.clear()
+        assertNull(shelf.of("zuck"))
+        assertNull(dir.file("kept_profiles/zuck.json").read())
+        assertNull(dir.file("kept_profiles/index.json").read())
+    }
 }

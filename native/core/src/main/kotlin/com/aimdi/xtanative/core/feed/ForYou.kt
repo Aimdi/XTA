@@ -63,10 +63,14 @@ object ForYou {
     ): ForYouPage {
         val sources = HomeAccounts.enabled(accounts, disabledIds)
         val excluded = disabledIds + excludedAuthorIds
+        val excludedHandles = accounts
+            .filter { it.id in disabledIds }
+            .mapNotNull { it.screenName?.trim()?.lowercase()?.ifEmpty { null } }
+            .toSet()
         if (sources.isEmpty()) return ForYouPage(emptyList(), null)
         if (sources.size == 1) {
             val page = reads.home(sources.single(), cursor, count)
-            return ForYouPage(dropFromAuthors(page.threads, excluded), page.bottomCursor)
+            return ForYouPage(dropFromAuthors(page.threads, excluded, excludedHandles), page.bottomCursor)
         }
         val previous = if (cursor == null) emptyMap() else decodeCursors(cursor)
         val lastError = AtomicReference<Throwable?>()
@@ -85,7 +89,7 @@ object ForYou {
                 }
             }
         }
-        val threads = dropFromAuthors(merge(pages.map { it.threads }), excluded)
+        val threads = dropFromAuthors(merge(pages.map { it.threads }), excluded, excludedHandles)
         lastError.get()?.takeIf { threads.isEmpty() }?.let { throw it }
         return ForYouPage(threads, encodeCursors(pages.mapNotNull { page -> page.next?.takeIf(String::isNotEmpty)?.let { page.accountId to it } }.toMap()))
     }
@@ -98,10 +102,11 @@ object ForYou {
 
     private fun sortTime(thread: XThread): Long = thread.posts.firstNotNullOfOrNull { it.createdAt }?.toEpochMilli() ?: 0
 
-    fun hasAuthor(thread: XThread, authorIds: Set<String>): Boolean = thread.posts.any { it.author.id in authorIds }
+    fun hasAuthor(thread: XThread, authorIds: Set<String>, screenNames: Set<String> = emptySet()): Boolean =
+        thread.posts.any { it.author.id in authorIds || (screenNames.isNotEmpty() && it.author.screenName.lowercase() in screenNames) }
 
-    fun dropFromAuthors(threads: List<XThread>, authorIds: Set<String>): List<XThread> =
-        if (authorIds.isEmpty()) threads else threads.filterNot { hasAuthor(it, authorIds) }
+    fun dropFromAuthors(threads: List<XThread>, authorIds: Set<String>, screenNames: Set<String> = emptySet()): List<XThread> =
+        if (authorIds.isEmpty() && screenNames.isEmpty()) threads else threads.filterNot { hasAuthor(it, authorIds, screenNames) }
 
     /** Every account's cursor, as one JSON object. */
     fun decodeCursors(raw: String?): Map<String, String> {

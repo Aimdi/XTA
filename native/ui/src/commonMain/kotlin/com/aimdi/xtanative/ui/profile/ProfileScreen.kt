@@ -1,7 +1,16 @@
 package com.aimdi.xtanative.ui.profile
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -24,7 +33,6 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.LocationOn
@@ -36,11 +44,11 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Tab
+import com.aimdi.xtanative.ui.common.FilterIcons
+import com.aimdi.xtanative.ui.common.Scaffold
+import com.aimdi.xtanative.ui.common.XtaTab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
@@ -55,7 +63,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.SpanStyle
@@ -73,17 +80,27 @@ import com.aimdi.xtanative.core.x.parse.XText
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.saved.ArchiveFilter
 import com.aimdi.xtanative.ui.common.Avatar
+import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.FlatFilterChip
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.KeepsClearOfStickyHeader
 import com.aimdi.xtanative.ui.common.LoadingRow
+import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.ProblemRow
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.clickableNoRipple
 import com.aimdi.xtanative.ui.common.countText
+import com.aimdi.xtanative.ui.common.RingedFocus
+import com.aimdi.xtanative.ui.common.keyboardFocusRing
 import com.aimdi.xtanative.ui.common.monthText
+import com.aimdi.xtanative.ui.common.pointerOnlyFocus
+import com.aimdi.xtanative.ui.common.rememberStickyHeaderRoom
+import com.aimdi.xtanative.ui.common.scrollToTop
 import com.aimdi.xtanative.ui.common.swipeTabs
+import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.posts_account_suspended
@@ -92,7 +109,7 @@ import com.aimdi.xtanative.ui.generated.resources.posts_filter_bookmarks
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_broadcasts
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_likes
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_photos
-import com.aimdi.xtanative.ui.generated.resources.posts_filter_posts
+import com.aimdi.xtanative.ui.generated.resources.posts_filter_own_posts
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_reposts
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_videos
 import com.aimdi.xtanative.ui.generated.resources.posts_filters
@@ -126,6 +143,7 @@ import com.aimdi.xtanative.ui.media.rememberMediaGridRows
 import com.aimdi.xtanative.ui.plugins.rememberShareText
 import com.aimdi.xtanative.ui.post.LocalPostScope
 import com.aimdi.xtanative.ui.post.PostActions
+import com.aimdi.xtanative.ui.post.LiveIcons
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.post.PostScopeProvider
 import com.aimdi.xtanative.ui.post.RunsText
@@ -172,6 +190,7 @@ fun ProfileScreen(
     var sheet by rememberSaveable { mutableStateOf(ProfileSheet.NONE) }
     val tab = state.of(state.tab)
     val list = rememberLazyListState()
+    val room = rememberStickyHeaderRoom(list, TABS_KEY)
     val scope = rememberCoroutineScope()
     val nearEnd by remember(list) {
         derivedStateOf {
@@ -181,14 +200,24 @@ fun ProfileScreen(
     }
     LaunchedEffect(nearEnd, tab.threads.size, tab.tiles.size, state.tab) { if (nearEnd) vm.loadMore() }
     val scrolled by remember(list) { derivedStateOf { list.firstVisibleItemIndex > 3 } }
+    val reduced = LocalReducedMotion.current
+    // Each tab keeps its own place in the list ([ProfileTabScroll]), moved to in the frame the tab turns.
+    val tabScroll = remember(list) { ProfileTabScroll() }
+    val select: (ProfileTab) -> Unit = { to ->
+        // The tab row's place: under the header, and under a problem's row while one shows.
+        val tabRow = ProfileTabScroll.itemsAbove(state.failure != null, state.loading && !state.complete, state.problem != null, header = state.failure?.keepsHeader != false).size
+        tabScroll.turned(state.tab, to, ScrollSpot(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset), tabRow)
+            ?.let { list.requestScrollToItem(it.index, it.offset) }
+        vm.select(to)
+    }
     val user = state.user
     val shownName = user?.screenName ?: screenName
     // F5 and Ctrl+R read the profile again; ← → and Ctrl+Tab turn its tabs, as on Home; going back closes its sheet first.
     // Not where the screen it is shown in keeps the keys ([ownKeys] false: the Deck's detail).
     if (ownKeys) DesktopShortcuts(
         refresh = vm::refresh,
-        turn = { by -> if (state.complete && user != null) DesktopKeys.turned(state.tab.ordinal, ProfileTab.entries.size, by)?.let { vm.select(ProfileTab.entries[it]) } },
-        jump = { digit -> if (state.complete && user != null) DesktopKeys.pageAt(digit, ProfileTab.entries.size)?.let { vm.select(ProfileTab.entries[it]) } },
+        turn = { by -> if (state.complete && user != null) DesktopKeys.turned(state.tab.ordinal, ProfileTab.entries.size, by)?.let { select(ProfileTab.entries[it]) } },
+        jump = { digit -> if (state.complete && user != null) DesktopKeys.pageAt(digit, ProfileTab.entries.size)?.let { select(ProfileTab.entries[it]) } },
         isOpen = { sheet != ProfileSheet.NONE },
         close = { sheet = ProfileSheet.NONE },
     )
@@ -196,9 +225,9 @@ fun ProfileScreen(
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            TopAppBar(
+            ColumnTopAppBar(
                 title = { TipText(user?.name ?: "@$screenName", maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = { IconTip(stringResource(Res.string.back)) { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } } },
+                navigationIcon = { TopBarBack(onBack) },
                 actions = {
                     if (user != null) {
                         IconTip(stringResource(Res.string.search)) { IconButton(onClick = { searchPosts(ProfileHeader.searchQuery(user)) }) { Icon(Icons.Filled.Search, stringResource(Res.string.search)) } }
@@ -209,8 +238,13 @@ fun ProfileScreen(
             )
         },
         floatingActionButton = {
-            if (scrolled) {
-                FloatingActionButton(onClick = { scope.launch { list.scrollToItem(0) } }) {
+            // It grows in and out of its corner, or simply shows and goes while motion is reduced.
+            AnimatedVisibility(
+                scrolled,
+                enter = if (reduced) EnterTransition.None else fadeIn() + scaleIn(initialScale = 0.6f),
+                exit = if (reduced) ExitTransition.None else fadeOut() + scaleOut(targetScale = 0.6f),
+            ) {
+                FloatingActionButton(onClick = { scope.launch { list.scrollToTop(reduced) } }) {
                     Icon(PostIcons.ArrowUpward, stringResource(Res.string.posts_scroll_to_top))
                 }
             }
@@ -229,22 +263,25 @@ fun ProfileScreen(
                 val tabbed = state.complete && user != null
                 // A wide window keeps the profile in the reading column, as the feeds are.
                 WithReadingColumn(PaddingValues(bottom = padding.calculateBottomPadding() + 48.dp), list) { column ->
+                KeepsClearOfStickyHeader(room) {
                 LazyColumn(
                     state = list,
                     contentPadding = column,
-                    modifier = Modifier.fillMaxSize().swipeTabs(if (tabbed) ProfileTab.entries else emptyList(), state.tab, vm::select),
+                    modifier = Modifier.fillMaxSize().swipeTabs(if (tabbed) ProfileTab.entries else emptyList(), state.tab, select),
                 ) {
-                    item(key = "header", contentType = "header") {
-                        Header(state, follow, screenName, actions, onSheet = { sheet = it })
-                    }
                     val problem = state.problem
-                    when {
-                        failure != null -> item(key = "failure") { FailurePage(failure) }
-                        state.loading && !state.complete -> item(key = "loading") { LoadingRow() }
-                        problem != null -> item(key = "problem") { ProblemRow(problem, { vm.load() }) }
+                    ProfileTabScroll.itemsAbove(failure != null, state.loading && !state.complete, problem != null, header = failure?.keepsHeader != false).forEach { top ->
+                        when (top) {
+                            ProfileTop.HEADER -> item(key = top.key, contentType = top.key) {
+                                Header(state, follow, screenName, actions, onSheet = { sheet = it })
+                            }
+                            ProfileTop.FAILURE -> failure?.let { item(key = top.key) { FailurePage(it) } }
+                            ProfileTop.LOADING -> item(key = top.key) { LoadingRow() }
+                            ProfileTop.PROBLEM -> problem?.let { item(key = top.key) { ProblemRow(it, { vm.load() }) } }
+                        }
                     }
                     if (state.complete && user != null) {
-                        stickyHeader(key = "tabs", contentType = "tabs") { Tabs(state.tab, vm::select) }
+                        stickyHeader(key = TABS_KEY, contentType = "tabs") { Tabs(state.tab, select, room.header) }
                         filterBar(state, vm)
                         val gated = state.tab != ProfileTab.SAVED && ProfileHeader.postsGated(user, session?.accounts.orEmpty().map { it.screenName })
                         when {
@@ -261,6 +298,7 @@ fun ProfileScreen(
                     }
                 }
                 }
+                }
             }
         }
     }
@@ -274,6 +312,9 @@ fun ProfileScreen(
         ProfileSheet.FOLLOWED_BY -> FollowedBySheet(follow.followedBy, actions, onDismiss = { sheet = ProfileSheet.NONE })
     }
 }
+
+/** The key of the profile's sticky tabs in its list. */
+private const val TABS_KEY = "tabs"
 
 /** The sheets a profile opens over itself. */
 enum class ProfileSheet { NONE, FILTERS, NOTE, FOLLOWED_BY }
@@ -338,7 +379,7 @@ private fun LazyListScope.filterBar(state: ProfileUi, vm: ProfileViewModel) {
                 state.postsFilter,
                 listOf(
                     Filter(PostsFilter.ALL, PostIcons.Layers, Res.string.posts_filter_all),
-                    Filter(PostsFilter.POSTS, XIcons.Reply, Res.string.posts_filter_posts),
+                    Filter(PostsFilter.POSTS, PostIcons.PersonOutline, Res.string.posts_filter_own_posts),
                     Filter(PostsFilter.REPOSTS, XIcons.Repost, Res.string.posts_filter_reposts),
                 ),
                 vm::selectPosts,
@@ -349,7 +390,7 @@ private fun LazyListScope.filterBar(state: ProfileUi, vm: ProfileViewModel) {
                     Filter(MediaFilter.ALL, PostIcons.Layers, Res.string.posts_filter_all),
                     Filter(MediaFilter.PHOTOS, PostIcons.Image, Res.string.posts_filter_photos),
                     Filter(MediaFilter.VIDEOS, PostIcons.Videocam, Res.string.posts_filter_videos),
-                    Filter(MediaFilter.BROADCASTS, PostIcons.Sensors, Res.string.posts_filter_broadcasts),
+                    Filter(MediaFilter.BROADCASTS, LiveIcons.LiveTv, Res.string.posts_filter_broadcasts),
                 ),
                 vm::selectMedia,
             )
@@ -369,32 +410,30 @@ private fun LazyListScope.filterBar(state: ProfileUi, vm: ProfileViewModel) {
 
 private class Filter<T>(val value: T, val icon: ImageVector, val label: StringResource)
 
-/** Every choice an icon in a row, the chosen one on a quiet pill, each named for a screen reader (ProfileFilterBar). */
+/** Every choice a chip with its icon and its name, the chosen one marked (ProfileFilterBar): a sub-filter's name is not left to an icon that guesses at it. */
 @Composable
 private fun <T> FilterBar(selected: T, options: List<Filter<T>>, onSelect: (T) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+    Row(
+        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         options.forEach { option ->
             val chosen = option.value == selected
-            IconTip(stringResource(option.label)) { IconButton(
+            FlatFilterChip(
+                selected = chosen,
                 onClick = { if (!chosen) onSelect(option.value) },
-                modifier = Modifier.clip(CircleShape).background(if (chosen) MaterialTheme.colorScheme.surfaceContainerHigh else Color.Transparent),
-            ) {
-                Icon(
-                    option.icon,
-                    stringResource(option.label),
-                    tint = if (chosen) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.size(20.dp),
-                )
-            } }
+                label = { Text(stringResource(option.label), maxLines = 1) },
+                leadingIcon = { Icon(option.icon, contentDescription = null, modifier = Modifier.size(18.dp)) },
+            )
         }
     }
 }
 
 @Composable
-private fun Tabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {
-    TabRow(selectedTabIndex = selected.ordinal, containerColor = MaterialTheme.colorScheme.background, divider = { Hairline() }) {
+private fun Tabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit, modifier: Modifier = Modifier) {
+    TabRow(selectedTabIndex = selected.ordinal, modifier = modifier, containerColor = MaterialTheme.colorScheme.background, divider = { Hairline() }) {
         ProfileTab.entries.forEach { tab ->
-            Tab(
+            XtaTab(
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
                 text = {
@@ -450,22 +489,32 @@ private fun Header(state: ProfileUi, follow: FollowUi, screenName: String, actio
         Box {
             val banner = user?.bannerUrl
             val owner = user?.screenName ?: screenName
-            AsyncImage(
-                model = banner?.let(ProfileHeader::bannerUrl),
-                contentDescription = user?.name,
-                contentScale = ContentScale.Crop,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .aspectRatio(3f)
-                    .background(MaterialTheme.colorScheme.surfaceVariant)
-                    .let { if (banner != null) it.clickable { actions.openImage(banner, owner) } else it },
-            )
-            Avatar(
-                user?.largeAvatarUrl,
-                80.dp,
-                Modifier.align(Alignment.BottomStart).offset(x = 16.dp, y = 40.dp).border(4.dp, background, CircleShape),
-                onClick = user?.avatarUrl?.let { avatar -> { actions.openImage(ProfileHeader.fullAvatarUrl(avatar), owner) } },
-            )
+            if (ProfileHeader.shortBand(user, state.complete)) {
+                // No banner: a short band in the accent's tint, not a banner's worth of empty grey.
+                Box(Modifier.fillMaxWidth().height(ProfileHeader.SHORT_BAND_HEIGHT.dp).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.12f)))
+            } else {
+                AsyncImage(
+                    model = banner?.let(ProfileHeader::bannerUrl),
+                    contentDescription = user?.name,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .aspectRatio(3f)
+                        .background(MaterialTheme.colorScheme.surfaceVariant)
+                        .let { if (banner != null) it.clickable { actions.openImage(banner, owner) } else it },
+                )
+            }
+            val openAvatar = user?.avatarUrl?.let { avatar -> { actions.openImage(ProfileHeader.fullAvatarUrl(avatar), owner) } }
+            // The keyboard's ring on the rim round the picture, drawn over it: Material's focus inside the clipped picture hid under the rim.
+            RingedFocus {
+                Box(
+                    Modifier
+                        .align(Alignment.BottomStart)
+                        .offset(x = 16.dp, y = 40.dp)
+                        .keyboardFocusRing(outset = (-2).dp)
+                        .let { if (openAvatar != null) it.clip(CircleShape).clickable(onClick = openAvatar) else it },
+                ) { Avatar(user?.largeAvatarUrl, 80.dp, Modifier.border(4.dp, background, CircleShape)) }
+            }
         }
         // Beside the avatar's lower half, as X places it: the feed filters, then following here.
         Row(
@@ -474,7 +523,7 @@ private fun Header(state: ProfileUi, follow: FollowUi, screenName: String, actio
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (user != null && state.complete) {
-                IconTip(stringResource(Res.string.posts_filters)) { IconButton(onClick = { onSheet(ProfileSheet.FILTERS) }) { Icon(PostIcons.Tune, stringResource(Res.string.posts_filters)) } }
+                IconTip(stringResource(Res.string.posts_filters)) { IconButton(onClick = { onSheet(ProfileSheet.FILTERS) }) { Icon(FilterIcons.Filter, stringResource(Res.string.posts_filters)) } }
                 ProfileFollowButton(user)
             }
         }
@@ -483,7 +532,7 @@ private fun Header(state: ProfileUi, follow: FollowUi, screenName: String, actio
             Identity(user, screenName, state.note, noteEdit)
             if (!user?.description.isNullOrBlank()) {
                 val bio = remember(user) { user?.let(XText::bio).orEmpty() }
-                SelectionContainer { RunsText(bio, actions) }
+                SelectionContainer(Modifier.pointerOnlyFocus()) { RunsText(bio, actions) }
             }
             if (state.complete && user != null) {
                 Meta(user, actions)
@@ -536,7 +585,7 @@ private fun Meta(user: XUser, actions: PostActions) {
 @Composable
 private fun MetaLine(icon: ImageVector, text: String, link: Boolean = false, onClick: (() -> Unit)? = null) {
     val grey = MaterialTheme.colorScheme.onSurfaceVariant
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = if (onClick != null) Modifier.clickableNoRipple(onClick) else Modifier) {
+    Row(verticalAlignment = Alignment.CenterVertically, modifier = if (onClick != null) Modifier.keyboardFocusRing(outset = 2.dp).clickableNoRipple(onClick) else Modifier) {
         Icon(icon, null, tint = grey, modifier = Modifier.size(16.dp))
         TipText(
             text,
@@ -568,7 +617,7 @@ private fun Counts(user: XUser, actions: PostActions) {
                 },
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 style = MaterialTheme.typography.bodyMedium,
-                modifier = Modifier.clickableNoRipple { actions.openFollows(user.screenName, followers) },
+                modifier = Modifier.keyboardFocusRing(outset = 2.dp).clickableNoRipple { actions.openFollows(user.screenName, followers) },
             )
         }
     }

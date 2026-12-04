@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">Per a tu</string>
     <string name="home_search_in">Cerca a %1$s</string>
     <string name="home_open_menu">Obre el menú de navegació</string>
     <string name="home_add_timeline">Afegeix una cronologia</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Baixades</string>
     <string name="home_antennas">Antenes</string>
     <string name="home_deck">Deck</string>
-    <string name="home_deck_empty">Fixa grups per veure-los un al costat de l’altre en una pantalla ampla</string>
+    <string name="home_deck_empty">Afegeix columnes per veure els feeds i els grups un al costat de l’altre en una pantalla ampla</string>
     <string name="home_deck_add">Afegeix una columna</string>
     <string name="home_deck_move_left">Mou a l'esquerra</string>
     <string name="home_deck_move_right">Mou a la dreta</string>
@@ -51,6 +52,7 @@
     <string name="home_filter_accounts_explained">Desactiva els comptes de reserva que només guardes pels límits. Per a tu fusiona les cronologies dels comptes actius; Seguint continua usant les teves subscripcions locals, però omet els desactivats en carregar. Comentaris i perfils encara poden usar qualsevol compte si cal.</string>
     <string name="home_filter_groups_explained">Desactiva un grup per amagar-ne els membres de Seguint. La pestanya del grup es queda. Les seves publicacions també desapareixen de Per a tu.</string>
     <string name="home_filter_only_hint">Mantén premut un element per deixar només aquest activat.</string>
+    <string name="home_filter_only_hint_desktop">Fes clic amb el botó dret en un element per deixar només aquest activat.</string>
     <string name="home_filter_keep_one">Cal deixar com a mínim un compte activat</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">Tot</string>
@@ -88,4 +90,24 @@
     <string name="home_plugin_settings">Configuració de %1$s</string>
     <string name="home_switch_account">Canvia de compte</string>
     <string name="home_unread_count">No llegits: %1$d</string>
+    <string name="home_mark_all_read">Marca-ho tot com a llegit</string>
+    <string name="home_deck_width_same">Igual que les altres columnes</string>
+    <string name="home_deck_show_unread">Mostra el nombre de no llegits</string>
+    <string name="home_deck_profile">Publicacions d\'un compte</string>
+    <string name="home_deck_add_to">Afegeix al Deck</string>
+    <string name="home_deck_show_in">Mostra al Deck</string>
+    <string name="home_deck_added">S\'ha afegit al Deck</string>
+    <string name="home_deck_layouts">Dissenys</string>
+    <string name="home_deck_layout_save">Desa el disseny actual</string>
+    <string name="home_deck_layout_update">Actualitza «%1$s»</string>
+    <string name="home_deck_layout_name">Nom del disseny</string>
+    <string name="home_deck_layout_saved">Disseny desat: %1$s</string>
+    <string name="home_deck_layout_loaded">Disseny carregat: %1$s</string>
+    <string name="home_deck_layout_empty">Encara no hi ha dissenys desats</string>
+    <string name="home_deck_refresh_all">Actualitza totes les columnes</string>
+    <string name="home_deck_scroll_top_all">Desplaça-ho tot a dalt</string>
+    <string name="home_deck_auto_refresh">Actualització automàtica</string>
+    <string name="home_deck_auto_refresh_off">Desactivada</string>
+    <string name="home_deck_auto_refresh_minutes">Cada %1$d min</string>
+    <string name="home_deck_clear_all">Neteja totes les columnes</string>
 </resources>

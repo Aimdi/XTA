@@ -31,6 +31,7 @@
     <string name="error_not_found">Bu galeri bulunamadı</string>
     <string name="error_response">Site beklenmedik bir yanıt verdi</string>
     <string name="error_ban">Site bu IP\'yi geçici olarak engelledi</string>
+    <string name="error_ban_until">Site bu IP\'yi geçici olarak engelledi. XTA %1$s saatine kadar oradan sayfa yüklemez</string>
     <string name="rating">Puan %1$s</string>
     <plurals name="pages">
         <item quantity="one">%1$d sayfa</item>

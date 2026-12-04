@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">Untuk Anda</string>
     <string name="home_search_in">Cari di %1$s</string>
     <string name="home_open_menu">Buka menu navigasi</string>
     <string name="home_add_timeline">Tambah timeline</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Unduhan</string>
     <string name="home_antennas">Antena</string>
     <string name="home_deck">Kolom</string>
-    <string name="home_deck_empty">Sematkan grup untuk melihatnya berdampingan di layar lebar</string>
+    <string name="home_deck_empty">Tambahkan kolom untuk melihat feed dan grup berdampingan di layar lebar</string>
     <string name="home_deck_add">Tambah kolom</string>
     <string name="home_deck_move_left">Geser ke kiri</string>
     <string name="home_deck_move_right">Geser ke kanan</string>
@@ -50,6 +51,7 @@
     <string name="home_filter_accounts_explained">Matikan akun cadangan yang hanya Anda simpan untuk batas laju. Untuk Anda menggabungkan linimasa beranda dari akun yang tetap aktif; Mengikuti tetap memakai langganan lokal tetapi melewati akun yang dimatikan saat mengambil. Komentar dan profil masih bisa memakai akun mana pun jika perlu.</string>
     <string name="home_filter_groups_explained">Matikan grup untuk menyembunyikan anggotanya dari Mengikuti. Tab grup tetap ada. Kiriman mereka juga dihapus dari Untuk Anda.</string>
     <string name="home_filter_only_hint">Tekan lama salah satu untuk hanya menyalakan yang itu.</string>
+    <string name="home_filter_only_hint_desktop">Klik kanan salah satu untuk hanya menyalakan yang itu.</string>
     <string name="home_filter_keep_one">Setidaknya satu akun harus tetap aktif</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">Semua</string>
@@ -87,4 +89,24 @@
     <string name="home_plugin_settings">Pengaturan %1$s</string>
     <string name="home_switch_account">Ganti akun</string>
     <string name="home_unread_count">%1$d belum dibaca</string>
+    <string name="home_mark_all_read">Tandai semua sudah dibaca</string>
+    <string name="home_deck_width_same">Sama dengan kolom lain</string>
+    <string name="home_deck_show_unread">Tampilkan jumlah belum dibaca</string>
+    <string name="home_deck_profile">Postingan sebuah akun</string>
+    <string name="home_deck_add_to">Tambahkan ke Kolom</string>
+    <string name="home_deck_show_in">Tampilkan di Kolom</string>
+    <string name="home_deck_added">Ditambahkan ke Kolom</string>
+    <string name="home_deck_layouts">Tata letak</string>
+    <string name="home_deck_layout_save">Simpan tata letak saat ini</string>
+    <string name="home_deck_layout_update">Perbarui "%1$s"</string>
+    <string name="home_deck_layout_name">Nama tata letak</string>
+    <string name="home_deck_layout_saved">Tata letak disimpan: %1$s</string>
+    <string name="home_deck_layout_loaded">Tata letak dimuat: %1$s</string>
+    <string name="home_deck_layout_empty">Belum ada tata letak tersimpan</string>
+    <string name="home_deck_refresh_all">Segarkan semua kolom</string>
+    <string name="home_deck_scroll_top_all">Gulir semua ke atas</string>
+    <string name="home_deck_auto_refresh">Segarkan otomatis</string>
+    <string name="home_deck_auto_refresh_off">Nonaktif</string>
+    <string name="home_deck_auto_refresh_minutes">Setiap %1$d mnt</string>
+    <string name="home_deck_clear_all">Hapus semua kolom</string>
 </resources>

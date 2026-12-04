@@ -73,6 +73,8 @@ internal object ThreadsProfileView {
     /** What the search looks in, lower case. */
     private fun searchable(post: ThreadsPost): String = listOfNotNull(
         post.text,
+        post.facts.attachment?.title,
+        post.facts.attachment?.text,
         post.quoted?.text,
         post.linkCard?.title,
         post.linkCard?.description,

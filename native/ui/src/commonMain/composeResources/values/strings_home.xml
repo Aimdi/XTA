@@ -3,6 +3,7 @@
      Placeholders are positional (%1$s, %1$d), and apostrophes need no backslash. -->
 <resources>
     <string name="home_x">X</string>
+    <string name="home_column_for_you">For you</string>
     <string name="home_search_in">Search %1$s</string>
     <string name="home_open_menu">Open navigation menu</string>
     <string name="home_add_timeline">Add timeline</string>
@@ -29,7 +30,7 @@
     <string name="home_downloads">Downloads</string>
     <string name="home_antennas">Antennas</string>
     <string name="home_deck">Deck</string>
-    <string name="home_deck_empty">Pin groups to see them side by side on a wide screen</string>
+    <string name="home_deck_empty">Add columns to see your feeds and groups side by side on a wide screen</string>
     <string name="home_deck_add">Add column</string>
     <string name="home_deck_move_left">Move left</string>
     <string name="home_deck_move_right">Move right</string>
@@ -48,9 +49,10 @@
 
     <string name="home_feed_accounts">Home feed accounts</string>
     <string name="home_filter_accounts">Accounts</string>
-    <string name="home_filter_accounts_explained">Turn off spare accounts you only keep for higher rate limits. For you merges Home timelines from accounts left on; Following still uses your local subscriptions but skips turned-off accounts when fetching. Comments and profiles can still use any account if needed.</string>
+    <string name="home_filter_accounts_explained">Turn off accounts you do not want to see in For you or Following. Turned-off accounts stay hidden from your feeds while still contributing all of their requests and rate-limit quota.</string>
     <string name="home_filter_groups_explained">Turn off a group to hide its members from Following. The group's own tab stays. Their posts are also dropped from For you.</string>
     <string name="home_filter_only_hint">Long-press one to keep only it on.</string>
+    <string name="home_filter_only_hint_desktop">Right-click one to keep only it on.</string>
     <string name="home_filter_keep_one">At least one account has to stay on</string>
     <string name="home_filter_count">%1$d / %2$d</string>
     <string name="home_filter_all">All</string>
@@ -88,4 +90,24 @@
     <string name="home_plugin_settings">%1$s settings</string>
     <string name="home_switch_account">Switch account</string>
     <string name="home_unread_count">%1$d unread</string>
+    <string name="home_mark_all_read">Mark all as read</string>
+    <string name="home_deck_width_same">Same as the other columns</string>
+    <string name="home_deck_show_unread">Show unread count</string>
+    <string name="home_deck_profile">An account\'s posts</string>
+    <string name="home_deck_add_to">Add to Deck</string>
+    <string name="home_deck_show_in">Show in Deck</string>
+    <string name="home_deck_added">Added to Deck</string>
+    <string name="home_deck_layouts">Layouts</string>
+    <string name="home_deck_layout_save">Save current layout</string>
+    <string name="home_deck_layout_update">Update "%1$s"</string>
+    <string name="home_deck_layout_name">Layout name</string>
+    <string name="home_deck_layout_saved">Layout saved: %1$s</string>
+    <string name="home_deck_layout_loaded">Layout loaded: %1$s</string>
+    <string name="home_deck_layout_empty">No saved layouts yet</string>
+    <string name="home_deck_refresh_all">Refresh all columns</string>
+    <string name="home_deck_scroll_top_all">Scroll all to top</string>
+    <string name="home_deck_auto_refresh">Auto-refresh</string>
+    <string name="home_deck_auto_refresh_off">Off</string>
+    <string name="home_deck_auto_refresh_minutes">Every %1$d min</string>
+    <string name="home_deck_clear_all">Clear all columns</string>
 </resources>

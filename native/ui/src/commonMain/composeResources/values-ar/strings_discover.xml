@@ -75,12 +75,12 @@
     <string name="discover_community_created">أُنشئ في %1$s</string>
     <string name="discover_community_members">الأعضاء</string>
     <plurals name="discover_member_count">
-        <item quantity="zero">%1$d عضو</item>
+        <item quantity="zero">%1$s عضو</item>
         <item quantity="one">عضو واحد</item>
         <item quantity="two">عضوان</item>
-        <item quantity="few">%1$d أعضاء</item>
-        <item quantity="many">%1$d عضوًا</item>
-        <item quantity="other">%1$d عضو</item>
+        <item quantity="few">%1$s أعضاء</item>
+        <item quantity="many">%1$s عضوًا</item>
+        <item quantity="other">%1$s عضو</item>
     </plurals>
     <string name="discover_list_import_title">استيراد قائمة X كمجموعة</string>
     <string name="discover_list_import_intro">لاستيراد قائمة X كمجموعة اشتراكات، أدخل رابط القائمة أو معرّفها أدناه</string>
@@ -101,9 +101,12 @@
     <string name="discover_antenna_exclude">الكلمات المستبعدة</string>
     <string name="discover_antenna_scope_search">كل البحث</string>
     <string name="discover_antenna_scope_following">الحسابات التي تتابعها فقط</string>
+    <string name="discover_antenna_about">الهوائي يراقب X بحثًا عن الكلمات التي تختارها ويجمع أحدث المنشورات التي تذكرها.</string>
+    <string name="discover_antenna_terms_hint">افصل بين الكلمات بفواصل. يظهر المنشور إذا احتوى على أي كلمة مضمّنة ولم يحتوِ على أي كلمة مستبعدة.</string>
     <string name="discover_are_you_sure">هل أنت متأكد؟</string>
     <string name="discover_show_menu">عرض القائمة</string>
     <string name="discover_no_posts_match">لا توجد منشورات مطابقة لبحثك</string>
     <string name="discover_trends_unable">غير قادر على تحميل الترندات لـ%1$s</string>
+    <string name="discover_trends_worldwide">حول العالم</string>
     <string name="discover_trends_none">لم يتم إرجاع أي ترند. هذا غير متوقع! رجائاً أبلغ عن خطأ، إذا كان ممكناً.</string>
 </resources>

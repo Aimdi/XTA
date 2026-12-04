@@ -269,6 +269,14 @@ class EhParserTest {
     }
 
     @Test
+    fun aBanPageSaysHowLongItStillRuns() {
+        assertEquals((59 * 60 + 49) * 1000L, EhParser.banRemainingMillis(fixture("banned.html")))
+        assertEquals((26 * 3600 + 3 * 60) * 1000L, EhParser.banRemainingMillis("The ban expires in 1 day, 2 hours and 3 minutes."))
+        assertEquals(1000L, EhParser.banRemainingMillis("The ban expires in 1 second"))
+        assertNull(EhParser.banRemainingMillis("Your IP address has been temporarily banned"))
+    }
+
+    @Test
     fun aBanReadsInTheSitesOwnWordingWhichXtasCheckMissed() {
         assertTrue(EhParser.isBanned(fixture("banned.html")), "Your IP address has been temporarily banned")
         assertTrue(EhParser.isBanned("Your IP has been temporarily banned"), "XTA's wording")

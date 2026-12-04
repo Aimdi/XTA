@@ -3,13 +3,11 @@
 <resources>
     <string name="posts_account_suspended">अकाउंट निलंबित</string>
     <string name="posts_add_to_group">समूह में जोड़ें</string>
+    <string name="posts_copy_text">टेक्स्ट कॉपी करें</string>
     <string name="posts_article_on_x">X पर लेख</string>
     <string name="posts_boosts">Reposts</string>
     <string name="posts_collapse">संक्षिप्त करें</string>
     <string name="posts_expand">विस्तार करें</string>
-    <string name="posts_hide_all">पोस्ट छिपाएँ</string>
-    <string name="posts_hide_all_description">इस उपयोगकर्ता की पोस्ट आपकी फ़ीड में न दिखाएँ, केवल इस डिवाइस पर। उनकी प्रोफ़ाइल पढ़ी जा सकती है।</string>
-    <string name="posts_hide_from">@%1$s की पोस्ट छिपाएँ</string>
     <string name="posts_link_more">इस लिंक वाली अन्य पोस्ट: %1$d</string>
     <string name="posts_community">समुदाय</string>
     <string name="posts_community_notes">समुदाय नोट्स</string>
@@ -18,8 +16,8 @@
     <string name="posts_filter_bookmarks">बुकमार्क</string>
     <string name="posts_filter_broadcasts">प्रसारण</string>
     <string name="posts_filter_likes">पसंद</string>
+    <string name="posts_filter_own_posts">अपनी पोस्ट</string>
     <string name="posts_filter_photos">फ़ोटो</string>
-    <string name="posts_filter_posts">पोस्ट</string>
     <string name="posts_filter_reposts">रीट्वीट</string>
     <string name="posts_filter_videos">वीडियो</string>
     <string name="posts_filters">फ़िल्टर</string>
@@ -65,16 +63,15 @@
     <string name="posts_quiet_account_off">Off</string>
     <string name="posts_quotes">उद्धरण</string>
     <string name="posts_replies_missing">जवाब लोड नहीं हो सके</string>
+    <string name="posts_no_replies_yet">अभी कोई जवाब नहीं</string>
     <string name="posts_replying_to">उत्तर दे रहे हैं</string>
     <string name="posts_reposted">%1$s ने %2$s रिपोस्ट किया</string>
     <string name="posts_reposted_by">इन्होंने फिर से साझा किया</string>
     <string name="posts_retry">पुनः प्रयास करें</string>
-    <string name="posts_retweets">रीट्वीट</string>
     <string name="posts_scroll_to_top">ऊपर स्क्रॉल करें</string>
     <string name="posts_sensitive_always">Always show sensitive media</string>
     <string name="posts_sensitive_show">Show</string>
     <string name="posts_show_additional_replies">और उत्तर दिखाएँ</string>
-    <string name="posts_show_from">@%1$s की पोस्ट दिखाएँ</string>
     <string name="posts_show_more">अधिक दिखाने के लिए क्लिक करें</string>
     <string name="posts_show_original">मूल पोस्ट दिखाएँ</string>
     <string name="posts_sort_most_followers">सबसे ज़्यादा फ़ॉलोअर</string>
@@ -100,6 +97,7 @@
     <string name="posts_verified_organization">सत्यापित संगठन</string>
     <string name="posts_view_quoted">उद्धृत पोस्ट देखें</string>
     <string name="posts_zen_replies">जवाब देखने के लिए टिप्पणी बटन को दबाकर रखें</string>
+    <string name="posts_zen_replies_desktop">जवाब देखने के लिए टिप्पणी बटन पर राइट-क्लिक करें</string>
     <plurals name="posts_views_count">
         <item quantity="one">%1$s बार देखा गया</item>
         <item quantity="other">%1$s बार देखा गया</item>
@@ -124,6 +122,15 @@
     <string name="posts_unable_to_load_the_next_page_of_replies">उत्तरों का अगला पृष्ठ लोड नहीं किया जा सका</string>
     <string name="posts_unable_to_load_who_retweeted">इस पोस्ट को रीट्वीट करने वालों को लोड नहीं किया जा सका</string>
     <string name="posts_unable_to_load_more_retweets">इस पोस्ट को रीट्वीट करने वाले और लोगों को लोड नहीं किया जा सका</string>
+    <string name="posts_muted_reason">म्यूट: %1$s</string>
+    <string name="posts_muted_show">दिखाएँ</string>
+    <string name="posts_mute_account">@%1$s को म्यूट करें</string>
+    <string name="posts_unmute_account">@%1$s को अनम्यूट करें</string>
+    <string name="posts_mute_word">कोई शब्द म्यूट करें…</string>
+    <string name="posts_mute_word_title">कोई शब्द या वाक्यांश म्यूट करें</string>
+    <string name="posts_mute_confirm">म्यूट करें</string>
+    <string name="posts_export_markdown">Markdown के रूप में सहेजें…</string>
+    <string name="posts_export_html">प्रिंट करने योग्य पेज के रूप में सहेजें…</string>
     <plurals name="posts_replies_hidden">
         <item quantity="one">%1$d जवाब छिपा है</item>
         <item quantity="other">%1$d जवाब छिपे हैं</item>

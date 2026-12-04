@@ -2,13 +2,23 @@ package com.aimdi.xtanative.ui.chrome
 
 import androidx.compose.ui.window.WindowPlacement
 import java.io.File
+import java.net.StandardProtocolFamily
+import java.net.UnixDomainSocketAddress
+import java.nio.ByteBuffer
+import java.nio.channels.Channels
+import java.nio.channels.FileChannel
+import java.nio.channels.ServerSocketChannel
 import java.nio.file.Files
+import java.nio.file.StandardOpenOption
+import java.nio.file.attribute.PosixFilePermissions
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class DesktopWindowTest {
     @Test
@@ -36,6 +46,19 @@ class DesktopWindowTest {
         assertEquals(1020 to 900, SavedWindow.postWindow(1.5, 1920, 1050))
         assertEquals(1280 to 900, SavedWindow.postWindow(2.0, 1280, 1000), "never wider than the screen")
         assertEquals(544 to 900, SavedWindow.postWindow(0.8))
+    }
+
+    @Test
+    fun aNewPostWindowOpensWhollyOnTheWorkArea() {
+        val screen = listOf(ScreenArea(0, 0, 1600, 900))
+        assertEquals(SavedWindow(680, 810, x = 460, y = 45), SavedWindow.newPostWindow(1.0, screen, 0), "never as tall as the whole work area")
+        assertEquals(SavedWindow(680, 810, x = 492, y = 77), SavedWindow.newPostWindow(1.0, screen, 1), "stepped from the one before")
+        assertEquals(SavedWindow.newPostWindow(1.0, screen, 0), SavedWindow.newPostWindow(1.0, screen, 6))
+        val panel = listOf(ScreenArea(0, 30, 1920, 1050), ScreenArea(1920, 0, 1920, 1080))
+        assertEquals(SavedWindow(680, 900, x = 620, y = 105), SavedWindow.newPostWindow(1.0, panel, 0), "below the panel, on the primary screen")
+        val small = SavedWindow.newPostWindow(2.0, listOf(ScreenArea(0, 0, 1280, 720)), 5)
+        assertEquals(SavedWindow(1280, 648, x = 0, y = 72), small, "a step never pushes it off")
+        assertEquals(SavedWindow(680, 900), SavedWindow.newPostWindow(1.0, emptyList(), 3), "no screen known: the desktop places it")
     }
 
     @Test
@@ -100,7 +123,8 @@ class DesktopWindowTest {
         val windows = SavedWindowFile(file)
         assertEquals(SavedWindow.FIRST, windows.read())
         windows.write(SavedWindow(500, 900, true))
-        assertEquals(SavedWindow(500, 900, true), windows.read())
+        windows.write(SavedWindow(640, 480, false))
+        assertEquals(SavedWindow(640, 480, false), windows.read(), "a later write replaces the first whole")
         assertEquals(listOf("window.ini"), file.parentFile.list()!!.toList())
     }
 
@@ -109,6 +133,7 @@ class DesktopWindowTest {
         assertEquals(InstanceMessage.Raise, InstanceMessage.parse("raise"))
         assertEquals(InstanceMessage.Raise, InstanceMessage.parse(" raise\n"))
         assertNull(InstanceMessage.parse("RAISE"))
+        assertEquals(InstanceMessage.Hello, InstanceMessage.parse("hello\n"))
         assertEquals(InstanceMessage.Open("https://x.com/a/status/1"), InstanceMessage.parse("open https://x.com/a/status/1\n"))
         assertNull(InstanceMessage.parse("open file:///etc/passwd"))
         assertNull(InstanceMessage.parse("open https://x.com/a b"))
@@ -122,6 +147,7 @@ class DesktopWindowTest {
         val open = InstanceMessage.Open("https://twitter.com/jack")
         assertEquals(open, InstanceMessage.parse(open.line))
         assertEquals(InstanceMessage.Raise, InstanceMessage.parse(InstanceMessage.Raise.line))
+        assertEquals(InstanceMessage.Hello, InstanceMessage.parse(InstanceMessage.Hello.line))
     }
 
     @Test
@@ -134,13 +160,24 @@ class DesktopWindowTest {
     }
 
     @Test
+    fun pixivsSignInComingBackFromTheBrowserIsALinkToo() {
+        val back = "pixiv://account/login?code=abc-123&via=login"
+        assertEquals(back, InstanceMessage.linkIn(arrayOf(back)))
+        assertEquals(InstanceMessage.Open(back), InstanceMessage.parse(InstanceMessage.Open(back).line))
+        assertNull(InstanceMessage.linkIn(arrayOf("pixivx://account/login?code=a", "pixiv:account", "file:///etc/passwd")))
+        assertNull(InstanceMessage.parse("open pixiv://account/login?code=a b"))
+        assertTrue(CommandLine.filesIn(arrayOf(back)).isEmpty(), "no file to open")
+        assertEquals(CommandLine.Answer.RUN, CommandLine.answer(arrayOf(back)))
+    }
+
+    @Test
     fun aSecondStartHandsTheFirstItsLink() {
         val folder = Files.createTempDirectory("xta-instance").toFile()
-        val first = assertNotNull(SingleInstance.claim(folder))
+        val first = assertNotNull(claim(folder))
         val heard = LinkedBlockingQueue<InstanceMessage>()
         first.listen(heard::add)
         try {
-            assertNull(SingleInstance.claim(folder, InstanceMessage.Open("https://x.com/jack/status/20")))
+            assertNull(claim(folder, InstanceMessage.Open("https://x.com/jack/status/20")))
             assertEquals(InstanceMessage.Open("https://x.com/jack/status/20"), heard.poll(5, TimeUnit.SECONDS))
         } finally {
             first.close()
@@ -150,12 +187,12 @@ class DesktopWindowTest {
     @Test
     fun aCopyTooOldToOpenLinksIsAskedToRaiseItsWindow() {
         val folder = Files.createTempDirectory("xta-instance").toFile()
-        val first = assertNotNull(SingleInstance.claim(folder))
+        val first = assertNotNull(claim(folder))
         val heard = LinkedBlockingQueue<InstanceMessage>()
         // A copy from before links: it answers "raise" only, and ignores what it does not know.
         first.listen { message -> if (message == InstanceMessage.Raise) heard.add(message) else throw IllegalStateException("unknown line") }
         try {
-            assertNull(SingleInstance.claim(folder, InstanceMessage.Open("https://x.com/jack")))
+            assertNull(claim(folder, InstanceMessage.Open("https://x.com/jack")))
             assertEquals(InstanceMessage.Raise, heard.poll(10, TimeUnit.SECONDS))
         } finally {
             first.close()
@@ -165,11 +202,11 @@ class DesktopWindowTest {
     @Test
     fun aSecondStartAsksTheFirstToRaiseItsWindowAndEnds() {
         val folder = Files.createTempDirectory("xta-instance").toFile()
-        val first = assertNotNull(SingleInstance.claim(folder))
+        val first = assertNotNull(claim(folder))
         val heard = LinkedBlockingQueue<InstanceMessage>()
         first.listen(heard::add)
         try {
-            assertNull(SingleInstance.claim(folder))
+            assertNull(claim(folder))
             assertEquals(InstanceMessage.Raise, heard.poll(5, TimeUnit.SECONDS))
         } finally {
             first.close()
@@ -177,12 +214,189 @@ class DesktopWindowTest {
     }
 
     @Test
+    fun aMinimizedSecondStartEndsWithoutRaisingTheWindow() {
+        val folder = Files.createTempDirectory("xta-instance").toFile()
+        val first = assertNotNull(claim(folder))
+        val heard = LinkedBlockingQueue<InstanceMessage>()
+        first.listen(heard::add)
+        try {
+            val started = System.currentTimeMillis()
+            assertNull(claim(folder, InstanceMessage.Hello), "the autostart ends: a copy runs")
+            assertTrue(System.currentTimeMillis() - started < 2_000, "answered at once, not waited out")
+            assertNull(heard.poll(300, TimeUnit.MILLISECONDS), "the running window is left as it is")
+        } finally {
+            first.close()
+        }
+    }
+
+    @Test
+    fun theSocketLivesInTheRuntimeFolderNamedAfterTheDataFolder() {
+        val folder = Files.createTempDirectory("xta-instance").toFile()
+        val first = assertNotNull(claim(folder))
+        try {
+            val sockets = File(runtime, "xta-native")
+            assertEquals("rwx------", PosixFilePermissions.toString(Files.getPosixFilePermissions(sockets.toPath())))
+            assertEquals(listOf("instance-${SingleInstance.folderKey(folder)}.socket"), sockets.list()!!.filter { it.contains(SingleInstance.folderKey(folder)) })
+            assertTrue(File(folder, "instance.socket").exists(), "the old place beside the lock is served too")
+        } finally {
+            first.close()
+        }
+        assertFalse(File(folder, "instance.socket").exists(), "both go when the copy ends")
+        assertEquals(SingleInstance.folderKey(folder), SingleInstance.folderKey(File(folder, "../${folder.name}")), "one name for each spelling")
+    }
+
+    @Test
+    fun copiesOnTwoDataFoldersKeepTheirOwnSockets() {
+        val one = Files.createTempDirectory("xta-instance").toFile()
+        val other = Files.createTempDirectory("xta-instance").toFile()
+        val first = assertNotNull(claim(one))
+        val heard = LinkedBlockingQueue<InstanceMessage>()
+        first.listen(heard::add)
+        try {
+            val second = assertNotNull(claim(other), "another data folder is another copy")
+            try {
+                // The second copy's start did not take the first one's socket away.
+                assertNull(claim(one))
+                assertEquals(InstanceMessage.Raise, heard.poll(5, TimeUnit.SECONDS))
+            } finally {
+                second.close()
+            }
+        } finally {
+            first.close()
+        }
+    }
+
+    @Test
+    fun aDataFolderTooDeepForASocketIsStillReached() {
+        val deep = File(Files.createTempDirectory("xta-instance").toFile(), "d".repeat(60) + "/" + "e".repeat(60)).apply { mkdirs() }
+        val first = assertNotNull(claim(deep))
+        val heard = LinkedBlockingQueue<InstanceMessage>()
+        first.listen(heard::add)
+        try {
+            assertNull(claim(deep))
+            assertEquals(InstanceMessage.Raise, heard.poll(5, TimeUnit.SECONDS))
+        } finally {
+            first.close()
+        }
+        assertTrue(SingleInstance.socketsFor(deep, null).isEmpty(), "too long beside the lock")
+    }
+
+    @Test
+    fun aCopyFromBeforeTheMoveIsReachedBesideItsLock() {
+        val folder = Files.createTempDirectory("xta-instance").toFile()
+        val heard = LinkedBlockingQueue<String>()
+        oldCopy(folder, heard).use {
+            assertNull(claim(folder, InstanceMessage.Open("https://x.com/jack")))
+            assertTrue("raise" in heard, "asked to raise after the link it does not know")
+            assertTrue(heard.all { it == "raise" || it == "open https://x.com/jack" })
+        }
+    }
+
+    @Test
+    fun aMinimizedStartLeavesACopyTooOldForAHelloAlone() {
+        val folder = Files.createTempDirectory("xta-instance").toFile()
+        val heard = LinkedBlockingQueue<String>()
+        oldCopy(folder, heard).use {
+            val started = System.currentTimeMillis()
+            val err = System.err
+            val said = java.io.ByteArrayOutputStream()
+            System.setErr(java.io.PrintStream(said))
+            try {
+                assertNull(claim(folder, InstanceMessage.Hello), "ends: the lock is held")
+            } finally {
+                System.setErr(err)
+            }
+            assertTrue(System.currentTimeMillis() - started < 2_000, "the old copy read the hello and closed: no waiting out")
+            assertTrue(heard.none { it == "raise" }, "never asked to raise")
+            assertFalse("does not answer" in said.toString(), "nothing said of a copy that runs")
+        }
+    }
+
+    @Test
+    fun aStartFromBeforeTheMoveReachesANewCopyBesideTheLock() {
+        val folder = Files.createTempDirectory("xta-instance").toFile()
+        val first = assertNotNull(claim(folder))
+        val heard = LinkedBlockingQueue<InstanceMessage>()
+        first.listen(heard::add)
+        try {
+            // What a start of 1.0.17 or older does: it asks only beside the lock.
+            val channel = java.nio.channels.SocketChannel.open(UnixDomainSocketAddress.of(File(folder, "instance.socket").toPath()))
+            channel.use {
+                it.write(ByteBuffer.wrap("raise\n".toByteArray()))
+                assertEquals("raised", Channels.newReader(it, Charsets.UTF_8).buffered().readLine())
+            }
+            assertEquals(InstanceMessage.Raise, heard.poll(5, TimeUnit.SECONDS))
+        } finally {
+            first.close()
+        }
+    }
+
+    private val runtime: File = Files.createTempDirectory("xta-run").toFile()
+
+    private fun claim(folder: File, message: InstanceMessage = InstanceMessage.Raise) = SingleInstance.claim(folder, message, runtime)
+
+    /** A copy from before the socket moved: the lock held, listening beside it, answering "raise" alone. */
+    private fun oldCopy(folder: File, heard: LinkedBlockingQueue<String>): AutoCloseable {
+        val lockChannel = FileChannel.open(File(folder, "instance.lock").toPath(), StandardOpenOption.CREATE, StandardOpenOption.WRITE)
+        val lock = lockChannel.lock()
+        val server = ServerSocketChannel.open(StandardProtocolFamily.UNIX).bind(UnixDomainSocketAddress.of(File(folder, "instance.socket").toPath()))
+        Thread {
+            while (server.isOpen) {
+                val client = runCatching { server.accept() }.getOrNull() ?: break
+                client.use { channel ->
+                    val line = Channels.newReader(channel, Charsets.UTF_8).buffered().readLine()?.trim().orEmpty()
+                    heard.add(line)
+                    if (line == "raise") channel.write(ByteBuffer.wrap("raised\n".toByteArray()))
+                }
+            }
+        }.apply { isDaemon = true }.start()
+        return AutoCloseable {
+            server.close()
+            lock.release()
+            lockChannel.close()
+        }
+    }
+
+    @Test
+    fun aQuitCopysLastStepLeavesTheSocketOfTheCopyThatTookOver() {
+        val folder = Files.createTempDirectory("xta-instance").toFile()
+        val quitting = assertNotNull(claim(folder))
+        // Main's order on a quit: close() (socket gone, lock let go), then exitProcess runs the hook.
+        quitting.close()
+        val next = assertNotNull(claim(folder), "the next start takes over in the gap")
+        val heard = LinkedBlockingQueue<InstanceMessage>()
+        next.listen(heard::add)
+        try {
+            quitting.endOnExit()
+            assertNull(claim(folder))
+            assertEquals(InstanceMessage.Raise, heard.poll(5, TimeUnit.SECONDS), "a third start still reaches the copy that took over")
+        } finally {
+            next.close()
+        }
+    }
+
+    @Test
+    fun aCopyEndedBySignalStopsAnsweringAtOnce() {
+        val folder = Files.createTempDirectory("xta-instance").toFile()
+        val ending = assertNotNull(claim(folder))
+        ending.listen { }
+        val socket = File(File(runtime, "xta-native"), "instance-${SingleInstance.folderKey(folder)}.socket")
+        assertTrue(socket.exists())
+        // SIGTERM: the hook runs before close(), the lock still held, and the socket goes with the server.
+        ending.endOnExit()
+        assertFalse(socket.exists())
+        ending.close()
+        val next = assertNotNull(claim(folder))
+        next.close()
+    }
+
+    @Test
     fun aStartThatTheEndingCopyDoesNotAnswerRunsOnceItHasEnded() {
         val folder = Files.createTempDirectory("xta-instance").toFile()
-        val ending = assertNotNull(SingleInstance.claim(folder))
+        val ending = assertNotNull(claim(folder))
         // The first copy never answers (it is ending) and lets go of its lock a moment later.
         Thread { Thread.sleep(500); ending.close() }.start()
-        val next = assertNotNull(SingleInstance.claim(folder), "the start runs once the ending copy is gone")
+        val next = assertNotNull(claim(folder), "the start runs once the ending copy is gone")
         next.close()
     }
 }

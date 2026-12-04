@@ -21,6 +21,7 @@
     <string name="error">Это не биржевой тикер</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Посты о ваших тикерах появляются ниже. Нажмите символ для фильтра; долгое нажатие открывает страницу.</string>
+    <string name="feed_hint_desktop">Посты о ваших тикерах появляются ниже. Щёлкните символ для фильтра; щелчок правой кнопкой мыши открывает страницу.</string>
     <string name="fold_signal_posts">Сворачивать посты сигнальных групп</string>
     <string name="hide">Скрыть</string>
     <string name="liquidity">Ликвидность</string>
@@ -34,6 +35,7 @@
     <string name="news">Новости</string>
     <string name="no_price">Нет цены</string>
     <string name="no_price_reason">Источник данных не даёт цену</string>
+    <string name="price_stale">Не удалось обновить, показана последняя цена</string>
     <string name="no_results">Ничего не найдено</string>
     <string name="open">Открытие</string>
     <string name="open_in_browser">Открыть в браузере</string>

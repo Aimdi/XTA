@@ -52,7 +52,7 @@
     <string name="reader_speech_no_text">Pole veel midagi ette lugeda</string>
     <string name="reader_speech_voice_settings">Hääle seaded</string>
     <string name="reader_speech_unavailable">Selles seadmes pole kõnemootorit</string>
-    <string name="reader_speech_no_engine">Ettelugemiseks on vaja kõnemootorit, kuid töölauarakendusel seda pole.</string>
+    <string name="reader_speech_no_engine">See töölauarakenduse koopia ei saa ette lugeda: sellel puudub häälemootor, mis allalaaditud hääli käitab. Väljalaske arhiiv ja Archi pakett sisaldavad seda.</string>
     <string name="reader_speech_voices_only">Töölauarakendus loeb ette allalaaditud häältega: laadi iga keele jaoks, mida loed, alla üks hääl.</string>
     <string name="reader_speech_no_voice">Ükski allalaaditud hääl ei saa seda ette lugeda</string>
     <string name="reader_speech_sherpa_missing">Sherpa TTS pole veel paigaldatud</string>
@@ -70,6 +70,7 @@
     <string name="reader_voices_use">Kasuta allalaaditud häält</string>
     <string name="reader_voices_use_description">Loeb ette allalaaditud häälega, kui mõni neist räägib artikli keelt; muidu kasutab allolevat mootorit.</string>
     <string name="reader_voices_note">Hääled laaditakse GitHubist (k2-fsa/sherpa-onnx) alla ainult siis, kui puudutad nuppu Laadi alla. Need töötavad täielikult selles seadmes.</string>
+    <string name="reader_voices_note_desktop">Hääled laaditakse GitHubist (k2-fsa/sherpa-onnx) alla ainult siis, kui klõpsad nuppu Laadi alla. Need töötavad täielikult selles seadmes.</string>
     <string name="reader_voices_synthesis_missing">See versioon saab hääli alla laadida, kuid ei oska nendega veel ette lugeda. Seni loeb ette allolev kõnemootor.</string>
     <string name="reader_voice_licence">Litsents: %1$s</string>
     <string name="reader_voice_installing">Kontrollimine ja lahtipakkimine…</string>
