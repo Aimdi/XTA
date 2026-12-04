@@ -34,6 +34,16 @@ class RedditSharedTest {
     }
 
     @Test
+    fun aTimelineIsGivenTheNewestOfManyCommunitiesAndAllOfAFew() {
+        val few = List(RedditShared.PER_COMMUNITY * 2) { post("p$it") }
+        assertEquals(few, RedditShared.share(few), "two communities' fifteen each all fit")
+        val many = List(RedditShared.PER_COMMUNITY * 10) { post("p$it") }
+        assertEquals(many.take(RedditShared.IN_ALL), RedditShared.share(many), "the newest, as the merged feed orders them")
+        assertEquals(60, RedditShared.IN_ALL)
+        assertEquals(15, RedditShared.PER_COMMUNITY)
+    }
+
+    @Test
     fun aPostIsFiledInXtasRecordAndReadBack() {
         val original = post("q1", "self" to "Hello")
         val archive = RedditArchive.of(original)

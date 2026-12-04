@@ -180,7 +180,12 @@ internal class BlueskyApp(val host: PluginHost) {
     private inner class HomeFeed : PluginFeed() {
         override suspend fun followed(): List<String> = follows.load().map { it.actor }
 
-        /** Through the Following timeline's pages, the first [SHARED] it takes that have a date to be placed by. */
+        /**
+         * Through the Following timeline's pages, the first [SHARED] it takes
+         * that have a date. One without (the AppView always sends one, so a
+         * record too damaged to read) has no place: the merged timeline is
+         * ordered by date, and put it last whenever it was written.
+         */
         override suspend fun posts(accounts: List<String>, kinds: FeedKinds, force: Boolean): List<NetworkPost> =
             reader.posts(accounts, force)
                 .filter { kinds.takes(it.isReply, it.isRepost) && !it.isUnavailable && it.publishedAt != null }
@@ -194,8 +199,14 @@ internal class BlueskyApp(val host: PluginHost) {
     private companion object {
         const val NETWORK = "Bluesky"
 
-        /** XTA's kBlueskyInterleavedPageSize. */
-        const val SHARED = 10
+        /**
+         * How many posts one read gives a shared timeline. The plugin API has
+         * no way to ask for older ones as the reader scrolls on, so this is
+         * all of Bluesky a timeline gets: XTA's ten
+         * (kBlueskyInterleavedPageSize) ran out long before X's pages did.
+         * The accounts' pages are read either way, so thirty cost no request.
+         */
+        const val SHARED = 30
 
         fun now(): Long = System.currentTimeMillis()
     }

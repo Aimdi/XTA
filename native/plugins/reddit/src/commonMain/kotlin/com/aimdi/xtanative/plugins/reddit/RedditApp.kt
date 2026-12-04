@@ -294,17 +294,19 @@ internal class RedditApp(val host: PluginHost) {
     private inner class SharedFeed : PluginFeed() {
         override suspend fun followed(): List<String> = RedditSubscriptions.names(subscriptions.load())
 
-        /** Through the tab's listings and their cache, at most [SHARED_PER_COMMUNITY] of each, as XTA mixes Reddit in. */
+        /** Through the tab's listings and their cache: the newest [RedditShared.PER_COMMUNITY] of each, [RedditShared.IN_ALL] at most. */
         override suspend fun posts(accounts: List<String>, kinds: FeedKinds, force: Boolean): List<NetworkPost> {
             val choices = RedditChoices.of(prefs.load())
-            val posts = reading().feed.posts(
-                accounts,
-                sort = choices.sort.listing(),
-                timeFilter = choices.window.listing(),
-                hideNsfw = choices.hidesNsfw,
-                limit = SHARED_PER_COMMUNITY,
-                forceRefresh = force,
-                session = session(),
+            val posts = RedditShared.share(
+                reading().feed.posts(
+                    accounts,
+                    sort = choices.sort.listing(),
+                    timeFilter = choices.window.listing(),
+                    hideNsfw = choices.hidesNsfw,
+                    limit = RedditShared.PER_COMMUNITY,
+                    forceRefresh = force,
+                    session = session(),
+                ),
             )
             val faces = iconsOf(posts.map { it.subreddit.lowercase() }.distinct())
             return posts.map { shown(it, faces[it.subreddit.lowercase()]) }
@@ -391,10 +393,7 @@ internal class RedditApp(val host: PluginHost) {
     }
 
     private companion object {
-        /** XTA's kRedditInterleavedPageSize. */
-        const val SHARED_PER_COMMUNITY = 10
-
-        /** The posts of the app's timelines kept to be drawn as cards: forty communities' worth. */
+        /** The posts of the app's timelines kept to be drawn as cards: several reads' worth ([RedditShared.IN_ALL] each). */
         const val SHARED_KEPT = 400
         const val ICON_WAIT_MILLIS = 3_000L
 

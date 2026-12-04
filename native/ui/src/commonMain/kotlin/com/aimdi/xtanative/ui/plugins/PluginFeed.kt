@@ -34,7 +34,8 @@ abstract class PluginFeed {
      * account that fails adds nothing; only when none answers does this
      * throw, and the app says so beside the posts of the other networks.
      * [force] reads past the plugin's caches, as a pull does. A post's place
-     * is its [NetworkPost.createdAt]: one without it is left out.
+     * is its [NetworkPost.createdAt]: one without it stands beside the post
+     * it comes next to here, and is left out only when none has a time.
      */
     abstract suspend fun posts(accounts: List<String>, kinds: FeedKinds, force: Boolean): List<NetworkPost>
 }
