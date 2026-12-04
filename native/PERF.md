@@ -28,6 +28,8 @@ until a second run agrees. APK bytes are exact.
 
 ## Measurements
 
+The rows below were measured before this work was ported onto 1.0.29: their commits are the old branch's, on the 1.0.16 app. A fresh baseline on the current app is due.
+
 | Run | Commit | What changed | APK bytes | Cold start | Compiled start | Memory (PSS) |
 |---|---|---|---|---|---|---|
 | 230 | `e76d1efc` | Baseline | 12,067,121 | 749 ms | 708 ms | 125,108 kB |
