@@ -5,7 +5,9 @@ import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 
@@ -64,5 +66,21 @@ class AntennaStoreTest {
         store.save("Tech", listOf("flutter"))
         assertEquals("""{"v": 9}""", File(root, "antennas.json.unreadable").readText())
         assertEquals(listOf("Tech"), store().load().map { it.name })
+    }
+
+    @Test
+    fun anUnreadableFileMarksStoreUnreadableAndClearsOnMerge() = runBlocking {
+        File(root, "antennas.json").writeText("""{"v": 9}""")
+        val dir = StoreDir(root)
+        val store = AntennaStore(dir, clock = { now }, newId = { "id${++ids}" })
+        assertEquals(emptyList(), store.load())
+        assertTrue("antennas.json" in dir.unreadable.value)
+
+        store.save("Tech", listOf("flutter"))
+        assertTrue("antennas.json" in dir.unreadable.value, "normal save keeps unreadable flag until explicit restore")
+
+        store.merge(listOf(Antenna("r1", "Restored", listOf("kotlin"), createdAt = 2_000)))
+        assertFalse("antennas.json" in dir.unreadable.value, "merge clears unreadable flag")
+        assertEquals(listOf("Restored", "Tech"), store().load().map { it.name })
     }
 }
