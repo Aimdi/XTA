@@ -89,9 +89,17 @@ class AppSpeech(
     /** Whether [title] is what is being read now, rather than something left playing from elsewhere. */
     fun isReading(title: String): Boolean = playback.value.let { it.speaking && it.title == title }
 
+    /** Whether [text] under [title] is what is being read now: two posts of one author share a title, not a text. */
+    fun isReading(title: String, text: String): Boolean = isReading(title) && last == title to text
+
     /** The Listen button: stops [title] when that is being read, else reads [text] aloud as [title]. */
     fun toggle(title: String, text: String) {
         if (isReading(title)) stop() else speak(title, text)
+    }
+
+    /** A post's own Listen, among others of its author: stops only when [text] itself is being read, else reads it. */
+    fun toggleExactly(title: String, text: String) {
+        if (isReading(title, text)) stop() else speak(title, text)
     }
 
     /** Reads [text] aloud as [title], in place of whatever was being read; a reading no engine takes leaves a notice. */

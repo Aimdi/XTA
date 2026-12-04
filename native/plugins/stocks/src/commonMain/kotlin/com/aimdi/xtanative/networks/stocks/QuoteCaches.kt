@@ -231,8 +231,12 @@ class TickerQuoteCache(
         val named = retryAt?.takeIf { it.isAfter(clock()) }
         val until = named ?: clock().plus(REST)
         synchronized(lock) {
-            parkNamed = named != null || (parkNamed && parked() != null)
-            parkedUntil = listOfNotNull(parkedUntil, until).max()
+            // The later wait stands, and with it whether Yahoo named it.
+            val standing = parked()
+            if (standing == null || until.isAfter(standing)) {
+                parkedUntil = until
+                parkNamed = named != null
+            }
         }
     }
 

@@ -82,6 +82,22 @@ class AppSpeechTest {
     }
 
     @Test
+    fun aPostsOwnListenReadsItRatherThanStopAnotherOfItsAuthor(): Unit = timed {
+        val engine = Engine().apply { hold = CompletableDeferred() }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+        val speech = AppSpeech(SpeechReader(listOf(engine)), settings(), scope, hasEngine = true)
+        speech.speak("Maya", "The first post.")
+        until { speech.playback.value.speaking }
+        assertTrue(speech.isReading("Maya", "The first post."))
+        assertFalse(speech.isReading("Maya", "The second post."))
+        speech.toggleExactly("Maya", "The second post.")
+        until { speech.isReading("Maya", "The second post.") }
+        speech.toggleExactly("Maya", "The second post.")
+        until { !speech.playback.value.speaking }
+        scope.cancel()
+    }
+
+    @Test
     fun noEngineThatReadsLeavesTheWayOutXtaOffers(): Unit = timed {
         val engine = Engine(ready = false)
         val store = settings()

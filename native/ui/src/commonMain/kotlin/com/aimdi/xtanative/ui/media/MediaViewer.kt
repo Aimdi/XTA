@@ -15,13 +15,13 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.PagerState
 import androidx.compose.foundation.pager.rememberPagerState
@@ -33,9 +33,9 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -62,10 +62,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.core.x.model.PhotoSize
 import com.aimdi.xtanative.core.x.model.XMedia
@@ -85,8 +87,6 @@ import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.posts_open_post
 import com.aimdi.xtanative.ui.generated.resources.reader_back
 import com.aimdi.xtanative.ui.generated.resources.reader_close
-import androidx.compose.ui.text.style.TextOverflow
-import com.aimdi.xtanative.ui.settings.isDesktop
 import com.aimdi.xtanative.ui.generated.resources.reader_download
 import com.aimdi.xtanative.ui.generated.resources.reader_link_copied
 import com.aimdi.xtanative.ui.generated.resources.reader_link_share
@@ -99,6 +99,7 @@ import com.aimdi.xtanative.ui.home.HoldsKeys
 import com.aimdi.xtanative.ui.home.skippedByTab
 import com.aimdi.xtanative.ui.links.LocalLinks
 import com.aimdi.xtanative.ui.post.PostIcons
+import com.aimdi.xtanative.ui.settings.isDesktop
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -249,7 +250,7 @@ private fun MediaPages(viewed: ViewerMedia, start: Int, onClose: () -> Unit, onO
             val current = viewed.pages.getOrNull(pager.currentPage)
             val zoom = { zoomPercents[pager.currentPage]?.takeIf { zoomedPages[pager.currentPage] == true } }
             // Hidden, the bar keeps its room, so the photo under it does not jump, and is out of reach.
-            ViewerBar(pager, items.size, backdrop, onClose, zoom, Modifier.alpha(chromeAlpha).then(if (chromeShown) Modifier else Modifier.outOfReach())) {
+            ViewerBar(pager, items.size, backdrop, onClose, zoom, Modifier.alpha(chromeAlpha).then(if (chromeShown) Modifier else Modifier.outOfReach { chromeHidden = false })) {
                 if (onOpenPost != null && current != null) {
                     IconTip(stringResource(Res.string.posts_open_post)) { IconButton(onClick = { onOpenPost(current) }) { Icon(PostIcons.OpenInNew, stringResource(Res.string.posts_open_post), tint = Color.White) } }
                 }
@@ -367,10 +368,22 @@ private fun ZoomReadout(zoom: () -> Int?) {
     Text(remember(percent, locale) { ViewerZoom.percentText(percent, locale) }, color = Color.White.copy(alpha = 0.7f), modifier = Modifier.padding(start = 16.dp))
 }
 
-/** What is drawn but hidden: no press reaches it, the keyboard's focus passes it by, and a screen reader hears nothing of it. */
-private fun Modifier.outOfReach(): Modifier = clearAndSetSemantics { }
+/**
+ * What is drawn but hidden: no press reaches it, the keyboard's focus passes
+ * it by, and a screen reader hears nothing of it. A press let go over it
+ * asks for it back ([onAsked]) rather than do nothing where the bar was.
+ */
+private fun Modifier.outOfReach(onAsked: () -> Unit): Modifier = clearAndSetSemantics { }
     .focusProperties { canFocus = false }
-    .pointerInput(Unit) { awaitPointerEventScope { while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() } } }
+    .pointerInput(Unit) {
+        awaitPointerEventScope {
+            while (true) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                event.changes.forEach { it.consume() }
+                if (event.type == PointerEventType.Release) onAsked()
+            }
+        }
+    }
 
 /** ‹ and › at the sides while there is a page that way, white on black over any picture. */
 @Composable

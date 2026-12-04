@@ -167,8 +167,10 @@ class SpeechReader(
             playback.first { !it.paused }
             if (mine != generation.get()) return true
             val chunk = rest ?: chunks[index]
-            val began = clock()
             val pausesBefore = pauses.get()
+            // Held between the wait above and here: back to waiting, rather than say a chunk under a bar that shows a pause.
+            if (playback.value.paused) continue
+            val began = clock()
             var outcome = engine.sayAhead(chunk, ahead(chunks, index, fresh))
             if (outcome == UtteranceOutcome.FAILED && index == 0 && mine == generation.get()) {
                 retry()

@@ -126,7 +126,8 @@ internal fun ZoomablePhoto(
     // Once zoomed into, the photo is read again larger ([sharpUrl]) and laid over the fitted one when it has come.
     var sharpWanted by remember(sharpUrl) { mutableStateOf(false) }
     var sharpLoaded by remember(sharpUrl) { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
+    // Started again with a new [sharpUrl] (a metered network left behind), so the photo zoomed into is asked for then.
+    LaunchedEffect(sharpUrl) {
         snapshotFlow { ViewerZoom.zoomed(scale) }.collect {
             zoomedNow(it)
             if (it) sharpWanted = true

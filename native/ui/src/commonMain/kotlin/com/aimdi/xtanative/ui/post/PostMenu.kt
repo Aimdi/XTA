@@ -130,13 +130,13 @@ private fun ListenRow(post: XPost, onDone: () -> Unit) {
     val text = remember(post) { SpeechTexts.thread(listOf(post)) }
     if (text.isEmpty()) return
     val playback by speech.playback.collectAsState()
-    val reading = playback.speaking && playback.title == title
+    val reading = remember(playback, title, text) { speech.isReading(title, text) }
     PluginMenuRow(
         if (reading) ReaderIcons.StopCircle else ReaderIcons.RecordVoiceOverOutlined,
         stringResource(if (reading) Res.string.reader_speech_stop_listening else Res.string.reader_speech_listen),
         onClick = {
             onDone()
-            speech.toggle(title, text)
+            speech.toggleExactly(title, text)
         },
     )
 }
