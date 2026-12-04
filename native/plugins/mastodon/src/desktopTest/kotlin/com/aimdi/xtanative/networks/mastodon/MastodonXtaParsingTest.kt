@@ -193,6 +193,7 @@ class MastodonXtaParsingTest {
     @Test
     fun trendingTagsReadAsXtaReadsThem() = assertSame(xta["trends_tags"], tags(MastodonParser.tags(fixture("trends_tags.json"))))
 
+    /** A note's files go past XTA on purpose: a video plays, an image opens at its full size, one with no thumbnail still shows. */
     @Test
     fun misskeyNotesReadAsXtaReadsThem() =
         assertSame(xta["misskey_notes"], posts(MastodonParser.misskeyNotes(fixture("misskey_notes.json"), "https://misskey.io")))

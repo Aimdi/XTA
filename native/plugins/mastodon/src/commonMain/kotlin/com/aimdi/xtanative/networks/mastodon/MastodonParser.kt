@@ -278,7 +278,7 @@ object MastodonParser {
             timelineAt = instant(json["createdAt"].string),
             avatarUrl = user["avatarUrl"].string,
             spoilerText = spoiler,
-            sensitive = spoiler.isNotEmpty(),
+            sensitive = spoiler.isNotEmpty() || misskeySensitive(source),
             media = images,
             publishedAt = instant(source["createdAt"].string),
             boosted = isRenote,
@@ -293,9 +293,22 @@ object MastodonParser {
         )
     }
 
-    private fun misskeyImages(note: J): List<MastodonMedia> = note["files"].list
-        .mapNotNull { file -> (file["thumbnailUrl"].string ?: file["url"].string)?.takeIf { it.startsWith("http") } }
-        .map { MastodonMedia(MastodonMedia.Kind.IMAGE, it) }
+    /** A note's files: each by its thumbnail, a video with the file a player opens, an image with its full size. */
+    private fun misskeyImages(note: J): List<MastodonMedia> = note["files"].list.mapNotNull { file ->
+        val original = file["url"].string?.takeIf { it.startsWith("http") }
+        val shown = file["thumbnailUrl"].string?.takeIf { it.startsWith("http") } ?: original ?: return@mapNotNull null
+        val video = original != null && file["type"].string.orEmpty().startsWith("video/")
+        MastodonMedia(
+            kind = if (video) MastodonMedia.Kind.VIDEO else MastodonMedia.Kind.IMAGE,
+            url = shown,
+            originalUrl = original,
+            description = nonEmpty(file["comment"].string?.trim()),
+            blurhash = nonEmpty(file["blurhash"].string),
+        )
+    }
+
+    /** Whether one of a note's files is marked sensitive, which Misskey says per file and not per note. */
+    private fun misskeySensitive(note: J): Boolean = note["files"].list.any { it["isSensitive"].boolean == true }
 
     private fun misskeyReplyTo(note: J): String? {
         val user = note["reply"]["user"]
