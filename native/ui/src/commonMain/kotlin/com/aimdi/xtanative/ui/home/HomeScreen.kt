@@ -325,8 +325,10 @@ private fun HomeDrawer(parts: HomeParts, shell: HomeShellState, deckFits: Boolea
     LaunchedEffect(shell.drawer.isOpen) { if (shell.drawer.isOpen) parts.vm.reloadUnread() }
     // The menu is first made when the drawer is first asked to open. Closed, it was composed and measured
     // at every start of the app, in the frame the reader waits for (native/PERF.md).
+    // The answer is a plain value the sheet's content takes, so the content is drawn again the moment it turns.
     val menuMade = remember { booleanArrayOf(false) }
-    if (DrawerMenu.makes(menuMade[0], shell.drawer.targetValue == DrawerValue.Open, shell.drawer.isOpen, shell.drawer.isAnimationRunning)) menuMade[0] = true
+    val showsMenu = DrawerMenu.makes(menuMade[0], shell.drawer.targetValue == DrawerValue.Open, shell.drawer.isOpen, shell.drawer.isAnimationRunning)
+    if (showsMenu) menuMade[0] = true
     ModalNavigationDrawer(
         drawerState = shell.drawer,
         // Swipes belong to the timelines: the drawer opens from the picker or a drag from the edge, and closes with a swipe too.
@@ -338,7 +340,7 @@ private fun HomeDrawer(parts: HomeParts, shell: HomeShellState, deckFits: Boolea
                 // Closed, the sheet still stands beside the window, out of sight: Tab passes it by, as it shows nothing.
                 val shut = Modifier.focusProperties { onEnter = { if (shell.drawer.shut()) cancelFocusChange() } }.focusGroup()
                 ModalDrawerSheet(shut, drawerContainerColor = MaterialTheme.colorScheme.background) {
-                    if (menuMade[0]) AccountMenu(
+                    if (showsMenu) AccountMenu(
                         ui = parts.ui,
                         routes = parts.routes,
                         deckFits = deckFits,

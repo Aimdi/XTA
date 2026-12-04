@@ -28,8 +28,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -55,9 +55,10 @@ import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.UnringedFocus
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.agoText
-import com.aimdi.xtanative.ui.common.keyboardFocusRing
 import com.aimdi.xtanative.ui.common.fullTimeText
+import com.aimdi.xtanative.ui.common.keyboardFocusRing
 import com.aimdi.xtanative.ui.common.onSecondaryClick
+import com.aimdi.xtanative.ui.common.pressKeepsPlace
 import com.aimdi.xtanative.ui.common.rememberBehindIndication
 import com.aimdi.xtanative.ui.common.rememberSwitchedHaptics
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -75,7 +76,6 @@ import com.aimdi.xtanative.ui.generated.resources.posts_subscribers_only_of_auth
 import com.aimdi.xtanative.ui.generated.resources.posts_thread
 import com.aimdi.xtanative.ui.generated.resources.posts_unavailable
 import com.aimdi.xtanative.ui.generated.resources.posts_view_quoted
-import com.aimdi.xtanative.ui.common.pressKeepsPlace
 import com.aimdi.xtanative.ui.generated.resources.saved_like
 import com.aimdi.xtanative.ui.generated.resources.saved_save_here
 import com.aimdi.xtanative.ui.generated.resources.saved_unlike
@@ -85,9 +85,10 @@ import com.aimdi.xtanative.ui.media.LiveRooms
 import com.aimdi.xtanative.ui.media.LocalLivePlayer
 import com.aimdi.xtanative.ui.saved.KeepNotices
 import com.aimdi.xtanative.ui.saved.LocalKeeper
-import com.aimdi.xtanative.ui.theme.LocalDesignStyle
 import com.aimdi.xtanative.ui.saved.likedHere
 import com.aimdi.xtanative.ui.saved.savedHere
+import com.aimdi.xtanative.ui.settings.isDesktop
+import com.aimdi.xtanative.ui.theme.LocalDesignStyle
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -328,6 +329,8 @@ fun PostCard(
  * as one on a plugin's card does, with the buzz of a long press. What is
  * pressed inside the card (a picture, a link or a tag, the avatar, a quote,
  * a count) takes the press itself, so its own long press stays its own.
+ * On the desktop the menu is the right click's alone: a mouse held on a
+ * card is about to drag it ([dragsPost]) or to select its text.
  * [menuLabel] names the long press for a screen reader.
  */
 @OptIn(ExperimentalFoundationApi::class)
@@ -335,7 +338,7 @@ fun PostCard(
 internal fun Modifier.opening(like: (() -> Unit)?, menu: () -> Unit, menuLabel: String? = null, open: () -> Unit): Modifier {
     // Lit behind the post, so its pictures and videos keep their colours under the pointer.
     val wash = rememberBehindIndication()
-    return combinedClickable(interactionSource = null, indication = wash, onDoubleClick = like, onLongClickLabel = menuLabel, onLongClick = menu, onClick = open)
+    return combinedClickable(interactionSource = null, indication = wash, onDoubleClick = like, onLongClickLabel = menuLabel.takeUnless { isDesktop }, onLongClick = menu.takeUnless { isDesktop }, onClick = open)
 }
 
 /**
