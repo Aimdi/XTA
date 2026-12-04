@@ -2,9 +2,16 @@ package com.aimdi.xtanative.ui.home
 
 import com.aimdi.xtanative.core.session.DeckColumnOptions
 import com.aimdi.xtanative.core.session.Session
+import com.aimdi.xtanative.store.StoreDir
+import com.aimdi.xtanative.store.settings.DeckPrefs
+import com.aimdi.xtanative.store.settings.SettingsStore
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.runBlocking
 
 class DeckPresetsTest {
     @Test
@@ -64,5 +71,33 @@ class DeckPresetsTest {
         assertEquals(emptyMap(), updated.single().options)
 
         assertEquals(emptyList(), DeckPresets.remove(updated, "p1"))
+    }
+
+    @Test
+    fun concurrentPresetEditsDoNotLoseUpdates(): Unit = runBlocking {
+        val dir = Files.createTempDirectory("deck-presets").toFile()
+        try {
+            val store = SettingsStore(StoreDir(dir))
+            val initial = listOf(
+                DeckPreset("p1", "Morning", listOf("following")),
+                DeckPreset("p2", "News", listOf("for-you")),
+                DeckPreset("p3", "Art", listOf("group-art")),
+            )
+            store.set(DeckPrefs.presets, DeckPresets.encode(initial))
+
+            listOf(
+                async { removeDeckPreset(store, "p1") },
+                async { removeDeckPreset(store, "p2") },
+                async { updateDeckPreset(store, "p3", listOf("group-art", "pixiv"), emptyMap()) },
+                async { saveDeckPreset(store, "Evening", listOf("following", "for-you"), emptyMap()) },
+            ).awaitAll()
+
+            val remaining = DeckPresets.decode(store.get(DeckPrefs.presets))
+            assertEquals(listOf("Art", "Evening"), remaining.map { it.name })
+            assertEquals(listOf("group-art", "pixiv"), remaining.first().columns)
+            assertEquals(listOf("following", "for-you"), remaining.last().columns)
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 }
