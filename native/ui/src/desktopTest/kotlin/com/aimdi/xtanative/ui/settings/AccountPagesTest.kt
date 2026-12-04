@@ -243,4 +243,90 @@ class DiagnosticsHealthTest {
         assertTrue(health.read("id-2").isClean)
         assertTrue(health.read("id-3").isClean)
     }
+
+    @Test
+    fun expiredPausesAndTransientNotFoundsDoNotNeedAttention() {
+        val now = 1_800_000_000_000L
+        val accounts = listOf(
+            XAccount("expired-pause", "paused-done", emptyMap()),
+            XAccount("one-404", "transient-1", emptyMap()),
+            XAccount("two-404", "transient-2", emptyMap()),
+            XAccount("active-pause", "still-paused", emptyMap()),
+            XAccount("probe-lock", "needs-probe", emptyMap()),
+        )
+        val health = XAccountHealthStore.inMemory()
+        health.write("expired-pause", XAccountHealth(lastStatus = 403, lastCode = 226, pausedUntil = now - 1))
+        health.write("one-404", XAccountHealth(consecutiveNotFound = 1, lastStatus = 404))
+        health.write("two-404", XAccountHealth(consecutiveNotFound = 2, lastStatus = 404))
+        health.write("active-pause", XAccountHealth(lastStatus = 403, lastCode = 226, pausedUntil = now + 60_000))
+        health.write("probe-lock", XAccountHealth(lockedAt = now - XAccountPolicy.LOCKED_COOLDOWN_MILLIS - 1, lastCode = 326))
+
+        val (summary, items) = AccountHub.inspect(accounts, disabledIds = emptyList(), healthStore = health, limits = XRateLimits(clock = { now }), now = now)
+        assertEquals(AccountHealthSummary(total = 5, healthy = 3, attention = 2, rateLimited = 0, hidden = 0), summary)
+        assertFalse(items[0].needsAttention, "expired automation pause is usable again")
+        assertFalse(items[1].needsAttention, "1 transient 404 refusal is below threshold")
+        assertFalse(items[2].needsAttention, "2 transient 404 refusals are below threshold")
+        assertTrue(items[3].needsAttention, "active automation pause needs attention")
+        assertTrue(items[4].needsAttention, "expired lock still awaiting probe needs attention")
+        assertEquals(listOf("still-paused", "needs-probe"), AccountHub.filter(items, AccountFilter.ATTENTION, "").map { it.account.screenName })
+
+        assertEquals(2, AccountHub.retryAll(items, health))
+        assertFalse(health.read("expired-pause").isClean, "usable account history left untouched")
+        assertFalse(health.read("one-404").isClean, "transient count left untouched")
+        assertTrue(health.read("active-pause").isClean)
+        assertTrue(health.read("probe-lock").isClean)
+    }
+
+    @Test
+    fun nextExpiryAtPicksEarliestFutureLimitOrCooldown() {
+        val now = 1_800_000_000_000L
+        val accounts = listOf(
+            XAccount("a", "alice", emptyMap()),
+            XAccount("b", "bob", emptyMap()),
+            XAccount("c", "carol", emptyMap()),
+            XAccount("d", "dave", emptyMap()),
+        )
+        val health = XAccountHealthStore.inMemory()
+        val limits = XRateLimits(clock = { now })
+
+        // Nothing active -> null
+        val (_, cleanItems) = AccountHub.inspect(accounts, emptyList(), health, limits, now)
+        assertNull(AccountHub.nextExpiryAt(cleanItems, now))
+
+        // Expired pause and expired lock/flag -> null
+        health.write("a", XAccountHealth(pausedUntil = now - 10))
+        health.write("b", XAccountHealth(lockedAt = now - XAccountPolicy.LOCKED_COOLDOWN_MILLIS))
+        health.write("c", XAccountHealth(XAccountPolicy.NOT_FOUND_THRESHOLD, notFoundAt = now - XAccountPolicy.NOT_FOUND_COOLDOWN_MILLIS))
+        val (_, expiredItems) = AccountHub.inspect(accounts, emptyList(), health, limits, now)
+        assertNull(AccountHub.nextExpiryAt(expiredItems, now))
+
+        // Active cooldowns across all four sources -> earliest future timestamp wins
+        val lockExpiry = now + 500_000
+        val flagExpiry = now + 400_000
+        val pauseExpiry = now + 300_000
+        val limitExpiry = now + 120_000
+        health.write("a", XAccountHealth(pausedUntil = pauseExpiry))
+        health.write("b", XAccountHealth(lockedAt = lockExpiry - XAccountPolicy.LOCKED_COOLDOWN_MILLIS))
+        health.write("c", XAccountHealth(XAccountPolicy.NOT_FOUND_THRESHOLD, notFoundAt = flagExpiry - XAccountPolicy.NOT_FOUND_COOLDOWN_MILLIS))
+        limits.flag("d", "/HomeTimeline", limitExpiry, refused = true)
+
+        val (_, activeItems) = AccountHub.inspect(accounts, emptyList(), health, limits, now)
+        assertEquals(limitExpiry, AccountHub.nextExpiryAt(activeItems, now))
+
+        // Once limit expires, pause becomes the next earliest
+        val (_, afterLimit) = AccountHub.inspect(accounts, emptyList(), health, limits, limitExpiry)
+        assertEquals(pauseExpiry, AccountHub.nextExpiryAt(afterLimit, limitExpiry))
+
+        // Once pause expires, flag cooldown becomes the next earliest
+        val (_, afterPause) = AccountHub.inspect(accounts, emptyList(), health, limits, pauseExpiry)
+        assertEquals(flagExpiry, AccountHub.nextExpiryAt(afterPause, pauseExpiry))
+
+        // Once flag expires, lock cooldown is last
+        val (_, afterFlag) = AccountHub.inspect(accounts, emptyList(), health, limits, flagExpiry)
+        assertEquals(lockExpiry, AccountHub.nextExpiryAt(afterFlag, flagExpiry))
+
+        // Once lock expires, no more future expiries remain
+        val (_, afterAll) = AccountHub.inspect(accounts, emptyList(), health, limits, lockExpiry)
+        assertNull(AccountHub.nextExpiryAt(afterAll, lockExpiry))
+    }
 }

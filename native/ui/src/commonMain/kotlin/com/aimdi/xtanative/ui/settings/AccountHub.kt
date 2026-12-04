@@ -33,6 +33,23 @@ internal data class AccountItem(
 
 /** Pure inspection, filtering, and batch retry rules for Settings › Accounts. */
 internal object AccountHub {
+    /** Whether [health] currently blocks or requires probing an account at [now]. */
+    fun needsAttention(health: XAccountHealth, now: Long): Boolean = health.resting(now) || health.needsProbe(now)
+
+    /** Earliest future timestamp when any active rate limit or health cooldown expires, or null if none are running. */
+    fun nextExpiryAt(items: List<AccountItem>, now: Long): Long? = items.asSequence()
+        .flatMap { item ->
+            sequenceOf(
+                item.nextLimitResetAt,
+                item.health.pausedUntil,
+                item.health.lockedAt?.let { it + XAccountPolicy.LOCKED_COOLDOWN_MILLIS },
+                item.health.notFoundAt?.let { it + XAccountPolicy.NOT_FOUND_COOLDOWN_MILLIS },
+            )
+        }
+        .filterNotNull()
+        .filter { it > now }
+        .minOrNull()
+
     fun inspect(
         accounts: List<XAccount>,
         disabledIds: List<String>,
@@ -44,7 +61,7 @@ internal object AccountHub {
             val health = healthStore.read(account.id)
             val activeLimits = limits.activeFor(account.id, now)
             val signedOut = health.flagged(now) || (health.notFoundAt != null && health.consecutiveNotFound >= XAccountPolicy.NOT_FOUND_THRESHOLD)
-            val attention = health.resting(now) || health.needsProbe(now) || !health.isClean
+            val attention = needsAttention(health, now)
             AccountItem(
                 account = account,
                 inFeeds = ForYouAccounts.isOn(account.id, disabledIds),

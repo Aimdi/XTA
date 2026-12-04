@@ -52,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -89,6 +90,7 @@ import com.aimdi.xtanative.ui.home.rowMovedByKeys
 import com.aimdi.xtanative.ui.home.slotDragHandle
 import com.aimdi.xtanative.ui.home.slotViewport
 import com.aimdi.xtanative.ui.signin.forgetWebSessions
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -180,8 +182,20 @@ internal fun AccountSettings(title: String, vm: SettingsViewModel, onBack: () ->
     var query by remember { mutableStateOf("") }
     val hidden = settings[AccountPrefs.disabledAccountIds]
     val ids = session.accounts.map { it.id }
-    val (summary, items) = remember(session.accounts, hidden, healthChanges) {
-        AccountHub.inspect(session.accounts, hidden, vm.graph.accountHealth, vm.graph.client.rateLimits, System.currentTimeMillis())
+    var tick by remember { mutableIntStateOf(0) }
+    val (now, inspection) = remember(session.accounts, hidden, healthChanges, tick) {
+        val current = System.currentTimeMillis()
+        current to AccountHub.inspect(session.accounts, hidden, vm.graph.accountHealth, vm.graph.client.rateLimits, current)
+    }
+    val (summary, items) = inspection
+    LaunchedEffect(items, now) {
+        val next = AccountHub.nextExpiryAt(items, now) ?: return@LaunchedEffect
+        while (true) {
+            val wait = next - System.currentTimeMillis()
+            if (wait <= 0L) break
+            delay(wait)
+        }
+        tick++
     }
     val visible = remember(items, filter, query) { AccountHub.filter(items, filter, query) }
     val retriedTemplate = stringResource(Res.string.palette_accounts_retried, summary.attention)
@@ -236,7 +250,7 @@ internal fun AccountSettings(title: String, vm: SettingsViewModel, onBack: () ->
                     visible.forEach { item ->
                         val account = item.account
                         val on = item.inFeeds
-                        val rest = accountRest(item.health)
+                        val rest = accountRest(item.health, now)
                         val limitNote = item.nextLimitResetAt?.let { reset ->
                             stringResource(Res.string.account_rate_limited_until, item.activeLimits.size, shortDateTime(Instant.ofEpochMilli(reset), currentLocale()))
                         }
@@ -487,8 +501,7 @@ private fun AccountRow(
 
 /** Why an account gets no reads now, and until when: X called it automated, locked it, or its sign-in looks broken. */
 @Composable
-private fun accountRest(health: XAccountHealth): String? {
-    val now = System.currentTimeMillis()
+private fun accountRest(health: XAccountHealth, now: Long): String? {
     val locale = currentLocale()
     return when {
         health.paused(now) -> stringResource(Res.string.settings_diagnostics_paused, shortDateTime(Instant.ofEpochMilli(health.pausedUntil!!), locale))
