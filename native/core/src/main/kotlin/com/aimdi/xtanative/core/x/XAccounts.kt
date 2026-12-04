@@ -139,12 +139,26 @@ interface XAccountHealthStore {
 
     fun write(accountId: String, health: XAccountHealth)
 
+    /** Atomically reads, transforms with [change], and stores [accountId]'s health, returning the new state. */
+    fun update(accountId: String, change: (XAccountHealth) -> XAccountHealth): XAccountHealth {
+        val next = change(read(accountId))
+        write(accountId, next)
+        return next
+    }
+
     companion object {
         fun inMemory(): XAccountHealthStore = object : XAccountHealthStore {
             private val kept = ConcurrentHashMap<String, XAccountHealth>()
             override fun read(accountId: String) = kept[accountId] ?: XAccountHealth()
             override fun write(accountId: String, health: XAccountHealth) {
                 if (health.isClean) kept.remove(accountId) else kept[accountId] = health
+            }
+            override fun update(accountId: String, change: (XAccountHealth) -> XAccountHealth): XAccountHealth {
+                var result = XAccountHealth()
+                kept.compute(accountId) { _, current ->
+                    change(current ?: XAccountHealth()).also { result = it }.takeUnless { it.isClean }
+                }
+                return result
             }
         }
     }
@@ -164,6 +178,15 @@ class XObservedHealthStore(private val store: XAccountHealthStore) : XAccountHea
     override fun write(accountId: String, health: XAccountHealth) {
         store.write(accountId, health)
         writes.update { it + 1 }
+    }
+
+    override fun update(accountId: String, change: (XAccountHealth) -> XAccountHealth): XAccountHealth {
+        var changed = false
+        val updated = store.update(accountId) { current ->
+            change(current).also { next -> changed = next != current }
+        }
+        if (changed) writes.update { it + 1 }
+        return updated
     }
 }
 

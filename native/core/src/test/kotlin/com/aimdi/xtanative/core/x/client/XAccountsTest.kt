@@ -1,12 +1,18 @@
 package com.aimdi.xtanative.core.x.client
 
+import com.aimdi.xtanative.core.x.FileAccountHealthStore
 import com.aimdi.xtanative.core.x.XAccount
 import com.aimdi.xtanative.core.x.XAccountHealth
 import com.aimdi.xtanative.core.x.XAccountHealthStore
 import com.aimdi.xtanative.core.x.XAccountLoad
 import com.aimdi.xtanative.core.x.XAccountPolicy
 import com.aimdi.xtanative.core.x.XAccountSelector
+import com.aimdi.xtanative.core.x.XObservedHealthStore
 import com.aimdi.xtanative.core.x.XRateLimits
+import java.io.File
+import java.nio.file.Files
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -281,5 +287,50 @@ class XAccountsTest {
         assertEquals(2, store.read("a").consecutiveNotFound)
         store.write("a", XAccountHealth())
         assertTrue(store.read("a").isClean)
+    }
+
+    @Test
+    fun concurrentHealthUpdatesLoseNoChangesInMemoryOrOnDisk() {
+        fun runConcurrent(store: XAccountHealthStore, threads: Int, perThread: Int) {
+            val pool = Executors.newFixedThreadPool(threads)
+            val start = CountDownLatch(1)
+            val done = CountDownLatch(threads)
+            try {
+                repeat(threads) {
+                    pool.execute {
+                        start.await()
+                        try {
+                            repeat(perThread) {
+                                store.update("a") { it.copy(consecutiveNotFound = it.consecutiveNotFound + 1) }
+                            }
+                        } finally {
+                            done.countDown()
+                        }
+                    }
+                }
+                start.countDown()
+                done.await()
+            } finally {
+                pool.shutdownNow()
+            }
+            assertEquals(threads * perThread, store.read("a").consecutiveNotFound)
+        }
+
+        val memory = XObservedHealthStore(XAccountHealthStore.inMemory())
+        runConcurrent(memory, threads = 8, perThread = 100)
+        assertEquals(800, memory.changes.value)
+        memory.update("a") { it }
+        assertEquals(800, memory.changes.value, "a no-op update does not signal a change")
+
+        val dir = Files.createTempDirectory("xta-health-test").toFile()
+        try {
+            val file = File(dir, "account-health.json")
+            val disk = FileAccountHealthStore(file)
+            runConcurrent(disk, threads = 4, perThread = 10)
+            assertEquals(40, FileAccountHealthStore(file).read("a").consecutiveNotFound, "all updates persisted cleanly")
+            assertEquals(listOf("account-health.json"), dir.list()?.toList().orEmpty(), "no leftover .part files")
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 }
