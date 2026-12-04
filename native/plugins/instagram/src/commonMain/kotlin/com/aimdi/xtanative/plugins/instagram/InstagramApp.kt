@@ -75,6 +75,7 @@ internal class InstagramApp(val host: PluginHost) {
 
     /** Where the rests and the session's budgets are kept between starts; no cookie is in it. */
     private val guardFile = host.store.file("guard.json")
+    private val guardWrite = Mutex()
 
     val prefs: StateFlow<Settings> = host.settings.state.map { it ?: Settings() }.stateIn(scope, SharingStarted.Eagerly, Settings())
 
@@ -102,7 +103,11 @@ internal class InstagramApp(val host: PluginHost) {
             InstagramGuardKept()
         }
         lateinit var guard: InstagramReadGuard
-        guard = InstagramReadGuard(kept, onChange = { launch { guardFile.write(guard.kept.encode()) } })
+        guard = InstagramReadGuard(kept, onChange = {
+            launch {
+                guardWrite.withLock { guardFile.write(guard.kept.encode()) }
+            }
+        })
         return guard
     }
 
@@ -286,7 +291,9 @@ internal class InstagramApp(val host: PluginHost) {
         /** Through Following's pages and their ten minutes; an account that cannot be read adds nothing. */
         override suspend fun posts(accounts: List<String>, kinds: FeedKinds, force: Boolean): List<NetworkPost> {
             val client = client()
-            return members.merge(accounts, forceRefresh = force, fetch = budgeted(client, accounts.size)).map(::shown)
+            val perLoad = if (client.hasSession) SESSION_FOLLOWS_PER_LOAD else FOLLOWS_PER_LOAD
+            val ordered = members.prioritize(accounts)
+            return members.merge(ordered, forceRefresh = force, maxFetches = perLoad, fetch = budgeted(client, perLoad)).map(::shown)
         }
     }
 

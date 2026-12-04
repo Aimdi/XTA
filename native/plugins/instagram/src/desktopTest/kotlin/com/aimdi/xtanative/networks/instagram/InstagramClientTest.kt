@@ -379,6 +379,24 @@ class InstagramClientTest {
     }
 
     @Test
+    fun aRateLimitedExploreIsRethrownOnFirstAndNextPagesWithoutCallingGuestDiscover() {
+        val now = 1_000_000L
+        val first = FakeInstagram { XResponse(429, "", mapOf("Retry-After" to listOf("120"))) }
+        val firstClient = InstagramClient(first, cookies = session, guard = InstagramReadGuard(clock = { now }), clock = { now })
+        val firstRefused = refusal { firstClient.forYou(cursor = null) }
+        assertEquals(InstagramClient.RATE_LIMITED, firstRefused.code)
+        assertEquals(now + 30 * 60_000L, firstRefused.retryAt?.toEpochMilli())
+        assertEquals(1, first.urls.size, "forYou(null) must not fall back to topical_explore or guestDiscover on 429")
+
+        val next = FakeInstagram { XResponse(429, "", mapOf("Retry-After" to listOf("120"))) }
+        val nextClient = InstagramClient(next, cookies = session, guard = InstagramReadGuard(clock = { now }), clock = { now })
+        val nextRefused = refusal { nextClient.forYou(cursor = "c1") }
+        assertEquals(InstagramClient.RATE_LIMITED, nextRefused.code)
+        assertEquals(now + 30 * 60_000L, nextRefused.retryAt?.toEpochMilli())
+        assertEquals(1, next.urls.size, "forYou(c1) must rethrow 429 rather than returning empty")
+    }
+
+    @Test
     fun theFeedPagesByMaxId() = runBlocking<Unit> {
         val instagram = FakeInstagram { ok(fixture("feed_user.json")) }
         val page = InstagramClient(instagram, cookies = session).userFeed("25025320", cursor = "abc")

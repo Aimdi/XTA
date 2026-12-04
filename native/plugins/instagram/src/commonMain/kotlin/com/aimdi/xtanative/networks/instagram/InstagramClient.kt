@@ -186,7 +186,7 @@ class InstagramClient(
     private suspend fun exploreUnlessRefused(cursor: String?): Page<InstagramPost>? = try {
         exploreFeed(cursor)
     } catch (refused: NetworkRequestException) {
-        if (refused.code == NOT_FOUND) throw refused
+        if (refused.code == NOT_FOUND || refused.code == RATE_LIMITED) throw refused
         null
     }
 
