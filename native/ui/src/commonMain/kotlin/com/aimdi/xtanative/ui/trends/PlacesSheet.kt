@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -27,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -39,9 +41,9 @@ import com.aimdi.xtanative.ui.common.ProblemRow
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
-import com.aimdi.xtanative.ui.generated.resources.problem_unable_to_find_the_available_trend_locations
 import com.aimdi.xtanative.ui.generated.resources.discover_add_location
 import com.aimdi.xtanative.ui.generated.resources.discover_country
+import com.aimdi.xtanative.ui.generated.resources.problem_unable_to_find_the_available_trend_locations
 import com.aimdi.xtanative.ui.home.rememberSheetList
 import org.jetbrains.compose.resources.stringResource
 
@@ -116,7 +118,7 @@ private fun PlaceItem(place: XTrendPlace, shown: Boolean, indent: Boolean = fals
             .padding(start = if (indent) 16.dp else 0.dp, top = 2.dp, bottom = 2.dp)
             .clip(RoundedCornerShape(50))
             .background(if (shown) colors.primary else Color.Transparent)
-            .clickable(onClick = onClick)
+            .selectable(selected = shown, role = Role.RadioButton, onClick = onClick)
             .heightIn(min = 48.dp)
             .padding(horizontal = 16.dp, vertical = 8.dp),
     ) {

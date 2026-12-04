@@ -3,6 +3,7 @@ package com.aimdi.xtanative.ui.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -15,11 +16,15 @@ import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.aimdi.xtanative.store.settings.DesktopPrefs
@@ -125,6 +130,8 @@ internal fun ProxyRows(settings: Settings, vm: SettingsViewModel, focus: String?
 @Composable
 private fun ProxyDialog(initial: ProxyForm, onDismiss: () -> Unit, onSave: (ProxyForm) -> Unit) {
     var form by remember { mutableStateOf(initial) }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.settings_proxy_server)) },
@@ -142,7 +149,7 @@ private fun ProxyDialog(initial: ProxyForm, onDismiss: () -> Unit, onSave: (Prox
                 if (form.type == ProxyType.SOCKS5) {
                     Text(stringResource(Res.string.settings_proxy_socks_videos), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
-                ProxyField(form.host, Res.string.settings_proxy_host, KeyboardType.Uri) { form = form.copy(host = it) }
+                ProxyField(form.host, Res.string.settings_proxy_host, KeyboardType.Uri, Modifier.focusRequester(focus)) { form = form.copy(host = it) }
                 ProxyField(form.port, Res.string.settings_proxy_port, KeyboardType.Number) { text -> form = form.copy(port = text.filter(Char::isDigit).take(5)) }
                 ProxyField(form.user, Res.string.settings_sync_username) { form = form.copy(user = it) }
                 OutlinedTextField(
@@ -160,7 +167,8 @@ private fun ProxyDialog(initial: ProxyForm, onDismiss: () -> Unit, onSave: (Prox
                     label = { Text(stringResource(Res.string.settings_proxy_bypass)) },
                     placeholder = { Text(stringResource(Res.string.settings_proxy_bypass_hint)) },
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false, imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { if (form.isComplete) onSave(form) }),
                     modifier = Modifier.fillMaxWidth(),
                 )
             }
@@ -171,13 +179,13 @@ private fun ProxyDialog(initial: ProxyForm, onDismiss: () -> Unit, onSave: (Prox
 }
 
 @Composable
-private fun ProxyField(value: String, label: StringResource, type: KeyboardType = KeyboardType.Text, onChange: (String) -> Unit) {
+private fun ProxyField(value: String, label: StringResource, type: KeyboardType = KeyboardType.Text, modifier: Modifier = Modifier, onChange: (String) -> Unit) {
     OutlinedTextField(
         value = value,
         onValueChange = onChange,
         label = { Text(stringResource(label)) },
         singleLine = true,
-        keyboardOptions = KeyboardOptions(keyboardType = type, autoCorrectEnabled = false),
-        modifier = Modifier.fillMaxWidth(),
+        keyboardOptions = KeyboardOptions(keyboardType = type, autoCorrectEnabled = false, imeAction = ImeAction.Next),
+        modifier = modifier.fillMaxWidth(),
     )
 }

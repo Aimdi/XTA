@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Edit
@@ -30,7 +31,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.pixiv.PixivIllust
@@ -125,6 +128,7 @@ private fun ImageHostDialog(onClose: () -> Unit) {
                         isError = invalid && custom.isNotBlank(),
                         supportingText = if (invalid && custom.isNotBlank()) ({ Text(pluginString(Strings.image_host_invalid)) }) else null,
                         singleLine = true,
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false),
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
@@ -157,7 +161,7 @@ private fun HostOption(value: PixivImageHostChoice, label: PluginText, detail: S
         headlineContent = { Text(pluginString(label)) },
         supportingContent = detail?.let { { Text(it) } },
         leadingContent = { RadioButton(selected = value == choice, onClick = null) },
-        modifier = Modifier.selectable(selected = value == choice) { onPick(value) },
+        modifier = Modifier.selectable(selected = value == choice, role = Role.RadioButton) { onPick(value) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }

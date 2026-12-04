@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -31,6 +33,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
@@ -40,9 +43,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.aimdi.xtanative.networks.booru.BooruEngine
@@ -86,7 +94,9 @@ internal fun <T : Any> ChoiceSheet(choices: List<Pair<T, String>>, selected: T? 
         Column(Modifier.fillMaxWidth().navigationBarsPadding().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
             choices.forEach { (value, label) ->
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { onPick(value) }.padding(horizontal = 16.dp),
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp)
+                        .then(if (selected != null) Modifier.selectable(selected = value == selected, role = Role.RadioButton) { onPick(value) } else Modifier.clickable { onPick(value) })
+                        .padding(horizontal = 16.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (selected != null) RadioButton(selected = value == selected, onClick = null, modifier = Modifier.padding(end = 16.dp))
@@ -112,6 +122,8 @@ internal fun AddSiteDialog(initialHost: String, onDismiss: () -> Unit, onAdd: (B
             onAdd(BooruPreset(BooruSites.customId(normalised), name.trim().ifEmpty { BooruHosts.displayName(normalised) }, engine, normalised))
         }
     }
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(pluginString(Strings.add_site_title)) },
@@ -130,9 +142,18 @@ internal fun AddSiteDialog(initialHost: String, onDismiss: () -> Unit, onAdd: (B
                     isError = invalid,
                     supportingText = if (invalid) ({ Text(pluginString(Strings.site_invalid)) }) else null,
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false),
+                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, autoCorrectEnabled = false, imeAction = ImeAction.Next),
+                    modifier = Modifier.focusRequester(focus),
                 )
-                OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text(pluginString(Strings.site_name)) }, singleLine = true, modifier = Modifier.padding(top = 12.dp))
+                OutlinedTextField(
+                    value = name,
+                    onValueChange = { name = it },
+                    label = { Text(pluginString(Strings.site_name)) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+                    keyboardActions = KeyboardActions(onDone = { submit() }),
+                    modifier = Modifier.padding(top = 12.dp),
+                )
                 EnginePicker(engine) { engine = it }
             }
         },

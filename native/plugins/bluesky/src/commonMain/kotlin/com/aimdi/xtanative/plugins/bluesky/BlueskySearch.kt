@@ -216,6 +216,12 @@ private fun FiltersDialog(filters: BlueskyPostFilters, onDismiss: () -> Unit, on
     var author by rememberSaveable { mutableStateOf(filters.author) }
     var tag by rememberSaveable { mutableStateOf(filters.tag) }
     val checked = BlueskySearchRules.author(author)
+    val apply = {
+        if (checked != null) {
+            onApply(filters.copy(author = checked, tag = BlueskySearchRules.tag(tag)))
+            onDismiss()
+        }
+    }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(pluginString(Strings.filters)) },
@@ -228,21 +234,21 @@ private fun FiltersDialog(filters: BlueskyPostFilters, onDismiss: () -> Unit, on
                     label = { Text(pluginString(Strings.search_author)) },
                     isError = checked == null,
                     supportingText = if (checked == null) ({ Text(pluginString(Strings.search_invalid_author)) }) else null,
+                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Next),
                 )
                 OutlinedTextField(
                     value = tag,
                     onValueChange = { tag = it },
                     singleLine = true,
                     label = { Text(pluginString(Strings.search_tag)) },
+                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+                    keyboardActions = KeyboardActions(onSearch = { apply() }),
                     modifier = Modifier.padding(top = 16.dp),
                 )
             }
         },
         confirmButton = {
-            TextButton(enabled = checked != null, onClick = {
-                onApply(filters.copy(author = checked.orEmpty(), tag = BlueskySearchRules.tag(tag)))
-                onDismiss()
-            }) { Text(pluginString(Strings.search)) }
+            TextButton(enabled = checked != null, onClick = apply) { Text(pluginString(Strings.search)) }
         },
         dismissButton = {
             Row {

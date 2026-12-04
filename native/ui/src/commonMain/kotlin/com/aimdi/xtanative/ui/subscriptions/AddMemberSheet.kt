@@ -104,7 +104,7 @@ fun AddMemberSheet(actions: GroupActions, onDone: (Set<String>) -> Unit) {
                 singleLine = true,
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 placeholder = { Text(stringResource(Res.string.groups_search)) },
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
                 keyboardActions = KeyboardActions(onSearch = { find() }),
                 modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
