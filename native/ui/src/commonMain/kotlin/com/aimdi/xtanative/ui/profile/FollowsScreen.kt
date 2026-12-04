@@ -15,6 +15,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -43,6 +44,7 @@ import com.aimdi.xtanative.ui.generated.resources.posts_no_followers
 import com.aimdi.xtanative.ui.generated.resources.posts_no_follows
 import com.aimdi.xtanative.ui.generated.resources.problem_unable_to_load_the_list_of_follows
 import com.aimdi.xtanative.ui.generated.resources.problem_unable_to_load_the_next_page_of_follows
+import com.aimdi.xtanative.ui.home.DesktopShortcuts
 import com.aimdi.xtanative.ui.post.PageMore
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.PostIcons
@@ -116,6 +118,8 @@ fun FollowsScreen(screenName: String, followers: Boolean, actions: PostActions, 
     val state by vm.ui.collectAsStateWithLifecycle()
     val list = rememberLazyListState()
     PageMore(list, state.people.size, state.loading, state.cursor, enabled = state.moreProblem == null) { state.cursor?.let(vm::load) }
+    // F5 and Ctrl+R read the list again from its first page.
+    DesktopShortcuts(refresh = { vm.load() }, turn = {}, isOpen = { false }, close = {})
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -128,7 +132,8 @@ fun FollowsScreen(screenName: String, followers: Boolean, actions: PostActions, 
             )
         },
     ) { padding ->
-        WithReadingColumn(PaddingValues(top = padding.calculateTopPadding(), bottom = padding.calculateBottomPadding() + 48.dp), list) { column -> LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
+        PullToRefreshBox(isRefreshing = false, onRefresh = { vm.load() }, modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
+        WithReadingColumn(PaddingValues(bottom = padding.calculateBottomPadding() + 48.dp), list) { column -> LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
             val problem = state.problem
             when {
                 state.loading -> item(key = "loading") { RowSkeleton() }
@@ -146,5 +151,6 @@ fun FollowsScreen(screenName: String, followers: Boolean, actions: PostActions, 
                 }
             }
         } }
+        }
     }
 }

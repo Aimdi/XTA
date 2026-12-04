@@ -18,6 +18,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -66,6 +67,8 @@ import com.aimdi.xtanative.ui.generated.resources.posts_unable_to_load_more_retw
 import com.aimdi.xtanative.ui.generated.resources.posts_unable_to_load_the_next_page_of_replies
 import com.aimdi.xtanative.ui.generated.resources.posts_unable_to_load_who_retweeted
 import com.aimdi.xtanative.ui.generated.resources.problem_unable_to_load_the_next_page_of_tweets
+import com.aimdi.xtanative.ui.home.DesktopKeys
+import com.aimdi.xtanative.ui.home.DesktopShortcuts
 import com.aimdi.xtanative.ui.media.SharedFeedPlayer
 import com.aimdi.xtanative.ui.profile.PeoplePaging
 import com.aimdi.xtanative.ui.profile.UserRow
@@ -216,6 +219,14 @@ fun QuotesScreen(id: String, reposters: Boolean, actions: PostActions, onBack: (
     val state by vm.ui.collectAsStateWithLifecycle()
     val pager = rememberPagerState(initialPage = if (reposters) 1 else 0) { 2 }
     val scope = rememberCoroutineScope()
+    val refresh = { if (pager.currentPage == 0) vm.loadQuotes() else vm.loadReposters() }
+    // F5 and Ctrl+R read the shown list again; ← → and Ctrl+Tab turn between the two, as on Home.
+    DesktopShortcuts(
+        refresh = refresh,
+        turn = { by -> DesktopKeys.turned(pager.currentPage, 2, by)?.let { to -> scope.launch { pager.animateScrollToPage(to) } } },
+        isOpen = { false },
+        close = {},
+    )
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -241,7 +252,10 @@ fun QuotesScreen(id: String, reposters: Boolean, actions: PostActions, onBack: (
         PostScopeProvider {
             HorizontalPager(state = pager, modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) { page ->
                 val bottom = PaddingValues(bottom = padding.calculateBottomPadding() + 48.dp)
-                if (page == 0) QuotesList(state, vm, actions, bottom) else RepostersList(state, vm, actions, bottom)
+                // A pull reads the list again; its own placeholders show the read under way.
+                PullToRefreshBox(isRefreshing = false, onRefresh = { if (page == 0) vm.loadQuotes() else vm.loadReposters() }, modifier = Modifier.fillMaxSize()) {
+                    if (page == 0) QuotesList(state, vm, actions, bottom) else RepostersList(state, vm, actions, bottom)
+                }
             }
         }
     }
