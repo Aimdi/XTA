@@ -6,6 +6,10 @@ import com.aimdi.xtanative.core.x.http.XRequestBudget
 import com.aimdi.xtanative.core.x.http.withRequestBudget
 import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.Page
+import java.time.Instant
+import java.time.ZonedDateTime
+import java.time.format.DateTimeFormatter
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -24,7 +28,17 @@ import okhttp3.HttpUrl
  * Lists come 30 stories a page; a page's `next` is the next page's number,
  * to pass back as `cursor`.
  */
-class HackerNewsClient(private val http: XHttp) {
+class HackerNewsClient(
+    private val http: XHttp,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    private data class BestSnapshot(val ids: List<Long>, val fetchedAt: Long)
+
+    @Volatile
+    private var bestSnapshot: BestSnapshot? = null
+
+    /** Per-host 429 cooldown deadlines (epoch millis), keeping Algolia and Firebase limits separate. */
+    private val hostLimitedUntil = ConcurrentHashMap<String, Long>()
     /** One page of [feed]: the first when [cursor] is null. */
     suspend fun feed(feed: HnFeed, cursor: String? = null): Page<HnStory> {
         val page = pageOf(cursor)
@@ -66,15 +80,27 @@ class HackerNewsClient(private val http: XHttp) {
      * none of its stories could be read.
      */
     private suspend fun best(page: Int): Page<HnStory> = withContext(XRequestBudget(BEST_MILLIS)) {
-        val ids = HnParser.ids(J.parse(read(url(FIREBASE).addPathSegments("v0/beststories.json").build())))
+        val ids = bestIds(page)
         val start = page * PAGE_SIZE
         if (start >= ids.size) return@withContext Page(emptyList(), next = null)
         val gate = Semaphore(ITEMS_AT_ONCE)
         val reads = coroutineScope {
             ids.drop(start).take(PAGE_SIZE).map { id -> async { gate.withPermit { attempt { withRequestBudget(ITEM_MILLIS, "Hacker News item $id") { firebaseStory(id) } } } } }.awaitAll()
         }
-        reads.firstNotNullOfOrNull { it.exceptionOrNull() }?.takeIf { reads.none { read -> read.isSuccess } }?.let { throw it }
-        Page(reads.mapNotNull { it.getOrNull() }, next = if (start + PAGE_SIZE < ids.size) "${page + 1}" else null)
+        val stories = reads.mapNotNull { it.getOrNull() }
+        if (stories.isEmpty()) {
+            reads.firstNotNullOfOrNull { it.exceptionOrNull() }?.let { throw it }
+        }
+        Page(stories, next = if (start + PAGE_SIZE < ids.size) "${page + 1}" else null)
+    }
+
+    private suspend fun bestIds(page: Int): List<Long> {
+        if (page > 0) {
+            bestSnapshot?.takeIf { clock() - it.fetchedAt < BEST_IDS_TTL_MILLIS }?.let { return it.ids }
+        }
+        val ids = HnParser.ids(J.parse(read(url(FIREBASE).addPathSegments("v0/beststories.json").build())))
+        bestSnapshot = BestSnapshot(ids, clock())
+        return ids
     }
 
     private suspend fun firebaseStory(id: Long): HnStory? {
@@ -95,9 +121,38 @@ class HackerNewsClient(private val http: XHttp) {
 
     /** The body of [url]: anything but 200 is a [NetworkRequestException], as XTA treats it. */
     private suspend fun read(url: HttpUrl): String {
+        val host = url.host
+        val parkedUntil = hostLimitedUntil[host]
+        if (parkedUntil != null && parkedUntil > clock()) {
+            throw NetworkRequestException(
+                NETWORK,
+                429,
+                "Hacker News ($host) rate limited",
+                retryAt = Instant.ofEpochMilli(parkedUntil),
+            )
+        }
         val response = http.get(url, HEADERS, followRedirects = true)
+        if (response.code == 429) {
+            val now = clock()
+            val asked = retryAfterMillis(response.header("retry-after"), now)
+            val waitMillis = asked?.coerceIn(MIN_RETRY_MILLIS, MAX_RETRY_MILLIS) ?: DEFAULT_RETRY_MILLIS
+            val until = hostLimitedUntil.merge(host, now + waitMillis, ::maxOf)!!
+            throw NetworkRequestException(
+                NETWORK,
+                429,
+                "Hacker News answered 429",
+                retryAt = Instant.ofEpochMilli(until),
+            )
+        }
         if (response.code != 200) throw NetworkRequestException(NETWORK, response.code, "Hacker News answered ${response.code}")
         return response.body
+    }
+
+    private fun retryAfterMillis(value: String?, now: Long): Long? {
+        val raw = value?.trim()?.ifEmpty { null } ?: return null
+        val millis = raw.toLongOrNull()?.times(1000L)
+            ?: runCatching { ZonedDateTime.parse(raw, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() - now }.getOrNull()
+        return millis?.takeIf { it >= 0 }
     }
 
     private fun url(host: String) = HttpUrl.Builder().scheme("https").host(host)
@@ -120,6 +175,14 @@ class HackerNewsClient(private val http: XHttp) {
         /** How long a Best page may take in all, and one of its stories. */
         const val BEST_MILLIS = 20_000L
         const val ITEM_MILLIS = 8_000L
+
+        /** How long a page-0 `beststories.json` snapshot is reused for subsequent pages. */
+        const val BEST_IDS_TTL_MILLIS = 2 * 60_000L
+
+        /** Bounds and fallback for per-host 429 parking. */
+        const val MIN_RETRY_MILLIS = 10_000L
+        const val DEFAULT_RETRY_MILLIS = 60_000L
+        const val MAX_RETRY_MILLIS = 30 * 60_000L
         const val USER_AGENT = "XTA Hacker News plugin"
 
         private const val SEARCH = "api/v1/search"

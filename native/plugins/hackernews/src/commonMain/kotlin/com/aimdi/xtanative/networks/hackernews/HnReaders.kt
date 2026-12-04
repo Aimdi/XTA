@@ -1,6 +1,10 @@
 package com.aimdi.xtanative.networks.hackernews
 
+import com.aimdi.xtanative.core.feed.Rotation
+import com.aimdi.xtanative.core.x.http.XRequestBudget
+import com.aimdi.xtanative.networks.NetworkRequestException
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
@@ -13,6 +17,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 
 /**
  * Something one screen reads as a whole, as XTA's Hacker News stores read
@@ -72,10 +77,23 @@ data class HnFollowingPage(val stories: List<HnStory>, val failed: Int = 0)
  */
 class HnFollowingReader(private val client: HackerNewsClient, private val authors: () -> List<String>, scope: CoroutineScope) :
     HnReader<HnFollowingPage>(scope, null) {
-    override suspend fun read(): HnFollowingPage = coroutineScope {
-        val gate = Semaphore(HackerNewsClient.ITEMS_AT_ONCE)
-        val pages = authors().map { name -> async { gate.withPermit { attempt { client.submissions(name).items } } } }.awaitAll()
-        pages.firstNotNullOfOrNull { it.exceptionOrNull() }?.takeIf { pages.none { page -> page.isSuccess } }?.let { throw it }
-        HnFollowingPage(HnDevice.following(pages.mapNotNull { it.getOrNull() }), pages.count { it.isFailure })
+    override suspend fun read(): HnFollowingPage = withContext(XRequestBudget(Rotation.SOURCE_MILLIS)) {
+        coroutineScope {
+            val gate = Semaphore(HackerNewsClient.ITEMS_AT_ONCE)
+            val limited = AtomicReference<NetworkRequestException?>(null)
+            val pages = authors().map { name ->
+                async {
+                    gate.withPermit {
+                        limited.get()?.let { return@withPermit Result.failure<List<HnStory>>(it) }
+                        attempt { client.submissions(name).items }.also { result ->
+                            val failure = result.exceptionOrNull() as? NetworkRequestException
+                            if (failure != null && failure.code == 429) limited.compareAndSet(null, failure)
+                        }
+                    }
+                }
+            }.awaitAll()
+            pages.firstNotNullOfOrNull { it.exceptionOrNull() }?.takeIf { pages.none { page -> page.isSuccess } }?.let { throw it }
+            HnFollowingPage(HnDevice.following(pages.mapNotNull { it.getOrNull() }), pages.count { it.isFailure })
+        }
     }
 }
