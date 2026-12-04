@@ -18,6 +18,7 @@ enum class HomeDestination(val route: String, val barPage: String? = null) {
     ANTENNAS("antennas"),
     PLUGINS("plugins"),
     DECK("deck"),
+    WALL("wall"),
 }
 
 /** The account menu's entries, in one place. */
@@ -35,15 +36,16 @@ object HomeMenu {
         HomeDestination.ANTENNAS,
         HomeDestination.PLUGINS,
         HomeDestination.DECK,
+        HomeDestination.WALL,
     )
 
     /**
      * The entries of [entries] the menu shows: those whose screen the app has
-     * ([exists] asks its navigation), the deck only where it fits the window,
+     * ([exists] asks its navigation), the deck and the wall only where they fit the window,
      * and none of the pages on the bar ([onBar], their ids), a tap away there.
      */
     fun shown(entries: List<HomeDestination>, exists: (String) -> Boolean, deckFits: Boolean, onBar: Set<String> = emptySet()): List<HomeDestination> =
-        entries.filter { exists(it.route) && (it != HomeDestination.DECK || deckFits) && it.barPage !in onBar }
+        entries.filter { exists(it.route) && (deckFits || (it != HomeDestination.DECK && it != HomeDestination.WALL)) && it.barPage !in onBar }
 }
 
 /**

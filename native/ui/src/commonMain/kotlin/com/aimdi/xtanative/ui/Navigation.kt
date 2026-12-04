@@ -9,7 +9,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
-import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
@@ -56,6 +55,7 @@ import com.aimdi.xtanative.ui.chrome.OfflineFrame
 import com.aimdi.xtanative.ui.chrome.SwipeBackCard
 import com.aimdi.xtanative.ui.chrome.UpdateCheck
 import com.aimdi.xtanative.ui.chrome.push
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.CenteredPage
 import com.aimdi.xtanative.ui.common.LocalProblemActions
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
@@ -64,9 +64,9 @@ import com.aimdi.xtanative.ui.common.ProblemActions
 import com.aimdi.xtanative.ui.community.CommunityMembersScreen
 import com.aimdi.xtanative.ui.community.CommunityScreen
 import com.aimdi.xtanative.ui.downloads.DownloadsScreen
-import com.aimdi.xtanative.ui.history.HistoryScreen
 import com.aimdi.xtanative.ui.group.GroupDiscoveryScreen
 import com.aimdi.xtanative.ui.group.GroupFeedScreen
+import com.aimdi.xtanative.ui.history.HistoryScreen
 import com.aimdi.xtanative.ui.home.DeckDragPicture
 import com.aimdi.xtanative.ui.home.DeckScreen
 import com.aimdi.xtanative.ui.home.DesktopNavigation
@@ -74,6 +74,7 @@ import com.aimdi.xtanative.ui.home.FindsBackWithKeys
 import com.aimdi.xtanative.ui.home.FrameCalls
 import com.aimdi.xtanative.ui.home.FrameFocus
 import com.aimdi.xtanative.ui.home.FrameKind
+import com.aimdi.xtanative.ui.home.FrameRoots
 import com.aimdi.xtanative.ui.home.FrameRoute
 import com.aimdi.xtanative.ui.home.FramedRail
 import com.aimdi.xtanative.ui.home.FramedSidebar
@@ -84,7 +85,6 @@ import com.aimdi.xtanative.ui.home.HomeRequests
 import com.aimdi.xtanative.ui.home.HomeRoutes
 import com.aimdi.xtanative.ui.home.HomeScreen
 import com.aimdi.xtanative.ui.home.HomeWide
-import com.aimdi.xtanative.ui.home.FrameRoots
 import com.aimdi.xtanative.ui.home.LocalFrameRoots
 import com.aimdi.xtanative.ui.home.LocalWideFrame
 import com.aimdi.xtanative.ui.home.LocalWindowRoot
@@ -92,6 +92,7 @@ import com.aimdi.xtanative.ui.home.PageEnd
 import com.aimdi.xtanative.ui.home.PageStart
 import com.aimdi.xtanative.ui.home.RailMenu
 import com.aimdi.xtanative.ui.home.ReachedByF6
+import com.aimdi.xtanative.ui.home.WallScreen
 import com.aimdi.xtanative.ui.home.WideFrame
 import com.aimdi.xtanative.ui.home.frameNavigation
 import com.aimdi.xtanative.ui.home.rememberLeaveField
@@ -174,6 +175,7 @@ internal object Routes {
     const val SIGN_IN = SettingsRoutes.SIGN_IN
     const val HOME = "home"
     const val DECK = "deck"
+    const val WALL = "wall"
     const val POST = "post/{id}?media={media}"
     const val PROFILE = "profile/{screenName}?id={id}&tab={tab}"
     const val MEDIA = "media/{postId}/{index}"
@@ -699,6 +701,9 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
             // Back on Home closes the app, asking first as XTA does; Home's own sheets and menus close before.
             CloseOnBack(enabled = nav.previousBackStackEntry == null)
             HomeScreen(actions, homeRoutes, screens)
+        }
+        composable(Routes.WALL) {
+            WallScreen(actions, onBack = { nav.popBackStack() })
         }
         composable(Routes.DECK) {
             DeckScreen(actions, onBack = { nav.popBackStack() })

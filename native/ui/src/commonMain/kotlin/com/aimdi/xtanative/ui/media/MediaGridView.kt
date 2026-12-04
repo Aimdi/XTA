@@ -298,7 +298,7 @@ private fun MasonrySliceView(grid: MediaGridRows, slice: MasonrySlice) {
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun GridTile(item: MediaGridItem, index: Int, grid: MediaGridRows, modifier: Modifier, read: Boolean) {
+internal fun GridTile(item: MediaGridItem, index: Int, grid: MediaGridRows, modifier: Modifier, read: Boolean) {
     val shape = RoundedCornerShape(grid.plan.look.radius.dp)
     val type = typeLabel(item)
     val url = item.thumbnailUrl?.let { photoUrl(it, PhotoSize.MEDIUM) }

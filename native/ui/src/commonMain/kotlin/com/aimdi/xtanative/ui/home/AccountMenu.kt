@@ -3,8 +3,8 @@ package com.aimdi.xtanative.ui.home
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -57,15 +57,15 @@ import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.app_name
 import com.aimdi.xtanative.ui.generated.resources.close
-import com.aimdi.xtanative.ui.generated.resources.home_antennas
 import com.aimdi.xtanative.ui.generated.resources.history_title
-import com.aimdi.xtanative.ui.search.DiscoverIcons
+import com.aimdi.xtanative.ui.generated.resources.home_antennas
 import com.aimdi.xtanative.ui.generated.resources.home_deck
 import com.aimdi.xtanative.ui.generated.resources.home_discover
 import com.aimdi.xtanative.ui.generated.resources.home_downloads
 import com.aimdi.xtanative.ui.generated.resources.home_group_members
 import com.aimdi.xtanative.ui.generated.resources.home_groups
 import com.aimdi.xtanative.ui.generated.resources.home_mark_all_read
+import com.aimdi.xtanative.ui.generated.resources.home_media
 import com.aimdi.xtanative.ui.generated.resources.home_no_groups
 import com.aimdi.xtanative.ui.generated.resources.home_no_results
 import com.aimdi.xtanative.ui.generated.resources.home_plugin_store
@@ -74,6 +74,9 @@ import com.aimdi.xtanative.ui.generated.resources.home_subscriptions
 import com.aimdi.xtanative.ui.generated.resources.search
 import com.aimdi.xtanative.ui.generated.resources.settings
 import com.aimdi.xtanative.ui.generated.resources.settings_avatar_title
+import com.aimdi.xtanative.ui.media.MediaIcons
+import com.aimdi.xtanative.ui.post.PostIcons
+import com.aimdi.xtanative.ui.search.DiscoverIcons
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -307,6 +310,7 @@ internal fun menuIcon(destination: HomeDestination, selected: Boolean): ImageVec
     HomeDestination.ANTENNAS -> HomeIcons.Sensors
     HomeDestination.PLUGINS -> if (selected) HomeIcons.Extension else HomeIcons.ExtensionOutlined
     HomeDestination.DECK -> if (selected) HomeIcons.ViewColumn else HomeIcons.ViewColumnOutlined
+    HomeDestination.WALL -> if (selected) PostIcons.Image else MediaIcons.ImageOutlined
 }
 
 /** A menu entry's name. */
@@ -322,4 +326,5 @@ internal fun menuLabel(destination: HomeDestination): String = when (destination
     HomeDestination.ANTENNAS -> stringResource(Res.string.home_antennas)
     HomeDestination.PLUGINS -> stringResource(Res.string.home_plugin_store)
     HomeDestination.DECK -> stringResource(Res.string.home_deck)
+    HomeDestination.WALL -> stringResource(Res.string.home_media)
 }

@@ -269,6 +269,12 @@ object DeckPrefs : PrefSection() {
     val autoRefreshMinutes = whole("home.deck_auto_refresh_minutes", 0, choices = setOf(0, 5, 15, 30), seeded = false)
 }
 
+/** The wall's own choice, which XTA never had: outside [XtaPrefs], as [DeckPrefs] is. */
+object WallPrefs : PrefSection() {
+    /** The source the wall last showed, by its column id; empty before one is chosen. */
+    val source = text("home.wall_source", "", seeded = false)
+}
+
 /**
  * The desktop app's own settings, which XTA never had: kept beside XTA's in
  * the same store, but outside [XtaPrefs] (no XTA backup or seed knows them).
