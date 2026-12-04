@@ -57,6 +57,7 @@ import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.home_add_timeline
 import com.aimdi.xtanative.ui.generated.resources.home_manage_plugins
 import com.aimdi.xtanative.ui.generated.resources.home_open_menu
+import com.aimdi.xtanative.ui.generated.resources.home_subscriptions
 import com.aimdi.xtanative.ui.generated.resources.home_switch_account
 import com.aimdi.xtanative.ui.generated.resources.home_switcher_recent
 import com.aimdi.xtanative.ui.generated.resources.home_switcher_title
@@ -121,6 +122,8 @@ internal class SwitcherCalls(
     val onDismiss: () -> Unit,
     /** A long press of the way to the menu: the sheet that sets the reader's mark. */
     val onAvatar: () -> Unit = {},
+    /** The Subscriptions page, a word after Following; null where there is none to open. */
+    val onSubscriptions: (() -> Unit)? = null,
 )
 
 /**
@@ -231,7 +234,7 @@ private fun MenuRow(calls: SwitcherCalls) {
     )
 }
 
-/** XTA's timelines and the groups as a row of words, the one shown in bold, each with a dot while unread; Add timeline stays at its end. */
+/** Following, Subscriptions and the groups as a row of words, the one shown in bold, each with a dot while unread; Add timeline stays at its end. */
 @Composable
 private fun TimelineWords(ui: HomeUi, shown: HomeTab?, unread: Set<String>, calls: SwitcherCalls) {
     val timelines = remember(ui.tabs) { PluginSwitcher.timelines(ui.tabs) }
@@ -239,6 +242,8 @@ private fun TimelineWords(ui: HomeUi, shown: HomeTab?, unread: Set<String>, call
     Row(Modifier.padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
             timelines.forEach { tab -> Word(tabLabel(tab, ui), picked = tab == shown, lit = tab.key in unread) { calls.onTimeline(tab) } }
+            // Who Following is made of, a tap from the feed it makes; the groups, which are parts of it, come after.
+            calls.onSubscriptions?.let { open -> Word(stringResource(Res.string.home_subscriptions), picked = false, lit = false, onClick = open) }
             groups.forEach { group -> Word(group.name, picked = false, lit = HomeTab.Group(group.id, group.name).key in unread) { calls.onGroup(group) } }
         }
         IconTip(stringResource(Res.string.home_add_timeline)) { IconButton(onClick = calls.onAdd) { Icon(Icons.Filled.Add, stringResource(Res.string.home_add_timeline), tint = MaterialTheme.colorScheme.primary) } }

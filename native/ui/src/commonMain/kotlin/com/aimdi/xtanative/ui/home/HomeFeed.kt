@@ -497,6 +497,7 @@ private fun PluginSheet(
                 onDismiss()
                 routes.openIfExists(HomeDestination.SETTINGS.route)
             },
+            onSubscriptions = subscriptionsOpener(routes, onDismiss),
             onDismiss = onDismiss,
             onAvatar = {
                 onDismiss()
@@ -679,3 +680,12 @@ private fun OptionItems(id: String, options: List<NetworkOption>, pins: List<Str
         )
     }
 }
+
+/** What the sheet's Subscriptions word does: closes the sheet and opens the page; null where this window has no such page. */
+internal fun subscriptionsOpener(routes: HomeRoutes, close: () -> Unit): (() -> Unit)? =
+    if (!routes.exists(HomeDestination.SUBSCRIPTIONS.route)) null else {
+        {
+            close()
+            routes.open(HomeDestination.SUBSCRIPTIONS.route)
+        }
+    }

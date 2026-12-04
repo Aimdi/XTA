@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -49,6 +50,7 @@ import com.aimdi.xtanative.store.search.RecentSearches
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.SearchPillShape
 import com.aimdi.xtanative.ui.common.searchPillColors
+import com.aimdi.xtanative.ui.feed.ProvenanceColors
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.plugin_not_running
@@ -111,10 +113,19 @@ private fun surfaceOf(id: String): PluginSurface? {
     }
 }
 
-/** The colour plugin's mark is drawn in on Home (XTA's pluginMarkTint): its brand, or the text colour where that is not its chrome's. */
+/**
+ * The colour plugin's mark is drawn in on Home (XTA's pluginMarkTint): its
+ * brand, or the text colour where that is not its chrome's. A brand the
+ * page would swallow (Threads' near-black on a dark theme) is lightened
+ * until it reads on it, as a card's strip already is ([ProvenanceColors]).
+ */
 @Composable
-internal fun markTint(plugin: XtaPlugin): Color =
-    if (runCatching { plugin.brandsChrome }.getOrDefault(true)) plugin.brandColor else MaterialTheme.colorScheme.onSurface
+internal fun markTint(plugin: XtaPlugin): Color {
+    if (!runCatching { plugin.brandsChrome }.getOrDefault(true)) return MaterialTheme.colorScheme.onSurface
+    val brand = plugin.brandColor
+    val ground = MaterialTheme.colorScheme.background
+    return remember(brand, ground) { Color(ProvenanceColors.accent(brand.toArgb(), ground.toArgb())) }
+}
 
 /**
  * A plugin opened on its own, from the store or pinned: its client, else its
