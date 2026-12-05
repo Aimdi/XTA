@@ -71,6 +71,7 @@ import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.SteadyChipLabel
 import com.aimdi.xtanative.ui.common.TipText
@@ -141,7 +142,7 @@ fun CustomSettingsScreen(state: GroupFeedUi, actions: GroupSettingsActions, onBa
                 }
             }
             item(key = "engagement") {
-                Section(GroupIcons.TrendingUp, Res.string.groups_engagement, Res.string.groups_engagement_description) {
+                Section(MirroredIcons.TrendingUp, Res.string.groups_engagement, Res.string.groups_engagement_description) {
                     Threshold(Res.string.groups_min_likes, state.settings.rules.minLikes, actions::setMinLikes)
                     Spacer(Modifier.size(12.dp))
                     Threshold(Res.string.groups_min_reposts, state.settings.rules.minReposts, actions::setMinReposts)

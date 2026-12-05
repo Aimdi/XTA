@@ -69,6 +69,7 @@ import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.DeviceProblemView
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.WithReadingColumn
@@ -286,7 +287,7 @@ fun UngroupedSorterScreen(accountIds: List<String>, openProfile: (String) -> Uni
                 HorizontalDivider()
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
                     TextButton(onClick = vm::undo, enabled = sorter.choices.isNotEmpty()) {
-                        Icon(GroupIcons.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(MirroredIcons.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text(stringResource(Res.string.groups_undo), modifier = Modifier.padding(start = 8.dp))
                     }
                     Spacer(Modifier.weight(1f))
@@ -356,7 +357,7 @@ private fun AccountCard(row: SubscriptionRow, onOpen: () -> Unit) {
         TipText(row.name, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 12.dp))
         TipText(subscriptionSubtitle(row), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
         TextButton(onClick = onOpen, modifier = Modifier.padding(top = 4.dp)) {
-            Icon(GroupIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(MirroredIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(stringResource(Res.string.groups_open_profile), modifier = Modifier.padding(start = 8.dp))
         }
     }

@@ -18,6 +18,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.core.session.DeckColumn
@@ -59,6 +61,18 @@ internal object DeckLook {
 }
 
 /**
+ * Which way a column's Move left and Move right go in the deck's order: on
+ * the screen as they say, the deck running right to left in a [rtl] language.
+ */
+internal object ColumnMoves {
+    /** The step through the order that moves a column to its [left] (else its right). */
+    fun step(left: Boolean, rtl: Boolean): Int = if (left != rtl) -1 else 1
+
+    /** Whether a column at [place] can take [step]: not past either end. */
+    fun can(step: Int, place: ColumnPlace): Boolean = if (step < 0) !place.first else !place.last
+}
+
+/**
  * A column's ⋮: moving it, taking it off, its Mark all as read, then its
  * own choices: its width (or the deck's), and for a feed of posts its
  * reposts, replies, Media only and unread count.
@@ -70,8 +84,11 @@ internal fun ColumnMenu(column: DeckColumn, place: ColumnPlace, calls: ColumnCal
     Box {
         IconTip(stringResource(Res.string.home_more_options)) { IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, stringResource(Res.string.home_more_options)) } }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            DropdownMenuItem(text = { Text(stringResource(Res.string.home_deck_move_left)) }, enabled = !place.first, onClick = { close { calls.onMove(-1) } })
-            DropdownMenuItem(text = { Text(stringResource(Res.string.home_deck_move_right)) }, enabled = !place.last, onClick = { close { calls.onMove(1) } })
+            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+            val left = ColumnMoves.step(left = true, rtl = rtl)
+            val right = ColumnMoves.step(left = false, rtl = rtl)
+            DropdownMenuItem(text = { Text(stringResource(Res.string.home_deck_move_left)) }, enabled = ColumnMoves.can(left, place), onClick = { close { calls.onMove(left) } })
+            DropdownMenuItem(text = { Text(stringResource(Res.string.home_deck_move_right)) }, enabled = ColumnMoves.can(right, place), onClick = { close { calls.onMove(right) } })
             DropdownMenuItem(text = { Text(stringResource(Res.string.home_deck_remove)) }, onClick = { close(calls.onRemove) })
             calls.onMarkRead?.let { mark ->
                 HorizontalDivider()

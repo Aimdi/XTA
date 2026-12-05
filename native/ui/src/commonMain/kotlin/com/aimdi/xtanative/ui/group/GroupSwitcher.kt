@@ -41,6 +41,7 @@ import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.settings.HomePrefs
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalSheetCloser
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.rememberSheetState
@@ -62,13 +63,13 @@ import com.aimdi.xtanative.ui.home.HomeTab
 import com.aimdi.xtanative.ui.home.LocalHomeNetworks
 import com.aimdi.xtanative.ui.home.StripNetwork
 import com.aimdi.xtanative.ui.home.rememberSheetList
+import com.aimdi.xtanative.ui.settings.isDesktop
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import com.aimdi.xtanative.ui.subscriptions.GroupLook
 import com.aimdi.xtanative.ui.subscriptions.GroupMark
 import com.aimdi.xtanative.ui.subscriptions.groupColor
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.aimdi.xtanative.ui.settings.isDesktop
 
 /**
  * A group feed's title (group_feed_title.dart, group_switcher.dart): the
@@ -232,7 +233,7 @@ fun FeedSwitcherMenu(
         DropdownMenuItem(
             text = { Text(stringResource(Res.string.groups_groups)) },
             leadingIcon = { Icon(GroupIcons.FolderOutlined, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-            trailingIcon = { Icon(GroupIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+            trailingIcon = { Icon(MirroredIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             onClick = onAllGroups,
         )
     }

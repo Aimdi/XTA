@@ -84,6 +84,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -91,6 +92,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
@@ -390,13 +392,14 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
     ) { padding ->
         Row(Modifier.fillMaxSize().padding(padding)) {
             // Read as it is drawn, so a drag over the deck redraws the line, not the columns.
+            val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             val dropLine = {
-                DeckRequests.dragged?.at?.let { at -> DeckRequests.landing(at)?.takeIf { it.first.onDeck }?.let { (_, before) -> DeckDrops.lineAt(before, ordered()) } }
+                DeckRequests.dragged?.at?.let { at -> DeckRequests.landing(at)?.takeIf { it.first.onDeck }?.let { (_, before) -> DeckDrops.lineAt(before, ordered(), rtl) } }
             }
             BoxWithConstraints(
                 Modifier.weight(1f).fillMaxHeight()
                     .onGloballyPositioned { deckLeft[0] = it.positionInWindow().x }
-                    .deckDropTarget(onDeck = true) { at -> DeckDrops.before(at.x, ordered()) }
+                    .deckDropTarget(onDeck = true) { at -> DeckDrops.before(at.x, ordered(), rtl) }
                     .deckDropLine(dropLine, { deckLeft[0] }, MaterialTheme.colorScheme.primary),
             ) {
                 if (columns.isEmpty()) {

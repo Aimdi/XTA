@@ -5,6 +5,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.graphics.vector.PathParser
 import androidx.compose.ui.unit.dp
+import com.aimdi.xtanative.ui.common.autoMirrored
 
 /** The icons XTA's home and menu use that the core icon set lacks, from Material's (Apache 2.0) paths. */
 internal object HomeIcons {
@@ -16,7 +17,7 @@ internal object HomeIcons {
                 "c1.16,0.84 1.97,1.97 1.97,3.45L17,19h6v-2.5c0,-2.33 -4.67,-3.5 -7,-3.5z",
         )
     }
-    val TrendingUp: ImageVector by lazy { icon("TrendingUp", "M16,6l2.29,2.29 -4.88,4.88 -4,-4L2,16.59 3.41,18l6,-6 4,4 6.3,-6.29L22,12L22,6z") }
+    val TrendingUp: ImageVector by lazy { icon("TrendingUp", "M16,6l2.29,2.29 -4.88,4.88 -4,-4L2,16.59 3.41,18l6,-6 4,4 6.3,-6.29L22,12L22,6z").autoMirrored() }
     val Bookmark: ImageVector by lazy {
         icon("Bookmark", "M17,3L7,3c-1.1,0 -1.99,0.9 -1.99,2L5,21l7,-3 7,3L19,5c0,-1.1 -0.9,-2 -2,-2zM17,18l-5,-2.18L7,18L7,5h10v13z")
     }

@@ -1,22 +1,5 @@
 package com.aimdi.xtanative.ui.subscriptions
 
-import com.aimdi.xtanative.core.backup.FollowGroup
-import com.aimdi.xtanative.ui.generated.resources.groups_delete
-import com.aimdi.xtanative.ui.generated.resources.groups_edit
-import com.aimdi.xtanative.ui.generated.resources.plugin_open
-import com.aimdi.xtanative.ui.post.PostMenuSurface
-import com.aimdi.xtanative.ui.post.MenuGroupDivider
-import com.aimdi.xtanative.ui.post.MenuRow
-import androidx.compose.material.icons.filled.Delete
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.getValue
-import androidx.compose.material3.LocalContentColor
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.unit.Constraints
-import kotlin.math.roundToInt
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,7 +7,6 @@ import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -48,12 +30,19 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -61,21 +50,29 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aimdi.xtanative.core.backup.FollowGroup
 import com.aimdi.xtanative.core.session.GroupBoard
 import com.aimdi.xtanative.store.settings.GroupsLayout
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
+import com.aimdi.xtanative.ui.common.EmptyState
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.groups_censored
 import com.aimdi.xtanative.ui.generated.resources.groups_create
+import com.aimdi.xtanative.ui.generated.resources.groups_delete
+import com.aimdi.xtanative.ui.generated.resources.groups_edit
 import com.aimdi.xtanative.ui.generated.resources.groups_has_unread
 import com.aimdi.xtanative.ui.generated.resources.groups_member_count
 import com.aimdi.xtanative.ui.generated.resources.groups_none_description
@@ -83,15 +80,19 @@ import com.aimdi.xtanative.ui.generated.resources.groups_none_description_deskto
 import com.aimdi.xtanative.ui.generated.resources.groups_none_yet
 import com.aimdi.xtanative.ui.generated.resources.groups_pin
 import com.aimdi.xtanative.ui.generated.resources.groups_unpin
+import com.aimdi.xtanative.ui.generated.resources.plugin_open
 import com.aimdi.xtanative.ui.group.RankWithAiButton
 import com.aimdi.xtanative.ui.home.rememberRetappedList
 import com.aimdi.xtanative.ui.home.rememberRowKeyMoves
 import com.aimdi.xtanative.ui.home.rowMovedByKeys
+import com.aimdi.xtanative.ui.home.rowMovedBySpokenActions
+import com.aimdi.xtanative.ui.post.MenuGroupDivider
+import com.aimdi.xtanative.ui.post.MenuRow
+import com.aimdi.xtanative.ui.post.PostMenuSurface
+import com.aimdi.xtanative.ui.settings.isDesktop
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.aimdi.xtanative.ui.settings.isDesktop
-import com.aimdi.xtanative.ui.common.EmptyState
-import com.aimdi.xtanative.ui.home.rowMovedBySpokenActions
 import androidx.compose.material3.LocalTextStyle
 import com.aimdi.xtanative.ui.common.unscaled
 import com.aimdi.xtanative.ui.common.unscaledSp
@@ -141,7 +142,7 @@ private class GroupMenuActions(val open: () -> Unit, val edit: () -> Unit, val p
 private fun GroupMenu(group: FollowGroup, actions: GroupMenuActions, onDismiss: () -> Unit) {
     val picked = { action: () -> Unit -> { onDismiss(); action() } }
     PostMenuSurface(onDismiss) {
-        MenuRow(GroupIcons.ChevronRight, stringResource(Res.string.plugin_open), picked(actions.open))
+        MenuRow(MirroredIcons.ChevronRight, stringResource(Res.string.plugin_open), picked(actions.open))
         MenuRow(GroupIcons.Tune, stringResource(Res.string.groups_edit), picked(actions.edit))
         MenuRow(
             if (group.pinned) GroupIcons.PushPin else GroupIcons.PushPinOutlined,
@@ -470,7 +471,7 @@ private fun GroupListRow(tile: GroupTile, actions: GroupMenuActions, onDiscover:
         if (handle != null) {
             Icon(GroupIcons.DragHandle, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = handle.padding(8.dp))
         } else {
-            Icon(GroupIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+            Icon(MirroredIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

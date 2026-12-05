@@ -64,10 +64,12 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.core.x.model.PhotoSize
 import com.aimdi.xtanative.core.x.model.XMedia
@@ -76,6 +78,7 @@ import com.aimdi.xtanative.data.LocalPostCache
 import com.aimdi.xtanative.ui.common.AltBadge
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.rememberCopyText
@@ -98,7 +101,6 @@ import com.aimdi.xtanative.ui.generated.resources.reader_share_image
 import com.aimdi.xtanative.ui.home.HoldsKeys
 import com.aimdi.xtanative.ui.home.skippedByTab
 import com.aimdi.xtanative.ui.links.LocalLinks
-import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.settings.isDesktop
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.launch
@@ -215,6 +217,7 @@ private fun MediaPages(viewed: ViewerMedia, start: Int, onClose: () -> Unit, onO
     val shownItem = items.getOrNull(pager.currentPage)
     val chromeShown = ViewerChrome.shown(chromeHidden, shownItem?.kind == XMedia.Kind.PHOTO, rememberScreenReaderOn())
     val chromeAlpha by animateFloatAsState(if (chromeShown) 1f else 0f, tween(if (reduced) 0 else MOTION_STANDARD_MS))
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
         Modifier
             .fillMaxSize()
@@ -229,8 +232,7 @@ private fun MediaPages(viewed: ViewerMedia, start: Int, onClose: () -> Unit, onO
                     PageKey.None -> return@onKeyEvent false
                 }
                 when (key) {
-                    ViewerKey.PREVIOUS -> true.also { turn(-1) }
-                    ViewerKey.NEXT -> true.also { turn(1) }
+                    ViewerKey.PREVIOUS, ViewerKey.NEXT -> true.also { turn(ViewerKeys.turnBy(key, rtl)) }
                     ViewerKey.FIRST -> true.also { turn(-pager.currentPage) }
                     ViewerKey.LAST -> true.also { turn(items.size - 1 - pager.currentPage) }
                     ViewerKey.CLOSE -> true.also { onClose() }
@@ -252,7 +254,7 @@ private fun MediaPages(viewed: ViewerMedia, start: Int, onClose: () -> Unit, onO
             // Hidden, the bar keeps its room, so the photo under it does not jump, and is out of reach.
             ViewerBar(pager, items.size, backdrop, onClose, zoom, Modifier.alpha(chromeAlpha).then(if (chromeShown) Modifier else Modifier.outOfReach { chromeHidden = false })) {
                 if (onOpenPost != null && current != null) {
-                    IconTip(stringResource(Res.string.posts_open_post)) { IconButton(onClick = { onOpenPost(current) }) { Icon(PostIcons.OpenInNew, stringResource(Res.string.posts_open_post), tint = Color.White) } }
+                    IconTip(stringResource(Res.string.posts_open_post)) { IconButton(onClick = { onOpenPost(current) }) { Icon(MirroredIcons.OpenInNew, stringResource(Res.string.posts_open_post), tint = Color.White) } }
                 }
                 val save = current?.let { viewed.save(it, playing[pager.currentPage]) }
                 if (save != null && save.kind == XMedia.Kind.PHOTO) {

@@ -228,6 +228,15 @@ class MediaRulesTest {
     }
 
     @Test
+    fun theArrowsTurnThePagesTheWayTheyRun() {
+        assertEquals(-1, ViewerKeys.turnBy(ViewerKey.PREVIOUS, rtl = false))
+        assertEquals(1, ViewerKeys.turnBy(ViewerKey.NEXT, rtl = false))
+        assertEquals(1, ViewerKeys.turnBy(ViewerKey.PREVIOUS, rtl = true), "← turns on where the pages run right to left")
+        assertEquals(-1, ViewerKeys.turnBy(ViewerKey.NEXT, rtl = true))
+        assertEquals(0, ViewerKeys.turnBy(ViewerKey.FIRST, rtl = true))
+    }
+
+    @Test
     fun theArrowsMoveAboutAZoomedPhotoAndHomeAndEndGoToTheEnds() {
         fun key(left: Boolean = false, right: Boolean = false, up: Boolean = false, down: Boolean = false, home: Boolean = false, end: Boolean = false, zoomed: Boolean = false) =
             ViewerKeys.of(escape = false, left = left, right = right, back = false, modified = false, up = up, down = down, home = home, end = end, zoomed = zoomed)

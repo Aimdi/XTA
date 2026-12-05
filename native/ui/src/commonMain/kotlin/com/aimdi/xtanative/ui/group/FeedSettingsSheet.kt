@@ -31,6 +31,7 @@ import com.aimdi.xtanative.core.feed.FeedSort
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.common.resizing
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -85,7 +86,7 @@ fun FeedSettingsSheet(state: GroupFeedUi, actions: GroupSettingsActions, onCusto
                     Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { orders = !orders }.padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(GroupIcons.Sort, contentDescription = null)
+                    Icon(MirroredIcons.Sort, contentDescription = null)
                     Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
                         Text(stringResource(sortLabel(state.settings.sort)))
                         Text(stringResource(Res.string.groups_popular_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

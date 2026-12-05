@@ -31,20 +31,18 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import com.aimdi.xtanative.ui.post.MutedFold
-import com.aimdi.xtanative.ui.post.Mutes
-import com.aimdi.xtanative.ui.post.muteList
-import com.aimdi.xtanative.ui.post.reason
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.data.Problem
@@ -71,6 +69,10 @@ import com.aimdi.xtanative.ui.plugins.NetworkPostExtras
 import com.aimdi.xtanative.ui.plugins.XtaPlugin
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.pluginstore.LocalPlugins
+import com.aimdi.xtanative.ui.post.MutedFold
+import com.aimdi.xtanative.ui.post.Mutes
+import com.aimdi.xtanative.ui.post.muteList
+import com.aimdi.xtanative.ui.post.reason
 import com.aimdi.xtanative.ui.search.DiscoverIcons
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import org.jetbrains.compose.resources.stringResource
@@ -158,12 +160,17 @@ private fun provenanceColor(brand: Color): Color {
     return remember(brand, ground) { Color(ProvenanceColors.accent(brand.toArgb(), ground.toArgb())) }
 }
 
-/** [content] with [color] down its left edge, two points wide (provenance_accent.dart), where a card without an avatar to mark says where it came from. */
+/**
+ * [content] with [color] down its leading edge (the right in a right-to-left
+ * language), two points wide (provenance_accent.dart), where a card without
+ * an avatar to mark says where it came from.
+ */
 @Composable
 private fun SourceStrip(color: Color, content: @Composable () -> Unit) {
     Box(Modifier.fillMaxWidth().drawWithContent {
         drawContent()
-        drawRect(color, size = Size(2.dp.toPx(), size.height))
+        val width = 2.dp.toPx()
+        drawRect(color, topLeft = Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f, 0f), size = Size(width, size.height))
     }) { content() }
 }
 

@@ -41,6 +41,7 @@ import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.EmptyState
 import com.aimdi.xtanative.ui.common.FeedSkeleton
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.PostSkeleton
 import com.aimdi.xtanative.ui.common.ProblemRow
 import com.aimdi.xtanative.ui.common.ProblemView
@@ -375,7 +376,7 @@ internal fun quoteSortLabel(sort: QuoteSort): String = stringResource(
 
 internal fun quoteSortIcon(sort: QuoteSort): ImageVector = when (sort) {
     QuoteSort.RECENT -> PostIcons.Schedule
-    QuoteSort.TOP -> PostIcons.TrendingUp
+    QuoteSort.TOP -> MirroredIcons.TrendingUp
     QuoteSort.OLDEST -> PostIcons.History
     QuoteSort.MOST_LIKED -> XIcons.Like
 }

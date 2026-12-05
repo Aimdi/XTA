@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,6 +40,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -86,6 +88,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -463,7 +466,11 @@ private fun PlayPauseButton(state: VideoState, modifier: Modifier, onClick: () -
     }
 }
 
-/** "0:12 / 1:30": where the video is, in bold, over how long it is. */
+/**
+ * "0:12 / 1:30": where the video is, in bold, over how long it is. Read left
+ * to right in every language, as the seek bar below it runs: in a
+ * right-to-left one the bidirectional order would otherwise put the length first.
+ */
 @Composable
 private fun PositionText(state: VideoState) {
     Text(
@@ -472,6 +479,7 @@ private fun PositionText(state: VideoState) {
             withStyle(SpanStyle(color = Color.White.copy(alpha = 0.75f))) { append("/ " + VideoRules.timeText(state.durationMs)) }
         },
         fontSize = 14.sp,
+        style = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
     )
 }
 
@@ -547,9 +555,10 @@ private fun SeekBar(state: VideoState, modifier: Modifier, onTouch: () -> Unit, 
                 color = Color.White,
                 fontSize = 12.sp,
                 maxLines = 1,
+                // From the bar's left edge, as the bar is drawn and touched, in a right-to-left language too.
                 modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .offset { IntOffset(SeekTime.left(at, barWidth, timeWidth), -rise.roundToPx()) }
+                    .align(AbsoluteAlignment.TopLeft)
+                    .absoluteOffset { IntOffset(SeekTime.left(at, barWidth, timeWidth), -rise.roundToPx()) }
                     .onSizeChanged { timeWidth = it.width }
                     .clip(RoundedCornerShape(6.dp))
                     .background(Color.Black.copy(alpha = 0.7f))

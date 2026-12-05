@@ -41,7 +41,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -80,6 +79,8 @@ import com.aimdi.xtanative.ui.common.Avatar
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
+import com.aimdi.xtanative.ui.common.MirroredIcons
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.problemText
@@ -356,7 +357,7 @@ private fun HeaderMenu(state: DiscoveryUi, header: DiscoveryHeaderActions) {
         IconTip(stringResource(Res.string.groups_menu)) { IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, stringResource(Res.string.groups_menu)) } }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             MenuRow(GroupIcons.InfoOutline, stringResource(Res.string.groups_more_info)) { pick(header.onInfo) }
-            if (state.canUndo) MenuRow(GroupIcons.Undo, stringResource(Res.string.groups_undo)) { pick(header.vm::undo) }
+            if (state.canUndo) MenuRow(MirroredIcons.Undo, stringResource(Res.string.groups_undo)) { pick(header.vm::undo) }
             MenuRow(DiscoveryIcons.RestartAlt, stringResource(Res.string.groups_discovery_reset), enabled = state.hasFeedback) { pick(header.vm::reset) }
         }
     }
@@ -585,7 +586,7 @@ private fun RowMenu(candidate: Candidate, rows: RowActions, openProfile: () -> U
             MenuRow(GroupIcons.FolderOutlined, stringResource(Res.string.groups_discovery_other_groups)) { pick { rows.onOtherGroups(candidate) } }
             MenuRow(Icons.Outlined.Person, stringResource(Res.string.groups_open_profile)) { pick(openProfile) }
             if (candidate.hasPost) {
-                MenuRow(GroupIcons.OpenInNew, stringResource(Res.string.groups_discovery_open_post)) { pick { rows.posts.openLink(candidate.postUrl) } }
+                MenuRow(MirroredIcons.OpenInNew, stringResource(Res.string.groups_discovery_open_post)) { pick { rows.posts.openLink(candidate.postUrl) } }
             }
         }
     }

@@ -127,6 +127,17 @@ object ViewerKeys {
         else -> ViewerKey.NONE
     }
 
+    /**
+     * How many pages ← ([ViewerKey.PREVIOUS]) and → ([ViewerKey.NEXT]) turn:
+     * back and on, the other way round in a [rtl] language, whose pages run
+     * from right to left; 0 for any other key.
+     */
+    fun turnBy(key: ViewerKey, rtl: Boolean): Int = when (key) {
+        ViewerKey.PREVIOUS -> if (rtl) 1 else -1
+        ViewerKey.NEXT -> if (rtl) -1 else 1
+        else -> 0
+    }
+
     private val ZOOM_KEYS = setOf(ViewerKey.ZOOM_IN, ViewerKey.ZOOM_OUT, ViewerKey.ZOOM_RESET)
 }
 
