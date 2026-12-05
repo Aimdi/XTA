@@ -97,9 +97,10 @@ class SpeechReader(
      * the reader to the voice settings; returns when the reading ends.
      */
     suspend fun speak(title: String, text: String, choice: TtsChoice): Boolean {
-        stop()
+        // Taken in the same step that ends the last reading, so a stop() that comes right after always ends this one.
+        val mine = generation.incrementAndGet()
+        silence()
         if (text.isBlank()) return false
-        val mine = generation.get()
         val language = detectTextLanguage(text)
         val engine = prepare(choice, language)
         if (mine != generation.get()) return true
@@ -114,6 +115,11 @@ class SpeechReader(
 
     suspend fun stop() {
         generation.incrementAndGet()
+        silence()
+    }
+
+    /** Ends what is being said and clears the reading from the session, leaving the generation to the caller. */
+    private suspend fun silence() {
         session.clear()
         if (playback.value.speaking) playback.value = SpeechPlayback.IDLE
         engines.forEach { it.stop() }
