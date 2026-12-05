@@ -10,11 +10,15 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
@@ -39,11 +43,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil3.compose.AsyncImage
@@ -116,7 +123,7 @@ private fun Player(app: TikTokApp, post: TikTokPost, settings: Settings) {
             onPick = { chosen = it },
             onOpen = { openOutside(post.url) },
         )
-        Caption(post, Modifier.align(Alignment.BottomCenter))
+        Caption(post, Modifier.align(Alignment.BottomCenter)) { app.openProfile(post.author.uniqueId) }
     }
 }
 
@@ -167,18 +174,41 @@ private fun PlayerBar(
     }
 }
 
-/** Who posted it and what they wrote, over a shade at the bottom. */
+/**
+ * Who posted it and what they wrote, over a shade at the bottom: a tap on
+ * who opens their profile, a tap on what they wrote shows it whole, or
+ * back to three lines.
+ */
 @Composable
-private fun Caption(post: TikTokPost, modifier: Modifier) {
+private fun Caption(post: TikTokPost, modifier: Modifier, onAuthor: () -> Unit) {
     val desc = post.desc.trim()
+    var whole by rememberSaveable(post.id) { mutableStateOf(false) }
     Box(modifier.fillMaxWidth().background(Brush.verticalGradient(listOf(Color.Transparent, Color(0xCC000000))))) {
         Row(Modifier.fillMaxWidth().navigationBarsPadding().padding(start = 16.dp, end = 16.dp, top = 32.dp, bottom = 16.dp), verticalAlignment = Alignment.Bottom) {
-            TikTokAvatar(post.author.avatarUrl, post.author.displayName, post.author.uniqueId, 40.dp)
+            Box(Modifier.clip(CircleShape).clickable(role = Role.Button, onClick = onAuthor)) {
+                TikTokAvatar(post.author.avatarUrl, post.author.displayName, post.author.uniqueId, 40.dp)
+            }
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
-                Text(post.author.displayName, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text("@${post.author.uniqueId}", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (desc.isNotEmpty()) Text(desc, color = Color.White, fontSize = 14.sp, lineHeight = 18.sp, maxLines = 3, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.dp))
+                Column(Modifier.clickable(role = Role.Button, onClick = onAuthor)) {
+                    Text(post.author.displayName, color = Color.White, fontWeight = FontWeight.Bold, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("@${post.author.uniqueId}", color = Color.White.copy(alpha = 0.7f), fontSize = 13.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                if (desc.isNotEmpty()) {
+                    Text(
+                        desc,
+                        color = Color.White,
+                        fontSize = 14.sp,
+                        lineHeight = 18.sp,
+                        maxLines = if (whole) Int.MAX_VALUE else 3,
+                        overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier
+                            .padding(top = 6.dp)
+                            .heightIn(max = if (whole) 240.dp else Dp.Unspecified)
+                            .verticalScroll(rememberScrollState())
+                            .clickable { whole = !whole },
+                    )
+                }
             }
         }
     }
