@@ -52,6 +52,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -143,6 +144,7 @@ import com.aimdi.xtanative.ui.media.MediaGridRows
 import com.aimdi.xtanative.ui.media.mediaGrid
 import com.aimdi.xtanative.ui.media.rememberMediaGridLook
 import com.aimdi.xtanative.ui.media.rememberMediaGridRows
+import com.aimdi.xtanative.ui.plugins.ScrollsToTop
 import com.aimdi.xtanative.ui.plugins.rememberShareText
 import com.aimdi.xtanative.ui.post.LiveIcons
 import com.aimdi.xtanative.ui.post.LocalPostScope
@@ -208,7 +210,11 @@ fun ProfileScreen(
     val reduced = LocalReducedMotion.current
     // Each tab keeps its own place in the list ([ProfileTabScroll]), moved to in the frame the tab turns.
     val tabScroll = remember(list) { ProfileTabScroll() }
+    // The shown tab picked again takes the profile back to its top, as Home's timelines do.
+    var retaps by rememberSaveable { mutableIntStateOf(0) }
+    ScrollsToTop(retaps) { list.scrollToTop(reduced) }
     val select: (ProfileTab) -> Unit = { to ->
+        if (to == state.tab) retaps++
         // The tab row's place: under the header, and under a problem's row while one shows.
         val tabRow = ProfileTabScroll.itemsAbove(state.failure != null, state.loading && !state.complete, state.problem != null, header = state.failure?.keepsHeader != false).size
         tabScroll.turned(state.tab, to, ScrollSpot(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset), tabRow)

@@ -36,6 +36,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -56,9 +57,11 @@ import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.FilterKeys
 import com.aimdi.xtanative.ui.common.FlatFilterChip
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.WithReadingColumn
+import com.aimdi.xtanative.ui.common.scrollToTop
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.discover_all
@@ -73,6 +76,7 @@ import com.aimdi.xtanative.ui.generated.resources.saved_note_author
 import com.aimdi.xtanative.ui.generated.resources.saved_search_library
 import com.aimdi.xtanative.ui.generated.resources.saved_title
 import com.aimdi.xtanative.ui.home.foundWithKeys
+import com.aimdi.xtanative.ui.plugins.ScrollsToTop
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.pluginstore.LocalPlugins
 import org.jetbrains.compose.resources.stringResource
@@ -96,6 +100,9 @@ fun LibrarySearchScreen(initialQuery: String?, open: (LibraryTarget) -> Unit, on
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     val title = stringResource(Res.string.saved_search_library)
+    // The chip picked again takes the results back to the top, as a reader's tabs do.
+    var retaps by rememberSaveable { mutableIntStateOf(0) }
+    val reduced = LocalReducedMotion.current
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -126,13 +133,13 @@ fun LibrarySearchScreen(initialQuery: String?, open: (LibraryTarget) -> Unit, on
                 placeholder = { Text(title) },
                 modifier = Modifier.fillMaxWidth().padding(12.dp).focusRequester(focus).foundWithKeys(),
             )
-            KindChips(state.kind, vm::pick)
+            KindChips(state.kind) { kind -> if (kind == state.kind) retaps++ else vm.pick(kind) }
             if (state.query.isNotBlank()) ElsewhereChips(state.query.trim(), open)
             Box(Modifier.weight(1f).fillMaxWidth()) {
                 if (state.saysNoResults(results)) {
                     EmptyNote(stringResource(Res.string.discover_no_results))
                 } else {
-                    rememberLazyListState().let { readList -> WithReadingColumn(PaddingValues(), readList) { column -> LazyColumn(state = readList, modifier = Modifier.fillMaxSize(), contentPadding = column) {
+                    rememberLazyListState().also { list -> ScrollsToTop(retaps) { list.scrollToTop(reduced) } }.let { readList -> WithReadingColumn(PaddingValues(), readList) { column -> LazyColumn(state = readList, modifier = Modifier.fillMaxSize(), contentPadding = column) {
                         items(results, key = { it.id }, contentType = { "result" }) { result ->
                             ResultRow(result) {
                                 vm.opening(result)

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FavoriteBorder
@@ -41,6 +42,7 @@ import com.aimdi.xtanative.store.saved.LocalPost
 import com.aimdi.xtanative.store.saved.SavedContent
 import com.aimdi.xtanative.store.saved.SavedEmptyKind
 import com.aimdi.xtanative.store.saved.SavedPost
+import com.aimdi.xtanative.ui.common.EmptyState
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.feed.rememberLinkActions
@@ -65,7 +67,6 @@ import com.aimdi.xtanative.ui.plugins.NetworkPostCard
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.PostCard
 import org.jetbrains.compose.resources.stringResource
-import com.aimdi.xtanative.ui.common.EmptyState
 
 /** The open tab: its saved posts, likes or notes in the reading column, the media grid across the page, or why it is empty. */
 @Composable
@@ -83,7 +84,7 @@ internal fun SavedBodyView(
     val list = key(state.body::class) { rememberRetappedList() }
     when (val body = state.body) {
         is SavedBody.Empty -> EmptyPane(body.kind, onWriteNote)
-        is SavedBody.Grid -> MediaGrid(body.tiles, actions, contentPadding, onRemove = vm::removeFromGrid)
+        is SavedBody.Grid -> MediaGrid(body.tiles, actions, list, contentPadding, onRemove = vm::removeFromGrid)
         is SavedBody.Posts -> WithReadingColumn(contentPadding, list) { column -> LazyColumn(Modifier.fillMaxSize(), list, column) {
             items(body.posts, key = { it.id }, contentType = { "saved" }) { post ->
                 SavedRow(post, actions, state.view.selecting, post.id in state.view.selected, vm)
@@ -211,7 +212,7 @@ private fun KeptNetworkPost(content: SavedContent) {
  * press offers to remove its post.
  */
 @Composable
-private fun MediaGrid(tiles: List<SavedMediaTile>, actions: PostActions, contentPadding: PaddingValues, onRemove: (String) -> Unit) {
+private fun MediaGrid(tiles: List<SavedMediaTile>, actions: PostActions, list: LazyListState, contentPadding: PaddingValues, onRemove: (String) -> Unit) {
     val posts = LocalPostCache.current
     var removing by remember { mutableStateOf<String?>(null) }
     if (tiles.isEmpty()) {
@@ -221,7 +222,7 @@ private fun MediaGrid(tiles: List<SavedMediaTile>, actions: PostActions, content
         // "Open post" in the viewer draws the kept post at once.
         LaunchedEffect(items) { items.forEach { posts.remember(it.post) } }
         val grid = rememberMediaGridRows(items, actions, onLongPress = { item -> removing = tiles.firstOrNull { it.item.key == item.key }?.savedId })
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) { mediaGrid(grid) }
+        LazyColumn(Modifier.fillMaxSize(), list, contentPadding) { mediaGrid(grid) }
     }
     removing?.let { id ->
         ConfirmDialog(

@@ -66,12 +66,14 @@ import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.XtaTab
+import com.aimdi.xtanative.ui.common.scrollToTop
 import com.aimdi.xtanative.ui.community.CommunityRow
 import com.aimdi.xtanative.ui.feed.feedThreads
 import com.aimdi.xtanative.ui.feed.rememberFeedLayout
@@ -100,6 +102,7 @@ import com.aimdi.xtanative.ui.home.rememberLeaveField
 import com.aimdi.xtanative.ui.media.SharedFeedPlayer
 import com.aimdi.xtanative.ui.media.mediaGrid
 import com.aimdi.xtanative.ui.media.rememberMediaGridRows
+import com.aimdi.xtanative.ui.plugins.ScrollsToTop
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.saved.SavedIcons
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -143,11 +146,14 @@ fun SearchScreen(initial: String?, initialTab: SearchTab, actions: PostActions, 
         if (!opened && (initial.isNullOrBlank() || focusOnOpen)) focus.requestFocus()
         opened = true
     }
+    // The shown tab picked again takes its results back to the top, as Home's timelines do.
+    var retaps by rememberSaveable { mutableIntStateOf(0) }
+    val pickTab: (SearchTab) -> Unit = { tab -> if (tab == state.tab) retaps++ else vm.select(tab) }
     // F5 and Ctrl+R read the shown tab again; ← → and Ctrl+Tab turn the tabs, as on Home.
     DesktopShortcuts(
         refresh = { if (state.view.hasQuery) vm.retry(state.tab) },
         turn = { by -> DesktopKeys.turned(state.tab.ordinal, SearchTab.entries.size, by)?.let { vm.select(SearchTab.entries[it]) } },
-        jump = { digit -> DesktopKeys.pageAt(digit, SearchTab.entries.size)?.let { vm.select(SearchTab.entries[it]) } },
+        jump = { digit -> DesktopKeys.pageAt(digit, SearchTab.entries.size)?.let { pickTab(SearchTab.entries[it]) } },
         isOpen = { state.editing != null },
         close = vm::closeAdvanced,
     )
@@ -180,7 +186,7 @@ fun SearchScreen(initial: String?, initialTab: SearchTab, actions: PostActions, 
                 hasQuery = state.view.hasQuery,
                 query = state.view.query,
                 tab = state.tab,
-                onTab = vm::select,
+                onTab = pickTab,
                 searchActions = searchActions,
                 onBack = onBack,
                 field = searchField,
@@ -200,7 +206,7 @@ fun SearchScreen(initial: String?, initialTab: SearchTab, actions: PostActions, 
                     vm.clearFilter(filter)
                     leaveField()
                 }
-                Results(vm, state.tab, actions, searchActions, PaddingValues(bottom = padding.calculateBottomPadding()))
+                Results(vm, state.tab, retaps, actions, searchActions, PaddingValues(bottom = padding.calculateBottomPadding()))
             }
         }
     }
@@ -337,12 +343,18 @@ private fun tabName(tab: SearchTab) = when (tab) {
     SearchTab.COMMUNITIES -> Res.string.discover_communities
 }
 
-/** The tabs' results, swiped between as XTA's tabs are; each reads the search when it is first shown. */
+/**
+ * The tabs' results, swiped between as XTA's tabs are; each reads the search
+ * when it is first shown. [retaps] grows when the shown tab is picked again,
+ * which takes its results back to the top.
+ */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun Results(vm: SearchViewModel, tab: SearchTab, actions: PostActions, searchActions: SearchActions, padding: PaddingValues) {
+private fun Results(vm: SearchViewModel, tab: SearchTab, retaps: Int, actions: PostActions, searchActions: SearchActions, padding: PaddingValues) {
     // Each tab keeps its place while another is shown.
     val lists = SearchTab.entries.associateWith { rememberLazyListState() }
+    val reduced = LocalReducedMotion.current
+    ScrollsToTop(retaps) { lists.getValue(tab).scrollToTop(reduced) }
     val pager = rememberPagerState(initialPage = tab.ordinal) { SearchTab.entries.size }
     // A tab picked (a click, Ctrl+Tab) slides the pager there; a tab picked on the way, before it arrives, slides it on
     // from where it is. Only where the pager comes to rest by itself (a swipe) does it pick the tab ([PagerTurns]).

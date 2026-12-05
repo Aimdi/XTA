@@ -38,6 +38,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -89,6 +90,7 @@ import com.aimdi.xtanative.ui.generated.resources.unable_to_load_the_group
 import com.aimdi.xtanative.ui.generated.resources.unable_to_refresh_the_subscriptions
 import com.aimdi.xtanative.ui.home.CreatesWithKeys
 import com.aimdi.xtanative.ui.home.FindsWithKeys
+import com.aimdi.xtanative.ui.home.TabRetaps
 import com.aimdi.xtanative.ui.home.foundWithKeys
 import com.aimdi.xtanative.ui.pluginstore.LocalPlugins
 import kotlinx.coroutines.launch
@@ -132,6 +134,8 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
     val snackbars = remember { SnackbarHostState() }
     var menu by rememberSaveable { mutableStateOf(false) }
     var cleanup by rememberSaveable { mutableStateOf(false) }
+    // How often the shown tab was picked again, which takes its page back to the top ([TabRetaps]).
+    var retaps by rememberSaveable { mutableIntStateOf(0) }
     var editing by remember { mutableStateOf<Editing?>(null) }
     // The group whose Delete its menu chose, asked about first.
     var deleting by remember { mutableStateOf<String?>(null) }
@@ -177,7 +181,7 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
                     SearchBar(state, vm)
                 } else {
                     Header(state, onBack, onSearch = vm::openSearch, onCreate = { editing = Editing(null) }, onImport = navigation.importFollowing, onMenu = { menu = true }) { tab ->
-                        scope.launch { pager.animateScrollToPage(tab.ordinal) }
+                        if (tab == state.tab) retaps++ else scope.launch { pager.animateScrollToPage(tab.ordinal) }
                     }
                 }
                 Hairline()
@@ -194,7 +198,7 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
                 return@HorizontalPager
             }
             // Its rows and tiles in the bar's column in a wide window, not from the window's corner.
-            CenteredPage { when (tab) {
+            CenteredPage { TabRetaps(retaps) { when (tab) {
                 SubscriptionsTab.GROUPS -> GroupsPage(
                     state,
                     onOpen = navigation.openGroup,
@@ -228,7 +232,7 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
                     onSearch = { navigation.search("") },
                     contentPadding = content,
                 )
-            } }
+            } } }
         }
     }
 

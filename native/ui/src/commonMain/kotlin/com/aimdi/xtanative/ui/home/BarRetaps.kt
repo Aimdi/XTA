@@ -3,6 +3,7 @@ package com.aimdi.xtanative.ui.home
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -34,3 +35,13 @@ fun RetapsToTop(list: LazyListState, atTop: () -> Unit = {}) {
 /** A list's state that goes back to the top when Home's bar is tapped again on its page ([RetapsToTop]). */
 @Composable
 fun rememberRetappedList(): LazyListState = rememberLazyListState().also { RetapsToTop(it) }
+
+/**
+ * [content] told its own tab was tapped again ([retaps], a count that only
+ * grows) as its place on the bar is ([LocalBarRetap]): the lists in it go
+ * back to the top for either, as a reader's tabs do.
+ */
+@Composable
+fun TabRetaps(retaps: Int, content: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalBarRetap provides LocalBarRetap.current + retaps, content = content)
+}

@@ -4,7 +4,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
-import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -26,14 +25,15 @@ import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.common.Scaffold
-import com.aimdi.xtanative.ui.common.XtaTab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -46,23 +46,27 @@ import coil3.compose.AsyncImage
 import com.aimdi.xtanative.core.x.model.XCommunity
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.ui.common.Avatar
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
-import com.aimdi.xtanative.ui.common.Hairline
-import com.aimdi.xtanative.ui.common.rememberStickyHeaderRoom
-import com.aimdi.xtanative.ui.common.KeepsClearOfStickyHeader
 import com.aimdi.xtanative.ui.common.FeedSkeleton
+import com.aimdi.xtanative.ui.common.Hairline
+import com.aimdi.xtanative.ui.common.KeepsClearOfStickyHeader
+import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.ProblemView
-import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.ReadingColumn
+import com.aimdi.xtanative.ui.common.Scaffold
+import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.WithReadingColumn
+import com.aimdi.xtanative.ui.common.XtaTab
 import com.aimdi.xtanative.ui.common.countText
 import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.common.datePattern
 import com.aimdi.xtanative.ui.common.pointerOnlyFocus
+import com.aimdi.xtanative.ui.common.rememberStickyHeaderRoom
+import com.aimdi.xtanative.ui.common.scrollToTop
 import com.aimdi.xtanative.ui.common.swipeTabs
-import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.feed.feedThreads
-import com.aimdi.xtanative.ui.media.SharedFeedPlayer
 import com.aimdi.xtanative.ui.feed.rememberFeedLayout
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
@@ -79,6 +83,8 @@ import com.aimdi.xtanative.ui.generated.resources.problem_unable_to_load_the_nex
 import com.aimdi.xtanative.ui.generated.resources.problem_unable_to_load_the_tweets
 import com.aimdi.xtanative.ui.home.DesktopKeys
 import com.aimdi.xtanative.ui.home.DesktopShortcuts
+import com.aimdi.xtanative.ui.media.SharedFeedPlayer
+import com.aimdi.xtanative.ui.plugins.ScrollsToTop
 import com.aimdi.xtanative.ui.post.LocalCommunityPage
 import com.aimdi.xtanative.ui.post.LocalWindowOpens
 import com.aimdi.xtanative.ui.post.PostActions
@@ -108,11 +114,16 @@ fun CommunityScreen(id: String, about: Boolean, actions: PostActions, openMember
     val room = rememberStickyHeaderRoom(list, TABS_KEY)
     if (state.tab == CommunityTab.TOP) LoadMoreNearEnd(list, posts, vm::morePosts)
     val layout = rememberFeedLayout(posts.items)
+    // The shown tab picked again takes the community back to its top, as Home's timelines do.
+    var retaps by rememberSaveable { mutableIntStateOf(0) }
+    val reduced = LocalReducedMotion.current
+    ScrollsToTop(retaps) { list.scrollToTop(reduced) }
+    val pickTab: (CommunityTab) -> Unit = { tab -> if (tab == state.tab) retaps++ else vm.select(tab) }
     // F5 and Ctrl+R read the community's posts again (the community, once it failed); ← → and Ctrl+Tab turn its tabs, as on Home.
     DesktopShortcuts(
         refresh = { if (state.community != null) vm.retryPosts() else if (state.problem != null) vm.load() },
         turn = { by -> if (state.community != null) DesktopKeys.turned(state.tab.ordinal, CommunityTab.entries.size, by)?.let { vm.select(CommunityTab.entries[it]) } },
-        jump = { digit -> if (state.community != null) DesktopKeys.pageAt(digit, CommunityTab.entries.size)?.let { vm.select(CommunityTab.entries[it]) } },
+        jump = { digit -> if (state.community != null) DesktopKeys.pageAt(digit, CommunityTab.entries.size)?.let { pickTab(CommunityTab.entries[it]) } },
         isOpen = { false },
         close = {},
     )
@@ -142,7 +153,7 @@ fun CommunityScreen(id: String, about: Boolean, actions: PostActions, openMember
             // The tiles take turns at one player: a video started pauses the one playing.
             else -> SharedFeedPlayer { WithReadingColumn(PaddingValues(bottom = padding.calculateBottomPadding()), list) { column -> KeepsClearOfStickyHeader(room) { LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize().then(below).swipeTabs(CommunityTab.entries, state.tab, vm::select)) {
                 item(key = "header", contentType = "header") { CommunityHeader(community) { openMembers(community.id) } }
-                stickyHeader(key = TABS_KEY, contentType = "tabs") { CommunityTabs(state.tab, vm::select, room.header) }
+                stickyHeader(key = TABS_KEY, contentType = "tabs") { CommunityTabs(state.tab, pickTab, room.header) }
                 when (state.tab) {
                     CommunityTab.TOP -> {
                         feedThreads(posts.items, layout, actions, keyOf = { "post-" + it.id }) { thread ->

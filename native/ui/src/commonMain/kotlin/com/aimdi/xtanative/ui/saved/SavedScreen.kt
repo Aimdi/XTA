@@ -50,6 +50,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -87,6 +88,7 @@ import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.edgeFade
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.wheelScrollsSideways
+import com.aimdi.xtanative.ui.home.TabRetaps
 import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.common.menuToggle
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -189,6 +191,8 @@ fun SavedScreen(actions: PostActions, links: SavedLinks, onBack: (() -> Unit)? =
     val state by vm.ui.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<SavedDialog?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
+    // How often the open tab's chip was tapped again ([retapsToTop]), which takes its list back to the top.
+    var chipRetaps by rememberSaveable { mutableIntStateOf(0) }
     val view = state.view
     // While selecting, the search is put away with the rest of the bar: Ctrl+F and / leave the selection be, rather than leave Saved.
     if (view.selecting) FindsWithKeys {}
@@ -259,13 +263,16 @@ fun SavedScreen(actions: PostActions, links: SavedLinks, onBack: (() -> Unit)? =
                     likesByGroup = view.likesByGroup,
                     source = view.source.takeIf { view.tab != SavedTabs.NOTES },
                     onSource = vm::pickSource,
-                    onSelect = vm::select,
+                    onSelect = { tab ->
+                        if (view.retapsToTop(tab)) chipRetaps++
+                        vm.select(tab)
+                    },
                     onFolderMenu = { dialog = SavedDialog.FolderMenu(it) },
                     onNewFolder = { dialog = SavedDialog.EditFolder(null) },
                 )
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                if (state.loaded) {
+                if (state.loaded) TabRetaps(chipRetaps) {
                     SavedBodyView(
                         state = state,
                         actions = actions,
