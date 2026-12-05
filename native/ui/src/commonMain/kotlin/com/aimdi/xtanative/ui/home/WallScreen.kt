@@ -15,6 +15,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,8 +36,10 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -51,6 +55,7 @@ import com.aimdi.xtanative.ui.antenna.AntennaFeedViewModel
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.GridSkeleton
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
 import com.aimdi.xtanative.ui.common.ProblemView
 import com.aimdi.xtanative.ui.common.TopBarBack
@@ -135,26 +140,13 @@ fun WallScreen(actions: PostActions, onBack: () -> Unit) {
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
             val narrow = WallLayout.narrow(maxWidth.value)
             // Each source keeps its own place on the wall and reads on its own.
-            val wall: @Composable () -> Unit = {
-                key(chosen.id) {
-                    CompositionLocalProvider(LocalMediaWall provides true, LocalWallNarrow provides narrow) { WallBody(chosen, actions, refreshed) }
+            val wall: @Composable (DeckColumn) -> Unit = { source ->
+                key(source.id) {
+                    CompositionLocalProvider(LocalMediaWall provides true, LocalWallNarrow provides narrow) { WallBody(source, actions, refreshed) }
                 }
             }
             if (narrow) {
-                // A phone has no room for the column: the sources are chips over the wall.
-                Column(Modifier.fillMaxSize()) {
-                    LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        items(sources, key = { it.id }) { source ->
-                            val (emoji, name) = ColumnTitle.of(source, label(source))
-                            FilterChip(
-                                selected = source.id == chosen.id,
-                                onClick = { scope.launch { settings.set(WallPrefs.source, source.id) } },
-                                label = { Text(listOfNotNull(emoji, name).joinToString(" "), maxLines = 1) },
-                            )
-                        }
-                    }
-                    Box(Modifier.weight(1f).fillMaxWidth()) { wall() }
-                }
+                NarrowWall(sources, chosen, label, choose = { source -> scope.launch { settings.set(WallPrefs.source, source.id) } }, wall)
             } else {
                 Row(Modifier.fillMaxSize()) {
                     LazyColumn(Modifier.width(SOURCES_WIDTH).fillMaxHeight(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
@@ -165,9 +157,57 @@ fun WallScreen(actions: PostActions, onBack: () -> Unit) {
                         }
                     }
                     VerticalDivider()
-                    Box(Modifier.weight(1f).fillMaxHeight()) { wall() }
+                    Box(Modifier.weight(1f).fillMaxHeight()) { wall(chosen) }
                 }
             }
+        }
+    }
+}
+
+/**
+ * The wall in a narrow window, as Folo's phone app lays out its views: the
+ * sources a row of chips over the wall, and the wall itself a page each,
+ * swiped through sideways, the chips following. Where the swipe settles is
+ * the source chosen, remembered as a tap on its chip is.
+ */
+@Composable
+private fun NarrowWall(
+    sources: List<DeckColumn>,
+    chosen: DeckColumn,
+    label: @Composable (DeckColumn) -> String,
+    choose: (DeckColumn) -> Unit,
+    wall: @Composable (DeckColumn) -> Unit,
+) {
+    val at = sources.indexOfFirst { it.id == chosen.id }.coerceAtLeast(0)
+    val pager = rememberPagerState(initialPage = at) { sources.size }
+    val chips = rememberLazyListState()
+    val reduced = LocalReducedMotion.current
+    val latest by rememberUpdatedState(sources to chosen)
+    // A chip tapped, or the choice read back: the pages and the chips turn to it.
+    LaunchedEffect(at) {
+        if (pager.currentPage != at) if (reduced) pager.scrollToPage(at) else pager.animateScrollToPage(at)
+        chips.animateScrollToItem(at)
+    }
+    // A swipe settled on another source: it is the one chosen now.
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.settledPage }.collect { page ->
+            val (now, current) = latest
+            now.getOrNull(page)?.takeIf { it.id != current.id }?.let(choose)
+        }
+    }
+    Column(Modifier.fillMaxSize()) {
+        LazyRow(state = chips, contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(sources, key = { it.id }) { source ->
+                val (emoji, name) = ColumnTitle.of(source, label(source))
+                FilterChip(
+                    selected = source.id == chosen.id,
+                    onClick = { choose(source) },
+                    label = { Text(listOfNotNull(emoji, name).joinToString(" "), maxLines = 1) },
+                )
+            }
+        }
+        HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { sources.getOrNull(it)?.id ?: it }) { page ->
+            sources.getOrNull(page)?.let { wall(it) }
         }
     }
 }
