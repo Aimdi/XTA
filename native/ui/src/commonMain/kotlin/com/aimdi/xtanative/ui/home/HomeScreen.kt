@@ -155,7 +155,6 @@ private class HomeShellState(
     private val barPage: MutableState<String>,
     private val shownTab: MutableState<String>,
     private val tops: MutableState<ToTop>,
-    private val networkTops: MutableState<Int>,
     private val barRetaps: MutableState<Map<String, Int>>,
 ) {
     /** The bar's page shown, by id: it stays shown when the reader reorders the bar. */
@@ -174,7 +173,6 @@ private class HomeShellState(
 
     // The counts are kept with the rest across a recreated screen: the lists keep what they last answered (ScrollsToTop).
     var toTop by tops
-    var networkTop by networkTops
 
     /** How often each page's place on the bar was tapped again, by the page's id. */
     var retaps by barRetaps
@@ -215,9 +213,8 @@ private fun rememberShell(ui: HomeUi): HomeShellState {
     val bar = rememberSaveable { mutableStateOf(ui.bar.getOrElse(ui.initialBarIndex) { ui.bar.first() }.id) }
     val shown = rememberSaveable { mutableStateOf(ui.tabs.getOrNull(ui.initialIndex)?.key ?: HomeTab.Following.key) }
     val tops = rememberSaveable(saver = TopSavers.toTop) { mutableStateOf(ToTop(0, 0)) }
-    val networkTops = rememberSaveable { mutableStateOf(0) }
     val retaps = rememberSaveable(saver = TopSavers.counts) { mutableStateOf(emptyMap<String, Int>()) }
-    return remember(drawer, bars) { HomeShellState(drawer, bars, bar, shown, tops, networkTops, retaps) }
+    return remember(drawer, bars) { HomeShellState(drawer, bars, bar, shown, tops, retaps) }
 }
 
 /** Home's to-the-top counts as a recreated screen keeps them. */
@@ -441,7 +438,7 @@ private fun HomeBody(parts: HomeParts, shell: HomeShellState, page: BarPage, fol
                     is BarPage.Network -> if (shown.id in ui.missing) {
                         MissingPage(onChoose = { if (parts.routes.exists(HomeDestination.SETTINGS.route)) parts.routes.open(SettingsRoutes.of(SettingsSection.HOME)) })
                     } else {
-                        NetworkPage(shown.id, ui, parts.networks, shell.networkTop, refresh, parts.vm::setTopBarPins, takeover, parts.routes)
+                        NetworkPage(shown.id, ui, parts.networks, shell.retaps[shown.id] ?: 0, refresh, parts.vm::setTopBarPins, takeover, parts.routes)
                     }
                     is BarPage.Group -> GroupFeedScreen(shown.groupId, parts.actions, onBack = null)
                 }
@@ -502,7 +499,7 @@ private fun barTapped(shell: HomeShellState, ui: HomeUi, index: Int) {
     }
     when (tapped) {
         BarPage.Feed -> shell.toTop = ToTop(shell.index(ui), shell.toTop.count + 1)
-        is BarPage.Network -> shell.networkTop++
+        // Each page its own count, a network's too: a page kept off screen would jump on coming back to another's.
         else -> shell.retapped(tapped)
     }
 }

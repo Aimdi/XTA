@@ -36,11 +36,12 @@ data class SavedFilterMenu(val sortable: Boolean, val showMedia: Boolean) {
 
 /**
  * Whether tapping chip [tapped] takes the open tab's list back to its top:
- * the open tab tapped again, as a reader's tabs do. Not Likes, whose second
- * tap breaks it down by group instead ([SavedView.select]) and so starts a
- * list of its own, already at its top.
+ * the open tab tapped again, as a reader's tabs do. Not Likes in a list,
+ * whose second tap breaks it down by group instead ([SavedView.select]) and
+ * so starts a list of its own, already at its top; in the media grid, which
+ * Likes shows as one grid either way, it goes back to the top too.
  */
-fun SavedView.retapsToTop(tapped: String): Boolean = tapped == tab && tapped != SavedTabs.FAVORITES
+fun SavedView.retapsToTop(tapped: String): Boolean = tapped == tab && (tapped != SavedTabs.FAVORITES || mediaOnly)
 
 /** [this] after a choice in Filter and sort: Select starts a selection, which the media grid gives way to. */
 fun SavedView.after(action: SavedFilterAction): SavedView = when (action) {

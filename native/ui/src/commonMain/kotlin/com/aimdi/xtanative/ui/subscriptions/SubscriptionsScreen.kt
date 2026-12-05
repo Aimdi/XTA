@@ -135,7 +135,8 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
     var menu by rememberSaveable { mutableStateOf(false) }
     var cleanup by rememberSaveable { mutableStateOf(false) }
     // How often the shown tab was picked again, which takes its page back to the top ([TabRetaps]).
-    var retaps by rememberSaveable { mutableIntStateOf(0) }
+    // Each tab's own count: the page off screen keeps what it last answered, and would jump on coming back to another's.
+    var retaps by rememberSaveable { mutableStateOf(List(SubscriptionsTab.entries.size) { 0 }) }
     var editing by remember { mutableStateOf<Editing?>(null) }
     // The group whose Delete its menu chose, asked about first.
     var deleting by remember { mutableStateOf<String?>(null) }
@@ -181,7 +182,7 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
                     SearchBar(state, vm)
                 } else {
                     Header(state, onBack, onSearch = vm::openSearch, onCreate = { editing = Editing(null) }, onImport = navigation.importFollowing, onMenu = { menu = true }) { tab ->
-                        if (tab == state.tab) retaps++ else scope.launch { pager.animateScrollToPage(tab.ordinal) }
+                        if (tab == state.tab) retaps = retaps.toMutableList().also { it[tab.ordinal]++ } else scope.launch { pager.animateScrollToPage(tab.ordinal) }
                     }
                 }
                 Hairline()
@@ -198,7 +199,7 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
                 return@HorizontalPager
             }
             // Its rows and tiles in the bar's column in a wide window, not from the window's corner.
-            CenteredPage { TabRetaps(retaps) { when (tab) {
+            CenteredPage { TabRetaps(retaps[tab.ordinal]) { when (tab) {
                 SubscriptionsTab.GROUPS -> GroupsPage(
                     state,
                     onOpen = navigation.openGroup,
