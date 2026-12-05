@@ -33,6 +33,7 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -314,18 +315,23 @@ internal fun PluginWall(source: String, reads: Int) {
         shown.isEmpty() && problem != null -> ProblemView(problem, { retried++ })
         shown.isEmpty() && !state.loaded -> GridSkeleton(Modifier.padding(wallGap()))
         shown.isEmpty() -> MediaEmpty()
-        else -> LazyVerticalStaggeredGrid(
-            columns = StaggeredGridCells.Adaptive(wallTile()),
-            state = rememberLazyStaggeredGridState().also { WallToTop(it) },
-            contentPadding = PaddingValues(wallGap()),
-            verticalItemSpacing = wallGap(),
-            horizontalArrangement = Arrangement.spacedBy(wallGap()),
-            modifier = Modifier.fillMaxSize(),
-        ) {
-            items(shown, key = { it.id }, contentType = { "tile" }) { post -> PluginWallCard(post, actions) }
-            if (problem != null) {
-                item(key = "problem", span = StaggeredGridItemSpan.FullLine) { ProblemRow(problem, { retried++ }) }
+        else -> Box(Modifier.fillMaxSize()) {
+            LazyVerticalStaggeredGrid(
+                columns = StaggeredGridCells.Adaptive(wallTile()),
+                state = rememberLazyStaggeredGridState().also { WallToTop(it) },
+                contentPadding = PaddingValues(wallGap()),
+                verticalItemSpacing = wallGap(),
+                horizontalArrangement = Arrangement.spacedBy(wallGap()),
+                modifier = Modifier.fillMaxSize(),
+            ) {
+                // A read again that failed says so over the cards the last one brought, where it is seen.
+                if (problem != null) {
+                    item(key = "problem", span = StaggeredGridItemSpan.FullLine) { ProblemRow(problem, { retried++ }) }
+                }
+                items(shown, key = { it.id }, contentType = { "tile" }) { post -> PluginWallCard(post, actions) }
             }
+            // Reading again with cards on view: a line along the top says so.
+            if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
         }
     }
 }

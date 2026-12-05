@@ -303,7 +303,8 @@ private fun SavedFolderWall(folderId: String, actions: PostActions) {
     LaunchedEffect(folderId) { vm.select(folderId) }
     val kept = (state.body as? SavedBody.Posts)?.posts.orEmpty()
     val items = remember(kept) { kept.flatMap { mediaTiles(it.id, it.about) }.map { it.item } }
-    if (!state.loaded) GridSkeleton(Modifier.padding(16.dp)) else KeptWall(items, actions)
+    // Until the folder is the tab read, what is read is another tab's.
+    if (!state.loaded || state.view.tab != folderId) GridSkeleton(Modifier.padding(16.dp)) else KeptWall(items, actions)
 }
 
 /**
