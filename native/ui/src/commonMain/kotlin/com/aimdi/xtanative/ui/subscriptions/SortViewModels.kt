@@ -40,6 +40,8 @@ data class SortUi(
     val aiReady: Boolean = false,
     val applying: Boolean = false,
     val failed: Boolean = false,
+    /** What is ungrouped could not be read: no plan, the page's failure and Retry instead of an endless spinner. */
+    val planFailed: Boolean = false,
 ) {
     fun handleOf(id: String): String = handles[id] ?: id
 
@@ -66,24 +68,30 @@ class SortUngroupedViewModel(private val graph: AppGraph, private val follows: P
     /** Plans again from what is ungrouped now; with [useAi], the reader's AI writes it. */
     fun plan(useAi: Boolean = false) {
         viewModelScope.launch {
-            state.update { it.copy(loading = true) }
-            val session = graph.sessions.state.filterNotNull().first()
-            val plugins = follows.current()
-            val ungrouped = UngroupedPlans.ungrouped(session, plugins)
-            val groups = UngroupedPlans.groups(session, plugins)
-            val heuristic = UngroupedPlans.planByNames(ungrouped, groups)
-            val config = aiConfigOf(graph.settings.load())
-            val (plan, aiFailed) = if (useAi && config.isConfigured && ungrouped.isNotEmpty()) askAi(config, ungrouped, groups, heuristic) else heuristic to false
-            state.update {
-                it.copy(
-                    loading = false,
-                    plan = plan,
-                    handles = ungrouped.associate { account -> account.id to account.handle },
-                    groupNames = groups.associate { group -> group.id to group.name },
-                    aiFailed = aiFailed,
-                    applying = false,
-                    failed = false,
-                )
+            state.update { it.copy(loading = true, planFailed = false) }
+            try {
+                val session = graph.sessions.state.filterNotNull().first()
+                val plugins = follows.current()
+                val ungrouped = UngroupedPlans.ungrouped(session, plugins)
+                val groups = UngroupedPlans.groups(session, plugins)
+                val heuristic = UngroupedPlans.planByNames(ungrouped, groups)
+                val config = aiConfigOf(graph.settings.load())
+                val (plan, aiFailed) = if (useAi && config.isConfigured && ungrouped.isNotEmpty()) askAi(config, ungrouped, groups, heuristic) else heuristic to false
+                state.update {
+                    it.copy(
+                        loading = false,
+                        plan = plan,
+                        handles = ungrouped.associate { account -> account.id to account.handle },
+                        groupNames = groups.associate { group -> group.id to group.name },
+                        aiFailed = aiFailed,
+                        applying = false,
+                        failed = false,
+                    )
+                }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                state.update { it.copy(loading = false, plan = GroupingPlan(), planFailed = true) }
             }
         }
     }
@@ -101,7 +109,7 @@ class SortUngroupedViewModel(private val graph: AppGraph, private val follows: P
     /** Applies the plan; how many accounts it placed, or null when it could not. */
     suspend fun apply(): Int? {
         val now = state.value
-        if (now.applying || now.loading) return null
+        if (now.applying || now.loading || now.planFailed) return null
         state.update { it.copy(applying = true) }
         return try {
             var placed = 0

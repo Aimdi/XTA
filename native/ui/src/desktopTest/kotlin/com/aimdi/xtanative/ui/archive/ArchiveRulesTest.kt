@@ -33,6 +33,15 @@ class ArchiveRulesTest {
     }
 
     @Test
+    fun aCopyNoLongerKeptSaysSoUnlessTheReaderAnnotatedIt() {
+        assertEquals(ArchiveShows.LOADING, ArchiveRules.shows(read = false, kept = false, ArchiveAnnotation()))
+        assertEquals(ArchiveShows.DOCUMENT, ArchiveRules.shows(read = true, kept = true, ArchiveAnnotation()))
+        assertEquals(ArchiveShows.MISSING, ArchiveRules.shows(read = true, kept = false, ArchiveAnnotation()), "not an empty page")
+        assertEquals(ArchiveShows.DOCUMENT, ArchiveRules.shows(read = true, kept = false, ArchiveAnnotation(highlights = mapOf("quote" to "note"))), "the reader's notes stay reachable")
+        assertEquals(ArchiveShows.DOCUMENT, ArchiveRules.shows(read = true, kept = false, ArchiveAnnotation(extracted = "Read off a picture")))
+    }
+
+    @Test
     fun aSelectionIsThePassageItCovers() {
         val text = "One two three"
         assertEquals("two", ArchiveRules.passage(text, 3, 8))

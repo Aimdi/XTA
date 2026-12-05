@@ -150,8 +150,11 @@ data class LibrarySearchUi(
 ) {
     val results: List<LibraryDocument> get() = LibrarySearch.results(documents, query, kind)
 
-    /** Whether this state's [results] say "No results": not while the first read is still under way. */
-    fun saysNoResults(results: List<LibraryDocument>): Boolean = results.isEmpty() && !(loading && documents.isEmpty())
+    /** Nothing could be read at all: the page says the read failed, with Try again, not "No results". */
+    val failedWhole: Boolean get() = failed && documents.isEmpty()
+
+    /** Whether this state's [results] say "No results": not while the first read is still under way, nor when it failed with nothing read. */
+    fun saysNoResults(results: List<LibraryDocument>): Boolean = results.isEmpty() && !(loading && documents.isEmpty()) && !failedWhole
 }
 
 /** The library as its search reads it from the app's stores. */

@@ -34,7 +34,11 @@ data class ArchiveUi(
     /** The reader's AI connection, when there is a whole one: transcription is offered. */
     val ai: AiConfig? = null,
     val extracting: Boolean = false,
+    val shows: ArchiveShows = ArchiveShows.LOADING,
 )
+
+/** The article as the offline library gave it: [kept] false when it holds no copy of it. */
+private data class KeptArticle(val title: String, val text: String, val kept: Boolean)
 
 /**
  * An article kept offline, to annotate (archive_document_screen.dart): its
@@ -43,15 +47,15 @@ data class ArchiveUi(
  * reader's own AI when one is set. The notes stay on the device.
  */
 class ArchiveViewModel(private val graph: AppGraph, private val id: String) : ViewModel() {
-    private val article = MutableStateFlow<Pair<String, String>?>(null)
+    private val article = MutableStateFlow<KeptArticle?>(null)
     private val extracting = MutableStateFlow(false)
     private val ai by lazy { AiClient(OkHttpXHttp()) }
 
     private val annotation = graph.archiveNotes.state.map { it?.get(id) ?: ArchiveAnnotation() }
 
     val ui: StateFlow<ArchiveUi> = combine(article, annotation, graph.settings.settings, extracting) { article, annotation, settings, busy ->
-        val (title, body) = article ?: ("" to "")
-        val text = ArchiveRules.text(body, annotation)
+        val title = article?.title.orEmpty()
+        val text = ArchiveRules.text(article?.text.orEmpty(), annotation)
         ArchiveUi(
             title = title,
             text = text,
@@ -59,17 +63,25 @@ class ArchiveViewModel(private val graph: AppGraph, private val id: String) : Vi
             tags = ArchiveRules.tags(title, text, annotation),
             ai = ArchiveRules.aiConfig(settings).takeIf { it.isConfigured },
             extracting = busy,
+            shows = ArchiveRules.shows(article != null, article?.kept == true, annotation),
         )
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), ArchiveUi())
 
     init {
         viewModelScope.launch {
-            graph.archiveNotes.of(id)
-            graph.offline.load()
-            val kept = graph.offline.article(id)
-            val title = graph.offline.state.value.entry(id)?.title ?: kept?.title.orEmpty()
-            val text = kept?.let { withContext(Dispatchers.Default) { archivePlainText(it.bodyHtml) } }.orEmpty()
-            article.value = title to text
+            article.value = try {
+                graph.archiveNotes.of(id)
+                graph.offline.load()
+                val kept = graph.offline.article(id)
+                val title = graph.offline.state.value.entry(id)?.title ?: kept?.title.orEmpty()
+                val text = kept?.let { withContext(Dispatchers.Default) { archivePlainText(it.bodyHtml) } }.orEmpty()
+                KeptArticle(title, text, kept != null)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // A copy that cannot be read is as good as gone: the page says so rather than spin.
+                KeptArticle("", "", kept = false)
+            }
         }
     }
 

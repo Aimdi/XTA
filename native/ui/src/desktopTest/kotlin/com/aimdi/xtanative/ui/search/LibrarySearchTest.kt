@@ -98,6 +98,12 @@ class LibrarySearchTest {
         assertFalse(LibrarySearchUi(loading = true).saysNoResults(emptyList()), "not before anything was read")
         val read = LibrarySearchUi(documents = documents, query = "nothing like it", loading = true)
         assertTrue(read.saysNoResults(read.results))
+        val failed = LibrarySearchUi(loading = false, failed = true)
+        assertTrue(failed.failedWhole)
+        assertFalse(failed.saysNoResults(emptyList()), "a read that failed with nothing read says it failed, not \"No results\"")
+        val partly = read.copy(loading = false, failed = true)
+        assertFalse(partly.failedWhole, "what was read is searched, Try again over it")
+        assertTrue(partly.saysNoResults(partly.results))
     }
 
     @Test

@@ -150,6 +150,23 @@ fun ProblemView(problem: Problem, onRetry: () -> Unit, modifier: Modifier = Modi
     }
 }
 
+/**
+ * A read of the device's own files that failed (a store, the offline
+ * library), in [ProblemView]'s frame: the warning mark, "Couldn't load
+ * this", [body] saying what could not be read where there are words for it,
+ * and a raised Retry. No account, network or Diagnostics advice: none of
+ * them helps a file on this device.
+ */
+@Composable
+fun DeviceProblemView(onRetry: () -> Unit, modifier: Modifier = Modifier, body: String? = null) {
+    StateFrame(modifier) {
+        ProblemMark(ProblemLook.OTHER)
+        StateTitle(stringResource(Res.string.problem_oops))
+        body?.let { StateBody(it) }
+        StateActions { FilledTonalButton(onClick = onRetry) { Text(stringResource(Res.string.retry)) } }
+    }
+}
+
 /** One row in a list: a failed page under what is already shown; [context] names what failed ("Unable to load the next page of posts"). */
 @Composable
 fun ProblemRow(problem: Problem, onRetry: () -> Unit, modifier: Modifier = Modifier, context: String? = null) {

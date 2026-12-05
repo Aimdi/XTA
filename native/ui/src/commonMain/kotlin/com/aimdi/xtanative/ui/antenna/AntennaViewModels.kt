@@ -18,7 +18,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -103,18 +102,36 @@ class AntennasViewModel(private val graph: AppGraph) : ViewModel() {
 class AntennaFeedViewModel(private val graph: AppGraph, private val id: String) : ViewModel() {
     /** The antenna, once the store is read; null after that when it is gone. */
     val antenna: StateFlow<Antenna?> =
-        graph.antennas.antennas.map { all -> all.firstOrNull { it.id == id } }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+        graph.antennas.state.map { all -> all?.firstOrNull { it.id == id } }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
 
     private val known = MutableStateFlow(false)
 
     /** The store has been read: a missing antenna is gone, not loading. */
     val loaded: StateFlow<Boolean> = known.asStateFlow()
 
+    private val unreadable = MutableStateFlow(false)
+
+    /** The store could not be read: the page offers Retry ([open]) rather than spin. */
+    val failed: StateFlow<Boolean> = unreadable.asStateFlow()
+
     val posts = PagedRead<XThread, String>(PageEnd.POSTS) { it.id }
 
     init {
+        open()
+    }
+
+    /** Reads the store, then the antenna's posts; again from the failure's Retry. */
+    fun open() {
+        unreadable.value = false
         viewModelScope.launch {
-            val all = graph.antennas.antennas.first()
+            val all = try {
+                graph.antennas.load()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                unreadable.value = true
+                return@launch
+            }
             known.value = true
             all.firstOrNull { it.id == id }?.let(::read)
         }

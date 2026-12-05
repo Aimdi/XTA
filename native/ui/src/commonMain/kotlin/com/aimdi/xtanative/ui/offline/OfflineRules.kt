@@ -14,6 +14,9 @@ import java.util.Locale
 /** The icon an entry of the offline library starts with. */
 enum class OfflineIcon { SENSITIVE, ARTICLE, MEDIA }
 
+/** What the offline library's page shows under its storage header. */
+enum class OfflineBody { LOADING, UNREADABLE, EMPTY, ENTRIES }
+
 /** What tapping an entry of the offline library does. */
 enum class OfflineOpen { NOTHING, MEDIA, SENSITIVE_MEDIA, ARTICLE }
 
@@ -51,8 +54,24 @@ object OfflineRules {
         }
     }
 
-    /** The storage used is shown once anything is kept or it could not be read: an empty library says only that it is empty. */
-    fun showsStorage(state: OfflineState): Boolean = state.entries.isNotEmpty() || state.busy.isNotEmpty() || state.storageError
+    /**
+     * The page under the header: the library being read, the read failed with
+     * nothing to show (its failure and Retry, not "Nothing kept offline yet"),
+     * nothing kept, or what is.
+     */
+    fun body(state: OfflineState): OfflineBody = when {
+        state.loading -> OfflineBody.LOADING
+        state.entries.isNotEmpty() -> OfflineBody.ENTRIES
+        state.storageError -> OfflineBody.UNREADABLE
+        else -> OfflineBody.EMPTY
+    }
+
+    /**
+     * The storage used, and a storage error under it, are shown once anything
+     * is kept or being kept: an empty library says only that it is empty, and
+     * one that could not be read says so in the page ([OfflineBody.UNREADABLE]).
+     */
+    fun showsStorage(state: OfflineState): Boolean = state.entries.isNotEmpty() || state.busy.isNotEmpty()
 
     /** Clear is offered while anything is kept or being kept. */
     fun canClear(state: OfflineState): Boolean = state.entries.isNotEmpty() || state.busy.isNotEmpty()

@@ -54,6 +54,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.data.plugins.Destination
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.DeviceProblemView
 import com.aimdi.xtanative.ui.common.FilterKeys
 import com.aimdi.xtanative.ui.common.FlatFilterChip
 import com.aimdi.xtanative.ui.common.IconTip
@@ -136,10 +137,10 @@ fun LibrarySearchScreen(initialQuery: String?, open: (LibraryTarget) -> Unit, on
             KindChips(state.kind) { kind -> if (kind == state.kind) retaps++ else vm.pick(kind) }
             if (state.query.isNotBlank()) ElsewhereChips(state.query.trim(), open)
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                if (state.saysNoResults(results)) {
-                    EmptyNote(stringResource(Res.string.discover_no_results))
-                } else {
-                    rememberLazyListState().also { list -> ScrollsToTop(retaps) { list.scrollToTop(reduced) } }.let { readList -> WithReadingColumn(PaddingValues(), readList) { column -> LazyColumn(state = readList, modifier = Modifier.fillMaxSize(), contentPadding = column) {
+                when {
+                    state.failedWhole -> DeviceProblemView(vm::load)
+                    state.saysNoResults(results) -> EmptyNote(stringResource(Res.string.discover_no_results))
+                    else -> rememberLazyListState().also { list -> ScrollsToTop(retaps) { list.scrollToTop(reduced) } }.let { readList -> WithReadingColumn(PaddingValues(), readList) { column -> LazyColumn(state = readList, modifier = Modifier.fillMaxSize(), contentPadding = column) {
                         items(results, key = { it.id }, contentType = { "result" }) { result ->
                             ResultRow(result) {
                                 vm.opening(result)
@@ -149,7 +150,8 @@ fun LibrarySearchScreen(initialQuery: String?, open: (LibraryTarget) -> Unit, on
                     } } }
                 }
                 if (state.loading) LinearProgressIndicator(Modifier.fillMaxWidth().align(Alignment.TopCenter))
-                if (state.failed) RetryPill(vm::load, Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
+                // A part that failed under what was read: its Try again floats over the results.
+                if (state.failed && !state.failedWhole) RetryPill(vm::load, Modifier.align(Alignment.BottomCenter).padding(bottom = 24.dp))
             }
         }
     }
