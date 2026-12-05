@@ -62,6 +62,7 @@ import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.feed.KeptWall
 import com.aimdi.xtanative.ui.feed.LocalMediaWall
 import com.aimdi.xtanative.ui.feed.LocalWallNarrow
+import com.aimdi.xtanative.ui.feed.LocalWallToTop
 import com.aimdi.xtanative.ui.feed.MediaFoot
 import com.aimdi.xtanative.ui.feed.PluginWall
 import com.aimdi.xtanative.ui.feed.WallGrid
@@ -112,6 +113,9 @@ fun WallScreen(actions: PostActions, onBack: () -> Unit) {
     val chosen = WallSources.chosen(stored, sources)
     val scope = rememberCoroutineScope()
     var refreshed by rememberSaveable { mutableIntStateOf(0) }
+    var toTop by rememberSaveable { mutableIntStateOf(0) }
+    // The source shown picked again goes back to its top; another is chosen.
+    val pick: (DeckColumn) -> Unit = { source -> if (source.id == chosen.id) toTop++ else scope.launch { settings.set(WallPrefs.source, source.id) } }
     // ← and → step through the sources and a digit picks one, as they turn and pick Home's tabs.
     val show: (Int?) -> Unit = { at -> at?.let(sources::getOrNull)?.let { source -> scope.launch { settings.set(WallPrefs.source, source.id) } } }
     DesktopShortcuts(
@@ -142,18 +146,16 @@ fun WallScreen(actions: PostActions, onBack: () -> Unit) {
             // Each source keeps its own place on the wall and reads on its own.
             val wall: @Composable (DeckColumn) -> Unit = { source ->
                 key(source.id) {
-                    CompositionLocalProvider(LocalMediaWall provides true, LocalWallNarrow provides narrow) { WallBody(source, actions, refreshed) }
+                    CompositionLocalProvider(LocalMediaWall provides true, LocalWallNarrow provides narrow, LocalWallToTop provides toTop) { WallBody(source, actions, refreshed) }
                 }
             }
             if (narrow) {
-                NarrowWall(sources, chosen, label, choose = { source -> scope.launch { settings.set(WallPrefs.source, source.id) } }, wall)
+                NarrowWall(sources, chosen, label, choose = { source -> scope.launch { settings.set(WallPrefs.source, source.id) } }, pick = pick, wall)
             } else {
                 Row(Modifier.fillMaxSize()) {
                     LazyColumn(Modifier.width(SOURCES_WIDTH).fillMaxHeight(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
                         items(sources, key = { it.id }) { source ->
-                            WallSourceRow(source, label(source), selected = source.id == chosen.id) {
-                                scope.launch { settings.set(WallPrefs.source, source.id) }
-                            }
+                            WallSourceRow(source, label(source), selected = source.id == chosen.id) { pick(source) }
                         }
                     }
                     VerticalDivider()
@@ -168,7 +170,8 @@ fun WallScreen(actions: PostActions, onBack: () -> Unit) {
  * The wall in a narrow window, as Folo's phone app lays out its views: the
  * sources a row of chips over the wall, and the wall itself a page each,
  * swiped through sideways, the chips following. Where the swipe settles is
- * the source chosen, remembered as a tap on its chip is.
+ * the source chosen ([choose]), remembered as a tap on its chip ([pick])
+ * is, which on the chip already chosen goes back to the top.
  */
 @Composable
 private fun NarrowWall(
@@ -176,6 +179,7 @@ private fun NarrowWall(
     chosen: DeckColumn,
     label: @Composable (DeckColumn) -> String,
     choose: (DeckColumn) -> Unit,
+    pick: (DeckColumn) -> Unit,
     wall: @Composable (DeckColumn) -> Unit,
 ) {
     val at = sources.indexOfFirst { it.id == chosen.id }.coerceAtLeast(0)
@@ -201,7 +205,7 @@ private fun NarrowWall(
                 val (emoji, name) = ColumnTitle.of(source, label(source))
                 FilterChip(
                     selected = source.id == chosen.id,
-                    onClick = { choose(source) },
+                    onClick = { pick(source) },
                     label = { Text(listOfNotNull(emoji, name).joinToString(" "), maxLines = 1) },
                 )
             }

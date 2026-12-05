@@ -340,7 +340,9 @@ private fun TileMarks(item: MediaGridItem, type: String) {
             MediaGridItem.Kind.GIF -> MediaBadge(Modifier.align(Alignment.BottomStart).padding(8.dp), icon = MediaIcons.GifBoxOutlined, description = type)
             MediaGridItem.Kind.VIDEO -> {
                 PlaySign(Modifier.align(Alignment.Center))
-                MediaBadge(Modifier.align(Alignment.BottomStart).padding(8.dp), icon = MediaIcons.VideocamOutlined, description = type)
+                // How long it runs, where X says, as Folo's video cards do; read out as its kind.
+                val length = item.media?.durationMs?.takeIf { it > 0 }?.let(VideoRules::timeText)
+                MediaBadge(Modifier.align(Alignment.BottomStart).padding(8.dp), label = length, icon = MediaIcons.VideocamOutlined, description = type)
             }
             MediaGridItem.Kind.BROADCAST -> {
                 PlaySign(Modifier.align(Alignment.Center))

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.staggeredgrid.LazyStaggeredGridState
 import androidx.compose.foundation.lazy.staggeredgrid.LazyVerticalStaggeredGrid
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
@@ -36,6 +37,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -62,6 +64,7 @@ import com.aimdi.xtanative.ui.common.Avatar
 import com.aimdi.xtanative.ui.common.GridSkeleton
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
+import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.ProblemRow
 import com.aimdi.xtanative.ui.common.ProblemView
 import com.aimdi.xtanative.ui.common.ShowMediaTile
@@ -84,6 +87,7 @@ import com.aimdi.xtanative.ui.media.rememberMediaGridRows
 import com.aimdi.xtanative.ui.plugins.MediaItem
 import com.aimdi.xtanative.ui.plugins.NetworkPost
 import com.aimdi.xtanative.ui.plugins.NetworkPostActions
+import com.aimdi.xtanative.ui.plugins.ScrollsToTop
 import com.aimdi.xtanative.ui.pluginstore.LocalPlugins
 import com.aimdi.xtanative.ui.post.Mutes
 import com.aimdi.xtanative.ui.post.PostActions
@@ -111,6 +115,16 @@ private val WALL_GAP = 16.dp
  * tiles are smaller and closer there, so two still stand side by side.
  */
 internal val LocalWallNarrow = staticCompositionLocalOf { false }
+
+/** Grows each time the source shown is picked again: its wall goes back to the top, as a tab tapped twice does. */
+internal val LocalWallToTop = compositionLocalOf { 0 }
+
+/** [state] back at its top each time the source shown is picked again ([LocalWallToTop]). */
+@Composable
+private fun WallToTop(state: LazyStaggeredGridState) {
+    val reduced = LocalReducedMotion.current
+    ScrollsToTop(LocalWallToTop.current) { if (reduced) state.scrollToItem(0) else state.animateScrollToItem(0) }
+}
 
 @Composable
 private fun wallTile(): Dp = if (LocalWallNarrow.current) 150.dp else WALL_TILE_MIN
@@ -140,6 +154,7 @@ internal fun WallGrid(
     val grid = rememberMediaGridRows(tiles, actions, tileUpdates, onMore)
     val wall = remember(tiles) { WallTiles.of(tiles) }
     val state = rememberLazyStaggeredGridState()
+    WallToTop(state)
     val nearEnd by remember(state) {
         derivedStateOf {
             val info = state.layoutInfo
@@ -199,8 +214,11 @@ internal fun KeptWall(items: List<MediaGridItem>, actions: PostActions) {
     LaunchedEffect(items) { items.forEach { posts.remember(it.post) } }
     val grid = rememberMediaGridRows(items, actions)
     val wall = remember(items) { WallTiles.of(items) }
+    val state = rememberLazyStaggeredGridState()
+    WallToTop(state)
     LazyVerticalStaggeredGrid(
         columns = StaggeredGridCells.Adaptive(wallTile()),
+        state = state,
         contentPadding = PaddingValues(wallGap()),
         verticalItemSpacing = wallGap(),
         horizontalArrangement = Arrangement.spacedBy(wallGap()),
@@ -297,6 +315,7 @@ internal fun PluginWall(source: String, reads: Int) {
         shown.isEmpty() -> MediaEmpty()
         else -> LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Adaptive(wallTile()),
+            state = rememberLazyStaggeredGridState().also { WallToTop(it) },
             contentPadding = PaddingValues(wallGap()),
             verticalItemSpacing = wallGap(),
             horizontalArrangement = Arrangement.spacedBy(wallGap()),
