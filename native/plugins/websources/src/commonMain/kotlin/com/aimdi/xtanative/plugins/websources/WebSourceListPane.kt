@@ -105,6 +105,8 @@ private fun Gallery(app: WebSourcesApp, feed: WebSourceFeed, state: WebSourceFee
     ReadsMoreNearEnd(grid, items.size, feed::more)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         LazyVerticalGrid(GridCells.Fixed(WebSourceReading.columns(maxWidth.value, fontScale)), state = grid, contentPadding = padding, modifier = Modifier.fillMaxSize()) {
+            // A refresh that failed says so over what the last one brought, across the grid.
+            state.error?.let { failed -> item(key = "refresh-failed", span = { GridItemSpan(maxLineSpan) }) { RetryRow(failureText(failed), feed::refresh) } }
             items(items, key = { it.key }) { item ->
                 WebSourcePictureTile(item, onMore = { app.host.openPostMenu(app.shared.menu(feed.source, item)) }) { galleryPictures(items, item)?.let { (media, start) -> app.host.openMedia(media, start) } }
             }
