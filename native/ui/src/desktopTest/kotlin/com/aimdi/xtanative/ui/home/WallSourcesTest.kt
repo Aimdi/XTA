@@ -39,4 +39,11 @@ class WallSourcesTest {
         assertEquals(DeckColumn.Following, WallSources.chosen("gone", sources), "a group since deleted")
         assertEquals(DeckColumn.Following, WallSources.chosen("g1", emptyList()))
     }
+
+    @Test
+    fun aNarrowWindowPutsTheSourcesOverTheWall() {
+        assertEquals(true, WallLayout.narrow(360f))
+        assertEquals(false, WallLayout.narrow(600f))
+        assertEquals(false, WallLayout.narrow(1280f))
+    }
 }

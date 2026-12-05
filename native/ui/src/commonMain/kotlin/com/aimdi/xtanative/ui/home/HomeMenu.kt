@@ -41,11 +41,11 @@ object HomeMenu {
 
     /**
      * The entries of [entries] the menu shows: those whose screen the app has
-     * ([exists] asks its navigation), the deck and the wall only where they fit the window,
+     * ([exists] asks its navigation), the deck only where it fits the window (the wall narrows to fit any),
      * and none of the pages on the bar ([onBar], their ids), a tap away there.
      */
     fun shown(entries: List<HomeDestination>, exists: (String) -> Boolean, deckFits: Boolean, onBar: Set<String> = emptySet()): List<HomeDestination> =
-        entries.filter { exists(it.route) && (deckFits || (it != HomeDestination.DECK && it != HomeDestination.WALL)) && it.barPage !in onBar }
+        entries.filter { exists(it.route) && (deckFits || it != HomeDestination.DECK) && it.barPage !in onBar }
 }
 
 /**

@@ -41,6 +41,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import com.aimdi.xtanative.core.x.model.XThread
@@ -90,6 +91,18 @@ private val WALL_TILE_MIN = 220.dp
 private val WALL_GAP = 16.dp
 
 /**
+ * Whether the wall stands in a narrow window (a phone held upright): its
+ * tiles are smaller and closer there, so two still stand side by side.
+ */
+internal val LocalWallNarrow = staticCompositionLocalOf { false }
+
+@Composable
+private fun wallTile(): Dp = if (LocalWallNarrow.current) 150.dp else WALL_TILE_MIN
+
+@Composable
+private fun wallGap(): Dp = if (LocalWallNarrow.current) 8.dp else WALL_GAP
+
+/**
  * A feed's pictures and videos as a wall: one card a post, its first picture
  * at its own shape over what the post says, who wrote it and when, as many
  * side by side as the window has room for. A tap on the picture opens the
@@ -128,11 +141,11 @@ internal fun WallGrid(
     }
     Box(Modifier.fillMaxSize().padding(contentPadding)) {
         LazyVerticalStaggeredGrid(
-            columns = StaggeredGridCells.Adaptive(WALL_TILE_MIN),
+            columns = StaggeredGridCells.Adaptive(wallTile()),
             state = state,
-            contentPadding = PaddingValues(WALL_GAP),
-            verticalItemSpacing = WALL_GAP,
-            horizontalArrangement = Arrangement.spacedBy(WALL_GAP),
+            contentPadding = PaddingValues(wallGap()),
+            verticalItemSpacing = wallGap(),
+            horizontalArrangement = Arrangement.spacedBy(wallGap()),
             modifier = Modifier.fillMaxSize(),
         ) {
             items(wall, key = { it.item.key }, contentType = { "tile" }) { tile -> WallCard(tile, grid, actions) }
@@ -171,10 +184,10 @@ internal fun KeptWall(items: List<MediaGridItem>, actions: PostActions) {
     val grid = rememberMediaGridRows(items, actions)
     val wall = remember(items) { WallTiles.of(items) }
     LazyVerticalStaggeredGrid(
-        columns = StaggeredGridCells.Adaptive(WALL_TILE_MIN),
-        contentPadding = PaddingValues(WALL_GAP),
-        verticalItemSpacing = WALL_GAP,
-        horizontalArrangement = Arrangement.spacedBy(WALL_GAP),
+        columns = StaggeredGridCells.Adaptive(wallTile()),
+        contentPadding = PaddingValues(wallGap()),
+        verticalItemSpacing = wallGap(),
+        horizontalArrangement = Arrangement.spacedBy(wallGap()),
         modifier = Modifier.fillMaxSize(),
     ) {
         items(wall, key = { it.item.key }, contentType = { "tile" }) { tile -> WallCard(tile, grid, actions) }
@@ -261,13 +274,13 @@ internal fun PluginWall(source: String, reads: Int) {
     val problem = state.problem
     when {
         shown.isEmpty() && problem != null -> ProblemView(problem, { retried++ })
-        shown.isEmpty() && !state.loaded -> GridSkeleton(Modifier.padding(WALL_GAP))
+        shown.isEmpty() && !state.loaded -> GridSkeleton(Modifier.padding(wallGap()))
         shown.isEmpty() -> MediaEmpty()
         else -> LazyVerticalStaggeredGrid(
-            columns = StaggeredGridCells.Adaptive(WALL_TILE_MIN),
-            contentPadding = PaddingValues(WALL_GAP),
-            verticalItemSpacing = WALL_GAP,
-            horizontalArrangement = Arrangement.spacedBy(WALL_GAP),
+            columns = StaggeredGridCells.Adaptive(wallTile()),
+            contentPadding = PaddingValues(wallGap()),
+            verticalItemSpacing = wallGap(),
+            horizontalArrangement = Arrangement.spacedBy(wallGap()),
             modifier = Modifier.fillMaxSize(),
         ) {
             items(shown, key = { it.id }, contentType = { "tile" }) { post -> PluginWallCard(post, actions) }

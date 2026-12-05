@@ -1,19 +1,24 @@
 package com.aimdi.xtanative.ui.home
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -51,6 +56,7 @@ import com.aimdi.xtanative.ui.common.ProblemView
 import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.feed.KeptWall
 import com.aimdi.xtanative.ui.feed.LocalMediaWall
+import com.aimdi.xtanative.ui.feed.LocalWallNarrow
 import com.aimdi.xtanative.ui.feed.MediaFoot
 import com.aimdi.xtanative.ui.feed.PluginWall
 import com.aimdi.xtanative.ui.feed.WallGrid
@@ -126,19 +132,40 @@ fun WallScreen(actions: PostActions, onBack: () -> Unit) {
             )
         },
     ) { padding ->
-        Row(Modifier.fillMaxSize().padding(padding)) {
-            LazyColumn(Modifier.width(SOURCES_WIDTH).fillMaxHeight(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
-                items(sources, key = { it.id }) { source ->
-                    WallSourceRow(source, label(source), selected = source.id == chosen.id) {
-                        scope.launch { settings.set(WallPrefs.source, source.id) }
-                    }
+        BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
+            val narrow = WallLayout.narrow(maxWidth.value)
+            // Each source keeps its own place on the wall and reads on its own.
+            val wall: @Composable () -> Unit = {
+                key(chosen.id) {
+                    CompositionLocalProvider(LocalMediaWall provides true, LocalWallNarrow provides narrow) { WallBody(chosen, actions, refreshed) }
                 }
             }
-            VerticalDivider()
-            Box(Modifier.weight(1f).fillMaxHeight()) {
-                // Each source keeps its own place on the wall and reads on its own.
-                key(chosen.id) {
-                    CompositionLocalProvider(LocalMediaWall provides true) { WallBody(chosen, actions, refreshed) }
+            if (narrow) {
+                // A phone has no room for the column: the sources are chips over the wall.
+                Column(Modifier.fillMaxSize()) {
+                    LazyRow(contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        items(sources, key = { it.id }) { source ->
+                            val (emoji, name) = ColumnTitle.of(source, label(source))
+                            FilterChip(
+                                selected = source.id == chosen.id,
+                                onClick = { scope.launch { settings.set(WallPrefs.source, source.id) } },
+                                label = { Text(listOfNotNull(emoji, name).joinToString(" "), maxLines = 1) },
+                            )
+                        }
+                    }
+                    Box(Modifier.weight(1f).fillMaxWidth()) { wall() }
+                }
+            } else {
+                Row(Modifier.fillMaxSize()) {
+                    LazyColumn(Modifier.width(SOURCES_WIDTH).fillMaxHeight(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
+                        items(sources, key = { it.id }) { source ->
+                            WallSourceRow(source, label(source), selected = source.id == chosen.id) {
+                                scope.launch { settings.set(WallPrefs.source, source.id) }
+                            }
+                        }
+                    }
+                    VerticalDivider()
+                    Box(Modifier.weight(1f).fillMaxHeight()) { wall() }
                 }
             }
         }
