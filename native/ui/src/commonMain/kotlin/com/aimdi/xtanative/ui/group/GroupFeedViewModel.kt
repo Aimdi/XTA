@@ -485,15 +485,22 @@ class GroupFeedViewModel(
 
     fun loadMore() = loadMore(retry = false)
 
+    /**
+     * The next page now, though the feed is out of sight: a post opened from
+     * it walks on to its next one ([com.aimdi.xtanative.ui.feed.FeedTrail]),
+     * which the reader asked for, while the feed's own list waits until seen.
+     */
+    fun loadMoreUnseen() = loadMore(retry = false, unseen = true)
+
     /** Retries loading the next page after a failure, re-reading failed chunks that pagination marked exhausted. */
     fun retryMore() = loadMore(retry = true)
 
-    private fun loadMore(retry: Boolean) {
+    private fun loadMore(retry: Boolean, unseen: Boolean = false) {
         val feed = current.value ?: return
         val now = run.value
         val retrying = retry && now.moreProblem != null
         if ((!now.shown.canLoadMore && !retrying) || now.loadingMore || now.refreshing || now.fromCache) return
-        if (!visible) {
+        if (!visible && !unseen) {
             moreWhenVisible = true
             return
         }

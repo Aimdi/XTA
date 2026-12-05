@@ -756,11 +756,15 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
             val from = entry.text("from")?.takeIf { canLeave }
             val trail = remember(entry.id) { from?.let(FeedTrails::get) }
             val place = trail?.let { rememberFeedPlace(it, id) }
-            val step = { to: String -> all.backs.handOver(entry.id) { nav.swap(entry, Routes.post(to, from = from)) } }
-            SwipeBackCard(all.backs.claim(entry), canLeave, leave = { nav.popIfOn(entry) }, readsOpen = true, turn = { by -> place?.step(by)?.let(step) }) { back ->
+            // A key steps on each press; the buttons' steps share one name, so a double-tap takes one step, not two.
+            val step = { to: String, opening: String? ->
+                val route = Routes.post(to, from = from)
+                all.backs.handOver(entry.id) { nav.swap(entry, route, opening ?: route) }
+            }
+            SwipeBackCard(all.backs.claim(entry), canLeave, leave = { nav.popIfOn(entry) }, readsOpen = true, turn = { by -> place?.step(by)?.let { step(it, null) } }) { back ->
                 Box(Modifier.fillMaxSize()) {
                     PostScreen(id, actions, onBack = closeWindow ?: back, startMedia = entry.arguments?.read { getIntOrNull("media") } ?: 0)
-                    if (place != null) FeedStepButtons(place, step, Modifier.align(Alignment.BottomEnd))
+                    if (place != null) FeedStepButtons(place, { to -> step(to, "feed-step") }, Modifier.align(Alignment.BottomEnd))
                 }
             }
         }

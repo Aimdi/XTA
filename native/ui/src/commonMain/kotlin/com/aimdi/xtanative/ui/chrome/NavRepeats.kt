@@ -52,11 +52,13 @@ internal fun NavHostController.push(opening: String, route: () -> String): Boole
 /**
  * [route] opened in place of [entry], while [entry] is the screen on top,
  * as [push] opens one: a second tap on the screen going (a double-tap)
- * opens nothing more. Whether it was opened.
+ * opens nothing more. [opening] names the step for that guard: one name for
+ * every step a button takes also lets go a second tap landing on the screen
+ * just come, where the same button stands. Whether it was opened.
  */
-internal fun NavHostController.swap(entry: NavBackStackEntry, route: String): Boolean {
+internal fun NavHostController.swap(entry: NavBackStackEntry, route: String, opening: String = route): Boolean {
     if (currentBackStackEntry?.id != entry.id) return false
-    return open(route, { route }) { navigate(it) { popUpTo(entry.destination.id) { inclusive = true } } }
+    return open(opening, { route }) { navigate(it) { popUpTo(entry.destination.id) { inclusive = true } } }
 }
 
 /** [go] to the route [route] makes, unless [opening] was just opened over the screen on top ([NavRepeats]). */

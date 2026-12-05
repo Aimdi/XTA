@@ -350,7 +350,7 @@ private fun TimelinePage(
             val vm = groupFeedViewModel(null)
             val state by vm.ui.collectAsStateWithLifecycle()
             // A post opened from Following or For you walks on through it, its previous and next post a tap away.
-            val trail = remember(vm) { FeedTrail.of(vm.ui, { it.run.shown.threads }, vm::loadMore) }
+            val trail = remember(vm) { FeedTrail.of(vm.ui, { it.run.shown.threads }, vm::loadMoreUnseen) }
             GroupFeedBody(state, vm, rememberTrailedActions(actions, trail), rememberLazyListState(), bottom, mediaOnly = followingMedia, toTop = toTop)
         }
         HomeTab.ForYou -> {
