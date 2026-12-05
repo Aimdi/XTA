@@ -122,8 +122,6 @@
     <string name="saved_save_here">Зберегти на цьому пристрої</string>
     <string name="saved_save_to_folder">Зберегти в теку…</string>
     <string name="saved_unsave">Видалити з цього пристрою</string>
-    <string name="saved_bookmarks">Закладки</string>
-    <string name="saved_sensitive_profile">Цей профіль може містити потенційно чутливі зображення, мову або інший вміст. Ви все одно хочете його переглянути?</string>
     <string name="saved_no_media_file">Не вдалося завантажити. Це медіа може бути доступне лише у вигляді потоку, який XTA ще не може завантажити.</string>
     <string name="saved_open_in_browser">Відкрити у браузері</string>
     <string name="saved_ok">Добре</string>

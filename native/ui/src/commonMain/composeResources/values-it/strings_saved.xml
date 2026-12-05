@@ -116,8 +116,6 @@
     <string name="saved_save_here">Salva su questo dispositivo</string>
     <string name="saved_save_to_folder">Salva in una cartella…</string>
     <string name="saved_unsave">Rimuovi da questo dispositivo</string>
-    <string name="saved_bookmarks">Segnalibri</string>
-    <string name="saved_sensitive_profile">Questo profilo può includere immagini, linguaggio o altri contenuti potenzialmente sensibili. Desideri comunque vederlo?</string>
     <string name="saved_no_media_file">Impossibile effettuare il download. Questo contenuto potrebbe essere disponibile soltanto come stream, che XTA non è ancora in grado di scaricare.</string>
     <string name="saved_open_in_browser">Apri nel browser</string>
     <string name="saved_ok">Ok</string>

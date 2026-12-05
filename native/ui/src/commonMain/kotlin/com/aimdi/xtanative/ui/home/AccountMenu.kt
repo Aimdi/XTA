@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -275,17 +274,6 @@ private fun RowScope.GroupRowText(group: FollowGroup) {
         Icon(XIcons.Pin, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
     } else {
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/** A menu of one item, Mark all as read, which [onMark] does. */
-@Composable
-internal fun MarkReadMenu(expanded: Boolean, onDismiss: () -> Unit, onMark: () -> Unit) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        MarkReadItem {
-            onDismiss()
-            onMark()
-        }
     }
 }
 

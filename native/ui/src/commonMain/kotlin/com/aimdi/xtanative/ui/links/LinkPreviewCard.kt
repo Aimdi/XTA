@@ -18,13 +18,11 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.produceState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -112,26 +110,6 @@ fun LinkPreviewCard(
 @Composable
 fun LinkPreviewCard(preview: LinkPreview, onTap: () -> Unit, modifier: Modifier = Modifier, onLongPress: (() -> Unit)? = null) {
     LinkPreviewCard(preview.url, preview.title, onTap, modifier, preview.description, preview.imageUrl, preview.layout, onLongPress)
-}
-
-/**
- * The card of a link whose network sent none: the page's own preview, read
- * once ([LinkPreviewCache]); until it answers, or when it gives none, the
- * address alone. The card opens the link as a post's link.
- */
-@Composable
-fun FetchedLinkPreviewCard(url: String, modifier: Modifier = Modifier, from: LinkFrom? = null, onLongPress: (() -> Unit)? = null) {
-    val links = LocalLinks.current
-    val preview by produceState(LinkPreviewCache.shared.cached(url), url) {
-        if (!LinkPreviewCache.shared.known(url)) value = LinkPreviewCache.shared.load(url)
-    }
-    val open = { links?.openPostLink(url, from, preview?.title) ?: Unit }
-    val loaded = preview
-    if (loaded != null) {
-        LinkPreviewCard(loaded.copy(url = url), open, modifier, onLongPress)
-    } else {
-        LinkPreviewCard(url, null, open, modifier, onLongPress = onLongPress)
-    }
 }
 
 /** How tall a link card's picture is once it failed to load: a band, not the empty 16:9 box it would leave. */

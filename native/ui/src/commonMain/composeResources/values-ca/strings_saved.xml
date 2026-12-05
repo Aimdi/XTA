@@ -116,8 +116,6 @@
     <string name="saved_save_here">Desa en aquest dispositiu</string>
     <string name="saved_save_to_folder">Desa a una carpeta…</string>
     <string name="saved_unsave">Treu d’aquest dispositiu</string>
-    <string name="saved_bookmarks">Adreces d’interès</string>
-    <string name="saved_sensitive_profile">Aquest perfil pot incloure imatges, vocabulari o contingut potencialment sensible. Segur que vols veure'l?</string>
     <string name="saved_no_media_file">No s'ha pogut descarregar. Aquest mitjà només pot estar disponible com a flux, cosa que XTA encara no pot descarregar.</string>
     <string name="saved_open_in_browser">Obre al navegador</string>
     <string name="saved_ok">D'acord</string>

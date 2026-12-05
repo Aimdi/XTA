@@ -78,19 +78,6 @@ internal fun rememberContractSpans(): ContractSpans {
     return remember(networks, color, copy) { ContractSpans(color, networks, copy) }
 }
 
-/** A post's text with its links, mentions, hashtags and cashtags in blue, each leading where X's would. */
-@Composable
-fun PostText(
-    post: XPost,
-    actions: PostActions,
-    modifier: Modifier = Modifier,
-    style: TextStyle = MaterialTheme.typography.bodyMedium,
-    maxLines: Int = Int.MAX_VALUE,
-) {
-    val runs = remember(post) { XText.runs(post) }
-    RunsText(runs, actions, modifier, style, maxLines)
-}
-
 /** Text runs drawn with their links, mentions and tags in blue: a post's text, or a bio. A long press on a cashtag opens its sheet, on a hashtag its topic sheet. */
 @Composable
 fun RunsText(

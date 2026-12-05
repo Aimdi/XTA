@@ -54,10 +54,9 @@ object HomeBar {
     /** Network pages the bar shows before the rest go behind Networks (kBottomBarRecentPlugins). */
     const val NETWORK_SLOTS = 1
 
-    /** How far a swipe across the bar must go, and how fast a flick, to turn its page (reader_swipe_navigation.dart), in dp and dp/s. */
+    /** How far a swipe across the bar must go to turn its page, and to show its direction (reader_swipe_navigation.dart), in dp. */
     const val SWIPE_DISTANCE = TabSwipes.DISTANCE
     const val SWIPE_MINIMUM = TabSwipes.MINIMUM
-    const val FLICK_VELOCITY = TabSwipes.FLICK
 
     val DEFAULT_PAGES: List<BarPage> = listOf(BarPage.Feed, BarPage.Subscriptions, BarPage.Trending, BarPage.Saved)
 

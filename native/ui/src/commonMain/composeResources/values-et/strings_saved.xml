@@ -116,8 +116,6 @@
     <string name="saved_save_here">Salvesta selles seadmes</string>
     <string name="saved_save_to_folder">Salvesta kausta…</string>
     <string name="saved_unsave">Eemalda sellest seadmest</string>
-    <string name="saved_bookmarks">Järjehoidjad</string>
-    <string name="saved_sensitive_profile">Selles profiilis võib leiduda ebasobilikke pilte, sõnakasutust või muud sisu. Ka sa siiski soovid seda vaadata?</string>
     <string name="saved_no_media_file">Allalaadimine ei õnnestu. See meedia võib olla saadaval vaid voogedastusena ning XTA veel ei oska teda alla laadida.</string>
     <string name="saved_open_in_browser">Ava brauseris</string>
     <string name="saved_ok">Sobib</string>

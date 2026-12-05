@@ -72,8 +72,6 @@ private var sessions: FrameworkAudioSessions? = null
 internal fun frameworkSessions(context: Context): FrameworkAudioSessions =
     sessions ?: FrameworkAudioSessions(context.applicationContext).also { sessions = it }
 
-internal fun androidAudioSessions(context: Context): AudioSessions = frameworkSessions(context)
-
 /**
  * Android's own media session (xta_audio_handler.dart, audio_service on
  * Android): headset buttons, a watch or a car reach what plays through it,

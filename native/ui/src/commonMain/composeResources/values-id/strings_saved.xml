@@ -113,8 +113,6 @@
     <string name="saved_save_here">Simpan di perangkat ini</string>
     <string name="saved_save_to_folder">Simpan ke folder…</string>
     <string name="saved_unsave">Hapus dari perangkat ini</string>
-    <string name="saved_bookmarks">Markah</string>
-    <string name="saved_sensitive_profile">Profil ini mungkin mengandung gambar, bahasa, atau konten lain yang kemungkinan sensitif. Apakah Anda masih ingin melihatnya?</string>
     <string name="saved_no_media_file">Tidak bisa mengunduh. Media ini hanya tersedia sebagai siaran, yang XTA belum bisa mengunduhnya.</string>
     <string name="saved_open_in_browser">Buka di browser</string>
     <string name="saved_ok">Oke</string>

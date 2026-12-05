@@ -96,7 +96,6 @@ import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
-import com.aimdi.xtanative.core.backup.FollowGroup
 import com.aimdi.xtanative.core.session.DeckColumn
 import com.aimdi.xtanative.core.session.DeckColumnOptions
 import com.aimdi.xtanative.core.session.DeckColumns
@@ -147,16 +146,10 @@ import com.aimdi.xtanative.ui.generated.resources.home_deck_layout_save
 import com.aimdi.xtanative.ui.generated.resources.home_deck_layout_saved
 import com.aimdi.xtanative.ui.generated.resources.home_deck_layout_update
 import com.aimdi.xtanative.ui.generated.resources.home_deck_layouts
-import com.aimdi.xtanative.ui.generated.resources.home_deck_move_left
-import com.aimdi.xtanative.ui.generated.resources.home_deck_move_right
 import com.aimdi.xtanative.ui.generated.resources.home_deck_refresh_all
-import com.aimdi.xtanative.ui.generated.resources.home_deck_remove
 import com.aimdi.xtanative.ui.generated.resources.home_deck_scroll_top_all
 import com.aimdi.xtanative.ui.generated.resources.home_deck_show_in
 import com.aimdi.xtanative.ui.generated.resources.home_deck_width
-import com.aimdi.xtanative.ui.generated.resources.home_deck_width_medium
-import com.aimdi.xtanative.ui.generated.resources.home_deck_width_narrow
-import com.aimdi.xtanative.ui.generated.resources.home_deck_width_wide
 import com.aimdi.xtanative.ui.generated.resources.home_groups
 import com.aimdi.xtanative.ui.generated.resources.home_more_options
 import com.aimdi.xtanative.ui.generated.resources.home_networks
@@ -186,7 +179,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material3.LocalTextStyle
@@ -233,7 +225,6 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
     val rawPresets by remember(settings) { settings.observe(DeckPrefs.presets) }.collectAsStateWithLifecycle("")
     val autoRefreshMinutes by remember(settings) { settings.observe(DeckPrefs.autoRefreshMinutes) }.collectAsStateWithLifecycle(0)
     val presets = remember(rawPresets) { DeckPresets.decode(rawPresets) }
-    val rawPresetsNow = rememberUpdatedState(rawPresets).let { now -> { now.value } }
     val columnIds = remember(columns) { columns.map { it.id } }
     val scope = rememberCoroutineScope()
     val edit: (change: (List<String>) -> List<String>) -> Unit = { change -> scope.launch { graph.sessions.update { it.copy(deck = change(it.deck)) } } }

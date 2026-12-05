@@ -28,7 +28,6 @@ import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.lerp
@@ -183,6 +182,4 @@ private fun Bone(modifier: Modifier, color: Color, shape: Shape = RoundedCornerS
 }
 
 private val BONE_RADIUS: Dp = 4.dp
-private val GRID_GAP: Dp = 4.dp
-private val GRID_RADIUS: Dp = 8.dp
 private const val SKELETON_PULSE_MILLIS = 1_100

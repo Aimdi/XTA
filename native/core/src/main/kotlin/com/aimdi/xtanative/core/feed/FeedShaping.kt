@@ -45,9 +45,6 @@ object PostCaps {
     /** Zen mode keeps this many posts of an author per load. */
     const val ZEN_PER_AUTHOR = 4
 
-    /** The page caps zen mode offers, in pages per feed session. */
-    val ZEN_PAGE_CAPS = listOf(3, 5, 10, 20)
-
     /**
      * At most [capByAuthor] threads per author, walking [threads] in their
      * order, so a popular feed keeps its ranking and a recent one its newest.

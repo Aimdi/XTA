@@ -113,8 +113,6 @@
     <string name="saved_save_here">儲存在此裝置</string>
     <string name="saved_save_to_folder">儲存到資料夾…</string>
     <string name="saved_unsave">從此裝置移除</string>
-    <string name="saved_bookmarks">書籤</string>
-    <string name="saved_sensitive_profile">此個人資料可能包含潛在敏感的圖片、語言或其他內容。您仍要檢視嗎？</string>
     <string name="saved_no_media_file">無法下載。此媒體可能僅以串流形式提供，XTA 尚無法下載。</string>
     <string name="saved_open_in_browser">在瀏覽器中開啟</string>
     <string name="saved_ok">確定</string>
