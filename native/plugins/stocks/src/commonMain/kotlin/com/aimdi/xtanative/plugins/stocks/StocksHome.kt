@@ -27,6 +27,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -34,6 +35,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -77,6 +79,7 @@ import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.networks.stocks.StocksWait
 import java.util.Locale
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
 
 /**
@@ -96,6 +99,15 @@ internal fun StocksHome(app: StocksApp, frame: PluginFrame) {
     var adding by rememberSaveable { mutableStateOf(false) }
     var managing by rememberSaveable { mutableStateOf(false) }
     val notices = remember { PluginNotices() }
+    val undo = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val removedText = pluginString(Strings.removed_from_watchlist)
+    val undoLabel = pluginString(Strings.undo)
+    // Off the watchlist at once, with an Undo that puts it back where it stood.
+    val remove: (String) -> Unit = { symbol ->
+        model.removed(symbol)
+        scope.launch { app.quietly { app.watchlist.removeWithUndo(symbol) { undo.offerUndo(removedText, undoLabel) } } }
+    }
     // The quotes are read again every so often while this is shown: live, for as many tickers as are watched.
     entries?.let { ShellSubtitle(pluginString(Strings.live_tickers, it.ids.size), ShellStatus.LIVE) }
     // While a tab is on screen its quotes are asked for every minute, the caches answering what is fresh; longer while the hosts refuse.
@@ -124,6 +136,8 @@ internal fun StocksHome(app: StocksApp, frame: PluginFrame) {
             }
         }
         NoticeHost(notices, Modifier.padding(frame.padding))
+        // While the manage sheet is up, its Undo shows over the sheet.
+        if (!managing) UndoHost(undo, Modifier.padding(frame.padding))
     }
     if (adding) {
         StocksAddSheet(app, onDismiss = { adding = false }) { entered ->
@@ -131,7 +145,7 @@ internal fun StocksHome(app: StocksApp, frame: PluginFrame) {
             app.launch { app.watchlist.add(entered) }
         }
     }
-    if (managing) StocksManageSheet(app, onDismiss = { managing = false }, onRemoved = model::removed, say = notices::tell)
+    if (managing) StocksManageSheet(app, undo, onDismiss = { managing = false }, onRemove = remove, say = notices::tell)
 }
 
 @Composable

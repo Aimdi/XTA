@@ -102,4 +102,6 @@
     <string name="all_tickers">الكل</string>
     <string name="live_tickers">مباشر · الرموز: %1$d</string>
     <string name="prices_under_posts">عرض الأسعار أسفل المنشورات</string>
+    <string name="removed_from_watchlist">أُزيل من قائمة المراقبة</string>
+    <string name="undo">تراجع</string>
 </resources>

@@ -94,4 +94,6 @@
     <string name="all_tickers">Guztiak</string>
     <string name="live_tickers">Zuzenean · tickerrak: %1$d</string>
     <string name="prices_under_posts">Erakutsi prezioak argitalpenen azpian</string>
+    <string name="removed_from_watchlist">Watchlistetik kendu da</string>
+    <string name="undo">Desegin</string>
 </resources>

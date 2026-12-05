@@ -98,4 +98,6 @@
     <string name="all_tickers">Усі</string>
     <string name="live_tickers">Наживо · тікери: %1$d</string>
     <string name="prices_under_posts">Показувати ціни під дописами</string>
+    <string name="removed_from_watchlist">Прибрано з вотчлиста</string>
+    <string name="undo">Скасувати</string>
 </resources>

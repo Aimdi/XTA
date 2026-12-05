@@ -94,4 +94,6 @@
     <string name="all_tickers">Alle</string>
     <string name="live_tickers">Live · Ticker: %1$d</string>
     <string name="prices_under_posts">Kurse unter Beiträgen anzeigen</string>
+    <string name="removed_from_watchlist">Von der Watchlist entfernt</string>
+    <string name="undo">Rückgängig</string>
 </resources>

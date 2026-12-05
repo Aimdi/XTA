@@ -98,4 +98,6 @@
     <string name="all_tickers">Все</string>
     <string name="live_tickers">Онлайн · тикеры: %1$d</string>
     <string name="prices_under_posts">Показывать цены под постами</string>
+    <string name="removed_from_watchlist">Убрано из вотчлиста</string>
+    <string name="undo">Отменить</string>
 </resources>

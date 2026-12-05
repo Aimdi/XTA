@@ -92,4 +92,6 @@
     <string name="all_tickers">Tất cả</string>
     <string name="live_tickers">Trực tiếp · mã: %1$d</string>
     <string name="prices_under_posts">Hiện giá bên dưới bài đăng</string>
+    <string name="removed_from_watchlist">Đã xóa khỏi watchlist</string>
+    <string name="undo">Hoàn tác</string>
 </resources>

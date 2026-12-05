@@ -92,4 +92,6 @@
     <string name="all_tickers">Semua</string>
     <string name="live_tickers">Langsung · ticker: %1$d</string>
     <string name="prices_under_posts">Tampilkan harga di bawah postingan</string>
+    <string name="removed_from_watchlist">Dihapus dari watchlist</string>
+    <string name="undo">Urungkan</string>
 </resources>

@@ -92,4 +92,6 @@
     <string name="all_tickers">전체</string>
     <string name="live_tickers">실시간 · 티커 %1$d개</string>
     <string name="prices_under_posts">게시물 아래에 가격 표시</string>
+    <string name="removed_from_watchlist">워치리스트에서 제거했습니다</string>
+    <string name="undo">실행 취소</string>
 </resources>

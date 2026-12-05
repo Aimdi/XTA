@@ -44,4 +44,6 @@
     <string name="in_home_feed_description">Pokazuj nowe pozycje z obserwowanych kanałów na osi Obserwowane.</string>
     <string name="add_not_a_url">To nie jest adres internetowy.</string>
     <string name="add_no_feed">Nie znaleziono tam kanału RSS ani Atom — ani na stronie, ani pod typowymi adresami.</string>
+    <string name="unfollowed">Przestano obserwować kanał</string>
+    <string name="undo">Cofnij</string>
 </resources>

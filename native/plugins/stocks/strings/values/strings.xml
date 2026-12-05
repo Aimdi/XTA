@@ -94,4 +94,6 @@
     <string name="all_tickers">All</string>
     <string name="live_tickers">Live · tickers: %1$d</string>
     <string name="prices_under_posts">Show prices under posts</string>
+    <string name="removed_from_watchlist">Removed from watchlist</string>
+    <string name="undo">Undo</string>
 </resources>

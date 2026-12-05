@@ -3,20 +3,31 @@ package com.aimdi.xtanative.plugins.rss
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.unit.dp
+import com.aimdi.xtanative.networks.rss.RssFeed
 import com.aimdi.xtanative.networks.rss.RssTimelineRules
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
@@ -31,6 +42,7 @@ import com.aimdi.xtanative.ui.plugins.RefreshesOn
 import com.aimdi.xtanative.ui.plugins.ShellMenuButton
 import com.aimdi.xtanative.ui.plugins.ShellUnread
 import com.aimdi.xtanative.ui.plugins.pluginString
+import kotlinx.coroutines.launch
 
 /** The RSS tab's panes, in XTA's order. */
 internal enum class RssPane(val label: PluginText, val icon: ImageVector) {
@@ -55,18 +67,35 @@ internal fun RssHome(app: RssApp, frame: PluginFrame) {
     val timeline by app.timeline.state.collectAsState()
     val read by app.read.collectAsState()
     ShellUnread(RssTimelineRules.unread(timeline.items, read))
-    Column(Modifier.fillMaxSize()) {
-        ReadingControlsBar { Header(app, selected) { app.pane.value = it } }
-        Hairline()
-        Box(Modifier.weight(1f).swipeTabs(RssPane.entries, selected) { app.pane.value = it }) {
-            val followed = feeds
-            when {
-                followed == null -> PluginFeedSkeleton()
-                selected == RssPane.HOME -> RssHomePane(app, followed, frame)
-                else -> RssFeedsPane(app, followed, frame)
+    val undo = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    val unfollowed = pluginString(Strings.unfollowed)
+    val undoLabel = pluginString(Strings.undo)
+    val unfollow: (RssFeed) -> Unit = { feed -> scope.launch { app.unfollowWithUndo(feed.id) { undo.offerUndo(unfollowed, undoLabel) } } }
+    Box(Modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize()) {
+            ReadingControlsBar { Header(app, selected) { app.pane.value = it } }
+            Hairline()
+            Box(Modifier.weight(1f).swipeTabs(RssPane.entries, selected) { app.pane.value = it }) {
+                val followed = feeds
+                when {
+                    followed == null -> PluginFeedSkeleton()
+                    selected == RssPane.HOME -> RssHomePane(app, followed, frame)
+                    else -> RssFeedsPane(app, followed, frame, unfollow)
+                }
             }
         }
+        SnackbarHost(undo, Modifier.padding(frame.padding).align(Alignment.BottomCenter).navigationBarsPadding().padding(bottom = 8.dp))
     }
+}
+
+/**
+ * [text] with [undo] at the foot of the screen, in place of what it showed,
+ * as the app offers its own undos; answers whether Undo was pressed.
+ */
+internal suspend fun SnackbarHostState.offerUndo(text: String, undo: String): Boolean {
+    currentSnackbarData?.dismiss()
+    return showSnackbar(text, undo, duration = SnackbarDuration.Long) == SnackbarResult.ActionPerformed
 }
 
 /** XTA's chrome for the tab (PluginHomeChrome): Home and Feeds, then Add feed and the menu. */

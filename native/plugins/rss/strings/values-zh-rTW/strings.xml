@@ -44,4 +44,6 @@
     <string name="in_home_feed_description">在「正在追蹤」時間軸顯示已追蹤訂閱源的新項目。</string>
     <string name="add_not_a_url">這不是網址。</string>
     <string name="add_no_feed">在該頁面和常用位址上都找不到 RSS 或 Atom 訂閱來源。</string>
+    <string name="unfollowed">已取消追蹤訂閱源</string>
+    <string name="undo">復原</string>
 </resources>

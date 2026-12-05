@@ -92,4 +92,6 @@
     <string name="all_tickers">すべて</string>
     <string name="live_tickers">ライブ · ティッカー %1$d件</string>
     <string name="prices_under_posts">投稿の下に価格を表示</string>
+    <string name="removed_from_watchlist">ウォッチリストから削除しました</string>
+    <string name="undo">元に戻す</string>
 </resources>

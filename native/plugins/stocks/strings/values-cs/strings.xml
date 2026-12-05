@@ -96,4 +96,6 @@
     <string name="all_tickers">Vše</string>
     <string name="live_tickers">Živě · tickery: %1$d</string>
     <string name="prices_under_posts">Zobrazovat ceny pod příspěvky</string>
+    <string name="removed_from_watchlist">Odebráno z watchlistu</string>
+    <string name="undo">Zpět</string>
 </resources>

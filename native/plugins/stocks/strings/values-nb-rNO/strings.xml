@@ -94,4 +94,6 @@
     <string name="all_tickers">Alle</string>
     <string name="live_tickers">Direkte · tickere: %1$d</string>
     <string name="prices_under_posts">Vis priser under innlegg</string>
+    <string name="removed_from_watchlist">Fjernet fra watchlist</string>
+    <string name="undo">Angre</string>
 </resources>

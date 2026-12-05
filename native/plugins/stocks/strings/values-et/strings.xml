@@ -94,4 +94,6 @@
     <string name="all_tickers">Kõik</string>
     <string name="live_tickers">Otse · tickerid: %1$d</string>
     <string name="prices_under_posts">Näita hindu postituste all</string>
+    <string name="removed_from_watchlist">Eemaldatud watchlistist</string>
+    <string name="undo">Võta tagasi</string>
 </resources>

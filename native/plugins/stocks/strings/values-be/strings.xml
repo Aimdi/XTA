@@ -98,4 +98,6 @@
     <string name="all_tickers">Усе</string>
     <string name="live_tickers">Наўпрост · тыкеры: %1$d</string>
     <string name="prices_under_posts">Паказваць цэны пад допісамі</string>
+    <string name="removed_from_watchlist">Прыбрана з вотчліста</string>
+    <string name="undo">Адмяніць</string>
 </resources>

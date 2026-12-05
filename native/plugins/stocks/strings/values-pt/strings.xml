@@ -96,4 +96,6 @@
     <string name="all_tickers">Todos</string>
     <string name="live_tickers">Em direto · tickers: %1$d</string>
     <string name="prices_under_posts">Mostrar preços abaixo das publicações</string>
+    <string name="removed_from_watchlist">Removido da watchlist</string>
+    <string name="undo">Desfazer</string>
 </resources>

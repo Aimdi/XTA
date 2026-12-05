@@ -48,6 +48,21 @@ class WatchlistRowsTest {
     }
 
     @Test
+    fun anUndoneRemovalPutsTheRowBackWhereItStoodAndOnce() {
+        val rows = listOf(StockSubscriptionRow("aapl", "AAPL", createdAt = "2026-01-01 00:00:00"), StockSubscriptionRow(pepe.id, pepe.encode()), StockSubscriptionRow("tsla", "TSLA"))
+        val ticker = WatchlistRows.removal(rows, "AAPL")!!
+        val token = WatchlistRows.removal(rows, pepe.id)!!
+
+        assertEquals(WatchlistRemoval(rows[0], 0), ticker, "a ticker is found by its symbol, its row kept whole")
+        assertEquals(WatchlistRemoval(rows[1], 1), token)
+        assertEquals(rows, WatchlistRows.restored(WatchlistRows.removed(rows, "AAPL"), ticker))
+        assertEquals(rows, WatchlistRows.restored(WatchlistRows.removed(rows, pepe.id), token))
+        assertEquals(listOf(rows[0], rows[1]), WatchlistRows.restored(listOf(rows[0]), token), "fewer rows now take it at their end")
+        assertEquals(rows, WatchlistRows.restored(rows, token), "one watched again meanwhile stays once")
+        assertNull(WatchlistRows.removal(rows, "MSFT"))
+    }
+
+    @Test
     fun theStarAsksByUpperCaseAndADraggedRowMoves() {
         assertTrue(WatchlistRows.watches(listOf("AAPL"), "aapl"))
         assertFalse(WatchlistRows.watches(listOf("AAPL"), "TSLA"))

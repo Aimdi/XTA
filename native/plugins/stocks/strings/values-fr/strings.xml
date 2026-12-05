@@ -96,4 +96,6 @@
     <string name="all_tickers">Tous</string>
     <string name="live_tickers">En direct · tickers : %1$d</string>
     <string name="prices_under_posts">Afficher les cours sous les publications</string>
+    <string name="removed_from_watchlist">Retiré de la watchlist</string>
+    <string name="undo">Annuler</string>
 </resources>

@@ -92,4 +92,6 @@
     <string name="all_tickers">全部</string>
     <string name="live_tickers">实时 · 代码 %1$d 个</string>
     <string name="prices_under_posts">在帖子下方显示价格</string>
+    <string name="removed_from_watchlist">已移出自选</string>
+    <string name="undo">撤销</string>
 </resources>

@@ -94,4 +94,6 @@
     <string name="all_tickers">Tümü</string>
     <string name="live_tickers">Canlı · sembol: %1$d</string>
     <string name="prices_under_posts">Fiyatları gönderilerin altında göster</string>
+    <string name="removed_from_watchlist">İzleme listesinden çıkarıldı</string>
+    <string name="undo">Geri al</string>
 </resources>

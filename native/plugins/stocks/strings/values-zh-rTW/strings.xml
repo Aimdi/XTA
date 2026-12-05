@@ -92,4 +92,6 @@
     <string name="all_tickers">全部</string>
     <string name="live_tickers">即時 · 代號 %1$d 個</string>
     <string name="prices_under_posts">在貼文下方顯示價格</string>
+    <string name="removed_from_watchlist">已移出自選</string>
+    <string name="undo">復原</string>
 </resources>

@@ -5,6 +5,7 @@ import com.aimdi.xtanative.networks.rss.RssClient
 import com.aimdi.xtanative.networks.rss.RssFeed
 import com.aimdi.xtanative.networks.rss.RssFeeds
 import com.aimdi.xtanative.networks.rss.RssTags
+import com.aimdi.xtanative.networks.rss.RssUnfollowed
 import com.aimdi.xtanative.store.settings.Pref
 import com.aimdi.xtanative.store.settings.RssPrefs
 import com.aimdi.xtanative.store.settings.Settings
@@ -15,6 +16,7 @@ import com.aimdi.xtanative.ui.plugins.RssReads
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.Flow
@@ -26,6 +28,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
@@ -59,14 +62,16 @@ internal class RssApp(val host: PluginHost) {
 
     /** Runs [block] beyond the screen that asked for it; a failure (a full disk) ends it quietly. */
     fun launch(block: suspend () -> Unit) {
-        scope.launch {
-            try {
-                block()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-            }
-        }
+        scope.launch { quietly(block) }
+    }
+
+    /** What [block] answers, or null once it failed (a full disk). */
+    private suspend fun <T> quietly(block: suspend () -> T): T? = try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
     }
 
     suspend fun loadedFeeds(): List<RssFeed> = feeds.filterNotNull().first()
@@ -75,9 +80,38 @@ internal class RssApp(val host: PluginHost) {
 
     /** [id] no longer followed here and out of the app's groups, as XTA's RssFeedsStore.remove takes it out of them. */
     suspend fun unfollow(id: String) {
-        change(RssPrefs.feeds) { RssFeeds.encode(RssFeeds.unfollowed(RssFeeds.decode(it), id)) }
+        takeOut(id)
         host.unfollowed(id)
     }
+
+    /**
+     * [id] unfollowed with an Undo: [offer] shows it and answers whether it
+     * was pressed. Pressed, the feed is followed again where it stood, and it
+     * never left the app's groups; otherwise, or once the screen that offered
+     * it has gone, it leaves them as [unfollow] takes it out.
+     */
+    suspend fun unfollowWithUndo(id: String, offer: suspend () -> Boolean) {
+        val taken = withContext(NonCancellable) { quietly { takeOut(id) } } ?: return
+        var undone = false
+        try {
+            undone = offer()
+        } finally {
+            launch { if (undone) refollow(taken) else host.unfollowed(id) }
+        }
+    }
+
+    /** [id] out of the feeds followed here, answering what was taken. */
+    private suspend fun takeOut(id: String): RssUnfollowed? {
+        var taken: RssUnfollowed? = null
+        change(RssPrefs.feeds) { text ->
+            val feeds = RssFeeds.decode(text)
+            taken = RssFeeds.unfollowing(feeds, id)
+            RssFeeds.encode(RssFeeds.unfollowed(feeds, id))
+        }
+        return taken
+    }
+
+    private suspend fun refollow(taken: RssUnfollowed) = change(RssPrefs.feeds) { RssFeeds.encode(RssFeeds.refollowed(RssFeeds.decode(it), taken)) }
 
     /** The feeds followed here as the app's Subscriptions list shows them (XTA's RssSubscription): their site under their name, a tap opens them. */
     val subscriptions: Flow<List<PluginSubscription>> = feeds.filterNotNull().map { list -> list.map(::subscriptionOf) }

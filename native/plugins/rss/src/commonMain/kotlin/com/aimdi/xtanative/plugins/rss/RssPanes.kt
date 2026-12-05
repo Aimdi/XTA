@@ -135,9 +135,9 @@ private fun FilterRow(filter: RssFilter, tag: String?, tags: List<String>, faile
     }
 }
 
-/** Feeds: the feeds followed, each opening its items, with its tags and its menu. */
+/** Feeds: the feeds followed, each opening its items, with its tags and its menu; [onUnfollow] offers its Undo. */
 @Composable
-internal fun RssFeedsPane(app: RssApp, feeds: List<RssFeed>, frame: PluginFrame) {
+internal fun RssFeedsPane(app: RssApp, feeds: List<RssFeed>, frame: PluginFrame, onUnfollow: (RssFeed) -> Unit) {
     if (feeds.isEmpty()) return PullableEmpty(RssIcons.Feed, pluginString(Strings.following_empty), frame) { AddButton(app) }
     val tags by app.tags.collectAsState()
     val list = rememberLazyListState()
@@ -145,7 +145,7 @@ internal fun RssFeedsPane(app: RssApp, feeds: List<RssFeed>, frame: PluginFrame)
     var tagging by remember { mutableStateOf<RssFeed?>(null) }
     PluginReadingColumn(frame.padding, list) { column -> LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = column) {
         items(feeds, key = { it.id }) { feed ->
-            FeedRow(feed, tags[feed.id].orEmpty(), onOpen = { app.openFeed(feed) }, onTag = { tagging = feed }, onGroup = { app.addToGroup(feed) }, onUnfollow = { app.launch { app.unfollow(feed.id) } })
+            FeedRow(feed, tags[feed.id].orEmpty(), onOpen = { app.openFeed(feed) }, onTag = { tagging = feed }, onGroup = { app.addToGroup(feed) }, onUnfollow = { onUnfollow(feed) })
             Hairline()
         }
     } }

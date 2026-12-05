@@ -98,4 +98,6 @@
     <string name="all_tickers">Wszystkie</string>
     <string name="live_tickers">Na żywo · tickery: %1$d</string>
     <string name="prices_under_posts">Pokazuj ceny pod wpisami</string>
+    <string name="removed_from_watchlist">Usunięto z watchlisty</string>
+    <string name="undo">Cofnij</string>
 </resources>
