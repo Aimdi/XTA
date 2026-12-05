@@ -2,10 +2,11 @@ package com.aimdi.xtanative.store.saved
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.store.StoreDir
+import com.aimdi.xtanative.store.keepUnreadable
 import com.aimdi.xtanative.store.replaceWith
-import com.aimdi.xtanative.store.replaceWithCopyOf
 import java.io.File
 import java.io.FileOutputStream
+import java.io.IOException
 import java.nio.channels.FileChannel
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
@@ -91,7 +92,8 @@ internal class Edit<T, R>(val next: T, val result: R, val fresh: String? = null,
  * watches it again (null in between, as before the first read). A
  * change is on the disk before it is shown, and a failed write leaves both
  * as they were. An index that cannot be read is kept aside with its
- * contents (`.unreadable`) before anything replaces it.
+ * contents (`.unreadable-<millis>`, the contents' folder `.unreadable`)
+ * before anything replaces it.
  */
 internal class KeptPosts<T : Any, P : Any, X>(
     private val dir: StoreDir,
@@ -290,7 +292,7 @@ internal class KeptPosts<T : Any, P : Any, X>(
         val indexed = readIndex()
         val legacyText = legacyFile.takeIf { it.isFile }?.readText()
         if (legacyText == null) return (indexed ?: bareOf(shape.empty)).also { publish(it, null) }
-        val legacy = shape.legacy(J.parse(legacyText)) ?: shape.empty.also { File(folder, "$name.json.unreadable").replaceWith(legacyText) }
+        val legacy = shape.legacy(J.parse(legacyText)) ?: shape.empty.also { legacyFile.keepUnreadable() }
         val all = if (indexed == null) legacy else merged(legacy, wholeOf(indexed))
         legacyPending = true
         // Kept in memory whole until it is written out: until then the old file is the only copy.
@@ -303,7 +305,7 @@ internal class KeptPosts<T : Any, P : Any, X>(
         val text = indexFile.takeIf { it.isFile }?.readText()
         val root = text?.let(J::parse)
         if (root == null || root["v"].int != INDEX_VERSION) {
-            if (text != null) setAside(text)
+            if (text != null) setAside()
             logFile.delete()
             return null
         }
@@ -326,18 +328,21 @@ internal class KeptPosts<T : Any, P : Any, X>(
         return state
     }
 
-    /** Keeps an index this build cannot read, its log, and the contents it lists, out of the way of what is written next. */
-    private fun setAside(text: String) {
+    /**
+     * Keeps an index this build cannot read, its log, and the contents it
+     * lists, out of the way of what is written next: each copy under a name
+     * of its own ([keepUnreadable]), so a later one never replaces it. Throws
+     * when the contents cannot be moved, as the next index would clear them.
+     */
+    private fun setAside() {
         dir.markUnreadable(indexName, true)
-        File(folder, "$name.index.json.unreadable").replaceWith(text)
-        if (logFile.isFile) {
-            File(folder, "$name.log.unreadable").replaceWithCopyOf(logFile)
-        }
+        indexFile.keepUnreadable()
+        if (logFile.isFile) logFile.keepUnreadable()
         if (!contentDir.exists()) return
         val aside = generateSequence(0) { it + 1 }
             .map { File(folder, if (it == 0) "$name.unreadable" else "$name.unreadable.$it") }
             .first { !it.exists() }
-        contentDir.renameTo(aside)
+        if (!contentDir.renameTo(aside)) throw IOException("Could not set aside $contentDir")
     }
 
     private fun readContent(id: String): JsonElement? =

@@ -3,8 +3,10 @@ package com.aimdi.xtanative.store.published
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.store.StoreDir
+import java.io.File
 import java.io.IOException
 import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -81,5 +83,39 @@ class PublishedDocumentTest {
         offline.applyKept()
         assertNull(offline.refresh())
         assertEquals(mapOf("tiktok.aid" to "2000"), offline.published.value)
+    }
+
+    @Test
+    fun aDamagedCopyIsNoCopyAndTheFileIsReadAgain() = runBlocking {
+        val kept = File(dir.root, "published/repairs.json").apply { parentFile.mkdirs() }
+        listOf("""{"readAt":1,"body":"{\"form""", "", "\u0000\u00ff garbage", """{"readAt":"soon","body":7}""").forEach { damaged ->
+            kept.writeText(damaged)
+            val repairs = registry { XResponse(200, file("tiktok.aid" to "2000")) }
+            assertEquals(0, repairs.applyKept())
+            assertEquals(1, repairs.refresh())
+        }
+    }
+
+    @Test
+    fun aCopyThatCannotBeWrittenStillPutsTheFileInForce() = runBlocking {
+        // A folder where the copy goes: nothing can be written there, as on a full disk.
+        File(dir.root, "published/repairs.json/taken").apply { mkdirs() }
+        val repairs = registry { XResponse(200, file("tiktok.aid" to "2000")) }
+        assertEquals(0, repairs.applyKept())
+        assertEquals(1, repairs.refresh())
+        assertEquals(mapOf("tiktok.aid" to "2000"), repairs.published.value)
+    }
+
+    @Test
+    fun aCopyThatCannotBeOpenedIsNoCopy() = runBlocking {
+        registry { XResponse(200, file("tiktok.aid" to "2000")) }.refresh()
+        val kept = File(dir.root, "published/repairs.json")
+        Files.setPosixFilePermissions(kept.toPath(), PosixFilePermissions.fromString("---------"))
+        try {
+            if (kept.canRead()) return@runBlocking // run as root: nothing to test
+            assertEquals(0, registry { error("not asked") }.applyKept())
+        } finally {
+            Files.setPosixFilePermissions(kept.toPath(), PosixFilePermissions.fromString("rw-------"))
+        }
     }
 }

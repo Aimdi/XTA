@@ -3,6 +3,8 @@ package com.aimdi.xtanative.store.history
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.store.StoreDir
 import com.aimdi.xtanative.store.settings.PrefSection
+import java.io.IOException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
@@ -10,6 +12,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -65,43 +68,52 @@ object HistoryRules {
  * The posts and profiles opened, newest first, on this device only: one
  * file of the store (written owner-only, as every store file is), never
  * read by a backup or its WebDAV sync, and never sent anywhere. A file
- * that cannot be read is kept as `history.json.unreadable`, the history
- * starting afresh.
+ * that cannot be understood is first copied aside to
+ * `history.json.unreadable-<millis>`, the history starting afresh; one that
+ * cannot be opened at all reads as empty and is never written over.
  */
 class ViewHistory(private val dir: StoreDir) {
     private val file = dir.file(FILE)
     private val mutex = Mutex()
     private val current = MutableStateFlow<List<HistoryEntry>?>(null)
 
-    /** The history, read on first collection, then each change. */
+    /** The history, read on first collection, then each change; empty while the file cannot be opened. */
     val entries: Flow<List<HistoryEntry>> = flow {
-        load()
+        if (mutex.withLock { loaded() } == null) emit(emptyList())
         emitAll(current.filterNotNull())
     }
 
-    suspend fun load(): List<HistoryEntry> = mutex.withLock { loaded() }
+    /** The history; empty while the file cannot be opened, which the next call tries again. */
+    suspend fun load(): List<HistoryEntry> = mutex.withLock { loaded().orEmpty() }
 
-    suspend fun record(entry: HistoryEntry) = mutex.withLock { save(HistoryRules.recorded(loaded(), entry)) }
-
-    suspend fun remove(key: String) = mutex.withLock {
-        val all = loaded()
-        if (all.any { it.key == key }) save(all.filterNot { it.key == key })
+    /** Adds [entry]; nothing is written while the file cannot be opened. */
+    suspend fun record(entry: HistoryEntry) {
+        mutex.withLock { loaded()?.let { save(HistoryRules.recorded(it, entry)) } }
     }
 
-    /** Everything forgotten: the file goes too. */
+    suspend fun remove(key: String) {
+        mutex.withLock {
+            val all = loaded() ?: return@withLock
+            if (all.any { it.key == key }) save(all.filterNot { it.key == key })
+        }
+    }
+
+    /** Everything forgotten: the file goes too, and every copy set aside when it once could not be read, as they hold what was viewed. */
     suspend fun clear() = mutex.withLock {
         file.delete()
-        // And the copy set aside when it once could not be read: it holds what was viewed too.
-        dir.file("$FILE.unreadable").delete()
+        withContext(Dispatchers.IO) { dir.root.listFiles { f -> f.name.startsWith("$FILE.unreadable") }?.forEach { it.delete() } }
         current.value = emptyList()
     }
 
-    private suspend fun loaded(): List<HistoryEntry> {
+    /** The history; null while the file cannot be opened or its copy aside cannot be made, so nothing replaces it. */
+    private suspend fun loaded(): List<HistoryEntry>? {
         current.value?.let { return it }
-        val text = file.read()
-        val stored = text?.let(::decode)
-        if (text != null && stored == null) dir.file("$FILE.unreadable").write(text)
-        return (stored ?: emptyList()).also { current.value = it }
+        val stored = try {
+            file.read()?.let { text -> decode(text) ?: emptyList<HistoryEntry>().also { file.keepUnreadable() } }.orEmpty()
+        } catch (_: IOException) {
+            return null
+        }
+        return stored.also { current.value = it }
     }
 
     private suspend fun save(entries: List<HistoryEntry>) {

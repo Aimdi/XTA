@@ -565,4 +565,41 @@ class WebDavSyncTest {
             dir.deleteRecursively()
         }
     }
+
+    @Test
+    fun aDamagedSyncStateReadsAsNoSyncYetAndFieldsOfTheWrongKindAreLeftOut(): Unit = runBlocking {
+        val dir = Files.createTempDirectory("dav-state").toFile()
+        val file = File(dir, "sync/webdav-state.json").apply { parentFile.mkdirs() }
+        listOf("""{"autoSync":true,"lastSyncedHash":"ab""", "", "\u0000\u0001\u00fe", "[1,2]").forEach { damaged ->
+            file.writeText(damaged)
+            assertEquals(WebDavSyncState(), WebDavSyncStateStore(StoreDir(dir)).load())
+        }
+        file.writeText("""{"autoSync":"yes","lastSyncedHash":5,"lastBytes":"many","lastAction":"MERGED","history":[3,{"at":"t","action":"NEWER"},{"at":"t","action":"UPLOADED","bytes":"x"}],"newer":{}}""")
+        val read = WebDavSyncStateStore(StoreDir(dir)).load()
+        assertFalse(read.autoSync)
+        assertNull(read.lastSyncedHash)
+        assertNull(read.lastBytes)
+        assertEquals(WebDavSyncAction.MERGED, read.lastAction)
+        assertEquals(listOf(WebDavSyncLogEntry("t", WebDavSyncAction.UPLOADED)), read.history)
+        dir.deleteRecursively()
+    }
+
+    @Test
+    fun aSyncStateThatCannotBeOpenedIsNotWrittenOver(): Unit = runBlocking {
+        val dir = Files.createTempDirectory("dav-state").toFile()
+        WebDavSyncStateStore(StoreDir(dir)).update { it.copy(autoSync = true, lastSyncedHash = "kept") }
+        val file = File(dir, "sync/webdav-state.json")
+        val before = file.readText()
+        Files.setPosixFilePermissions(file.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString("---------"))
+        try {
+            if (file.canRead()) return@runBlocking // run as root: nothing to test
+            val shut = WebDavSyncStateStore(StoreDir(dir))
+            assertEquals(WebDavSyncState(), shut.load())
+            shut.update { it.copy(lastAction = WebDavSyncAction.FAILED) }
+        } finally {
+            Files.setPosixFilePermissions(file.toPath(), java.nio.file.attribute.PosixFilePermissions.fromString("rw-------"))
+        }
+        assertEquals(before, file.readText())
+        dir.deleteRecursively()
+    }
 }

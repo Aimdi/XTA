@@ -35,7 +35,8 @@ class PublishedDocument(
      * more, and keeps it. The body read; null when nothing new was: too soon,
      * no answer, an answer other than 200, or a body that is not the document
      * ([accepts]: a captive portal's page, say), which leaves the copy kept
-     * and is asked for again next time.
+     * and is asked for again next time. A copy that cannot be written (a full
+     * disk) still gives the body, in force for this run.
      */
     suspend fun refresh(accepts: (String) -> Boolean = { true }): String? {
         val now = clock()
@@ -48,13 +49,21 @@ class PublishedDocument(
             return null
         }
         if (response.code != 200 || !accepts(response.body)) return null
-        file.write(buildJsonObject { put("readAt", now); put("body", response.body) }.toString())
+        try {
+            file.write(buildJsonObject { put("readAt", now); put("body", response.body) }.toString())
+        } catch (_: IOException) {
+        }
         return response.body
     }
 
     private class Kept(val readAt: Long?, val body: String?)
 
-    private suspend fun stored(): Kept? = file.read()?.let(J::parse)?.let { Kept(it["readAt"].long, it["body"].string) }
+    /** The copy kept; null when there is none or it cannot be opened, as it is only a copy of what the network has. */
+    private suspend fun stored(): Kept? = try {
+        file.read()?.let(J::parse)?.let { Kept(it["readAt"].long, it["body"].string) }
+    } catch (_: IOException) {
+        null
+    }
 
     companion object {
         const val DAY_MILLIS = 24L * 60 * 60 * 1000

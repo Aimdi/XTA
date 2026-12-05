@@ -291,5 +291,46 @@ class BackupDocumentTest {
         assertEquals(emptyList(), kept.withEveryNetwork().ehHistory, "XTA writes every table")
     }
 
+    @Test
+    fun aBackupCutShortAnywhereNeverFailsToBeRead() {
+        listOf(full, resource("/backup/xta_network_groups.json").trim()).forEach { whole ->
+            (0 until whole.length).forEach { end ->
+                val read = runCatching { BackupDocument.parse(whole.take(end))?.encode() }
+                assertTrue(read.isSuccess, "cut at $end: ${read.exceptionOrNull()}")
+            }
+        }
+    }
+
+    @Test
+    fun aSectionOfTheWrongKindCarriesNothingAndTheRestRead() {
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(full) as kotlinx.serialization.json.JsonObject
+        val odd = listOf("7", "\"text\"", "true", "null", "{}", "[7,\"x\",null,[]]", "[{\"id\":5,\"name\":[1]}]")
+        root.keys.forEach { key ->
+            odd.forEach { value ->
+                val changed = kotlinx.serialization.json.JsonObject(root + (key to kotlinx.serialization.json.Json.parseToJsonElement(value))).toString()
+                val read = runCatching { BackupDocument.parse(changed) }
+                assertTrue(read.isSuccess, "$key as $value: ${read.exceptionOrNull()}")
+                assertNotNull(read.getOrNull()?.encode())
+            }
+        }
+        val damaged = BackupDocument.parse(full.replace("\"subscriptions\":[", "\"subscriptions\":[7,\"x\","))!!
+        assertEquals(BackupDocument.parse(full)!!.subscriptions, damaged.subscriptions, "a row of the wrong kind is skipped, the others read")
+    }
+
+    @Test
+    fun aNewerBuildsExtraKeysAndFieldsLeaveTheRestAsItWas() {
+        val newer = full.replaceFirst("{", """{"aSectionFromLater":[{"x":1}],""").replace("\"screen_name\":", "\"addedLater\":{\"a\":[1]},\"screen_name\":")
+        val read = BackupDocument.parse(newer)!!
+        assertEquals(BackupDocument.parse(full)!!.subscriptions, read.subscriptions)
+        assertEquals(BackupDocument.parse(full)!!.savedPosts, read.savedPosts)
+    }
+
+    @Test
+    fun anEmptyOrGarbageFileIsNoBackup() {
+        assertNull(BackupDocument.parse(""))
+        assertNull(BackupDocument.parse(String(ByteArray(512) { (it * 59).toByte() }, Charsets.ISO_8859_1)))
+        assertNull(BackupDocument.parse("[]"))
+    }
+
     private fun resource(path: String): String = checkNotNull(javaClass.getResource(path)) { path }.readText()
 }

@@ -47,7 +47,7 @@ class StoreFileTest {
     }
 
     @Test
-    fun theFirstTouchOfAFileClearsTheStagingAnEarlierCrashLeftBesideIt() = runBlocking {
+    fun theFirstTouchOfAFileClearsTheStagingAnEarlierCrashLeftBesideIt(): Unit = runBlocking {
         val folder = Files.createTempDirectory("swept").toFile()
         val hour = 60L * 60 * 1000
         fun staged(name: String, age: Long) = File(folder, name).apply { writeText("half"); setLastModified(System.currentTimeMillis() - age) }

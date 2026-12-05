@@ -386,9 +386,51 @@ class KeptPostsTest {
         val likes = likes()
         assertTrue(likes.likes().isEmpty())
         likes.like("2", "u2", content("2"))
-        assertEquals(newer, File(folder, "likes.index.json.unreadable").readText())
+        assertEquals(listOf(newer), asides("likes.index.json"))
         assertEquals(content("1").toString(), File(folder, "likes.unreadable/1.json").readText(), "its contents are not cleared away")
         assertEquals(listOf("2"), likes().likes().map { it.id })
+    }
+
+    /** The copies of [name] set aside, oldest first. */
+    private fun asides(name: String): List<String> =
+        folder.listFiles { f -> f.name.startsWith("$name.unreadable-") }.orEmpty().sortedBy { it.name.substringAfterLast('-').toLong() }.map { it.readText() }
+
+    @Test
+    fun aSecondDamagedIndexNeverReplacesTheCopyOfTheFirst() = runBlocking {
+        val first = likes()
+        (1..3).forEach { first.like("$it", "u$it", content("$it")) }
+        first.replace(first.likes())
+        val index = File(folder, "likes.index.json")
+        val library = index.readText()
+        index.writeText(library.take(library.length / 2))
+
+        val afterCrash = likes()
+        assertTrue(afterCrash.likes().isEmpty())
+        afterCrash.like("4", "u4", content("4"))
+        index.writeText("")
+
+        assertTrue(likes().likes().isEmpty(), "an empty index reads as none, and is set aside too")
+        assertEquals(listOf(library.take(library.length / 2), ""), asides("likes.index.json"), "each damaged index has a copy of its own")
+        assertTrue(File(folder, "likes.unreadable").isDirectory && File(folder, "likes.unreadable.1").isDirectory, "and so do their contents")
+        assertEquals(content("1").toString(), File(folder, "likes.unreadable/1.json").readText())
+    }
+
+    @Test
+    fun anIndexOfGarbageOrWrongTypesLosesNothingItHeld() = runBlocking {
+        val first = likes()
+        first.like("1", "u1", content("1"))
+        first.replace(first.likes())
+        val index = File(folder, "likes.index.json")
+        index.writeBytes(ByteArray(512) { (it * 37 % 256).toByte() })
+        assertTrue(likes().likes().isEmpty())
+        assertEquals(1, asides("likes.index.json").size)
+
+        val second = likes()
+        second.like("2", "u2", content("2"))
+        second.replace(second.likes())
+        val rows = index.readText()
+        index.writeText(rows.replace("\"posts\":[", "\"posts\":[7,\"x\",{\"id\":5},null,"))
+        assertEquals(listOf("2"), likes().likes().map { it.id }, "a row of the wrong kind is skipped, the others read")
     }
 
     @Test
@@ -405,8 +447,8 @@ class KeptPostsTest {
         val store = likes()
         assertTrue(store.likes().isEmpty())
         assertTrue("saved/likes.index.json" in dir.unreadable.value)
-        assertEquals("""{"v":99}""", File(folder, "likes.index.json.unreadable").readText())
-        assertEquals(walText, File(folder, "likes.log.unreadable").readText())
+        assertEquals(listOf("""{"v":99}"""), asides("likes.index.json"))
+        assertEquals(listOf(walText), asides("likes.log"))
         assertFalse(walFile.exists())
 
         store.like("3", "u3", content("3"))

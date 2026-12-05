@@ -88,7 +88,8 @@ class SavedStoreTest {
         val saved = store()
         assertTrue(saved.library().posts.isEmpty())
         saved.file("1", null, null)
-        assertEquals("{broken", File(dir.root, "saved/library.json.unreadable").readText())
+        val aside = File(dir.root, "saved").listFiles { f -> f.name.startsWith("library.json.unreadable-") }.orEmpty().single()
+        assertEquals("{broken", aside.readText())
         assertEquals(listOf("1"), store().library().posts.map { it.id }, "and what is saved after it is on the disk")
     }
 
