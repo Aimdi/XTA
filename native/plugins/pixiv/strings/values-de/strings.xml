@@ -508,4 +508,6 @@
     <string name="swipe_works_description_desktop">Seitlich scrollen, um zum nächsten Werk der Liste zu gelangen. Bei Werken mit mehreren Seiten über die erste oder letzte Seite hinaus weiterscrollen.</string>
     <string name="reader_right_to_left_description_desktop">Manga-Seiten blättern japanisch um: Die nächste Seite kommt von links, und ← geht weiter</string>
     <string name="save_to_folder">In Ordner speichern…</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
 </resources>

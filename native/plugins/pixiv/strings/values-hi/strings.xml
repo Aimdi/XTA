@@ -508,4 +508,6 @@
     <string name="swipe_works_description_desktop">सूची की अगली कृति तक बगल में स्क्रॉल करें। कई पेज वाली कृतियों में पहले या आख़िरी पेज के आगे भी स्क्रॉल करते रहें।</string>
     <string name="reader_right_to_left_description_desktop">मांगा के पेज जापानी ढंग से पलटते हैं: अगला पेज बाईं ओर से आता है, और ← आगे ले जाता है</string>
     <string name="save_to_folder">फ़ोल्डर में सहेजें…</string>
+    <string name="move_up">ऊपर ले जाएँ</string>
+    <string name="move_down">नीचे ले जाएँ</string>
 </resources>

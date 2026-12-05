@@ -508,4 +508,6 @@
     <string name="swipe_works_description_desktop">横にスクロールしてリストの次の作品へ。複数ページの作品では、最初または最後のページを越えてスクロールします。</string>
     <string name="reader_right_to_left_description_desktop">マンガのページを日本式にめくります。次のページは左から現れ、← で進みます</string>
     <string name="save_to_folder">フォルダーに保存…</string>
+    <string name="move_up">上へ移動</string>
+    <string name="move_down">下へ移動</string>
 </resources>

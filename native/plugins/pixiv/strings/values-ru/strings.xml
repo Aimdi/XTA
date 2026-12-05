@@ -508,4 +508,6 @@
     <string name="swipe_works_description_desktop">Прокручивайте вбок к следующей работе в списке. В работах с несколькими страницами продолжайте прокрутку за первую или последнюю страницу.</string>
     <string name="reader_right_to_left_description_desktop">Страницы манги листаются по-японски: следующая страница появляется слева, и ← ведёт дальше</string>
     <string name="save_to_folder">Сохранить в папку…</string>
+    <string name="move_up">Переместить вверх</string>
+    <string name="move_down">Переместить вниз</string>
 </resources>

@@ -103,8 +103,8 @@ private fun FavoriteTagList(tags: List<PixivTag>, editing: Boolean) {
                 trailingContent = if (!editing) null else {
                     {
                         Row {
-                            IconButton(onClick = { runtime.settings.update { PixivFavoriteTags.moved(it, index, index - 1) } }, enabled = index > 0) { Icon(Icons.Filled.KeyboardArrowUp, null) }
-                            IconButton(onClick = { runtime.settings.update { PixivFavoriteTags.moved(it, index, index + 1) } }, enabled = index < tags.lastIndex) { Icon(Icons.Filled.KeyboardArrowDown, null) }
+                            IconButton(onClick = { runtime.settings.update { PixivFavoriteTags.moved(it, index, index - 1) } }, enabled = index > 0) { Icon(Icons.Filled.KeyboardArrowUp, pluginString(Strings.move_up)) }
+                            IconButton(onClick = { runtime.settings.update { PixivFavoriteTags.moved(it, index, index + 1) } }, enabled = index < tags.lastIndex) { Icon(Icons.Filled.KeyboardArrowDown, pluginString(Strings.move_down)) }
                             IconTip(pluginString(Strings.search_favorite_remove)) { IconButton(onClick = {
                                 val remove = Strings.search_favorite_remove.get(language)
                                 sheets.ask.ask(remove, remove) { runtime.settings.update { PixivFavoriteTags.removed(it, tag.name) } }

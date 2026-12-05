@@ -508,4 +508,6 @@
     <string name="swipe_works_description_desktop">Scorri di lato fino all’opera successiva della lista. Nelle opere con più pagine, continua oltre la prima o l’ultima pagina.</string>
     <string name="reader_right_to_left_description_desktop">Le pagine dei manga si girano alla giapponese: la successiva arriva da sinistra e ← va avanti</string>
     <string name="save_to_folder">Salva in una cartella…</string>
+    <string name="move_up">Sposta su</string>
+    <string name="move_down">Sposta giù</string>
 </resources>

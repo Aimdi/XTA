@@ -508,4 +508,6 @@
     <string name="swipe_works_description_desktop">Gulir ke samping ke karya berikutnya dalam daftar. Pada karya dengan beberapa halaman, terus gulir melewati halaman pertama atau terakhir.</string>
     <string name="reader_right_to_left_description_desktop">Halaman manga dibalik cara Jepang: halaman berikutnya datang dari kiri, dan ← maju</string>
     <string name="save_to_folder">Simpan ke folder…</string>
+    <string name="move_up">Pindah ke atas</string>
+    <string name="move_down">Pindah ke bawah</string>
 </resources>

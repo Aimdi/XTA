@@ -508,4 +508,6 @@
     <string name="swipe_works_description_desktop">Listedeki sonraki esere geçmek için yana kaydırın. Çok sayfalı eserlerde ilk veya son sayfanın ötesine kaydırmayı sürdürün.</string>
     <string name="reader_right_to_left_description_desktop">Manga sayfaları Japon usulü çevrilir: sonraki sayfa soldan gelir ve ← ileri gider</string>
     <string name="save_to_folder">Klasöre kaydet…</string>
+    <string name="move_up">Yukarı taşı</string>
+    <string name="move_down">Aşağı taşı</string>
 </resources>

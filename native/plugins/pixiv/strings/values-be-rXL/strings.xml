@@ -508,4 +508,6 @@
     <string name="swipe_works_description_desktop">Prakručvajcie ŭbok da nastupnaj pracy ŭ spisie. U pracach z niekalkimi staronkami praciahvajcie prakručvać za pieršuju abo apošniuju staronku.</string>
     <string name="reader_right_to_left_description_desktop">Staronki manhi hartajucca pa-japonsku: nastupnaja staronka zjaŭlajecca źleva, i ← viadzie dalej</string>
     <string name="save_to_folder">Zachavać u tečku...</string>
+    <string name="move_up">Pieramiascić vyšej</string>
+    <string name="move_down">Pieramiascić nižej</string>
 </resources>
