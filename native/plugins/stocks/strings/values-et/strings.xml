@@ -95,4 +95,6 @@
     <string name="prices_under_posts">Näita hindu postituste all</string>
     <string name="removed_from_watchlist">Eemaldatud watchlistist</string>
     <string name="undo">Võta tagasi</string>
+    <string name="move_up">Liiguta üles</string>
+    <string name="move_down">Liiguta alla</string>
 </resources>

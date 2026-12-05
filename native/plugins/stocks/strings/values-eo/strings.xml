@@ -95,4 +95,6 @@
     <string name="prices_under_posts">Montri prezojn sub afiŝoj</string>
     <string name="removed_from_watchlist">Forigita el watchlist</string>
     <string name="undo">Malfari</string>
+    <string name="move_up">Movi supren</string>
+    <string name="move_down">Movi malsupren</string>
 </resources>

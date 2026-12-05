@@ -32,6 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +47,7 @@ import com.aimdi.xtanative.networks.stocks.TickerInstrument
 import com.aimdi.xtanative.networks.stocks.TickerQuote
 import com.aimdi.xtanative.networks.stocks.TickerQuotes
 import com.aimdi.xtanative.networks.stocks.WatchlistEntries
+import com.aimdi.xtanative.networks.stocks.WatchlistRows
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
@@ -78,6 +81,8 @@ internal fun StocksWatchlistList(
     val drag = rememberRowDrag(list)
     val symbols = entries.ids
     val keys: List<Any> = symbols
+    val upLabel = pluginString(Strings.move_up)
+    val downLabel = pluginString(Strings.move_down)
     ScrollsToTop(list, frame.toTop)
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = onRefresh, modifier = Modifier.fillMaxSize()) {
         PluginReadingColumn(frame.padding, list) { column -> LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = column) {
@@ -101,7 +106,12 @@ internal fun StocksWatchlistList(
                             )
                         },
                 ) {
-                    WatchlistRow(app, symbol, entries, tickers, quotes[symbol], symbol in failed, onRetry)
+                    // A screen reader moves the row a place with Move up and Move down, as a drag would.
+                    val from = symbols.indexOf(symbol)
+                    val moves = listOf(true, false).mapNotNull { up ->
+                        WatchlistRows.step(symbols.size, from, up)?.let { to -> CustomAccessibilityAction(if (up) upLabel else downLabel) { app.launch { app.watchlist.reorder(from, to) }; true } }
+                    }
+                    WatchlistRow(app, symbol, entries, tickers, quotes[symbol], symbol in failed, onRetry, Modifier.semantics { customActions = moves })
                     Hairline()
                 }
             }
@@ -111,7 +121,7 @@ internal fun StocksWatchlistList(
 }
 
 @Composable
-private fun WatchlistRow(app: StocksApp, symbol: String, entries: WatchlistEntries, tickers: TickerQuotes, quote: TickerQuote?, failed: Boolean, onRetry: (String) -> Unit) {
+private fun WatchlistRow(app: StocksApp, symbol: String, entries: WatchlistEntries, tickers: TickerQuotes, quote: TickerQuote?, failed: Boolean, onRetry: (String) -> Unit, spoken: Modifier) {
     val asset = entries.assets[symbol]
     val key = symbol.uppercase()
     val reading = tickers.picks[key] ?: TickerInstrument.AUTO
@@ -133,6 +143,7 @@ private fun WatchlistRow(app: StocksApp, symbol: String, entries: WatchlistEntri
         onRetry = { onRetry(symbol) },
         warning = if (readings == null) null else pluginString(Strings.two_readings),
         choices = choices,
+        spoken = spoken,
     )
 }
 

@@ -72,6 +72,7 @@ import com.aimdi.xtanative.ui.home.rememberRetappedList
 import com.aimdi.xtanative.ui.home.rememberRowKeyMoves
 import com.aimdi.xtanative.ui.home.rowMovedByKeys
 import org.jetbrains.compose.resources.stringResource
+import com.aimdi.xtanative.ui.home.rowMovedBySpokenActions
 
 /** What a row of the people list can be asked. */
 class PeopleActions(
@@ -165,7 +166,7 @@ private fun PeopleList(state: SubscriptionsUi, actions: PeopleActions, contentPa
                     .let { if (dragged) it.background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp)) else it }
                     .then(reorder),
             ) {
-                SubscriptionRowView(row, actions)
+                SubscriptionRowView(row, actions, Modifier.rowMovedBySpokenActions(moves, key, if (state.canDragPeople) RowSteps.ways(keys, key) else emptyList()))
             }
         }
     } }
@@ -177,7 +178,7 @@ private fun PeopleList(state: SubscriptionsUi, actions: PeopleActions, contentPa
  * Add to group beside a search's and a plugin account's menu, and its menu.
  */
 @Composable
-private fun SubscriptionRowView(row: SubscriptionRow, actions: PeopleActions) {
+private fun SubscriptionRowView(row: SubscriptionRow, actions: PeopleActions, spoken: Modifier) {
     var menu by remember { mutableStateOf(false) }
     var capping by remember { mutableStateOf(false) }
     Row(
@@ -186,6 +187,7 @@ private fun SubscriptionRowView(row: SubscriptionRow, actions: PeopleActions) {
             .heightIn(min = 64.dp)
             .clip(RoundedCornerShape(12.dp))
             .clickable(role = Role.Button) { actions.open(row) }
+            .then(spoken)
             .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

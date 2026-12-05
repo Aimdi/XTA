@@ -93,4 +93,6 @@
     <string name="prices_under_posts">Tampilkan harga di bawah postingan</string>
     <string name="removed_from_watchlist">Dihapus dari watchlist</string>
     <string name="undo">Urungkan</string>
+    <string name="move_up">Pindah ke atas</string>
+    <string name="move_down">Pindah ke bawah</string>
 </resources>

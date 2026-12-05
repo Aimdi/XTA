@@ -32,6 +32,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -59,6 +60,7 @@ import com.aimdi.xtanative.ui.home.dragSlot
 import com.aimdi.xtanative.ui.home.rememberRowKeyMoves
 import com.aimdi.xtanative.ui.home.rememberSlotDrag
 import com.aimdi.xtanative.ui.home.rowMovedByKeys
+import com.aimdi.xtanative.ui.home.rowMovedBySpokenActions
 import com.aimdi.xtanative.ui.home.slotDragHandle
 import com.aimdi.xtanative.ui.home.slotViewport
 import com.aimdi.xtanative.ui.home.verticalScrollByKeys
@@ -112,12 +114,12 @@ fun SavedFoldersScreen(onBack: () -> Unit) {
                         graph.settings.update { now -> FolderRow.stepped(loaded, now[SavedPrefs.tabOrder], token, up)?.let { now.with(SavedPrefs.tabOrder, it) } ?: now }
                     }
                 },
-            ) { row, handle ->
+            ) { row, handle, spoken ->
                 when (row) {
-                    is FolderRow.BuiltIn -> BuiltInRow(row, row.shown?.let { prefs[it] }, handle) { shown ->
+                    is FolderRow.BuiltIn -> BuiltInRow(row, row.shown?.let { prefs[it] }, handle, spoken) { shown ->
                         row.shown?.let { pref -> graph.keep { graph.settings.set(pref, shown) } }
                     }
-                    is FolderRow.Folder -> FolderRowView(row, handle, onRename = { editing = row.folder }, onDelete = { deleting = row.folder })
+                    is FolderRow.Folder -> FolderRowView(row, handle, spoken, onRename = { editing = row.folder }, onDelete = { deleting = row.folder })
                 }
             }
         }
@@ -140,10 +142,16 @@ fun SavedFoldersScreen(onBack: () -> Unit) {
     }
 }
 
-/** A built-in tab: not deletable, but [shown] or hidden in Saved's strip; Notes ([shown] null) always shows. */
+/**
+ * A built-in tab: not deletable, but [shown] or hidden in Saved's strip; Notes ([shown] null) always shows.
+ * A screen reader speaks its name as one stop carrying its [spoken] moves, Show or Hide a stop of its own.
+ */
 @Composable
-private fun BuiltInRow(row: FolderRow.BuiltIn, shown: Boolean?, handle: @Composable () -> Unit, onShown: (Boolean) -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 24.dp, end = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun BuiltInRow(row: FolderRow.BuiltIn, shown: Boolean?, handle: @Composable () -> Unit, spoken: Modifier, onShown: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).semantics(mergeDescendants = true) {}.then(spoken).padding(start = 24.dp, end = 16.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Text(builtInLabel(row.token), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
         if (shown != null) {
             IconTip(stringResource(if (shown) Res.string.saved_hide else Res.string.saved_show)) { IconButton(onClick = { onShown(!shown) }) {
@@ -166,9 +174,9 @@ private fun builtInLabel(token: String): String = when (token) {
 }
 
 @Composable
-private fun FolderRowView(row: FolderRow.Folder, handle: @Composable () -> Unit, onRename: () -> Unit, onDelete: () -> Unit) {
+private fun FolderRowView(row: FolderRow.Folder, handle: @Composable () -> Unit, spoken: Modifier, onRename: () -> Unit, onDelete: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onRename).padding(start = 24.dp, end = 16.dp),
+        Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable(role = Role.Button, onClick = onRename).then(spoken).padding(start = 24.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
@@ -184,6 +192,8 @@ private fun FolderRowView(row: FolderRow.Folder, handle: @Composable () -> Unit,
  * [rows] that a drag on a row's handle moves among the others, the row
  * following the finger and the others making way: [onMoved] hears where it
  * was let go. The list is short (the tabs of Saved), so it is one column.
+ * Each [row] puts the Move up and Move down a screen reader offers
+ * ([rowMovedBySpokenActions]) on its spoken node; [onStep] moves it, as Alt+↑ and Alt+↓ do.
  */
 @Composable
 private fun ReorderableRows(
@@ -191,7 +201,7 @@ private fun ReorderableRows(
     modifier: Modifier,
     onMoved: (from: Int, to: Int) -> Unit,
     onStep: (token: String, up: Boolean) -> Unit,
-    row: @Composable (FolderRow, handle: @Composable () -> Unit) -> Unit,
+    row: @Composable (FolderRow, handle: @Composable () -> Unit, spoken: Modifier) -> Unit,
 ) {
     val current by rememberUpdatedState(rows)
     val step by rememberUpdatedState(onStep)
@@ -211,13 +221,13 @@ private fun ReorderableRows(
                     .background(MaterialTheme.colorScheme.background),
             ) {
                 Column {
-                    row(item) {
+                    row(item, {
                         Icon(
                             SavedIcons.DragHandle,
                             contentDescription = null,
                             modifier = Modifier.padding(horizontal = 8.dp).slotDragHandle(slots, item.token, tokens, mouseOnly = false, onMoved = onMoved),
                         )
-                    }
+                    }, Modifier.rowMovedBySpokenActions(moves, item.token, RowSteps.ways(tokens, item.token)))
                     Hairline()
                 }
             }

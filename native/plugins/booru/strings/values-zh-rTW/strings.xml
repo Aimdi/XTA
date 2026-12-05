@@ -196,4 +196,6 @@
     <string name="in_home_feed">顯示在主時間軸中</string>
     <string name="in_home_feed_description">將已追蹤標籤的貼文混入「追蹤中」和「為你推薦」</string>
     <string name="save_to_folder">儲存到資料夾…</string>
+    <string name="move_up">上移</string>
+    <string name="move_down">下移</string>
 </resources>

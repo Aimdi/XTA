@@ -99,4 +99,6 @@
     <string name="prices_under_posts">Pakazvać ceny pad dopisami</string>
     <string name="removed_from_watchlist">Prybrana z votčlista</string>
     <string name="undo">Admianić</string>
+    <string name="move_up">Pieramiascić vyšej</string>
+    <string name="move_down">Pieramiascić nižej</string>
 </resources>

@@ -93,4 +93,6 @@
     <string name="prices_under_posts">게시물 아래에 가격 표시</string>
     <string name="removed_from_watchlist">워치리스트에서 제거했습니다</string>
     <string name="undo">실행 취소</string>
+    <string name="move_up">위로 이동</string>
+    <string name="move_down">아래로 이동</string>
 </resources>

@@ -201,4 +201,6 @@
     <string name="in_home_feed">Show in the home timeline</string>
     <string name="in_home_feed_description">Mixes posts from followed tags into Following and For you</string>
     <string name="save_to_folder">Save to folder…</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
 </resources>

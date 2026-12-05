@@ -202,4 +202,6 @@
     <string name="in_home_feed">Паказваць у галоўнай стужцы</string>
     <string name="in_home_feed_description">Дадае запісы з тэгаў, на якія вы падпісаны, у «Падпіскі» і «Для вас»</string>
     <string name="save_to_folder">Захаваць у тэчку…</string>
+    <string name="move_up">Перамясціць вышэй</string>
+    <string name="move_down">Перамясціць ніжэй</string>
 </resources>

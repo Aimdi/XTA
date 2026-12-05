@@ -50,7 +50,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -192,15 +195,23 @@ internal fun PromptSection(app: BooruApp, settings: Settings) {
     }
 }
 
-/** The kinds as rows, each with a handle that drags it among the others and a switch. */
+/**
+ * The kinds as rows, each with a handle that drags it among the others and a
+ * switch; a screen reader moves one with the row's Move up and Move down.
+ */
 @Composable
 private fun PromptKinds(kinds: List<PromptKind>, onMove: (List<PromptKind>) -> Unit, onToggle: (PromptKind, Boolean) -> Unit) {
     var order by remember(kinds) { mutableStateOf(kinds) }
     var dragged by remember { mutableStateOf<Int?>(null) }
     var offset by remember { mutableFloatStateOf(0f) }
     val row = with(LocalDensity.current) { ROW_HEIGHT.toPx() }
+    val upLabel = pluginString(Strings.move_up)
+    val downLabel = pluginString(Strings.move_down)
     Column(Modifier.fillMaxWidth()) {
         order.forEachIndexed { index, kind ->
+            val moves = listOf(true, false).mapNotNull { up ->
+                BooruPrompt.stepped(order, index, up)?.let { next -> CustomAccessibilityAction(if (up) upLabel else downLabel) { onMove(next); true } }
+            }
             key(kind.category) {
                 Row(
                     Modifier.fillMaxWidth().height(ROW_HEIGHT).zIndex(if (dragged == index) 1f else 0f)
@@ -230,7 +241,8 @@ private fun PromptKinds(kinds: List<PromptKind>, onMove: (List<PromptKind>) -> U
                         },
                     )
                     Row(
-                        Modifier.weight(1f).fillMaxHeight().toggleable(value = kind.included, role = Role.Switch) { onToggle(kind, it) },
+                        Modifier.weight(1f).fillMaxHeight().toggleable(value = kind.included, role = Role.Switch) { onToggle(kind, it) }
+                            .semantics { customActions = moves },
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(kindLabel(kind.category), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

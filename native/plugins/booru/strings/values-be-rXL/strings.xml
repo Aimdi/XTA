@@ -202,4 +202,6 @@
     <string name="in_home_feed">Pakazvać u hałoŭnaj stužcy</string>
     <string name="in_home_feed_description">Dadaje zapisy z tehaŭ, na jakija vy padpisany, u «Padpiski» i «Dla vas»</string>
     <string name="save_to_folder">Zachavać u tečku...</string>
+    <string name="move_up">Pieramiascić vyšej</string>
+    <string name="move_down">Pieramiascić nižej</string>
 </resources>

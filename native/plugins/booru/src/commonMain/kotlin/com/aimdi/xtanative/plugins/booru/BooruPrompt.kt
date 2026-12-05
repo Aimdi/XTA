@@ -44,6 +44,15 @@ internal object BooruPrompt {
         return kinds.toMutableList().apply { add(to, removeAt(from)) }
     }
 
+    /**
+     * [kinds] with the one at [from] a place up or down, as a screen reader's
+     * Move up and Move down move it; null at an end, where neither is offered.
+     */
+    fun stepped(kinds: List<PromptKind>, from: Int, up: Boolean): List<PromptKind>? {
+        val to = if (up) from - 1 else from + 1
+        return if (from in kinds.indices && to in kinds.indices) moved(kinds, from, to) else null
+    }
+
     fun toggled(kinds: List<PromptKind>, category: BooruTagCategory, included: Boolean): List<PromptKind> =
         kinds.map { if (it.category == category) it.copy(included = included) else it }
 

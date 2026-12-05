@@ -198,4 +198,6 @@
     <string name="in_home_feed">Weergeven in de hoofdtijdlijn</string>
     <string name="in_home_feed_description">Mengt berichten van gevolgde tags in Volgend en Voor jou</string>
     <string name="save_to_folder">Opslaan in map…</string>
+    <string name="move_up">Omhoog</string>
+    <string name="move_down">Omlaag</string>
 </resources>

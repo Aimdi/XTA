@@ -91,6 +91,7 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import com.aimdi.xtanative.ui.settings.isDesktop
 import com.aimdi.xtanative.ui.common.EmptyState
+import com.aimdi.xtanative.ui.home.rowMovedBySpokenActions
 
 /** Each level of nesting moves a list row this far in. */
 private val NEST_INDENT = 20.dp
@@ -387,6 +388,7 @@ private fun GroupsList(
                         tile = tile,
                         actions = menu(tile),
                         onDiscover = onDiscover?.let { { it(tile.id) } },
+                        spoken = Modifier.rowMovedBySpokenActions(moves, key, if (state.canDragGroups) GroupBoardModel.keyWays(state.board, keys.indexOf(key)) else emptyList()),
                         handle = if (!state.canDragGroups) {
                             null
                         } else {
@@ -411,7 +413,7 @@ private fun GroupsList(
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun GroupListRow(tile: GroupTile, actions: GroupMenuActions, onDiscover: (() -> Unit)?, handle: Modifier?) {
+private fun GroupListRow(tile: GroupTile, actions: GroupMenuActions, onDiscover: (() -> Unit)?, handle: Modifier?, spoken: Modifier) {
     val group = tile.group
     var menu by remember { mutableStateOf(false) }
     if (menu) GroupMenu(group, actions) { menu = false }
@@ -425,6 +427,7 @@ private fun GroupListRow(tile: GroupTile, actions: GroupMenuActions, onDiscover:
             // A right-click opens the group's menu at the pointer, as a desktop opens a thing's menu.
             .onSecondaryClick { menu = true }
             .combinedClickable(onClick = actions.open, onLongClick = actions.edit)
+            .then(spoken)
             .padding(start = 16.dp + NEST_INDENT * tile.depth, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -196,4 +196,6 @@
     <string name="in_home_feed">显示在主页时间线</string>
     <string name="in_home_feed_description">将已关注标签的帖子混入「正在关注」和「为你推荐」</string>
     <string name="save_to_folder">保存到文件夹…</string>
+    <string name="move_up">上移</string>
+    <string name="move_down">下移</string>
 </resources>

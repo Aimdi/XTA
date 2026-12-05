@@ -127,6 +127,9 @@ object GroupBoardModel {
         return RowSteps.target(from, up, part)
     }
 
+    /** The ways the row at [from] can move a place as [keyStep] takes it, up (true) then down (false), as a screen reader offers them. */
+    fun keyWays(sections: GroupSections, from: Int): List<Boolean> = listOf(true, false).filter { up -> keyStep(sections, from, up) != null }
+
     /**
      * [session] with group [id] a place up or down in the list in the
      * reader's own order (Alt+↑, Alt+↓), found where it is in [session] as it

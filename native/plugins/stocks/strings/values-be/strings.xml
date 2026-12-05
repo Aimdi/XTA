@@ -99,4 +99,6 @@
     <string name="prices_under_posts">Паказваць цэны пад допісамі</string>
     <string name="removed_from_watchlist">Прыбрана з вотчліста</string>
     <string name="undo">Адмяніць</string>
+    <string name="move_up">Перамясціць вышэй</string>
+    <string name="move_down">Перамясціць ніжэй</string>
 </resources>

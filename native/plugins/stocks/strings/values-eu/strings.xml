@@ -95,4 +95,6 @@
     <string name="prices_under_posts">Erakutsi prezioak argitalpenen azpian</string>
     <string name="removed_from_watchlist">Watchlistetik kendu da</string>
     <string name="undo">Desegin</string>
+    <string name="move_up">Eraman gora</string>
+    <string name="move_down">Eraman behera</string>
 </resources>

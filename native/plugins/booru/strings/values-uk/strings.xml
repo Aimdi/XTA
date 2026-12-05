@@ -202,4 +202,6 @@
     <string name="in_home_feed">Показувати в головній стрічці</string>
     <string name="in_home_feed_description">Додає дописи з тегів, на які ви підписані, у «Підписки» та «Для вас»</string>
     <string name="save_to_folder">Зберегти в теку…</string>
+    <string name="move_up">Перемістити вгору</string>
+    <string name="move_down">Перемістити вниз</string>
 </resources>

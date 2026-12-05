@@ -200,4 +200,6 @@
     <string name="in_home_feed">Mostra a la cronologia principal</string>
     <string name="in_home_feed_description">Barreja les publicacions de les etiquetes que segueixes a «Seguint» i «Per a tu»</string>
     <string name="save_to_folder">Desa a una carpeta…</string>
+    <string name="move_up">Mou amunt</string>
+    <string name="move_down">Mou avall</string>
 </resources>

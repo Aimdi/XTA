@@ -29,6 +29,18 @@ class RowStepsTest {
     }
 
     @Test
+    fun aScreenReaderIsOfferedOnlyTheWaysARowCanGo() {
+        assertEquals(listOf(true, false), RowSteps.ways(2, 0..4))
+        assertEquals(listOf(false), RowSteps.ways(0, 0..4), "the first row offers only Move down")
+        assertEquals(listOf(true), RowSteps.ways(4, 0..4), "the last only Move up")
+        assertEquals(emptyList(), RowSteps.ways(0, 0..0), "a list of one, neither")
+        assertEquals(emptyList(), RowSteps.ways(-1, 0..3), "a row no longer there")
+        assertEquals(listOf(true), RowSteps.ways(listOf("a", "b", "c"), "c"))
+        assertEquals(listOf(true, false), RowSteps.ways(listOf("a", "b", "c"), "b"))
+        assertEquals(emptyList(), RowSteps.ways(listOf("a", "b"), "x"))
+    }
+
+    @Test
     fun aHeldKeyMovesTheSameRowAlong() {
         // Each step is found by key in the list as the one before left it, as a key repeat finds it.
         var rows = listOf("a", "b", "c", "d")

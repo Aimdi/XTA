@@ -198,4 +198,6 @@
     <string name="in_home_feed">Montri en la hejma tempolinio</string>
     <string name="in_home_feed_description">Miksas afiŝojn el la sekvataj etikedoj en «Sekvataj» kaj «Por vi»</string>
     <string name="save_to_folder">Konservi en dosierujo…</string>
+    <string name="move_up">Movi supren</string>
+    <string name="move_down">Movi malsupren</string>
 </resources>

@@ -198,4 +198,6 @@
     <string name="in_home_feed">Näita avalehe voos</string>
     <string name="in_home_feed_description">Lisab jälgitavate siltide postitused voogudesse „Jälgitavad“ ja „Sulle“</string>
     <string name="save_to_folder">Salvesta kausta…</string>
+    <string name="move_up">Liiguta üles</string>
+    <string name="move_down">Liiguta alla</string>
 </resources>

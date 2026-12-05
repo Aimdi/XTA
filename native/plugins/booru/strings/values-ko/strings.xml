@@ -196,4 +196,6 @@
     <string name="in_home_feed">홈 타임라인에 표시</string>
     <string name="in_home_feed_description">팔로우한 태그의 게시물을 팔로잉과 추천에 함께 표시합니다</string>
     <string name="save_to_folder">폴더에 저장…</string>
+    <string name="move_up">위로 이동</string>
+    <string name="move_down">아래로 이동</string>
 </resources>

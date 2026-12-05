@@ -95,4 +95,6 @@
     <string name="prices_under_posts">Kurse unter Beiträgen anzeigen</string>
     <string name="removed_from_watchlist">Von der Watchlist entfernt</string>
     <string name="undo">Rückgängig</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
 </resources>

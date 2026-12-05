@@ -93,4 +93,6 @@
     <string name="prices_under_posts">投稿の下に価格を表示</string>
     <string name="removed_from_watchlist">ウォッチリストから削除しました</string>
     <string name="undo">元に戻す</string>
+    <string name="move_up">上へ移動</string>
+    <string name="move_down">下へ移動</string>
 </resources>

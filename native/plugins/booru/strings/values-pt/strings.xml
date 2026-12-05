@@ -200,4 +200,6 @@
     <string name="in_home_feed">Mostrar na cronologia principal</string>
     <string name="in_home_feed_description">Mistura as publicações das etiquetas que segue em «A seguir» e «Para si»</string>
     <string name="save_to_folder">Guardar numa pasta…</string>
+    <string name="move_up">Mover para cima</string>
+    <string name="move_down">Mover para baixo</string>
 </resources>

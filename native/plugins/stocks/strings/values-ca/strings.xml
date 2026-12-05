@@ -97,4 +97,6 @@
     <string name="prices_under_posts">Mostra els preus sota les publicacions</string>
     <string name="removed_from_watchlist">S’ha tret de la watchlist</string>
     <string name="undo">Desfés</string>
+    <string name="move_up">Mou amunt</string>
+    <string name="move_down">Mou avall</string>
 </resources>

@@ -62,6 +62,16 @@ object WatchlistRows {
         next.add(to.coerceIn(0, next.size), row)
         return next
     }
+
+    /**
+     * Where a screen reader's Move up or Move down takes the row at [from]
+     * among [count]: a place up or down, for [moved]; null at an end, where
+     * that way is not offered.
+     */
+    fun step(count: Int, from: Int, up: Boolean): Int? {
+        val to = if (up) from - 1 else from + 1
+        return to.takeIf { from in 0 until count && it in 0 until count }
+    }
 }
 
 /** A row taken off the watchlist and its place among the rows, so Undo puts it back there. */

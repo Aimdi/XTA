@@ -108,7 +108,7 @@ internal fun StripSheet(
                 val network = byId[key] ?: return@items
                 val dragged = drag.key == key
                 Box(Modifier.rowMovedByKeys(moves, key).graphicsLayer { translationY = if (dragged) drag.offset else 0f }.let { if (dragged) it.background(MaterialTheme.colorScheme.surfaceContainerHigh) else it }) {
-                    NetworkRow(network, networks, onClick = { closer.close { onOpen(network.id) } }) {
+                    NetworkRow(network, networks, onClick = { closer.close { onOpen(network.id) } }, spoken = Modifier.rowMovedBySpokenActions(moves, key, RowSteps.ways(keys, key))) {
                         IconTip(stringResource(Res.string.home_strip_remove)) { IconButton(onClick = { onUnpin(network.id) }) { Icon(HomeIcons.RemoveCircle, stringResource(Res.string.home_strip_remove)) } }
                         DragHandle(
                             Modifier.pointerInput(key, keys) {
@@ -168,9 +168,9 @@ private fun Section(title: String) {
 }
 
 @Composable
-private fun NetworkRow(network: StripNetwork, networks: HomeNetworks, onClick: () -> Unit, controls: @Composable () -> Unit) {
+private fun NetworkRow(network: StripNetwork, networks: HomeNetworks, onClick: () -> Unit, spoken: Modifier = Modifier, controls: @Composable () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(start = 24.dp, end = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).then(spoken).padding(start = 24.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { networks.Mark(network.id, 24.dp) }

@@ -198,4 +198,6 @@
     <string name="in_home_feed">Erakutsi hasierako denbora-lerroan</string>
     <string name="in_home_feed_description">Jarraitzen dituzun etiketen bidalketak «Jarraitzen» eta «Zuretzat» ataletan tartekatzen ditu</string>
     <string name="save_to_folder">Gorde karpeta batean…</string>
+    <string name="move_up">Eraman gora</string>
+    <string name="move_down">Eraman behera</string>
 </resources>

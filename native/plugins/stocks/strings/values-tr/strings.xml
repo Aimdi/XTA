@@ -95,4 +95,6 @@
     <string name="prices_under_posts">Fiyatları gönderilerin altında göster</string>
     <string name="removed_from_watchlist">İzleme listesinden çıkarıldı</string>
     <string name="undo">Geri al</string>
+    <string name="move_up">Yukarı taşı</string>
+    <string name="move_down">Aşağı taşı</string>
 </resources>

@@ -69,6 +69,12 @@ class WatchlistRowsTest {
         assertEquals(listOf("b", "c", "a"), WatchlistRows.moved(listOf("a", "b", "c"), 0, 2))
         assertEquals(listOf("c", "a", "b"), WatchlistRows.moved(listOf("a", "b", "c"), 2, 0))
         assertEquals(listOf("a", "b"), WatchlistRows.moved(listOf("a", "b"), 5, 0))
+        assertEquals(0, WatchlistRows.step(3, 1, up = true))
+        assertEquals(2, WatchlistRows.step(3, 1, up = false))
+        assertNull(WatchlistRows.step(3, 0, up = true), "the first row goes no higher")
+        assertNull(WatchlistRows.step(3, 2, up = false), "the last no lower")
+        assertNull(WatchlistRows.step(1, 0, up = false), "a list of one")
+        assertNull(WatchlistRows.step(3, 5, up = true), "a row not there")
     }
 
     @Test

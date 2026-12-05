@@ -196,4 +196,6 @@
     <string name="in_home_feed">Hiển thị trong dòng thời gian chính</string>
     <string name="in_home_feed_description">Trộn bài viết từ các thẻ bạn theo dõi vào Đang theo dõi và Dành cho bạn</string>
     <string name="save_to_folder">Lưu vào thư mục…</string>
+    <string name="move_up">Di chuyển lên</string>
+    <string name="move_down">Di chuyển xuống</string>
 </resources>

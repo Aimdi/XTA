@@ -95,4 +95,6 @@
     <string name="prices_under_posts">पोस्ट के नीचे कीमतें दिखाएँ</string>
     <string name="removed_from_watchlist">वॉचलिस्ट से हटाया गया</string>
     <string name="undo">पहले जैसा करें</string>
+    <string name="move_up">ऊपर ले जाएँ</string>
+    <string name="move_down">नीचे ले जाएँ</string>
 </resources>

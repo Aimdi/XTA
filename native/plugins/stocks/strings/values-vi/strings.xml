@@ -93,4 +93,6 @@
     <string name="prices_under_posts">Hiện giá bên dưới bài đăng</string>
     <string name="removed_from_watchlist">Đã xóa khỏi watchlist</string>
     <string name="undo">Hoàn tác</string>
+    <string name="move_up">Di chuyển lên</string>
+    <string name="move_down">Di chuyển xuống</string>
 </resources>
