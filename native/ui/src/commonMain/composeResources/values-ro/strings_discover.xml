@@ -10,7 +10,6 @@
     <string name="discover_settings">Setări</string>
     <string name="discover_no_results">Niciun rezultat</string>
     <string name="discover_go_to">Mergi la @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Populare</string>
     <string name="discover_recent">Recente</string>
     <string name="discover_media">Media</string>

@@ -57,4 +57,9 @@
     <string name="problem_x_suspended">Nutzerkonto gesperrt</string>
     <string name="problem_x_forbidden">Zugang zu diesem Inhalt laut Twitter nicht gestattet</string>
     <string name="problem_x_guest">Der Zugangs-Token ist nicht mehr gültig. Versuche XTA erneut zu öffnen!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
 </resources>

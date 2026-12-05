@@ -10,7 +10,6 @@
     <string name="discover_settings">Seaded</string>
     <string name="discover_no_results">Tulemusi pole</string>
     <string name="discover_go_to">Ava @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Populaarsed</string>
     <string name="discover_recent">Hiljutised</string>
     <string name="discover_media">Meedia</string>

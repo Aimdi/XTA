@@ -57,4 +57,9 @@
     <string name="problem_x_suspended">Conta suspensa</string>
     <string name="problem_x_forbidden">Twitter diz que o acesso a isso é proibido</string>
     <string name="problem_x_guest">Twitter invalidou nosso token de acesso. Por favor tente reabrir o XTA!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
 </resources>

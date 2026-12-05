@@ -10,7 +10,6 @@
     <string name="discover_settings">設定</string>
     <string name="discover_no_results">沒有結果</string>
     <string name="discover_go_to">前往 @%1$s</string>
-    <string name="discover_filter_value">%1$s：%2$s</string>
     <string name="discover_popular">熱門</string>
     <string name="discover_recent">最新</string>
     <string name="discover_media">媒體</string>

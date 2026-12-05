@@ -10,7 +10,6 @@
     <string name="discover_settings">Pengaturan</string>
     <string name="discover_no_results">Tidak ada hasil</string>
     <string name="discover_go_to">Buka @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Populer</string>
     <string name="discover_recent">Terbaru</string>
     <string name="discover_media">Media</string>

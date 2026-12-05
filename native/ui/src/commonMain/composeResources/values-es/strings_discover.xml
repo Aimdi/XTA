@@ -10,7 +10,6 @@
     <string name="discover_settings">Configuración</string>
     <string name="discover_no_results">No hay resultados</string>
     <string name="discover_go_to">Ir a @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Popular</string>
     <string name="discover_recent">Recientes</string>
     <string name="discover_media">Multimedia</string>

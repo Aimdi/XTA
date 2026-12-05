@@ -55,4 +55,9 @@
     <string name="problem_x_suspended">Tài khoản đã dừng hoạt động</string>
     <string name="problem_x_forbidden">Không thể truy cập theo X</string>
     <string name="problem_x_guest">X đã xóa quyền truy cập theo token, vui lòng đóng ứng dụng và mở lại</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
 </resources>

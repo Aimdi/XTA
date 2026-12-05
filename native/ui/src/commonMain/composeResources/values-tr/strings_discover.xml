@@ -10,7 +10,6 @@
     <string name="discover_settings">Ayarlar</string>
     <string name="discover_no_results">Sonuç yok</string>
     <string name="discover_go_to">@%1$s profiline git</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Popüler</string>
     <string name="discover_recent">En yeni</string>
     <string name="discover_media">Medya</string>

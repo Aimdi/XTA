@@ -66,7 +66,7 @@
     <string name="posts_quotes">Citace</string>
     <string name="posts_replies_missing">Nepodařilo se načíst odpovědi</string>
     <string name="posts_no_replies_yet">Zatím žádné odpovědi</string>
-    <string name="posts_replying_to">Odpověď uživateli</string>
+    <string name="posts_replying_to_handle">Odpověď uživateli %1$s</string>
     <string name="posts_reposted">%1$s retweetnul %2$s</string>
     <string name="posts_reposted_by">Sdíleli</string>
     <string name="posts_retry">Zkusit znovu</string>

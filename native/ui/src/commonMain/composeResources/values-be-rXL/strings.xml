@@ -61,4 +61,7 @@
     <string name="problem_x_suspended">Ulikovy zapis prypynieny</string>
     <string name="problem_x_forbidden">Twitter kaža, što dostup da hetaha zabaronieny</string>
     <string name="problem_x_guest">Twitter pryznaŭ niesapraŭdnym naš markier dostupu. Kali łaska, pasprabujcie znoŭ adkryć XTA!</string>
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
 </resources>

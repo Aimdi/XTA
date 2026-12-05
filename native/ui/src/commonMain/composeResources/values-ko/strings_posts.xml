@@ -66,7 +66,7 @@
     <string name="posts_quotes">인용</string>
     <string name="posts_replies_missing">답글을 불러올 수 없습니다</string>
     <string name="posts_no_replies_yet">아직 답글이 없습니다</string>
-    <string name="posts_replying_to">에게 답글</string>
+    <string name="posts_replying_to_handle">%1$s님에게 보내는 답글</string>
     <string name="posts_reposted">%1$s이(가) %2$s에 리포스트</string>
     <string name="posts_reposted_by">재게시한 사용자</string>
     <string name="posts_retry">재시도</string>

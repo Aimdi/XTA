@@ -10,7 +10,6 @@
     <string name="discover_settings">Agordoj</string>
     <string name="discover_no_results">Ne rezultoj</string>
     <string name="discover_go_to">Iri al @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Popularaj</string>
     <string name="discover_recent">Lastatempaj</string>
     <string name="discover_media">Plurmedio</string>

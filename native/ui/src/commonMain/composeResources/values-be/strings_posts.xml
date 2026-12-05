@@ -66,7 +66,7 @@
     <string name="posts_quotes">Цытаты</string>
     <string name="posts_replies_missing">Не ўдалося загрузіць адказы</string>
     <string name="posts_no_replies_yet">Пакуль няма адказаў</string>
-    <string name="posts_replying_to">Адказаць</string>
+    <string name="posts_replying_to_handle">У адказ %1$s</string>
     <string name="posts_reposted">%1$s ретвітнуў(ла) %2$s</string>
     <string name="posts_reposted_by">Пашырылі</string>
     <string name="posts_retry">Паўтарыць</string>

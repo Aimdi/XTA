@@ -69,6 +69,7 @@ import com.aimdi.xtanative.ui.generated.resources.groups_popular
 import com.aimdi.xtanative.ui.generated.resources.groups_recent
 import com.aimdi.xtanative.ui.generated.resources.groups_refresh
 import com.aimdi.xtanative.ui.generated.resources.groups_scroll_to_top
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_count
 import com.aimdi.xtanative.ui.home.DeckButton
 import com.aimdi.xtanative.ui.home.DesktopShortcuts
 import com.aimdi.xtanative.ui.home.RetapsToTop
@@ -306,7 +307,7 @@ private fun OrderChips(state: GroupFeedUi, onSort: (FeedSort) -> Unit) {
     OrderChip(stringResource(Res.string.groups_popular), sort == FeedSort.POPULAR) { onSort(FeedSort.POPULAR) }
     val filters = state.activeFilters
     val label = stringResource(Res.string.groups_custom)
-    OrderChip(if (filters > 0) "$label ($filters)" else label, sort == FeedSort.CUSTOM) { onSort(FeedSort.CUSTOM) }
+    OrderChip(if (filters > 0) stringResource(Res.string.pattern_label_count, label, "$filters") else label, sort == FeedSort.CUSTOM) { onSort(FeedSort.CUSTOM) }
 }
 
 /** Discover's chip: a way into it, or, while it is open, its name with the way back to the feed. */

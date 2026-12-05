@@ -10,7 +10,6 @@
     <string name="discover_settings">Налады</string>
     <string name="discover_no_results">Нічога не знойдзена</string>
     <string name="discover_go_to">Перайсці да @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Папулярныя</string>
     <string name="discover_recent">Апошнія</string>
     <string name="discover_media">Медыя</string>

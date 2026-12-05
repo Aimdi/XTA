@@ -59,4 +59,9 @@
     <string name="problem_x_suspended">Cont suspendat</string>
     <string name="problem_x_forbidden">X spune că accesul la aceasta este interzis</string>
     <string name="problem_x_guest">X a invalidat tokenul nostru de acces. Vă rugăm să încercați să redeschideți XTA!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
 </resources>

@@ -55,4 +55,9 @@
     <string name="problem_x_suspended">账号已被冻结</string>
     <string name="problem_x_forbidden">Twitter 表示禁止访问此内容</string>
     <string name="problem_x_guest">Twitter 使我们的访问令牌无效。请尝试重新打开 XTA！</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s：%2$s</string>
+    <string name="pattern_label_count">%1$s（%2$s）</string>
+    <string name="pattern_label_comma_value">%1$s，%2$s</string>
 </resources>

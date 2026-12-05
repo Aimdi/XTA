@@ -107,6 +107,7 @@ import com.aimdi.xtanative.ui.common.topJump
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.find_in_page
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_value
 import com.aimdi.xtanative.ui.generated.resources.post
 import com.aimdi.xtanative.ui.generated.resources.posts_continue_thread
 import com.aimdi.xtanative.ui.generated.resources.posts_more
@@ -455,7 +456,7 @@ private class ReplyOrder(val sort: ReplySort, val onSelect: (ReplySort) -> Unit)
 @Composable
 private fun ReplyOrderChip(order: ReplyOrder, picture: PostPicture) {
     val shown = Sorts.effective(order.sort, Sorts.X_REPLIES)
-    val description = stringResource(Res.string.posts_sort_order) + ": " + replySortLabel(shown)
+    val description = stringResource(Res.string.pattern_label_value, stringResource(Res.string.posts_sort_order), replySortLabel(shown))
     ReplyOrderButton(
         shown,
         Sorts.X_REPLIES,

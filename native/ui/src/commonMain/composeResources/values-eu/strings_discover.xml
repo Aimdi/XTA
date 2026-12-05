@@ -10,7 +10,6 @@
     <string name="discover_settings">Ezarpenak</string>
     <string name="discover_no_results">Ez dago emaitzarik</string>
     <string name="discover_go_to">Ireki @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Ezagunak</string>
     <string name="discover_recent">Azkenak</string>
     <string name="discover_media">Multimedia</string>

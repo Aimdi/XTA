@@ -10,7 +10,6 @@
     <string name="discover_settings">Cài đặt</string>
     <string name="discover_no_results">Không có kết quả</string>
     <string name="discover_go_to">Đi tới @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Phổ biến</string>
     <string name="discover_recent">Gần đây</string>
     <string name="discover_media">Đa phương tiện</string>

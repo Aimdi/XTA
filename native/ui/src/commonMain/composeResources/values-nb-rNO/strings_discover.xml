@@ -10,7 +10,6 @@
     <string name="discover_settings">Innstillinger</string>
     <string name="discover_no_results">Ingen resultater</string>
     <string name="discover_go_to">Gå til @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Populære</string>
     <string name="discover_recent">Nylige</string>
     <string name="discover_media">Media</string>

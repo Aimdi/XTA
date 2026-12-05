@@ -98,6 +98,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.foundation.layout.width
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_value
 
 /**
  * XTA's first-launch cards (intro_screen.dart): welcome, what stays on the
@@ -306,7 +307,7 @@ private fun SourcesGrid(settings: Settings, change: ((Settings) -> Settings) -> 
             val status = store[network.id]?.status as? PluginStatus.Failed ?: return@forEach
             if (status.installed != null) return@forEach
             Text(
-                "${networkName(network.id)}: ${failureText(status.reason)}",
+                stringResource(Res.string.pattern_label_value, networkName(network.id), failureText(status.reason)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 textAlign = TextAlign.Center,

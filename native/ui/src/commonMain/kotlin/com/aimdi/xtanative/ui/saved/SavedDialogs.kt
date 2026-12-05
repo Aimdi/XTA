@@ -58,6 +58,7 @@ import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.cancel
 import com.aimdi.xtanative.ui.generated.resources.close
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_count
 import com.aimdi.xtanative.ui.generated.resources.saved_auto_download
 import com.aimdi.xtanative.ui.generated.resources.saved_auto_download_description
 import com.aimdi.xtanative.ui.generated.resources.saved_checking
@@ -274,7 +275,7 @@ internal fun CleanupDialog(posts: List<SavedPost>, onDismiss: () -> Unit) {
                 if (!done) {
                     LinearProgressIndicator(progress = { scan.fraction }, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.size(16.dp))
-                    Text("${stringResource(Res.string.saved_checking)} (${scan.checked} / ${scan.total})")
+                    Text(stringResource(Res.string.pattern_label_count, stringResource(Res.string.saved_checking), "${scan.checked} / ${scan.total}"))
                 } else {
                     Text(stringResource(if (scan.broken.isEmpty()) Res.string.saved_none_deleted else Res.string.saved_deleted_found))
                     scan.broken.forEach { post ->
@@ -297,7 +298,7 @@ internal fun CleanupDialog(posts: List<SavedPost>, onDismiss: () -> Unit) {
                     val ids = scan.broken.map { it.id }
                     keeper.keep { SavedUndo.offer(keeper.saved.removeTaking(ids), keeper.saved::putBack) }
                     onDismiss()
-                }, colors = destructiveTextColors()) { Text("${stringResource(Res.string.saved_delete)} (${scan.broken.size})") }
+                }, colors = destructiveTextColors()) { Text(stringResource(Res.string.pattern_label_count, stringResource(Res.string.saved_delete), "${scan.broken.size}")) }
             } else {
                 TextButton(onClick = onDismiss) { Text(stringResource(if (done) Res.string.close else Res.string.cancel)) }
             }

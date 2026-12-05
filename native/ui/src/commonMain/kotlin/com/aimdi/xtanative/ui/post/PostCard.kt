@@ -38,6 +38,8 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.hideFromAccessibility
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
@@ -69,7 +71,7 @@ import com.aimdi.xtanative.ui.generated.resources.posts_no_text
 import com.aimdi.xtanative.ui.generated.resources.posts_pinned
 import com.aimdi.xtanative.ui.generated.resources.posts_quote_unavailable
 import com.aimdi.xtanative.ui.generated.resources.posts_reply_not_found
-import com.aimdi.xtanative.ui.generated.resources.posts_replying_to
+import com.aimdi.xtanative.ui.generated.resources.posts_replying_to_handle
 import com.aimdi.xtanative.ui.generated.resources.posts_reposted
 import com.aimdi.xtanative.ui.generated.resources.posts_share
 import com.aimdi.xtanative.ui.generated.resources.posts_subscribers_only_of_author
@@ -465,18 +467,31 @@ internal fun PostAuthor(post: XPost, scope: PostScope, actions: PostActions, mod
     }
 }
 
-/** "Replying to @maya": the post it answers opens on a tap, or, when X did not say which it is, a notice says it could not be found. */
+/**
+ * "Replying to @maya", the handle in the accent colour wherever the language
+ * puts it (Korean and Turkish put it first): the post it answers opens on a
+ * tap, or, when X did not say which it is, a notice says it could not be found.
+ */
 @Composable
 internal fun ReplyingTo(screenName: String, replyToId: String?, actions: PostActions) {
     val missing = stringResource(Res.string.posts_reply_not_found)
-    Row(Modifier.padding(top = 2.dp).clickable(role = Role.Button) { if (replyToId != null) actions.openPost(replyToId) else KeepNotices.say(missing) }) {
-        Text(
-            stringResource(Res.string.posts_replying_to) + " ",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        TipText("@$screenName", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    val handle = "@$screenName"
+    val line = stringResource(Res.string.posts_replying_to_handle, handle)
+    val accent = MaterialTheme.colorScheme.primary
+    val text = remember(line, handle, accent) {
+        buildAnnotatedString {
+            append(line)
+            line.indexOf(handle).takeIf { it >= 0 }?.let { at -> addStyle(SpanStyle(color = accent), at, at + handle.length) }
+        }
     }
+    TipText(
+        text,
+        modifier = Modifier.padding(top = 2.dp).clickable(role = Role.Button) { if (replyToId != null) actions.openPost(replyToId) else KeepNotices.say(missing) },
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+    )
 }
 
 /**

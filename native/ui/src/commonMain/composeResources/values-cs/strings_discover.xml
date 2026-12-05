@@ -10,7 +10,6 @@
     <string name="discover_settings">Nastavení</string>
     <string name="discover_no_results">Žádné výsledky</string>
     <string name="discover_go_to">Přejít na @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Populární</string>
     <string name="discover_recent">Nejnovější</string>
     <string name="discover_media">Média</string>

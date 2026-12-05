@@ -65,4 +65,9 @@
     <string name="problem_x_suspended">الحساب معلق</string>
     <string name="problem_x_forbidden">تويتر يقول إن الوصول إلى هذا ممنوع</string>
     <string name="problem_x_guest">لقد ألغى Twitter رمز الوصول الخاص بنا. من فضلك حاول إعادة فتح XTA!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s، %2$s</string>
 </resources>

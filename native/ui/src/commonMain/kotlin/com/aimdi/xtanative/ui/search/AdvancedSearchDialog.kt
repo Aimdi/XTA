@@ -148,6 +148,7 @@ import com.aimdi.xtanative.ui.generated.resources.discover_to_these_accounts
 import com.aimdi.xtanative.ui.generated.resources.discover_until
 import com.aimdi.xtanative.ui.generated.resources.discover_videos
 import com.aimdi.xtanative.ui.generated.resources.home_filter_reset
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_comma_value
 import com.aimdi.xtanative.ui.home.verticalScrollByKeys
 import com.aimdi.xtanative.ui.settings.isDesktop
 import java.time.LocalDate
@@ -482,7 +483,7 @@ private fun LanguageField(code: String, onPick: (String) -> Unit) {
             modifier = Modifier.fillMaxWidth().semantics { hideFromAccessibility() },
         )
         // The whole field opens the list, as a drop-down does; a screen reader hears it as one, named as the field shows it.
-        val said = stringResource(Res.string.discover_language) + ", " + (if (code.isEmpty()) any else SearchLanguages.name(code))
+        val said = stringResource(Res.string.pattern_label_comma_value, stringResource(Res.string.discover_language), if (code.isEmpty()) any else SearchLanguages.name(code))
         Box(Modifier.matchParentSize().clickable(role = Role.DropdownList) { open = true }.semantics { contentDescription = said })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(

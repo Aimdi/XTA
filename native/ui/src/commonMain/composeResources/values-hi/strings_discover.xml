@@ -10,7 +10,6 @@
     <string name="discover_settings">सेटिंग</string>
     <string name="discover_no_results">कोई परिणाम नहीं</string>
     <string name="discover_go_to">@%1$s पर जाएँ</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">लोकप्रिय</string>
     <string name="discover_recent">हाल की</string>
     <string name="discover_media">मीडिया</string>

@@ -55,4 +55,9 @@
     <string name="problem_x_suspended">Akun ditangguhkan</string>
     <string name="problem_x_forbidden">Twitter mengatakan bahwa akses ke sini terlarang</string>
     <string name="problem_x_guest">Twitter telah membatalkan token akses kami. Coba buka ulang XTA!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
 </resources>

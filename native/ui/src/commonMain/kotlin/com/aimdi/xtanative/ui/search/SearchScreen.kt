@@ -84,7 +84,7 @@ import com.aimdi.xtanative.ui.generated.resources.discover_advanced_search
 import com.aimdi.xtanative.ui.generated.resources.discover_antennas
 import com.aimdi.xtanative.ui.generated.resources.discover_clear
 import com.aimdi.xtanative.ui.generated.resources.discover_communities
-import com.aimdi.xtanative.ui.generated.resources.discover_filter_value
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_value
 import com.aimdi.xtanative.ui.generated.resources.discover_find_people
 import com.aimdi.xtanative.ui.generated.resources.discover_go_to
 import com.aimdi.xtanative.ui.generated.resources.discover_media
@@ -481,7 +481,7 @@ private fun FilterStrip(chips: List<FilterChip>, onRemove: (XAdvancedSearch.Filt
 @Composable
 private fun chipText(chip: FilterChip): String {
     val label = filterLabel(chip.label)
-    return if (chip.value.isEmpty()) label else stringResource(Res.string.discover_filter_value, label, chip.value)
+    return if (chip.value.isEmpty()) label else stringResource(Res.string.pattern_label_value, label, chip.value)
 }
 
 /** Nothing searched yet: what the tab shown finds, people on Accounts (Discover's "Find people"), else posts on X. */

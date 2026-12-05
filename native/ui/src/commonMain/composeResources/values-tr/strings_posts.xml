@@ -66,7 +66,7 @@
     <string name="posts_quotes">Alıntılar</string>
     <string name="posts_replies_missing">Yanıtlar yüklenemedi</string>
     <string name="posts_no_replies_yet">Henüz yanıt yok</string>
-    <string name="posts_replying_to">Yanıtlıyor</string>
+    <string name="posts_replying_to_handle">%1$s adlı kullanıcıya yanıt olarak</string>
     <string name="posts_reposted">%1$s %2$s retweet'ledi</string>
     <string name="posts_reposted_by">Yeniden paylaşanlar</string>
     <string name="posts_retry">Yeniden dene</string>

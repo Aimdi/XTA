@@ -67,6 +67,8 @@ import com.aimdi.xtanative.ui.common.datePattern
 import com.aimdi.xtanative.ui.common.mediaShown
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_comma_value
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_value
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_broadcasts
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_photos
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_videos
@@ -310,7 +312,7 @@ internal fun GridTile(item: MediaGridItem, index: Int, grid: MediaGridRows, modi
     val url = item.thumbnailUrl?.let { photoUrl(it, PhotoSize.MEDIUM) }
     val reveal = { grid.state.revealed[item.key] = true }
     val shown = !loadsManually() || mediaShown(url, grid.state.revealed[item.key] == true, reveal)
-    val label = stringResource(Res.string.reader_media) + ": " + type + ", " + (index + 1) + "/" + grid.plan.items.size
+    val label = stringResource(Res.string.pattern_label_value, stringResource(Res.string.reader_media), stringResource(Res.string.pattern_label_comma_value, type, "${index + 1}/${grid.plan.items.size}"))
     Box(
         modifier
             .clip(shape)

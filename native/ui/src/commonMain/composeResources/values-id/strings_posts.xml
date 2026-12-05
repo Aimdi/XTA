@@ -66,7 +66,7 @@
     <string name="posts_quotes">Kutipan</string>
     <string name="posts_replies_missing">Tidak dapat memuat balasan</string>
     <string name="posts_no_replies_yet">Belum ada balasan</string>
-    <string name="posts_replying_to">Membalas ke</string>
+    <string name="posts_replying_to_handle">Membalas %1$s</string>
     <string name="posts_reposted">%1$s mencuit ulang %2$s</string>
     <string name="posts_reposted_by">Dibagikan ulang oleh</string>
     <string name="posts_retry">Ulang</string>

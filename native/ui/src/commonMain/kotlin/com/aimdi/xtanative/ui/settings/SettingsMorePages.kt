@@ -88,6 +88,7 @@ import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.discover_clear
 import com.aimdi.xtanative.ui.generated.resources.groups_undo
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_count
 import com.aimdi.xtanative.ui.generated.resources.settings_saved
 import com.aimdi.xtanative.ui.home.AccountMark
 import com.aimdi.xtanative.ui.home.RowSteps
@@ -433,13 +434,13 @@ private fun AccountFilterRow(summary: AccountHealthSummary, selected: AccountFil
         FilterChip(
             selected = selected == AccountFilter.ALL,
             onClick = { onSelect(AccountFilter.ALL) },
-            label = { Text("${stringResource(Res.string.account_filter_all)} (${summary.total})") },
+            label = { Text(stringResource(Res.string.pattern_label_count, stringResource(Res.string.account_filter_all), "${summary.total}")) },
         )
         if (summary.attention > 0 || selected == AccountFilter.ATTENTION) {
             FilterChip(
                 selected = selected == AccountFilter.ATTENTION,
                 onClick = { onSelect(AccountFilter.ATTENTION) },
-                label = { Text("${stringResource(Res.string.account_filter_attention)} (${summary.attention})") },
+                label = { Text(stringResource(Res.string.pattern_label_count, stringResource(Res.string.account_filter_attention), "${summary.attention}")) },
             )
         }
         val inFeeds = summary.total - summary.hidden
@@ -447,14 +448,14 @@ private fun AccountFilterRow(summary: AccountHealthSummary, selected: AccountFil
             FilterChip(
                 selected = selected == AccountFilter.IN_FEEDS,
                 onClick = { onSelect(AccountFilter.IN_FEEDS) },
-                label = { Text("${stringResource(Res.string.account_filter_in_feeds)} ($inFeeds)") },
+                label = { Text(stringResource(Res.string.pattern_label_count, stringResource(Res.string.account_filter_in_feeds), "$inFeeds")) },
             )
         }
         if (summary.hidden > 0 || selected == AccountFilter.HIDDEN) {
             FilterChip(
                 selected = selected == AccountFilter.HIDDEN,
                 onClick = { onSelect(AccountFilter.HIDDEN) },
-                label = { Text("${stringResource(Res.string.account_filter_hidden)} (${summary.hidden})") },
+                label = { Text(stringResource(Res.string.pattern_label_count, stringResource(Res.string.account_filter_hidden), "${summary.hidden}")) },
             )
         }
     }

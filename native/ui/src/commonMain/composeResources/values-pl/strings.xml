@@ -61,4 +61,9 @@
     <string name="problem_x_suspended">Konto zawieszone</string>
     <string name="problem_x_forbidden">Twitter mówi, że dostęp do tego jest zabroniony</string>
     <string name="problem_x_guest">Twitter unieważnił nasz token dostępu. Spróbuj ponownie otworzyć Quackera!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
 </resources>

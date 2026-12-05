@@ -10,7 +10,6 @@
     <string name="discover_settings">Nalady</string>
     <string name="discover_no_results">Niama vyniku</string>
     <string name="discover_go_to">Pierajsci da @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Papuliarnyja</string>
     <string name="discover_recent">Apošnija</string>
     <string name="discover_media">Medyja</string>
