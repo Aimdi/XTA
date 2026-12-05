@@ -85,4 +85,15 @@ class DeckDetailTest {
         actions.addList(LazyListState())
         assertNull(actions.readColumn())
     }
+
+    @Test
+    fun aPageReplacedOrGoneBackFromLetsGoAndThoseBelowStay() {
+        val shown = mapOf(1 to "1:A", 2 to "2:B", 3 to "3:C")
+        // Back from C to B: only C is gone.
+        assertEquals(listOf("3:C"), DetailPages.gone(shown, 2, "2:B"))
+        // A step at 2 replacing B, with C gone back from before.
+        assertEquals(listOf("2:B", "3:C"), DetailPages.gone(shown, 2, "2:D"))
+        // The same page shown again lets nothing go.
+        assertEquals(emptyList(), DetailPages.gone(mapOf(1 to "1:A"), 1, "1:A"))
+    }
 }

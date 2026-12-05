@@ -54,6 +54,7 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
@@ -89,7 +90,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.ViewModelStore
+import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import com.aimdi.xtanative.core.backup.FollowGroup
 import com.aimdi.xtanative.core.session.DeckColumn
 import com.aimdi.xtanative.core.session.DeckColumnOptions
@@ -1162,14 +1166,30 @@ internal class DeckDetail {
 private fun DetailView(detail: DeckDetail, actions: PostActions, place: FeedPlace?) {
     val page = detail.pages.lastOrNull() ?: return
     val holder = rememberSaveableStateHolder()
-    val key = "${detail.pages.size}:$page"
-    // A page replaced where it stood (a step along the feed, or one opened where another was gone back from) lets its kept state go.
+    val depth = detail.pages.size
+    val key = "$depth:$page"
+    // Each page its own view models (a post's conversation), which the deck's entry would otherwise keep until it closes.
+    val owners = remember { mutableMapOf<String, DetailPageOwner>() }
+    val owner = owners.getOrPut(key) { DetailPageOwner() }
+    // A page replaced where it stood (a step along the feed, one opened where another was gone back from), or gone back
+    // from, lets its kept state and its view models go.
     val shownAt = remember { mutableMapOf<Int, String>() }
     SideEffect {
-        val before = shownAt.put(detail.pages.size, key)
-        if (before != null && before != key) holder.removeState(before)
+        val gone = DetailPages.gone(shownAt, depth, key)
+        shownAt.keys.removeAll { it > depth }
+        shownAt[depth] = key
+        gone.forEach { old ->
+            holder.removeState(old)
+            owners.remove(old)?.viewModelStore?.clear()
+        }
     }
-    holder.SaveableStateProvider(key) {
+    DisposableEffect(Unit) {
+        onDispose {
+            owners.values.forEach { it.viewModelStore.clear() }
+            owners.clear()
+        }
+    }
+    CompositionLocalProvider(LocalViewModelStoreOwner provides owner) { holder.SaveableStateProvider(key) {
         when (page) {
             is DeckPage.Post -> Box(Modifier.fillMaxSize()) {
                 // The steps float over the replies' end: the list keeps room under its last reply for them.
@@ -1180,5 +1200,21 @@ private fun DetailView(detail: DeckDetail, actions: PostActions, place: FeedPlac
             }
             is DeckPage.Profile -> ProfileScreen(page.screenName, actions, onBack = detail::back, userId = page.userId, ownKeys = false)
         }
-    }
+    } }
+}
+
+/** A page of the deck's detail as the owner of its own view models, cleared once the page is gone for good. */
+private class DetailPageOwner : ViewModelStoreOwner {
+    override val viewModelStore = ViewModelStore()
+}
+
+/** Which of the detail's pages are gone for good once [key] shows at [depth]. */
+internal object DetailPages {
+    /**
+     * The keys [shownAt] (each depth's page last shown) holds that are gone:
+     * the one [key] replaced at [depth], and those above [depth], gone back
+     * from. The pages below stay, to be gone back to.
+     */
+    fun gone(shownAt: Map<Int, String>, depth: Int, key: String): List<String> =
+        shownAt.filter { (at, shown) -> at > depth || (at == depth && shown != key) }.values.toList()
 }
