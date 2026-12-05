@@ -2,11 +2,15 @@ package com.aimdi.xtanative.ui.feed
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,11 +21,17 @@ import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridCells
 import androidx.compose.foundation.lazy.staggeredgrid.StaggeredGridItemSpan
 import androidx.compose.foundation.lazy.staggeredgrid.items
 import androidx.compose.foundation.lazy.staggeredgrid.rememberLazyStaggeredGridState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowLeft
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material3.FilledIconButton
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
@@ -49,6 +60,7 @@ import com.aimdi.xtanative.data.LocalPostCache
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.ui.common.Avatar
 import com.aimdi.xtanative.ui.common.GridSkeleton
+import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.ProblemRow
 import com.aimdi.xtanative.ui.common.ProblemView
@@ -57,7 +69,10 @@ import com.aimdi.xtanative.ui.common.agoText
 import com.aimdi.xtanative.ui.common.mediaShown
 import com.aimdi.xtanative.ui.common.rememberPicture
 import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.home_filter_count
 import com.aimdi.xtanative.ui.generated.resources.reader_media
+import com.aimdi.xtanative.ui.generated.resources.reader_media_next
+import com.aimdi.xtanative.ui.generated.resources.reader_media_previous
 import com.aimdi.xtanative.ui.media.GridTile
 import com.aimdi.xtanative.ui.media.MediaGridItem
 import com.aimdi.xtanative.ui.media.MediaGridItems
@@ -78,6 +93,7 @@ import com.aimdi.xtanative.ui.post.reason
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -148,7 +164,7 @@ internal fun WallGrid(
             horizontalArrangement = Arrangement.spacedBy(wallGap()),
             modifier = Modifier.fillMaxSize(),
         ) {
-            items(wall, key = { it.item.key }, contentType = { "tile" }) { tile -> WallCard(tile, grid, actions) }
+            items(wall, key = { it.item.key }, contentType = { "tile" }) { tile -> WallCard(tile, tiles, grid, actions) }
             item(key = "media-foot", contentType = "footer", span = StaggeredGridItemSpan.FullLine) {
                 val problem = foot.problem
                 when {
@@ -190,20 +206,23 @@ internal fun KeptWall(items: List<MediaGridItem>, actions: PostActions) {
         horizontalArrangement = Arrangement.spacedBy(wallGap()),
         modifier = Modifier.fillMaxSize(),
     ) {
-        items(wall, key = { it.item.key }, contentType = { "tile" }) { tile -> WallCard(tile, grid, actions) }
+        items(wall, key = { it.item.key }, contentType = { "tile" }) { tile -> WallCard(tile, items, grid, actions) }
     }
 }
 
 /** A wall's card: the picture as the media grid draws its tile, and under it the post's words, its author and its age, which open the post. */
 @Composable
-private fun WallCard(tile: WallTile, grid: MediaGridRows, actions: PostActions) {
+private fun WallCard(tile: WallTile, all: List<MediaGridItem>, grid: MediaGridRows, actions: PostActions) {
     val item = tile.item
     val post = item.post
     val quiet = MaterialTheme.colorScheme.onSurfaceVariant
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow)) {
-        Box {
-            GridTile(item, tile.index, grid, Modifier.fillMaxWidth().aspectRatio(grid.plan.look.aspectOf(item)), read = true)
-            if (tile.count > 1) WallCount(tile.count, Modifier.align(Alignment.TopEnd))
+        // The card keeps its first picture's shape while it pages, as Folo's cards do.
+        Box(Modifier.fillMaxWidth().aspectRatio(grid.plan.look.aspectOf(item))) {
+            WallPages(tile.count) { page ->
+                val at = tile.pages[page]
+                all.getOrNull(at)?.let { GridTile(it, at, grid, Modifier.fillMaxSize(), read = true) }
+            }
         }
         Column(
             Modifier.fillMaxWidth().clickable(role = Role.Button) { actions.openPost(post.id) }.padding(horizontal = 12.dp, vertical = 10.dp),
@@ -305,18 +324,22 @@ private fun PluginWallCard(post: NetworkPost, actions: NetworkPostActions) {
             if (!shown) {
                 ShowMediaTile(stringResource(Res.string.reader_media), MediaIcons.ImageOutlined, onShow = { revealed = true }, modifier = Modifier.fillMaxSize(), compact = true)
             } else {
-                AsyncImage(
-                    model = rememberPicture(url),
-                    contentDescription = media.alt,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize().clickable(role = Role.Button) { actions.openMedia(post, 0) },
-                )
-                if (media.kind != MediaItem.Kind.PHOTO) {
-                    Box(Modifier.align(Alignment.Center).size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.54f)), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
+                WallPages(post.media.size) { page ->
+                    val shownMedia = post.media[page]
+                    Box(Modifier.fillMaxSize()) {
+                        AsyncImage(
+                            model = rememberPicture(shownMedia.tileUrl),
+                            contentDescription = shownMedia.alt,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxSize().clickable(role = Role.Button) { actions.openMedia(post, page) },
+                        )
+                        if (shownMedia.kind != MediaItem.Kind.PHOTO) {
+                            Box(Modifier.align(Alignment.Center).size(40.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.54f)), contentAlignment = Alignment.Center) {
+                                Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(28.dp))
+                            }
+                        }
                     }
                 }
-                if (post.media.size > 1) WallCount(post.media.size, Modifier.align(Alignment.TopEnd))
             }
         }
         Column(
@@ -340,11 +363,71 @@ private fun PluginWallCard(post: NetworkPost, actions: NetworkPostActions) {
     }
 }
 
-/** How many pictures a card's post has: the viewer pages through them. */
+/**
+ * A card's pictures, [count] of them, one at a time ([page] draws each):
+ * swiped through on a touch screen, turned with ‹ and › under a mouse, the
+ * place told by the badge in the corner and the dots along the foot. One
+ * picture is drawn alone, with nothing to turn.
+ */
 @Composable
-private fun WallCount(count: Int, modifier: Modifier) {
+private fun WallPages(count: Int, page: @Composable (Int) -> Unit) {
+    if (count <= 1) {
+        page(0)
+        return
+    }
+    val pager = rememberPagerState { count }
+    val scope = rememberCoroutineScope()
+    val hover = remember { MutableInteractionSource() }
+    val hovered by hover.collectIsHoveredAsState()
+    val turn: (Int) -> Unit = { by -> scope.launch { pager.animateScrollToPage((pager.currentPage + by).coerceIn(0, count - 1)) } }
+    Box(Modifier.fillMaxSize().hoverable(hover)) {
+        HorizontalPager(pager, Modifier.fillMaxSize()) { at -> page(at) }
+        WallCount(stringResource(Res.string.home_filter_count, pager.currentPage + 1, count), Modifier.align(Alignment.TopEnd))
+        WallDots(count, pager.currentPage, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
+        if (hovered) {
+            val colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.Black.copy(alpha = 0.54f), contentColor = Color.White)
+            Row(Modifier.fillMaxWidth().align(Alignment.Center).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (pager.currentPage > 0) {
+                    IconTip(stringResource(Res.string.reader_media_previous)) {
+                        FilledIconButton(onClick = { turn(-1) }, colors = colors, modifier = Modifier.size(32.dp)) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowLeft, stringResource(Res.string.reader_media_previous))
+                        }
+                    }
+                }
+                Spacer(Modifier.weight(1f))
+                if (pager.currentPage < count - 1) {
+                    IconTip(stringResource(Res.string.reader_media_next)) {
+                        FilledIconButton(onClick = { turn(1) }, colors = colors, modifier = Modifier.size(32.dp)) {
+                            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, stringResource(Res.string.reader_media_next))
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+/** Where a card's pages are: a dot each, the one shown filled; read out by the badge instead. */
+@Composable
+private fun WallDots(count: Int, current: Int, modifier: Modifier) {
+    Row(
+        modifier.clip(RoundedCornerShape(50)).background(Color.Black.copy(alpha = 0.38f)).padding(horizontal = 6.dp, vertical = 4.dp).clearAndSetSemantics {},
+        horizontalArrangement = Arrangement.spacedBy(4.dp),
+    ) {
+        repeat(count.coerceAtMost(MAX_DOTS)) { at ->
+            Box(Modifier.size(6.dp).clip(CircleShape).background(if (at == current.coerceAtMost(MAX_DOTS - 1)) Color.White else Color.White.copy(alpha = 0.45f)))
+        }
+    }
+}
+
+/** The most dots a card draws: a post of many pictures says where it is by its badge. */
+private const val MAX_DOTS = 8
+
+/** Which of a card's pictures is shown, of how many: the viewer pages through them all. */
+@Composable
+private fun WallCount(text: String, modifier: Modifier) {
     Text(
-        count.toString(),
+        text,
         color = Color.White,
         style = MaterialTheme.typography.labelMedium,
         modifier = modifier
