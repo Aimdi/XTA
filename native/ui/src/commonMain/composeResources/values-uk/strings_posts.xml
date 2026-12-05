@@ -143,4 +143,6 @@
         <item quantity="many">%1$d відповідей приховано</item>
         <item quantity="other">%1$d відповіді приховано</item>
     </plurals>
+    <string name="posts_feed_previous">Попередній допис</string>
+    <string name="posts_feed_next">Наступний допис</string>
 </resources>

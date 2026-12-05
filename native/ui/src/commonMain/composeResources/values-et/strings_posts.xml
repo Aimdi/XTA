@@ -135,4 +135,6 @@
         <item quantity="one">%1$d vastus peidetud</item>
         <item quantity="other">%1$d vastust peidetud</item>
     </plurals>
+    <string name="posts_feed_previous">Eelmine postitus</string>
+    <string name="posts_feed_next">Järgmine postitus</string>
 </resources>

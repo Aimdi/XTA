@@ -28,6 +28,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusProperties
@@ -56,6 +57,7 @@ import com.aimdi.xtanative.ui.chrome.OfflineFrame
 import com.aimdi.xtanative.ui.chrome.SwipeBackCard
 import com.aimdi.xtanative.ui.chrome.UpdateCheck
 import com.aimdi.xtanative.ui.chrome.push
+import com.aimdi.xtanative.ui.chrome.swap
 import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.CenteredPage
 import com.aimdi.xtanative.ui.common.LocalProblemActions
@@ -65,6 +67,11 @@ import com.aimdi.xtanative.ui.common.ProblemActions
 import com.aimdi.xtanative.ui.community.CommunityMembersScreen
 import com.aimdi.xtanative.ui.community.CommunityScreen
 import com.aimdi.xtanative.ui.downloads.DownloadsScreen
+import com.aimdi.xtanative.ui.feed.FeedStepButtons
+import com.aimdi.xtanative.ui.feed.FeedTrail
+import com.aimdi.xtanative.ui.feed.FeedTrails
+import com.aimdi.xtanative.ui.feed.LocalFeedTrailOpener
+import com.aimdi.xtanative.ui.feed.rememberFeedPlace
 import com.aimdi.xtanative.ui.group.GroupDiscoveryScreen
 import com.aimdi.xtanative.ui.group.GroupFeedScreen
 import com.aimdi.xtanative.ui.history.HistoryScreen
@@ -177,7 +184,7 @@ internal object Routes {
     const val HOME = "home"
     const val DECK = "deck"
     const val WALL = "wall"
-    const val POST = "post/{id}?media={media}"
+    const val POST = "post/{id}?media={media}&from={from}"
     const val PROFILE = "profile/{screenName}?id={id}&tab={tab}"
     const val MEDIA = "media/{postId}/{index}"
     const val GALLERY = "gallery/{key}/{index}?post={post}&at={at}"
@@ -220,8 +227,15 @@ internal object Routes {
     const val LIBRARY = "library?q={q}"
     const val LIVE = "live?broadcast={broadcast}&space={space}&key={key}&image={image}&ratio={ratio}"
 
-    /** Post [id], its media's row at picture [media]: the one a grid's viewer was on. */
-    fun post(id: String, media: Int = 0) = "post/" + encoded(id) + if (media > 0) "?media=$media" else ""
+    /**
+     * Post [id], its media's row at picture [media]: the one a grid's viewer
+     * was on; [from] names the feed it was opened from ([FeedTrails]), whose
+     * previous and next post it leads to.
+     */
+    fun post(id: String, media: Int = 0, from: String? = null): String {
+        val params = listOfNotNull("media=$media".takeIf { media > 0 }, from?.let { "from=" + encoded(it) })
+        return "post/" + encoded(id) + if (params.isEmpty()) "" else "?" + params.joinToString("&")
+    }
     /**
      * [screenName]'s profile, read by [id] when known, opening on [tab] when one is named.
      * An account X sent without a handle goes by its id: the route needs a name.
@@ -508,8 +522,15 @@ fun XtaNativeRoot() {
     val problems = remember(nav) {
         ProblemActions(addAccount = { nav.push(Routes.SIGN_IN) }, diagnostics = { nav.push(SettingsRoutes.of(SettingsSection.DIAGNOSTICS)) })
     }
+    // A home feed's post opens on the feed's trail, which its card walks on through ([FeedTrails]).
+    val trails = remember(nav) {
+        { id: String, trail: FeedTrail ->
+            backs.open(opening) { nav.push(Routes.post(id)) { Routes.post(id, from = FeedTrails.put(trail)) } }
+        }
+    }
     CompositionLocalProvider(
         LocalGalleryOpener provides galleries,
+        LocalFeedTrailOpener provides trails,
         LocalProblemActions provides problems,
         LocalLivePlayer provides livePlayer,
         LocalWindowOpens provides postWindows,
@@ -719,15 +740,28 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
         }
         composable(
             Routes.POST,
-            arguments = listOf(navArgument("id") { type = NavType.StringType }, navArgument("media") { type = NavType.IntType; defaultValue = 0 }),
+            arguments = listOf(
+                navArgument("id") { type = NavType.StringType },
+                navArgument("media") { type = NavType.IntType; defaultValue = 0 },
+                navArgument("from") { type = NavType.StringType; nullable = true; defaultValue = null },
+            ),
             enterTransition = motion.cardEnter,
             popExitTransition = motion.cardExit,
         ) { entry ->
             val canLeave = remember(entry.id) { nav.previousBackStackEntry != null }
             // The post a window of its own was opened on: its back arrow closes that window.
             val closeWindow = LocalSecondaryWindow.current?.close?.takeIf { !canLeave }
-            SwipeBackCard(all.backs.claim(entry), canLeave, leave = { nav.popIfOn(entry) }, readsOpen = true) { back ->
-                PostScreen(entry.text("id").orEmpty(), actions, onBack = closeWindow ?: back, startMedia = entry.arguments?.read { getIntOrNull("media") } ?: 0)
+            val id = entry.text("id").orEmpty()
+            // Opened from a home feed still kept, the card walks on to the feed's previous and next post, taking its place.
+            val from = entry.text("from")?.takeIf { canLeave }
+            val trail = remember(entry.id) { from?.let(FeedTrails::get) }
+            val place = trail?.let { rememberFeedPlace(it, id) }
+            val step = { to: String -> all.backs.handOver(entry.id) { nav.swap(entry, Routes.post(to, from = from)) } }
+            SwipeBackCard(all.backs.claim(entry), canLeave, leave = { nav.popIfOn(entry) }, readsOpen = true, turn = { by -> place?.step(by)?.let(step) }) { back ->
+                Box(Modifier.fillMaxSize()) {
+                    PostScreen(id, actions, onBack = closeWindow ?: back, startMedia = entry.arguments?.read { getIntOrNull("media") } ?: 0)
+                    if (place != null) FeedStepButtons(place, step, Modifier.align(Alignment.BottomEnd))
+                }
             }
         }
         composable(

@@ -135,4 +135,6 @@
         <item quantity="one">%1$d जवाब छिपा है</item>
         <item quantity="other">%1$d जवाब छिपे हैं</item>
     </plurals>
+    <string name="posts_feed_previous">पिछली पोस्ट</string>
+    <string name="posts_feed_next">अगली पोस्ट</string>
 </resources>

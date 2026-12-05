@@ -132,4 +132,6 @@ Click to show more..</string>
     <plurals name="posts_replies_hidden">
         <item quantity="other">%1$d件の返信を非表示中</item>
     </plurals>
+    <string name="posts_feed_previous">前の投稿</string>
+    <string name="posts_feed_next">次の投稿</string>
 </resources>

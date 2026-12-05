@@ -143,4 +143,6 @@
         <item quantity="many">%1$d adkazaŭ schavana</item>
         <item quantity="other">%1$d adkazu schavana</item>
     </plurals>
+    <string name="posts_feed_previous">Papiaredni dopis</string>
+    <string name="posts_feed_next">Nastupny dopis</string>
 </resources>

@@ -135,4 +135,6 @@
         <item quantity="one">%1$d réponse masquée</item>
         <item quantity="other">%1$d réponses masquées</item>
     </plurals>
+    <string name="posts_feed_previous">Publication précédente</string>
+    <string name="posts_feed_next">Publication suivante</string>
 </resources>

@@ -151,4 +151,6 @@
         <item quantity="many">%1$d ردًا مخفيًا</item>
         <item quantity="other">%1$d رد مخفي</item>
     </plurals>
+    <string name="posts_feed_previous">المنشور السابق</string>
+    <string name="posts_feed_next">المنشور التالي</string>
 </resources>

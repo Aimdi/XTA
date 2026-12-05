@@ -131,4 +131,6 @@
     <plurals name="posts_replies_hidden">
         <item quantity="other">%1$d balasan disembunyikan</item>
     </plurals>
+    <string name="posts_feed_previous">Postingan sebelumnya</string>
+    <string name="posts_feed_next">Postingan berikutnya</string>
 </resources>

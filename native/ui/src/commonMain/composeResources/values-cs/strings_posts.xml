@@ -143,4 +143,6 @@
         <item quantity="many">%1$d skryté odpovědi</item>
         <item quantity="other">%1$d skrytých odpovědí</item>
     </plurals>
+    <string name="posts_feed_previous">Předchozí příspěvek</string>
+    <string name="posts_feed_next">Další příspěvek</string>
 </resources>

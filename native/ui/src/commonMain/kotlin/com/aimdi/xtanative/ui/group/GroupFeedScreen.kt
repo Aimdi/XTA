@@ -22,9 +22,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.home.DeckButton
-import com.aimdi.xtanative.ui.settings.isDesktop
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -39,22 +36,25 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.aimdi.xtanative.ui.common.SteadyChipLabel
-import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.core.feed.ContentFilter
-import com.aimdi.xtanative.core.session.DeckColumn
 import com.aimdi.xtanative.core.feed.FeedSort
-import com.aimdi.xtanative.ui.common.edgeFade
-import com.aimdi.xtanative.ui.common.wheelScrollsSideways
+import com.aimdi.xtanative.core.session.DeckColumn
 import com.aimdi.xtanative.ui.common.BackHandling
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
-import com.aimdi.xtanative.ui.common.InBarColumn
+import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.ui.common.FlatFilterChip
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.InBarColumn
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
+import com.aimdi.xtanative.ui.common.Scaffold
+import com.aimdi.xtanative.ui.common.SteadyChipLabel
+import com.aimdi.xtanative.ui.common.edgeFade
 import com.aimdi.xtanative.ui.common.scrollToTop
+import com.aimdi.xtanative.ui.common.wheelScrollsSideways
+import com.aimdi.xtanative.ui.feed.FeedTrail
 import com.aimdi.xtanative.ui.feed.MediaModes
+import com.aimdi.xtanative.ui.feed.rememberTrailedActions
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.close
@@ -69,11 +69,13 @@ import com.aimdi.xtanative.ui.generated.resources.groups_popular
 import com.aimdi.xtanative.ui.generated.resources.groups_recent
 import com.aimdi.xtanative.ui.generated.resources.groups_refresh
 import com.aimdi.xtanative.ui.generated.resources.groups_scroll_to_top
+import com.aimdi.xtanative.ui.home.DeckButton
 import com.aimdi.xtanative.ui.home.DesktopShortcuts
 import com.aimdi.xtanative.ui.home.RetapsToTop
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.search.LoadedFeedSearchScreen
 import com.aimdi.xtanative.ui.search.LoadedSearchButton
+import com.aimdi.xtanative.ui.settings.isDesktop
 import com.aimdi.xtanative.ui.subscriptions.GroupEditSheet
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import com.aimdi.xtanative.ui.subscriptions.rememberFollowedRows
@@ -115,6 +117,9 @@ fun GroupFeedScreen(groupId: String, actions: PostActions, onBack: (() -> Unit)?
             rankRequest++
         }
     }
+    // A post opened from the feed walks on through it, its previous and next post a tap away.
+    val trail = remember(vm) { FeedTrail.of(vm.ui, { it.run.shown.threads }, vm::loadMore) }
+    val trailed = rememberTrailedActions(actions, trail)
     val mediaKeys by MediaModes.keys.collectAsStateWithLifecycle()
     val mediaOnly = shownId in mediaKeys
     BackHandling(enabled = layer == GroupLayer.CUSTOM) { layer = null }
@@ -145,7 +150,7 @@ fun GroupFeedScreen(groupId: String, actions: PostActions, onBack: (() -> Unit)?
                 if (discovering) {
                     DiscoveryPane(shownId, state.group?.name.orEmpty(), actions, rankRequest = rankRequest)
                 } else {
-                    GroupFeedBody(state, vm, actions, list, PaddingValues(bottom = padding.calculateBottomPadding()), mediaOnly)
+                    GroupFeedBody(state, vm, trailed, list, PaddingValues(bottom = padding.calculateBottomPadding()), mediaOnly)
                 }
             }
         }

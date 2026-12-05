@@ -135,4 +135,6 @@
         <item quantity="one">%1$d respuesta oculta</item>
         <item quantity="other">%1$d respuestas ocultas</item>
     </plurals>
+    <string name="posts_feed_previous">Publicación anterior</string>
+    <string name="posts_feed_next">Publicación siguiente</string>
 </resources>

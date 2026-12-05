@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.ui.chrome
 
+import androidx.navigation.NavBackStackEntry
 import androidx.navigation.NavHostController
 import java.util.WeakHashMap
 
@@ -46,11 +47,24 @@ internal fun NavHostController.push(route: String): Boolean = push(route) { rout
  * (one naming a gallery kept under a new key), so a double-tap is still
  * known by [opening]. [route] is made only when the screen opens.
  */
-internal fun NavHostController.push(opening: String, route: () -> String): Boolean {
+internal fun NavHostController.push(opening: String, route: () -> String): Boolean = open(opening, route) { navigate(it) }
+
+/**
+ * [route] opened in place of [entry], while [entry] is the screen on top,
+ * as [push] opens one: a second tap on the screen going (a double-tap)
+ * opens nothing more. Whether it was opened.
+ */
+internal fun NavHostController.swap(entry: NavBackStackEntry, route: String): Boolean {
+    if (currentBackStackEntry?.id != entry.id) return false
+    return open(route, { route }) { navigate(it) { popUpTo(entry.destination.id) { inclusive = true } } }
+}
+
+/** [go] to the route [route] makes, unless [opening] was just opened over the screen on top ([NavRepeats]). */
+private fun NavHostController.open(opening: String, route: () -> String, go: (String) -> Unit): Boolean {
     val guard = synchronized(repeats) { repeats.getOrPut(this) { NavRepeats() } }
     val now = System.currentTimeMillis()
     if (!guard.allows(opening, currentBackStackEntry?.id, now)) return false
-    navigate(route())
+    go(route())
     guard.pushed(opening, currentBackStackEntry?.id, now)
     return true
 }

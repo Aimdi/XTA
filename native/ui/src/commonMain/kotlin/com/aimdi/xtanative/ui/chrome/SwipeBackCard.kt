@@ -73,10 +73,18 @@ import kotlinx.coroutines.flow.first
  * flat and at once. [leave] takes its screen away, once, when it has gone;
  * [content] is handed the back that slides it out. Nothing moves when there
  * is nothing to go back to ([canLeave] false). [readsOpen]: the page on it
- * is read with the desktop's reading keys, as an opened post's is.
+ * is read with the desktop's reading keys, as an opened post's is. [turn]
+ * answers ← and → on the card (a feed's previous and next post).
  */
 @Composable
-fun SwipeBackCard(behind: ImageBitmap?, canLeave: Boolean, leave: () -> Unit, readsOpen: Boolean = false, content: @Composable (back: () -> Unit) -> Unit) {
+fun SwipeBackCard(
+    behind: ImageBitmap?,
+    canLeave: Boolean,
+    leave: () -> Unit,
+    readsOpen: Boolean = false,
+    turn: (Int) -> Unit = {},
+    content: @Composable (back: () -> Unit) -> Unit,
+) {
     val settings by LocalSettingsStore.current.state.collectAsStateWithLifecycle()
     val reducedSetting = LocalReducedMotion.current
     var systemStill by remember { mutableStateOf(false) }
@@ -108,7 +116,7 @@ fun SwipeBackCard(behind: ImageBitmap?, canLeave: Boolean, leave: () -> Unit, re
         CardBackGesture(enabled = true, events = card.backEvents)
         // Esc slides the card back as what is open. An opened post's page is read with the keys all the same (j and k,
         // Enter, l, b …); a plugin's card keeps them for its own controls (a player, a reader).
-        DesktopShortcuts(refresh = { refresh.action?.invoke() }, turn = {}, isOpen = { true }, close = back, readsOpen = { readsOpen })
+        DesktopShortcuts(refresh = { refresh.action?.invoke() }, turn = turn, isOpen = { true }, close = back, readsOpen = { readsOpen })
     }
     card.gestures = gestureEdges()
     val page = MaterialTheme.colorScheme.background.luminance()

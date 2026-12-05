@@ -135,4 +135,6 @@
         <item quantity="one">%1$d svar skjult</item>
         <item quantity="other">%1$d svar skjult</item>
     </plurals>
+    <string name="posts_feed_previous">Forrige innlegg</string>
+    <string name="posts_feed_next">Neste innlegg</string>
 </resources>

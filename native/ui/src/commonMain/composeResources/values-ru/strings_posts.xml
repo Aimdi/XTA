@@ -143,4 +143,6 @@
         <item quantity="many">%1$d ответов скрыто</item>
         <item quantity="other">%1$d ответа скрыто</item>
     </plurals>
+    <string name="posts_feed_previous">Предыдущий пост</string>
+    <string name="posts_feed_next">Следующий пост</string>
 </resources>

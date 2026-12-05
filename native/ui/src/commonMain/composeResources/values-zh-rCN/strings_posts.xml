@@ -131,4 +131,6 @@
     <plurals name="posts_replies_hidden">
         <item quantity="other">已隐藏 %1$d 条回复</item>
     </plurals>
+    <string name="posts_feed_previous">上一条帖子</string>
+    <string name="posts_feed_next">下一条帖子</string>
 </resources>

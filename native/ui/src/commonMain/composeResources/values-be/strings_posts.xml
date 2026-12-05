@@ -143,4 +143,6 @@
         <item quantity="many">%1$d адказаў схавана</item>
         <item quantity="other">%1$d адказу схавана</item>
     </plurals>
+    <string name="posts_feed_previous">Папярэдні допіс</string>
+    <string name="posts_feed_next">Наступны допіс</string>
 </resources>

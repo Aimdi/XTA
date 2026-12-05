@@ -135,4 +135,6 @@
         <item quantity="one">%1$d resposta amagada</item>
         <item quantity="other">%1$d respostes amagades</item>
     </plurals>
+    <string name="posts_feed_previous">Publicació anterior</string>
+    <string name="posts_feed_next">Publicació següent</string>
 </resources>

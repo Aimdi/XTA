@@ -135,4 +135,6 @@
         <item quantity="one">%1$d respondo kaŝita</item>
         <item quantity="other">%1$d respondoj kaŝitaj</item>
     </plurals>
+    <string name="posts_feed_previous">Antaŭa afiŝo</string>
+    <string name="posts_feed_next">Sekva afiŝo</string>
 </resources>

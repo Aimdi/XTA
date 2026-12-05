@@ -131,4 +131,6 @@
     <plurals name="posts_replies_hidden">
         <item quantity="other">답글 %1$d개 숨김</item>
     </plurals>
+    <string name="posts_feed_previous">이전 게시물</string>
+    <string name="posts_feed_next">다음 게시물</string>
 </resources>

@@ -143,4 +143,6 @@
         <item quantity="many">%1$d ukrytych odpowiedzi</item>
         <item quantity="other">%1$d ukrytej odpowiedzi</item>
     </plurals>
+    <string name="posts_feed_previous">Poprzedni wpis</string>
+    <string name="posts_feed_next">Następny wpis</string>
 </resources>

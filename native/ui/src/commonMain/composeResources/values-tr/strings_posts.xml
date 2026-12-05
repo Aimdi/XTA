@@ -134,4 +134,6 @@
         <item quantity="one">%1$d yanıt gizlendi</item>
         <item quantity="other">%1$d yanıt gizlendi</item>
     </plurals>
+    <string name="posts_feed_previous">Önceki gönderi</string>
+    <string name="posts_feed_next">Sonraki gönderi</string>
 </resources>

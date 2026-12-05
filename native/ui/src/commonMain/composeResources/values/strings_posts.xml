@@ -135,4 +135,6 @@
         <item quantity="one">%1$d reply hidden</item>
         <item quantity="other">%1$d replies hidden</item>
     </plurals>
+    <string name="posts_feed_previous">Previous post</string>
+    <string name="posts_feed_next">Next post</string>
 </resources>

@@ -135,4 +135,6 @@
         <item quantity="one">%1$d reactie verborgen</item>
         <item quantity="other">%1$d reacties verborgen</item>
     </plurals>
+    <string name="posts_feed_previous">Vorige post</string>
+    <string name="posts_feed_next">Volgende post</string>
 </resources>

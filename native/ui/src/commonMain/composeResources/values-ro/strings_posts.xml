@@ -139,4 +139,6 @@
         <item quantity="few">%1$d răspunsuri ascunse</item>
         <item quantity="other">%1$d de răspunsuri ascunse</item>
     </plurals>
+    <string name="posts_feed_previous">Postarea anterioară</string>
+    <string name="posts_feed_next">Postarea următoare</string>
 </resources>

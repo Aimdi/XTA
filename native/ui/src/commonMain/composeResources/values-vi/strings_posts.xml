@@ -132,4 +132,6 @@ Bấm để xem thêm</string>
     <plurals name="posts_replies_hidden">
         <item quantity="other">Đã ẩn %1$d trả lời</item>
     </plurals>
+    <string name="posts_feed_previous">Bài đăng trước</string>
+    <string name="posts_feed_next">Bài đăng tiếp theo</string>
 </resources>

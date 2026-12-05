@@ -135,4 +135,6 @@
         <item quantity="one">%1$d Antwort ausgeblendet</item>
         <item quantity="other">%1$d Antworten ausgeblendet</item>
     </plurals>
+    <string name="posts_feed_previous">Vorheriger Beitrag</string>
+    <string name="posts_feed_next">Nächster Beitrag</string>
 </resources>

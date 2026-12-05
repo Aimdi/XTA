@@ -135,4 +135,6 @@
         <item quantity="one">Erantzun %1$d ezkutatuta</item>
         <item quantity="other">%1$d erantzun ezkutatuta</item>
     </plurals>
+    <string name="posts_feed_previous">Aurreko argitalpena</string>
+    <string name="posts_feed_next">Hurrengo argitalpena</string>
 </resources>
