@@ -2,6 +2,7 @@ package com.aimdi.xtanative.plugins.threads
 
 import com.aimdi.xtanative.networks.threads.ThreadsMusic
 import com.aimdi.xtanative.ui.media.ContinuityPlayer
+import java.util.Locale
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -79,7 +80,8 @@ internal object ThreadsSongRules {
         val hours = totalSeconds / 3_600
         val minutes = (totalSeconds % 3_600) / 60
         val seconds = totalSeconds % 60
-        return if (hours > 0) "%d:%02d:%02d".format(hours, minutes, seconds) else "%d:%02d".format(minutes, seconds)
+        // Western digits in every language, as a player's clock reads.
+        return if (hours > 0) "%d:%02d:%02d".format(Locale.ROOT, hours, minutes, seconds) else "%d:%02d".format(Locale.ROOT, minutes, seconds)
     }
 
     /** Whether the feed's video waits: while a song is heard, nothing else plays. */

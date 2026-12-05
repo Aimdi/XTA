@@ -231,7 +231,7 @@ private fun SearchField(
 @Composable
 private fun SearchBody(model: PixivSearchModel, padding: PaddingValues, typing: SearchTyping?) {
     val view by model.view.collectAsState()
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
         val picking = typing?.picking == true
         if (view.searched && !picking) {

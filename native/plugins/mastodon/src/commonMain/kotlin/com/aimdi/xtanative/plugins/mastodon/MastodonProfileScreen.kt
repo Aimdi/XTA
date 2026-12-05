@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ButtonDefaults
@@ -36,6 +37,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -112,7 +115,7 @@ private fun ProfileTabs(selected: MastodonProfileTab, onSelect: (MastodonProfile
     val labels = listOf(Strings.profile_posts, Strings.profile_replies, Strings.profile_media).map { pluginString(it) }
     val colors = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().background(colors.background).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().background(colors.background).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         MastodonProfileTab.entries.forEachIndexed { index, tab ->
@@ -123,7 +126,7 @@ private fun ProfileTabs(selected: MastodonProfileTab, onSelect: (MastodonProfile
                     containerColor = Color.Transparent,
                     contentColor = if (open) colors.primary else colors.onSurfaceVariant,
                 ),
-                modifier = Modifier.heightIn(min = 48.dp).widthIn(min = 64.dp).semantics { this.selected = open },
+                modifier = Modifier.heightIn(min = 48.dp).widthIn(min = 64.dp).semantics { this.selected = open; role = Role.Tab },
             ) { Text(labels[index], fontWeight = if (open) FontWeight.Bold else FontWeight.Normal, maxLines = 1) }
         }
     }
