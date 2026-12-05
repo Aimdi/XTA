@@ -62,7 +62,6 @@
     <string name="link_copied">Link copiat</string>
     <string name="links">Linkuri</string>
     <string name="media">Media</string>
-    <string name="more_info">Mai multe informații</string>
     <string name="more_options">Mai multe opțiuni</string>
     <plurals name="more_replies">
         <item quantity="one">Arată încă 1 răspuns</item>

@@ -60,7 +60,6 @@
     <string name="link_copied">Tautan disalin</string>
     <string name="links">Tautan</string>
     <string name="media">Media</string>
-    <string name="more_info">Informasi lebih lanjut</string>
     <string name="more_options">Opsi lainnya</string>
     <plurals name="more_replies">
         <item quantity="other">Tampilkan %1$d balasan lagi</item>

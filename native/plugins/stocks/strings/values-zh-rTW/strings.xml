@@ -59,7 +59,6 @@
     <string name="retry">重試</string>
     <string name="search">搜尋代碼或公司</string>
     <string name="section_indices">指數</string>
-    <string name="settings_title">股票設定</string>
     <plurals name="signal_group">
         <item quantity="other">可能是訊號群：Telegram 邀請和 %1$d 個 cashtag</item>
     </plurals>

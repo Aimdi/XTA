@@ -8,7 +8,6 @@
     <string name="add_to_group">Legg til i en gruppe</string>
     <string name="all">Alle</string>
     <string name="cancel">Avbryt</string>
-    <string name="close">Lukk</string>
     <string name="data_exported_to">Data eksportert til %1$s</string>
     <string name="empty">Følg en strøm for å se innleggene her</string>
     <string name="empty_filter">Ingen elementer samsvarer med filtrene</string>

@@ -8,7 +8,6 @@
     <string name="add_to_group">Bir gruba ekle</string>
     <string name="all">Tümü</string>
     <string name="cancel">İptal et</string>
-    <string name="close">Kapat</string>
     <string name="data_exported_to">Veriler %1$s'a aktarıldı</string>
     <string name="empty">Gönderilerini burada görmek için bir akış takip edin</string>
     <string name="empty_filter">Bu filtrelerle eşleşen içerik yok</string>

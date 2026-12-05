@@ -59,7 +59,6 @@
     <string name="retry">재시도</string>
     <string name="search">티커 또는 회사 검색</string>
     <string name="section_indices">지수</string>
-    <string name="settings_title">주식 설정</string>
     <plurals name="signal_group">
         <item quantity="other">시그널 그룹일 수 있음: 텔레그램 초대와 캐시태그 %1$d개</item>
     </plurals>

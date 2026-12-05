@@ -59,7 +59,6 @@
     <string name="retry">पुनः प्रयास करें</string>
     <string name="search">टिकर या कंपनी खोजें</string>
     <string name="section_indices">इंडेक्स</string>
-    <string name="settings_title">शेयर सेटिंग्स</string>
     <plurals name="signal_group">
         <item quantity="one">संभावित सिग्नल ग्रुप: Telegram आमंत्रण और %1$d कैशटैग</item>
         <item quantity="other">संभावित सिग्नल ग्रुप: Telegram आमंत्रण और %1$d कैशटैग</item>

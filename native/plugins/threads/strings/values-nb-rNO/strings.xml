@@ -61,7 +61,6 @@
     <string name="link_copied">Lenke kopiert</string>
     <string name="links">Lenker</string>
     <string name="media">Media</string>
-    <string name="more_info">Mer informasjon</string>
     <string name="more_options">Flere valg</string>
     <plurals name="more_replies">
         <item quantity="one">Vis 1 svar til</item>

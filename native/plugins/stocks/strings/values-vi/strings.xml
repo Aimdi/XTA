@@ -59,7 +59,6 @@
     <string name="retry">Thử lại</string>
     <string name="search">Tìm mã hoặc công ty</string>
     <string name="section_indices">Chỉ số</string>
-    <string name="settings_title">Cài đặt Cổ phiếu</string>
     <plurals name="signal_group">
         <item quantity="other">Có thể là nhóm tín hiệu: lời mời Telegram và %1$d cashtag</item>
     </plurals>

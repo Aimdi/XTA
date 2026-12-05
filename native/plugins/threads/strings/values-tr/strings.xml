@@ -61,7 +61,6 @@
     <string name="link_copied">Bağlantı kopyalandı</string>
     <string name="links">Bağlantılar</string>
     <string name="media">Medya</string>
-    <string name="more_info">Daha fazla bilgi</string>
     <string name="more_options">Diğer seçenekler</string>
     <plurals name="more_replies">
         <item quantity="one">%1$d yanıt daha göster</item>

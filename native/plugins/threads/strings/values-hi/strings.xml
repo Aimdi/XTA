@@ -61,7 +61,6 @@
     <string name="link_copied">लिंक कॉपी हो गया</string>
     <string name="links">लिंक</string>
     <string name="media">मीडिया</string>
-    <string name="more_info">अधिक जानकारी</string>
     <string name="more_options">और विकल्प</string>
     <plurals name="more_replies">
         <item quantity="one">1 और जवाब दिखाएँ</item>

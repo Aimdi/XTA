@@ -8,7 +8,6 @@
     <string name="add_to_group">Добавить в группу</string>
     <string name="all">Все</string>
     <string name="cancel">Отмена</string>
-    <string name="close">Закрыть</string>
     <string name="data_exported_to">Данные экспортируются в %1$s</string>
     <string name="empty">Подпишитесь на ленту, чтобы видеть её записи здесь</string>
     <string name="empty_filter">Нет материалов, соответствующих этим фильтрам</string>

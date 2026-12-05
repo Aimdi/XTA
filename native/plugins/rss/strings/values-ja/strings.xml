@@ -8,7 +8,6 @@
     <string name="add_to_group">グループに追加</string>
     <string name="all">すべて</string>
     <string name="cancel">キャンセル</string>
-    <string name="close">閉じる</string>
     <string name="data_exported_to">データが%1$sにエクスポートされました</string>
     <string name="empty">フィードをフォローすると、投稿がここに表示されます</string>
     <string name="empty_filter">このフィルターに一致する項目はありません</string>

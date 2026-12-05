@@ -61,7 +61,6 @@
     <string name="link_copied">Esteka kopiatu da</string>
     <string name="links">Estekak</string>
     <string name="media">Multimedia</string>
-    <string name="more_info">Informazio gehiago</string>
     <string name="more_options">Aukera gehiago</string>
     <plurals name="more_replies">
         <item quantity="one">Erakutsi erantzun 1 gehiago</item>

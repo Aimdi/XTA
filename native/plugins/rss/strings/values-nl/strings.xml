@@ -8,7 +8,6 @@
     <string name="add_to_group">Aan een groep toevoegen</string>
     <string name="all">Alles</string>
     <string name="cancel">Annuleren</string>
-    <string name="close">Sluiten</string>
     <string name="data_exported_to">Gegevens geëxporteerd naar %1$s</string>
     <string name="empty">Volg een feed om de berichten hier te zien</string>
     <string name="empty_filter">Geen inhoud voldoet aan deze filters</string>

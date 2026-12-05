@@ -59,7 +59,6 @@
     <string name="retry">Opnieuw</string>
     <string name="search">Zoek ticker of bedrijf</string>
     <string name="section_indices">Indices</string>
-    <string name="settings_title">Aandeleninstellingen</string>
     <plurals name="signal_group">
         <item quantity="one">Mogelijke signaalgroep: Telegram-uitnodiging en %1$d cashtag</item>
         <item quantity="other">Mogelijke signaalgroep: Telegram-uitnodiging en %1$d cashtags</item>

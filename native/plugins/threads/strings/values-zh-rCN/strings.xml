@@ -60,7 +60,6 @@
     <string name="link_copied">已复制链接</string>
     <string name="links">链接</string>
     <string name="media">媒体</string>
-    <string name="more_info">更多信息</string>
     <string name="more_options">更多选项</string>
     <plurals name="more_replies">
         <item quantity="other">显示另外 %1$d 条回复</item>

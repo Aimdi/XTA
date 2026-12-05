@@ -59,7 +59,6 @@
     <string name="retry">Zkusit znovu</string>
     <string name="search">Hledat ticker nebo společnost</string>
     <string name="section_indices">Indexy</string>
-    <string name="settings_title">Nastavení akcií</string>
     <plurals name="signal_group">
         <item quantity="one">Možná signální skupina: pozvánka do Telegramu a %1$d cashtag</item>
         <item quantity="few">Možná signální skupina: pozvánka do Telegramu a %1$d cashtagy</item>

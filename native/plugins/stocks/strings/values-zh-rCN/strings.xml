@@ -59,7 +59,6 @@
     <string name="retry">重试</string>
     <string name="search">搜索代码或公司</string>
     <string name="section_indices">指数</string>
-    <string name="settings_title">股票设置</string>
     <plurals name="signal_group">
         <item quantity="other">可能是信号群：Telegram 邀请和 %1$d 个 cashtag</item>
     </plurals>

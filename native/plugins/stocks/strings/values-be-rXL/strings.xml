@@ -59,7 +59,6 @@
     <string name="retry">Paŭtaryć</string>
     <string name="search">Šukać tyker abo kampaniju</string>
     <string name="section_indices">Indeksy</string>
-    <string name="settings_title">Nalady akcyj</string>
     <plurals name="signal_group">
         <item quantity="one">Mahčymaja sihnalnaja hrupa: zaprašeńnie ŭ Telegram i %1$d kešteh</item>
         <item quantity="few">Mahčymaja sihnalnaja hrupa: zaprašeńnie ŭ Telegram i %1$d keštehi</item>

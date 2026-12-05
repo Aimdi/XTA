@@ -59,7 +59,6 @@
     <string name="retry">Паўтарыць</string>
     <string name="search">Шукаць тыкер або кампанію</string>
     <string name="section_indices">Індэксы</string>
-    <string name="settings_title">Налады акцый</string>
     <plurals name="signal_group">
         <item quantity="one">Магчымая сігнальная група: запрашэнне ў Telegram і %1$d кэштег</item>
         <item quantity="few">Магчымая сігнальная група: запрашэнне ў Telegram і %1$d кэштегі</item>

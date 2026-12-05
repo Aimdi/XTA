@@ -59,7 +59,6 @@
     <string name="retry">Saiatu berriro</string>
     <string name="search">Bilatu tickerra edo enpresa</string>
     <string name="section_indices">Indizeak</string>
-    <string name="settings_title">Akzioen ezarpenak</string>
     <plurals name="signal_group">
         <item quantity="one">Seinale-talde posiblea: Telegram gonbidapena eta %1$d cashtag</item>
         <item quantity="other">Seinale-talde posiblea: Telegram gonbidapena eta %1$d cashtag</item>

@@ -8,7 +8,6 @@
     <string name="add_to_group">添加到分组</string>
     <string name="all">全部</string>
     <string name="cancel">取消</string>
-    <string name="close">关闭</string>
     <string name="data_exported_to">导出数据至文件 %1$s</string>
     <string name="empty">关注一个订阅源后，内容会显示在这里</string>
     <string name="empty_filter">没有符合这些筛选条件的内容</string>

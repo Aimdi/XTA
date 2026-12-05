@@ -8,7 +8,6 @@
     <string name="add_to_group">Afegeix a un grup</string>
     <string name="all">Tot</string>
     <string name="cancel">Cancelar</string>
-    <string name="close">Tanca</string>
     <string name="data_exported_to">Dades exportades a %1$s</string>
     <string name="empty">Segueix una font per veure’n les publicacions aquí</string>
     <string name="empty_filter">No hi ha contingut que coincideixi amb aquests filtres</string>

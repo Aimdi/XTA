@@ -59,7 +59,6 @@
     <string name="retry">Reprovi</string>
     <string name="search">Serĉi tickeron aŭ kompanion</string>
     <string name="section_indices">Indeksoj</string>
-    <string name="settings_title">Agordoj de Akcioj</string>
     <plurals name="signal_group">
         <item quantity="one">Ebla signalgrupo: Telegram-invito kaj %1$d kashtag</item>
         <item quantity="other">Ebla signalgrupo: Telegram-invito kaj %1$d kashtagoj</item>

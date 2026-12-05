@@ -63,7 +63,6 @@
     <string name="link_copied">Odkaz zkopírován</string>
     <string name="links">Odkazy</string>
     <string name="media">Média</string>
-    <string name="more_info">Více informací</string>
     <string name="more_options">Další možnosti</string>
     <plurals name="more_replies">
         <item quantity="one">Zobrazit 1 další odpověď</item>

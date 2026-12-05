@@ -8,7 +8,6 @@
     <string name="add_to_group">Lisa rühma</string>
     <string name="all">Kõik</string>
     <string name="cancel">Katkesta</string>
-    <string name="close">Sulge</string>
     <string name="data_exported_to">Andmed on eksporditud faili %1$s</string>
     <string name="empty">Jälgi voogu, et näha selle postitusi siin</string>
     <string name="empty_filter">Ükski sisu ei vasta nendele filtritele</string>

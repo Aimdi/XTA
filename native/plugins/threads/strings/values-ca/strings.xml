@@ -62,7 +62,6 @@
     <string name="link_copied">Enllaç copiat</string>
     <string name="links">Enllaços</string>
     <string name="media">Mèdia</string>
-    <string name="more_info">Més informació</string>
     <string name="more_options">Més opcions</string>
     <plurals name="more_replies">
         <item quantity="one">Mostra 1 resposta més</item>

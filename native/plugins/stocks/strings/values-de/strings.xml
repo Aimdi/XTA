@@ -59,7 +59,6 @@
     <string name="retry">Erneut versuchen</string>
     <string name="search">Ticker oder Unternehmen suchen</string>
     <string name="section_indices">Indizes</string>
-    <string name="settings_title">Aktien-Einstellungen</string>
     <plurals name="signal_group">
         <item quantity="one">Mögliche Signal-Gruppe: Telegram-Einladung und %1$d Cashtag</item>
         <item quantity="other">Mögliche Signal-Gruppe: Telegram-Einladung und %1$d Cashtags</item>

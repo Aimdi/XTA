@@ -63,7 +63,6 @@
     <string name="link_copied">Посилання скопійовано</string>
     <string name="links">Посилання</string>
     <string name="media">Медіа</string>
-    <string name="more_info">Детальніше</string>
     <string name="more_options">Інші дії</string>
     <plurals name="more_replies">
         <item quantity="one">Показати ще 1 відповідь</item>

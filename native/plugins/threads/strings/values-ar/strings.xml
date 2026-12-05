@@ -65,7 +65,6 @@
     <string name="link_copied">تم نسخ الرابط</string>
     <string name="links">روابط</string>
     <string name="media">الوسائط</string>
-    <string name="more_info">مزيد من المعلومات</string>
     <string name="more_options">خيارات إضافية</string>
     <plurals name="more_replies">
         <item quantity="zero">عرض %1$d رد آخر</item>

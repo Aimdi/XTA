@@ -61,7 +61,6 @@
     <string name="link_copied">Link kopiert</string>
     <string name="links">Links</string>
     <string name="media">Medien</string>
-    <string name="more_info">Mehr Informationen</string>
     <string name="more_options">Weitere Optionen</string>
     <plurals name="more_replies">
         <item quantity="one">1 weitere Antwort anzeigen</item>

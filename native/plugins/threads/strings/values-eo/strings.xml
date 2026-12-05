@@ -61,7 +61,6 @@
     <string name="link_copied">Ligilo kopiita</string>
     <string name="links">Ligiloj</string>
     <string name="media">Plurmedio</string>
-    <string name="more_info">Pli da informoj</string>
     <string name="more_options">Pliaj agoj</string>
     <plurals name="more_replies">
         <item quantity="one">Montri 1 plian respondon</item>
