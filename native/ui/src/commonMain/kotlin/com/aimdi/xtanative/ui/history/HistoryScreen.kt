@@ -42,6 +42,7 @@ import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.history.HistoryEntry
 import com.aimdi.xtanative.store.history.HistoryKind
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.FilterKeys
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
@@ -108,6 +109,8 @@ fun HistoryScreen(actions: PostActions, onBack: () -> Unit) {
                             vm.search(it)
                         },
                         singleLine = true,
+                        keyboardOptions = FilterKeys.options,
+                        keyboardActions = FilterKeys.actions(),
                         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                         trailingIcon = {
                             if (text.isNotEmpty()) {

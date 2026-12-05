@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.core.feed.MuteList
 import com.aimdi.xtanative.core.feed.MutedAccount
 import com.aimdi.xtanative.core.feed.MutedKeyword
+import com.aimdi.xtanative.ui.common.FilterKeys
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -146,6 +147,8 @@ internal fun MuteListDialog(mutes: MuteList, keeper: Keeper, onDismiss: () -> Un
                     value = query,
                     onValueChange = { query = it },
                     singleLine = true,
+                    keyboardOptions = FilterKeys.options,
+                    keyboardActions = FilterKeys.actions(),
                     leadingIcon = { Icon(Icons.Filled.Search, null) },
                     placeholder = { Text(stringResource(Res.string.settings_mute_search)) },
                     modifier = Modifier.fillMaxWidth(),

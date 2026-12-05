@@ -72,6 +72,7 @@ import androidx.compose.ui.unit.sp
 import com.aimdi.xtanative.core.backup.FollowGroup
 import com.aimdi.xtanative.core.session.GroupPack
 import com.aimdi.xtanative.core.session.Session
+import com.aimdi.xtanative.ui.common.FilterKeys
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.TipText
@@ -222,6 +223,8 @@ fun GroupEditSheet(
                 value = query,
                 onValueChange = { query = it },
                 singleLine = true,
+                keyboardOptions = FilterKeys.options,
+                keyboardActions = FilterKeys.actions(),
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null, modifier = Modifier.size(20.dp)) },
                 placeholder = { Text(stringResource(Res.string.groups_search_subscriptions)) },
                 modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),

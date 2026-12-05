@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.core.x.model.XThread
 import com.aimdi.xtanative.ui.common.BackHandling
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.FilterKeys
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.WithReadingColumn
@@ -93,6 +94,8 @@ fun LoadedFeedSearchScreen(threads: List<XThread>, actions: PostActions, onBack:
                 value = query,
                 onValueChange = { query = it },
                 singleLine = true,
+                keyboardOptions = FilterKeys.options,
+                keyboardActions = FilterKeys.actions(),
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 trailingIcon = {
                     if (query.isNotEmpty()) {

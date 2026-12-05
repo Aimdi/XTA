@@ -1,18 +1,10 @@
 package com.aimdi.xtanative.ui.subscriptions
 
-import com.aimdi.xtanative.ui.generated.resources.groups_no
-import com.aimdi.xtanative.ui.generated.resources.groups_yes
-import com.aimdi.xtanative.ui.generated.resources.groups_delete_confirm
-import com.aimdi.xtanative.ui.generated.resources.groups_are_you_sure
-import com.aimdi.xtanative.ui.common.dialogDefault
-import com.aimdi.xtanative.ui.common.destructiveTextColors
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,14 +23,15 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
@@ -68,22 +61,30 @@ import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.ui.common.BackHandling
 import com.aimdi.xtanative.ui.common.CenteredPage
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.FilterKeys
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.ProblemView
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TopBarBack
+import com.aimdi.xtanative.ui.common.destructiveTextColors
+import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
+import com.aimdi.xtanative.ui.generated.resources.groups_are_you_sure
 import com.aimdi.xtanative.ui.generated.resources.groups_create
+import com.aimdi.xtanative.ui.generated.resources.groups_delete_confirm
 import com.aimdi.xtanative.ui.generated.resources.groups_groups
 import com.aimdi.xtanative.ui.generated.resources.groups_import_subscriptions
 import com.aimdi.xtanative.ui.generated.resources.groups_menu
+import com.aimdi.xtanative.ui.generated.resources.groups_no
 import com.aimdi.xtanative.ui.generated.resources.groups_pack_imported
 import com.aimdi.xtanative.ui.generated.resources.groups_pack_invalid
 import com.aimdi.xtanative.ui.generated.resources.groups_search
 import com.aimdi.xtanative.ui.generated.resources.groups_search_subscriptions
 import com.aimdi.xtanative.ui.generated.resources.groups_sort_applied
 import com.aimdi.xtanative.ui.generated.resources.groups_subscriptions
+import com.aimdi.xtanative.ui.generated.resources.groups_yes
 import com.aimdi.xtanative.ui.generated.resources.unable_to_load_the_group
 import com.aimdi.xtanative.ui.generated.resources.unable_to_refresh_the_subscriptions
 import com.aimdi.xtanative.ui.home.CreatesWithKeys
@@ -353,6 +354,8 @@ private fun SearchBar(state: SubscriptionsUi, vm: SubscriptionsViewModel) {
                 value = state.query,
                 onValueChange = vm::search,
                 singleLine = true,
+                keyboardOptions = FilterKeys.options,
+                keyboardActions = FilterKeys.actions(),
                 placeholder = { Text(stringResource(if (state.tab == SubscriptionsTab.GROUPS) Res.string.groups_search else Res.string.groups_search_subscriptions)) },
                 leadingIcon = { Icon(Icons.Filled.Search, null) },
                 shape = RoundedCornerShape(24.dp),

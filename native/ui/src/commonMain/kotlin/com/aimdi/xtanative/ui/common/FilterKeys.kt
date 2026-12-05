@@ -1,0 +1,23 @@
+package com.aimdi.xtanative.ui.common
+
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.text.input.ImeAction
+
+/**
+ * The keys of a field that filters as it is typed (History's search,
+ * Subscriptions', a sheet's): names and handles are not autocorrected, and
+ * the keyboard's Search key, with nothing left to send, puts it away.
+ */
+internal object FilterKeys {
+    val options = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search)
+
+    @Composable
+    fun actions(): KeyboardActions {
+        val keyboard = LocalSoftwareKeyboardController.current
+        return remember(keyboard) { KeyboardActions(onSearch = { keyboard?.hide() }) }
+    }
+}
