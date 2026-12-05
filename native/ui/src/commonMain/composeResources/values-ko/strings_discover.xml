@@ -72,17 +72,6 @@
     <plurals name="discover_member_count">
         <item quantity="other">멤버 %1$s명</item>
     </plurals>
-    <string name="discover_list_import_title">X 리스트를 그룹으로 가져오기</string>
-    <string name="discover_list_import_intro">X 리스트를 구독 그룹으로 가져오려면 아래에 리스트 링크 또는 ID를 입력하세요</string>
-    <string name="discover_list_import_rate_limited">리스트 멤버를 가져오는 방식은 Twitter의 속도 제한이 심하므로, 멤버가 많은 리스트에서는 실패할 수 있습니다</string>
-    <string name="discover_list_label">리스트 링크 또는 ID</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">리스트 링크나 ID로 보이지 않습니다</string>
-    <string name="discover_list_not_found">리스트를 찾을 수 없습니다. 삭제되었거나 비공개일 수 있습니다.</string>
-    <string name="discover_list_unable">가져올 수 없습니다</string>
-    <string name="discover_list_progress">지금까지 %1$s명의 사용자 가져옴</string>
-    <string name="discover_list_finished">%1$s명의 사용자로 완료</string>
-    <string name="discover_import">가져오기</string>
     <string name="discover_antennas">안테나</string>
     <string name="discover_antenna_new">새 안테나</string>
     <string name="discover_antenna_empty">아직 안테나가 없습니다</string>
@@ -98,5 +87,4 @@
     <string name="discover_no_posts_match">검색과 일치하는 게시물이 없습니다</string>
     <string name="discover_trends_unable">%1$s의 트렌드를 불러올 수 없습니다</string>
     <string name="discover_trends_worldwide">전 세계</string>
-    <string name="discover_trends_none">반환된 트렌드가 없습니다. 예상치 못한 일입니다! 가능하다면 버그로 보고해 주세요.</string>
 </resources>

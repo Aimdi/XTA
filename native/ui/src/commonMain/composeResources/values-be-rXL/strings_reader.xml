@@ -61,7 +61,6 @@
     <string name="reader_speech_get_sherpa">Atrymać Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Vykarystoŭvać Sherpa</string>
     <string name="reader_speech_title">Čytać uhołas</string>
-    <string name="reader_speech_description">Hołas, ruchavik i chutkasć dla prasłuchoŭvannia artykułaŭ, u tym liku Sherpa TTS na pryladzie</string>
     <string name="reader_speech_engine">Ruchavik maŭliennia</string>
     <string name="reader_speech_default">Sistemny</string>
     <string name="reader_speech_sherpa">Sherpa (na pryladzie)</string>

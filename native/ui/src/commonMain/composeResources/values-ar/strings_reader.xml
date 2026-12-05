@@ -63,7 +63,6 @@
     <string name="reader_speech_get_sherpa">الحصول على Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">استخدام Sherpa</string>
     <string name="reader_speech_title">القراءة بصوت عالٍ</string>
-    <string name="reader_speech_description">الصوت والمحرك والسرعة للاستماع إلى المقالات، بما في ذلك Sherpa TTS على الجهاز</string>
     <string name="reader_speech_engine">محرك القراءة</string>
     <string name="reader_speech_default">الافتراضي للنظام</string>
     <string name="reader_speech_sherpa">Sherpa (على الجهاز)</string>

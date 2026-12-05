@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Legg til tidslinje</string>
     <string name="home_unread">Ulest</string>
     <string name="home_refresh">Oppdater</string>
-    <string name="home_open_group">Åpne gruppen</string>
     <string name="home_more_options">Flere alternativer</string>
         <string name="home_pin_to_bar_hint">Festede elementer vises ved siden av seksjonene når linjen har plass. Alt blir også værende i denne menyen.</string>
     <string name="home_keep_controls_visible">Hold kontrollene synlige</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Bruk</string>
 
     <string name="home_for_you_empty">Kan ikke laste inn innleggene i feeden</string>
-    <string name="home_for_you_no_account">Importer XTA-sikkerhetskopien med kontoene for å laste inn For deg.</string>
-    <string name="home_import">Importer en XTA-sikkerhetskopi</string>
 
     <string name="home_home">Hjem</string>
     <string name="home_networks">Nettverk</string>
@@ -84,11 +81,9 @@
     <string name="home_switcher_recent">Nylig brukt</string>
     <string name="home_manage_plugins">Administrer programtillegg</string>
     <string name="home_xta_settings">XTA-innstillinger</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sorter og filtrer</string>
     <string name="home_sort_filter_on">Sorter og filtrer, endret</string>
     <string name="home_sort_reset">Tilbakestill</string>
-    <string name="home_plugin_settings">%1$s-innstillinger</string>
     <string name="home_switch_account">Bytt konto</string>
     <string name="home_unread_count">%1$d uleste</string>
     <string name="home_mark_all_read">Merk alt som lest</string>

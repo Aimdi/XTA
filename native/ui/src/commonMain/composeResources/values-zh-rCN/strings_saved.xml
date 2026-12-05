@@ -115,7 +115,6 @@
     <string name="saved_unsave">从此设备移除</string>
     <string name="saved_bookmarks">书签</string>
     <string name="saved_sensitive_profile">该个人资料可能包含潜在的敏感图像、语言或其他内容。是否仍要浏览？</string>
-    <string name="saved_download">下载</string>
     <string name="saved_no_media_file">无法下载。 此媒体可能仅作为在线流提供，XTA 尚无法下载。</string>
     <string name="saved_open_in_browser">在浏览器中打开</string>
     <string name="saved_ok">确定</string>

@@ -118,7 +118,6 @@
     <string name="saved_unsave">Fjern fra denne enheten</string>
     <string name="saved_bookmarks">Bokmerker</string>
     <string name="saved_sensitive_profile">Muligens sensitiv profil</string>
-    <string name="saved_download">Last ned</string>
     <string name="saved_no_media_file">Ingen URL tilgjengelig for nedlasting av media</string>
     <string name="saved_open_in_browser">Åpne i nettleser</string>
     <string name="saved_ok">OK</string>

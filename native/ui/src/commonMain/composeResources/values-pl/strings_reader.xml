@@ -61,7 +61,6 @@
     <string name="reader_speech_get_sherpa">Pobierz Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Użyj Sherpa</string>
     <string name="reader_speech_title">Czytaj na głos</string>
-    <string name="reader_speech_description">Głos, silnik i tempo odsłuchu artykułów, w tym Sherpa TTS na urządzeniu</string>
     <string name="reader_speech_engine">Silnik mowy</string>
     <string name="reader_speech_default">Domyślny systemu</string>
     <string name="reader_speech_sherpa">Sherpa (na urządzeniu)</string>

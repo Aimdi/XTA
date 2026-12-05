@@ -368,8 +368,6 @@
     <string name="intro_looks">Pilihan tema dan warna aksen</string>
     <string name="intro_sources_label">Pilih linimasa untuk Beranda</string>
     <string name="settings_crash_title">Laporan galat</string>
-    <string name="settings_crash_keep">Simpan laporan galat di perangkat ini</string>
-    <string name="settings_crash_keep_description">Saat XTA Native berhenti karena galat, laporannya ditulis di perangkat ini dan tidak dikirim ke mana pun. Nonaktif secara bawaan.</string>
     <string name="settings_crash_none">Tidak ada laporan galat yang disimpan</string>
     <string name="settings_image_cache_size">%1$s di perangkat ini. Gambar yang lebih lama dari %2$d hari dihapus otomatis.</string>
     <string name="settings_move_up">Pindah ke atas</string>

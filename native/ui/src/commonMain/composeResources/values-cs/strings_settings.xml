@@ -368,8 +368,6 @@
     <string name="intro_looks">Volby motivu a barvy zvýraznění</string>
     <string name="intro_sources_label">Výběr časových os pro Domů</string>
     <string name="settings_crash_title">Hlášení pádů</string>
-    <string name="settings_crash_keep">Uchovávat hlášení pádů v tomto zařízení</string>
-    <string name="settings_crash_keep_description">Když se XTA Native zastaví kvůli chybě, zapíše se o tom hlášení do tohoto zařízení a nikam se neodešle. Ve výchozím stavu vypnuto.</string>
     <string name="settings_crash_none">Žádné uložené hlášení pádu</string>
     <string name="settings_image_cache_size">%1$s v tomto zařízení. Obrázky starší než %2$d dní se mažou samy.</string>
     <string name="settings_move_up">Posunout nahoru</string>

@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Tambah timeline</string>
     <string name="home_unread">Belum dibaca</string>
     <string name="home_refresh">Muat ulang</string>
-    <string name="home_open_group">Buka grup</string>
     <string name="home_more_options">Opsi lainnya</string>
         <string name="home_pin_to_bar_hint">Item yang disematkan muncul di samping bagian setiap kali bilah punya ruang. Semuanya tetap ada di menu ini juga.</string>
     <string name="home_keep_controls_visible">Selalu tampilkan kontrol</string>
@@ -60,8 +59,6 @@
     <string name="home_filter_apply">Terapkan</string>
 
     <string name="home_for_you_empty">Tidak bisa memuat postingan untuk umpan</string>
-    <string name="home_for_you_no_account">Impor cadangan XTA beserta akunnya untuk memuat Untuk Anda.</string>
-    <string name="home_import">Impor cadangan XTA</string>
 
     <string name="home_home">Beranda</string>
     <string name="home_networks">Jaringan</string>
@@ -83,11 +80,9 @@
     <string name="home_switcher_recent">Baru digunakan</string>
     <string name="home_manage_plugins">Kelola plugin</string>
     <string name="home_xta_settings">Pengaturan XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Urutkan &amp; filter</string>
     <string name="home_sort_filter_on">Urutkan &amp; filter, diubah</string>
     <string name="home_sort_reset">Atur ulang</string>
-    <string name="home_plugin_settings">Pengaturan %1$s</string>
     <string name="home_switch_account">Ganti akun</string>
     <string name="home_unread_count">%1$d belum dibaca</string>
     <string name="home_mark_all_read">Tandai semua sudah dibaca</string>

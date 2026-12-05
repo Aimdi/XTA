@@ -368,8 +368,6 @@
     <string name="intro_looks">テーマとアクセントカラーの選択肢</string>
     <string name="intro_sources_label">ホームに表示するタイムラインを選ぶ</string>
     <string name="settings_crash_title">クラッシュレポート</string>
-    <string name="settings_crash_keep">クラッシュレポートをこの端末に保存</string>
-    <string name="settings_crash_keep_description">XTA Native がエラーで停止すると、そのレポートがこの端末に書き込まれ、どこにも送信されません。初期設定ではオフです。</string>
     <string name="settings_crash_none">保存されたクラッシュレポートはありません</string>
     <string name="settings_image_cache_size">この端末で %1$s。%2$d 日より古い画像は自動的に削除されます。</string>
     <string name="settings_move_up">上へ移動</string>

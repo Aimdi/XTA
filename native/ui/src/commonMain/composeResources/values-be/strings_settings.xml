@@ -368,8 +368,6 @@
     <string name="intro_looks">Выбар тэмы і акцэнтнага колеру</string>
     <string name="intro_sources_label">Выбар стужак для галоўнай</string>
     <string name="settings_crash_title">Справаздачы пра збоі</string>
-    <string name="settings_crash_keep">Захоўваць справаздачы пра збоі на гэтай прыладзе</string>
-    <string name="settings_crash_keep_description">Калі XTA Native спыняецца праз памылку, справаздача пра яе запісваецца на гэтай прыладзе і нікуды не адпраўляецца. Па змаўчанні выключана.</string>
     <string name="settings_crash_none">Справаздач пра збоі няма</string>
     <string name="settings_image_cache_size">%1$s на гэтай прыладзе. Выявы, старэйшыя за %2$d дзён, выдаляюцца самі.</string>
     <string name="settings_move_up">Перамясціць вышэй</string>

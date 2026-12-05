@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Baixar Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Usar Sherpa</string>
     <string name="reader_speech_title">Ler em voz alta</string>
-    <string name="reader_speech_description">Voz, mecanismo e velocidade para ouvir artigos, incluindo o Sherpa TTS no dispositivo</string>
     <string name="reader_speech_engine">Mecanismo de voz</string>
     <string name="reader_speech_default">Padrão do sistema</string>
     <string name="reader_speech_sherpa">Sherpa (no dispositivo)</string>

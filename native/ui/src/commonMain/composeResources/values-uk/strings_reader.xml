@@ -61,7 +61,6 @@
     <string name="reader_speech_get_sherpa">Отримати Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Використовувати Sherpa</string>
     <string name="reader_speech_title">Читати вголос</string>
-    <string name="reader_speech_description">Голос, рушій і швидкість для прослуховування статей, зокрема Sherpa TTS на пристрої</string>
     <string name="reader_speech_engine">Синтезатор мовлення</string>
     <string name="reader_speech_default">Системний за умовчанням</string>
     <string name="reader_speech_sherpa">Sherpa (на пристрої)</string>

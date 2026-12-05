@@ -61,7 +61,6 @@
     <string name="reader_speech_get_sherpa">Установить Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Использовать Sherpa</string>
     <string name="reader_speech_title">Чтение вслух</string>
-    <string name="reader_speech_description">Голос, движок и скорость для прослушивания статей, в том числе Sherpa TTS на устройстве</string>
     <string name="reader_speech_engine">Синтезатор речи</string>
     <string name="reader_speech_default">Системный по умолчанию</string>
     <string name="reader_speech_sherpa">Sherpa (на устройстве)</string>

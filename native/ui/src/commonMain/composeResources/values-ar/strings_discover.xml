@@ -82,17 +82,6 @@
         <item quantity="many">%1$s عضوًا</item>
         <item quantity="other">%1$s عضو</item>
     </plurals>
-    <string name="discover_list_import_title">استيراد قائمة X كمجموعة</string>
-    <string name="discover_list_import_intro">لاستيراد قائمة X كمجموعة اشتراكات، أدخل رابط القائمة أو معرّفها أدناه</string>
-    <string name="discover_list_import_rate_limited">يرجى ملاحظة أن طريقة استيراد أعضاء القائمة مقيّدة بشدة من قبل تويتر، لذا قد يفشل الاستيراد إذا كانت القائمة تضم الكثير من الأعضاء</string>
-    <string name="discover_list_label">رابط القائمة أو معرّفها</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">لا يبدو هذا رابط قائمة أو معرّف قائمة</string>
-    <string name="discover_list_not_found">لم يتم العثور على القائمة. ربما حُذفت أو أنها خاصة.</string>
-    <string name="discover_list_unable">غير قادر على الاستيراد</string>
-    <string name="discover_list_progress">%1$s المستخدمين المستوردون حتى الآن</string>
-    <string name="discover_list_finished">تم الانتهاء بـ%1$s مستخدم</string>
-    <string name="discover_import">استيراد</string>
     <string name="discover_antennas">الهوائيات</string>
     <string name="discover_antenna_new">هوائي جديد</string>
     <string name="discover_antenna_empty">لا توجد هوائيات بعد</string>
@@ -108,5 +97,4 @@
     <string name="discover_no_posts_match">لا توجد منشورات مطابقة لبحثك</string>
     <string name="discover_trends_unable">غير قادر على تحميل الترندات لـ%1$s</string>
     <string name="discover_trends_worldwide">حول العالم</string>
-    <string name="discover_trends_none">لم يتم إرجاع أي ترند. هذا غير متوقع! رجائاً أبلغ عن خطأ، إذا كان ممكناً.</string>
 </resources>

@@ -368,8 +368,6 @@
     <string name="intro_looks">Lựa chọn chủ đề và màu nhấn</string>
     <string name="intro_sources_label">Chọn dòng thời gian cho Trang chủ</string>
     <string name="settings_crash_title">Báo cáo sự cố</string>
-    <string name="settings_crash_keep">Giữ báo cáo sự cố trên thiết bị này</string>
-    <string name="settings_crash_keep_description">Khi XTA Native dừng vì lỗi, một báo cáo về lỗi đó được ghi trên thiết bị này và không được gửi đi đâu cả. Tắt theo mặc định.</string>
     <string name="settings_crash_none">Không có báo cáo sự cố nào được lưu</string>
     <string name="settings_image_cache_size">%1$s trên thiết bị này. Hình ảnh cũ hơn %2$d ngày sẽ tự động bị xóa.</string>
     <string name="settings_move_up">Di chuyển lên</string>

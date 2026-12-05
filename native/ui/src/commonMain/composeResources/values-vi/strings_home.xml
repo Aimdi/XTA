@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Thêm dòng thời gian</string>
     <string name="home_unread">Chưa đọc</string>
     <string name="home_refresh">Làm mới</string>
-    <string name="home_open_group">Mở nhóm</string>
     <string name="home_more_options">Tùy chọn khác</string>
         <string name="home_pin_to_bar_hint">Mục đã ghim hiện cạnh các phần khi thanh còn chỗ. Mọi thứ vẫn nằm trong menu này.</string>
     <string name="home_keep_controls_visible">Luôn hiển thị các nút điều khiển</string>
@@ -60,8 +59,6 @@
     <string name="home_filter_apply">Áp dụng</string>
 
     <string name="home_for_you_empty">Không thể tải bài viết</string>
-    <string name="home_for_you_no_account">Nhập bản sao lưu của XTA cùng các tài khoản trong đó để tải Dành cho bạn.</string>
-    <string name="home_import">Nhập một bản sao lưu XTA</string>
 
     <string name="home_home">Trang chủ</string>
     <string name="home_networks">Mạng</string>
@@ -83,11 +80,9 @@
     <string name="home_switcher_recent">Dùng gần đây</string>
     <string name="home_manage_plugins">Quản lý plugin</string>
     <string name="home_xta_settings">Cài đặt XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sắp xếp và lọc</string>
     <string name="home_sort_filter_on">Sắp xếp và lọc, đã thay đổi</string>
     <string name="home_sort_reset">Đặt lại</string>
-    <string name="home_plugin_settings">Cài đặt %1$s</string>
     <string name="home_switch_account">Đổi tài khoản</string>
     <string name="home_unread_count">%1$d chưa đọc</string>
     <string name="home_mark_all_read">Đánh dấu tất cả đã đọc</string>

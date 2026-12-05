@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Дадаць стужку</string>
     <string name="home_unread">Непрачытанае</string>
     <string name="home_refresh">Абнавіць</string>
-    <string name="home_open_group">Адкрыць групу</string>
     <string name="home_more_options">Іншыя параметры</string>
         <string name="home_pin_to_bar_hint">Замацаваныя пункты з\'яўляюцца побач з раздзеламі, калі на панэлі хапае месца. Усе яны застаюцца і ў гэтым меню.</string>
     <string name="home_keep_controls_visible">Заўсёды паказваць элементы кіравання</string>
@@ -63,8 +62,6 @@
     <string name="home_filter_apply">Ужыць</string>
 
     <string name="home_for_you_empty">Не атрымліваецца загрузіць допісы стужкі</string>
-    <string name="home_for_you_no_account">Каб загрузіць «Для вас», імпартуйце рэзервовую копію XTA з яе акаўнтамі.</string>
-    <string name="home_import">Імпартаваць рэзервовую копію XTA</string>
 
     <string name="home_home">Галоўная</string>
     <string name="home_networks">Сеткі</string>
@@ -86,11 +83,9 @@
     <string name="home_switcher_recent">Нядаўнія</string>
     <string name="home_manage_plugins">Кіраваць плагінамі</string>
     <string name="home_xta_settings">Налады XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Сартаванне і фільтры</string>
     <string name="home_sort_filter_on">Сартаванне і фільтры, зменена</string>
     <string name="home_sort_reset">Скінуць</string>
-    <string name="home_plugin_settings">Налады %1$s</string>
     <string name="home_switch_account">Змяніць уліковы запіс</string>
     <string name="home_unread_count">Непрачытаныя: %1$d</string>
     <string name="home_mark_all_read">Пазначыць усё як прачытанае</string>

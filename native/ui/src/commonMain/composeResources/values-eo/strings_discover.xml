@@ -74,17 +74,6 @@
         <item quantity="one">%1$s membro</item>
         <item quantity="other">%1$s membroj</item>
     </plurals>
-    <string name="discover_list_import_title">Importi X-liston kiel grupon</string>
-    <string name="discover_list_import_intro">Por importi X-liston kiel abongrupon, entajpu sube la ligilon de la listo aŭ ĝian identigilon</string>
-    <string name="discover_list_import_rate_limited">Bonvolu noti, ke la metodo por importi listanojn estas forte limigita de Twitter, do ĉi tio povas malsukcesi se la listo havas multajn anojn</string>
-    <string name="discover_list_label">Ligilo aŭ identigilo de la listo</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Ĉi tio ne aspektas kiel ligilo aŭ identigilo de listo</string>
-    <string name="discover_list_not_found">La listo ne troviĝis. Eble ĝi estis forigita, aŭ ĝi estas privata.</string>
-    <string name="discover_list_unable">Ne eblas importi</string>
-    <string name="discover_list_progress">%1$s uzantoj importiĝis ĝis nun</string>
-    <string name="discover_list_finished">Finiĝis kun %1$s uzantoj</string>
-    <string name="discover_import">Importi</string>
     <string name="discover_antennas">Antenoj</string>
     <string name="discover_antenna_new">Nova anteno</string>
     <string name="discover_antenna_empty">Ankoraŭ neniuj antenoj</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">Neniu afiŝo kongruas kun via serĉo</string>
     <string name="discover_trends_unable">Ne eblas ŝarĝi la tendencaĵojn el %1$s</string>
     <string name="discover_trends_worldwide">Tutmonde</string>
-    <string name="discover_trends_none">Ne tendencaĵoj revenis. Estas ne atendite! Bonvolu raporti kiel cimo, se eble.</string>
 </resources>

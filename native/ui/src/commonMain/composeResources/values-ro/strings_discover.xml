@@ -76,17 +76,6 @@
         <item quantity="few">%1$s membri</item>
         <item quantity="other">%1$s de membri</item>
     </plurals>
-    <string name="discover_list_import_title">Importă o listă X ca grup</string>
-    <string name="discover_list_import_intro">Pentru a importa o listă X ca grup de abonamente, introdu mai jos linkul listei sau ID-ul ei</string>
-    <string name="discover_list_import_rate_limited">Reține că metoda folosită pentru a importa membrii listei este puternic limitată de Twitter, așa că poate eșua dacă lista are mulți membri</string>
-    <string name="discover_list_label">Linkul sau ID-ul listei</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Acesta nu pare a fi un link sau un ID de listă</string>
-    <string name="discover_list_not_found">Lista nu a fost găsită. Poate a fost ștearsă sau este privată.</string>
-    <string name="discover_list_unable">Nu se poate importa</string>
-    <string name="discover_list_progress">%1$s utilizatori importați până acum</string>
-    <string name="discover_list_finished">Finalizat cu %1$s utilizatori</string>
-    <string name="discover_import">Import</string>
     <string name="discover_antennas">Antene</string>
     <string name="discover_antenna_new">Antenă nouă</string>
     <string name="discover_antenna_empty">Încă nu există antene</string>
@@ -102,5 +91,4 @@
     <string name="discover_no_posts_match">Nicio postare nu corespunde căutării tale</string>
     <string name="discover_trends_unable">Nu se pot încărca tendințele pentru %1$s</string>
     <string name="discover_trends_worldwide">Mondial</string>
-    <string name="discover_trends_none">Nu au fost returnate tendințe. Asta e neașteptat! Raportați ca eroare dacă este posibil.</string>
 </resources>

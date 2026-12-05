@@ -72,17 +72,6 @@
     <plurals name="discover_member_count">
         <item quantity="other">%1$s anggota</item>
     </plurals>
-    <string name="discover_list_import_title">Impor daftar X sebagai grup</string>
-    <string name="discover_list_import_intro">Untuk mengimpor daftar X sebagai grup langganan, masukkan tautan daftar atau ID-nya di bawah</string>
-    <string name="discover_list_import_rate_limited">Perhatikan bahwa metode untuk mengimpor anggota daftar sangat dibatasi oleh Twitter, jadi ini bisa gagal jika daftar memiliki banyak anggota</string>
-    <string name="discover_list_label">Tautan atau ID daftar</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Ini tidak tampak seperti tautan atau ID daftar</string>
-    <string name="discover_list_not_found">Daftar tidak ditemukan. Mungkin sudah dihapus, atau bersifat privat.</string>
-    <string name="discover_list_unable">Tidak bisa mengimpor</string>
-    <string name="discover_list_progress">%1$s pengguna terimpor sejauh ini</string>
-    <string name="discover_list_finished">Selesai dengan %1$s pengguna</string>
-    <string name="discover_import">Impor</string>
     <string name="discover_antennas">Antena</string>
     <string name="discover_antenna_new">Antena baru</string>
     <string name="discover_antenna_empty">Belum ada antena</string>
@@ -98,5 +87,4 @@
     <string name="discover_no_posts_match">Tidak ada postingan yang cocok dengan pencarian Anda</string>
     <string name="discover_trends_unable">Tidak bisa memuat tren untuk %1$s</string>
     <string name="discover_trends_worldwide">Seluruh dunia</string>
-    <string name="discover_trends_none">Tidak ada tren yang dikembalikan. Ini tidak terduga! Mohon laporkan sebagai masalah, jika mungkin.</string>
 </resources>

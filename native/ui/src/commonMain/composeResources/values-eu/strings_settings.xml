@@ -368,8 +368,6 @@
     <string name="intro_looks">Gai eta azentu-kolore aukerak</string>
     <string name="intro_sources_label">Aukeratu Hasierarako denbora-lerroak</string>
     <string name="settings_crash_title">Hutsegite-txostenak</string>
-    <string name="settings_crash_keep">Gorde hutsegite-txostenak gailu honetan</string>
-    <string name="settings_crash_keep_description">XTA Native errore baten ondorioz gelditzen denean, horren txosten bat idazten da gailu honetan, eta ez da inora bidaltzen. Desaktibatuta dago lehenespenez.</string>
     <string name="settings_crash_none">Ez dago gordetako hutsegite-txostenik</string>
     <string name="settings_image_cache_size">%1$s gailu honetan. %2$d egun baino zaharragoak diren irudiak berez ezabatzen dira.</string>
     <string name="settings_move_up">Eraman gora</string>

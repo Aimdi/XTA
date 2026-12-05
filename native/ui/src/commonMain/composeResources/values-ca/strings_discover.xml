@@ -74,17 +74,6 @@
         <item quantity="one">%1$s membre</item>
         <item quantity="other">%1$s membres</item>
     </plurals>
-    <string name="discover_list_import_title">Importa una llista d'X com a grup</string>
-    <string name="discover_list_import_intro">Per importar una llista d'X com a grup de subscripcions, introdueix a sota l'enllaç de la llista o el seu ID</string>
-    <string name="discover_list_import_rate_limited">Tingues en compte que el mètode per importar els membres de la llista està molt limitat per Twitter, així que pot fallar si la llista té molts membres</string>
-    <string name="discover_list_label">Enllaç o ID de la llista</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Això no sembla un enllaç ni un ID de llista</string>
-    <string name="discover_list_not_found">No s'ha trobat la llista. Pot ser que s'hagi suprimit o que sigui privada.</string>
-    <string name="discover_list_unable">No s'ha pogut importar</string>
-    <string name="discover_list_progress">%1$s usuaris importats per ara</string>
-    <string name="discover_list_finished">Finalitzat amb %1$s usuaris</string>
-    <string name="discover_import">Importar</string>
     <string name="discover_antennas">Antenes</string>
     <string name="discover_antenna_new">Antena nova</string>
     <string name="discover_antenna_empty">Encara no hi ha antenes</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">Cap publicació coincideix amb la cerca</string>
     <string name="discover_trends_unable">No s\'han pogut carregar les tendències per %1$s</string>
     <string name="discover_trends_worldwide">Arreu del món</string>
-    <string name="discover_trends_none">No s\'han retornat les tendències. Això és inesperat! Si us plau, informeu-ho com a error, si és possible.</string>
 </resources>

@@ -72,17 +72,6 @@
     <plurals name="discover_member_count">
         <item quantity="other">%1$s 位成员</item>
     </plurals>
-    <string name="discover_list_import_title">将 X 列表导入为分组</string>
-    <string name="discover_list_import_intro">要将 X 列表导入为订阅分组，请在下方输入列表链接或其 ID</string>
-    <string name="discover_list_import_rate_limited">请注意，导入列表成员的方式受到 Twitter 的严格速率限制，如果列表成员很多，导入可能会失败</string>
-    <string name="discover_list_label">列表链接或 ID</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">这看起来不像列表链接或列表 ID</string>
-    <string name="discover_list_not_found">未找到列表。它可能已被删除，或者是私密列表。</string>
-    <string name="discover_list_unable">无法导入</string>
-    <string name="discover_list_progress">已导入 %1$s 名用户</string>
-    <string name="discover_list_finished">%1$s 个用户已导入完成</string>
-    <string name="discover_import">导入</string>
     <string name="discover_antennas">天线</string>
     <string name="discover_antenna_new">新建天线</string>
     <string name="discover_antenna_empty">还没有天线</string>
@@ -98,5 +87,4 @@
     <string name="discover_no_posts_match">没有与搜索匹配的帖子</string>
     <string name="discover_trends_unable">无法加载 %1$s 的趋势</string>
     <string name="discover_trends_worldwide">全球</string>
-    <string name="discover_trends_none">没有返回的趋势。这是出乎意料的！如果可能，请反馈错误。</string>
 </resources>

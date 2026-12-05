@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Dadać stužku</string>
     <string name="home_unread">Niepračytanaje</string>
     <string name="home_refresh">Abnavić</string>
-    <string name="home_open_group">Adkryć hrupu</string>
     <string name="home_more_options">Inšyja parametry</string>
         <string name="home_pin_to_bar_hint">Zamacavanyja punkty zjaŭlajucca pobač z razdzielami, kali na paneli chapaje miesca. Usie jany zastajucca i ŭ hetym mieniu.</string>
     <string name="home_keep_controls_visible">Zaŭsiody pakazvać elementy kiravannia</string>
@@ -63,8 +62,6 @@
     <string name="home_filter_apply">Užyć</string>
 
     <string name="home_for_you_empty">Nie atrymlivajecca zahruzić dopisy stužki</string>
-    <string name="home_for_you_no_account">Kab zahruzić «Dla vas», impartujcie rezervovuju kopiju XTA z jaje akaŭntami.</string>
-    <string name="home_import">Impartavać rezervovuju kopiju XTA</string>
 
     <string name="home_home">Hałoŭnaja</string>
     <string name="home_networks">Sietki</string>
@@ -86,11 +83,9 @@
     <string name="home_switcher_recent">Niadaŭnija</string>
     <string name="home_manage_plugins">Kiravać plahinami</string>
     <string name="home_xta_settings">Nalady XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sartavannie i filtry</string>
     <string name="home_sort_filter_on">Sartavannie i filtry, zmieniena</string>
     <string name="home_sort_reset">Skinuć</string>
-    <string name="home_plugin_settings">Nalady %1$s</string>
     <string name="home_switch_account">Zmianić ulikovy zapis</string>
     <string name="home_unread_count">Niepračytanyja: %1$d</string>
     <string name="home_mark_all_read">Paznačyć usio jak pračytanaje</string>

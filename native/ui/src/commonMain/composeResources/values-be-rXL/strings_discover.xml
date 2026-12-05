@@ -78,17 +78,6 @@
         <item quantity="many">%1$s udzielnikaŭ</item>
         <item quantity="other">%1$s udzielnika</item>
     </plurals>
-    <string name="discover_list_import_title">Impartavać spis X jak hrupu</string>
-    <string name="discover_list_import_intro">Kab impartavać spis X jak hrupu padpisak, uviadzicie nižej spasyłku na spis abo jaho identyfikatar</string>
-    <string name="discover_list_import_rate_limited">Zviarnicie ŭvahu: metad impartu ŭdzielnikaŭ spisa mocna abmiežavany Twitter, tamu impart moža nie ŭdacca, kali ŭ spisie šmat udzielnikaŭ</string>
-    <string name="discover_list_label">Spasyłka na spis abo ID</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Heta nie padobna na spasyłku na spis abo identyfikatar spisa</string>
-    <string name="discover_list_not_found">Spis nie znojdzieny. Mahčyma, jon byŭ vydaleny abo zjaŭlajecca pryvatnym.</string>
-    <string name="discover_list_unable">Nie atrymoŭvajecca impartavać</string>
-    <string name="discover_list_progress">Impartavana %1$s akaŭntaŭ na dadzieny momant</string>
-    <string name="discover_list_finished">Zavieršana praca z akaŭntami %1$s</string>
-    <string name="discover_import">Impartavać</string>
     <string name="discover_antennas">Anteny</string>
     <string name="discover_antenna_new">Novaja antena</string>
     <string name="discover_antenna_empty">Anten pakul niama</string>
@@ -104,5 +93,4 @@
     <string name="discover_no_posts_match">Niama pastoŭ, jakija adpaviadajuć vašamu zapytu</string>
     <string name="discover_trends_unable">Niemahčyma zahruzić aktualnaje dla %1$s</string>
     <string name="discover_trends_worldwide">Uvieś sviet</string>
-    <string name="discover_trends_none">Nie było viernuta ničoha z aktualnaha. Heta niečakana! Kali łaska, pavedamicie ab hetym jak ab pamyłcy, kali heta mahčyma.</string>
 </resources>

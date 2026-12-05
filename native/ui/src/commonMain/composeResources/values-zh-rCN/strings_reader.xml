@@ -58,7 +58,6 @@
     <string name="reader_speech_get_sherpa">获取 Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">使用 Sherpa</string>
     <string name="reader_speech_title">朗读</string>
-    <string name="reader_speech_description">听文章时的声音、引擎和语速，包括本机 Sherpa TTS</string>
     <string name="reader_speech_engine">语音引擎</string>
     <string name="reader_speech_default">系统默认</string>
     <string name="reader_speech_sherpa">Sherpa（本机）</string>

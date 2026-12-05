@@ -118,7 +118,6 @@
     <string name="saved_unsave">Bu cihazdan kaldır</string>
     <string name="saved_bookmarks">Yer imleri</string>
     <string name="saved_sensitive_profile">Bu profil hassas olabilecek görüntüler, dil veya başka içerikler içerebilir. Yine de görüntülemek istiyor musunuz?</string>
-    <string name="saved_download">İndir</string>
     <string name="saved_no_media_file">İndirilemiyor. Bu medya yalnızca XTA'ın henüz indiremediği bir akış olarak mevcut olabilir.</string>
     <string name="saved_open_in_browser">Tarayıcıda aç</string>
     <string name="saved_ok">TAMAM</string>

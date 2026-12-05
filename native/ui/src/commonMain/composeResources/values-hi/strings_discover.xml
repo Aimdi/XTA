@@ -74,17 +74,6 @@
         <item quantity="one">%1$s सदस्य</item>
         <item quantity="other">%1$s सदस्य</item>
     </plurals>
-    <string name="discover_list_import_title">X सूची को समूह के रूप में आयात करें</string>
-    <string name="discover_list_import_intro">X सूची को सदस्यता समूह के रूप में आयात करने के लिए, नीचे सूची का लिंक या उसकी ID दर्ज करें</string>
-    <string name="discover_list_import_rate_limited">कृपया ध्यान दें कि सूची के सदस्यों को आयात करने की विधि Twitter द्वारा बहुत सीमित है, इसलिए यदि सूची में बहुत से सदस्य हैं तो यह विफल हो सकती है</string>
-    <string name="discover_list_label">सूची का लिंक या ID</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">यह सूची का लिंक या ID जैसा नहीं दिखता</string>
-    <string name="discover_list_not_found">सूची नहीं मिली। हो सकता है इसे हटा दिया गया हो या यह निजी हो।</string>
-    <string name="discover_list_unable">आयात नहीं किया जा सका</string>
-    <string name="discover_list_progress">अभी तक %1$s उपयोगकर्ता आयात किए गए</string>
-    <string name="discover_list_finished">%1$s उपयोगकर्ताओं के साथ पूर्ण</string>
-    <string name="discover_import">आयात</string>
     <string name="discover_antennas">एंटेना</string>
     <string name="discover_antenna_new">नया एंटेना</string>
     <string name="discover_antenna_empty">अभी कोई एंटेना नहीं है</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">आपकी खोज से मेल खाती कोई पोस्ट नहीं है</string>
     <string name="discover_trends_unable">%1$s के लिए ट्रेंड लोड नहीं किए जा सके</string>
     <string name="discover_trends_worldwide">दुनिया भर में</string>
-    <string name="discover_trends_none">कोई ट्रेंड नहीं लौटाया गया। यह अप्रत्याशित है! यदि संभव हो तो कृपया बग रिपोर्ट करें।</string>
 </resources>

@@ -70,7 +70,6 @@
     <string name="discover_trends_empty">Nothing trending for this place yet. Search above, or add another location.</string>
     <string name="discover_trends_unable">Unable to load the trends for %1$s</string>
     <string name="discover_trends_worldwide">Worldwide</string>
-    <string name="discover_trends_none">There were no trends returned. This is unexpected! Please report as a bug, if possible.</string>
     <string name="discover_plugin_empty">Search %1$s for posts, people, and communities.</string>
     <plurals name="discover_trend_posts">
         <item quantity="one">%1$s post</item>
@@ -85,18 +84,6 @@
         <item quantity="one">%1$s member</item>
         <item quantity="other">%1$s members</item>
     </plurals>
-
-    <string name="discover_list_import_title">Import an X list as a group</string>
-    <string name="discover_list_import_intro">To import an X list as a subscription group, enter the list link or its ID below</string>
-    <string name="discover_list_import_rate_limited">Please note that the method used to import list members is heavily rate limited by Twitter, so this may fail if the list has a lot of members</string>
-    <string name="discover_list_label">List link or ID</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">This does not look like a list link or a list ID</string>
-    <string name="discover_list_not_found">List not found. It may have been deleted, or it is private.</string>
-    <string name="discover_list_unable">Unable to import</string>
-    <string name="discover_list_progress">%1$s users imported so far</string>
-    <string name="discover_list_finished">Finished with %1$s users</string>
-    <string name="discover_import">Import</string>
 
     <string name="discover_antennas">Antennas</string>
     <string name="discover_antenna_new">New antenna</string>

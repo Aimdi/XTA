@@ -72,17 +72,6 @@
     <plurals name="discover_member_count">
         <item quantity="other">%1$s人</item>
     </plurals>
-    <string name="discover_list_import_title">Xのリストをグループとしてインポート</string>
-    <string name="discover_list_import_intro">Xのリストを購読グループとしてインポートするには、リストのリンクまたはIDを以下に入力してください</string>
-    <string name="discover_list_import_rate_limited">リストメンバーのインポート方法はTwitterによって厳しくレート制限されているため、メンバーが多いリストでは失敗する可能性があります</string>
-    <string name="discover_list_label">リストのリンクまたはID</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">リストのリンクまたはIDのようには見えません</string>
-    <string name="discover_list_not_found">リストが見つかりません。削除されたか、非公開の可能性があります。</string>
-    <string name="discover_list_unable">インポートできませんでした</string>
-    <string name="discover_list_progress">%1$sユーザーがインポートされました</string>
-    <string name="discover_list_finished">%1$sユーザーのインポートが完了しました</string>
-    <string name="discover_import">インポート</string>
     <string name="discover_antennas">アンテナ</string>
     <string name="discover_antenna_new">新しいアンテナ</string>
     <string name="discover_antenna_empty">アンテナはまだありません</string>
@@ -98,5 +87,4 @@
     <string name="discover_no_posts_match">検索に一致する投稿はありません</string>
     <string name="discover_trends_unable">%1$sのトレンドを読み込めませんでした</string>
     <string name="discover_trends_worldwide">全世界</string>
-    <string name="discover_trends_none">トレンドが返されませんでした。予期せぬ動作です！可能でしたらバグとして報告ください。</string>
 </resources>

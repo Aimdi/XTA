@@ -60,7 +60,6 @@
     <string name="reader_speech_get_sherpa">Descarcă Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Folosește Sherpa</string>
     <string name="reader_speech_title">Citește cu voce tare</string>
-    <string name="reader_speech_description">Voce, motor și viteză pentru ascultarea articolelor, inclusiv Sherpa TTS pe dispozitiv</string>
     <string name="reader_speech_engine">Motor de voce</string>
     <string name="reader_speech_default">Implicit al sistemului</string>
     <string name="reader_speech_sherpa">Sherpa (pe dispozitiv)</string>

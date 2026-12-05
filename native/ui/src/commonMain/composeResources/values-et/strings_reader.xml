@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Hangi Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Kasuta Sherpat</string>
     <string name="reader_speech_title">Loe ette</string>
-    <string name="reader_speech_description">Hääl, mootor ja kiirus artiklite kuulamiseks, sh Sherpa TTS seadmes</string>
     <string name="reader_speech_engine">Kõnemootor</string>
     <string name="reader_speech_default">Süsteemi vaikeväärtus</string>
     <string name="reader_speech_sherpa">Sherpa (seadmes)</string>

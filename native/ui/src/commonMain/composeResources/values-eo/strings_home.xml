@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Aldoni tempolinion</string>
     <string name="home_unread">Nelegita</string>
     <string name="home_refresh">Aktualigi</string>
-    <string name="home_open_group">Malfermi la grupon</string>
     <string name="home_more_options">Pliaj elektoj</string>
         <string name="home_pin_to_bar_hint">Fiksitaj eroj aperas apud la sekcioj kiam la breto havas lokon. Ĉio restas ankaŭ en ĉi tiu menuo.</string>
     <string name="home_keep_controls_visible">Teni la regilojn videblaj</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Apliki</string>
 
     <string name="home_for_you_empty">Ne eblas ŝargi la afiŝojn por la fluo</string>
-    <string name="home_for_you_no_account">Importu la savkopion de XTA kun ĝiaj kontoj por ŝargi Por vi.</string>
-    <string name="home_import">Importi savkopion de XTA</string>
 
     <string name="home_home">Hejmo</string>
     <string name="home_networks">Retoj</string>
@@ -84,11 +81,9 @@
     <string name="home_switcher_recent">Lastatempe uzitaj</string>
     <string name="home_manage_plugins">Administri kromprogramojn</string>
     <string name="home_xta_settings">Agordoj de XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Ordigi kaj filtri</string>
     <string name="home_sort_filter_on">Ordigi kaj filtri, ŝanĝita</string>
     <string name="home_sort_reset">Restarigi</string>
-    <string name="home_plugin_settings">Agordoj de %1$s</string>
     <string name="home_switch_account">Ŝanĝi konton</string>
     <string name="home_unread_count">Nelegitaj: %1$d</string>
     <string name="home_mark_all_read">Marki ĉion kiel legitajn</string>

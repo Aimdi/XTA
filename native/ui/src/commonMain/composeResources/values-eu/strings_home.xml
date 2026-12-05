@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Gehitu denbora-lerroa</string>
     <string name="home_unread">Irakurri gabe</string>
     <string name="home_refresh">Freskatu</string>
-    <string name="home_open_group">Ireki taldea</string>
     <string name="home_more_options">Aukera gehiago</string>
         <string name="home_pin_to_bar_hint">Ainguratutako elementuak atalen ondoan agertzen dira barran lekua dagoenean. Dena menu honetan ere geratzen da.</string>
     <string name="home_keep_controls_visible">Mantendu kontrolak ikusgai</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Aplikatu</string>
 
     <string name="home_for_you_empty">Ezin dira kargatu jarioko argitalpenak</string>
-    <string name="home_for_you_no_account">Zuretzat kargatzeko, inportatu XTAren babeskopia bere kontuekin.</string>
-    <string name="home_import">Inportatu XTAren babeskopia bat</string>
 
     <string name="home_home">Hasiera</string>
     <string name="home_networks">Sareak</string>
@@ -84,11 +81,9 @@
     <string name="home_switcher_recent">Azkenaldian erabiliak</string>
     <string name="home_manage_plugins">Kudeatu pluginak</string>
     <string name="home_xta_settings">XTAren ezarpenak</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Ordenatu eta iragazi</string>
     <string name="home_sort_filter_on">Ordenatu eta iragazi, aldatua</string>
     <string name="home_sort_reset">Berrezarri</string>
-    <string name="home_plugin_settings">%1$s ezarpenak</string>
     <string name="home_switch_account">Aldatu kontua</string>
     <string name="home_unread_count">Irakurri gabeak: %1$d</string>
     <string name="home_mark_all_read">Markatu dena irakurrita</string>

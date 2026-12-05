@@ -74,17 +74,6 @@
         <item quantity="one">Kide %1$s</item>
         <item quantity="other">%1$s kide</item>
     </plurals>
-    <string name="discover_list_import_title">Inportatu X zerrenda bat talde gisa</string>
-    <string name="discover_list_import_intro">X zerrenda bat harpidetza talde gisa inportatzeko, sartu behean zerrendaren esteka edo IDa</string>
-    <string name="discover_list_import_rate_limited">Kontuan izan zerrendako kideak inportatzeko metodoa Twitterrek asko mugatzen duela; beraz, huts egin dezake zerrendak kide asko baditu</string>
-    <string name="discover_list_label">Zerrendaren esteka edo IDa</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Honek ez du zerrenda esteka edo ID baten itxurarik</string>
-    <string name="discover_list_not_found">Ez da zerrenda aurkitu. Baliteke ezabatuta egotea edo pribatua izatea.</string>
-    <string name="discover_list_unable">Ezin da inportatu</string>
-    <string name="discover_list_progress">Orain arte inportatutako %1$s erabiltzaileak</string>
-    <string name="discover_list_finished">%1$s erabiltzaileekin amaitu da</string>
-    <string name="discover_import">Inportatu</string>
     <string name="discover_antennas">Antenak</string>
     <string name="discover_antenna_new">Antena berria</string>
     <string name="discover_antenna_empty">Oraindik ez dago antenarik</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">Ez dago zure bilaketarekin bat datorren argitalpenik</string>
     <string name="discover_trends_unable">Ezin dira joerak kargatu %1$s</string>
     <string name="discover_trends_worldwide">Mundu osoa</string>
-    <string name="discover_trends_none">Ez da joerarik itzuli. Hau ezustekoa! Mesedez, jakinarazi akats gisa, ahal baduzu.</string>
 </resources>

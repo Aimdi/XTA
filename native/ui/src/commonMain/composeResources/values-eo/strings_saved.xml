@@ -118,7 +118,6 @@
     <string name="saved_unsave">Forigi el ĉi tiu aparato</string>
     <string name="saved_bookmarks">Legosignoj</string>
     <string name="saved_sensitive_profile">Tiu ĉi profilo eble enhavas eble sentemajn bildojn, idiomon, aŭ alian enhavon. Ĉu vi ankoraŭ deziras vidi ĝin?</string>
-    <string name="saved_download">Elŝuti</string>
     <string name="saved_no_media_file">Ne eblas elŝuti. Tiu ĉi plurmedio eble nur estas disponebla kiel fluo, kiun XTA ne ankoraŭ eblas elŝuti.</string>
     <string name="saved_open_in_browser">Malfermi en retumilo</string>
     <string name="saved_ok">Bone</string>

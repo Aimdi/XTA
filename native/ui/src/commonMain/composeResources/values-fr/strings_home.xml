@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Ajouter un fil</string>
     <string name="home_unread">Non lu</string>
     <string name="home_refresh">Actualiser</string>
-    <string name="home_open_group">Ouvrir le groupe</string>
     <string name="home_more_options">Plus d'options</string>
         <string name="home_pin_to_bar_hint">Les éléments épinglés s’affichent à côté des sections dès que la barre a la place. Tout reste aussi dans ce menu.</string>
     <string name="home_keep_controls_visible">Garder les commandes visibles</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Appliquer</string>
 
     <string name="home_for_you_empty">Impossible de charger les posts du fil</string>
-    <string name="home_for_you_no_account">Importez la sauvegarde de XTA avec ses comptes pour charger Pour vous.</string>
-    <string name="home_import">Importer une sauvegarde XTA</string>
 
     <string name="home_home">Accueil</string>
     <string name="home_networks">Réseaux</string>
@@ -84,11 +81,9 @@
     <string name="home_switcher_recent">Utilisés récemment</string>
     <string name="home_manage_plugins">Gérer les plugins</string>
     <string name="home_xta_settings">Paramètres d\'XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Trier et filtrer</string>
     <string name="home_sort_filter_on">Trier et filtrer, modifié</string>
     <string name="home_sort_reset">Réinitialiser</string>
-    <string name="home_plugin_settings">Paramètres de %1$s</string>
     <string name="home_switch_account">Changer de compte</string>
     <string name="home_unread_count">Non lus : %1$d</string>
     <string name="home_mark_all_read">Tout marquer comme lu</string>

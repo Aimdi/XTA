@@ -368,8 +368,6 @@
     <string name="intro_looks">Teema ja rõhuvärvi valikud</string>
     <string name="intro_sources_label">Vali kodulehe ajajooned</string>
     <string name="settings_crash_title">Tõrketeated</string>
-    <string name="settings_crash_keep">Hoia tõrketeateid selles seadmes</string>
-    <string name="settings_crash_keep_description">Kui XTA Native vea tõttu seiskub, kirjutatakse sellest teade selles seadmes ja seda ei saadeta kuhugi. Vaikimisi välja lülitatud.</string>
     <string name="settings_crash_none">Salvestatud tõrketeateid pole</string>
     <string name="settings_image_cache_size">%1$s selles seadmes. Üle %2$d päeva vanad pildid eemaldatakse ise.</string>
     <string name="settings_move_up">Liiguta üles</string>

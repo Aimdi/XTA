@@ -368,8 +368,6 @@
     <string name="intro_looks">Valg av tema og aksentfarge</string>
     <string name="intro_sources_label">Velg tidslinjer for Hjem</string>
     <string name="settings_crash_title">Krasjrapporter</string>
-    <string name="settings_crash_keep">Behold krasjrapporter på denne enheten</string>
-    <string name="settings_crash_keep_description">Når XTA Native stopper på grunn av en feil, skrives en rapport om det på denne enheten, og den sendes ingen steder. Av som standard.</string>
     <string name="settings_crash_none">Ingen krasjrapporter lagret</string>
     <string name="settings_image_cache_size">%1$s på denne enheten. Bilder eldre enn %2$d dager fjernes automatisk.</string>
     <string name="settings_move_up">Flytt opp</string>

@@ -118,7 +118,6 @@
     <string name="saved_unsave">Van dit apparaat verwijderen</string>
     <string name="saved_bookmarks">Bladwijzers</string>
     <string name="saved_sensitive_profile">Dit profiel kan mogelijk gevoelige afbeeldingen, taal of andere inhoud bevatten. Wil je het toch bekijken?</string>
-    <string name="saved_download">Downloaden</string>
     <string name="saved_no_media_file">Kan niet downloaden. Deze media is mogelijk alleen beschikbaar als stream, die XTA nog niet kan downloaden.</string>
     <string name="saved_open_in_browser">Openen in browser</string>
     <string name="saved_ok">OK</string>

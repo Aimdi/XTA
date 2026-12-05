@@ -368,8 +368,6 @@
     <string name="intro_looks">Opções de tema e cor de destaque</string>
     <string name="intro_sources_label">Escolher linhas do tempo para o Início</string>
     <string name="settings_crash_title">Relatórios de falhas</string>
-    <string name="settings_crash_keep">Manter relatórios de falhas neste dispositivo</string>
-    <string name="settings_crash_keep_description">Quando o XTA Native para por causa de um erro, um relatório é gravado neste dispositivo e não é enviado para lugar nenhum. Desligado por padrão.</string>
     <string name="settings_crash_none">Nenhum relatório de falhas salvo</string>
     <string name="settings_image_cache_size">%1$s neste dispositivo. Imagens com mais de %2$d dias são removidas automaticamente.</string>
     <string name="settings_move_up">Mover para cima</string>

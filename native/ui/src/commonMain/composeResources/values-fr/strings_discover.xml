@@ -74,17 +74,6 @@
         <item quantity="one">%1$s membre</item>
         <item quantity="other">%1$s membres</item>
     </plurals>
-    <string name="discover_list_import_title">Importer une liste X comme groupe</string>
-    <string name="discover_list_import_intro">Pour importer une liste X comme groupe d'abonnements, saisissez ci-dessous le lien de la liste ou son identifiant</string>
-    <string name="discover_list_import_rate_limited">Veuillez noter que la méthode utilisée pour importer les membres de la liste est fortement limitée par Twitter ; l'import peut donc échouer si la liste compte beaucoup de membres</string>
-    <string name="discover_list_label">Lien ou identifiant de la liste</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Ceci ne ressemble pas à un lien ou à un identifiant de liste</string>
-    <string name="discover_list_not_found">Liste introuvable. Elle a peut-être été supprimée, ou elle est privée.</string>
-    <string name="discover_list_unable">Impossible d'importer</string>
-    <string name="discover_list_progress">%1$s utilisateurs importés jusqu'à présent</string>
-    <string name="discover_list_finished">Terminé avec %1$s utilisateurs</string>
-    <string name="discover_import">Importer</string>
     <string name="discover_antennas">Antennes</string>
     <string name="discover_antenna_new">Nouvelle antenne</string>
     <string name="discover_antenna_empty">Aucune antenne pour l’instant</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">Aucune publication ne correspond à votre recherche</string>
     <string name="discover_trends_unable">Impossible de charger les tendances pour %1$s</string>
     <string name="discover_trends_worldwide">Monde entier</string>
-    <string name="discover_trends_none">Aucune tendance n\'a été retournée. C\'est inattendu ! Veuillez le signaler comme un bug si possible.</string>
 </resources>

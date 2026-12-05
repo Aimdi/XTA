@@ -115,7 +115,6 @@
     <string name="saved_unsave">Xóa khỏi thiết bị này</string>
     <string name="saved_bookmarks">Dấu trang</string>
     <string name="saved_sensitive_profile">Trang cá nhân này có thể chứa những nội dung nhạy cảm hoặc gây khó chịu cho một số người, bạn có chắc muốn xem nó không </string>
-    <string name="saved_download">Tải xuống</string>
     <string name="saved_no_media_file">Không thể tải, có thể đây là buổi phát trực tiếp, thứ mà XTA không thể tải</string>
     <string name="saved_open_in_browser">Mở trong trình duyệt</string>
     <string name="saved_ok">OK</string>

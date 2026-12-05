@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Lortu Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Erabili Sherpa</string>
     <string name="reader_speech_title">Ozen irakurri</string>
-    <string name="reader_speech_description">Ahotsa, motorra eta abiadura artikuluak entzuteko, gailuko Sherpa TTS barne</string>
     <string name="reader_speech_engine">Ahots-motorra</string>
     <string name="reader_speech_default">Sistemaren lehenetsia</string>
     <string name="reader_speech_sherpa">Sherpa (gailuan)</string>

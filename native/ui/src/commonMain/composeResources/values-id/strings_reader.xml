@@ -58,7 +58,6 @@
     <string name="reader_speech_get_sherpa">Dapatkan Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Pakai Sherpa</string>
     <string name="reader_speech_title">Baca nyaring</string>
-    <string name="reader_speech_description">Suara, mesin, dan kecepatan untuk mendengar artikel, termasuk Sherpa TTS di perangkat</string>
     <string name="reader_speech_engine">Mesin suara</string>
     <string name="reader_speech_default">Bawaan sistem</string>
     <string name="reader_speech_sherpa">Sherpa (di perangkat)</string>

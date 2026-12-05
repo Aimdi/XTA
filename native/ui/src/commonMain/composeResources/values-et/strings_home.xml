@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Lisa ajajoon</string>
     <string name="home_unread">Lugemata</string>
     <string name="home_refresh">Värskenda</string>
-    <string name="home_open_group">Ava grupp</string>
     <string name="home_more_options">Rohkem valikuid</string>
         <string name="home_pin_to_bar_hint">Kinnitatud kirjed on jaotiste kõrval alati, kui ribal on ruumi. Kõik jääb ka sellesse menüüsse alles.</string>
     <string name="home_keep_controls_visible">Hoia juhtnupud nähtaval</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Rakenda</string>
 
     <string name="home_for_you_empty">Voo postitusi ei õnnestu laadida</string>
-    <string name="home_for_you_no_account">Voo Sinu jaoks laadimiseks impordi XTA varukoopia koos selle kontodega.</string>
-    <string name="home_import">Impordi XTA varukoopia</string>
 
     <string name="home_home">Koduleht</string>
     <string name="home_networks">Võrgustikud</string>
@@ -84,11 +81,9 @@
     <string name="home_switcher_recent">Hiljuti kasutatud</string>
     <string name="home_manage_plugins">Halda pistikprogramme</string>
     <string name="home_xta_settings">XTA seaded</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sortimine ja filtrid</string>
     <string name="home_sort_filter_on">Sortimine ja filtrid, muudetud</string>
     <string name="home_sort_reset">Lähtesta</string>
-    <string name="home_plugin_settings">%1$s seaded</string>
     <string name="home_switch_account">Vaheta kontot</string>
     <string name="home_unread_count">Lugemata: %1$d</string>
     <string name="home_mark_all_read">Märgi kõik loetuks</string>

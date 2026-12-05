@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Afegeix una cronologia</string>
     <string name="home_unread">No llegit</string>
     <string name="home_refresh">Actualitza</string>
-    <string name="home_open_group">Obre el grup</string>
     <string name="home_more_options">Més opcions</string>
         <string name="home_pin_to_bar_hint">Els elements fixats apareixen al costat de les seccions sempre que hi hagi espai a la barra. Tot continua també en aquest menú.</string>
     <string name="home_keep_controls_visible">Mantén els controls visibles</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Aplica</string>
 
     <string name="home_for_you_empty">No es poden carregar les publicacions del feed</string>
-    <string name="home_for_you_no_account">Importa la còpia de seguretat de l'XTA amb els seus comptes per carregar Per a tu.</string>
-    <string name="home_import">Importa una còpia de seguretat de l'XTA</string>
 
     <string name="home_home">Inici</string>
     <string name="home_networks">Xarxes</string>
@@ -84,11 +81,9 @@
     <string name="home_switcher_recent">Usats recentment</string>
     <string name="home_manage_plugins">Gestiona els connectors</string>
     <string name="home_xta_settings">Configuració d\'XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Ordena i filtra</string>
     <string name="home_sort_filter_on">Ordena i filtra, canviat</string>
     <string name="home_sort_reset">Restableix</string>
-    <string name="home_plugin_settings">Configuració de %1$s</string>
     <string name="home_switch_account">Canvia de compte</string>
     <string name="home_unread_count">No llegits: %1$d</string>
     <string name="home_mark_all_read">Marca-ho tot com a llegit</string>

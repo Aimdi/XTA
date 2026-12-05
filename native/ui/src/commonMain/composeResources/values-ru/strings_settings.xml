@@ -368,8 +368,6 @@
     <string name="intro_looks">Выбор темы и акцентного цвета</string>
     <string name="intro_sources_label">Выбор лент для главной</string>
     <string name="settings_crash_title">Отчёты о сбоях</string>
-    <string name="settings_crash_keep">Хранить отчёты о сбоях на этом устройстве</string>
-    <string name="settings_crash_keep_description">Когда XTA Native останавливается из-за ошибки, отчёт о ней записывается на этом устройстве и никуда не отправляется. По умолчанию выключено.</string>
     <string name="settings_crash_none">Сохранённых отчётов о сбоях нет</string>
     <string name="settings_image_cache_size">%1$s на этом устройстве. Изображения старше %2$d дней удаляются сами.</string>
     <string name="settings_move_up">Переместить вверх</string>

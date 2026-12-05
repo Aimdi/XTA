@@ -61,7 +61,6 @@
     <string name="reader_speech_get_sherpa">Získat Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Použít Sherpa</string>
     <string name="reader_speech_title">Číst nahlas</string>
-    <string name="reader_speech_description">Hlas, engine a rychlost pro poslech článků, včetně Sherpa TTS v zařízení</string>
     <string name="reader_speech_engine">Hlasový modul</string>
     <string name="reader_speech_default">Výchozí systému</string>
     <string name="reader_speech_sherpa">Sherpa (v zařízení)</string>

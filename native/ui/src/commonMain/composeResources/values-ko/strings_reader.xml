@@ -58,7 +58,6 @@
     <string name="reader_speech_get_sherpa">Sherpa TTS 받기</string>
     <string name="reader_speech_use_sherpa">Sherpa 사용</string>
     <string name="reader_speech_title">읽어 주기</string>
-    <string name="reader_speech_description">글을 들을 음성, 엔진, 속도. 기기의 Sherpa TTS 포함</string>
     <string name="reader_speech_engine">음성 엔진</string>
     <string name="reader_speech_default">시스템 기본값</string>
     <string name="reader_speech_sherpa">Sherpa (기기에서)</string>

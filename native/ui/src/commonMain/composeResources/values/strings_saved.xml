@@ -118,7 +118,6 @@
     <string name="saved_unsave">Remove from this device</string>
     <string name="saved_bookmarks">Bookmarks</string>
     <string name="saved_sensitive_profile">This profile may include potentially sensitive images, language, or other content. Do you still want to view it?</string>
-    <string name="saved_download">Download</string>
     <string name="saved_no_media_file">Unable to download. This media may only be available as a stream, which XTA cannot yet download.</string>
     <string name="saved_open_in_browser">Open in browser</string>
     <string name="saved_ok">OK</string>

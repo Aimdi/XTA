@@ -58,7 +58,6 @@
     <string name="reader_speech_get_sherpa">Sherpa TTS を入手</string>
     <string name="reader_speech_use_sherpa">Sherpa を使う</string>
     <string name="reader_speech_title">読み上げ</string>
-    <string name="reader_speech_description">記事を聞くための音声・エンジン・速度。端末内の Sherpa TTS も含みます</string>
     <string name="reader_speech_engine">音声エンジン</string>
     <string name="reader_speech_default">システムの既定</string>
     <string name="reader_speech_sherpa">Sherpa（端末内）</string>

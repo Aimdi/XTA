@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Добавить ленту</string>
     <string name="home_unread">Непрочитанное</string>
     <string name="home_refresh">Обновить</string>
-    <string name="home_open_group">Открыть группу</string>
     <string name="home_more_options">Другие параметры</string>
         <string name="home_pin_to_bar_hint">Закреплённые пункты появляются рядом с разделами, когда на панели есть место. Всё остаётся и в этом меню.</string>
     <string name="home_keep_controls_visible">Всегда показывать элементы управления</string>
@@ -63,8 +62,6 @@
     <string name="home_filter_apply">Применить</string>
 
     <string name="home_for_you_empty">Не удаётся загрузить посты ленты</string>
-    <string name="home_for_you_no_account">Чтобы загрузить «Для вас», импортируйте резервную копию XTA с её аккаунтами.</string>
-    <string name="home_import">Импортировать резервную копию XTA</string>
 
     <string name="home_home">Главная</string>
     <string name="home_networks">Сети</string>
@@ -86,11 +83,9 @@
     <string name="home_switcher_recent">Недавние</string>
     <string name="home_manage_plugins">Управление плагинами</string>
     <string name="home_xta_settings">Настройки XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Сортировка и фильтры</string>
     <string name="home_sort_filter_on">Сортировка и фильтры, изменено</string>
     <string name="home_sort_reset">Сбросить</string>
-    <string name="home_plugin_settings">Настройки %1$s</string>
     <string name="home_switch_account">Сменить аккаунт</string>
     <string name="home_unread_count">Непрочитанные: %1$d</string>
     <string name="home_mark_all_read">Отметить всё прочитанным</string>

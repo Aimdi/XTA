@@ -368,8 +368,6 @@
     <string name="intro_looks">Elektoj de etoso kaj akcenta koloro</string>
     <string name="intro_sources_label">Elekti templiniojn por Hejmo</string>
     <string name="settings_crash_title">Raportoj pri paneoj</string>
-    <string name="settings_crash_keep">Konservi raportojn pri paneoj en ĉi tiu aparato</string>
-    <string name="settings_crash_keep_description">Kiam XTA Native haltas pro eraro, raporto pri ĝi estas skribita en ĉi tiu aparato kaj sendata nenien. Malŝaltita defaŭlte.</string>
     <string name="settings_crash_none">Neniu konservita raporto pri paneo</string>
     <string name="settings_image_cache_size">%1$s en ĉi tiu aparato. Bildoj pli malnovaj ol %2$d tagoj foriĝas memstare.</string>
     <string name="settings_move_up">Movi supren</string>

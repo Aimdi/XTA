@@ -118,7 +118,6 @@
     <string name="saved_unsave">Remover deste dispositivo</string>
     <string name="saved_bookmarks">Marcadores</string>
     <string name="saved_sensitive_profile">Este perfil pode conter imagens, idiomas, ou outros conteúdos potencialmente sensíveis. Ainda quer vê-lo?</string>
-    <string name="saved_download">Descarregar</string>
     <string name="saved_no_media_file">Incapaz de descarregar. Esta mídia pode estar disponível apenas como uma transmissão, que XTA ainda não pode descarregar.</string>
     <string name="saved_open_in_browser">Abrir no navegador</string>
     <string name="saved_ok">OK</string>

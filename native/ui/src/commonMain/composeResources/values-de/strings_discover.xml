@@ -74,17 +74,6 @@
         <item quantity="one">%1$s Mitglied</item>
         <item quantity="other">%1$s Mitglieder</item>
     </plurals>
-    <string name="discover_list_import_title">X-Liste als Gruppe importieren</string>
-    <string name="discover_list_import_intro">Um eine X-Liste als Abo-Gruppe zu importieren, gib unten den Link zur Liste oder ihre ID ein</string>
-    <string name="discover_list_import_rate_limited">Beachte, dass die Methode zum Importieren der Listenmitglieder von Twitter stark ratenlimitiert ist – bei Listen mit vielen Mitgliedern kann der Import fehlschlagen</string>
-    <string name="discover_list_label">Listen-Link oder ID</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Das sieht nicht nach einem Listen-Link oder einer Listen-ID aus</string>
-    <string name="discover_list_not_found">Liste nicht gefunden. Sie wurde möglicherweise gelöscht oder ist privat.</string>
-    <string name="discover_list_unable">Import nicht möglich</string>
-    <string name="discover_list_progress">%1$s bisher importierte Benutzer</string>
-    <string name="discover_list_finished">Beendet mit insgesamt %1$s Nutzern</string>
-    <string name="discover_import">Importieren</string>
     <string name="discover_antennas">Antennen</string>
     <string name="discover_antenna_new">Neue Antenne</string>
     <string name="discover_antenna_empty">Noch keine Antennen</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">Keine Beiträge entsprechen deiner Suche</string>
     <string name="discover_trends_unable">Trends für %1$s konnten nicht geladen werden</string>
     <string name="discover_trends_worldwide">Weltweit</string>
-    <string name="discover_trends_none">Keine Trends gefunden. Das kommt unerwartet! Bitte, falls möglich, Fehler melden.</string>
 </resources>

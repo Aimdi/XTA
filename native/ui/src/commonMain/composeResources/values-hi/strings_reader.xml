@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Sherpa TTS पाएँ</string>
     <string name="reader_speech_use_sherpa">Sherpa इस्तेमाल करें</string>
     <string name="reader_speech_title">ज़ोर से पढ़ें</string>
-    <string name="reader_speech_description">लेख सुनने के लिए आवाज़, इंजन और गति, डिवाइस पर Sherpa TTS सहित</string>
     <string name="reader_speech_engine">वाक् इंजन</string>
     <string name="reader_speech_default">सिस्टम डिफ़ॉल्ट</string>
     <string name="reader_speech_sherpa">Sherpa (डिवाइस पर)</string>

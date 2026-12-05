@@ -74,17 +74,6 @@
         <item quantity="one">%1$s liige</item>
         <item quantity="other">%1$s liiget</item>
     </plurals>
-    <string name="discover_list_import_title">Impordi X-i loend rühmana</string>
-    <string name="discover_list_import_intro">X-i loendi importimiseks tellimuste rühmana sisesta allpool loendi link või selle ID</string>
-    <string name="discover_list_import_rate_limited">Pane tähele, et loendi liikmete importimise meetodit piirab Twitter tugevalt, seega võib see paljude liikmetega loendi puhul ebaõnnestuda</string>
-    <string name="discover_list_label">Loendi link või ID</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">See ei näe välja nagu loendi link ega ID</string>
-    <string name="discover_list_not_found">Loendit ei leitud. Võib-olla on see kustutatud või privaatne.</string>
-    <string name="discover_list_unable">Ei ole võimalik importida</string>
-    <string name="discover_list_progress">Seni on imporditud %1$s kasutajat</string>
-    <string name="discover_list_finished">%1$s kasutaja importimine on valmis</string>
-    <string name="discover_import">Import</string>
     <string name="discover_antennas">Antennid</string>
     <string name="discover_antenna_new">Uus antenn</string>
     <string name="discover_antenna_empty">Antenne veel pole</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">Ükski postitus ei vasta otsingule</string>
     <string name="discover_trends_unable">Ei õnnestu laadida hetkel populaarsemaid viiteid ja otsinguid riigile või piirkonnale: %1$s</string>
     <string name="discover_trends_worldwide">Kogu maailm</string>
-    <string name="discover_trends_none">Päringu vastuses polnud andmeid hetkel populaarsemate viidete ja otsingute kohta. Seda ei oleks nüüd küll pidanud juhtuma! Kui võimalik siis palun saada meile veateade.</string>
 </resources>

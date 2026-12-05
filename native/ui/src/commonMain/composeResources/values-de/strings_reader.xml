@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Sherpa TTS holen</string>
     <string name="reader_speech_use_sherpa">Sherpa verwenden</string>
     <string name="reader_speech_title">Vorlesen</string>
-    <string name="reader_speech_description">Stimme, Engine und Tempo zum Anhören von Artikeln, einschließlich Sherpa TTS auf dem Gerät</string>
     <string name="reader_speech_engine">Sprachausgabe</string>
     <string name="reader_speech_default">Systemstandard</string>
     <string name="reader_speech_sherpa">Sherpa (auf dem Gerät)</string>

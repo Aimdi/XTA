@@ -78,17 +78,6 @@
         <item quantity="many">%1$s удзельнікаў</item>
         <item quantity="other">%1$s удзельніка</item>
     </plurals>
-    <string name="discover_list_import_title">Імпартаваць спіс X як групу</string>
-    <string name="discover_list_import_intro">Каб імпартаваць спіс X як групу падпісак, увядзіце ніжэй спасылку на спіс або яго ідэнтыфікатар</string>
-    <string name="discover_list_import_rate_limited">Звярніце ўвагу: метад імпарту ўдзельнікаў спіса моцна абмежаваны Twitter, таму імпарт можа не ўдацца, калі ў спісе шмат удзельнікаў</string>
-    <string name="discover_list_label">Спасылка на спіс або ID</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Гэта не падобна на спасылку на спіс або ідэнтыфікатар спіса</string>
-    <string name="discover_list_not_found">Спіс не знойдзены. Магчыма, ён быў выдалены або з'яўляецца прыватным.</string>
-    <string name="discover_list_unable">Не атрымоўваецца імпартаваць</string>
-    <string name="discover_list_progress">Імпартавана %1$s акаўнтаў на дадзены момант</string>
-    <string name="discover_list_finished">Завершана праца з акаўнтамі %1$s</string>
-    <string name="discover_import">Імпартаваць</string>
     <string name="discover_antennas">Антэны</string>
     <string name="discover_antenna_new">Новая антэна</string>
     <string name="discover_antenna_empty">Антэн пакуль няма</string>
@@ -104,5 +93,4 @@
     <string name="discover_no_posts_match">Няма пастоў, якія адпавядаюць вашаму запыту</string>
     <string name="discover_trends_unable">Немагчыма загрузіць актуальнае для %1$s</string>
     <string name="discover_trends_worldwide">Увесь свет</string>
-    <string name="discover_trends_none">Не было вернута нічога з актуальнага. Гэта нечакана! Калі ласка, паведаміце аб гэтым як аб памылцы, калі гэта магчыма.</string>
 </resources>

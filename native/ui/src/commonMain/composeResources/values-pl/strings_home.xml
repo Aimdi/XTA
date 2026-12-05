@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Dodaj oś czasu</string>
     <string name="home_unread">Nieprzeczytane</string>
     <string name="home_refresh">Odśwież</string>
-    <string name="home_open_group">Otwórz grupę</string>
     <string name="home_more_options">Więcej opcji</string>
         <string name="home_pin_to_bar_hint">Przypięte pozycje pojawiają się obok sekcji, gdy na pasku jest miejsce. Wszystko zostaje też w tym menu.</string>
     <string name="home_keep_controls_visible">Zawsze pokazuj elementy sterujące</string>
@@ -63,8 +62,6 @@
     <string name="home_filter_apply">Zastosuj</string>
 
     <string name="home_for_you_empty">Nie można wczytać wpisów kanału</string>
-    <string name="home_for_you_no_account">Aby wczytać Dla Ciebie, zaimportuj kopię zapasową XTA z jej kontami.</string>
-    <string name="home_import">Zaimportuj kopię zapasową XTA</string>
 
     <string name="home_home">Karty</string>
     <string name="home_networks">Sieci</string>
@@ -86,11 +83,9 @@
     <string name="home_switcher_recent">Ostatnio używane</string>
     <string name="home_manage_plugins">Zarządzaj wtyczkami</string>
     <string name="home_xta_settings">Ustawienia XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sortowanie i filtry</string>
     <string name="home_sort_filter_on">Sortowanie i filtry, zmienione</string>
     <string name="home_sort_reset">Resetuj</string>
-    <string name="home_plugin_settings">Ustawienia %1$s</string>
     <string name="home_switch_account">Przełącz konto</string>
     <string name="home_unread_count">Nieprzeczytane: %1$d</string>
     <string name="home_mark_all_read">Oznacz wszystko jako przeczytane</string>

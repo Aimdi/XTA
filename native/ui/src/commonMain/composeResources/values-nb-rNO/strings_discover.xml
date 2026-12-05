@@ -74,17 +74,6 @@
         <item quantity="one">%1$s medlem</item>
         <item quantity="other">%1$s medlemmer</item>
     </plurals>
-    <string name="discover_list_import_title">Importer en X-liste som gruppe</string>
-    <string name="discover_list_import_intro">For å importere en X-liste som abonnementsgruppe, skriv inn lenken til listen eller dens ID nedenfor</string>
-    <string name="discover_list_import_rate_limited">Merk at metoden som brukes for å importere listemedlemmer er sterkt begrenset av Twitter, så dette kan mislykkes hvis listen har mange medlemmer</string>
-    <string name="discover_list_label">Listelenke eller ID</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Dette ser ikke ut som en listelenke eller liste-ID</string>
-    <string name="discover_list_not_found">Fant ikke listen. Den kan ha blitt slettet, eller den er privat.</string>
-    <string name="discover_list_unable">Kan ikke importere</string>
-    <string name="discover_list_progress">%1$s brukere importert så langt</string>
-    <string name="discover_list_finished">Fullført med %1$s brukere</string>
-    <string name="discover_import">Importer</string>
     <string name="discover_antennas">Antenner</string>
     <string name="discover_antenna_new">Ny antenne</string>
     <string name="discover_antenna_empty">Ingen antenner ennå</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">Ingen innlegg samsvarer med søket ditt</string>
     <string name="discover_trends_unable">Kunne ikke laste ned tendenser for %1$s</string>
     <string name="discover_trends_worldwide">Hele verden</string>
-    <string name="discover_trends_none">Det var ingen trender tilbake. Dette er uventet! Vennligst rapporter som en feil, hvis mulig.</string>
 </resources>

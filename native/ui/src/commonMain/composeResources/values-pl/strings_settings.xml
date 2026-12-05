@@ -368,8 +368,6 @@
     <string name="intro_looks">Wybór motywu i koloru akcentu</string>
     <string name="intro_sources_label">Wybór osi czasu dla Kart</string>
     <string name="settings_crash_title">Raporty o awariach</string>
-    <string name="settings_crash_keep">Przechowuj raporty o awariach na tym urządzeniu</string>
-    <string name="settings_crash_keep_description">Gdy XTA Native zatrzyma się z powodu błędu, raport o tym zostaje zapisany na tym urządzeniu i nigdzie nie jest wysyłany. Domyślnie wyłączone.</string>
     <string name="settings_crash_none">Brak zapisanych raportów o awariach</string>
     <string name="settings_image_cache_size">%1$s na tym urządzeniu. Obrazy starsze niż %2$d dni są usuwane automatycznie.</string>
     <string name="settings_move_up">Przesuń w górę</string>

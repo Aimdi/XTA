@@ -9,7 +9,6 @@
     <string name="home_add_timeline">إضافة موجز</string>
     <string name="home_unread">غير مقروء</string>
     <string name="home_refresh">تحديث</string>
-    <string name="home_open_group">فتح المجموعة</string>
     <string name="home_more_options">خيارات أخرى</string>
         <string name="home_pin_to_bar_hint">تظهر العناصر المثبتة بجوار الأقسام كلما اتسع الشريط لها، وتبقى كلها في هذه القائمة أيضًا.</string>
     <string name="home_keep_controls_visible">إبقاء عناصر التحكم ظاهرة</string>
@@ -65,8 +64,6 @@
     <string name="home_filter_apply">تطبيق</string>
 
     <string name="home_for_you_empty">تعذّر تحميل منشورات الموجز</string>
-    <string name="home_for_you_no_account">استورد النسخة الاحتياطية من XTA مع حساباتها لتحميل «لك».</string>
-    <string name="home_import">استيراد نسخة XTA الاحتياطية</string>
 
     <string name="home_home">الرئيسية</string>
     <string name="home_networks">الشبكات</string>
@@ -88,11 +85,9 @@
     <string name="home_switcher_recent">المستخدمة مؤخرًا</string>
     <string name="home_manage_plugins">إدارة الإضافات</string>
     <string name="home_xta_settings">إعدادات XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">الترتيب والتصفية</string>
     <string name="home_sort_filter_on">الترتيب والتصفية، مُعدَّل</string>
     <string name="home_sort_reset">إعادة الضبط</string>
-    <string name="home_plugin_settings">إعدادات %1$s</string>
     <string name="home_switch_account">تبديل الحساب</string>
     <string name="home_unread_count">غير المقروءة: %1$d</string>
     <string name="home_mark_all_read">تعليم الكل كمقروء</string>

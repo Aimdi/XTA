@@ -368,8 +368,6 @@
     <string name="intro_looks">主题和强调色选项</string>
     <string name="intro_sources_label">为主页选择时间线</string>
     <string name="settings_crash_title">崩溃报告</string>
-    <string name="settings_crash_keep">在此设备上保留崩溃报告</string>
-    <string name="settings_crash_keep_description">XTA Native 因错误停止时，会在此设备上写下一份报告，不会发送到任何地方。默认关闭。</string>
     <string name="settings_crash_none">没有保留的崩溃报告</string>
     <string name="settings_image_cache_size">此设备上有 %1$s。超过 %2$d 天的图片会自动删除。</string>
     <string name="settings_move_up">上移</string>

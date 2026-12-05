@@ -74,17 +74,6 @@
         <item quantity="one">%1$s üye</item>
         <item quantity="other">%1$s üye</item>
     </plurals>
-    <string name="discover_list_import_title">X listesini grup olarak içe aktar</string>
-    <string name="discover_list_import_intro">Bir X listesini abonelik grubu olarak içe aktarmak için aşağıya listenin bağlantısını veya kimliğini girin</string>
-    <string name="discover_list_import_rate_limited">Liste üyelerini içe aktarmak için kullanılan yöntem Twitter tarafından ciddi şekilde sınırlandırılmıştır; listede çok üye varsa bu işlem başarısız olabilir</string>
-    <string name="discover_list_label">Liste bağlantısı veya kimliği</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Bu bir liste bağlantısına veya liste kimliğine benzemiyor</string>
-    <string name="discover_list_not_found">Liste bulunamadı. Silinmiş veya gizli olabilir.</string>
-    <string name="discover_list_unable">İçe aktarılamıyor</string>
-    <string name="discover_list_progress">Şimdiye kadar %1$s kullanıcı içe aktarıldı</string>
-    <string name="discover_list_finished">%1$s kullanıcı ile tamamlandı</string>
-    <string name="discover_import">İçe aktar</string>
     <string name="discover_antennas">Antenler</string>
     <string name="discover_antenna_new">Yeni anten</string>
     <string name="discover_antenna_empty">Henüz anten yok</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">Aramanızla eşleşen gönderi yok</string>
     <string name="discover_trends_unable">%1$s için trendler yüklenemiyor</string>
     <string name="discover_trends_worldwide">Dünya geneli</string>
-    <string name="discover_trends_none">Geri dönen trend yoktu. Bu beklenmedik! Mümkünse lütfen bir hata olarak bildirin.</string>
 </resources>

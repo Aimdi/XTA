@@ -74,17 +74,6 @@
         <item quantity="one">%1$s lid</item>
         <item quantity="other">%1$s leden</item>
     </plurals>
-    <string name="discover_list_import_title">Een X-lijst importeren als groep</string>
-    <string name="discover_list_import_intro">Voer hieronder de link of het ID van de X-lijst in om deze als abonnementengroep te importeren</string>
-    <string name="discover_list_import_rate_limited">Let op: de methode om lijstleden te importeren wordt door Twitter sterk beperkt, dus dit kan mislukken als de lijst veel leden heeft</string>
-    <string name="discover_list_label">Lijstlink of ID</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Dit ziet er niet uit als een lijstlink of lijst-ID</string>
-    <string name="discover_list_not_found">Lijst niet gevonden. Mogelijk is deze verwijderd of privé.</string>
-    <string name="discover_list_unable">Kan niet importeren</string>
-    <string name="discover_list_progress">%1$s gebruikers tot nu toe geïmporteerd</string>
-    <string name="discover_list_finished">Klaar met %1$s gebruikers</string>
-    <string name="discover_import">Importeren</string>
     <string name="discover_antennas">Antennes</string>
     <string name="discover_antenna_new">Nieuwe antenne</string>
     <string name="discover_antenna_empty">Nog geen antennes</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">Geen berichten komen overeen met je zoekopdracht</string>
     <string name="discover_trends_unable">Kan de trends voor %1$s niet laden</string>
     <string name="discover_trends_worldwide">Wereldwijd</string>
-    <string name="discover_trends_none">Er werden geen trends geretourneerd. Dit is onverwacht! Meld dit als een bug indien mogelijk.</string>
 </resources>

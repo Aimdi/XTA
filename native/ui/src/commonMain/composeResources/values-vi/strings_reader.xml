@@ -58,7 +58,6 @@
     <string name="reader_speech_get_sherpa">Tải Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Dùng Sherpa</string>
     <string name="reader_speech_title">Đọc to</string>
-    <string name="reader_speech_description">Giọng, engine và tốc độ để nghe bài viết, gồm Sherpa TTS trên máy</string>
     <string name="reader_speech_engine">Bộ đọc</string>
     <string name="reader_speech_default">Mặc định hệ thống</string>
     <string name="reader_speech_sherpa">Sherpa (trên máy)</string>

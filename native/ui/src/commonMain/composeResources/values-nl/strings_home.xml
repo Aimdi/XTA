@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Tijdlijn toevoegen</string>
     <string name="home_unread">Ongelezen</string>
     <string name="home_refresh">Vernieuwen</string>
-    <string name="home_open_group">Groep openen</string>
     <string name="home_more_options">Meer opties</string>
         <string name="home_pin_to_bar_hint">Vastgezette items staan naast de secties zodra de balk ruimte heeft. Alles blijft ook in dit menu staan.</string>
     <string name="home_keep_controls_visible">Bedieningselementen zichtbaar houden</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Toepassen</string>
 
     <string name="home_for_you_empty">Kan de berichten voor de feed niet laden</string>
-    <string name="home_for_you_no_account">Importeer de back-up van XTA met de accounts erin om Voor jou te laden.</string>
-    <string name="home_import">Een XTA-back-up importeren</string>
 
     <string name="home_home">Startpagina</string>
     <string name="home_networks">Netwerken</string>
@@ -84,11 +81,9 @@
     <string name="home_switcher_recent">Recent gebruikt</string>
     <string name="home_manage_plugins">Plug-ins beheren</string>
     <string name="home_xta_settings">XTA-instellingen</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sorteren en filteren</string>
     <string name="home_sort_filter_on">Sorteren en filteren, gewijzigd</string>
     <string name="home_sort_reset">Herstellen</string>
-    <string name="home_plugin_settings">%1$s-instellingen</string>
     <string name="home_switch_account">Account wisselen</string>
     <string name="home_unread_count">%1$d ongelezen</string>
     <string name="home_mark_all_read">Alles als gelezen markeren</string>

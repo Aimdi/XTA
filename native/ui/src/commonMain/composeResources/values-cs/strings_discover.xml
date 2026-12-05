@@ -78,17 +78,6 @@
         <item quantity="many">%1$s člena</item>
         <item quantity="other">%1$s členů</item>
     </plurals>
-    <string name="discover_list_import_title">Importovat seznam z X jako skupinu</string>
-    <string name="discover_list_import_intro">Chcete-li importovat seznam z X jako skupinu odběrů, zadejte níže odkaz na seznam nebo jeho ID</string>
-    <string name="discover_list_import_rate_limited">Upozorňujeme, že metoda importu členů seznamu je ze strany Twitteru silně omezena, takže u seznamů s mnoha členy může selhat</string>
-    <string name="discover_list_label">Odkaz na seznam nebo ID</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Toto nevypadá jako odkaz na seznam ani ID seznamu</string>
-    <string name="discover_list_not_found">Seznam nebyl nalezen. Možná byl smazán, nebo je soukromý.</string>
-    <string name="discover_list_unable">Import se nezdařil</string>
-    <string name="discover_list_progress">Zatím importováno %1$s uživatelů</string>
-    <string name="discover_list_finished">Dokončeno s %1$s uživateli</string>
-    <string name="discover_import">Importovat</string>
     <string name="discover_antennas">Antény</string>
     <string name="discover_antenna_new">Nová anténa</string>
     <string name="discover_antenna_empty">Zatím žádné antény</string>
@@ -104,5 +93,4 @@
     <string name="discover_no_posts_match">Vašemu hledání neodpovídají žádné příspěvky</string>
     <string name="discover_trends_unable">Nepodařilo se načíst trendy pro %1$s</string>
     <string name="discover_trends_worldwide">Celosvětově</string>
-    <string name="discover_trends_none">Nebyly vráceny žádné trendy. Toto je neočekávané! Pokud je to možné, nahlaste to prosím jako chybu.</string>
 </resources>

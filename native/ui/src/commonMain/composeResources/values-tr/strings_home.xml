@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Zaman çizelgesi ekle</string>
     <string name="home_unread">Okunmamış</string>
     <string name="home_refresh">Yenile</string>
-    <string name="home_open_group">Grubu aç</string>
     <string name="home_more_options">Diğer seçenekler</string>
         <string name="home_pin_to_bar_hint">Sabitlenen öğeler, çubukta yer olduğunda bölümlerin yanında görünür. Hepsi bu menüde de kalır.</string>
     <string name="home_keep_controls_visible">Kontrolleri görünür tut</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Uygula</string>
 
     <string name="home_for_you_empty">Akışın gönderileri yüklenemiyor</string>
-    <string name="home_for_you_no_account">Senin için'i yüklemek için XTA yedeğini hesaplarıyla birlikte içe aktar.</string>
-    <string name="home_import">Bir XTA yedeğini içe aktar</string>
 
     <string name="home_home">Ana sayfa</string>
     <string name="home_networks">Ağlar</string>
@@ -84,11 +81,9 @@
     <string name="home_switcher_recent">Son kullanılanlar</string>
     <string name="home_manage_plugins">Eklentileri yönet</string>
     <string name="home_xta_settings">XTA ayarları</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sırala ve filtrele</string>
     <string name="home_sort_filter_on">Sırala ve filtrele, değiştirildi</string>
     <string name="home_sort_reset">Sıfırla</string>
-    <string name="home_plugin_settings">%1$s ayarları</string>
     <string name="home_switch_account">Hesap değiştir</string>
     <string name="home_unread_count">%1$d okunmamış</string>
     <string name="home_mark_all_read">Tümünü okundu işaretle</string>

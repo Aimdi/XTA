@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Hent Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Bruk Sherpa</string>
     <string name="reader_speech_title">Les høyt</string>
-    <string name="reader_speech_description">Stemme, motor og hastighet for å lytte til artikler, inkludert Sherpa TTS på enheten</string>
     <string name="reader_speech_engine">Talemotor</string>
     <string name="reader_speech_default">Systemstandard</string>
     <string name="reader_speech_sherpa">Sherpa (på enheten)</string>

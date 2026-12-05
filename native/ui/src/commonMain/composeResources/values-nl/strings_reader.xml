@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Sherpa TTS ophalen</string>
     <string name="reader_speech_use_sherpa">Sherpa gebruiken</string>
     <string name="reader_speech_title">Hardop voorlezen</string>
-    <string name="reader_speech_description">Stem, engine en snelheid om artikelen te beluisteren, inclusief Sherpa TTS op het apparaat</string>
     <string name="reader_speech_engine">Spraakmodule</string>
     <string name="reader_speech_default">Systeemstandaard</string>
     <string name="reader_speech_sherpa">Sherpa (op dit apparaat)</string>

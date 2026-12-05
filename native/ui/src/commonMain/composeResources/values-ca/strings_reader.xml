@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Obtén Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Fes servir Sherpa</string>
     <string name="reader_speech_title">Llegeix en veu alta</string>
-    <string name="reader_speech_description">Veu, motor i velocitat per escoltar articles, incloent-hi Sherpa TTS al dispositiu</string>
     <string name="reader_speech_engine">Motor de veu</string>
     <string name="reader_speech_default">Predeterminat del sistema</string>
     <string name="reader_speech_sherpa">Sherpa (al dispositiu)</string>
