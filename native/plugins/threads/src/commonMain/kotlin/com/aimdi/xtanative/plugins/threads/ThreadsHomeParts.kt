@@ -44,6 +44,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -53,6 +54,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -529,6 +532,9 @@ internal fun AddAccountDialog(app: ThreadsApp, onDismiss: () -> Unit) {
             app.followHandles(handles)
         }
     }
+    // The field takes the keys as the dialog opens.
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(pluginString(Strings.add_account)) },
@@ -543,6 +549,7 @@ internal fun AddAccountDialog(app: ThreadsApp, onDismiss: () -> Unit) {
                 supportingText = { Text(pluginString(if (invalid) Strings.invalid_handle else Strings.add_accounts_hint)) },
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { submit() }),
+                modifier = Modifier.focusRequester(focus),
             )
         },
         confirmButton = { TextButton(onClick = submit) { Text(pluginString(Strings.ok)) } },

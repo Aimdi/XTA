@@ -42,6 +42,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -52,6 +53,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.font.FontWeight
@@ -349,6 +352,9 @@ internal fun AddSubredditDialog(app: RedditApp, onDismiss: () -> Unit) {
             }
         }
     }
+    // The field takes the keys as the dialog opens.
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(pluginString(Strings.add)) },
@@ -365,6 +371,7 @@ internal fun AddSubredditDialog(app: RedditApp, onDismiss: () -> Unit) {
                 supportingText = if (invalid) { { Text(pluginString(Strings.error_not_found)) } } else null,
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { submit() }),
+                modifier = Modifier.focusRequester(focus),
             )
         },
         confirmButton = { TextButton(onClick = submit) { Text(pluginString(Strings.ok)) } },
