@@ -65,11 +65,15 @@ internal fun HnStoryRow(app: HnApp, story: HnStory, rank: Int? = null) {
             )
         }
         Row(Modifier.padding(horizontal = 8.dp).padding(bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-            story.author?.let { author -> TextButton(onClick = { app.openUser(author) }) { Text(pluginString(Strings.by, author)) } }
+            story.author?.let { author ->
+                TextButton(onClick = { app.openUser(author) }, modifier = Modifier.weight(1f, fill = false)) {
+                    Text(pluginString(Strings.by, author), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
             TextButton(onClick = { app.openStory(story) }) {
                 Icon(XIcons.Reply, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(6.dp))
-                Text(pluginPlural(Strings.comment_count, story.commentCount, story.commentCount))
+                Text(pluginPlural(Strings.comment_count, story.commentCount, story.commentCount), maxLines = 1)
             }
             val liked = kept.isLiked(story)
             IconTip(pluginString(if (liked) Strings.unlike else Strings.like)) { IconButton(onClick = { app.toggleLike(story) }) {

@@ -424,6 +424,8 @@ private fun LikedPane(app: ThreadsApp, frame: PluginFrame, onSearchFocus: (Boole
                             trailingIcon = if (query.isEmpty()) null else {
                                 { IconTip(pluginString(Strings.clear)) { IconButton(onClick = { query = "" }) { Icon(Icons.Filled.Clear, contentDescription = pluginString(Strings.clear)) } } }
                             },
+                            keyboardOptions = ThreadsFilterKeys.options,
+                            keyboardActions = ThreadsFilterKeys.actions(),
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp).onFocusChanged { onSearchFocus(it.isFocused) },
                         )
                         ContentFilterStrip(content) { content = it }

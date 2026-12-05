@@ -168,6 +168,8 @@ private fun FollowingSheet(app: ThreadsApp, onAdd: () -> Unit, onDismiss: () -> 
                         trailingIcon = if (filter.isEmpty()) null else {
                             { IconTip(pluginString(Strings.clear)) { IconButton(onClick = { filter = "" }) { Icon(Icons.Filled.Clear, contentDescription = pluginString(Strings.clear)) } } }
                         },
+                        keyboardOptions = ThreadsFilterKeys.options,
+                        keyboardActions = ThreadsFilterKeys.actions(),
                         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                     )
                 }

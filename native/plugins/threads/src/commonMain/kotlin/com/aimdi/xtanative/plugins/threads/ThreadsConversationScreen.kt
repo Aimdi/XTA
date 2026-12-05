@@ -362,6 +362,8 @@ private fun RefreshableConversation(
                                     }
                                 }
                             },
+                            keyboardOptions = ThreadsFilterKeys.options,
+                            keyboardActions = ThreadsFilterKeys.actions(),
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).focusRequester(searchFocus),
                         )
                     }
