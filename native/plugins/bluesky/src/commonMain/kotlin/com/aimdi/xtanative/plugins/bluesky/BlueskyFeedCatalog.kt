@@ -33,6 +33,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
@@ -120,7 +121,7 @@ internal fun FeedCatalogScreen(app: BlueskyApp) {
 private fun FeedRow(feed: BlueskyFeedGenerator, selected: Boolean, pinned: Boolean, onPin: () -> Unit, onOpen: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = onOpen)
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen)
             .padding(start = 16.dp, end = 8.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

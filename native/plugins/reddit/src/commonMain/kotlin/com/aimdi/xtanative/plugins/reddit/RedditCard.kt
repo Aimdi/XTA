@@ -1,13 +1,13 @@
 package com.aimdi.xtanative.plugins.reddit
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,6 +30,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -55,7 +59,7 @@ import com.aimdi.xtanative.ui.plugins.rememberOpenOutside
 internal fun RedditPostCard(app: RedditApp, post: RedditPost) {
     var sheet by rememberSaveable(post.id) { mutableStateOf(false) }
     val choices by app.choices.collectAsState()
-    Column(Modifier.fillMaxWidth().onContextClick { sheet = true }.combinedClickable(onClick = { app.openThread(post) }, onLongClick = { sheet = true })) {
+    Column(Modifier.fillMaxWidth().onContextClick { sheet = true }.combinedClickable(onLongClickLabel = pluginString(Strings.more_options), onClick = { app.openThread(post) }, onLongClick = { sheet = true })) {
         Row(Modifier.padding(start = 16.dp, end = 8.dp, top = 12.dp)) {
             SubredditAvatar(app, post.subreddit, 40.dp, onClick = { app.openSubreddit(post.subreddit) })
             Spacer(Modifier.width(12.dp))
@@ -89,9 +93,9 @@ private fun AuthorLine(post: RedditPost, onSubreddit: () -> Unit, onAuthor: () -
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     val style = MaterialTheme.typography.bodyMedium
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(end = 8.dp)) {
-        Text("r/" + post.subreddit, style = style, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).clickable(onClick = onSubreddit))
+        Text("r/" + post.subreddit, style = style, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false).clickable(role = Role.Button, onClick = onSubreddit))
         post.author?.let { author ->
-            Text("u/$author", style = style, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 4.dp).weight(1f, fill = false).clickable(onClick = onAuthor))
+            Text("u/$author", style = style, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 4.dp).weight(1f, fill = false).clickable(role = Role.Button, onClick = onAuthor))
         }
         val ago = agoText(post.createdAt)
         if (ago.isNotEmpty()) Text(" · $ago", style = style, color = muted, maxLines = 1)
@@ -142,6 +146,7 @@ private fun CardFooter(app: RedditApp, post: RedditPost) {
             RedditCounts.score(post, upvoted),
             pluginString(Strings.upvote),
             if (upvoted) accent else null,
+            on = upvoted,
         ) { app.upvote(post) }
         FooterAction(RedditGlyphs.Comment, RedditCounts.comments(post), pluginPlural(Strings.comment_count, post.commentCount, post.commentCount)) { app.openThread(post) }
         Spacer(Modifier.weight(1f))
@@ -156,13 +161,15 @@ private fun CardFooter(app: RedditApp, post: RedditPost) {
     }
 }
 
-/** One of a card's actions: its icon, its number when it has one, at a touch target's size; [onLongClick] where a long press does more. */
+/** One of a card's actions: its icon, its number when it has one, at a touch target's size; [onLongClick] where a long press does more, [on] whether it is a toggle and set. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun FooterAction(icon: ImageVector, label: String?, description: String, tint: Color? = null, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
+private fun FooterAction(icon: ImageVector, label: String?, description: String, tint: Color? = null, on: Boolean? = null, onLongClick: (() -> Unit)? = null, onClick: () -> Unit) {
     val colour = tint ?: MaterialTheme.colorScheme.onSurfaceVariant
     Row(
-        Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp)).then(onLongClick?.let { Modifier.onContextClick(it) } ?: Modifier).combinedClickable(onClick = onClick, onLongClick = onLongClick).padding(horizontal = 8.dp),
+        Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp)).then(onLongClick?.let { Modifier.onContextClick(it) } ?: Modifier).combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
+            .semantics { on?.let { toggleableState = ToggleableState(it) } }
+            .padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = description, tint = colour, modifier = Modifier.size(18.dp))

@@ -42,6 +42,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -158,7 +163,7 @@ private fun GuestResting(untilMillis: Long) {
 private fun Section(title: PluginText?, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         HorizontalDivider(Modifier.padding(vertical = 16.dp))
-        title?.let { Text(pluginString(it), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 16.dp)) }
+        title?.let { Text(pluginString(it), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() }) }
         content()
     }
 }
@@ -249,7 +254,7 @@ private fun Accounts(app: ThreadsApp) {
                 }
             },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            modifier = Modifier.clickable { app.openProfile(account.handle) },
+            modifier = Modifier.clickable(role = Role.Button) { app.openProfile(account.handle) },
         )
     }
     if (filter.isBlank() && filtered.size > SETTINGS_ACCOUNTS_PREVIEW) {
@@ -362,7 +367,8 @@ private fun CookieSteps() {
             headlineContent = { Text(pluginString(Strings.cookies_how), maxLines = 2, overflow = TextOverflow.Ellipsis) },
             trailingContent = { Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            modifier = Modifier.clickable { open = !open },
+            modifier = Modifier.clickable(role = Role.Button) { open = !open }
+                .semantics { if (open) collapse { open = false; true } else expand { open = true; true } },
         )
         if (open) Text(pluginString(Strings.cookies_steps), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
     }

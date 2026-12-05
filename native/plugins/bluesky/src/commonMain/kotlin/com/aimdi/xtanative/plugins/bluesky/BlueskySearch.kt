@@ -47,6 +47,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.data.Problem
@@ -351,7 +353,7 @@ private fun Landing(app: BlueskyApp, kind: BlueskySearchKind, onSearch: (String)
 @Composable
 private fun RecentSearches(app: BlueskyApp, recent: List<String>, onSearch: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 8.dp)) {
-        Text(pluginString(Strings.recent_searches), style = MaterialTheme.typography.titleSmall)
+        Text(pluginString(Strings.recent_searches), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             recent.take(RECENT_SHOWN).forEach { query -> AssistChip(onClick = { onSearch(query) }, label = { Text(query, maxLines = 1) }) }
         }

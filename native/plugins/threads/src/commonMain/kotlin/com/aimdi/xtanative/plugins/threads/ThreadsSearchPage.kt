@@ -53,6 +53,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.threads.ThreadsLinks
@@ -219,7 +220,7 @@ private fun ProfileRow(app: ThreadsApp, handle: String) {
         headlineContent = { Text(pluginString(Strings.open_handle, handle)) },
         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable { app.openProfile(handle) },
+        modifier = Modifier.clickable(role = Role.Button) { app.openProfile(handle) },
     )
 }
 

@@ -42,6 +42,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.mastodon.MastodonReplyOrder
@@ -116,7 +121,7 @@ private fun LazyListScope.threadRows(app: MastodonApp, state: MastodonThreadRead
     if (hasReplies) item(key = "filters") { ThreadFilters(app, state, reader) }
     val replies = state.replies
     if (replies.isNotEmpty()) {
-        item(key = "replies") { Text(pluginString(Strings.replies), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp)) }
+        item(key = "replies") { Text(pluginString(Strings.replies), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp).semantics { heading() }) }
     } else if (!state.loading && error == null) {
         item(key = "no-replies") { NoReplies(state.authorOnly) }
     }
@@ -133,7 +138,12 @@ private fun SelectedPost(app: MastodonApp, state: MastodonThreadReader.State) {
 /** "Replying to @…": the posts above, shown or put away. */
 @Composable
 private fun AncestorsToggle(acct: String, open: Boolean, onToggle: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onToggle)
+            .semantics { if (open) collapse { onToggle(); true } else expand { onToggle(); true } }
+            .padding(horizontal = 16.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Icon(PostIcons.SubdirectoryArrow, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {

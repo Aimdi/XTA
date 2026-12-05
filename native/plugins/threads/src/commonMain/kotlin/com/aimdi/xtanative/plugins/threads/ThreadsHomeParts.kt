@@ -57,6 +57,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -155,8 +160,8 @@ private fun FollowingSheet(app: ThreadsApp, onAdd: () -> Unit, onDismiss: () -> 
         val closeSheet = rememberSheetClose()
         LazyColumn(Modifier.navigationBarsPadding().padding(horizontal = 8.dp)) {
             item(key = "title") {
-                val heading = if (accounts.isEmpty()) pluginString(Strings.following) else "${pluginString(Strings.following)} (${accounts.size})"
-                Text(heading, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp))
+                val title = if (accounts.isEmpty()) pluginString(Strings.following) else "${pluginString(Strings.following)} (${accounts.size})"
+                Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp).semantics { heading() })
             }
             if (accounts.size >= 6) {
                 item(key = "filter") {
@@ -197,7 +202,7 @@ private fun FollowingSheet(app: ThreadsApp, onAdd: () -> Unit, onDismiss: () -> 
                         } }
                     },
                     colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.clickable { closeSheet { app.openProfile(account.handle) } },
+                    modifier = Modifier.clickable(role = Role.Button) { closeSheet { app.openProfile(account.handle) } },
                 )
             }
             if (followedTopics.isNotEmpty() && filter.isBlank()) {
@@ -206,7 +211,7 @@ private fun FollowingSheet(app: ThreadsApp, onAdd: () -> Unit, onDismiss: () -> 
                         "${pluginString(Strings.search_topics)} (${followedTopics.size})",
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp),
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp).semantics { heading() },
                     )
                 }
                 items(followedTopics, key = { "topic:" + it.key }) { topic ->
@@ -221,7 +226,7 @@ private fun FollowingSheet(app: ThreadsApp, onAdd: () -> Unit, onDismiss: () -> 
                             } }
                         },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.clickable { closeSheet { app.openTopic(topic) } },
+                        modifier = Modifier.clickable(role = Role.Button) { closeSheet { app.openTopic(topic) } },
                     )
                 }
             }
@@ -283,7 +288,7 @@ internal fun FilterSheet(app: ThreadsApp, mutedOnly: Boolean = false, onDismiss:
     val options by app.options.collectAsState()
     PluginSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDismiss) {
         Column(Modifier.navigationBarsPadding().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
-            Text(pluginString(Strings.filters), style = MaterialTheme.typography.titleLarge)
+            Text(pluginString(Strings.filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
             if (!mutedOnly) {
                 val contents = listOf(ThreadsFeedContent.ALL to Strings.all, ThreadsFeedContent.MEDIA to Strings.media, ThreadsFeedContent.LINKS to Strings.links)
                 SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 16.dp)) {
@@ -333,7 +338,7 @@ private fun SegmentIcon(content: ThreadsFeedContent) {
 @Composable
 private fun FeedSortOrder(selected: ThreadsFeedSort, onChange: (ThreadsFeedSort) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
-        Text(pluginString(Strings.sort_order), style = MaterialTheme.typography.titleSmall)
+        Text(pluginString(Strings.sort_order), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val choices = listOf(
                 ThreadsFeedSort.RECENT to Strings.recent,
@@ -356,7 +361,7 @@ private fun FeedSortOrder(selected: ThreadsFeedSort, onChange: (ThreadsFeedSort)
 @Composable
 private fun MaxPostsPerAccount(selected: Int, onChange: (Int) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
-        Text(pluginString(Strings.max_posts_per_account), style = MaterialTheme.typography.titleSmall)
+        Text(pluginString(Strings.max_posts_per_account), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         Text(pluginString(Strings.max_posts_per_account_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
         FlowRow(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             CAP_OPTIONS.forEach { cap ->
@@ -409,7 +414,7 @@ private fun MutedWords(options: ThreadsFeedOptions, onChange: (ThreadsFeedOption
     val now = System.currentTimeMillis()
     val active = options.activeMutedWords(now)
     Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
-        Text(pluginString(Strings.muted_words), style = MaterialTheme.typography.titleSmall)
+        Text(pluginString(Strings.muted_words), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         Text(pluginString(Strings.muted_words_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
         Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             OutlinedTextField(
@@ -445,7 +450,7 @@ private fun MutedWords(options: ThreadsFeedOptions, onChange: (ThreadsFeedOption
 private fun MutedAccounts(accounts: List<String>, onUnmute: (String) -> Unit) {
     if (accounts.isEmpty()) return
     Column(Modifier.fillMaxWidth().padding(top = 16.dp)) {
-        Text(pluginString(Strings.muted_accounts), style = MaterialTheme.typography.titleSmall)
+        Text(pluginString(Strings.muted_accounts), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         FlowRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             accounts.forEach { handle -> MutedChip("@$handle", pluginString(Strings.unmute_account, "@$handle")) { onUnmute(handle) } }
         }
@@ -481,7 +486,8 @@ internal fun PeopleStrip(app: ThreadsApp, people: List<ThreadsPerson>, startOpen
             headlineContent = { Text(pluginString(Strings.from_feed), style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             trailingContent = { Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            modifier = Modifier.clickable { open = !open },
+            modifier = Modifier.clickable(role = Role.Button) { open = !open }
+                .semantics { if (open) collapse { open = false; true } else expand { open = true; true } },
         )
         if (open) {
             Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(start = 12.dp, end = 16.dp, bottom = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -496,7 +502,7 @@ internal fun PeopleStrip(app: ThreadsApp, people: List<ThreadsPerson>, startOpen
 @Composable
 internal fun StarterPeople(app: ThreadsApp, people: List<ThreadsPerson>) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text(pluginString(Strings.try_public), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp))
+        Text(pluginString(Strings.try_public), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(bottom = 8.dp).semantics { heading() })
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             people.forEach { person -> PersonChip(app, person) }
         }

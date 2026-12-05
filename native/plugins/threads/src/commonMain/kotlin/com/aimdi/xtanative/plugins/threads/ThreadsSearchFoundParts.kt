@@ -2,22 +2,22 @@ package com.aimdi.xtanative.plugins.threads
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.horizontalScroll
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -36,6 +36,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -86,7 +87,7 @@ internal fun LazyListScope.foundTopics(app: ThreadsApp, terms: ThreadsSearchTerm
             headlineContent = { Text(if (topic.community) topic.name else "#" + topic.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
             supportingContent = if (topic.community) { { Text(pluginString(Strings.community)) } } else null,
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            modifier = Modifier.clickable { app.openTopic(topic) },
+            modifier = Modifier.clickable(role = Role.Button) { app.openTopic(topic) },
         )
         HorizontalDivider()
     }
@@ -254,6 +255,6 @@ private fun SuggestionRow(suggestion: ThreadsSuggestion, onClick: () -> Unit) {
         headlineContent = { Text(if (suggestion is ThreadsSuggestion.Account) suggestion.name else suggestion.text, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         supportingContent = (suggestion as? ThreadsSuggestion.Account)?.let { { Text(it.text, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
     )
 }

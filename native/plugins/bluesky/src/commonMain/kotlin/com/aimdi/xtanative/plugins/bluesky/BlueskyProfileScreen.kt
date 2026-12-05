@@ -57,7 +57,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -210,10 +212,10 @@ private fun Header(app: BlueskyApp, profile: BlueskyProfile?, actor: String, fol
         Box {
             AsyncImage(
                 model = profile?.bannerUrl,
-                contentDescription = null,
+                contentDescription = profile?.bannerUrl?.let { profile.displayName },
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().aspectRatio(3f).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
-                    .clickable(enabled = profile?.bannerUrl != null) { profile?.bannerUrl?.let { app.host.openMedia(listOf(MediaItem(it)), 0) } },
+                    .clickable(enabled = profile?.bannerUrl != null, role = Role.Button) { profile?.bannerUrl?.let { app.host.openMedia(listOf(MediaItem(it)), 0) } },
             )
             val face = Modifier.align(Alignment.BottomStart).offset(x = 16.dp, y = 40.dp).border(4.dp, background, CircleShape)
             // While the profile is read, a plain disc; then its picture, or XTA's initial without one.
@@ -237,7 +239,7 @@ private fun Header(app: BlueskyApp, profile: BlueskyProfile?, actor: String, fol
         }
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column {
-                Text(profile?.displayName ?: actor, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(profile?.displayName ?: actor, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
                 Text("@" + (profile?.handle ?: actor), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (profile != null) ProfileDetails(app, profile)
@@ -290,7 +292,7 @@ private fun Count(n: Long, label: String, onClick: () -> Unit) {
             append(label)
         },
         style = MaterialTheme.typography.bodySmall,
-        modifier = Modifier.heightIn(min = 48.dp).clickable(onClick = onClick).padding(vertical = 14.dp),
+        modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick).padding(vertical = 14.dp),
     )
 }
 

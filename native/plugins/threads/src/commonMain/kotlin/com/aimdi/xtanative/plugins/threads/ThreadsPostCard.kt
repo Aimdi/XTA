@@ -65,15 +65,15 @@ import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.agoText
 import com.aimdi.xtanative.ui.common.countText
 import com.aimdi.xtanative.ui.common.fullTimeText
-import com.aimdi.xtanative.ui.plugins.PluginAvatar
+import com.aimdi.xtanative.ui.links.LinkFrom
 import com.aimdi.xtanative.ui.plugins.NetworkBookmark
+import com.aimdi.xtanative.ui.plugins.PluginAvatar
 import com.aimdi.xtanative.ui.plugins.onContextClick
 import com.aimdi.xtanative.ui.plugins.pluginEdgeColor
 import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberOpenOutside
 import com.aimdi.xtanative.ui.post.AuthorLine
-import com.aimdi.xtanative.ui.links.LinkFrom
 import com.aimdi.xtanative.ui.post.CardView
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.post.PostPrefs
@@ -349,7 +349,7 @@ private fun ReplyingTo(app: ThreadsApp, handle: String) {
             color = MaterialTheme.colorScheme.primary,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.clickable { app.openProfile(handle) },
+            modifier = Modifier.clickable(role = Role.Button) { app.openProfile(handle) },
         )
     }
 }
@@ -388,7 +388,7 @@ internal fun ThreadsQuote(app: ThreadsApp, quote: ThreadsPost, modifier: Modifie
             .fillMaxWidth()
             .clip(shape)
             .border(Dp.Hairline, pluginEdgeColor(), shape)
-            .clickable { app.openPost(quote) }
+            .clickable(role = Role.Button) { app.openPost(quote) }
             .padding(12.dp),
     ) {
         Row(

@@ -48,6 +48,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.threads.ThreadsDiscovery
@@ -286,7 +289,7 @@ private fun BeforeSearch(app: ThreadsApp, text: String, onOpenProfile: (String) 
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                Text(pluginString(Strings.recent_searches), style = MaterialTheme.typography.titleSmall)
+                Text(pluginString(Strings.recent_searches), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
                 if (recent.size >= 2) {
                     TextButton(onClick = app::clearSearchHistory) { Text(pluginString(Strings.clear_all)) }
                 }
@@ -296,7 +299,7 @@ private fun BeforeSearch(app: ThreadsApp, text: String, onOpenProfile: (String) 
             }
         }
         if (text.isBlank()) TrendingTopics(app, onTrend)
-        Text(pluginString(Strings.try_public), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
+        Text(pluginString(Strings.try_public), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp).semantics { heading() })
         val recommended = rememberRecommended(app)
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ThreadsSearchRules.accountsToTry(recommended, ThreadsDiscovery.STARTER_HANDLES).forEach { handle ->
@@ -336,7 +339,7 @@ private fun RecentChip(query: String, onClick: () -> Unit, onForget: () -> Unit)
             Icon(
                 Icons.Filled.Close,
                 contentDescription = forget,
-                modifier = Modifier.size(18.dp).clickable(onClickLabel = forget, onClick = onForget),
+                modifier = Modifier.size(18.dp).clickable(role = Role.Button, onClickLabel = forget, onClick = onForget),
             )
         },
     )

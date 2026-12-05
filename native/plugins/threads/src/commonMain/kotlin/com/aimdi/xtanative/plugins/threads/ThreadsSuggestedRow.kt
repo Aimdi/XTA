@@ -31,6 +31,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -112,7 +113,7 @@ private fun SuggestedForYou(app: ThreadsApp, people: List<ThreadsSuggestedAccoun
 @Composable
 private fun SuggestedCard(app: ThreadsApp, person: ThreadsSuggestedAccount, follows: Boolean) {
     val handle = "@" + person.handle
-    Box(Modifier.width(CARD_WIDTH.dp).clip(RoundedCornerShape(12.dp)).clickable { app.openProfile(person.handle) }) {
+    Box(Modifier.width(CARD_WIDTH.dp).clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { app.openProfile(person.handle) }) {
         Box {
             Column(
                 horizontalAlignment = Alignment.CenterHorizontally,

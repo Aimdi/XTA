@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -37,6 +38,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.reddit.RedditAuth
@@ -106,7 +108,7 @@ private fun AccountRow(app: RedditApp, signedIn: Boolean, onNeedsClientId: () ->
         } else {
             null
         },
-        modifier = if (signedIn) Modifier else Modifier.clickable { if (credentials[RedditPrefs.clientId].isBlank()) onNeedsClientId() else app.host.open(RedditRoutes.SIGN_IN) },
+        modifier = if (signedIn) Modifier else Modifier.clickable(role = Role.Button) { if (credentials[RedditPrefs.clientId].isBlank()) onNeedsClientId() else app.host.open(RedditRoutes.SIGN_IN) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }
@@ -143,7 +145,7 @@ private fun SettingRow(icon: ImageVector, title: String, subtitle: String, selec
         supportingContent = { Text(subtitle) },
         trailingContent = if (selected) { { Icon(Icons.Filled.Check, contentDescription = null) } } else null,
         colors = if (selected) ListItemDefaults.colors(containerColor = Color.Transparent, headlineColor = accent, leadingIconColor = accent, trailingIconColor = accent) else ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = if (onClick != null && !selected) Modifier.clickable(onClick = onClick) else Modifier,
+        modifier = if (onClick != null) Modifier.selectable(selected = selected, role = Role.RadioButton) { if (!selected) onClick() } else Modifier,
     )
 }
 

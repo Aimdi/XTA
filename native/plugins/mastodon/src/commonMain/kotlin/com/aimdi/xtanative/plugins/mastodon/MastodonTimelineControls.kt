@@ -35,6 +35,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.mastodon.MastodonInstances
@@ -97,7 +99,7 @@ private fun FilterSheet(filter: MastodonTimelineFilter, source: String?, onChang
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(pluginString(Strings.filters), style = MaterialTheme.typography.titleLarge)
+                    Text(pluginString(Strings.filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
                     if (source != null) {
                         Text(source, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
@@ -106,7 +108,7 @@ private fun FilterSheet(filter: MastodonTimelineFilter, source: String?, onChang
             }
             Text(pluginString(Strings.loaded_controls), style = MaterialTheme.typography.bodySmall)
             Spacer(Modifier.height(12.dp))
-            Text(pluginString(Strings.sort), style = MaterialTheme.typography.titleSmall)
+            Text(pluginString(Strings.sort), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Order.entries.forEach { order ->
                     PluginFilterChip(pluginString(orderText(order)), selected = filter.order == order, onClick = { onChange(filter.copy(order = order)) })
