@@ -34,10 +34,15 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -100,7 +105,11 @@ private val SOURCES_WIDTH = 240.dp
 fun WallScreen(actions: PostActions, onBack: () -> Unit) {
     val names = rememberColumnNames()
     val settings = LocalSettingsStore.current
-    val stored by remember(settings) { settings.observe(WallPrefs.source) }.collectAsStateWithLifecycle("")
+    // Null until the settings are read: the wall waits for the source last chosen rather than open on Following first.
+    val loaded by settings.state.collectAsStateWithLifecycle()
+    // A choice shows at once, before the settings file has it back.
+    var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    val stored = picked ?: loaded?.get(WallPrefs.source)
     val plugins = LocalPlugins.current
     val feeds by plugins.feeds.ids.collectAsStateWithLifecycle()
     val running = rememberRunningPlugins()
@@ -110,16 +119,22 @@ fun WallScreen(actions: PostActions, onBack: () -> Unit) {
     val label: @Composable (DeckColumn) -> String = { source ->
         (source as? DeckColumn.Network)?.let { running[it.networkId] }?.let { runCatching { it.title(language) }.getOrNull() } ?: labelOf(source, names)
     }
-    val chosen = WallSources.chosen(stored, sources)
+    val chosen = WallSources.chosen(stored.orEmpty(), sources)
     val scope = rememberCoroutineScope()
-    var refreshed by rememberSaveable { mutableIntStateOf(0) }
-    var toTop by rememberSaveable { mutableIntStateOf(0) }
+    // Asked of one source each: another source's page, coming back, neither reads again nor scrolls up for it.
+    val refreshes = rememberSaveable(saver = WallCounts.saver) { WallCounts() }
+    val toTops = rememberSaveable(saver = WallCounts.saver) { WallCounts() }
+    val choose: (DeckColumn) -> Unit = { source ->
+        picked = source.id
+        scope.launch { settings.set(WallPrefs.source, source.id) }
+    }
     // The source shown picked again goes back to its top; another is chosen.
-    val pick: (DeckColumn) -> Unit = { source -> if (source.id == chosen.id) toTop++ else scope.launch { settings.set(WallPrefs.source, source.id) } }
+    val pick: (DeckColumn) -> Unit = { source -> if (source.id == chosen.id) toTops.bump(source.id) else choose(source) }
     // ← and → step through the sources and a digit picks one, as they turn and pick Home's tabs.
-    val show: (Int?) -> Unit = { at -> at?.let(sources::getOrNull)?.let { source -> scope.launch { settings.set(WallPrefs.source, source.id) } } }
+    val show: (Int?) -> Unit = { at -> at?.let(sources::getOrNull)?.let(choose) }
+    val refresh = { refreshes.bump(chosen.id) }
     DesktopShortcuts(
-        refresh = { refreshed++ },
+        refresh = refresh,
         turn = { by -> show(DesktopKeys.turned(sources.indexOfFirst { it.id == chosen.id }, sources.size, by)) },
         isOpen = { false },
         close = {},
@@ -134,25 +149,30 @@ fun WallScreen(actions: PostActions, onBack: () -> Unit) {
                 navigationIcon = { TopBarBack(onBack) },
                 actions = {
                     IconTip(stringResource(Res.string.home_refresh)) {
-                        IconButton(onClick = { refreshed++ }) { Icon(Icons.Filled.Refresh, stringResource(Res.string.home_refresh)) }
+                        IconButton(onClick = refresh) { Icon(Icons.Filled.Refresh, stringResource(Res.string.home_refresh)) }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
     ) { padding ->
+        val places = rememberSaveableStateHolder()
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
             val narrow = WallLayout.narrow(maxWidth.value)
-            // Each source keeps its own place on the wall and reads on its own.
+            // Each source keeps its own place on the wall, also while another is shown, and reads on its own.
             val wall: @Composable (DeckColumn) -> Unit = { source ->
                 key(source.id) {
-                    CompositionLocalProvider(LocalMediaWall provides true, LocalWallNarrow provides narrow, LocalWallToTop provides toTop) { WallBody(source, actions, refreshed) }
+                    places.SaveableStateProvider(source.id) {
+                        CompositionLocalProvider(LocalMediaWall provides true, LocalWallNarrow provides narrow, LocalWallToTop provides toTops[source.id]) {
+                            WallBody(source, actions, refreshes[source.id])
+                        }
+                    }
                 }
             }
-            if (narrow) {
-                NarrowWall(sources, chosen, label, choose = { source -> scope.launch { settings.set(WallPrefs.source, source.id) } }, pick = pick, wall)
-            } else {
-                Row(Modifier.fillMaxSize()) {
+            when {
+                stored == null -> GridSkeleton(Modifier.padding(16.dp))
+                narrow -> NarrowWall(sources, chosen, label, choose = choose, pick = pick, wall)
+                else -> Row(Modifier.fillMaxSize()) {
                     LazyColumn(Modifier.width(SOURCES_WIDTH).fillMaxHeight(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
                         items(sources, key = { it.id }) { source ->
                             WallSourceRow(source, label(source), selected = source.id == chosen.id) { pick(source) }
@@ -235,7 +255,8 @@ private fun WallBody(source: DeckColumn, actions: PostActions, reads: Int) {
             val vm = groupFeedViewModel((source as? DeckColumn.Group)?.groupId)
             val state by vm.ui.collectAsStateWithLifecycle()
             RefreshesOn(reads) { vm.refresh() }
-            Column { GroupFeedBody(state, vm, actions, rememberLazyListState(), PaddingValues(), mediaOnly = true) }
+            // Its list is never on view here: Home's place in the feed is left as Home kept it.
+            Column { GroupFeedBody(state, vm, actions, rememberLazyListState(), PaddingValues(), mediaOnly = true, keepsPlace = false) }
         }
         is DeckColumn.Search -> {
             val vm: SearchViewModel = viewModel(key = "deck-search:" + source.query) { SearchViewModel(graph, source.query, SearchTab.LATEST) }
@@ -283,4 +304,26 @@ private fun SavedFolderWall(folderId: String, actions: PostActions) {
     val kept = (state.body as? SavedBody.Posts)?.posts.orEmpty()
     val items = remember(kept) { kept.flatMap { mediaTiles(it.id, it.about) }.map { it.item } }
     if (!state.loaded) GridSkeleton(Modifier.padding(16.dp)) else KeptWall(items, actions)
+}
+
+/**
+ * How many times each source has been asked something (read again, back to
+ * the top), by its id: each source's page answers its own count, so one
+ * coming back into view does not answer what was asked of another.
+ */
+internal class WallCounts(initial: Map<String, Int> = emptyMap()) {
+    private val counts = mutableStateMapOf<String, Int>().apply { putAll(initial) }
+
+    operator fun get(id: String): Int = counts[id] ?: 0
+
+    fun bump(id: String) {
+        counts[id] = get(id) + 1
+    }
+
+    companion object {
+        val saver: Saver<WallCounts, Any> = mapSaver(
+            save = { it.counts.toMap() },
+            restore = { saved -> WallCounts(saved.mapNotNull { (id, n) -> (n as? Int)?.let { id to it } }.toMap()) },
+        )
+    }
 }

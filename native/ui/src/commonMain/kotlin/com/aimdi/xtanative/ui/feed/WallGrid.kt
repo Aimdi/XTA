@@ -49,6 +49,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
@@ -348,7 +349,7 @@ private fun PluginWallCard(post: NetworkPost, actions: NetworkPostActions) {
                     Box(Modifier.fillMaxSize()) {
                         AsyncImage(
                             model = rememberPicture(shownMedia.tileUrl),
-                            contentDescription = shownMedia.alt,
+                            contentDescription = shownMedia.alt?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.reader_media),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize().clickable(role = Role.Button) { actions.openMedia(post, page) },
                         )
@@ -398,12 +399,14 @@ private fun WallPages(count: Int, page: @Composable (Int) -> Unit) {
     val scope = rememberCoroutineScope()
     val hover = remember { MutableInteractionSource() }
     val hovered by hover.collectIsHoveredAsState()
+    // Under the keyboard too: a picture focused shows ‹ and ›, which Tab then reaches.
+    var focused by remember { mutableStateOf(false) }
     val turn: (Int) -> Unit = { by -> scope.launch { pager.animateScrollToPage((pager.currentPage + by).coerceIn(0, count - 1)) } }
-    Box(Modifier.fillMaxSize().hoverable(hover)) {
+    Box(Modifier.fillMaxSize().hoverable(hover).onFocusChanged { focused = it.hasFocus }) {
         HorizontalPager(pager, Modifier.fillMaxSize()) { at -> page(at) }
         WallCount(stringResource(Res.string.home_filter_count, pager.currentPage + 1, count), Modifier.align(Alignment.TopEnd))
         WallDots(count, pager.currentPage, Modifier.align(Alignment.BottomCenter).padding(bottom = 8.dp))
-        if (hovered) {
+        if (hovered || focused) {
             val colors = IconButtonDefaults.filledIconButtonColors(containerColor = Color.Black.copy(alpha = 0.54f), contentColor = Color.White)
             Row(Modifier.fillMaxWidth().align(Alignment.Center).padding(horizontal = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (pager.currentPage > 0) {
@@ -453,7 +456,6 @@ private fun WallCount(text: String, modifier: Modifier) {
             .padding(8.dp)
             .clip(RoundedCornerShape(50))
             .background(Color.Black.copy(alpha = 0.54f))
-            .padding(horizontal = 8.dp, vertical = 2.dp)
-            .clearAndSetSemantics {},
+            .padding(horizontal = 8.dp, vertical = 2.dp),
     )
 }

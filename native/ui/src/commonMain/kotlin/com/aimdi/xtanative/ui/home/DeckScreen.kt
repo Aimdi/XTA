@@ -619,7 +619,7 @@ internal fun DeckColumnView(
                 val keep = remember(options) { options.takeIf { it.filters }?.let { chosen -> chosen::keeps } }
                 RefreshesOn(reads) { vm.refresh() }
                 ColumnHeader(column, label, place, calls, onRefresh = { refreshed++ })
-                GroupFeedBody(state, vm, actions, rememberLazyListState(), PaddingValues(), mediaOnly = options.mediaOnly, toTop = toTop, keep = keep)
+                GroupFeedBody(state, vm, actions, rememberLazyListState(), PaddingValues(), mediaOnly = options.mediaOnly, toTop = toTop, keep = keep, keepsPlace = !options.mediaOnly)
             }
             DeckColumn.ForYou -> {
                 val vm = forYouViewModel()
