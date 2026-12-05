@@ -237,7 +237,9 @@ fun GroupFeedBody(
                 updates = remember(vm) { vm.ui.map { it.run.shown.threads }.distinctUntilChanged() },
             )
             FeedShows.POSTS -> CompositionLocalProvider(LocalInlinePlayer provides inline) {
-                FeedList(state, vm, actions, list, contentPadding, FeedPlugins(buckets, plugin.shown, plugins))
+                // Kept while its parts are, so the list is not drawn again each time a plugin's progress changes.
+                val mixed = remember(buckets, plugin.shown, plugins) { FeedPlugins(buckets, plugin.shown, plugins) }
+                FeedList(state, vm, actions, list, contentPadding, mixed)
             }
         }
         val progress = state.progress
