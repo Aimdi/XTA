@@ -45,6 +45,7 @@ import com.aimdi.xtanative.networks.mastodon.MastodonProfileTab
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.plugins.MessageText
+import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.RetryMessage
@@ -90,7 +91,7 @@ internal fun MastodonProfileScreen(app: MastodonApp, acct: String) {
                 PluginReadingColumn(PaddingValues(bottom = padding.calculateBottomPadding() + 32.dp), list) { column -> LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = column) {
                     if (profile == null) {
                         val error = state.profileError
-                        item(key = "opening") { if (error != null) RetryMessage(pluginString(problemText(error)), reader::refresh) else LoadingRow() }
+                        item(key = "opening") { if (error != null) RetryMessage(pluginString(problemText(error)), reader::refresh) else PluginFeedSkeleton() }
                         return@LazyColumn
                     }
                     item(key = "card") {
@@ -142,6 +143,8 @@ private fun LazyListScope.profileRows(app: MastodonApp, state: MastodonProfileRe
     val error = state.error
     item(key = "footer:" + tab.name) {
         when {
+            // A tab's first page fills in where its posts will be; the next ones come under them.
+            (state.loading || current.loading) && current.posts.isEmpty() && tab != MastodonProfileTab.MEDIA -> PluginFeedSkeleton(count = 3)
             state.loading || current.loading -> LoadingRow()
             error != null -> RetryRow(pluginString(problemText(error)), reader::retry)
             current.posts.isEmpty() && current.loaded -> MessageText(pluginString(Strings.no_posts))

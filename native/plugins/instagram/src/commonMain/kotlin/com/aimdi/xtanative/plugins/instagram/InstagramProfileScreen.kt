@@ -20,8 +20,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.material3.TextButton
+import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -45,6 +45,7 @@ import com.aimdi.xtanative.ui.plugins.MessageText
 import com.aimdi.xtanative.ui.plugins.NoticeHost
 import com.aimdi.xtanative.ui.plugins.PagedItems
 import com.aimdi.xtanative.ui.plugins.PagedState
+import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.PluginText
@@ -85,7 +86,7 @@ internal fun InstagramProfileScreen(app: InstagramApp, handle: String) {
             when {
                 profile != null -> ProfileBody(app, model, profile, state.loading)
                 problem != null -> RetryMessage(pluginString(InstagramFailures.of(problem)), onRetry = { model.profile.load() })
-                else -> LoadingRow()
+                else -> PluginFeedSkeleton()
             }
             NoticeHost(app.notices)
         }
@@ -123,7 +124,7 @@ private fun LazyListScope.posts(app: InstagramApp, pages: PagedItems<InstagramPo
     val problem = paged.problem
     when {
         paged.items.isEmpty() && problem != null -> item(key = "problem") { RetryRow(pluginString(InstagramFailures.of(problem)), pages::refresh) }
-        paged.items.isEmpty() && !paged.loaded -> item(key = "loading") { LoadingRow() }
+        paged.items.isEmpty() && !paged.loaded -> item(key = "loading") { PluginFeedSkeleton(count = 3) }
         paged.items.isEmpty() -> item(key = "empty") { MessageText(pluginString(Strings.empty_posts)) }
     }
     items(paged.items, key = { "post:" + it.id }, contentType = { "post" }) { InstagramPostCard(app, it, openAuthor = false) }
