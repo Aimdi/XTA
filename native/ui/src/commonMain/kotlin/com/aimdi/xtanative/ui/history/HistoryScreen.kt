@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
@@ -64,6 +63,7 @@ import com.aimdi.xtanative.ui.generated.resources.history_remove
 import com.aimdi.xtanative.ui.generated.resources.history_search
 import com.aimdi.xtanative.ui.generated.resources.history_title
 import com.aimdi.xtanative.ui.home.foundWithKeys
+import com.aimdi.xtanative.ui.home.rememberRetappedList
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.search.EmptyNote
@@ -97,7 +97,8 @@ fun HistoryScreen(actions: PostActions, onBack: () -> Unit) {
             )
         },
     ) { padding ->
-        val list = rememberLazyListState()
+        // Back to the top when its row of the wide frame's column is tapped again while it is shown.
+        val list = rememberRetappedList()
         WithReadingColumn(PaddingValues(top = padding.calculateTopPadding()), list) { column ->
             LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
                 item(key = "keep", contentType = "keep") { KeepRow(state.keep, vm::keep) }

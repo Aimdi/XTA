@@ -201,7 +201,7 @@ private class HomeShellState(
     }
 
     fun retapped(page: BarPage) {
-        retaps = retaps + (page.id to (retaps[page.id] ?: 0) + 1)
+        retaps = RetapCounts.tapped(retaps, page.id)
     }
 }
 
@@ -213,19 +213,15 @@ private fun rememberShell(ui: HomeUi): HomeShellState {
     val bar = rememberSaveable { mutableStateOf(ui.bar.getOrElse(ui.initialBarIndex) { ui.bar.first() }.id) }
     val shown = rememberSaveable { mutableStateOf(ui.tabs.getOrNull(ui.initialIndex)?.key ?: HomeTab.Following.key) }
     val tops = rememberSaveable(saver = TopSavers.toTop) { mutableStateOf(ToTop(0, 0)) }
-    val retaps = rememberSaveable(saver = TopSavers.counts) { mutableStateOf(emptyMap<String, Int>()) }
+    val retaps = rememberSaveable(saver = RetapCounts.saver) { mutableStateOf(emptyMap<String, Int>()) }
     return remember(drawer, bars) { HomeShellState(drawer, bars, bar, shown, tops, retaps) }
 }
 
-/** Home's to-the-top counts as a recreated screen keeps them. */
+/** Home's to-the-top count as a recreated screen keeps it; the bar's re-taps keep theirs as [RetapCounts.saver]. */
 private object TopSavers {
     val toTop: Saver<MutableState<ToTop>, List<Int>> = Saver(
         save = { listOf(it.value.page, it.value.count) },
         restore = { mutableStateOf(ToTop(it[0], it[1])) },
-    )
-    val counts: Saver<MutableState<Map<String, Int>>, ArrayList<String>> = Saver(
-        save = { state -> ArrayList(state.value.flatMap { (id, n) -> listOf(id, n.toString()) }) },
-        restore = { saved -> mutableStateOf(saved.chunked(2).mapNotNull { (id, n) -> n.toIntOrNull()?.let { id to it } }.toMap()) },
     )
 }
 

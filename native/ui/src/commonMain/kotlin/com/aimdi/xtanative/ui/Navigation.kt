@@ -20,6 +20,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -102,6 +103,8 @@ import com.aimdi.xtanative.ui.home.PageEnd
 import com.aimdi.xtanative.ui.home.PageStart
 import com.aimdi.xtanative.ui.home.RailMenu
 import com.aimdi.xtanative.ui.home.ReachedByF6
+import com.aimdi.xtanative.ui.home.RetapCounts
+import com.aimdi.xtanative.ui.home.TabRetaps
 import com.aimdi.xtanative.ui.home.WallScreen
 import com.aimdi.xtanative.ui.home.WideFrame
 import com.aimdi.xtanative.ui.home.frameNavigation
@@ -837,8 +840,8 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
             // Its search field, tabs and rows in one column in a wide window, as Discover.
             CenteredPage { SearchScreen(entry.text("q"), SearchTab.of(entry.text("tab")), actions, searchActions, onBack = { nav.popBackStack() }, focusOnOpen = entry.text("focus") == "1") }
         }
-        composable(Routes.TRENDS) {
-            TrendsScreen(trendsActions, onBack = { nav.popBackStack() })
+        composable(Routes.TRENDS) { entry ->
+            FrameRetapped(entry) { TrendsScreen(trendsActions, onBack = { nav.popBackStack() }) }
         }
         composable(Routes.COMMUNITY, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
             CommunityScreen(entry.text("id").orEmpty(), about = false, actions, openMembers = { id -> nav.push(Routes.communityMembers(id)) }, onBack = { nav.popBackStack() })
@@ -892,8 +895,8 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
                 onStartOver = { nav.startOver(Routes.IMPORT) },
             )
         }
-        composable(Routes.SAVED) {
-            SavedScreen(actions, savedLinks(nav), onBack = { nav.popBackStack() })
+        composable(Routes.SAVED) { entry ->
+            FrameRetapped(entry) { SavedScreen(actions, savedLinks(nav), onBack = { nav.popBackStack() }) }
         }
         composable(Routes.LIBRARY, arguments = listOf(navArgument("q") { type = NavType.StringType; nullable = true; defaultValue = null })) { entry ->
             CenteredPage {
@@ -904,8 +907,8 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
                 )
             }
         }
-        composable(Routes.SUBSCRIPTIONS) {
-            SubscriptionsScreen(subscriptionsNavigation(nav, actions), onBack = { nav.popBackStack() })
+        composable(Routes.SUBSCRIPTIONS) { entry ->
+            FrameRetapped(entry) { SubscriptionsScreen(subscriptionsNavigation(nav, actions), onBack = { nav.popBackStack() }) }
         }
         composable(Routes.SAVED_FOLDERS) { SavedFoldersScreen(onBack = { nav.popBackStack() }) }
         composable(
@@ -915,7 +918,7 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
             NoteThreadScreen(entry.text("root").orEmpty(), actions, onBack = { nav.popBackStack() })
         }
         composable(Routes.DOWNLOADS) { DownloadsScreen(onBack = { nav.popBackStack() }) }
-        composable(Routes.HISTORY) { HistoryScreen(actions, onBack = { nav.popBackStack() }) }
+        composable(Routes.HISTORY) { entry -> FrameRetapped(entry) { HistoryScreen(actions, onBack = { nav.popBackStack() }) } }
         composable(Routes.OFFLINE) {
             val plugins = LocalPlugins.current
             OfflineLibraryScreen(
@@ -997,10 +1000,12 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
             )
         }
         composable(Routes.GROUP, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
-            GroupFeedScreen(entry.text("id").orEmpty(), actions, onBack = { nav.popBackStack() }, onFeed = { tabKey ->
-                HomeRequests.show(tabKey)
-                nav.backToHome()
-            })
+            FrameRetapped(entry) {
+                GroupFeedScreen(entry.text("id").orEmpty(), actions, onBack = { nav.popBackStack() }, onFeed = { tabKey ->
+                    HomeRequests.show(tabKey)
+                    nav.backToHome()
+                })
+            }
         }
         composable(Routes.GROUP_DISCOVER, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
             GroupDiscoveryScreen(entry.text("id").orEmpty(), actions, onBack = { nav.popBackStack() })
@@ -1042,6 +1047,19 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
     }
 }
 
+/** How often the wide frame's row of each screen was tapped again while it was shown, by the screen's place in the navigation; empty where there is no frame. */
+private val LocalFrameRetaps = compositionLocalOf { emptyMap<String, Int>() }
+
+/**
+ * [content], the screen at [entry], told its row of the wide frame's column
+ * was tapped again while it was shown, as a page of Home's bar is told its
+ * place on the bar was ([TabRetaps]): its lists go back to the top.
+ */
+@Composable
+private fun FrameRetapped(entry: NavBackStackEntry, content: @Composable () -> Unit) {
+    TabRetaps(LocalFrameRetaps.current[entry.id] ?: 0, content)
+}
+
 /** The screens over the whole window, the wide frame's column included: the media viewers ([FullWindow]). */
 private val FULL_WINDOW = setOf(Routes.MEDIA, Routes.GALLERY, Routes.IMAGE, PluginRoutes.MEDIA)
 
@@ -1075,14 +1093,20 @@ private fun WideFramed(nav: NavHostController, routes: HomeRoutes, opens: FrameO
         val deckFits = DeckGroups.fits(maxWidth.value, minOf(maxWidth, maxHeight).value)
         val screens = stack.map { entry -> FrameRoute(entry.destination.route, entry.text("id")?.takeIf { entry.destination.route == Routes.GROUP }, pluginOf(entry)) }
         val opened = remember { FrameRoots() }
-        val calls = remember(nav, frame, routes, leaveRow) { frameCalls(nav, frame, routes, leaveRow, opened) }
+        // How often each screen's row was tapped again while it was shown, by its place in the navigation ([FrameRetapped]).
+        val retaps = rememberSaveable(saver = RetapCounts.saver) { mutableStateOf(emptyMap<String, Int>()) }
+        val calls = remember(nav, frame, routes, leaveRow, retaps) {
+            frameCalls(nav, frame, routes, leaveRow, opened) { id -> retaps.value = RetapCounts.tapped(retaps.value, id) }
+        }
         val railMenu = menu && kind == FrameKind.RAIL
         SideEffect {
             frame.inset = HomeWide.inset(kind)
             frame.openMenu = if (kind == FrameKind.RAIL) ({ menu = true }) else null
             opens.screen = calls.screen.takeIf { kind != FrameKind.NONE }
             // Read now, not as collected: a place the column has just opened is in the navigation already.
-            opened.keep((nav.currentBackStack.value + nav.visibleEntries.value).map { it.id })
+            val live = (nav.currentBackStack.value + nav.visibleEntries.value).map { it.id }
+            opened.keep(live)
+            retaps.value = RetapCounts.kept(retaps.value, live)
         }
         DisposableEffect(opens) { onDispose { opens.screen = null } }
         // A menu open over a rail is closed once the window has the column, or nothing beside its screens.
@@ -1108,7 +1132,12 @@ private fun WideFramed(nav: NavHostController, routes: HomeRoutes, opens: FrameO
                     val ids = opened.among(shown.map { it.id })
                     shown.filterTo(HashSet<Any>()) { it.id in ids }
                 }
-                CompositionLocalProvider(LocalWideFrame provides frame.takeIf { kind != FrameKind.NONE }, LocalFrameRoots provides roots, content = content)
+                CompositionLocalProvider(
+                    LocalWideFrame provides frame.takeIf { kind != FrameKind.NONE },
+                    LocalFrameRoots provides roots,
+                    LocalFrameRetaps provides retaps.value,
+                    content = content,
+                )
                 PageEnd(focus)
             }
         }
@@ -1146,9 +1175,18 @@ private fun WindowRooted(nav: NavHostController, content: @Composable () -> Unit
  * What the column's rows do: a page of Home's bar turns Home to it (Home's
  * own tap on Home, else back to Home on that page); a screen of the menu or
  * a group opens over Home, what was open over Home closed, as a desktop
- * app's sidebar leads from one place to the next; the one shown stays.
+ * app's sidebar leads from one place to the next; the one shown stays, and
+ * is [retapped] (its place in the navigation), as a page of Home's bar
+ * tapped again goes back to the top.
  */
-private fun frameCalls(nav: NavHostController, frame: WideFrame, routes: HomeRoutes, leaveRow: () -> Unit, opened: FrameRoots) = FrameCalls(
+private fun frameCalls(
+    nav: NavHostController,
+    frame: WideFrame,
+    routes: HomeRoutes,
+    leaveRow: () -> Unit,
+    opened: FrameRoots,
+    retapped: (String) -> Unit,
+) = FrameCalls(
     page = { index, page ->
         leaveRow()
         val tap = frame.homeTap
@@ -1166,15 +1204,20 @@ private fun frameCalls(nav: NavHostController, frame: WideFrame, routes: HomeRou
             val under = nav.currentBackStackEntry?.id
             // The screen the column opens has no Back beside it ([FrameRoots]); one opened any other way keeps it.
             if (routes.openIfExists(route)) nav.currentBackStackEntry?.id?.takeIf { it != under }?.let(opened::open)
-        } else if (nav.previousBackStackEntry?.destination?.route == Routes.HOME) {
-            // Shown already, right over Home (Settings by Ctrl+comma): the column's own from now on.
-            nav.currentBackStackEntry?.id?.let(opened::open)
+        } else {
+            nav.currentBackStackEntry?.id?.let { id ->
+                retapped(id)
+                // Shown already, right over Home (Settings by Ctrl+comma): the column's own from now on.
+                if (nav.previousBackStackEntry?.destination?.route == Routes.HOME) opened.open(id)
+            }
         }
     },
     group = { group ->
         leaveRow()
         val shown = nav.currentDestination?.route == Routes.GROUP && nav.currentBackStackEntry?.text("id") == group.id
-        if (!shown) {
+        if (shown) {
+            nav.currentBackStackEntry?.id?.let(retapped)
+        } else {
             nav.popBackStack(Routes.HOME, inclusive = false)
             routes.openGroup(group.id)
         }
