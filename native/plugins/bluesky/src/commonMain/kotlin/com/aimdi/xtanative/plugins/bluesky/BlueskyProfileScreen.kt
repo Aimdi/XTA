@@ -78,7 +78,6 @@ import com.aimdi.xtanative.networks.bluesky.BlueskySearchKind
 import com.aimdi.xtanative.ui.common.Avatar
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.countText
 import com.aimdi.xtanative.ui.common.monthText
@@ -90,6 +89,7 @@ import com.aimdi.xtanative.ui.plugins.MessageText
 import com.aimdi.xtanative.ui.plugins.PagedItems
 import com.aimdi.xtanative.ui.plugins.PagedState
 import com.aimdi.xtanative.ui.plugins.PluginAvatar
+import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.PluginText
@@ -186,7 +186,7 @@ internal fun BlueskyProfileScreen(app: BlueskyApp, actor: String) {
                     val problem = state.problem
                     when {
                         problem != null -> item(key = "problem") { ProblemView(problem, onRetry = profile::load) }
-                        state.loading && shown == null -> item(key = "loading") { LoadingRow() }
+                        state.loading && shown == null -> item(key = "loading") { PluginFeedSkeleton(count = 3) }
                     }
                     if (shown != null) {
                         stickyHeader(key = "tabs") { Tabs(tab, selectTab) }

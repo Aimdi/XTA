@@ -48,9 +48,9 @@ import com.aimdi.xtanative.networks.mastodon.MastodonReplyOrder
 import com.aimdi.xtanative.networks.mastodon.MastodonReplyRow
 import com.aimdi.xtanative.networks.mastodon.MastodonThreadReader
 import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.scrollToTop
+import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
 import com.aimdi.xtanative.ui.plugins.PluginFilterChip
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginReadingWidth
@@ -110,7 +110,7 @@ private fun LazyListScope.threadRows(app: MastodonApp, state: MastodonThreadRead
     val hasReplies = state.thread.descendants.isNotEmpty()
     val error = state.error
     when {
-        state.loading && !hasReplies -> item(key = "loading") { LoadingRow() }
+        state.loading && !hasReplies -> item(key = "loading") { PluginFeedSkeleton(count = 3) }
         error != null -> item(key = "problem") { RetryRow(pluginString(problemText(error)), reader::refresh) }
     }
     if (hasReplies) item(key = "filters") { ThreadFilters(app, state, reader) }

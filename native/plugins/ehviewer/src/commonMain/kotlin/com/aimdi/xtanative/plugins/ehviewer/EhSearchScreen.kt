@@ -75,6 +75,7 @@ import com.aimdi.xtanative.ui.plugins.MessageText
 import com.aimdi.xtanative.ui.plugins.NoticeHost
 import com.aimdi.xtanative.ui.plugins.PluginFilterChip
 import com.aimdi.xtanative.ui.plugins.PluginFrame
+import com.aimdi.xtanative.ui.plugins.PluginGridSkeleton
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginSearch
 import com.aimdi.xtanative.ui.plugins.WithSettings
@@ -305,7 +306,7 @@ private fun SearchResults(app: EhApp, page: EhSearchPage, feed: EhFeed, padding:
     when {
         error != null && !state.loading -> EhProblem(error, { page.refresh(feed) })
         // A first page not read yet still has its more to come.
-        state.galleries.isEmpty() && (state.loading || state.hasMore) -> LoadingRow()
+        state.galleries.isEmpty() && (state.loading || state.hasMore) -> PluginGridSkeleton(Modifier.padding(padding))
         state.galleries.isEmpty() -> MessageText(pluginString(Strings.empty_search))
         else -> GalleryGrid(
             app,

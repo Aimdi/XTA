@@ -56,11 +56,11 @@ import com.aimdi.xtanative.networks.bluesky.BlueskyReplyRow
 import com.aimdi.xtanative.networks.bluesky.BlueskyReplySort
 import com.aimdi.xtanative.networks.bluesky.BlueskyThread
 import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.scrollToTop
 import com.aimdi.xtanative.ui.plugins.NetworkPostActions
+import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
 import com.aimdi.xtanative.ui.plugins.PluginFilterChip
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginReadingWidth
@@ -138,7 +138,7 @@ private fun LazyListScope.threadHead(app: BlueskyApp, thread: ThreadState, state
         focal != null -> item(key = "focal") { SelectedPost(app, focal) }
         problem != null -> item(key = "problem") { ProblemView(problem, onRetry = thread::load) }
     }
-    if (state.loading && state.thread == null) item(key = "loading") { LoadingRow() }
+    if (state.loading && state.thread == null) item(key = "loading") { PluginFeedSkeleton(count = 3) }
     // A reload that failed leaves what was read on screen, saying so under the post.
     if (focal != null && problem != null) item(key = "reload-problem") { ProblemRow(problem, onRetry = thread::load) }
 }
