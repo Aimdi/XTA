@@ -26,7 +26,7 @@
     <string name="empty_comments">Sem comentários</string>
     <string name="error_network">Não foi possível acessar o E-Hentai</string>
     <string name="error_unauthorized">Acesso negado — verifique os cookies e a opção do ExHentai</string>
-    <string name="error_not_configured">EH is not ready — check settings</string>
+    <string name="error_not_configured">O EH não está pronto — verifique as configurações</string>
     <string name="error_rate_limited">O site está limitando as solicitações — tente mais tarde</string>
     <string name="error_not_found">Essa galeria não foi encontrada</string>
     <string name="error_response">O site retornou algo inesperado</string>
@@ -99,7 +99,7 @@
     <string name="reader_mode_vertical">Rolagem vertical (webtoon)</string>
     <string name="reload_image">Recarregar imagem</string>
     <string name="reader_open_original">Abrir original</string>
-    <string name="download">Download</string>
+    <string name="download">Baixar</string>
     <string name="reader_image_failed">A imagem desta página não carregou</string>
     <string name="reader_try_another_server">Tentar outro servidor</string>
     <string name="search_hint">Buscar título, tags, quem enviou…</string>

@@ -4,7 +4,7 @@
     <string name="plugin_description">اقرأ السبريديت دون حساب ودون تسجيل دخول</string>
     <string name="about_community">حول هذا المجتمع</string>
     <string name="add">إضافة سبريديت</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">معرّف العميل</string>
     <string name="client_id_help">اختياري. يعمل المكوّن دون أي معرّف. إن أنشأت \"installed app\" على reddit.com/prefs/apps فسيمنحك المعرّف حدود استخدام أعلى، وهو مطلوب قبل تسجيل الدخول. لا يُرسل شيء إلى أي جهة أخرى.</string>
     <string name="redirect_uri_help">اضبط عنوان إعادة التوجيه للتطبيق على %1$s</string>
     <string name="communities">مجتمعاتك</string>

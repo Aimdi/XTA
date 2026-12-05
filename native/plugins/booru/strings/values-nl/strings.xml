@@ -49,7 +49,7 @@
     <string name="error_forbidden">De site weigerde de toegang — mogelijk is inloggen of een controle in de browser nodig</string>
     <string name="error_needs_key">Deze site vereist een login en API-sleutel — voeg ze toe in de instellingen</string>
     <string name="error_network">Kon de booru-site niet bereiken</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Kies eerst een Booru-host in de instellingen</string>
     <string name="error_not_found">Die pagina is niet gevonden op de site</string>
     <string name="error_rate_limited">De site beperkt het aantal verzoeken — probeer het later opnieuw</string>
     <string name="error_response">De site gaf een onverwacht antwoord</string>

@@ -49,7 +49,7 @@
     <string name="error_forbidden">Sajt admoviŭ u dostupie — mahčyma, patrebny ŭvachod abo pravierka ŭ braŭzery</string>
     <string name="error_needs_key">Hety sajt patrabuje lahin i kluč API — dadajcie ich u naladach</string>
     <string name="error_network">Nie ŭdałosia zviazacca z sajtam buru</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Spačatku vybierycie sajt Booru u naladach</string>
     <string name="error_not_found">Hetaja staronka nie znojdziena na sajcie</string>
     <string name="error_rate_limited">Sajt abmiažoŭvaje kolkasć zapytaŭ — pasprabujcie paźniej</string>
     <string name="error_response">Sajt viarnuŭ niečakany adkaz</string>

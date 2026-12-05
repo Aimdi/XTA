@@ -335,7 +335,9 @@
     <string name="article_read_time">%1$d min czytania</string>
     <plurals name="article_posts">
         <item quantity="one">%1$d wpis</item>
-        <item quantity="other">%1$d wpisów</item>
+        <item quantity="few">%1$d wpisy</item>
+        <item quantity="many">%1$d wpisów</item>
+        <item quantity="other">%1$d wpisu</item>
     </plurals>
     <string name="clear_all">Wyczyść wszystko</string>
     <string name="max_posts_chip">Maks. %1$d / konto</string>

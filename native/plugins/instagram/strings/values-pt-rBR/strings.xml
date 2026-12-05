@@ -66,7 +66,7 @@
     <string name="show_tab_description">Adiciona o Instagram à navegação inferior quando o plugin está ativado</string>
     <string name="error_hidden">O Instagram não quis mostrar este perfil para um visitante da sua rede. Cole os cookies ou copie do Threads, ou tente de novo mais tarde.</string>
     <plurals name="accounts_failed">
-        <item quantity="one">Não foi possível ler 1 conta</item>
+        <item quantity="one">Não foi possível ler %1$d conta</item>
         <item quantity="many">Não foi possível ler %1$d contas</item>
         <item quantity="other">Não foi possível ler %1$d contas</item>
     </plurals>

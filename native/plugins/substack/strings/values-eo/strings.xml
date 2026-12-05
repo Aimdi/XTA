@@ -155,7 +155,7 @@
     <string name="search_posts_hint">Serĉi artikolojn en eldonaĵoj, kiujn vi sekvas</string>
     <string name="native_reader">Denaska legilo (antaŭprovo)</string>
     <string name="native_reader_description">Montri artikolojn sen retvido: teksto elekteblas kaj kopieblas, kaj enigitaj ludiloj malfermiĝas en la retumilo. Iuj aranĝoj povas aspekti alie.</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">Laŭtlegi ekde ĉi tie</string>
     <string name="turned_away">La kontrolo de Substack kontraŭ robotoj rifuzis ĉi tiun konekton. Malfermu ĝin en via retumilo, aŭ reprovu poste.</string>
     <string name="image_view">Vidi tutekrane</string>
     <string name="feed_subscriptions">Abonoj</string>

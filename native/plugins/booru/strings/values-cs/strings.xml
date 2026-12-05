@@ -49,7 +49,7 @@
     <string name="error_forbidden">Web odepřel přístup — možná vyžaduje přihlášení nebo ověření v prohlížeči</string>
     <string name="error_needs_key">Tento web vyžaduje přihlašovací jméno a klíč API — přidejte je v nastavení</string>
     <string name="error_network">Web booru se nepodařilo kontaktovat</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Nejdřív v nastavení zvolte server Booru</string>
     <string name="error_not_found">Tato stránka na webu nebyla nalezena</string>
     <string name="error_rate_limited">Web omezuje počet požadavků — zkuste to později</string>
     <string name="error_response">Web vrátil nečekanou odpověď</string>

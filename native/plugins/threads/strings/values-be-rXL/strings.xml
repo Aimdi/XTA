@@ -5,7 +5,7 @@
     <string name="account_hint">Imia karystalnika, biez @</string>
     <string name="accounts">Akaunty</string>
     <plurals name="accounts_pending">
-        <item quantity="one">Zastałosia pračytać jašče 1 rachunak — paciahni, kab abnavić</item>
+        <item quantity="one">Zastałosia pračytać jašče %1$d rachunak — paciahni, kab abnavić</item>
         <item quantity="few">Zastałosia pračytać jašče %1$d rachunki — paciahni, kab abnavić</item>
         <item quantity="many">Zastałosia pračytać jašče %1$d rachunkaŭ — paciahni, kab abnavić</item>
         <item quantity="other">Zastałosia pračytać jašče %1$d rachunku — paciahni, kab abnavić</item>
@@ -65,7 +65,7 @@
     <string name="media">Medyja</string>
     <string name="more_options">Inšyja dziejanni</string>
     <plurals name="more_replies">
-        <item quantity="one">Pakazać jašče 1 adkaz</item>
+        <item quantity="one">Pakazać jašče %1$d adkaz</item>
         <item quantity="few">Pakazać jašče %1$d adkazy</item>
         <item quantity="many">Pakazać jašče %1$d adkazaŭ</item>
         <item quantity="other">Pakazać jašče %1$d adkazu</item>
@@ -103,7 +103,7 @@
     <string name="share_link">Padzialicca spasyłkaj</string>
     <string name="show">Pakazać</string>
     <plurals name="show_thread">
-        <item quantity="one">Pakazać jašče 1 dopis u hetaj halincy</item>
+        <item quantity="one">Pakazać jašče %1$d dopis u hetaj halincy</item>
         <item quantity="few">Pakazać jašče %1$d dopisy ŭ hetaj halincy</item>
         <item quantity="many">Pakazać jašče %1$d dopisaŭ u hetaj halincy</item>
         <item quantity="other">Pakazać jašče %1$d dopisu ŭ hetaj halincy</item>
@@ -335,7 +335,9 @@
     <string name="article_read_time">%1$d chv čytannia</string>
     <plurals name="article_posts">
         <item quantity="one">%1$d dopis</item>
-        <item quantity="other">%1$d dopisaŭ</item>
+        <item quantity="few">%1$d dopisy</item>
+        <item quantity="many">%1$d dopisaŭ</item>
+        <item quantity="other">%1$d dopisu</item>
     </plurals>
     <string name="clear_all">Ačyścić usio</string>
     <string name="max_posts_chip">Maks. %1$d / akaŭnt</string>

@@ -335,6 +335,7 @@
     <string name="article_read_time">%1$d min čtení</string>
     <plurals name="article_posts">
         <item quantity="one">%1$d příspěvek</item>
+        <item quantity="few">%1$d příspěvky</item>
         <item quantity="other">%1$d příspěvků</item>
     </plurals>
     <string name="clear_all">Vymazat vše</string>

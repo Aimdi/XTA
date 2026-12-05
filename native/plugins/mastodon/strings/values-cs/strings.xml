@@ -60,12 +60,12 @@
     <string name="likes">To se mi líbí</string>
     <string name="share_link">Sdílet odkaz</string>
     <string name="open_in_browser">Otevřít v prohlížeči</string>
-    <string name="alt_text">Image description</string>
+    <string name="alt_text">Popis obrázku</string>
     <string name="alt_badge">ALT</string>
     <string name="poll_unavailable">Výsledky nejsou k dispozici</string>
     <string name="poll_open">Anketa probíhá</string>
     <string name="poll_closed">Anketa skončila</string>
-    <string name="poll_ends">Končí za %1$s</string>
+    <string name="poll_ends">Končí %1$s</string>
     <string name="poll_ended">Ukončeno %1$s</string>
     <string name="bot">Bot</string>
     <string name="locked">Uzamčeno</string>

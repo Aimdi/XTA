@@ -4,7 +4,7 @@
     <string name="plugin_description">Citește subreddituri fără cont și fără autentificare</string>
     <string name="about_community">Despre această comunitate</string>
     <string name="add">Adaugă subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">ID client</string>
     <string name="client_id_help">Opțional — extensia funcționează și fără. Dacă creezi o \"installed app\" pe reddit.com/prefs/apps, ID-ul oferă limite mai mari și e necesar înainte de autentificare. Nimic nu se trimite în altă parte.</string>
     <string name="redirect_uri_help">Setați URI-ul de redirecționare al aplicației la %1$s</string>
     <string name="communities">Comunitățile tale</string>

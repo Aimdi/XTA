@@ -18,7 +18,7 @@
     <string name="all_pages">Toate paginile</string>
     <string name="already_saved">Deja salvat</string>
     <string name="already_saved_page">Această pagină este deja salvată. O salvezi din nou?</string>
-    <plurals name="already_saved_pages"><item quantity="other">Pagini deja salvate: %1$d din %2$d.</item></plurals>
+    <plurals name="already_saved_pages"><item quantity="one">Pagini deja salvate: %1$d din %2$d.</item><item quantity="few">Pagini deja salvate: %1$d din %2$d.</item><item quantity="other">Pagini deja salvate: %1$d din %2$d.</item></plurals>
     <string name="article_reader_appearance">Aspectul lecturii</string>
     <string name="article_reader_line_spacing">Spațiere între rânduri</string>
     <string name="article_reader_text_size">Factorul de scalare a textului</string>

@@ -4,7 +4,7 @@
     <string name="plugin_description">Czytaj subreddity bez konta i logowania</string>
     <string name="about_community">O tej społeczności</string>
     <string name="add">Dodaj subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">Identyfikator klienta</string>
     <string name="client_id_help">Opcjonalne — wtyczka działa i bez tego. Jeśli utworzysz \"installed app\" na reddit.com/prefs/apps, identyfikator daje wyższe limity i jest wymagany przed zalogowaniem. Nic nie trafia nigdzie indziej.</string>
     <string name="redirect_uri_help">Ustaw URI przekierowania aplikacji na %1$s</string>
     <string name="communities">Twoje społeczności</string>

@@ -348,8 +348,12 @@
     <string name="markdown_copied">تم نسخ Markdown</string>
     <string name="article_read_time">%1$d د للقراءة</string>
     <plurals name="article_posts">
+        <item quantity="zero">لا منشورات</item>
         <item quantity="one">منشور واحد</item>
-        <item quantity="other">%1$d منشورات</item>
+        <item quantity="two">منشوران</item>
+        <item quantity="few">%1$d منشورات</item>
+        <item quantity="many">%1$d منشورًا</item>
+        <item quantity="other">%1$d منشور</item>
     </plurals>
     <string name="clear_all">مسح الكل</string>
     <string name="max_posts_chip">الحد %1$d / حساب</string>

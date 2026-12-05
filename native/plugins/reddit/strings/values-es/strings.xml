@@ -4,7 +4,7 @@
     <string name="plugin_description">Lee subreddits sin cuenta ni inicio de sesión</string>
     <string name="about_community">Acerca de esta comunidad</string>
     <string name="add">Añadir subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">ID de cliente</string>
     <string name="client_id_help">Opcional. El complemento funciona sin él. Si creas una \"installed app\" en reddit.com/prefs/apps, el ID da límites más altos y hace falta antes de iniciar sesión. No se envía nada a ningún otro sitio.</string>
     <string name="redirect_uri_help">Establece la URI de redirección de la app en %1$s</string>
     <string name="communities">Tus comunidades</string>

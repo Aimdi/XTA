@@ -104,7 +104,7 @@
     <string name="download_all">تنزيل كل الصفحات</string>
     <string name="download_index">الصفحات المحفوظة</string>
     <string name="download_index_count_none">لم تُسجَّل أي صفحة بعد</string>
-    <plurals name="download_index_count"><item quantity="one">صفحة واحدة مسجّلة</item><item quantity="two">صفحتان مسجّلتان</item><item quantity="few">%1$d صفحات مسجّلة</item><item quantity="many">%1$d صفحة مسجّلة</item><item quantity="other">%1$d صفحة مسجّلة</item></plurals>
+    <plurals name="download_index_count"><item quantity="zero">لا صفحات مسجّلة</item><item quantity="one">صفحة واحدة مسجّلة</item><item quantity="two">صفحتان مسجّلتان</item><item quantity="few">%1$d صفحات مسجّلة</item><item quantity="many">%1$d صفحة مسجّلة</item><item quantity="other">%1$d صفحة مسجّلة</item></plurals>
     <string name="download_index_description">تحصل الأعمال المحفوظة على علامة اختيار، ويُطلب التأكيد قبل حفظ صفحة للمرة الثانية</string>
     <string name="download_index_forget">نسيان</string>
     <string name="download_index_forget_question">هل تريد نسيان الصفحات التي حُفظت؟ تبقى الملفات نفسها على جهازك.</string>
@@ -425,7 +425,7 @@
     <string name="select_none">إلغاء التحديد</string>
     <string name="select_pages">تحديد الصفحات</string>
     <string name="selected_pages_none">لم تُحدَّد أي صفحة</string>
-    <plurals name="selected_pages"><item quantity="one">صفحة واحدة محددة</item><item quantity="two">صفحتان محددتان</item><item quantity="few">%1$d صفحات محددة</item><item quantity="many">%1$d صفحة محددة</item><item quantity="other">%1$d صفحة محددة</item></plurals>
+    <plurals name="selected_pages"><item quantity="zero">لم تُحدَّد أي صفحة</item><item quantity="one">صفحة واحدة محددة</item><item quantity="two">صفحتان محددتان</item><item quantity="few">%1$d صفحات محددة</item><item quantity="many">%1$d صفحة محددة</item><item quantity="other">%1$d صفحة محددة</item></plurals>
     <string name="series">سلسلة</string>
     <string name="series_empty">لا أعمال يمكنك رؤيتها في هذه السلسلة</string>
     <string name="series_link">السلسلة: %1$s</string>

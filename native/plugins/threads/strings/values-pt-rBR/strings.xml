@@ -5,7 +5,7 @@
     <string name="account_hint">Nome de usuário, sem o @</string>
     <string name="accounts">Contas</string>
     <plurals name="accounts_pending">
-        <item quantity="one">Falta ler 1 conta — puxe para atualizar</item>
+        <item quantity="one">Falta ler %1$d conta — puxe para atualizar</item>
         <item quantity="many">Faltam ler %1$d contas — puxe para atualizar</item>
         <item quantity="other">Faltam ler %1$d contas — puxe para atualizar</item>
     </plurals>
@@ -64,7 +64,7 @@
     <string name="media">Mídia</string>
     <string name="more_options">Mais opções</string>
     <plurals name="more_replies">
-        <item quantity="one">Mostrar mais 1 resposta</item>
+        <item quantity="one">Mostrar mais %1$d resposta</item>
         <item quantity="many">Mostrar mais %1$d respostas</item>
         <item quantity="other">Mostrar mais %1$d respostas</item>
     </plurals>
@@ -101,7 +101,7 @@
     <string name="share_link">Compartilhar link</string>
     <string name="show">Mostrar</string>
     <plurals name="show_thread">
-        <item quantity="one">Mostrar mais 1 publicação desta conversa</item>
+        <item quantity="one">Mostrar mais %1$d publicação desta conversa</item>
         <item quantity="many">Mostrar mais %1$d publicações desta conversa</item>
         <item quantity="other">Mostrar mais %1$d publicações desta conversa</item>
     </plurals>
@@ -181,7 +181,7 @@
     <string name="retry">Tentar novamente</string>
     <string name="unfollow_on_device">Deixar de seguir neste dispositivo</string>
     <plurals name="accounts_failed">
-        <item quantity="one">Não foi possível ler 1 conta</item>
+        <item quantity="one">Não foi possível ler %1$d conta</item>
         <item quantity="many">Não foi possível ler %1$d contas</item>
         <item quantity="other">Não foi possível ler %1$d contas</item>
     </plurals>

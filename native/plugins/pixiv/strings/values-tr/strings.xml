@@ -18,7 +18,7 @@
     <string name="all_pages">Tüm sayfalar</string>
     <string name="already_saved">Zaten kaydedildi</string>
     <string name="already_saved_page">Bu sayfa zaten kaydedildi. Tekrar kaydedilsin mi?</string>
-    <plurals name="already_saved_pages"><item quantity="other">%2$d sayfanın %1$d tanesi zaten kaydedildi.</item></plurals>
+    <plurals name="already_saved_pages"><item quantity="one">%2$d sayfanın %1$d tanesi zaten kaydedildi.</item><item quantity="other">%2$d sayfanın %1$d tanesi zaten kaydedildi.</item></plurals>
     <string name="article_reader_appearance">Okuma görünümü</string>
     <string name="article_reader_line_spacing">Satır aralığı</string>
     <string name="article_reader_text_size">Metin ölçek faktörü</string>
@@ -104,7 +104,7 @@
     <string name="download_all">Tüm sayfaları indir</string>
     <string name="download_index">Kaydedilen sayfalar</string>
     <string name="download_index_count_none">Henüz hatırlanan sayfa yok</string>
-    <plurals name="download_index_count"><item quantity="other">%1$d sayfa hatırlanıyor</item></plurals>
+    <plurals name="download_index_count"><item quantity="one">%1$d sayfa hatırlanıyor</item><item quantity="other">%1$d sayfa hatırlanıyor</item></plurals>
     <string name="download_index_description">Kaydedilen eserlere onay işareti konur ve bir sayfa ikinci kez kaydedilmeden önce sorulur</string>
     <string name="download_index_forget">Unut</string>
     <string name="download_index_forget_question">Hangi sayfaların kaydedildiği unutulsun mu? Dosyaların kendisi cihazınızda kalır.</string>
@@ -355,7 +355,7 @@
     <string name="save">Kaydet</string>
     <string name="save_again">Tekrar kaydet</string>
     <string name="save_new_only">Yalnızca yeni sayfalar</string>
-    <plurals name="save_pages"><item quantity="other">%1$d sayfayı kaydet</item></plurals>
+    <plurals name="save_pages"><item quantity="one">%1$d sayfayı kaydet</item><item quantity="other">%1$d sayfayı kaydet</item></plurals>
     <string name="saved_badge">Bu cihaza kaydedildi</string>
     <string name="search">Ara</string>
     <string name="search_bookmarks">Yer imi sayısı</string>
@@ -425,7 +425,7 @@
     <string name="select_none">Hiçbiri</string>
     <string name="select_pages">Sayfaları seç</string>
     <string name="selected_pages_none">Sayfa seçilmedi</string>
-    <plurals name="selected_pages"><item quantity="other">%1$d sayfa seçildi</item></plurals>
+    <plurals name="selected_pages"><item quantity="one">%1$d sayfa seçildi</item><item quantity="other">%1$d sayfa seçildi</item></plurals>
     <string name="series">Seri</string>
     <string name="series_empty">Bu seride görebileceğiniz eser yok</string>
     <string name="series_link">Seri: %1$s</string>

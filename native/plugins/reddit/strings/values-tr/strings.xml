@@ -4,7 +4,7 @@
     <string name="plugin_description">Hesap ve giriş olmadan subreddit okuyun</string>
     <string name="about_community">Bu topluluk hakkında</string>
     <string name="add">Subreddit ekle</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">İstemci kimliği</string>
     <string name="client_id_help">İsteğe bağlı — eklenti onsuz da çalışır. reddit.com/prefs/apps adresinde bir \"installed app\" oluşturursanız, istemci kimliği daha yüksek istek sınırı sağlar ve oturum açmadan önce gerekir. Başka hiçbir yere bir şey gönderilmez.</string>
     <string name="redirect_uri_help">Uygulamanın yönlendirme URI’sini %1$s olarak ayarlayın</string>
     <string name="communities">Toplulukların</string>

@@ -45,7 +45,7 @@
     <string name="uploader">अपलोडर %1$s</string>
     <string name="gallery_never_favorited">कभी पसंदीदा में नहीं जोड़ा गया</string>
     <plurals name="gallery_favorited">
-        <item quantity="one">एक बार पसंदीदा में जोड़ा गया</item>
+        <item quantity="one">%1$d बार पसंदीदा में जोड़ा गया</item>
         <item quantity="other">%1$d बार पसंदीदा में जोड़ा गया</item>
     </plurals>
     <string name="gallery_file_size">फ़ाइल आकार: %1$s</string>

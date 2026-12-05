@@ -4,7 +4,7 @@
     <string name="plugin_description">Čtěte subreddity bez účtu a přihlášení</string>
     <string name="about_community">O této komunitě</string>
     <string name="add">Přidat subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">ID klienta</string>
     <string name="client_id_help">Volitelné. Zásuvný modul funguje i bez něj. Vytvoříte-li \"installed app\" na reddit.com/prefs/apps, ID přinese vyšší limity a je potřeba před přihlášením. Nikam jinam se nic neposílá.</string>
     <string name="redirect_uri_help">Nastavte přesměrovací URI aplikace na %1$s</string>
     <string name="communities">Vaše komunity</string>

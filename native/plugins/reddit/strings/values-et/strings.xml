@@ -4,7 +4,7 @@
     <string name="plugin_description">Loe subredditeid ilma konto ja sisselogimiseta</string>
     <string name="about_community">Sellest kogukonnast</string>
     <string name="add">Lisa subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">Kliendi ID</string>
     <string name="client_id_help">Valikuline. Plugin töötab ka ilma. Kui lood reddit.com/prefs/apps lehel \"installed app\", annab ID kõrgemad piirid ja on vajalik enne sisselogimist. Mujale ei saadeta midagi.</string>
     <string name="redirect_uri_help">Määra rakenduse ümbersuunamise URI väärtuseks %1$s</string>
     <string name="communities">Sinu kogukonnad</string>

@@ -60,13 +60,13 @@
     <string name="likes">Suka</string>
     <string name="share_link">Bagikan tautan</string>
     <string name="open_in_browser">Buka di browser</string>
-    <string name="alt_text">Image description</string>
+    <string name="alt_text">Deskripsi gambar</string>
     <string name="alt_badge">ALT</string>
     <string name="poll_unavailable">Hasil tidak tersedia</string>
     <string name="poll_open">Jajak pendapat terbuka</string>
     <string name="poll_closed">Jajak pendapat ditutup</string>
-    <string name="poll_ends">Selesai %1$s</string>
-    <string name="poll_ended">Selesai %1$s</string>
+    <string name="poll_ends">Berakhir %1$s</string>
+    <string name="poll_ended">Telah berakhir %1$s</string>
     <string name="bot">Bot</string>
     <string name="locked">Terkunci</string>
     <string name="verified_link">Tautan terverifikasi</string>

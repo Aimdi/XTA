@@ -60,13 +60,13 @@
     <string name="likes">الإعجابات</string>
     <string name="share_link">مشاركة الرابط</string>
     <string name="open_in_browser">فتح في المتصفح</string>
-    <string name="alt_text">Image description</string>
+    <string name="alt_text">وصف الصورة</string>
     <string name="alt_badge">ALT</string>
     <string name="poll_unavailable">النتائج غير متاحة</string>
     <string name="poll_open">الاستطلاع مفتوح</string>
     <string name="poll_closed">الاستطلاع مغلق</string>
-    <string name="poll_ends">يتنهي %1$s</string>
-    <string name="poll_ended">اتنهى %1$s</string>
+    <string name="poll_ends">ينتهي في %1$s</string>
+    <string name="poll_ended">انتهى في %1$s</string>
     <string name="bot">بوت</string>
     <string name="locked">مقفل</string>
     <string name="verified_link">رابط موثّق</string>

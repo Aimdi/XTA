@@ -66,7 +66,7 @@
     <string name="show_tab_description">Ajoute Instagram à la navigation inférieure lorsque le greffon est activé</string>
     <string name="error_hidden">Instagram n\'a pas voulu montrer ce profil à un invité depuis votre réseau. Collez des cookies ou copiez-les depuis Threads, ou réessayez plus tard.</string>
     <plurals name="accounts_failed">
-        <item quantity="one">1 compte n’a pas pu être lu</item>
+        <item quantity="one">%1$d compte n’a pas pu être lu</item>
         <item quantity="many">%1$d comptes n’ont pas pu être lus</item>
         <item quantity="other">%1$d comptes n’ont pas pu être lus</item>
     </plurals>

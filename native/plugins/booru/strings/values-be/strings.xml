@@ -49,7 +49,7 @@
     <string name="error_forbidden">Сайт адмовіў у доступе — магчыма, патрэбны ўваход або праверка ў браўзеры</string>
     <string name="error_needs_key">Гэты сайт патрабуе лагін і ключ API — дадайце іх у наладах</string>
     <string name="error_network">Не ўдалося звязацца з сайтам буру</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Спачатку выберыце сайт Booru у наладах</string>
     <string name="error_not_found">Гэтая старонка не знойдзена на сайце</string>
     <string name="error_rate_limited">Сайт абмяжоўвае колькасць запытаў — паспрабуйце пазней</string>
     <string name="error_response">Сайт вярнуў нечаканы адказ</string>

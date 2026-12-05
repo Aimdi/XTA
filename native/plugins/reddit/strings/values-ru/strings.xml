@@ -4,7 +4,7 @@
     <string name="plugin_description">Читайте сабреддиты без аккаунта и входа</string>
     <string name="about_community">Об этом сообществе</string>
     <string name="add">Добавить сабреддит</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">ID клиента</string>
     <string name="client_id_help">Необязательно — плагин работает и без него. Если создать \"installed app\" на reddit.com/prefs/apps, идентификатор даст более высокие лимиты и понадобится перед входом. Больше никуда ничего не отправляется.</string>
     <string name="redirect_uri_help">Укажите redirect URI приложения: %1$s</string>
     <string name="communities">Ваши сообщества</string>

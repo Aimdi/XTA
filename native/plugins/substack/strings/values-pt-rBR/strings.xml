@@ -95,7 +95,7 @@
     <string name="order_oldest">Mais antigas primeiro</string>
     <string name="order_popular">Populares</string>
     <plurals name="partial_error">
-        <item quantity="one">1 publicação falhou ao carregar</item>
+        <item quantity="one">%1$d publicação falhou ao carregar</item>
         <item quantity="other">%1$d publicações falharam ao carregar</item>
     </plurals>
     <string name="paywalled">Pago</string>
@@ -155,7 +155,7 @@
     <string name="search_posts_hint">Pesquise artigos nas publicações que você segue</string>
     <string name="native_reader">Leitor nativo (prévia)</string>
     <string name="native_reader_description">Mostra os artigos sem visualização web: o texto pode ser selecionado e copiado, e os players incorporados abrem no navegador. Alguns layouts podem ficar diferentes.</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">Ler em voz alta a partir daqui</string>
     <string name="turned_away">A verificação anti-robôs do Substack recusou esta conexão. Abra no navegador ou tente de novo mais tarde.</string>
     <string name="image_view">Ver em tela cheia</string>
     <string name="feed_subscriptions">Assinaturas</string>

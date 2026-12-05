@@ -5,7 +5,7 @@
     <string name="account_hint">उपयोगकर्ता नाम, @ के बिना</string>
     <string name="accounts">खाते</string>
     <plurals name="accounts_pending">
-        <item quantity="one">1 और खाता पढ़ना बाकी — ताज़ा करने के लिए खींचें</item>
+        <item quantity="one">%1$d और खाता पढ़ना बाकी — ताज़ा करने के लिए खींचें</item>
         <item quantity="other">%1$d और खाते पढ़ने बाकी — ताज़ा करने के लिए खींचें</item>
     </plurals>
     <string name="add_account">खाता जोड़ें</string>
@@ -63,7 +63,7 @@
     <string name="media">मीडिया</string>
     <string name="more_options">और विकल्प</string>
     <plurals name="more_replies">
-        <item quantity="one">1 और जवाब दिखाएँ</item>
+        <item quantity="one">%1$d और जवाब दिखाएँ</item>
         <item quantity="other">%1$d और जवाब दिखाएँ</item>
     </plurals>
     <string name="no_accounts">अभी कोई खाता नहीं</string>
@@ -99,7 +99,7 @@
     <string name="share_link">लिंक साझा करें</string>
     <string name="show">दिखाएँ</string>
     <plurals name="show_thread">
-        <item quantity="one">इस थ्रेड की 1 और पोस्ट दिखाएँ</item>
+        <item quantity="one">इस थ्रेड की %1$d और पोस्ट दिखाएँ</item>
         <item quantity="other">इस थ्रेड की %1$d और पोस्ट दिखाएँ</item>
     </plurals>
     <string name="sort_oldest">सबसे पुराने</string>
@@ -178,7 +178,7 @@
     <string name="retry">फिर कोशिश करें</string>
     <string name="unfollow_on_device">इस डिवाइस पर फ़ॉलो करना बंद करें</string>
     <plurals name="accounts_failed">
-        <item quantity="one">1 खाता पढ़ा नहीं जा सका</item>
+        <item quantity="one">%1$d खाता पढ़ा नहीं जा सका</item>
         <item quantity="other">%1$d खाते पढ़े नहीं जा सके</item>
     </plurals>
     <string name="sign_in_web">threads.com पर साइन इन करें</string>

@@ -4,7 +4,7 @@
     <string name="plugin_description">Lees subreddits zonder account of inloggen</string>
     <string name="about_community">Over deze community</string>
     <string name="add">Subreddit toevoegen</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">Client-ID</string>
     <string name="client_id_help">Optioneel: de plug-in werkt ook zonder. Maak je een \"installed app\" op reddit.com/prefs/apps, dan geeft de client-ID hogere limieten en is hij nodig om in te loggen. Er gaat niets naar elders.</string>
     <string name="redirect_uri_help">Stel de redirect-URI van de app in op %1$s</string>
     <string name="communities">Jouw community\'s</string>

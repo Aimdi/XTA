@@ -4,7 +4,7 @@
     <string name="plugin_description">アカウントもログインもなしでサブレディットを読む</string>
     <string name="about_community">このコミュニティについて</string>
     <string name="add">サブレディットを追加</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">クライアント ID</string>
     <string name="client_id_help">任意です。これがなくてもプラグインは動きます。reddit.com/prefs/apps で「installed app」を作ると、そのクライアント ID でレート制限が緩くなり、ログインの前提にもなります。ほかへは何も送りません。</string>
     <string name="redirect_uri_help">アプリのリダイレクトURIを %1$s に設定してください</string>
     <string name="communities">参加中のコミュニティ</string>

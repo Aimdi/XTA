@@ -46,7 +46,7 @@
     <string name="uploader">Mis en ligne par %1$s</string>
     <string name="gallery_never_favorited">Jamais ajoutée aux favoris</string>
     <plurals name="gallery_favorited">
-        <item quantity="one">Ajoutée une fois aux favoris</item>
+        <item quantity="one">Ajoutée %1$d fois aux favoris</item>
         <item quantity="many">Ajoutée %1$d fois aux favoris</item>
         <item quantity="other">Ajoutée %1$d fois aux favoris</item>
     </plurals>

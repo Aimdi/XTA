@@ -263,7 +263,7 @@
     <string name="page_of">%1$d / %2$d</string>
     <string name="pager_load_failed">और कृतियाँ लोड नहीं हो सकीं</string>
     <string name="pager_no_more">और कोई कृति नहीं</string>
-    <plurals name="pages"><item quantity="one">1 पृष्ठ</item><item quantity="other">%1$d पृष्ठ</item></plurals>
+    <plurals name="pages"><item quantity="one">%1$d पृष्ठ</item><item quantity="other">%1$d पृष्ठ</item></plurals>
     <string name="pixivision_articles">Pixivision लेख</string>
     <string name="pixivision_empty">अभी कोई Pixivision लेख नहीं</string>
     <string name="pixivision_featured">चुनी गई कृतियाँ</string>

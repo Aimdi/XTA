@@ -5,7 +5,7 @@
     <string name="account_hint">Імя карыстальніка, без @</string>
     <string name="accounts">Уліковыя запісы</string>
     <plurals name="accounts_pending">
-        <item quantity="one">Засталося прачытаць яшчэ 1 рахунак — пацягні, каб абнавіць</item>
+        <item quantity="one">Засталося прачытаць яшчэ %1$d рахунак — пацягні, каб абнавіць</item>
         <item quantity="few">Засталося прачытаць яшчэ %1$d рахункі — пацягні, каб абнавіць</item>
         <item quantity="many">Засталося прачытаць яшчэ %1$d рахункаў — пацягні, каб абнавіць</item>
         <item quantity="other">Засталося прачытаць яшчэ %1$d рахунку — пацягні, каб абнавіць</item>
@@ -65,7 +65,7 @@
     <string name="media">Медыя</string>
     <string name="more_options">Іншыя дзеянні</string>
     <plurals name="more_replies">
-        <item quantity="one">Паказаць яшчэ 1 адказ</item>
+        <item quantity="one">Паказаць яшчэ %1$d адказ</item>
         <item quantity="few">Паказаць яшчэ %1$d адказы</item>
         <item quantity="many">Паказаць яшчэ %1$d адказаў</item>
         <item quantity="other">Паказаць яшчэ %1$d адказу</item>
@@ -103,7 +103,7 @@
     <string name="share_link">Падзяліцца спасылкай</string>
     <string name="show">Паказаць</string>
     <plurals name="show_thread">
-        <item quantity="one">Паказаць яшчэ 1 допіс у гэтай галінцы</item>
+        <item quantity="one">Паказаць яшчэ %1$d допіс у гэтай галінцы</item>
         <item quantity="few">Паказаць яшчэ %1$d допісы ў гэтай галінцы</item>
         <item quantity="many">Паказаць яшчэ %1$d допісаў у гэтай галінцы</item>
         <item quantity="other">Паказаць яшчэ %1$d допісу ў гэтай галінцы</item>
@@ -335,7 +335,9 @@
     <string name="article_read_time">%1$d хв чытання</string>
     <plurals name="article_posts">
         <item quantity="one">%1$d допіс</item>
-        <item quantity="other">%1$d допісаў</item>
+        <item quantity="few">%1$d допісы</item>
+        <item quantity="many">%1$d допісаў</item>
+        <item quantity="other">%1$d допісу</item>
     </plurals>
     <string name="clear_all">Ачысціць усё</string>
     <string name="max_posts_chip">Макс. %1$d / акаўнт</string>

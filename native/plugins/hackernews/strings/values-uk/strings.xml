@@ -42,8 +42,10 @@
         <item quantity="other">%1$d коментаря</item>
     </plurals>
     <plurals name="user_karma">
-        <item quantity="one">%1$d karma</item>
-        <item quantity="other">%1$d karma</item>
+        <item quantity="one">Карма: %1$d</item>
+        <item quantity="few">Карма: %1$d</item>
+        <item quantity="many">Карма: %1$d</item>
+        <item quantity="other">Карма: %1$d</item>
     </plurals>
     <string name="more_options">Інші параметри</string>
     <string name="updated_ago">Оновлено %1$s тому</string>

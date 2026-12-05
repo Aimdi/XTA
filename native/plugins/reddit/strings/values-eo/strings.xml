@@ -4,7 +4,7 @@
     <string name="plugin_description">Legu subredditojn sen konto kaj sen ensaluto</string>
     <string name="about_community">Pri ĉi tiu komunumo</string>
     <string name="add">Aldoni subredditon</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">Klienta identigilo</string>
     <string name="client_id_help">Nedeviga. La kromaĵo funkcias sen ĝi. Se vi kreas \"installed app\" ĉe reddit.com/prefs/apps, la identigilo donas pli altajn limojn kaj necesas antaŭ ensaluto. Nenio iras aliloken.</string>
     <string name="redirect_uri_help">Agordu la alidirektan URI de la aplikaĵo al %1$s</string>
     <string name="communities">Viaj komunumoj</string>

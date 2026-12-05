@@ -49,7 +49,7 @@
     <string name="error_forbidden">La retejo rifuzis aliron — eble necesas ensaluto aŭ kontrolo per retumilo</string>
     <string name="error_needs_key">Ĉi tiu retejo bezonas salutnomon kaj API-ŝlosilon — aldonu ilin en la agordoj</string>
     <string name="error_network">Ne eblis atingi la booru-retejon</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Unue elektu Booru-gastiganton en la agordoj</string>
     <string name="error_not_found">Tiu paĝo ne troviĝis en la retejo</string>
     <string name="error_rate_limited">La retejo limigas la petojn — reprovu poste</string>
     <string name="error_response">La retejo respondis ion neatenditan</string>

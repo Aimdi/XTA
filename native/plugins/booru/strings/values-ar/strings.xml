@@ -49,7 +49,7 @@
     <string name="error_forbidden">رفض الموقع الوصول — قد يتطلب تسجيل الدخول أو تحققًا عبر المتصفح</string>
     <string name="error_needs_key">يتطلب هذا الموقع اسم مستخدم ومفتاح API — أضفهما في الإعدادات</string>
     <string name="error_network">تعذّر الوصول إلى موقع البورو</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">اختر أولًا خادم Booru من الإعدادات</string>
     <string name="error_not_found">لم يُعثر على هذه الصفحة على الموقع</string>
     <string name="error_rate_limited">الموقع يحدّ من عدد الطلبات — حاول مرة أخرى لاحقًا</string>
     <string name="error_response">أعاد الموقع ردًّا غير متوقع</string>

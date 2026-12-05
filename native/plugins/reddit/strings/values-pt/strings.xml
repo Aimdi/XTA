@@ -4,7 +4,7 @@
     <string name="plugin_description">Leia subreddits sem conta nem sessão</string>
     <string name="about_community">Sobre esta comunidade</string>
     <string name="add">Adicionar subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">ID de cliente</string>
     <string name="client_id_help">Opcional — a extensão funciona sem. Se criar uma \"installed app\" em reddit.com/prefs/apps, o ID dá limites mais altos e é preciso antes de iniciar sessão. Nada é enviado para outro lado.</string>
     <string name="redirect_uri_help">Defina o URI de redirecionamento da app como %1$s</string>
     <string name="communities">As tuas comunidades</string>

@@ -4,7 +4,7 @@
     <string name="plugin_description">無需帳號、無需登入即可閱讀 subreddit</string>
     <string name="about_community">關於此社群</string>
     <string name="add">新增 subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">用戶端 ID</string>
     <string name="client_id_help">選填，不填也能用。若在 reddit.com/prefs/apps 建立 \"installed app\"，其 client ID 可提高請求上限，登入前也需要它。不會傳送到其他任何地方。</string>
     <string name="redirect_uri_help">將應用程式的重新導向 URI 設為 %1$s</string>
     <string name="communities">你的社群</string>

@@ -49,7 +49,7 @@
     <string name="error_forbidden">O site recusou o acesso — pode ser preciso fazer login ou uma verificação no navegador</string>
     <string name="error_needs_key">Este site precisa de login e chave de API — adicione-os nas configurações</string>
     <string name="error_network">Não foi possível acessar o site booru</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Escolha primeiro um servidor Booru nas configurações</string>
     <string name="error_not_found">Essa página não foi encontrada no site</string>
     <string name="error_rate_limited">O site está limitando as solicitações — tente mais tarde</string>
     <string name="error_response">O site retornou algo inesperado</string>

@@ -4,7 +4,7 @@
     <string name="plugin_description">Baca subreddit tanpa akun dan tanpa masuk</string>
     <string name="about_community">Tentang komunitas ini</string>
     <string name="add">Tambah subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">ID klien</string>
     <string name="client_id_help">Opsional — plugin ini bekerja tanpa itu. Jika Anda membuat \"installed app\" di reddit.com/prefs/apps, client ID-nya memberi batas lebih tinggi dan diperlukan sebelum masuk. Tidak ada yang dikirim ke tempat lain.</string>
     <string name="redirect_uri_help">Atur redirect URI aplikasi ke %1$s</string>
     <string name="communities">Komunitas kamu</string>

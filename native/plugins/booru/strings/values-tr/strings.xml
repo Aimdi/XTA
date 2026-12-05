@@ -49,7 +49,7 @@
     <string name="error_forbidden">Site erişimi reddetti — giriş yapmanız ya da tarayıcıda doğrulama gerekebilir</string>
     <string name="error_needs_key">Bu site için kullanıcı adı ve API anahtarı gerekiyor — bunları ayarlardan ekleyin</string>
     <string name="error_network">Booru sitesine ulaşılamadı</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Önce ayarlardan bir Booru sunucusu seç</string>
     <string name="error_not_found">Bu sayfa sitede bulunamadı</string>
     <string name="error_rate_limited">Site istekleri sınırlıyor — daha sonra yeniden deneyin</string>
     <string name="error_response">Site beklenmedik bir yanıt verdi</string>

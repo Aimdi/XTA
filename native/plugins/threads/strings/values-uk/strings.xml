@@ -5,7 +5,7 @@
     <string name="account_hint">Ім\'я користувача, без @</string>
     <string name="accounts">Акаунти</string>
     <plurals name="accounts_pending">
-        <item quantity="one">Лишився ще 1 обліковий запис — потягни, щоб оновити</item>
+        <item quantity="one">Лишився ще %1$d обліковий запис — потягни, щоб оновити</item>
         <item quantity="few">Лишилося ще %1$d облікові записи — потягни, щоб оновити</item>
         <item quantity="many">Лишилося ще %1$d облікових записів — потягни, щоб оновити</item>
         <item quantity="other">Лишилося ще %1$d облікового запису — потягни, щоб оновити</item>
@@ -65,7 +65,7 @@
     <string name="media">Медіа</string>
     <string name="more_options">Інші дії</string>
     <plurals name="more_replies">
-        <item quantity="one">Показати ще 1 відповідь</item>
+        <item quantity="one">Показати ще %1$d відповідь</item>
         <item quantity="few">Показати ще %1$d відповіді</item>
         <item quantity="many">Показати ще %1$d відповідей</item>
         <item quantity="other">Показати ще %1$d відповіді</item>
@@ -103,7 +103,7 @@
     <string name="share_link">Поділитися посиланням</string>
     <string name="show">Показати</string>
     <plurals name="show_thread">
-        <item quantity="one">Показати ще 1 допис із цієї гілки</item>
+        <item quantity="one">Показати ще %1$d допис із цієї гілки</item>
         <item quantity="few">Показати ще %1$d дописи з цієї гілки</item>
         <item quantity="many">Показати ще %1$d дописів із цієї гілки</item>
         <item quantity="other">Показати ще %1$d допису з цієї гілки</item>
@@ -335,7 +335,9 @@
     <string name="article_read_time">%1$d хв читання</string>
     <plurals name="article_posts">
         <item quantity="one">%1$d допис</item>
-        <item quantity="other">%1$d дописів</item>
+        <item quantity="few">%1$d дописи</item>
+        <item quantity="many">%1$d дописів</item>
+        <item quantity="other">%1$d допису</item>
     </plurals>
     <string name="clear_all">Очистити все</string>
     <string name="max_posts_chip">Макс. %1$d / акаунт</string>

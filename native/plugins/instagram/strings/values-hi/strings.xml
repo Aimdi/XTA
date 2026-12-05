@@ -66,7 +66,7 @@
     <string name="show_tab_description">प्लगिन चालू होने पर Instagram को निचले नेविगेशन में जोड़ता है</string>
     <string name="error_hidden">Instagram ने आपके नेटवर्क से आए अतिथि को यह प्रोफ़ाइल नहीं दिखाई। कुकीज़ चिपकाएँ या Threads से कॉपी करें, या बाद में फिर कोशिश करें।</string>
     <plurals name="accounts_failed">
-        <item quantity="one">1 खाता पढ़ा नहीं जा सका</item>
+        <item quantity="one">%1$d खाता पढ़ा नहीं जा सका</item>
         <item quantity="other">%1$d खाते पढ़े नहीं जा सके</item>
     </plurals>
     <string name="image_view">पूर्ण स्क्रीन पर देखें</string>

@@ -263,7 +263,7 @@
     <string name="page_of">%1$d / %2$d</string>
     <string name="pager_load_failed">Impossible de charger d'autres œuvres</string>
     <string name="pager_no_more">Aucune autre œuvre</string>
-    <plurals name="pages"><item quantity="one">1 page</item><item quantity="other">%1$d pages</item></plurals>
+    <plurals name="pages"><item quantity="one">%1$d page</item><item quantity="other">%1$d pages</item></plurals>
     <string name="pixivision_articles">Articles Pixivision</string>
     <string name="pixivision_empty">Aucun article Pixivision pour le moment</string>
     <string name="pixivision_featured">Œuvres présentées</string>

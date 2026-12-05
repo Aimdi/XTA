@@ -60,7 +60,7 @@
     <string name="likes">Вподобання</string>
     <string name="share_link">Поділитися посиланням</string>
     <string name="open_in_browser">Відкрити у браузері</string>
-    <string name="alt_text">Image description</string>
+    <string name="alt_text">Опис зображення</string>
     <string name="alt_badge">ALT</string>
     <string name="poll_unavailable">Результати недоступні</string>
     <string name="poll_open">Опитування відкрите</string>

@@ -100,11 +100,11 @@
     <string name="device_bookmarks_empty">Ainda não há obras nos favoritos neste aparelho</string>
     <string name="device_following_empty">Ainda não há nada dos criadores seguidos neste aparelho</string>
     <string name="device_novel_bookmarks_empty">Ainda não há romances nos favoritos neste aparelho</string>
-    <string name="download">Download</string>
+    <string name="download">Baixar</string>
     <string name="download_all">Baixar todas as páginas</string>
     <string name="download_index">Páginas salvas</string>
     <string name="download_index_count_none">Nenhuma página lembrada ainda</string>
-    <plurals name="download_index_count"><item quantity="one">1 página lembrada</item><item quantity="other">%1$d páginas lembradas</item></plurals>
+    <plurals name="download_index_count"><item quantity="one">%1$d página lembrada</item><item quantity="other">%1$d páginas lembradas</item></plurals>
     <string name="download_index_description">Obras salvas ganham uma marca de seleção, e salvar uma página pela segunda vez pede confirmação antes</string>
     <string name="download_index_forget">Esquecer</string>
     <string name="download_index_forget_question">Esquecer quais páginas foram salvas? Os arquivos continuam no seu dispositivo.</string>
@@ -263,7 +263,7 @@
     <string name="page_of">%1$d / %2$d</string>
     <string name="pager_load_failed">Não foi possível carregar mais obras</string>
     <string name="pager_no_more">Não há mais obras</string>
-    <plurals name="pages"><item quantity="one">1 página</item><item quantity="other">%1$d páginas</item></plurals>
+    <plurals name="pages"><item quantity="one">%1$d página</item><item quantity="other">%1$d páginas</item></plurals>
     <string name="pixivision_articles">Artigos do Pixivision</string>
     <string name="pixivision_empty">Nenhum artigo do Pixivision no momento</string>
     <string name="pixivision_featured">Obras em destaque</string>

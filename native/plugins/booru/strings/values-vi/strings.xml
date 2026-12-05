@@ -49,7 +49,7 @@
     <string name="error_forbidden">Trang đã từ chối truy cập — có thể cần đăng nhập hoặc xác minh trên trình duyệt</string>
     <string name="error_needs_key">Trang này cần tên đăng nhập và khóa API — hãy thêm chúng trong phần cài đặt</string>
     <string name="error_network">Không thể kết nối tới trang booru</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Hãy chọn máy chủ Booru trong cài đặt trước</string>
     <string name="error_not_found">Không tìm thấy trang đó trên trang web</string>
     <string name="error_rate_limited">Trang đang giới hạn số yêu cầu — hãy thử lại sau</string>
     <string name="error_response">Trang trả về dữ liệu không mong đợi</string>

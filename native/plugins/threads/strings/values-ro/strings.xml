@@ -328,7 +328,8 @@
     <string name="article_read_time">%1$d min de citit</string>
     <plurals name="article_posts">
         <item quantity="one">%1$d postare</item>
-        <item quantity="other">%1$d postări</item>
+        <item quantity="few">%1$d postări</item>
+        <item quantity="other">%1$d de postări</item>
     </plurals>
     <string name="clear_all">Șterge tot</string>
     <string name="max_posts_chip">Max. %1$d / cont</string>

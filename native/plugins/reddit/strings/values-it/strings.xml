@@ -4,7 +4,7 @@
     <string name="plugin_description">Leggi i subreddit senza account né accesso</string>
     <string name="about_community">Informazioni su questa community</string>
     <string name="add">Aggiungi subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">ID client</string>
     <string name="client_id_help">Facoltativo: il plugin funziona anche senza. Se crei una \"installed app\" su reddit.com/prefs/apps, l\'ID dà limiti più alti ed è necessario prima di accedere. Non viene inviato nulla altrove.</string>
     <string name="redirect_uri_help">Imposta l’URI di reindirizzamento dell’app su %1$s</string>
     <string name="communities">Le tue community</string>

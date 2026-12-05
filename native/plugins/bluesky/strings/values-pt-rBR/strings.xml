@@ -143,7 +143,7 @@
     <string name="count_following">seguindo</string>
     <string name="count_followers">seguidores</string>
     <plurals name="post_count">
-        <item quantity="one">1 publicação</item>
+        <item quantity="one">%1$s publicação</item>
         <item quantity="other">%1$s publicações</item>
     </plurals>
     <string name="in_home_feed">Mostrar na linha do tempo principal</string>

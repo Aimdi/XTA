@@ -38,8 +38,8 @@
         <item quantity="other">%1$d komentoj</item>
     </plurals>
     <plurals name="user_karma">
-        <item quantity="one">%1$d karma</item>
-        <item quantity="other">%1$d karma</item>
+        <item quantity="one">%1$d karmo</item>
+        <item quantity="other">%1$d karmo</item>
     </plurals>
     <string name="more_options">Pliaj opcioj</string>
     <string name="updated_ago">Ĝisdatigita antaŭ %1$s</string>

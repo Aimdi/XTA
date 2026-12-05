@@ -65,7 +65,7 @@
     <string name="poll_unavailable">Vyniki niedastupnyja</string>
     <string name="poll_open">Apytańnie adkryta</string>
     <string name="poll_closed">Apytańnie zakryta</string>
-    <string name="poll_ends">Zavieršycca praz %1$s</string>
+    <string name="poll_ends">Zavieršycca %1$s</string>
     <string name="poll_ended">Zakončyłasia %1$s</string>
     <string name="bot">Bot</string>
     <string name="locked">Zakryty</string>

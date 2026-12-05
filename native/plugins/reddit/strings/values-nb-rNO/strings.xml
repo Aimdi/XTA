@@ -4,7 +4,7 @@
     <string name="plugin_description">Les subreddits uten konto og uten innlogging</string>
     <string name="about_community">Om dette fellesskapet</string>
     <string name="add">Legg til subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">Klient-ID</string>
     <string name="client_id_help">Valgfritt – tillegget virker uten. Oppretter du en \"installed app\" på reddit.com/prefs/apps, gir ID-en høyere grenser og kreves før innlogging. Ingenting sendes andre steder.</string>
     <string name="redirect_uri_help">Sett appens omdirigerings-URI til %1$s</string>
     <string name="communities">Dine fellesskap</string>

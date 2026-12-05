@@ -38,8 +38,8 @@
         <item quantity="other">%1$d टिप्पणियाँ</item>
     </plurals>
     <plurals name="user_karma">
-        <item quantity="one">%1$d karma</item>
-        <item quantity="other">%1$d karma</item>
+        <item quantity="one">कर्मा: %1$d</item>
+        <item quantity="other">कर्मा: %1$d</item>
     </plurals>
     <string name="more_options">ज़्यादा विकल्प</string>
     <string name="updated_ago">%1$s पहले अपडेट हुआ</string>

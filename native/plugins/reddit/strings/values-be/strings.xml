@@ -4,7 +4,7 @@
     <string name="plugin_description">Чытайце сабрэдыты без акаўнта і без уваходу</string>
     <string name="about_community">Пра гэту супольнасць</string>
     <string name="add">Дадаць сабрэдыт</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">ID кліента</string>
     <string name="client_id_help">Неабавязкова. Плагін працуе і без яго. Калі створыце \"installed app\" на reddit.com/prefs/apps, ідэнтыфікатар дасць вышэйшыя ліміты і патрэбны перад уваходам. Нікуды больш нічога не адпраўляецца.</string>
     <string name="redirect_uri_help">Пазначце redirect URI дадатку: %1$s</string>
     <string name="communities">Вашы суполкі</string>

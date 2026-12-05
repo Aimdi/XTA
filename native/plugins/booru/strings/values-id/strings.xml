@@ -49,7 +49,7 @@
     <string name="error_forbidden">Situs menolak akses — mungkin perlu login atau verifikasi di browser</string>
     <string name="error_needs_key">Situs ini memerlukan login dan kunci API — tambahkan di pengaturan</string>
     <string name="error_network">Tidak dapat menjangkau situs booru</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Pilih host Booru di pengaturan terlebih dahulu</string>
     <string name="error_not_found">Halaman itu tidak ditemukan di situs</string>
     <string name="error_rate_limited">Situs membatasi permintaan — coba lagi nanti</string>
     <string name="error_response">Situs mengembalikan sesuatu yang tidak terduga</string>

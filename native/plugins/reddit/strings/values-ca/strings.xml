@@ -4,7 +4,7 @@
     <string name="plugin_description">Llegeix subreddits sense compte ni sessió</string>
     <string name="about_community">Sobre aquesta comunitat</string>
     <string name="add">Afegeix un subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">ID de client</string>
     <string name="client_id_help">Opcional. El connector funciona sense cap ID. Si crees una \"installed app\" a reddit.com/prefs/apps, l\'ID et dona límits més alts i cal abans d\'iniciar sessió. No s\'envia res enlloc més.</string>
     <string name="redirect_uri_help">Estableix l’URI de redirecció de l’app a %1$s</string>
     <string name="communities">Les teves comunitats</string>
