@@ -69,4 +69,5 @@
         <item quantity="one">1 Konto konnte nicht gelesen werden</item>
         <item quantity="other">%1$d Konten konnten nicht gelesen werden</item>
     </plurals>
+    <string name="image_view">Im Vollbild ansehen</string>
 </resources>

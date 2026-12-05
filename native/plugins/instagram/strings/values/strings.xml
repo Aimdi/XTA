@@ -71,4 +71,5 @@
         <item quantity="one">1 account could not be read</item>
         <item quantity="other">%1$d accounts could not be read</item>
     </plurals>
+    <string name="image_view">View full screen</string>
 </resources>

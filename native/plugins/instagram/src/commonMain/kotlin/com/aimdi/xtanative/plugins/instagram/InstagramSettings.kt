@@ -32,6 +32,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.store.settings.InstagramPrefs
 import com.aimdi.xtanative.ui.plugins.NoticeHost
@@ -61,7 +63,7 @@ internal fun InstagramSettingsBody(app: InstagramApp, frame: PluginFrame) {
         LazyColumn(contentPadding = frame.padding, modifier = Modifier.fillMaxSize()) {
             item(key = "guest") { GuestNote() }
             item(key = "tab") { ShowTabSwitch(app.host.settings, pluginString(Strings.show_tab), pluginString(Strings.show_tab_description)) }
-            item(key = "section") { Text(pluginString(Strings.section_session), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp)) }
+            item(key = "section") { Text(pluginString(Strings.section_session), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp).semantics { heading() }) }
             cookies?.let { pasted ->
                 item(key = "cookies") {
                     SecretField(

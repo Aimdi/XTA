@@ -40,6 +40,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -229,7 +231,7 @@ private fun AccountsTab(app: TikTokApp, follows: List<TikTokSubscriptionRow>?, p
 @Composable
 private fun AccountsTitle(app: TikTokApp) {
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 12.dp)) {
-        Text(pluginString(Strings.tab_accounts), style = MaterialTheme.typography.titleLarge)
+        Text(pluginString(Strings.tab_accounts), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() })
         TextButton(onClick = { app.openSearch() }, modifier = Modifier.padding(top = 8.dp)) {
             Icon(DiscoverIcons.PersonSearch, contentDescription = null)
             Text(pluginString(Strings.search), Modifier.padding(start = 8.dp))

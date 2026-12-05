@@ -70,4 +70,5 @@
         <item quantity="few">%1$d conturi nu au putut fi citite</item>
         <item quantity="other">%1$d de conturi nu au putut fi citite</item>
     </plurals>
+    <string name="image_view">Vezi pe tot ecranul</string>
 </resources>

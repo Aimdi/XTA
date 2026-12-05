@@ -69,4 +69,5 @@
         <item quantity="one">1 खाता पढ़ा नहीं जा सका</item>
         <item quantity="other">%1$d खाते पढ़े नहीं जा सके</item>
     </plurals>
+    <string name="image_view">पूर्ण स्क्रीन पर देखें</string>
 </resources>

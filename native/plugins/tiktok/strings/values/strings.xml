@@ -57,4 +57,5 @@
     <string name="show_tab_description">Adds TikTok to the bottom navigation when the plugin is enabled</string>
     <string name="more_options">More options</string>
     <string name="following_failed">Accounts not loaded: %1$d</string>
+    <string name="play_video">Play video</string>
 </resources>

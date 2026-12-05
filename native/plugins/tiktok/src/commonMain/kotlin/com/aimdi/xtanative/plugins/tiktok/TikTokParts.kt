@@ -39,6 +39,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -61,7 +65,11 @@ import kotlin.math.abs
 /** An account's picture, or its first letter on a colour of its own when it has none (XTA's FallbackAvatar). */
 @Composable
 internal fun TikTokAvatar(url: String?, name: String, seed: String, size: Dp, onClick: (() -> Unit)? = null) {
-    val frame = Modifier.size(size).clip(CircleShape).let { if (onClick != null) it.clickable(onClick = onClick) else it }
+    val opens = pluginString(Strings.open_handle)
+    val label = name.ifBlank { seed }
+    val frame = Modifier.size(size).clip(CircleShape).let {
+        if (onClick != null) it.clickable(onClickLabel = opens, role = Role.Button, onClick = onClick).semantics { contentDescription = label } else it
+    }
     if (url.isNullOrEmpty()) {
         Box(frame.background(Color.hsl((abs(seed.hashCode()) % 360).toFloat(), 0.45f, 0.42f)), contentAlignment = Alignment.Center) {
             Text(Graphemes.first(name.ifBlank { seed }).uppercase(), color = Color.White, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.42f).sp)
@@ -150,7 +158,9 @@ private fun Cover(app: TikTokApp, post: TikTokPost, modifier: Modifier) {
             .aspectRatio(post.aspectRatio.coerceIn(9f / 16f, 16f / 9f))
             .clip(shape)
             .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-            .clickable { if (inAppPlayer) app.openVideo(post) else openOutside(post.url) },
+            .clickable(onClickLabel = pluginString(if (inAppPlayer) Strings.play_video else Strings.open_on_site), role = Role.Button) {
+                if (inAppPlayer) app.openVideo(post) else openOutside(post.url)
+            },
     ) {
         post.coverUrl?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
         if (!post.isPhoto) {
@@ -173,7 +183,7 @@ private fun Cover(app: TikTokApp, post: TikTokPost, modifier: Modifier) {
 /** A heading of the search's landing: recent searches, trending, suggested accounts. */
 @Composable
 internal fun SectionHeading(text: String, modifier: Modifier = Modifier) {
-    Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp))
+    Text(text, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp).semantics { heading() })
 }
 
 /** Words to tap, under [title]: TikTok's suggestions, the trending searches. */
@@ -181,7 +191,7 @@ internal fun SectionHeading(text: String, modifier: Modifier = Modifier) {
 @Composable
 internal fun WordChips(title: String, words: List<String>, onTap: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 4.dp)) {
-        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Text(title, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
         FlowRow(
             Modifier.padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),

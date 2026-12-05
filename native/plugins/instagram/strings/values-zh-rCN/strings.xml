@@ -68,4 +68,5 @@
     <plurals name="accounts_failed">
         <item quantity="other">有 %1$d 个账号无法读取</item>
     </plurals>
+    <string name="image_view">全屏查看</string>
 </resources>

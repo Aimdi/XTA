@@ -69,4 +69,5 @@
         <item quantity="one">1 hesap okunamadı</item>
         <item quantity="other">%1$d hesap okunamadı</item>
     </plurals>
+    <string name="image_view">Tam ekranda görüntüle</string>
 </resources>

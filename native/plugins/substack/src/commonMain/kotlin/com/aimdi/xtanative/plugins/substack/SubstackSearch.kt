@@ -36,6 +36,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -171,7 +173,7 @@ private fun RecentSearches(app: SubstackApp, send: (String) -> Unit) {
     val recent by app.host.settings.observe(SubstackPrefs.searchHistory).collectAsState(emptyList())
     if (recent.isEmpty()) return
     Column(Modifier.padding(16.dp)) {
-        Text(pluginString(Strings.recent_searches), style = MaterialTheme.typography.titleSmall)
+        Text(pluginString(Strings.recent_searches), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             recent.take(8).forEach { query -> SuggestionChip(onClick = { send(query) }, label = { Text(query) }) }
         }

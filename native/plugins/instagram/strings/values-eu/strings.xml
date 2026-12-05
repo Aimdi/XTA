@@ -69,4 +69,5 @@
         <item quantity="one">Ezin izan da kontu 1 irakurri</item>
         <item quantity="other">Ezin izan dira %1$d kontu irakurri</item>
     </plurals>
+    <string name="image_view">Ikusi pantaila osoan</string>
 </resources>

@@ -71,4 +71,5 @@
         <item quantity="many">Не ўдалося прачытаць %1$d акаўнтаў</item>
         <item quantity="other">Не ўдалося прачытаць %1$d акаўнта</item>
     </plurals>
+    <string name="image_view">Глядзець на ўвесь экран</string>
 </resources>

@@ -73,4 +73,5 @@
         <item quantity="many">تعذّرت قراءة %1$d حسابًا</item>
         <item quantity="other">تعذّرت قراءة %1$d حساب</item>
     </plurals>
+    <string name="image_view">عرض بملء الشاشة</string>
 </resources>

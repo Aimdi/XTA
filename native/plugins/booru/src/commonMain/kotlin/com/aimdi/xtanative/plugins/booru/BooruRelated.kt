@@ -28,6 +28,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.booru.BooruComment
 import com.aimdi.xtanative.networks.booru.BooruPool
@@ -57,7 +62,7 @@ internal fun RelatedStrip(app: BooruApp, viewer: ViewerState, title: String, que
     if (posts.isEmpty()) return
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+            Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).semantics { heading() })
             TextButton(onClick = { app.openSearch(query) }) { Text(pluginString(Strings.see_all)) }
         }
         LazyRow(Modifier.height(StripHeight), contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -86,7 +91,7 @@ internal fun PoolsSection(app: BooruApp, viewer: ViewerState, post: BooruPost) {
     Column(Modifier.fillMaxWidth()) {
         Text(pluginString(Strings.pools), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp))
         pools.forEach { pool ->
-            Row(Modifier.fillMaxWidth().clickable { app.host.open(BooruRoutes.pool(pool.id, BooruFormats.tagName(pool.name), site)) }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().clickable(role = Role.Button) { app.host.open(BooruRoutes.pool(pool.id, BooruFormats.tagName(pool.name), site)) }.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(BooruIcons.Pools, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(24.dp))
                 Column(Modifier.weight(1f)) {
@@ -104,7 +109,12 @@ internal fun CommentsSection(app: BooruApp, post: BooruPost) {
     var open by rememberSaveable(post.key) { mutableStateOf(false) }
     var attempt by rememberSaveable(post.key) { mutableIntStateOf(0) }
     Column(Modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth().clickable { open = !open }.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(
+            Modifier.fillMaxWidth().clickable(role = Role.Button) { open = !open }
+                .semantics { if (open) collapse { open = false; true } else expand { open = true; true } }
+                .padding(horizontal = 16.dp, vertical = 14.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             Icon(PostIcons.Forum, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(24.dp))
             Text(pluginString(Strings.comments), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

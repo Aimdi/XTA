@@ -69,4 +69,5 @@
         <item quantity="one">1 account kon niet worden gelezen</item>
         <item quantity="other">%1$d accounts konden niet worden gelezen</item>
     </plurals>
+    <string name="image_view">Volledig scherm bekijken</string>
 </resources>

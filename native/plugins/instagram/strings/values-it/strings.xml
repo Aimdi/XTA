@@ -70,4 +70,5 @@
         <item quantity="many">Impossibile leggere %1$d account</item>
         <item quantity="other">Impossibile leggere %1$d account</item>
     </plurals>
+    <string name="image_view">Visualizza a schermo intero</string>
 </resources>

@@ -42,6 +42,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
@@ -213,7 +214,7 @@ private fun PostsHome(
     Column(Modifier.fillMaxSize()) {
         StocksReel(symbols, entries.assets, quotes, failed, filter, model::toggleFilter, app::open)
         Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(pluginString(Strings.posts), style = MaterialTheme.typography.titleMedium)
+            Text(pluginString(Strings.posts), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             if (filter != null) {
                 Spacer(Modifier.width(8.dp))
                 InputChip(

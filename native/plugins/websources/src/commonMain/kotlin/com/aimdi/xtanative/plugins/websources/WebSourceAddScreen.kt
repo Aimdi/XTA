@@ -27,6 +27,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -143,7 +145,7 @@ internal fun WebSourceAddScreen(app: WebSourcesApp) {
                     TextButton(onClick = { flow.fromLink(link) }, enabled = link.isNotBlank()) { Text(pluginString(Strings.add_link)) }
                 }
                 HorizontalDivider(Modifier.padding(vertical = 16.dp))
-                Text(pluginString(Strings.published), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 16.dp))
+                Text(pluginString(Strings.published), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() })
             }
             published(app, flow)
         }

@@ -68,4 +68,5 @@
     <plurals name="accounts_failed">
         <item quantity="other">%1$d akun tidak bisa dibaca</item>
     </plurals>
+    <string name="image_view">Lihat layar penuh</string>
 </resources>

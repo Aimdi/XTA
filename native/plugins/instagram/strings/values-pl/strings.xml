@@ -71,4 +71,5 @@
         <item quantity="many">Nie udało się odczytać %1$d kont</item>
         <item quantity="other">Nie udało się odczytać %1$d konta</item>
     </plurals>
+    <string name="image_view">Pokaż na pełnym ekranie</string>
 </resources>

@@ -35,6 +35,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.Page
@@ -101,7 +103,7 @@ private fun SeriesPageActions(url: String) {
 /** A series' own title, as its header shows it over the creator. */
 @Composable
 private fun SeriesTitle(title: String) {
-    if (title.isNotEmpty()) Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+    if (title.isNotEmpty()) Text(title, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
 }
 
 /** The series' cover, title, creator, size and caption, and the watchlist toggle; [onWatched] hears where the watchlist change left it. */

@@ -69,4 +69,5 @@
         <item quantity="one">1 konto kunne ikke leses</item>
         <item quantity="other">%1$d kontoer kunne ikke leses</item>
     </plurals>
+    <string name="image_view">Vis i fullskjerm</string>
 </resources>

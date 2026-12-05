@@ -22,6 +22,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.booru.BooruPost
 import com.aimdi.xtanative.networks.booru.BooruTagCategory
@@ -66,7 +68,7 @@ internal fun TagSection(app: BooruApp, viewer: ViewerState, post: BooruPost, inf
 @Composable
 private fun TagsHeader(sort: BooruTagSort, counted: Boolean, onSort: (BooruTagSort) -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(pluginString(Strings.tags), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f))
+        Text(pluginString(Strings.tags), style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).semantics { heading() })
         if (counted) {
             val next = if (sort == BooruTagSort.NAME) BooruTagSort.COUNT else BooruTagSort.NAME
             TextButton(onClick = { onSort(next) }) {

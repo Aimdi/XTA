@@ -37,6 +37,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.ui.common.Hairline
@@ -128,6 +131,7 @@ private fun HomeBar(tab: HomeTab, onTab: (HomeTab) -> Unit, actions: HomeActions
                     onClick = { onTab(choice) },
                     label = { Text(label) },
                     leadingIcon = { Icon(icon, contentDescription = null, modifier = Modifier.size(18.dp)) },
+                    modifier = Modifier.semantics { role = Role.Tab },
                 )
             }
         }

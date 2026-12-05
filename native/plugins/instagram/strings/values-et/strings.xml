@@ -69,4 +69,5 @@
         <item quantity="one">1 kontot ei õnnestunud lugeda</item>
         <item quantity="other">%1$d kontot ei õnnestunud lugeda</item>
     </plurals>
+    <string name="image_view">Vaata täisekraanil</string>
 </resources>

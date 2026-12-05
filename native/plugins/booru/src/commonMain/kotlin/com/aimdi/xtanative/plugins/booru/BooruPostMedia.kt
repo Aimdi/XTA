@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.booru.BooruNote
@@ -108,7 +110,8 @@ private fun NoteBox(note: BooruNote, left: Float, top: Float, scale: Float, onCl
             .size(Dp(note.width * scale), Dp(note.height * scale))
             .background(Color.Yellow.copy(alpha = 0.18f))
             .border(1.dp, Color.Black.copy(alpha = 0.54f))
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick)
+            .semantics { contentDescription = note.text },
     )
 }
 

@@ -56,4 +56,5 @@
     <string name="show_tab_description">Adiciona o TikTok à navegação inferior quando o extra está ativo</string>
     <string name="more_options">Mais opções</string>
     <string name="following_failed">Contas não carregadas: %1$d</string>
+    <string name="play_video">Reproduzir o vídeo</string>
 </resources>

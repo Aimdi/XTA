@@ -50,6 +50,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -150,6 +154,7 @@ private fun HomeBar(app: InstagramApp, tab: InstagramTab, onTab: (InstagramTab) 
                     onClick = { onTab(option) },
                     label = { Text(pluginString(option.label)) },
                     leadingIcon = { Icon(tabIcon(option), contentDescription = null, modifier = Modifier.size(18.dp)) },
+                    modifier = Modifier.semantics { role = Role.Tab },
                 )
             }
         }
@@ -213,7 +218,7 @@ private fun GuestNote(text: PluginText) {
 @Composable
 private fun PeopleStrip(app: InstagramApp, people: List<InstagramAuthor>) {
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, bottom = 8.dp)) {
-        Text(pluginString(Strings.from_feed), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Text(pluginString(Strings.from_feed), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
         LazyRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(people, key = { it.username }) { person -> PersonCard(app, person) }
             item(key = "end") { Spacer(Modifier.width(4.dp)) }

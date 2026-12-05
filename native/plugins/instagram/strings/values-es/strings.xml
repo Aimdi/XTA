@@ -70,4 +70,5 @@
         <item quantity="many">No se pudieron leer %1$d cuentas</item>
         <item quantity="other">No se pudieron leer %1$d cuentas</item>
     </plurals>
+    <string name="image_view">Ver a pantalla completa</string>
 </resources>

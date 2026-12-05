@@ -70,4 +70,5 @@
         <item quantity="many">%1$d comptes n’ont pas pu être lus</item>
         <item quantity="other">%1$d comptes n’ont pas pu être lus</item>
     </plurals>
+    <string name="image_view">Afficher en plein écran</string>
 </resources>

@@ -56,4 +56,5 @@
     <string name="show_tab_description">Lisab TikToki alumisse navigeerimisse, kui plugin on sisse lülitatud</string>
     <string name="more_options">Rohkem valikuid</string>
     <string name="following_failed">Laadimata kontod: %1$d</string>
+    <string name="play_video">Esita video</string>
 </resources>

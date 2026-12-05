@@ -71,4 +71,5 @@
         <item quantity="many">Nie ŭdałosia pračytać %1$d akaŭntaŭ</item>
         <item quantity="other">Nie ŭdałosia pračytać %1$d akaŭnta</item>
     </plurals>
+    <string name="image_view">Hladzieć na ŭvieś ekran</string>
 </resources>

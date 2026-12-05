@@ -69,4 +69,5 @@
         <item quantity="one">1 konto ne legeblis</item>
         <item quantity="other">%1$d kontoj ne legeblis</item>
     </plurals>
+    <string name="image_view">Vidi tutekrane</string>
 </resources>

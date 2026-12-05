@@ -20,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
@@ -42,6 +43,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -196,11 +198,11 @@ private fun PageThumb(illust: PixivIllust, page: Int, current: Boolean, selected
     Box(
         Modifier.aspectRatio(illust.aspectRatio.toFloat().coerceIn(0.7f, 1f)).clip(shape)
             .let { if (current) it.border(2.dp, MaterialTheme.colorScheme.primary, shape) else it }
-            .combinedClickable(onClick = onTap),
+            .then(if (selected != null) Modifier.toggleable(value = selected, role = Role.Checkbox) { onTap() } else Modifier.combinedClickable(onClick = onTap)),
     ) {
-        PixivPicture(illust.thumbUrlAt(page), Modifier.fillMaxSize())
+        PixivPicture(illust.thumbUrlAt(page), Modifier.fillMaxSize(), contentDescription = pluginString(Strings.current_page, page + 1, illust.viewerUrls.size))
         PixivBadge("${page + 1}", modifier = Modifier.align(Alignment.BottomStart).padding(6.dp))
-        if (selected != null) Checkbox(checked = selected, onCheckedChange = { onTap() }, modifier = Modifier.align(Alignment.TopEnd))
+        if (selected != null) Checkbox(checked = selected, onCheckedChange = null, modifier = Modifier.align(Alignment.TopEnd).padding(12.dp))
     }
 }
 

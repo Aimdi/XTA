@@ -71,4 +71,5 @@
         <item quantity="many">%1$d účtu se nepodařilo načíst</item>
         <item quantity="other">%1$d účtů se nepodařilo načíst</item>
     </plurals>
+    <string name="image_view">Zobrazit na celou obrazovku</string>
 </resources>
