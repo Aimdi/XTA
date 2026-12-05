@@ -75,6 +75,7 @@
     <string name="home_alt_microblogging_group_detail">Показувати Mastodon, Bluesky і Threads в одному розділі головного екрана. Вимкніть, щоб знову показувати їх окремо. Дані та налаштування збережуться.</string>
     <string name="home_posts">Твіти</string>
     <string name="home_media">Медіа</string>
+    <string name="home_wall_at_start">Відкривати Медіа під час запуску XTA</string>
     <string name="home_missing_page">Відсутня сторінка</string>
     <string name="home_two_pages_required">Вам потрібно мати щонайменше 2 сторінки головного екрана.</string>
     <string name="home_choose_pages">Вибрати сторінки</string>

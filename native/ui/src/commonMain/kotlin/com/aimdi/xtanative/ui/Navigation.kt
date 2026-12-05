@@ -44,6 +44,7 @@ import androidx.savedstate.read
 import com.aimdi.xtanative.core.session.DeckGroups
 import com.aimdi.xtanative.core.x.model.XLive
 import com.aimdi.xtanative.data.LocalGraph
+import com.aimdi.xtanative.store.settings.WallPrefs
 import com.aimdi.xtanative.ui.antenna.AntennaFeedScreen
 import com.aimdi.xtanative.ui.antenna.AntennasScreen
 import com.aimdi.xtanative.ui.archive.ArchiveScreen
@@ -409,6 +410,14 @@ fun XtaNativeRoot() {
         mutableStateOf(secondary == null && SignInReminder.launch.ask(loaded.accounts.isNotEmpty(), onIntro = start == Routes.INTRO))
     }
     val nav = rememberNavController()
+    // The wall over Home as the app starts, where the reader pinned it there; once, not on a window restored.
+    var wallOpened by rememberSaveable { mutableStateOf(secondary != null || start != Routes.HOME || !prefs[WallPrefs.atStart]) }
+    LaunchedEffect(Unit) {
+        if (!wallOpened) {
+            wallOpened = true
+            nav.push(Routes.WALL)
+        }
+    }
     val links = LocalLinks.current
     val backs = remember { CardBacks() }
     val opening = rememberCoroutineScope()

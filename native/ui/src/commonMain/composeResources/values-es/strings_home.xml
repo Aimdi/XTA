@@ -73,6 +73,7 @@
     <string name="home_alt_microblogging_group_detail">Mostrar Mastodon, Bluesky y Threads en una sola sección de Inicio. Desactiva esta opción para separarlos. Tus datos y ajustes se conservan.</string>
     <string name="home_posts">Publicaciones</string>
     <string name="home_media">Multimedia</string>
+    <string name="home_wall_at_start">Abrir Multimedia al iniciar XTA</string>
     <string name="home_missing_page">Página faltante</string>
     <string name="home_two_pages_required">Necesitas tener al menos 2 páginas en la pantalla de inicio.</string>
     <string name="home_choose_pages">Elegir páginas</string>

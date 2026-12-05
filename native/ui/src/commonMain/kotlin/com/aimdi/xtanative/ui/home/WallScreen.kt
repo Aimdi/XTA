@@ -23,6 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -74,6 +75,7 @@ import com.aimdi.xtanative.ui.feed.WallGrid
 import com.aimdi.xtanative.ui.feed.rememberRunningPlugins
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.home_refresh
+import com.aimdi.xtanative.ui.generated.resources.home_wall_at_start
 import com.aimdi.xtanative.ui.group.GroupFeedBody
 import com.aimdi.xtanative.ui.group.groupFeedViewModel
 import com.aimdi.xtanative.ui.plugins.RefreshesOn
@@ -86,6 +88,7 @@ import com.aimdi.xtanative.ui.saved.mediaTiles
 import com.aimdi.xtanative.ui.search.Paged
 import com.aimdi.xtanative.ui.search.SearchTab
 import com.aimdi.xtanative.ui.search.SearchViewModel
+import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -148,6 +151,13 @@ fun WallScreen(actions: PostActions, onBack: () -> Unit) {
                 title = { Text(label(chosen), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { TopBarBack(onBack) },
                 actions = {
+                    val atStart = loaded?.get(WallPrefs.atStart) == true
+                    val pin = stringResource(Res.string.home_wall_at_start)
+                    IconTip(pin) {
+                        IconToggleButton(checked = atStart, onCheckedChange = { on -> scope.launch { settings.set(WallPrefs.atStart, on) } }) {
+                            Icon(if (atStart) GroupIcons.PushPin else GroupIcons.PushPinOutlined, pin)
+                        }
+                    }
                     IconTip(stringResource(Res.string.home_refresh)) {
                         IconButton(onClick = refresh) { Icon(Icons.Filled.Refresh, stringResource(Res.string.home_refresh)) }
                     }
