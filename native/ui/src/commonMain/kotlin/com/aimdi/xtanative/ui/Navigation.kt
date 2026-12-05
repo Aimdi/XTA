@@ -426,12 +426,6 @@ fun XtaNativeRoot() {
     val nav = rememberNavController()
     // The wall over Home as the app starts, where the reader pinned it there; once, not on a window restored.
     var wallOpened by rememberSaveable { mutableStateOf(secondary != null || start != Routes.HOME || !prefs[WallPrefs.atStart]) }
-    LaunchedEffect(Unit) {
-        if (!wallOpened) {
-            wallOpened = true
-            nav.push(Routes.WALL)
-        }
-    }
     val links = LocalLinks.current
     val backs = remember { CardBacks() }
     val opening = rememberCoroutineScope()
@@ -495,6 +489,12 @@ fun XtaNativeRoot() {
     val screensUp by produceState(false, nav) {
         nav.currentBackStackEntryFlow.first()
         value = true
+    }
+    // Only once the screens are up (the desktop's wide frame sets the graph as it measures, after the first effects),
+    // and before a link handed in at the start, which then opens over it.
+    if (screensUp && !wallOpened) LaunchedEffect(Unit) {
+        wallOpened = true
+        if (nav.currentDestination?.route == Routes.HOME) nav.push(Routes.WALL)
     }
     if (screensUp) BindLinkScreens(linkScreens)
     if (secondary == null) {
