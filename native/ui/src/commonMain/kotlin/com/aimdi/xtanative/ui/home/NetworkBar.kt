@@ -25,15 +25,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.TopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -42,9 +37,9 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aimdi.xtanative.ui.common.CollapsingBar
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.onSecondaryClick
@@ -60,7 +55,6 @@ import com.aimdi.xtanative.ui.plugins.PluginHomeTab
 import com.aimdi.xtanative.ui.plugins.ShellFeedRow
 import com.aimdi.xtanative.ui.plugins.color
 import com.aimdi.xtanative.ui.plugins.pluginAccent
-import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 
 /** The shell's first row: the plugin's avatar, its name and subtitle, its search. */
@@ -102,7 +96,7 @@ internal fun NetworkTopBar(
     val tabs = content?.tabs?.value.orEmpty()
     val rows = ShellRows.of(handed?.feeds, tabs, onBar = sectionsBelow)
     Column(Modifier.background(MaterialTheme.colorScheme.background).windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
-        Collapsing(bar) {
+        CollapsingBar(bar) {
             Column {
                 TitleRow(id, ui, networks, client, unread, calls) {
                     PluginActions(client)
@@ -113,38 +107,6 @@ internal fun NetworkTopBar(
             }
         }
     }
-}
-
-/**
- * [content] drawn whole while [bar] is expanded, and moved up out of sight
- * as the list under it scrolls (the TopAppBar's own enterAlways), so the
- * header's rows hide and return together.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun Collapsing(bar: TopAppBarScrollBehavior, content: @Composable () -> Unit) {
-    val state = bar.state
-    Layout(
-        // Keyed by the state, so a new one (hide on scroll turned on or off) is told the height too.
-        { key(state) { Box(Modifier.onSizeChanged { state.collapsesBy(it.height) }) { content() } } },
-        Modifier.clipToBounds(),
-    ) { measurables, constraints ->
-        val placeable = measurables.single().measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-        val offset = state.heightOffset.roundToInt().coerceIn(-placeable.height, 0)
-        layout(placeable.width, placeable.height + offset) { placeable.place(0, offset) }
-    }
-}
-
-/**
- * Lets the header hide by [height], its measured height, as its rows come
- * and go (a plugin handing its feeds, a pane without them), and keeps what
- * is hidden within that, so a shorter header is not owed scroll it no
- * longer has.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-private fun TopAppBarState.collapsesBy(height: Int) {
-    heightOffsetLimit = -height.toFloat()
-    heightOffset = heightOffset.coerceIn(heightOffsetLimit, 0f)
 }
 
 /** The first row: avatar, centred name and subtitle, the actions. */

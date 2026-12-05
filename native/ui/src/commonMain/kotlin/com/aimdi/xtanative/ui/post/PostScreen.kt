@@ -51,6 +51,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -97,6 +98,8 @@ import com.aimdi.xtanative.ui.common.fullTimeText
 import com.aimdi.xtanative.ui.common.itemMotion
 import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.common.onSecondaryClick
+import com.aimdi.xtanative.ui.common.rememberLiveEdges
+import com.aimdi.xtanative.ui.common.rememberReadingTopBar
 import com.aimdi.xtanative.ui.common.topJump
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
@@ -190,8 +193,11 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
             }
         }
     }
+    // The bar leaves as the thread is read down and comes back as it is scrolled up, as Home's do.
+    val bar = rememberReadingTopBar()
     FindInPage(findBlocks, list, phoneFind) {
     Scaffold(
+        modifier = Modifier.nestedScroll(bar.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             ColumnTopAppBar(
@@ -202,10 +208,16 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
                     phoneFind?.let { FindButton(it) }
                     state.focal?.let { ListenToPost(it, state.replies) }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    scrolledContainerColor = MaterialTheme.colorScheme.background,
+                ),
+                scrollBehavior = bar,
             )
         },
     ) { padding ->
+        // The bar's height changes at every frame of its slide: the thread is measured with it, not composed again.
+        val (top, bottom) = rememberLiveEdges(padding)
         val reveal = remember(vm) { { vm.revealReplies() } }
         val fillScope = rememberCoroutineScope()
         val pollFill = remember(fillScope) { FocalPollFill(fillScope, System.currentTimeMillis()) }
@@ -219,9 +231,9 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
             PullToRefreshBox(
                 isRefreshing = state.loading && state.focal != null,
                 onRefresh = { vm.load(bypassCache = true) },
-                modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
+                modifier = Modifier.fillMaxSize().padding(top),
             ) {
-            WithReadingColumn(PaddingValues(bottom = padding.calculateBottomPadding() + maxOf(48.dp, LocalPostEndRoom.current)), list) { column ->
+            WithReadingColumn(PaddingValues(bottom = bottom.calculateBottomPadding() + maxOf(48.dp, LocalPostEndRoom.current)), list) { column ->
                 LazyColumn(
                     state = list,
                     contentPadding = column,

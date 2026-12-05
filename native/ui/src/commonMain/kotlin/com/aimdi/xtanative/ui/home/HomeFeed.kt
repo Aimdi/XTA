@@ -73,6 +73,7 @@ import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.common.rememberLiveEdges
+import com.aimdi.xtanative.ui.common.rememberHidingTopBar
 import com.aimdi.xtanative.ui.common.rememberScreenReaderOn
 import com.aimdi.xtanative.ui.feed.FeedTrail
 import com.aimdi.xtanative.ui.feed.MediaModes
@@ -231,7 +232,7 @@ private fun ShownTimeline(
 ) {
     val tabs = ui.tabs
     val reader = rememberScreenReaderOn()
-    val bar = if (ui.hideOnScroll && !reader) TopAppBarDefaults.enterAlwaysScrollBehavior() else TopAppBarDefaults.pinnedScrollBehavior()
+    val bar = rememberHidingTopBar(ui.hideOnScroll)
     val current = tabs.getOrNull(timelines.index)
     val desktop = LocalDesktopActions.current != null
     val anyUnread = tabs.any { it !is HomeTab.Group &&  it.key in timelines.unread }
