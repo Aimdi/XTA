@@ -55,6 +55,7 @@ import androidx.compose.material3.VerticalDivider
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -1161,7 +1162,14 @@ internal class DeckDetail {
 private fun DetailView(detail: DeckDetail, actions: PostActions, place: FeedPlace?) {
     val page = detail.pages.lastOrNull() ?: return
     val holder = rememberSaveableStateHolder()
-    holder.SaveableStateProvider("${detail.pages.size}:$page") {
+    val key = "${detail.pages.size}:$page"
+    // A page replaced where it stood (a step along the feed, or one opened where another was gone back from) lets its kept state go.
+    val shownAt = remember { mutableMapOf<Int, String>() }
+    SideEffect {
+        val before = shownAt.put(detail.pages.size, key)
+        if (before != null && before != key) holder.removeState(before)
+    }
+    holder.SaveableStateProvider(key) {
         when (page) {
             is DeckPage.Post -> Box(Modifier.fillMaxSize()) {
                 // The steps float over the replies' end: the list keeps room under its last reply for them.
