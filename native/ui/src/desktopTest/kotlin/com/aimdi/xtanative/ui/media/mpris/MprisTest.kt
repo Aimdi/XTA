@@ -233,8 +233,11 @@ class MprisTest {
             service.bind("video", title = "Someone's words", artist = "someone", binding = AudioSessionBinding(onStop = {}), artUrl = "file:/tmp/a.jpg")
             service.update("video", playing = true, positionMs = 0, durationMs = 10_000)
             service.settle()
-            changed.clear()
+            // settle() only says the binding's signals left the service; the bus hands them to the
+            // client before the Get's answer (both come from the service, in order), so they are
+            // in hand once title() returns, and cleared then rather than arriving after.
             assertEquals(Variant("s", "Someone's words"), title())
+            changed.clear()
             service.plain = plain
             service.settle()
             val metadata = (assertNotNull(changed.poll(3, TimeUnit.SECONDS))["Metadata"] as Variant).value as Map<*, *>
