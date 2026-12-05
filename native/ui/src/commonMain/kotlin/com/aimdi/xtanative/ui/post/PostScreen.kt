@@ -100,6 +100,7 @@ import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.rememberLiveEdges
 import com.aimdi.xtanative.ui.common.rememberReadingTopBar
+import com.aimdi.xtanative.ui.common.showsBarOnFocus
 import com.aimdi.xtanative.ui.common.topJump
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
@@ -201,6 +202,7 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             ColumnTopAppBar(
+                modifier = Modifier.showsBarOnFocus(bar),
                 // A tap on the title goes back to the opened post, as Home's goes back to the top.
                 title = { Text(stringResource(Res.string.post), Modifier.clip(RoundedCornerShape(12.dp)).clickable { titleScope.launch { list.scrollToPost(above, reduced) } }.padding(vertical = 8.dp)) },
                 navigationIcon = { TopBarBack(onBack) },

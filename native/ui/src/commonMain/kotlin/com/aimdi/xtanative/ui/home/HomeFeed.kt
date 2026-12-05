@@ -74,6 +74,7 @@ import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.common.rememberLiveEdges
 import com.aimdi.xtanative.ui.common.rememberHidingTopBar
+import com.aimdi.xtanative.ui.common.showsBarOnFocus
 import com.aimdi.xtanative.ui.common.rememberScreenReaderOn
 import com.aimdi.xtanative.ui.feed.FeedTrail
 import com.aimdi.xtanative.ui.feed.MediaModes
@@ -275,6 +276,8 @@ private fun ShownTimeline(
         barFirst = desktop,
         modifier = Modifier.weight(1f).nestedScroll(reading.connection).nestedScroll(bar.nestedScrollConnection),
         topBar = {
+            // A bar slid away comes back as the keys come into it (Tab from the frame, Shift+Tab out of the timeline).
+            Box(Modifier.showsBarOnFocus(bar), propagateMinConstraints = true) {
             if (current == HomeTab.Following) {
                 FollowingTopBar(following, followingCalls(calls, desktop, refresh), bar)
             } else if (current is HomeTab.Network) {
@@ -303,6 +306,7 @@ private fun ShownTimeline(
                 }
             } else {
                 TimelineTopBar(current, TopBarLook(ui, anyUnread, timelines.unread), networks, routes, refresh, calls, bar, vm::setTopBarPins)
+            }
             }
         },
     ) { padding ->

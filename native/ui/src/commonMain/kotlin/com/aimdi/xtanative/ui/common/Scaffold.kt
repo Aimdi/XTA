@@ -67,11 +67,12 @@ fun Scaffold(
                 containerColor = containerColor,
                 contentColor = contentColor,
                 contentWindowInsets = contentWindowInsets,
-            ) { inner -> ClaimsPageBar(bar.height > 0.dp) { content(remember(inner) { UnderBar(inner, bar) }) } }
+            ) { inner -> ClaimsPageBar(bar.shown) { content(remember(inner) { UnderBar(inner, bar) }) } }
         },
     ) { (top, page), constraints ->
         val placedBar = top.measure(constraints.copy(minWidth = 0, minHeight = 0))
         bar.height = placedBar.height.toDp()
+        if (placedBar.height > 0) bar.shown = true
         val placedPage = page.measure(constraints)
         layout(placedPage.width, placedPage.height) {
             // Placed first for Tab's order, drawn last over the page.
@@ -102,10 +103,17 @@ internal fun ClaimsPageBar(claims: Boolean, content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalPageBarClaimed provides (LocalPageBarClaimed.current || claims), content = content)
 }
 
-/** The height of a [Scaffold]'s bar, as last measured. */
+/**
+ * The height of a [Scaffold]'s bar, as last measured. Read where the page is
+ * measured ([UnderBar]): it changes at every frame of a bar's slide, which
+ * composes nothing again; what is composed reads [shown] alone.
+ */
 @Stable
 internal class BarHeight {
     var height by mutableStateOf(0.dp)
+
+    /** Whether the scaffold has a bar: one measured with a height, still while it has slid away to none. */
+    var shown by mutableStateOf(false)
 }
 
 /**

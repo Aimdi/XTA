@@ -62,6 +62,7 @@ import com.aimdi.xtanative.ui.common.fullTimeText
 import com.aimdi.xtanative.ui.common.pointerOnlyFocus
 import com.aimdi.xtanative.ui.common.rememberLiveEdges
 import com.aimdi.xtanative.ui.common.rememberReadingTopBar
+import com.aimdi.xtanative.ui.common.showsBarOnFocus
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.posts_article_on_x
@@ -195,7 +196,7 @@ fun ArticleScreen(postId: String, actions: PostActions, onBack: () -> Unit) {
         modifier = Modifier.nestedScroll(bar.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            Column(Modifier.background(MaterialTheme.colorScheme.background).windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
+            Column(Modifier.showsBarOnFocus(bar).background(MaterialTheme.colorScheme.background).windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
                 CollapsingBar(bar) {
                     Column {
                         ColumnTopAppBar(

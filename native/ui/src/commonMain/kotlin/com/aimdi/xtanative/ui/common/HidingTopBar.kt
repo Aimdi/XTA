@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.ui.common
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -11,13 +12,16 @@ import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Constraints
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.store.settings.ThemePrefs
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /**
@@ -46,6 +50,32 @@ internal fun rememberReadingTopBar(): TopAppBarScrollBehavior {
     val settings = LocalSettingsStore.current.state.collectAsStateWithLifecycle()
     val hides by remember(settings) { derivedStateOf { settings.value?.get(ThemePrefs.hideNavigationOnScroll) != false } }
     return rememberHidingTopBar(hides)
+}
+
+/**
+ * The bar [bar] moves, back in full as the keyboard's focus comes into it
+ * (what this is on): a control the keys reach (Tab from the desktop frame
+ * onto the page's bar, [pageBar], or Shift+Tab up out of the page) is never
+ * one hidden above the page, clipped to nothing. It slides back, or is there
+ * at once while motion is reduced.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+internal fun Modifier.showsBarOnFocus(bar: TopAppBarScrollBehavior): Modifier {
+    val state = bar.state
+    val reduced = LocalReducedMotion.current
+    val scope = rememberCoroutineScope()
+    val slide = remember { Animatable(0f) }
+    return onFocusChanged { focus ->
+        when {
+            !focus.hasFocus || state.heightOffset == 0f -> Unit
+            reduced -> state.heightOffset = 0f
+            else -> scope.launch {
+                slide.snapTo(state.heightOffset)
+                slide.animateTo(0f) { state.heightOffset = value }
+            }
+        }
+    }
 }
 
 /**
