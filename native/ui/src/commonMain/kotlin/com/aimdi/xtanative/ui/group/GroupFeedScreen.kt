@@ -118,7 +118,7 @@ fun GroupFeedScreen(groupId: String, actions: PostActions, onBack: (() -> Unit)?
         }
     }
     // A post opened from the feed walks on through it, its previous and next post a tap away.
-    val trail = remember(vm) { FeedTrail.of(vm.ui, { it.run.shown.threads }, vm::loadMoreUnseen) }
+    val trail = remember(vm) { FeedTrail.of(vm.ui, { it.run.shown.threads }, vm::loadMoreUnseen, vm::showOnReturn) }
     val trailed = rememberTrailedActions(actions, trail)
     val mediaKeys by MediaModes.keys.collectAsStateWithLifecycle()
     val mediaOnly = shownId in mediaKeys

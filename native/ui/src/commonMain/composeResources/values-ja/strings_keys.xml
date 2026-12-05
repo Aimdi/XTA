@@ -59,6 +59,7 @@
     <string name="keys_post_window">その投稿を新しいウィンドウで開く</string>
     <string name="keys_post_media">その投稿の最初の画像か動画を開く</string>
     <string name="keys_post_translate">その投稿を翻訳、または元に戻す</string>
+    <string name="keys_feed_steps">フィードから開いた投稿で：フィードの前または次の投稿</string>
     <string name="keys_quick_switch">画面、タイムライン、グループ、設定に移動</string>
     <string name="keys_reopen_window">最後に閉じたウィンドウを再び開く</string>
     <string name="keys_command_palette">コマンドパレットを開く</string>

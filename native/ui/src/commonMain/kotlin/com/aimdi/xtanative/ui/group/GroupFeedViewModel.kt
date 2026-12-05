@@ -28,6 +28,7 @@ import com.aimdi.xtanative.store.settings.PostsPrefs
 import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.store.settings.SubscriptionPrefs
 import com.aimdi.xtanative.ui.feed.FeedSources
+import com.aimdi.xtanative.ui.feed.FeedTrail
 import com.aimdi.xtanative.ui.feed.HiddenPosts
 import com.aimdi.xtanative.ui.feed.MixedSources
 import com.aimdi.xtanative.ui.feed.PluginFeeds
@@ -658,6 +659,9 @@ class GroupFeedViewModel(
     }
 
     fun jumped() = run.update { it.copy(jump = null) }
+
+    /** Puts the reader at the thread showing post [id] when the list shows again: the post a walk through the feed from an opened one ended on. */
+    fun showOnReturn(id: String) = run.update { now -> FeedTrail.threadOf(now.shown.threads, id)?.let { now.copy(jump = FeedJump(it, 0, ++jumps)) } ?: now }
 
     fun dismissStale() = run.update { it.copy(stale = null) }
 

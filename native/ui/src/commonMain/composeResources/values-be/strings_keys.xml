@@ -59,6 +59,7 @@
     <string name="keys_post_window">Адкрыць гэты допіс у новым акне</string>
     <string name="keys_post_media">Адкрыць першы здымак або відэа гэтага допісу</string>
     <string name="keys_post_translate">Перакласці гэты допіс або паказаць арыгінал</string>
+    <string name="keys_feed_steps">На допісе, адкрытым са стужкі: папярэдні або наступны допіс стужкі</string>
     <string name="keys_quick_switch">Перайсці да экрана, стужкі, групы або налады</string>
     <string name="keys_reopen_window">Зноў адкрыць апошняе закрытае акно</string>
     <string name="keys_command_palette">Адкрыць палітру каманд</string>

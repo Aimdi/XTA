@@ -59,6 +59,7 @@
     <string name="keys_post_window">Abrir esse post em nova janela</string>
     <string name="keys_post_media">Abrir a primeira imagem ou vídeo desse post</string>
     <string name="keys_post_translate">Traduzir esse post ou mostrar o original</string>
+    <string name="keys_feed_steps">Em um post aberto a partir de um feed: o post anterior ou seguinte do feed</string>
     <string name="keys_quick_switch">Ir para uma tela, linha do tempo, grupo ou configuração</string>
     <string name="keys_reopen_window">Reabrir a última janela fechada</string>
     <string name="keys_command_palette">Abrir paleta de comandos</string>

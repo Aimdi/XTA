@@ -59,6 +59,7 @@
     <string name="keys_post_window">Otevřít příspěvek v novém okně</string>
     <string name="keys_post_media">Otevřít první obrázek nebo video příspěvku</string>
     <string name="keys_post_translate">Přeložit příspěvek, nebo zobrazit původní</string>
+    <string name="keys_feed_steps">U příspěvku otevřeného z kanálu: předchozí nebo další příspěvek kanálu</string>
     <string name="keys_quick_switch">Přejít na obrazovku, časovou osu, skupinu nebo nastavení</string>
     <string name="keys_reopen_window">Znovu otevřít naposledy zavřené okno</string>
     <string name="keys_command_palette">Otevřít paletu příkazů</string>

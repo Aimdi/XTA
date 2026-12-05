@@ -75,6 +75,29 @@ class FeedTrailsTest {
     }
 
     @Test
+    fun theFeedGoesBackToTheThreadAStepEndedOn() {
+        val threads = listOf(
+            thread(post("1")),
+            thread(post("2"), post("3")),
+            thread(post("r", reposted = post("4"))),
+        )
+        assertEquals(0, FeedTrail.threadOf(threads, "1"))
+        assertEquals(1, FeedTrail.threadOf(threads, "2"), "a conversation's first post is in its thread")
+        assertEquals(1, FeedTrail.threadOf(threads, "3"))
+        assertEquals(2, FeedTrail.threadOf(threads, "4"), "a repost is found as the post reposted, as a tap opens it")
+        assertNull(FeedTrail.threadOf(threads, "r"))
+        assertNull(FeedTrail.threadOf(threads, "9"), "a post refreshed away leaves the feed where it is")
+    }
+
+    @Test
+    fun aTrailTellsItsFeedWhereAStepLanded() {
+        val landed = mutableListOf<String>()
+        val trail = FeedTrail.of(MutableStateFlow(listOf(thread(post("1")))), { it }, loadMore = {}, reached = landed::add)
+        trail.reached("1")
+        assertEquals(listOf("1"), landed)
+    }
+
+    @Test
     fun aTrailIsFoundByItsKeyUntilItIsLetGo() {
         val trail = FeedTrail(MutableStateFlow(emptyList()), { emptyList() })
         val key = FeedTrails.put(trail)

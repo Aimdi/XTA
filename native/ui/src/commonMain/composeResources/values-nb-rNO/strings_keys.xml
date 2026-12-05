@@ -59,6 +59,7 @@
     <string name="keys_post_window">Åpne det innlegget i nytt vindu</string>
     <string name="keys_post_media">Åpne det første bildet eller videoen i det innlegget</string>
     <string name="keys_post_translate">Oversett det innlegget, eller vis originalen</string>
+    <string name="keys_feed_steps">I et innlegg åpnet fra en strøm: forrige eller neste innlegg i strømmen</string>
     <string name="keys_quick_switch">Gå til en skjerm, tidslinje, gruppe eller innstilling</string>
     <string name="keys_reopen_window">Åpne det sist lukkede vinduet igjen</string>
     <string name="keys_command_palette">Åpne kommandopalett</string>

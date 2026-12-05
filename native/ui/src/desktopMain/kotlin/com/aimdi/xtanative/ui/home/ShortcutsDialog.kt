@@ -1,24 +1,15 @@
 package com.aimdi.xtanative.ui.home
 
 import androidx.compose.foundation.background
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
-import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.text.style.TextAlign
-import com.aimdi.xtanative.ui.common.SearchField
-import com.aimdi.xtanative.ui.generated.resources.settings_no_results
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -31,31 +22,41 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.ColumnScrollbar
+import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.close
+import com.aimdi.xtanative.ui.generated.resources.history_title
 import com.aimdi.xtanative.ui.generated.resources.home_mark_all_read
 import com.aimdi.xtanative.ui.generated.resources.keys_alt
 import com.aimdi.xtanative.ui.generated.resources.keys_back
 import com.aimdi.xtanative.ui.generated.resources.keys_columns
+import com.aimdi.xtanative.ui.generated.resources.keys_command_palette
 import com.aimdi.xtanative.ui.generated.resources.keys_ctrl
 import com.aimdi.xtanative.ui.generated.resources.keys_delete
 import com.aimdi.xtanative.ui.generated.resources.keys_end
 import com.aimdi.xtanative.ui.generated.resources.keys_esc
+import com.aimdi.xtanative.ui.generated.resources.keys_feed_steps
 import com.aimdi.xtanative.ui.generated.resources.keys_find_in_page
 import com.aimdi.xtanative.ui.generated.resources.keys_find_match
 import com.aimdi.xtanative.ui.generated.resources.keys_forward
 import com.aimdi.xtanative.ui.generated.resources.keys_full_screen
 import com.aimdi.xtanative.ui.generated.resources.keys_go_home
-import com.aimdi.xtanative.ui.generated.resources.history_title
 import com.aimdi.xtanative.ui.generated.resources.keys_help
 import com.aimdi.xtanative.ui.generated.resources.keys_home
 import com.aimdi.xtanative.ui.generated.resources.keys_interface_size
@@ -71,8 +72,8 @@ import com.aimdi.xtanative.ui.generated.resources.keys_page_up
 import com.aimdi.xtanative.ui.generated.resources.keys_pages
 import com.aimdi.xtanative.ui.generated.resources.keys_photo_move
 import com.aimdi.xtanative.ui.generated.resources.keys_photo_zoom
-import com.aimdi.xtanative.ui.generated.resources.keys_post_like
 import com.aimdi.xtanative.ui.generated.resources.keys_post_author
+import com.aimdi.xtanative.ui.generated.resources.keys_post_like
 import com.aimdi.xtanative.ui.generated.resources.keys_post_link
 import com.aimdi.xtanative.ui.generated.resources.keys_post_media
 import com.aimdi.xtanative.ui.generated.resources.keys_post_menu
@@ -80,7 +81,6 @@ import com.aimdi.xtanative.ui.generated.resources.keys_post_open
 import com.aimdi.xtanative.ui.generated.resources.keys_post_save
 import com.aimdi.xtanative.ui.generated.resources.keys_post_translate
 import com.aimdi.xtanative.ui.generated.resources.keys_post_window
-import com.aimdi.xtanative.ui.generated.resources.keys_command_palette
 import com.aimdi.xtanative.ui.generated.resources.keys_quick_switch
 import com.aimdi.xtanative.ui.generated.resources.keys_quit
 import com.aimdi.xtanative.ui.generated.resources.keys_recent_searches
@@ -110,6 +110,7 @@ import com.aimdi.xtanative.ui.generated.resources.search
 import com.aimdi.xtanative.ui.generated.resources.settings_accessibility
 import com.aimdi.xtanative.ui.generated.resources.settings_general
 import com.aimdi.xtanative.ui.generated.resources.settings_media
+import com.aimdi.xtanative.ui.generated.resources.settings_no_results
 import com.aimdi.xtanative.ui.generated.resources.settings_posts
 import com.aimdi.xtanative.ui.generated.resources.settings_saved
 import com.aimdi.xtanative.ui.generated.resources.settings_title
@@ -181,6 +182,7 @@ object DesktopShortcuts {
             Res.string.settings_posts,
             listOf(
                 Shortcut(Res.string.keys_next_post, listOf(listOf(sign("J")), listOf(sign("K")))),
+                Shortcut(Res.string.keys_feed_steps, listOf(listOf(sign("←")), listOf(sign("→")))),
                 Shortcut(Res.string.home_mark_all_read, listOf(listOf(shift, KeyCap.Named(Res.string.keys_esc)))),
                 Shortcut(Res.string.keys_post_open, listOf(listOf(sign("↵")), listOf(sign("O")))),
                 Shortcut(Res.string.keys_post_window, listOf(listOf(shift, sign("↵")), listOf(ctrl, sign("↵")))),

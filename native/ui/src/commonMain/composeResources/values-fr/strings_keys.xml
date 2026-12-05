@@ -59,6 +59,7 @@
     <string name="keys_post_window">Ouvrir cette publication dans une nouvelle fenêtre</string>
     <string name="keys_post_media">Ouvrir la première image ou vidéo de cette publication</string>
     <string name="keys_post_translate">Traduire cette publication ou afficher l'original</string>
+    <string name="keys_feed_steps">Sur une publication ouverte depuis un fil : la publication précédente ou suivante du fil</string>
     <string name="keys_quick_switch">Aller à un écran, un fil, un groupe ou un réglage</string>
     <string name="keys_reopen_window">Rouvrir la dernière fenêtre fermée</string>
     <string name="keys_command_palette">Ouvrir la palette de commandes</string>

@@ -59,6 +59,7 @@
     <string name="keys_post_window">O gönderiyi yeni pencerede aç</string>
     <string name="keys_post_media">O gönderinin ilk resmini veya videosunu aç</string>
     <string name="keys_post_translate">O gönderiyi çevir veya özgününü göster</string>
+    <string name="keys_feed_steps">Bir akıştan açılan gönderide: akıştaki önceki veya sonraki gönderi</string>
     <string name="keys_quick_switch">Bir ekrana, zaman akışına, gruba veya ayara git</string>
     <string name="keys_reopen_window">Son kapatılan pencereyi yeniden aç</string>
     <string name="keys_command_palette">Komut paletini aç</string>

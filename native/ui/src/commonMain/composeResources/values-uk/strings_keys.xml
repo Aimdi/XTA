@@ -59,6 +59,7 @@
     <string name="keys_post_window">Відкрити цей допис у новому вікні</string>
     <string name="keys_post_media">Відкрити перше фото або відео цього допису</string>
     <string name="keys_post_translate">Перекласти цей допис або показати оригінал</string>
+    <string name="keys_feed_steps">У дописі, відкритому зі стрічки: попередній або наступний допис стрічки</string>
     <string name="keys_quick_switch">Перейти до екрана, стрічки, групи чи налаштування</string>
     <string name="keys_reopen_window">Знову відкрити останнє закрите вікно</string>
     <string name="keys_command_palette">Відкрити палітру команд</string>

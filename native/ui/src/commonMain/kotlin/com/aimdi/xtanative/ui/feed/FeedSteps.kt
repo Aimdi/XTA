@@ -89,7 +89,7 @@ internal fun rememberFeedPlace(trail: FeedTrail, id: String): FeedPlace? {
 @Composable
 internal fun FeedStepButtons(place: FeedPlace, onStep: (String) -> Unit, modifier: Modifier = Modifier) {
     val reduced = LocalReducedMotion.current
-    Column(modifier.navigationBarsPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.navigationBarsPadding().padding(STEP_EDGE), verticalArrangement = Arrangement.spacedBy(STEP_GAP)) {
         StepButton(place.previous, Icons.Filled.KeyboardArrowUp, stringResource(Res.string.posts_feed_previous), reduced, onStep)
         StepButton(place.next, Icons.Filled.KeyboardArrowDown, stringResource(Res.string.posts_feed_next), reduced, onStep)
     }
@@ -112,3 +112,12 @@ private fun StepButton(to: String?, icon: ImageVector, label: String, reduced: B
 
 /** A step button's place: the small button and the touch target round it. */
 private val STEP_SLOT = 48.dp
+
+/** Between the two step buttons. */
+private val STEP_GAP = 8.dp
+
+/** Round the step buttons, to the screen's edges. */
+private val STEP_EDGE = 16.dp
+
+/** How tall [FeedStepButtons] stand over the system's bars: the room the post's list keeps under its last reply. */
+internal val FEED_STEPS_HEIGHT = STEP_EDGE + STEP_SLOT + STEP_GAP + STEP_SLOT + STEP_EDGE

@@ -15,6 +15,7 @@ import com.aimdi.xtanative.data.AppGraph
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.store.settings.AccountPrefs
 import com.aimdi.xtanative.store.settings.PostsPrefs
+import com.aimdi.xtanative.ui.feed.FeedTrail
 import com.aimdi.xtanative.ui.group.GroupFeedPaging
 import com.aimdi.xtanative.ui.group.ReadMarks
 import kotlinx.coroutines.CancellationException
@@ -295,6 +296,9 @@ class ForYouViewModel(
     }
 
     fun jumped() = state.update { it.copy(jump = null) }
+
+    /** Puts the reader at the thread showing post [id] when the list shows again: the post a walk through the timeline from an opened one ended on. */
+    fun showOnReturn(id: String) = state.update { now -> FeedTrail.threadOf(now.threads, id)?.let { now.copy(jump = it) } ?: now }
 
     fun dismissNotice() = state.update { it.copy(notice = null) }
 

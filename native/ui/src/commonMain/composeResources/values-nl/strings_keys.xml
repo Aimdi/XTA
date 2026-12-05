@@ -59,6 +59,7 @@
     <string name="keys_post_window">Die post in een nieuw venster openen</string>
     <string name="keys_post_media">De eerste afbeelding of video van die post openen</string>
     <string name="keys_post_translate">Die post vertalen, of het origineel tonen</string>
+    <string name="keys_feed_steps">Bij een post geopend vanuit een feed: de vorige of volgende post van de feed</string>
     <string name="keys_quick_switch">Naar een scherm, tijdlijn, groep of instelling gaan</string>
     <string name="keys_reopen_window">Het laatst gesloten venster opnieuw openen</string>
     <string name="keys_command_palette">Opdrachtenpalet openen</string>

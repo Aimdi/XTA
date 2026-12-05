@@ -59,6 +59,7 @@
     <string name="keys_post_window">उस पोस्ट को नई विंडो में खोलें</string>
     <string name="keys_post_media">उस पोस्ट की पहली तस्वीर या वीडियो खोलें</string>
     <string name="keys_post_translate">उस पोस्ट का अनुवाद करें या मूल दिखाएँ</string>
+    <string name="keys_feed_steps">फ़ीड से खोली गई पोस्ट पर: फ़ीड की पिछली या अगली पोस्ट</string>
     <string name="keys_quick_switch">किसी स्क्रीन, टाइमलाइन, समूह या सेटिंग पर जाएँ</string>
     <string name="keys_reopen_window">पिछली बंद की गई विंडो फिर से खोलें</string>
     <string name="keys_command_palette">कमांड पैलेट खोलें</string>

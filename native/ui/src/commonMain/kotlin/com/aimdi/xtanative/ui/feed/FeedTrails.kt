@@ -11,10 +11,17 @@ import kotlinx.coroutines.flow.map
  * The posts of a home feed in the order it shows them, handed to a post
  * opened from it so the reader can walk on to the post before or after it
  * without going back (Folo's previous and next): [ids] as they grow, [now]
- * as they are at once, and [loadMore], the feed's next page, which the
- * opened post asks for as the reader nears the last one.
+ * as they are at once, [loadMore], the feed's next page, which the
+ * opened post asks for as the reader nears the last one, and [reached],
+ * told each post a step lands on, so the feed shows the last of them when
+ * the reader goes back to it.
  */
-class FeedTrail(val ids: Flow<List<String>>, private val now: () -> List<String>, val loadMore: () -> Unit = {}) {
+class FeedTrail(
+    val ids: Flow<List<String>>,
+    private val now: () -> List<String>,
+    val loadMore: () -> Unit = {},
+    val reached: (String) -> Unit = {},
+) {
     /** The posts as the feed shows them now. */
     fun ids(): List<String> = now()
 
@@ -25,9 +32,12 @@ class FeedTrail(val ids: Flow<List<String>>, private val now: () -> List<String>
         /** How many posts from the last one the opened post asks the feed for more. */
         const val FETCH_AHEAD = 3
 
-        /** The trail of a feed whose [state] shows [threads], and whose next page [loadMore] reads. */
-        fun <T> of(state: StateFlow<T>, threads: (T) -> List<XThread>, loadMore: () -> Unit): FeedTrail =
-            FeedTrail(state.map { idsOf(threads(it)) }.distinctUntilChanged(), { idsOf(threads(state.value)) }, loadMore)
+        /**
+         * The trail of a feed whose [state] shows [threads], whose next page
+         * [loadMore] reads, and which [reached] tells where a step landed.
+         */
+        fun <T> of(state: StateFlow<T>, threads: (T) -> List<XThread>, loadMore: () -> Unit, reached: (String) -> Unit = {}): FeedTrail =
+            FeedTrail(state.map { idsOf(threads(it)) }.distinctUntilChanged(), { idsOf(threads(state.value)) }, loadMore, reached)
 
         /**
          * Every post the feed's [threads] show, as a tap opens it (a repost
@@ -35,6 +45,10 @@ class FeedTrail(val ids: Flow<List<String>>, private val now: () -> List<String>
          * are the reader's steps as much as its last one.
          */
         fun idsOf(threads: List<XThread>): List<String> = threads.flatMap { thread -> thread.posts.map { it.shown.id } }.distinct()
+
+        /** The place among [threads] of the one that shows post [id] as a tap opens it; null when none does. */
+        fun threadOf(threads: List<XThread>, id: String): Int? =
+            threads.indexOfFirst { thread -> thread.posts.any { it.shown.id == id } }.takeIf { it >= 0 }
 
         /** Where [id] stands among [ids]; null when the feed no longer shows it (refreshed away). */
         fun placeOf(ids: List<String>, id: String): FeedPlace? {

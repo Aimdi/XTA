@@ -32,6 +32,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
@@ -67,6 +68,7 @@ import com.aimdi.xtanative.ui.common.ProblemActions
 import com.aimdi.xtanative.ui.community.CommunityMembersScreen
 import com.aimdi.xtanative.ui.community.CommunityScreen
 import com.aimdi.xtanative.ui.downloads.DownloadsScreen
+import com.aimdi.xtanative.ui.feed.FEED_STEPS_HEIGHT
 import com.aimdi.xtanative.ui.feed.FeedStepButtons
 import com.aimdi.xtanative.ui.feed.FeedTrail
 import com.aimdi.xtanative.ui.feed.FeedTrails
@@ -133,6 +135,7 @@ import com.aimdi.xtanative.ui.pluginstore.PluginCards
 import com.aimdi.xtanative.ui.pluginstore.PluginRoutes
 import com.aimdi.xtanative.ui.pluginstore.PluginSheetHost
 import com.aimdi.xtanative.ui.pluginstore.pluginScreens
+import com.aimdi.xtanative.ui.post.LocalPostEndRoom
 import com.aimdi.xtanative.ui.post.LocalWindowOpens
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.PostScreen
@@ -759,11 +762,14 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
             // A key steps on each press; the buttons' steps share one name, so a double-tap takes one step, not two.
             val step = { to: String, opening: String? ->
                 val route = Routes.post(to, from = from)
-                all.backs.handOver(entry.id) { nav.swap(entry, route, opening ?: route) }
+                all.backs.handOver(entry.id) { nav.swap(entry, route, opening ?: route).also { if (it) trail?.reached(to) } }
             }
             SwipeBackCard(all.backs.claim(entry), canLeave, leave = { nav.popIfOn(entry) }, readsOpen = true, turn = { by -> place?.step(by)?.let { step(it, null) } }) { back ->
                 Box(Modifier.fillMaxSize()) {
-                    PostScreen(id, actions, onBack = closeWindow ?: back, startMedia = entry.arguments?.read { getIntOrNull("media") } ?: 0)
+                    // The steps float over the replies' end: the list keeps room under its last reply for them.
+                    CompositionLocalProvider(LocalPostEndRoom provides if (place != null) FEED_STEPS_HEIGHT else 0.dp) {
+                        PostScreen(id, actions, onBack = closeWindow ?: back, startMedia = entry.arguments?.read { getIntOrNull("media") } ?: 0)
+                    }
                     if (place != null) FeedStepButtons(place, { to -> step(to, "feed-step") }, Modifier.align(Alignment.BottomEnd))
                 }
             }

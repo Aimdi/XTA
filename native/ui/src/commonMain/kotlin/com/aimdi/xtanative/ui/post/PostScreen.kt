@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -132,6 +133,14 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
+ * The height of what floats over an opened post's bottom end, above the
+ * system's bars (a feed's previous and next post), kept clear under its
+ * last reply so that reply can be scrolled out from under it; none where
+ * nothing floats there.
+ */
+internal val LocalPostEndRoom = staticCompositionLocalOf { 0.dp }
+
+/**
  * An opened post (status.dart): what it answers, the post drawn as X draws
  * an opened one, its replies in the order the reader chose (nested when
  * "threaded replies" is on), and where they end, X's "Show additional
@@ -212,7 +221,7 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
                 onRefresh = { vm.load(bypassCache = true) },
                 modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
             ) {
-            WithReadingColumn(PaddingValues(bottom = padding.calculateBottomPadding() + 48.dp), list) { column ->
+            WithReadingColumn(PaddingValues(bottom = padding.calculateBottomPadding() + maxOf(48.dp, LocalPostEndRoom.current)), list) { column ->
                 LazyColumn(
                     state = list,
                     contentPadding = column,
