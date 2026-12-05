@@ -61,6 +61,165 @@ APK); if `native/tool/uicheck.sh` exists on your base, it compiles all of
 `:ui` here, so use it. Without it, keep to the Compose APIs the existing
 screens already use.
 
+## What every screen shares
+
+Conventions the screens follow so that one behaves as the others do. Use
+these pieces rather than writing your own. They are `:ui`'s own, none of
+them plugin API: a plugin keeps its own copy (`PLUGINS.md`).
+
+### Opening a screen
+
+Push routes with `NavHostController.push(route)` (`ui/chrome/NavRepeats.kt`),
+not `navigate`: the second tap of a double-tap lands on the screen below
+while the new one slides in, and `push` lets it go rather than stacking the
+same screen twice. A route that differs each time the same screen opens (one
+naming a gallery by a new key) uses `push(opening) { route }`, so the guard
+knows it by `opening`.
+
+### Back to the top when a place is tapped again
+
+A place picked again while it is shown (Home's bar, a tab, a chip, a
+screen's row in the desktop's wide frame) takes its list back to the top;
+already there, the screen may do something else (Discover's search takes the
+focus). The ask comes down as `LocalBarRetap` (`ui/home/BarRetaps.kt`), a
+count that only grows. Home gives each page of its bar its own count, the
+wide frame gives each screen of its own (`FrameRetapped` in
+`Navigation.kt`), and the Deck gives each column its own.
+
+- One list: `val list = rememberRetappedList()`. A list state you make
+  yourself: `RetapsToTop(list, atTop = { … })`. A grid or a pager:
+  `ScrollsToTop(LocalBarRetap.current) { … }` (`ui.plugins`), jumping
+  rather than animating while `LocalReducedMotion` is on.
+- Tabs of your own: count the shown tab picked again, and wrap each tab's
+  page in `TabRetaps(count) { … }`. It adds that count to the bar's, so the
+  lists in the page follow both without knowing which.
+- **One count per tab or page, in `rememberSaveable`** (a `List<Int>` by
+  tab, as Subscriptions keeps, or a `Map` by id with `RetapCounts.tapped`
+  and `RetapCounts.saver`, as Home and the frame keep). `ScrollsToTop` saves
+  the last count it answered and acts only once the count grows past it. A
+  count shared by two pages makes the one kept off screen jump to its top
+  when it comes back; a count not saved starts again at 0 when Android
+  recreates the screen, and re-taps then do nothing until it passes the old
+  one.
+- Count only a pick of the place already shown; picking another just
+  shows it.
+
+### A feed's previous and next post
+
+A post opened from a home feed (Following, For you, a group's feed, and
+those columns in the Deck) walks on to the feed's previous and next post:
+two small buttons at its bottom end, ← and → on the desktop. The pieces are
+in `ui/feed/FeedTrails.kt` and `FeedSteps.kt`; a new feed screen wires two
+lines, the rest is done.
+
+- The feed makes its trail from its view model:
+  `remember(vm) { FeedTrail.of(vm.ui, { it.threads }, vm::loadMoreUnseen, vm::showOnReturn) }`.
+  `loadMore` must read the next page at once (the feed's own list is out of
+  sight, so a load that waits until the list is seen never comes);
+  `reached`, told where each step landed, sets the feed's one-time jump so
+  that, back on the feed, it shows that post's thread (`FeedTrail.threadOf`).
+- The feed hands `rememberTrailedActions(actions, trail)` to its rows in
+  place of `actions`. Only its own posts (`trail.holds`) open on the trail;
+  a quote, what a post answers and the rest open as before. `PostActions` is
+  plugin contract, so the trail goes through `LocalFeedTrailOpener` rather
+  than a new member.
+- `LocalFeedTrailOpener` is provided by the root (the post's route gets
+  `from = FeedTrails.put(trail)`: a key tagged with the app's run, the last
+  eight kept, so a route restored after a restart opens without the
+  buttons) and by the Deck around its columns (the post opens in its
+  detail). Where it is null, nothing changes: a window opened on a post, a
+  column of media.
+- On the post, `rememberFeedPlace(trail, id)` gives its `FeedPlace` (null
+  once the feed no longer shows it) and asks for the next page within
+  `FeedTrail.FETCH_AHEAD` of the end; `FeedStepButtons` draws the buttons.
+  While they show, the route provides `LocalPostEndRoom` (`FEED_STEPS_HEIGHT`)
+  and `PostScreen` keeps that room under its last reply. Something new that
+  floats over a post's end adds its height there.
+- A step replaces the card rather than going over it, so back still leads
+  to the feed: `backs.handOver(entry.id) { nav.swap(entry, route, opening) }`.
+  `swap` replaces only while the entry is on top; `CardBacks.handOver` gives
+  the new card the picture of the page behind the old one. The two buttons
+  pass one shared `opening` name, so the second tap of a double-tap, landing
+  on the card just come where the same button stands, takes no second step;
+  the keys pass none and step on each press. Tell `trail.reached(to)` only
+  when `swap` answered true.
+
+### Menus a screen reader can follow
+
+A menu shows its choice by a check or bold text, which a screen reader does
+not hear (`ui/common/MenuChoices.kt`). A row of a single-choice menu (a
+sort, a width, a source) takes `Modifier.menuChoice(chosen)`: selected, with
+a radio button's role, or `role = null` for a row that moves somewhere
+rather than sets a choice. A row that switches something on or off takes
+`Modifier.menuToggle(on)`, a check box's state. Draw the check itself with
+no description, since the row says it.
+
+### A top bar that hides on scroll
+
+A reading screen's bar leaves as the page is read down and comes back as it
+is scrolled up, following Theme's "hide navigation on scroll"
+(`ui/common/HidingTopBar.kt`): `val bar = rememberReadingTopBar()` (Home
+passes its own setting to `rememberHidingTopBar`), then
+`Scaffold(Modifier.nestedScroll(bar.nestedScrollConnection))` and
+`scrollBehavior = bar` on the `TopAppBar`. It stays put while a screen reader
+is on and settles at once while motion is reduced, so do not make a scroll
+behaviour of your own. A header of more than one row (the article's bar with
+the readers' line under it) goes in `CollapsingBar(bar) { … }`, so its rows
+hide together; let the page under it follow the bar's height at measure time
+(`rememberLiveEdges`), not by composing again every frame.
+
+### Fields that filter as typed
+
+A field that filters a list as it is typed, with nothing to send (History's
+search, the mute list's, a sheet's), takes
+`keyboardOptions = FilterKeys.options` and
+`keyboardActions = FilterKeys.actions()` (`ui/common/FilterKeys.kt`): names
+and handles are not autocorrected, and the keyboard's Search key puts the
+keyboard away. A field that sends (Search's) keeps its own action.
+
+### The Media wall
+
+`ui/home/WallScreen.kt` (`Routes.WALL`), Folo's pictures view: the reader's
+sources down the side (`WallSources.of`: Following, the groups, plugins with
+a feed, the searches followed, the antennas, Saved's folders), or a row of
+chips over a pager of them under 600 dp (`WallLayout.narrow`), and the one
+chosen as cards (`ui/feed/WallGrid.kt`: `WallGrid` for X's threads,
+`KeptWall` for Saved's, `PluginWall` for a plugin's feed).
+
+- A feed becomes a wall by being drawn under `LocalMediaWall provides true`:
+  its media rows draw a `WallGrid` there. Following's and a group's wall is
+  `GroupFeedBody(…, mediaOnly = true, keepsPlace = false)`: its list is never
+  on view, so it must leave Home's kept place in the feed alone. A new
+  source is a `DeckColumn` case in `WallSources.of` and in `WallBody`, with
+  a `viewModel(key = …)` of its own.
+- Each source keeps its own place (a `SaveableStateProvider` by its id) and
+  its own refresh and back-to-top counts (`WallCounts`, saved), handed down
+  as `RefreshesOn(reads)` and `LocalWallToTop`, for the reason the re-tap
+  counts above are kept apart. The source shown picked again goes back to
+  its top; ← and → and the digits pick sources.
+- It waits for the settings (a skeleton while they are null) before choosing
+  a source, or it would open on Following for a frame and start reading it;
+  a pick shows at once, before the settings file has it back.
+- `WallPrefs` (`:store`'s `AppPrefs.kt`, XTA Native's own, outside
+  `XtaPrefs`): `source`, the one last chosen, and `atStart`, the pin in the
+  wall's bar, which opens it over Home as the app starts (`wallOpened` in
+  `Navigation.kt`): once a launch, in the main window, not over the intro,
+  and only once the screens are up (the wide frame sets the navigation's
+  graph as it measures), so a link handed in at the start lands over it.
+
+### Screens inside the Deck's detail
+
+The Deck's detail column (`DeckDetail` and `DetailView` in
+`ui/home/DeckScreen.kt`) shows posts and profiles inside the Deck's own
+back-stack entry, where a `viewModel()` would live until the Deck closes.
+So each page gets its own `ViewModelStoreOwner` (provided as
+`LocalViewModelStoreOwner`) and its own saveable-state key; a page replaced
+where it stood (a step along a feed, `DeckDetail.step`) or gone back from
+has its state removed and its view models cleared (`DetailPages.gone`), and
+all of them go when the detail does. A screen shown there needs nothing
+special. Another pane that shows whole screens in place, rather than through
+the navigation, needs owners the same way.
+
 ## Text
 
 No text the reader sees is written in Kotlin. Each area keeps its own

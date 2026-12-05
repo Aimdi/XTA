@@ -165,6 +165,18 @@ so it can one day stand in a module of its own. `tool/plugin_api_reach.py
 --check` fails when it reaches the graph again, and `--why File.kt` names the
 chain to cut; CI's desktop job runs it.
 
+The conventions the app's own screens share (`SCREENS.md`: `FilterKeys`,
+`menuChoice` and `menuToggle`, the hiding top bar, the re-tap counts,
+a feed's previous and next post, the Undo at the foot of a screen) are not
+on that list, and most are `internal` to `:ui`, so a plugin cannot reach
+them. A plugin that wants the same behaviour keeps a small copy of its own
+instead, as Threads keeps `ThreadsFilterKeys` and RSS and Stocks offer their
+own Undo (`offerUndo` on a `SnackbarHostState`, the restore a pure function
+tested in `desktopTest`: `RssFeeds.refollowed`, `WatchlistRows.restored`).
+What the API does give it: going back to the top and reading again through
+its `PluginFrame` (`toTop` with `ScrollsToTop`, `refresh` with
+`RefreshesOn`), and `LocalReducedMotion`.
+
 The app loads the versions from `OLDEST_PLUGIN_API` (2) to its own, so a
 plugin built before keeps working until its update comes, for as long as what
 it uses is still here: CI's desktop job checks the plugins published in
