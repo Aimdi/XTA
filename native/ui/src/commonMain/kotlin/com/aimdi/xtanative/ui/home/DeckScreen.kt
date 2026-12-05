@@ -114,6 +114,13 @@ import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.common.rememberSheetState
+import com.aimdi.xtanative.ui.feed.FEED_STEPS_HEIGHT
+import com.aimdi.xtanative.ui.feed.FeedPlace
+import com.aimdi.xtanative.ui.feed.FeedStepButtons
+import com.aimdi.xtanative.ui.feed.FeedTrail
+import com.aimdi.xtanative.ui.feed.LocalFeedTrailOpener
+import com.aimdi.xtanative.ui.feed.rememberFeedPlace
+import com.aimdi.xtanative.ui.feed.rememberTrailedActions
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.cancel
@@ -151,6 +158,7 @@ import com.aimdi.xtanative.ui.generated.resources.search
 import com.aimdi.xtanative.ui.generated.resources.settings_delete
 import com.aimdi.xtanative.ui.generated.resources.settings_save
 import com.aimdi.xtanative.ui.group.GroupFeedBody
+import com.aimdi.xtanative.ui.group.ShapedFeed
 import com.aimdi.xtanative.ui.group.groupFeedViewModel
 import com.aimdi.xtanative.ui.plugins.LocalPluginClientBar
 import com.aimdi.xtanative.ui.plugins.PluginActions
@@ -159,6 +167,7 @@ import com.aimdi.xtanative.ui.plugins.RefreshesOn
 import com.aimdi.xtanative.ui.plugins.ShellFeedRow
 import com.aimdi.xtanative.ui.plugins.pluginAccent
 import com.aimdi.xtanative.ui.post.LocalMenuRowMetrics
+import com.aimdi.xtanative.ui.post.LocalPostEndRoom
 import com.aimdi.xtanative.ui.post.MenuRowMetrics
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.PostScreen
@@ -191,10 +200,12 @@ private const val DETAIL_MIN_WIDTH = 420
  * tapped, reads again on its own, and moves or leaves from its menu; Add
  * column offers what is not on the deck yet. A post or a profile opened from
  * a column opens beside them ([DeckDetail]), the columns staying as they
- * were. The desktop's F5 and Ctrl+R read every column again; Escape closes
- * what the detail column shows, one page at a time, and meanwhile the
- * reading keys move the page it shows, Ctrl+← and Ctrl+→ choosing it or a
- * column.
+ * were; one opened from a timeline's feed (Following, For you, a group)
+ * steps on to the feed's previous and next post in its place, by its
+ * buttons or ← and → while the detail is read. The desktop's F5 and Ctrl+R
+ * read every column again; Escape closes what the detail column shows, one
+ * page at a time, and meanwhile the reading keys move the page it shows,
+ * Ctrl+← and Ctrl+→ choosing it or a column.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -245,12 +256,21 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
     val openAdd: (SwitcherButton) -> Unit = { button -> addAnchor.claim(button); adding = true }
     // Ctrl+N adds a column, as the bar's + does, dropping down under it.
     CreatesWithKeys { (!adding).also { if (it) openAdd(barAdd) } }
-    // The detail beside the columns closes first at Esc, but covers nothing: the reading keys move it, and Ctrl+→ reaches it.
-    DesktopShortcuts(refresh = { refreshedAll++ }, turn = {}, isOpen = { detail.open }, close = { detail.back() }, readsOpen = { detail.open })
-    ReadColumns(columns.map { it.id } + listOfNotNull(DetailColumn.takeIf { detail.open }))
-    // What the detail has just opened (a post, a profile, one back) is what the reading keys move next.
     val desk = LocalDesktopActions.current
     val shown = detail.pages.lastOrNull()
+    // A post opened from a column's feed walks on to the feed's previous and next post, in the detail's place.
+    val place = (shown as? DeckPage.Post)?.let { post -> post.trail?.let { rememberFeedPlace(it, post.id) } }
+    // The detail beside the columns closes first at Esc, but covers nothing: the reading keys move it, and Ctrl+→ reaches it.
+    // ← and → walk its post on while it is the column read (off the desktop, a keyboard's arrows whenever it shows one).
+    DesktopShortcuts(
+        refresh = { refreshedAll++ },
+        turn = { by -> if (desk == null || desk.readColumn() == DetailColumn) place?.step(by)?.let(detail::step) },
+        isOpen = { detail.open },
+        close = { detail.back() },
+        readsOpen = { detail.open },
+    )
+    ReadColumns(columns.map { it.id } + listOfNotNull(DetailColumn.takeIf { detail.open }))
+    // What the detail has just opened (a post, a profile, one back, a step) is what the reading keys move next.
     LaunchedEffect(desk, shown, detail.pages.size) { if (shown != null) desk?.readOpened(DetailColumn) }
     // A column asked for from elsewhere (Show in Deck, one just dropped here) is brought into view and chosen, lit a moment.
     val litState = remember { mutableStateOf<String?>(null) }
@@ -387,30 +407,34 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
                     // A column's header dragged with the mouse moves it, the deck scrolling at its edges and Esc putting it back.
                     val slots = rememberSlotDrag(scroll, vertical = false)
                     val shownIds: List<Any> = columns.map { it.id }
-                    Row(Modifier.fillMaxHeight().slotViewport(slots).horizontalScroll(scroll)) {
-                        columns.forEachIndexed { index, column ->
-                            key(column.id) {
-                                val handle = Modifier.slotDragHandle(slots, column.id, shownIds, mouseOnly = true) { _, to ->
-                                    val beside = shownIds[to]
-                                    edit { ids -> ids.indexOf(column.id).let { from -> DeckColumns.moved(ids, from, ids.indexOf(beside) - from) } }
-                                }
-                                val own = options[column.id] ?: DeckColumnOptions()
-                                // Made again only when what it does changes, so a column whose header and menu stay the same is not redrawn.
-                                val calls = remember(column, index, handle, own) {
-                                    ColumnCalls(
-                                        onTitle = { toTop[column.id] = (toTop[column.id] ?: 0) + 1 },
-                                        onMove = { by -> edit { DeckColumns.moved(it, index, by) } },
-                                        onRemove = { scope.launch { graph.sessions.update { it.withoutDeckColumn(column.id) } } },
-                                        handle = handle,
-                                        onMarkRead = UnreadTally.tabOf(column)?.let { tab -> { tally.markRead(tab) } },
-                                        options = own,
-                                        onOptions = { chosen -> setOptions(column.id, chosen) },
+                    // A post of a column's feed opens in the detail on the feed's trail ([DeckPage.Post.trail]).
+                    val trails = remember(detail) { { id: String, trail: FeedTrail -> detail.show(DeckPage.Post(id, trail)) } }
+                    CompositionLocalProvider(LocalFeedTrailOpener provides trails) {
+                        Row(Modifier.fillMaxHeight().slotViewport(slots).horizontalScroll(scroll)) {
+                            columns.forEachIndexed { index, column ->
+                                key(column.id) {
+                                    val handle = Modifier.slotDragHandle(slots, column.id, shownIds, mouseOnly = true) { _, to ->
+                                        val beside = shownIds[to]
+                                        edit { ids -> ids.indexOf(column.id).let { from -> DeckColumns.moved(ids, from, ids.indexOf(beside) - from) } }
+                                    }
+                                    val own = options[column.id] ?: DeckColumnOptions()
+                                    // Made again only when what it does changes, so a column whose header and menu stay the same is not redrawn.
+                                    val calls = remember(column, index, handle, own) {
+                                        ColumnCalls(
+                                            onTitle = { toTop[column.id] = (toTop[column.id] ?: 0) + 1 },
+                                            onMove = { by -> edit { DeckColumns.moved(it, index, by) } },
+                                            onRemove = { scope.launch { graph.sessions.update { it.withoutDeckColumn(column.id) } } },
+                                            handle = handle,
+                                            onMarkRead = UnreadTally.tabOf(column)?.let { tab -> { tally.markRead(tab) } },
+                                            options = own,
+                                            onOptions = { chosen -> setOptions(column.id, chosen) },
+                                        )
+                                    }
+                                    DeckSlot(
+                                        column, labelOf(column, names), ColumnPlace(first = index == 0, last = index == columns.lastIndex), calls,
+                                        widths[index].dp, toTop, refreshedAll, marked, columnActions, slots, spans,
                                     )
                                 }
-                                DeckSlot(
-                                    column, labelOf(column, names), ColumnPlace(first = index == 0, last = index == columns.lastIndex), calls,
-                                    widths[index].dp, toTop, refreshedAll, marked, columnActions, slots, spans,
-                                )
                             }
                         }
                     }
@@ -419,7 +443,7 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
             if (detail.open) {
                 VerticalDivider()
                 Box(Modifier.width(maxOf(width.dp, DETAIL_MIN_WIDTH).dp).fillMaxHeight().chosenMark { desk?.chosen() == DetailColumn }) {
-                    ReadColumn(DetailColumn) { DetailView(detail, columnActions) }
+                    ReadColumn(DetailColumn) { DetailView(detail, columnActions, place) }
                 }
             }
         }
@@ -618,15 +642,19 @@ internal fun DeckColumnView(
                 val state by vm.ui.collectAsStateWithLifecycle()
                 val options = calls.options
                 val keep = remember(options) { options.takeIf { it.filters }?.let { chosen -> chosen::keeps } }
+                // The posts the column shows, as a tap opens them: none in a column of media, whose grid opens the viewer.
+                val trail = remember(vm, keep) { FeedTrail.of(vm.ui, { ui -> ShapedFeed.of(ui, keep).state.run.shown.threads }, vm::loadMoreUnseen, vm::showOnReturn) }
+                val opens = if (options.mediaOnly) actions else rememberTrailedActions(actions, trail)
                 RefreshesOn(reads) { vm.refresh() }
                 ColumnHeader(column, label, place, calls, onRefresh = { refreshed++ })
-                GroupFeedBody(state, vm, actions, rememberLazyListState(), PaddingValues(), mediaOnly = options.mediaOnly, toTop = toTop, keep = keep, keepsPlace = !options.mediaOnly)
+                GroupFeedBody(state, vm, opens, rememberLazyListState(), PaddingValues(), mediaOnly = options.mediaOnly, toTop = toTop, keep = keep, keepsPlace = !options.mediaOnly)
             }
             DeckColumn.ForYou -> {
                 val vm = forYouViewModel()
+                val trail = remember(vm) { FeedTrail.of(vm.ui, ForYouUi::threads, vm::loadMore, vm::showOnReturn) }
                 RefreshesOn(reads) { vm.refresh() }
                 ColumnHeader(column, label, place, calls, onRefresh = { refreshed++ })
-                ForYouPage(toTop, actions, PaddingValues())
+                ForYouPage(toTop, rememberTrailedActions(actions, trail), PaddingValues())
             }
             is DeckColumn.Network -> NetworkColumn(column.networkId, label, place, calls, toTop, reads) { refreshed++ }
             is DeckColumn.Search, is DeckColumn.Profile, is DeckColumn.Antenna, is DeckColumn.SavedFolder -> {
@@ -1066,7 +1094,8 @@ private object DetailColumn
 
 /** What the detail column shows: a post's conversation or a profile. */
 internal sealed interface DeckPage {
-    data class Post(val id: String) : DeckPage
+    /** Post [id]'s conversation; [trail], the feed of the column it was opened from, which it walks on through. */
+    data class Post(val id: String, val trail: FeedTrail? = null) : DeckPage
 
     data class Profile(val screenName: String, val userId: String?) : DeckPage
 }
@@ -1074,7 +1103,8 @@ internal sealed interface DeckPage {
 /**
  * The deck's detail column: the posts and profiles opened from the columns,
  * the last one shown; back (its arrow, Escape) goes to the one before, and
- * past the first closes the column.
+ * past the first closes the column. A post opened from a column's feed
+ * steps on to the feed's previous or next post in its own place ([step]).
  */
 @Stable
 internal class DeckDetail {
@@ -1088,6 +1118,20 @@ internal class DeckDetail {
 
     fun back() {
         pages.removeLastOrNull()
+    }
+
+    /**
+     * The post shown walked on to [to] on its feed's trail: [to] takes its
+     * place rather than going over it, so back still leads to what was open
+     * before, and the feed is told ([FeedTrail.reached]) so its column shows
+     * it. Nothing while what is shown came from no feed.
+     */
+    fun step(to: String) {
+        val shown = pages.lastOrNull() as? DeckPage.Post ?: return
+        val trail = shown.trail ?: return
+        if (shown.id == to) return
+        pages[pages.lastIndex] = DeckPage.Post(to, trail)
+        trail.reached(to)
     }
 
     /** [base] with the posts and profiles it opens shown here instead of over the deck. */
@@ -1108,14 +1152,24 @@ internal class DeckDetail {
     )
 }
 
-/** The page on top of [detail], each keeping its place while another is shown over it. */
+/**
+ * The page on top of [detail], each keeping its place while another is shown
+ * over it; a post at its [place] in the feed it came from has the feed's
+ * previous and next at its end ([FeedStepButtons]).
+ */
 @Composable
-private fun DetailView(detail: DeckDetail, actions: PostActions) {
+private fun DetailView(detail: DeckDetail, actions: PostActions, place: FeedPlace?) {
     val page = detail.pages.lastOrNull() ?: return
     val holder = rememberSaveableStateHolder()
     holder.SaveableStateProvider("${detail.pages.size}:$page") {
         when (page) {
-            is DeckPage.Post -> PostScreen(page.id, actions, onBack = detail::back)
+            is DeckPage.Post -> Box(Modifier.fillMaxSize()) {
+                // The steps float over the replies' end: the list keeps room under its last reply for them.
+                CompositionLocalProvider(LocalPostEndRoom provides if (place != null) FEED_STEPS_HEIGHT else 0.dp) {
+                    PostScreen(page.id, actions, onBack = detail::back)
+                }
+                if (place != null) FeedStepButtons(place, detail::step, Modifier.align(Alignment.BottomEnd))
+            }
             is DeckPage.Profile -> ProfileScreen(page.screenName, actions, onBack = detail::back, userId = page.userId, ownKeys = false)
         }
     }
