@@ -275,9 +275,11 @@ object XParser {
         )
     }
 
+    /** An entity's `[start, end]` in code points; null unless it is one: two numbers, 0 ≤ start ≤ end. */
     private fun span(entity: J): Pair<Int, Int>? {
-        val indices = entity["indices"].list.mapNotNull { it.int }
-        return if (indices.size == 2) indices[0] to indices[1] else null
+        val indices = entity["indices"].list.mapNotNull { it.long }
+        val (start, end) = indices.takeIf { it.size == 2 } ?: return null
+        return if (start in 0..end && end <= Int.MAX_VALUE) start.toInt() to end.toInt() else null
     }
 
     private fun linksOf(urls: List<J>): List<XEntity.Link> = urls.mapNotNull { url ->
