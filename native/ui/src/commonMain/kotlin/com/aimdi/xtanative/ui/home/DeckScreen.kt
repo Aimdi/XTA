@@ -112,6 +112,7 @@ import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.TopBarBack
+import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
@@ -774,6 +775,7 @@ private fun LayoutsMenu(
                             }
                         },
                         onClick = { open = false; onLoad(preset) },
+                        modifier = Modifier.menuChoice(preset.id == active?.id),
                     )
                 }
             }
@@ -846,6 +848,7 @@ private fun WidthMenu(
                     text = { Text(stringResource(widthName(choice))) },
                     trailingIcon = { if (choice == current) Icon(Icons.Filled.Check, contentDescription = null) },
                     onClick = { open = false; onPick(choice) },
+                    modifier = Modifier.menuChoice(choice == current),
                 )
             }
             HorizontalDivider()
@@ -865,6 +868,7 @@ private fun WidthMenu(
                     text = { Text(label) },
                     trailingIcon = { if (minutes == autoRefreshMinutes) Icon(Icons.Filled.Check, contentDescription = null) },
                     onClick = { open = false; onAutoRefresh(minutes) },
+                    modifier = Modifier.menuChoice(minutes == autoRefreshMinutes),
                 )
             }
             if (canClear) {

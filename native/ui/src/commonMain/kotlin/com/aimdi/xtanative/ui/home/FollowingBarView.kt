@@ -61,6 +61,7 @@ import androidx.compose.ui.unit.sp
 import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.core.feed.FeedSort
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.following
 import com.aimdi.xtanative.ui.generated.resources.groups_filters
@@ -247,6 +248,7 @@ private fun OrderButton(feed: GroupFeedUi, onOrder: (FeedSort) -> Unit, onFilter
                         open = false
                         onOrder(sort)
                     },
+                    modifier = Modifier.menuChoice(sort == feed.settings.sort),
                 )
             }
             HorizontalDivider()

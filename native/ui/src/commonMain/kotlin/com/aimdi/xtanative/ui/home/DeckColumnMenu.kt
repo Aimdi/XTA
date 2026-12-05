@@ -25,6 +25,7 @@ import com.aimdi.xtanative.core.session.DeckColumnOptions
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.settings.DeckWidth
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.menuToggle
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.groups_include_replies
 import com.aimdi.xtanative.ui.generated.resources.groups_include_reposts
@@ -107,6 +108,7 @@ private fun CheckItem(label: StringResource, checked: Boolean, onClick: () -> Un
         text = { Text(stringResource(label)) },
         trailingIcon = { if (checked) Icon(Icons.Filled.Check, contentDescription = null) },
         onClick = onClick,
+        modifier = Modifier.menuToggle(checked),
     )
 }
 

@@ -102,6 +102,7 @@ import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.escapeClears
 import com.aimdi.xtanative.ui.common.pointerOnlyFocus
+import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.discover_accounts
 import com.aimdi.xtanative.ui.generated.resources.discover_advanced_search
@@ -485,6 +486,7 @@ private fun LanguageField(code: String, onPick: (String) -> Unit) {
                     open = false
                     onPick("")
                 },
+                modifier = Modifier.menuChoice(code.isEmpty()),
             )
             SearchLanguages.choices(code).forEach { choice ->
                 DropdownMenuItem(
@@ -493,6 +495,7 @@ private fun LanguageField(code: String, onPick: (String) -> Unit) {
                         open = false
                         onPick(choice)
                     },
+                    modifier = Modifier.menuChoice(choice == code),
                 )
             }
         }

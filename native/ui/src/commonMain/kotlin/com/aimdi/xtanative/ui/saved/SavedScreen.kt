@@ -87,6 +87,8 @@ import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.edgeFade
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.wheelScrollsSideways
+import com.aimdi.xtanative.ui.common.menuChoice
+import com.aimdi.xtanative.ui.common.menuToggle
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.close
@@ -444,17 +446,21 @@ private fun FilterButton(menu: SavedFilterMenu, sort: SavedSort, mediaOnly: Bool
         } }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             @Composable
-            fun checked(action: SavedFilterAction, label: String, on: Boolean) = DropdownMenuItem(
+            fun checked(action: SavedFilterAction, label: String, on: Boolean, reader: Modifier) = DropdownMenuItem(
                 text = { Text(label) },
                 leadingIcon = { if (on) Icon(Icons.Filled.Check, null) else Spacer(Modifier.size(24.dp)) },
                 onClick = { open = false; onFilter(action) },
+                modifier = reader,
             )
+
+            @Composable
+            fun order(action: SavedFilterAction, label: String, chosen: Boolean) = checked(action, label, chosen, Modifier.menuChoice(chosen))
             if (menu.sortable) {
-                checked(SavedFilterAction.SORT_NEWEST, stringResource(Res.string.saved_sort_newest), sort == SavedSort.NEWEST)
-                checked(SavedFilterAction.SORT_OLDEST, stringResource(Res.string.saved_sort_oldest), sort == SavedSort.OLDEST)
+                order(SavedFilterAction.SORT_NEWEST, stringResource(Res.string.saved_sort_newest), sort == SavedSort.NEWEST)
+                order(SavedFilterAction.SORT_OLDEST, stringResource(Res.string.saved_sort_oldest), sort == SavedSort.OLDEST)
             }
             if (menu.sortable && menu.showMedia) HorizontalDivider()
-            if (menu.showMedia) checked(SavedFilterAction.MEDIA_ONLY, stringResource(Res.string.saved_media_only), mediaOnly)
+            if (menu.showMedia) checked(SavedFilterAction.MEDIA_ONLY, stringResource(Res.string.saved_media_only), mediaOnly, Modifier.menuToggle(mediaOnly))
             if (menu.sortable) {
                 HorizontalDivider()
                 DropdownMenuItem(
@@ -598,6 +604,7 @@ private fun SourcePicker(selected: SavedSource, onPick: (SavedSource) -> Unit) {
                     leadingIcon = { SourceMark(source, 20) },
                     trailingIcon = { if (source == selected) Icon(Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                     onClick = { open = false; onPick(source) },
+                    modifier = Modifier.menuChoice(source == selected),
                 )
             }
         }

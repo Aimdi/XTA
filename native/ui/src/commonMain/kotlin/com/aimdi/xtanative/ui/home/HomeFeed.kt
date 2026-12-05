@@ -71,6 +71,7 @@ import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LocalParentTurnsPages
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.XIcons
+import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.common.rememberLiveEdges
 import com.aimdi.xtanative.ui.common.rememberScreenReaderOn
 import com.aimdi.xtanative.ui.feed.MediaModes
@@ -621,6 +622,7 @@ private fun AppEntries(extras: List<PluginHomeTab>, routes: HomeRoutes?, close: 
                 close()
                 section.onSelect()
             },
+            modifier = Modifier.menuChoice(section.selected, role = null),
         )
     }
     // The desktop's deck stands beside the sidebar: the network goes on it from here.

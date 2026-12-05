@@ -94,6 +94,7 @@ import com.aimdi.xtanative.ui.common.bleed
 import com.aimdi.xtanative.ui.common.countText
 import com.aimdi.xtanative.ui.common.fullTimeText
 import com.aimdi.xtanative.ui.common.itemMotion
+import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.topJump
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -456,6 +457,7 @@ internal fun <T> SortChip(value: T, options: List<T>, label: @Composable (T) -> 
                         open = false
                         if (option != shown) onSelect(option)
                     },
+                    modifier = Modifier.menuChoice(option == shown),
                 )
             }
         }
