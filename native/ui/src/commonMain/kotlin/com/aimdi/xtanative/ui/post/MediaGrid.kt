@@ -35,6 +35,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
 import com.aimdi.xtanative.ui.settings.isDesktop
 import kotlin.math.roundToInt
 import androidx.compose.ui.semantics.contentDescription
@@ -108,13 +109,14 @@ internal fun MediaGrid(
     tallCapped: Boolean,
 ) {
     if (media.isEmpty()) return
-    val owner = MediaOwner(username, postId, post)
+    // Kept, so the tiles handed it skip when the grid is drawn again with the same post.
+    val owner = remember(username, postId, post) { MediaOwner(username, postId, post) }
     if (media.size == 1) {
         val own = MediaStrip.singleAspect(MediaStrip.aspectOf(media[0]))
         val letterboxed = tallCapped && isDesktop && media[0].kind == XMedia.Kind.VIDEO
         val shown = if (tallCapped) MediaStrip.feedSingleAspect(own) else own
-        val windowHeight = LocalWindowInfo.current.containerSize.height
-        val sized = if (letterboxed) modifier.fillMaxWidth().videoHeight(own, windowHeight) else modifier.fillMaxWidth().aspectRatio(shown)
+        val window = LocalWindowInfo.current
+        val sized = if (letterboxed) modifier.fillMaxWidth().videoHeight(own, window) else modifier.fillMaxWidth().aspectRatio(shown)
         val frame = sized.clip(MediaShape)
         val scale = if (letterboxed || shown == own) ContentScale.Fit else ContentScale.Crop
         Box(frame.border(Dp.Hairline, MaterialTheme.colorScheme.outlineVariant, MediaShape).background(Color.Black)) {
@@ -125,10 +127,15 @@ internal fun MediaGrid(
     }
 }
 
-/** As tall as [MediaStrip.desktopVideoHeight] makes a video of [aspect] across the width given, in a window [windowHeight] pixels tall. */
-private fun Modifier.videoHeight(aspect: Float, windowHeight: Int): Modifier = layout { measurable, constraints ->
+/**
+ * As tall as [MediaStrip.desktopVideoHeight] makes a video of [aspect] across
+ * the width given, in [window] as tall as it is now: read as it is measured,
+ * so a window resized lays the tile out again rather than composing every
+ * post's media again at each step of the drag.
+ */
+private fun Modifier.videoHeight(aspect: Float, window: WindowInfo): Modifier = layout { measurable, constraints ->
     val width = constraints.maxWidth
-    val tall = MediaStrip.desktopVideoHeight(width.toFloat(), aspect, windowHeight.toFloat()).roundToInt().coerceIn(constraints.minHeight, constraints.maxHeight)
+    val tall = MediaStrip.desktopVideoHeight(width.toFloat(), aspect, window.containerSize.height.toFloat()).roundToInt().coerceIn(constraints.minHeight, constraints.maxHeight)
     val placeable = measurable.measure(constraints.copy(minWidth = width, minHeight = tall, maxHeight = tall))
     layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
 }

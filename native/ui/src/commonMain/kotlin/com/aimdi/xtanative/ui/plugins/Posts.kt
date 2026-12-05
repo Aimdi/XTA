@@ -277,7 +277,7 @@ fun NetworkPostCard(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.Top) {
-                    AuthorLine(post.authorName, post.authorHandle, PostLines.time(agoText(post.createdAt), extras.timeNote), verified = false, modifier = Modifier.weight(1f))
+                    TimedAuthorLine(post, extras.timeNote, Modifier.weight(1f))
                     extras.trailing?.invoke()
                 }
                 post.replyingTo?.let { handle -> ReplyLine(handle) { actions.openMention(handle) } }
@@ -292,6 +292,16 @@ fun NetworkPostCard(
             }
         }
     }
+}
+
+/**
+ * [post]'s author line, its time ("5m") with the network's [timeNote] after
+ * it. The time moves on at each whole minute ([agoText]): read here, a tick
+ * redraws this line alone, not the card around it, its text, media and counts.
+ */
+@Composable
+private fun TimedAuthorLine(post: NetworkPost, timeNote: String?, modifier: Modifier) {
+    AuthorLine(post.authorName, post.authorHandle, PostLines.time(agoText(post.createdAt), timeNote), verified = false, modifier = modifier)
 }
 
 /**

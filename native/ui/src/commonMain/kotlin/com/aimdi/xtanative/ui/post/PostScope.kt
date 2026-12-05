@@ -161,8 +161,9 @@ internal fun <T> settingNow(flow: StateFlow<Settings?>, read: (Settings?) -> T):
  */
 @Composable
 internal fun loadsManually(): Boolean {
-    val shared = sharedSettings(LocalSettingsStore.current.state)
-    return if (shared != null) shared.value?.get(MediaPrefs.loadManually) == true else rememberLoadsManually()
+    val shared = sharedSettings(LocalSettingsStore.current.state) ?: return rememberLoadsManually()
+    // Only this switch redraws the tile: another setting's write leaves every picture on screen alone.
+    return remember(shared) { derivedStateOf { shared.value?.get(MediaPrefs.loadManually) == true } }.value
 }
 
 /** Reads the settings; ones that cannot be read leave the defaults, while the start-failure screen says why. */

@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -48,9 +49,9 @@ import com.aimdi.xtanative.core.x.model.XLive
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.core.x.parse.XText
 import com.aimdi.xtanative.ui.common.Avatar
-import com.aimdi.xtanative.ui.common.framedClickable
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.framedClickable
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.groups_open_profile
 import com.aimdi.xtanative.ui.generated.resources.posts_article_on_x
@@ -176,7 +177,8 @@ internal fun CommunityNoteBlock(note: XCommunityNote, actions: PostActions, modi
                     modifier = Modifier.padding(start = 6.dp),
                 )
             }
-            RunsText(XText.note(note), actions)
+            // Kept by note: made afresh, the note was parsed again at each drawing, and a new list never let its text skip.
+            RunsText(remember(note) { XText.note(note) }, actions)
         }
     }
 }

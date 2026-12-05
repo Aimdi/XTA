@@ -96,6 +96,7 @@ import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.loadsManually
 import com.aimdi.xtanative.ui.post.muteList
 import com.aimdi.xtanative.ui.post.reason
+import java.time.Instant
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
@@ -259,10 +260,20 @@ private fun WallCard(tile: WallTile, all: List<MediaGridItem>, grid: MediaGridRo
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
                 )
-                Text(agoText(post.createdAt), style = MaterialTheme.typography.labelMedium, color = quiet, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                WallAge(post.createdAt, quiet)
             }
         }
     }
+}
+
+/**
+ * A card's "5m", in [color]. It moves on at each whole minute ([agoText]):
+ * read here, a tick redraws this word alone, not the card around it, whose
+ * pages, picture and words stay as they are.
+ */
+@Composable
+private fun WallAge(then: Instant?, color: Color) {
+    Text(agoText(then), style = MaterialTheme.typography.labelMedium, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** What a plugin's wall has read: its posts, whether it is reading, and why its last read failed. */
@@ -372,7 +383,7 @@ private fun PluginWallCard(post: NetworkPost, actions: NetworkPostActions) {
             Modifier.fillMaxWidth().clickable(role = Role.Button) { actions.open(post) }.padding(horizontal = 12.dp, vertical = 10.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
         ) {
-            PluginWallPosts.words(post)?.let { Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+            remember(post) { PluginWallPosts.words(post) }?.let { Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Avatar(post.avatarUrl, 18.dp)
                 Text(
@@ -383,7 +394,7 @@ private fun PluginWallCard(post: NetworkPost, actions: NetworkPostActions) {
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
                 )
-                Text(agoText(post.createdAt), style = MaterialTheme.typography.labelMedium, color = quiet, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                WallAge(post.createdAt, quiet)
             }
         }
     }

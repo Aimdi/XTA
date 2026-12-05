@@ -27,6 +27,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -71,6 +72,7 @@ import com.aimdi.xtanative.ui.media.rememberPhotoSize
 import com.aimdi.xtanative.ui.theme.edgeColor
 import java.time.Instant
 import java.util.Locale
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -234,9 +236,10 @@ private fun PollCard(poll: XCard.Poll, post: XPost?, modifier: Modifier) {
     val reduced = LocalReducedMotion.current
     val fill = LocalFocalPollFill.current?.takeIf { post != null && post.id == postScope().focalId }
     if (fill != null) LaunchedEffect(fill, reduced) { fill.start(reduced) }
-    val t = if (fill == null || reduced) 1f else fill.progress
+    // Read as the bars are measured, not here: the fill moves at every frame for most of a second, and only the bars' widths follow it.
+    val t: () -> Float = remember(fill, reduced) { if (fill == null || reduced) ({ 1f }) else ({ fill.progress }) }
     Column(modifier.fillMaxWidth()) {
-        poll.choices.forEachIndexed { index, choice -> PollChoiceBar(poll, choice, locale, pictures, PollFill.growth(t, index)) }
+        poll.choices.forEachIndexed { index, choice -> PollChoiceBar(poll, choice, locale, pictures) { PollFill.growth(t(), index) } }
         Text(
             pollLine(poll, locale),
             style = MaterialTheme.typography.bodySmall,
@@ -282,13 +285,13 @@ private fun PollChoiceImage(url: String?) {
 }
 
 /**
- * One choice's bar, filled to its share as far as it has [grown]: its
+ * One choice's bar, filled to its share as far as it has [grown] (read as it is measured): its
  * picture at the start, as far in as from the top, opening them all on a
  * tap; the choice; its share at the end. A screen reader hears it as one,
  * "Media, Yes, 62.5%", a button where it has a picture.
  */
 @Composable
-private fun PollChoiceBar(poll: XCard.Poll, choice: XCard.Poll.Choice, locale: Locale, pictures: PollPictures, grown: Float) {
+private fun PollChoiceBar(poll: XCard.Poll, choice: XCard.Poll.Choice, locale: Locale, pictures: PollPictures, grown: () -> Float) {
     val share = poll.share(choice)
     val ahead = poll.leads(choice)
     val shape = RoundedCornerShape(PollBar.RADIUS.dp)
@@ -315,7 +318,7 @@ private fun PollChoiceBar(poll: XCard.Poll, choice: XCard.Poll.Choice, locale: L
             Box(
                 Modifier
                     .fillMaxHeight()
-                    .fillMaxWidth(PollBar.fill(share, grown))
+                    .fillWidthBy { PollBar.fill(share, grown()) }
                     .clip(shape)
                     .background(if (ahead) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)),
             )
@@ -336,6 +339,18 @@ private fun PollChoiceBar(poll: XCard.Poll, choice: XCard.Poll.Choice, locale: L
             Text(percent, style = MaterialTheme.typography.bodyMedium, fontWeight = weight)
         }
     }
+}
+
+/**
+ * As wide as [fraction] of the width given, as `fillMaxWidth(fraction)` makes
+ * it, but read as it is measured: a fraction that moves at every frame (an
+ * opened poll filling in) lays the bar out again without composing it again.
+ */
+private fun Modifier.fillWidthBy(fraction: () -> Float): Modifier = layout { measurable, constraints ->
+    val bounded = constraints.hasBoundedWidth
+    val wide = if (bounded) (constraints.maxWidth * fraction()).roundToInt().coerceIn(constraints.minWidth, constraints.maxWidth) else 0
+    val placeable = measurable.measure(if (bounded) constraints.copy(minWidth = wide, maxWidth = wide) else constraints)
+    layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
 }
 
 /** "1,234 votes · Ends in 2 hours", "No votes · Ended 3 days ago": the votes, then when it ends where X says. */

@@ -33,11 +33,29 @@ object PollWords {
     }
 
     /** [total] votes, grouped as [locale] writes numbers: 1,234. */
-    fun votes(total: Long, locale: Locale): String = NumberFormat.getIntegerInstance(locale).format(total)
+    fun votes(total: Long, locale: Locale): String = votesFormat(locale).format(total)
 
     /** A choice's [share] (0..1) as [locale] writes a percentage, to one decimal at most: 62.5%, 100%. */
-    fun percent(share: Double, locale: Locale): String =
-        NumberFormat.getPercentInstance(locale).apply { maximumFractionDigits = 1 }.format(share)
+    fun percent(share: Double, locale: Locale): String = percentFormat(locale).format(share)
+
+    /**
+     * How [locale] groups a vote count, made once per language and thread
+     * (the platform's formats are not safe to share), not once per poll
+     * drawn: a feed's poll asked for it at every composition.
+     */
+    internal fun votesFormat(locale: Locale): NumberFormat = formats.get().votes.getOrPut(locale) { NumberFormat.getIntegerInstance(locale) }
+
+    /** How [locale] writes a share, made once per language and thread as [votesFormat] is: each bar of a poll asked for one. */
+    internal fun percentFormat(locale: Locale): NumberFormat =
+        formats.get().percents.getOrPut(locale) { NumberFormat.getPercentInstance(locale).apply { maximumFractionDigits = 1 } }
+
+    /** The formats [votesFormat] and [percentFormat] made on one thread, by language. */
+    private class Formats {
+        val votes = HashMap<Locale, NumberFormat>()
+        val percents = HashMap<Locale, NumberFormat>()
+    }
+
+    private val formats: ThreadLocal<Formats> = ThreadLocal.withInitial(::Formats)
 
     private enum class Step(val ends: PollPhrase?, val ended: PollPhrase) {
         MINUTES(PollPhrase.ENDS_MINUTES, PollPhrase.ENDED_MINUTES),

@@ -48,15 +48,20 @@ fun agoText(then: Instant?): String {
     }
 }
 
-/** "3:04 PM · Oct 12, 2026": the time under an opened post, in the system's 12- or 24-hour clock. */
+/**
+ * "3:04 PM · Oct 12, 2026": the time under an opened post, in the system's
+ * 12- or 24-hour clock. Kept by time: a feed card's author line, which names
+ * it where the pointer rests, is drawn again at each minute its "5m" moves
+ * on, and this does not move.
+ */
 @Composable
 fun fullTimeText(then: Instant?): String {
     if (then == null) return ""
     val locale = currentLocale()
+    val zone = ZoneId.systemDefault()
     val time = timeOfDayText(then, locale)
     val formatter = remember(locale) { DateTimeFormatter.ofPattern(datePattern(locale, "yMMMd"), locale) }
-    val date = formatter.format(then.atZone(ZoneId.systemDefault()))
-    return "$time · $date"
+    return remember(then, zone, time, formatter) { "$time · " + formatter.format(then.atZone(zone)) }
 }
 
 /** "October 2026": the month, as a profile says when the account joined. */

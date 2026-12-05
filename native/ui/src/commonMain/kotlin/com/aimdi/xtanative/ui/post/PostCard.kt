@@ -454,7 +454,8 @@ internal fun PostAuthor(post: XPost, scope: PostScope, actions: PostActions, mod
     val full = fullTimeText(post.createdAt)
     val time = if (scope.prefs.absoluteTimestamps) full else agoText(post.createdAt)
     // Dragging the time drags the post's address out, as the time on X's site links the post.
-    val link = PostView.url(post, scope.prefs)
+    // Kept by post: this line is drawn again at each minute its "5m" moves on, and the address does not move.
+    val link = remember(post, scope.prefs) { PostView.url(post, scope.prefs) }
     if (PostView.showsAuthor(post, scope.prefs, scope.profileScreenName)) {
         // The full date and time where the pointer rests on a short one, as on X's site (a tooltip on the desktop; nothing on Android).
         val card = AuthorLineCard(post.author, avatarUrl) { actions.openUser(post.author.screenName, post.author.id) }

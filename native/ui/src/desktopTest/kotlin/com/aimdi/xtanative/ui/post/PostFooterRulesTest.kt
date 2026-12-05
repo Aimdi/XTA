@@ -11,6 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
 class PostFooterRulesTest {
@@ -50,6 +51,16 @@ class PostFooterRulesTest {
         assertEquals("62.5%", PollWords.percent(0.625, Locale.ENGLISH))
         assertEquals("100%", PollWords.percent(1.0, Locale.ENGLISH), "no decimal where there is none")
         assertEquals("33.3%", PollWords.percent(1.0 / 3, Locale.ENGLISH))
+    }
+
+    @Test
+    fun aPollsFormatsAreMadeOncePerLanguageAndKeepEachLanguagesOwn() {
+        assertSame(PollWords.percentFormat(Locale.GERMAN), PollWords.percentFormat(Locale.GERMAN), "one per language, not one per bar")
+        assertSame(PollWords.votesFormat(Locale.GERMAN), PollWords.votesFormat(Locale.GERMAN), "one per language, not one per poll")
+        assertEquals("1.234", PollWords.votes(1234, Locale.GERMAN))
+        assertEquals("1,234", PollWords.votes(1234, Locale.ENGLISH), "a format kept for one language is not another's")
+        assertTrue(PollWords.percent(0.625, Locale.GERMAN).startsWith("62,5"), "German's own decimal comma")
+        assertEquals("62.5%", PollWords.percent(0.625, Locale.ENGLISH))
     }
 
     @Test

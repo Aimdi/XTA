@@ -29,6 +29,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
@@ -96,8 +97,13 @@ val LocalGalleryOpener = staticCompositionLocalOf<((MediaGallery, Int) -> Unit)?
 fun rememberPhotoSize(): PhotoSize {
     val store = LocalSettingsStore.current
     val shared = sharedSettings(store.state)
-    val settings = if (shared != null) shared.value else store.state.collectAsState().value
-    return DataSaving.photoSize(MediaFiles.viewerSize(settings?.get(MediaPrefs.imageQuality) ?: MediaQuality.MEDIUM), savesMobileData())
+    // From the settings every card follows, only the image quality redraws a picture: another setting's write leaves every tile on screen alone.
+    val quality = if (shared != null) {
+        remember(shared) { derivedStateOf { shared.value?.get(MediaPrefs.imageQuality) } }.value
+    } else {
+        store.state.collectAsState().value?.get(MediaPrefs.imageQuality)
+    }
+    return DataSaving.photoSize(MediaFiles.viewerSize(quality ?: MediaQuality.MEDIUM), savesMobileData())
 }
 
 /** The grid Settings › Media asks for: its layout and columns. */
@@ -251,8 +257,8 @@ private fun BroadcastSlice(grid: MediaGridRows, slice: MasonrySlice) {
 @Composable
 private fun dateText(then: Instant): String {
     val locale = currentLocale()
-    val pattern = remember(locale) { datePattern(locale, "yMMMd") }
-    return DateTimeFormatter.ofPattern(pattern, locale).format(then.atZone(ZoneId.systemDefault()))
+    val formatter = remember(locale) { DateTimeFormatter.ofPattern(datePattern(locale, "yMMMd"), locale) }
+    return formatter.format(then.atZone(ZoneId.systemDefault()))
 }
 
 /**

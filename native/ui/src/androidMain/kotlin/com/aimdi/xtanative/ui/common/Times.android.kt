@@ -23,7 +23,8 @@ internal actual fun timeOfDayText(then: Instant, locale: Locale): String {
     val context = LocalContext.current
     // One format per screen and locale, not one per post: the 12- or 24-hour setting is read as it is made.
     val format = remember(context, locale) { DateFormat.getTimeFormat(context) }
-    return format.format(Date.from(then))
+    // Written once per time: a feed card's author line is drawn again at each minute its "5m" moves on.
+    return remember(format, then) { format.format(Date.from(then)) }
 }
 
 /**

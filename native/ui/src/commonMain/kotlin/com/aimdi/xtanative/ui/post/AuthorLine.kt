@@ -114,7 +114,9 @@ internal fun AuthorLine(name: String, handle: String, time: String, verified: Bo
                 Spacer(Modifier)
             }
             TipText(remember(handle, grey) { handleText(handle, grey) }, opens, style = style, color = grey, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            val timeText = @Composable { Text(if (time.isEmpty()) "" else " · $time", style = style, color = grey, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.dragsLink(timeLink)) }
+            // Kept by address: the time is drawn again at each minute it moves on, and the address it drags does not move.
+            val timeDrag = remember(timeLink) { Modifier.dragsLink(timeLink) }
+            val timeText = @Composable { Text(if (time.isEmpty()) "" else " · $time", style = style, color = grey, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = timeDrag) }
             if (timeTip.isNullOrEmpty() || timeTip == time) timeText() else IconTip(timeTip, timeText)
         },
     ) { measurables, constraints ->
