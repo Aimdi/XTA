@@ -27,6 +27,8 @@
     <string name="posts_followed_by_two">%1$s ve %2$s takip ediyor</string>
     <string name="posts_followed_by_three">%1$s, %2$s ve %3$s takip ediyor</string>
     <string name="posts_followed_by_title">Aboneliklerinizdeki takipçiler</string>
+    <string name="posts_profile_picture">Profil fotoğrafı</string>
+    <string name="posts_profile_banner">Kapak fotoğrafı</string>
     <string name="posts_followers">Takipçi</string>
     <string name="posts_following">Takip ediyor</string>
     <string name="posts_hide_replies">Yanıtları gizle</string>

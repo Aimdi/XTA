@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.core.x.model.XThread
@@ -88,7 +89,7 @@ private fun BoostCard(thread: XThread, actions: PostActions) {
             .width(200.dp)
             .height(72.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable { actions.openPost(shown.id) }
+            .clickable(role = Role.Button) { actions.openPost(shown.id) }
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

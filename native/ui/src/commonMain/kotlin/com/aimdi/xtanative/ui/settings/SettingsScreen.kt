@@ -1,6 +1,5 @@
 package com.aimdi.xtanative.ui.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -54,6 +53,7 @@ import com.aimdi.xtanative.store.settings.ThemePrefs
 import com.aimdi.xtanative.ui.common.ColumnScrollbar
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.SearchField
+import com.aimdi.xtanative.ui.common.foldToggle
 import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -191,7 +191,7 @@ private fun SettingsHome(onOpen: (String) -> Unit, onIntroAgain: () -> Unit, sna
         SettingsSection.advanced.forEach { SectionRow(it, onOpen) }
     } else {
         Row(
-            Modifier.fillMaxWidth().clickable { advanced = !advanced }.padding(horizontal = 16.dp, vertical = 16.dp),
+            Modifier.fillMaxWidth().foldToggle(advanced) { advanced = !advanced }.padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Outlined.Build, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

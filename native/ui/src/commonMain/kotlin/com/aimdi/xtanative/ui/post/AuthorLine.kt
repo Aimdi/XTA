@@ -25,8 +25,11 @@ import com.aimdi.xtanative.core.x.model.XUser
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.XIcons
+import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.posts_verified_account
 import kotlin.math.max
 import kotlin.math.min
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * How an author line shares its width (tweet_header.dart's TweetAuthorLine):
@@ -106,7 +109,7 @@ internal fun AuthorLine(name: String, handle: String, time: String, verified: Bo
                 AuthorHoverCard(card.user, card.avatarUrl, card.onOpen) { Text(name, opens, style = style, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
             if (verified) {
-                Icon(XIcons.Verified, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.padding(start = 2.dp).size(17.dp))
+                Icon(XIcons.Verified, contentDescription = stringResource(Res.string.posts_verified_account), tint = Color.Unspecified, modifier = Modifier.padding(start = 2.dp).size(17.dp))
             } else {
                 Spacer(Modifier)
             }

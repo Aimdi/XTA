@@ -33,6 +33,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,6 +52,7 @@ import com.aimdi.xtanative.ui.common.framedClickable
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.groups_open_profile
 import com.aimdi.xtanative.ui.generated.resources.posts_article_on_x
 import com.aimdi.xtanative.ui.generated.resources.posts_community_notes
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_broadcasts
@@ -273,6 +277,7 @@ internal fun GrokShareCard(share: XGrokShare, post: XPost, actions: PostActions,
                 )
             }
             if (share.answer.isNotEmpty()) {
+                val openProfile = stringResource(Res.string.groups_open_profile)
                 Row(Modifier.padding(top = 12.dp)) {
                     val image = share.grokImageUrl
                     if (image != null) {
@@ -280,7 +285,8 @@ internal fun GrokShareCard(share: XGrokShare, post: XPost, actions: PostActions,
                     } else {
                         Box(
                             Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.tertiaryContainer)
-                                .clickable { actions.openProfile(share.grokScreenName) },
+                                .clickable(role = Role.Button) { actions.openProfile(share.grokScreenName) }
+                                .semantics { contentDescription = openProfile },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(PostIcons.Sparkle, null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(18.dp))

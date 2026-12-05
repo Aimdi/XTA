@@ -468,7 +468,7 @@ internal fun PostAuthor(post: XPost, scope: PostScope, actions: PostActions, mod
 @Composable
 internal fun ReplyingTo(screenName: String, replyToId: String?, actions: PostActions) {
     val missing = stringResource(Res.string.posts_reply_not_found)
-    Row(Modifier.padding(top = 2.dp).clickable { if (replyToId != null) actions.openPost(replyToId) else KeepNotices.say(missing) }) {
+    Row(Modifier.padding(top = 2.dp).clickable(role = Role.Button) { if (replyToId != null) actions.openPost(replyToId) else KeepNotices.say(missing) }) {
         Text(
             stringResource(Res.string.posts_replying_to) + " ",
             style = MaterialTheme.typography.bodyMedium,

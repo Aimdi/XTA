@@ -27,6 +27,8 @@
     <string name="posts_followed_by_two">%1$s님, %2$s님이 팔로우합니다</string>
     <string name="posts_followed_by_three">%1$s님, %2$s님, %3$s님이 팔로우합니다</string>
     <string name="posts_followed_by_title">이 계정을 팔로우하는 구독 계정</string>
+    <string name="posts_profile_picture">프로필 사진</string>
+    <string name="posts_profile_banner">헤더 사진</string>
     <string name="posts_followers">팔로워</string>
     <string name="posts_following">팔로잉</string>
     <string name="posts_hide_replies">답글 숨기기</string>

@@ -695,7 +695,7 @@ private fun CheckRow(label: String, selected: Boolean, onClick: () -> Unit) {
 /** A row of the video's menu: a sheet's roomy one, or a pointer menu's denser one ([MenuRowMetrics.Pointer]). */
 private class VideoMenuRowLook(val vertical: Dp, val icon: Dp, val gap: Dp, val minHeight: Dp, val pointer: Boolean) {
     fun row(onClick: () -> Unit): Modifier =
-        Modifier.fillMaxWidth().heightIn(min = minHeight).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = vertical)
+        Modifier.fillMaxWidth().heightIn(min = minHeight).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = vertical)
 
     /** [row] for one of a set of choices, said as the chosen one or not. */
     fun choice(selected: Boolean, onClick: () -> Unit): Modifier =

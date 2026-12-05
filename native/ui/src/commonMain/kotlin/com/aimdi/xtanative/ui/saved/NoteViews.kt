@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -221,7 +222,7 @@ fun NoteMediaBlock(postId: String, media: List<NoteMedia>, modifier: Modifier = 
         }
         layout.files.forEach { file ->
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable {
+                Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable(role = Role.Button) {
                     if (file.isVideo) {
                         viewing = file
                     } else {
@@ -247,7 +248,7 @@ private fun NoteImage(file: File, modifier: Modifier, onClick: () -> Unit) {
         model = file,
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).clickable(onClick = onClick),
+        modifier = modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).clickable(role = Role.Image, onClick = onClick),
     )
 }
 

@@ -2,7 +2,6 @@ package com.aimdi.xtanative.ui.saved
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -15,6 +14,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Search
@@ -34,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -153,8 +154,9 @@ private fun SavedRow(post: SavedPost, actions: PostActions, selecting: Boolean, 
         }
         if (selecting) {
             // Over the post, so a tap selects rather than opens it.
-            Box(Modifier.matchParentSize().clickable { vm.toggle(post.id) })
-            Checkbox(checked = selected, onCheckedChange = { vm.toggle(post.id) }, modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp))
+            // The whole post is the one check box to a screen reader and the keys; the box in the corner only shows it.
+            Box(Modifier.matchParentSize().toggleable(value = selected, role = Role.Checkbox) { vm.toggle(post.id) })
+            Checkbox(checked = selected, onCheckedChange = null, modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp))
         }
     }
     if (editing) {

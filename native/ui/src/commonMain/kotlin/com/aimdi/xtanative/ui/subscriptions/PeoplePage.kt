@@ -65,6 +65,7 @@ import com.aimdi.xtanative.ui.generated.resources.groups_quiet_account_off
 import com.aimdi.xtanative.ui.generated.resources.groups_search
 import com.aimdi.xtanative.ui.generated.resources.groups_show_in_main_feed
 import com.aimdi.xtanative.ui.generated.resources.groups_unsubscribe
+import com.aimdi.xtanative.ui.generated.resources.posts_verified_account
 import com.aimdi.xtanative.ui.home.RowSteps
 import com.aimdi.xtanative.ui.home.pressDrag
 import com.aimdi.xtanative.ui.home.rememberRetappedList
@@ -184,7 +185,7 @@ private fun SubscriptionRowView(row: SubscriptionRow, actions: PeopleActions) {
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable { actions.open(row) }
+            .clickable(role = Role.Button) { actions.open(row) }
             .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -194,7 +195,7 @@ private fun SubscriptionRowView(row: SubscriptionRow, actions: PeopleActions) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TipText(row.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
                 if (row.verified) {
-                    Icon(XIcons.Verified, contentDescription = null, tint = androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier.padding(start = 6.dp).size(14.dp))
+                    Icon(XIcons.Verified, contentDescription = stringResource(Res.string.posts_verified_account), tint = androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier.padding(start = 6.dp).size(14.dp))
                 }
             }
             TipText(

@@ -27,6 +27,8 @@
     <string name="posts_followed_by_two">Urmărit de %1$s și %2$s</string>
     <string name="posts_followed_by_three">Urmărit de %1$s, %2$s și %3$s</string>
     <string name="posts_followed_by_title">Urmăritori dintre abonamentele tale</string>
+    <string name="posts_profile_picture">Fotografie de profil</string>
+    <string name="posts_profile_banner">Banner de profil</string>
     <string name="posts_followers">Urmăritori</string>
     <string name="posts_following">Urmăritori</string>
     <string name="posts_hide_replies">Ascunde răspunsurile</string>

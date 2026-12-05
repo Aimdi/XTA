@@ -27,6 +27,8 @@
     <string name="posts_followed_by_two">يتابعه %1$s و%2$s</string>
     <string name="posts_followed_by_three">يتابعه %1$s و%2$s و%3$s</string>
     <string name="posts_followed_by_title">متابِعون من اشتراكاتك</string>
+    <string name="posts_profile_picture">صورة الملف الشخصي</string>
+    <string name="posts_profile_banner">صورة غلاف الملف الشخصي</string>
     <string name="posts_followers">المتابِعون</string>
     <string name="posts_following">المتابَعون</string>
     <string name="posts_hide_replies">إخفاء الردود</string>

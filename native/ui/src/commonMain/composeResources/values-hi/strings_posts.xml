@@ -27,6 +27,8 @@
     <string name="posts_followed_by_two">%1$s और %2$s फ़ॉलो करते हैं</string>
     <string name="posts_followed_by_three">%1$s, %2$s और %3$s फ़ॉलो करते हैं</string>
     <string name="posts_followed_by_title">आपकी सदस्यताओं में से फ़ॉलोअर</string>
+    <string name="posts_profile_picture">प्रोफ़ाइल फ़ोटो</string>
+    <string name="posts_profile_banner">प्रोफ़ाइल बैनर</string>
     <string name="posts_followers">अनुसरणकर्ता</string>
     <string name="posts_following">अनुसरण कर रहे हैं</string>
     <string name="posts_hide_replies">उत्तर छिपाएँ</string>

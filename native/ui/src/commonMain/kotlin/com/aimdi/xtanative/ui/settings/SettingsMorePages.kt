@@ -15,7 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -62,6 +62,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -159,15 +162,18 @@ internal fun HomeSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
                             .padding(start = 4.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Checkbox(checked = page.selected, onCheckedChange = { on ->
+                        // The box carries the page's name for a screen reader; the name beside it is the mouse's drag handle.
+                        val label = homePageLabel(page.id) { group -> session.groups.firstOrNull { it.id == group }?.name }
+                        Checkbox(checked = page.selected, modifier = Modifier.semantics { contentDescription = label }, onCheckedChange = { on ->
                             val next = HomePages.toggled(pages, page.id, on)
                             if (next == null) scope.launch { snackbar.showSnackbar(minimum) } else save(next)
                         })
                         Text(
-                            homePageLabel(page.id) { group -> session.groups.firstOrNull { it.id == group }?.name },
+                            label,
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier
                                 .weight(1f)
+                                .semantics { hideFromAccessibility() }
                                 .slotDragHandle(slots, page.id, ids, mouseOnly = true) { from, to -> save(HomePages.moved(pages, from, to)) }
                                 .padding(vertical = 12.dp),
                         )
@@ -484,7 +490,7 @@ private fun AccountRow(
     }
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .selectable(selected = on, enabled = !locked, role = Role.Checkbox) { onToggle(!on) }
+            .toggleable(value = on, enabled = !locked, role = Role.Checkbox, onValueChange = onToggle)
             .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

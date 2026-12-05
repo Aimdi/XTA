@@ -78,6 +78,7 @@ import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.foldToggle
 import com.aimdi.xtanative.ui.common.onSecondaryClickIf
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -484,7 +485,7 @@ private fun NetworkRow(id: String, rows: NetworkRows, indent: Boolean = false) {
 private fun MicroblogsEntry(rows: NetworkRows) {
     var open by rememberSaveable { mutableStateOf(rows.current in rows.microblogs) }
     Column {
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { open = !open }.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).foldToggle(open) { open = !open }.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             MicroblogMark(rows.networks, 28.dp)
             TipText(stringResource(Res.string.home_alt_microblogging), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 16.dp))
             Icon(if (open) GroupIcons.ExpandLess else GroupIcons.ExpandMore, contentDescription = null)

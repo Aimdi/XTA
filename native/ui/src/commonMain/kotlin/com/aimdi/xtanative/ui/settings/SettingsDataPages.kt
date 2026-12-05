@@ -1,6 +1,5 @@
 package com.aimdi.xtanative.ui.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,7 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -88,6 +87,7 @@ import com.aimdi.xtanative.store.settings.DataPrefs
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.currentLocale
+import com.aimdi.xtanative.ui.common.foldToggle
 import com.aimdi.xtanative.ui.common.pointerOnlyFocus
 import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.generated.resources.*
@@ -172,7 +172,7 @@ internal fun ImportPreviewDialog(document: BackupDocument, onDismiss: () -> Unit
                 }
                 if (BackupCategory.READ_POSITIONS in counts) {
                     Row(
-                        Modifier.fillMaxWidth().selectable(readPositions, role = Role.Checkbox) { readPositions = !readPositions }.padding(vertical = 8.dp),
+                        Modifier.fillMaxWidth().toggleable(readPositions, role = Role.Checkbox) { readPositions = it }.padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
@@ -1132,7 +1132,7 @@ internal fun DiagnosticsSettings(title: String, vm: SettingsViewModel, onBack: (
 @Composable
 private fun RecentReads(lines: List<String>, shown: Boolean, onToggle: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onToggle).padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).foldToggle(shown, onToggle).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(Res.string.settings_diagnostics_recent_reads), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

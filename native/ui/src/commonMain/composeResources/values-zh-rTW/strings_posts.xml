@@ -27,6 +27,8 @@
     <string name="posts_followed_by_two">%1$s 和 %2$s 正在追蹤</string>
     <string name="posts_followed_by_three">%1$s、%2$s 和 %3$s 正在追蹤</string>
     <string name="posts_followed_by_title">你訂閱的追蹤者</string>
+    <string name="posts_profile_picture">個人資料相片</string>
+    <string name="posts_profile_banner">個人資料橫幅</string>
     <string name="posts_followers">追蹤者</string>
     <string name="posts_following">追蹤中</string>
     <string name="posts_hide_replies">隱藏回覆</string>

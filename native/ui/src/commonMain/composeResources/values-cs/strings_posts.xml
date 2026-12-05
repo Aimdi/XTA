@@ -27,6 +27,8 @@
     <string name="posts_followed_by_two">Sledují %1$s a %2$s</string>
     <string name="posts_followed_by_three">Sledují %1$s, %2$s a %3$s</string>
     <string name="posts_followed_by_title">Sledující z vašich odběrů</string>
+    <string name="posts_profile_picture">Profilový obrázek</string>
+    <string name="posts_profile_banner">Banner profilu</string>
     <string name="posts_followers">Sledující</string>
     <string name="posts_following">Sledování</string>
     <string name="posts_hide_replies">Skrýt odpovědi</string>

@@ -27,6 +27,8 @@
     <string name="posts_followed_by_two">Gevolgd door %1$s en %2$s</string>
     <string name="posts_followed_by_three">Gevolgd door %1$s, %2$s en %3$s</string>
     <string name="posts_followed_by_title">Volgers uit je abonnementen</string>
+    <string name="posts_profile_picture">Profielfoto</string>
+    <string name="posts_profile_banner">Profielbanner</string>
     <string name="posts_followers">Volgers</string>
     <string name="posts_following">Volgend</string>
     <string name="posts_hide_replies">Reacties verbergen</string>

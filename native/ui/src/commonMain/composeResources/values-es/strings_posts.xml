@@ -27,6 +27,8 @@
     <string name="posts_followed_by_two">Seguido por %1$s y %2$s</string>
     <string name="posts_followed_by_three">Seguido por %1$s, %2$s y %3$s</string>
     <string name="posts_followed_by_title">Seguidores entre tus suscripciones</string>
+    <string name="posts_profile_picture">Foto de perfil</string>
+    <string name="posts_profile_banner">Foto de encabezado</string>
     <string name="posts_followers">Seguidores</string>
     <string name="posts_following">Siguiendo</string>
     <string name="posts_hide_replies">Ocultar respuestas</string>

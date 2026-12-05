@@ -25,6 +25,10 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -172,7 +176,14 @@ fun DeviceProblemView(onRetry: () -> Unit, modifier: Modifier = Modifier, body: 
 fun ProblemRow(problem: Problem, onRetry: () -> Unit, modifier: Modifier = Modifier, context: String? = null) {
     Column(modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (context != null) Text(context, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-        Text(problemText(problem), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Text(
+            problemText(problem),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            // Said when it appears, as a page that failed to load further is not otherwise heard.
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
         RetryButton(problem, onRetry, raised = false)
     }
 }
@@ -184,7 +195,8 @@ private fun ProblemMark(look: ProblemLook, emoji: String? = look.emoji) {
     if (emoji == null) {
         Icon(Icons.Outlined.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = mark)
     } else {
-        Box(mark, contentAlignment = Alignment.Center) { Text(emoji, fontSize = 36.sp, textAlign = TextAlign.Center) }
+        // Its look only: the title under it says what went wrong.
+        Box(mark.clearAndSetSemantics {}, contentAlignment = Alignment.Center) { Text(emoji, fontSize = 36.sp, textAlign = TextAlign.Center) }
     }
 }
 

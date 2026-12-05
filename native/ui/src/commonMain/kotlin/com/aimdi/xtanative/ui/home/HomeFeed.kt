@@ -51,9 +51,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -98,6 +100,7 @@ import com.aimdi.xtanative.ui.generated.resources.home_subscriptions
 import com.aimdi.xtanative.ui.generated.resources.home_unread
 import com.aimdi.xtanative.ui.generated.resources.home_x
 import com.aimdi.xtanative.ui.generated.resources.home_xta_settings
+import com.aimdi.xtanative.ui.generated.resources.posts_scroll_to_top
 import com.aimdi.xtanative.ui.group.GroupFeedBody
 import com.aimdi.xtanative.ui.group.groupFeedViewModel
 import com.aimdi.xtanative.ui.media.ReaderIcons
@@ -401,7 +404,8 @@ private fun TimelineTopBar(
                 style = if (framed) MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold) else LocalTextStyle.current,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.clickable(onClick = calls.toTitleTop),
+                modifier = Modifier.clickable(onClickLabel = stringResource(Res.string.posts_scroll_to_top), role = Role.Button, onClick = calls.toTitleTop)
+                    .semantics { heading() },
             )
         },
         actions = { TabActions(current, ui, networks, routes, refresh, calls, onPins) },

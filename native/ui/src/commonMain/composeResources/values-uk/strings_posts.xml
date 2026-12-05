@@ -27,6 +27,8 @@
     <string name="posts_followed_by_two">Серед підписників: %1$s і %2$s</string>
     <string name="posts_followed_by_three">Серед підписників: %1$s, %2$s і %3$s</string>
     <string name="posts_followed_by_title">Ваші підписки серед підписників</string>
+    <string name="posts_profile_picture">Фото профілю</string>
+    <string name="posts_profile_banner">Обкладинка профілю</string>
     <string name="posts_followers">Підписники</string>
     <string name="posts_following">Слідкує</string>
     <string name="posts_hide_replies">Приховати відповіді</string>

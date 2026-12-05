@@ -80,6 +80,10 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
@@ -475,10 +479,11 @@ private fun LanguageField(code: String, onPick: (String) -> Unit) {
             label = { Text(stringResource(Res.string.discover_language)) },
             trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
             shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().semantics { hideFromAccessibility() },
         )
-        // The whole field opens the list, as a drop-down does.
-        Box(Modifier.matchParentSize().clickable { open = true })
+        // The whole field opens the list, as a drop-down does; a screen reader hears it as one, named as the field shows it.
+        val said = stringResource(Res.string.discover_language) + ", " + (if (code.isEmpty()) any else SearchLanguages.name(code))
+        Box(Modifier.matchParentSize().clickable(role = Role.DropdownList) { open = true }.semantics { contentDescription = said })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(any) },
@@ -531,7 +536,7 @@ private fun DateRow(label: String, value: LocalDate?, onChange: (LocalDate?) -> 
     val locale = currentLocale()
     val shown = value?.let { DateTimeFormatter.ofPattern("yyyy-MM-dd", locale).format(it) } ?: stringResource(Res.string.discover_not_set)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { picking = true }.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { picking = true }.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Filled.DateRange, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)

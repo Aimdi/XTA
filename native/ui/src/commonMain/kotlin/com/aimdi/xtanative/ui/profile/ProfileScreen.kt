@@ -63,6 +63,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -126,6 +129,8 @@ import com.aimdi.xtanative.ui.generated.resources.posts_no_saves
 import com.aimdi.xtanative.ui.generated.resources.posts_page_not_found
 import com.aimdi.xtanative.ui.generated.resources.posts_possibly_sensitive_profile
 import com.aimdi.xtanative.ui.generated.resources.posts_private_profile
+import com.aimdi.xtanative.ui.generated.resources.posts_profile_banner
+import com.aimdi.xtanative.ui.generated.resources.posts_profile_picture
 import com.aimdi.xtanative.ui.generated.resources.posts_protected_posts
 import com.aimdi.xtanative.ui.generated.resources.posts_scroll_to_top
 import com.aimdi.xtanative.ui.generated.resources.posts_tab_media
@@ -509,16 +514,17 @@ private fun Header(state: ProfileUi, follow: FollowUi, screenName: String, actio
             } else {
                 AsyncImage(
                     model = banner?.let(ProfileHeader::bannerUrl),
-                    contentDescription = user?.name,
+                    contentDescription = stringResource(Res.string.posts_profile_banner),
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth()
                         .aspectRatio(3f)
                         .background(MaterialTheme.colorScheme.surfaceVariant)
-                        .let { if (banner != null) it.clickable { actions.openImage(banner, owner) } else it },
+                        .let { if (banner != null) it.clickable(role = Role.Button) { actions.openImage(banner, owner) } else it },
                 )
             }
             val openAvatar = user?.avatarUrl?.let { avatar -> { actions.openImage(ProfileHeader.fullAvatarUrl(avatar), owner) } }
+            val picture = stringResource(Res.string.posts_profile_picture)
             // The keyboard's ring on the rim round the picture, drawn over it: Material's focus inside the clipped picture hid under the rim.
             RingedFocus {
                 Box(
@@ -526,7 +532,7 @@ private fun Header(state: ProfileUi, follow: FollowUi, screenName: String, actio
                         .align(Alignment.BottomStart)
                         .offset(x = 16.dp, y = 40.dp)
                         .keyboardFocusRing(outset = (-2).dp)
-                        .let { if (openAvatar != null) it.clip(CircleShape).clickable(onClick = openAvatar) else it },
+                        .let { if (openAvatar != null) it.clip(CircleShape).clickable(role = Role.Button, onClick = openAvatar).semantics { contentDescription = picture } else it },
                 ) { Avatar(user?.largeAvatarUrl, 80.dp, Modifier.border(4.dp, background, CircleShape)) }
             }
         }

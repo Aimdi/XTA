@@ -27,6 +27,8 @@
     <string name="posts_followed_by_two">Среди читателей: %1$s и %2$s</string>
     <string name="posts_followed_by_three">Среди читателей: %1$s, %2$s и %3$s</string>
     <string name="posts_followed_by_title">Читатели из ваших подписок</string>
+    <string name="posts_profile_picture">Фото профиля</string>
+    <string name="posts_profile_banner">Обложка профиля</string>
     <string name="posts_followers">Читатели</string>
     <string name="posts_following">Читает</string>
     <string name="posts_hide_replies">Скрыть ответы</string>

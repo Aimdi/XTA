@@ -24,6 +24,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.store.offline.OfflineSaved
@@ -90,7 +91,7 @@ internal fun SavedNoteBox(note: String, onEdit: () -> Unit, modifier: Modifier =
             .fillMaxWidth()
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onEdit)
+            .clickable(role = Role.Button, onClick = onEdit)
             .padding(horizontal = SavedNoteLook.PADDING.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

@@ -27,6 +27,8 @@
     <string name="posts_followed_by_two">Jarraitzaileak: %1$s eta %2$s</string>
     <string name="posts_followed_by_three">Jarraitzaileak: %1$s, %2$s eta %3$s</string>
     <string name="posts_followed_by_title">Zure harpidetzetako jarraitzaileak</string>
+    <string name="posts_profile_picture">Profileko argazkia</string>
+    <string name="posts_profile_banner">Profileko goiburuko irudia</string>
     <string name="posts_followers">Jarraitzaileak</string>
     <string name="posts_following">Jarraitzen</string>
     <string name="posts_hide_replies">Ezkutatu erantzunak</string>

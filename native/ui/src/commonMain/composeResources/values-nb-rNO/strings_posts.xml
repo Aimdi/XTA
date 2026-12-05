@@ -27,6 +27,8 @@
     <string name="posts_followed_by_two">Fulgt av %1$s og %2$s</string>
     <string name="posts_followed_by_three">Fulgt av %1$s, %2$s og %3$s</string>
     <string name="posts_followed_by_title">Følgere blant abonnementene dine</string>
+    <string name="posts_profile_picture">Profilbilde</string>
+    <string name="posts_profile_banner">Profilbanner</string>
     <string name="posts_followers">Følgere</string>
     <string name="posts_following">Følger</string>
     <string name="posts_hide_replies">Skjul svar</string>

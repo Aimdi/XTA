@@ -55,6 +55,7 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -204,7 +205,14 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
             ColumnTopAppBar(
                 modifier = Modifier.showsBarOnFocus(bar),
                 // A tap on the title goes back to the opened post, as Home's goes back to the top.
-                title = { Text(stringResource(Res.string.post), Modifier.clip(RoundedCornerShape(12.dp)).clickable { titleScope.launch { list.scrollToPost(above, reduced) } }.padding(vertical = 8.dp)) },
+                title = {
+                    Text(
+                        stringResource(Res.string.post),
+                        Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { titleScope.launch { list.scrollToPost(above, reduced) } }
+                            .semantics { heading() }
+                            .padding(vertical = 8.dp),
+                    )
+                },
                 navigationIcon = { TopBarBack(onBack) },
                 actions = {
                     phoneFind?.let { FindButton(it) }
@@ -381,7 +389,7 @@ private fun ContinueThread(row: ThreadRow.Continue, actions: PostActions) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clickable { actions.openPost(first.id) }
+            .clickable(role = Role.Button) { actions.openPost(first.id) }
             .padding(start = (ThreadTree.indent(row.indentDepth) + 16).dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -431,7 +439,7 @@ private fun ZenReplies(onReveal: () -> Unit) {
         stringResource(if (isDesktop) Res.string.posts_zen_replies_desktop else Res.string.posts_zen_replies),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onReveal).padding(24.dp),
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onReveal).padding(24.dp),
     )
 }
 
