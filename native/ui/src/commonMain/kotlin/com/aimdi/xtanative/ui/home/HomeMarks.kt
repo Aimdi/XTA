@@ -21,7 +21,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
@@ -40,6 +39,9 @@ import com.aimdi.xtanative.ui.generated.resources.home_unread
 import com.aimdi.xtanative.ui.generated.resources.home_unread_count
 import com.aimdi.xtanative.ui.group.ReadMarks
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.material3.LocalTextStyle
+import com.aimdi.xtanative.ui.common.unscaled
+import com.aimdi.xtanative.ui.common.unscaledSp
 
 /**
  * The reader's mark in the top corner and the menu (XTA's ChromeAvatarMark):
@@ -89,7 +91,7 @@ internal fun GroupMark(group: FollowGroup, size: Dp, modifier: Modifier = Modifi
         return
     }
     Box(modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
-        Text(emoji, fontSize = with(LocalDensity.current) { (size * 0.5f).toSp() }, maxLines = 1)
+        Text(emoji, fontSize = (size * 0.5f).unscaledSp(), style = LocalTextStyle.current.unscaled(), maxLines = 1)
     }
 }
 

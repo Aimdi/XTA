@@ -127,6 +127,7 @@ internal fun CollapsedBranch(row: ThreadRow.Collapsed, onExpand: () -> Unit) {
                 style = MaterialTheme.typography.labelLarge,
                 color = MaterialTheme.colorScheme.primary,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
         }
         Hairline()

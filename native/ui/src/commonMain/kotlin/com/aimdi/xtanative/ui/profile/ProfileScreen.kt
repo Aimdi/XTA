@@ -166,6 +166,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.heightIn
 
 /**
  * A profile (profile.dart): the header XTA draws (banner, face, feed filters
@@ -441,7 +442,7 @@ private fun <T> FilterBar(selected: T, options: List<Filter<T>>, onSelect: (T) -
             FlatFilterChip(
                 selected = chosen,
                 onClick = { if (!chosen) onSelect(option.value) },
-                label = { Text(stringResource(option.label), maxLines = 1) },
+                label = { Text(stringResource(option.label), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 leadingIcon = { Icon(option.icon, contentDescription = null, modifier = Modifier.size(18.dp)) },
             )
         }
@@ -466,6 +467,7 @@ private fun Tabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit, modifier:
                             },
                         ),
                         maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
                     )
                 },
                 selectedContentColor = MaterialTheme.colorScheme.onBackground,
@@ -538,7 +540,7 @@ private fun Header(state: ProfileUi, follow: FollowUi, screenName: String, actio
         }
         // Beside the avatar's lower half, as X places it: the feed filters, then following here.
         Row(
-            Modifier.fillMaxWidth().height(52.dp).padding(start = 112.dp, end = 16.dp),
+            Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(start = 112.dp, end = 16.dp),
             horizontalArrangement = Arrangement.End,
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -97,6 +97,7 @@ import com.aimdi.xtanative.ui.theme.edgeColor
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.width
 
 /**
  * XTA's first-launch cards (intro_screen.dart): welcome, what stays on the
@@ -341,7 +342,7 @@ private fun Tile(
     val shape = RoundedCornerShape(12.dp)
     val colors = MaterialTheme.colorScheme
     Box(
-        Modifier.size(width = 100.dp, height = 72.dp).clip(shape)
+        Modifier.width(100.dp).heightIn(min = 72.dp).clip(shape)
             .border(1.dp, if (selected && !fixed) colors.primary else edgeColor(), shape)
             // A source is a check box, on or off (and fixed on); the store's tile is a button.
             .then(

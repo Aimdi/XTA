@@ -110,6 +110,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 
 /** A switch bound to [pref]; [focus] is the control the search opened the page for. */
 @Composable
@@ -452,7 +453,7 @@ internal fun MediaSettings(title: String, vm: SettingsViewModel, focus: String?,
                         selected = layout == choice,
                         onClick = { vm.set(MediaPrefs.gridLayout, choice) },
                         shape = SegmentedButtonDefaults.itemShape(index, MediaGridLayout.entries.size),
-                    ) { Text(layoutLabel(choice), maxLines = 1) }
+                    ) { Text(layoutLabel(choice), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             }
 
@@ -742,7 +743,7 @@ private fun PalettePicker(selected: DesignPalette, modifier: Modifier = Modifier
                         )
                     }
                 }
-                Text(paletteLabel(palette), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                Text(paletteLabel(palette), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
             }
         }
     }
@@ -821,7 +822,7 @@ internal fun AccentPicker(
                 ) {
                     if (chosen) Icon(Icons.Outlined.Check, null, tint = Color(Contrast.foreground(argb)), modifier = Modifier.size(18.dp))
                 }
-                Text(accentLabel(accent), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp), maxLines = 1)
+                Text(accentLabel(accent), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         if (onSelectCustom != null) {
@@ -840,7 +841,7 @@ internal fun AccentPicker(
                     ) {
                         if (chosen) Icon(Icons.Outlined.Check, null, tint = Color(Contrast.foreground(argb)), modifier = Modifier.size(18.dp))
                     }
-                    Text(extraAccentLabel(index), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp), maxLines = 1)
+                    Text(extraAccentLabel(index), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }

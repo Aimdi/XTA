@@ -2,7 +2,6 @@ package com.aimdi.xtanative.ui.profile
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -30,6 +29,8 @@ import com.aimdi.xtanative.ui.search.Followed
 import com.aimdi.xtanative.ui.search.GroupsSheet
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * A profile's Subscribe / Subscribed (profile_chrome.dart's ProfileFollowFace
@@ -53,7 +54,7 @@ private fun FollowFace(state: Followed, onClick: () -> Unit) {
     }
     Row(
         Modifier
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(12.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(start = 8.dp, end = 4.dp),
@@ -65,6 +66,7 @@ private fun FollowFace(state: Followed, onClick: () -> Unit) {
             color = color,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(start = 6.dp),
         )
         Icon(GroupIcons.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 2.dp).size(18.dp))

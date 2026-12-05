@@ -92,7 +92,6 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.lifecycle.ViewModelStore
 import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -190,6 +189,9 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.material3.LocalTextStyle
+import com.aimdi.xtanative.ui.common.unscaled
+import com.aimdi.xtanative.ui.common.unscaledSp
 
 /** How many frames Add column's field waits to be laid out before it takes the keys. */
 private const val FIELD_FOCUS_TRIES = 3
@@ -717,7 +719,7 @@ private fun ColumnHeader(column: DeckColumn, label: String, place: ColumnPlace, 
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
-                        if (emoji != null) Text(emoji, fontSize = 20.sp, maxLines = 1) else ColumnMark(column)
+                        if (emoji != null) Text(emoji, fontSize = 20.dp.unscaledSp(), style = LocalTextStyle.current.unscaled(), maxLines = 1) else ColumnMark(column)
                     }
                     TipText(
                         name,
@@ -1085,7 +1087,7 @@ private fun AddColumnRow(entry: AddEntry, label: String, onPick: (AddEntry) -> U
         }
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
             when {
-                emoji != null -> Text(emoji, fontSize = 18.sp, maxLines = 1)
+                emoji != null -> Text(emoji, fontSize = 18.dp.unscaledSp(), style = LocalTextStyle.current.unscaled(), maxLines = 1)
                 choice is AddChoice.Column -> ColumnMark(choice.column)
                 choice is AddChoice.Ask -> Icon(choice.ask.icon, contentDescription = null, modifier = Modifier.size(24.dp))
             }

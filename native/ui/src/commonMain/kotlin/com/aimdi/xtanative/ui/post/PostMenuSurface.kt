@@ -23,6 +23,7 @@ import com.aimdi.xtanative.ui.generated.resources.keys_ctrl
 import com.aimdi.xtanative.ui.generated.resources.keys_shift
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Where a post's ⋯ menu shows its entries ([content]): on a phone, a sheet
@@ -113,6 +114,7 @@ internal fun HintedMenuRow(icon: ImageVector, label: String, hint: MenuHint, onC
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(start = HINT_GAP),
             )
         }

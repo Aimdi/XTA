@@ -13,8 +13,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.aimdi.xtanative.store.saved.SavedSource
+import com.aimdi.xtanative.ui.common.unscaledSp
 
 /** The network's mark, so the picker reads at a glance: X's own, a globe for all, a letter for the others. */
 @Composable
@@ -27,7 +27,7 @@ fun SourceMark(source: SavedSource, size: Int) {
             Modifier.size(size.dp).clip(RoundedCornerShape(50)).background(MaterialTheme.colorScheme.surfaceContainerHighest),
             contentAlignment = Alignment.Center,
         ) {
-            Text(sourceInitial(source), fontSize = (size * 0.6f).sp, fontWeight = FontWeight.Bold, lineHeight = (size * 0.6f).sp)
+            Text(sourceInitial(source), fontSize = (size * 0.6f).dp.unscaledSp(), fontWeight = FontWeight.Bold, lineHeight = (size * 0.6f).dp.unscaledSp())
         }
     }
 }

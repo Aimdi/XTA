@@ -303,7 +303,7 @@ private fun MarkStyleRow(selected: Int, onPick: (Int) -> Unit) {
                 selected = selected == style,
                 onClick = { onPick(style) },
                 shape = SegmentedButtonDefaults.itemShape(index, styles.size),
-            ) { Text(stringResource(label), maxLines = 1) }
+            ) { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     }
 }

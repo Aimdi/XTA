@@ -123,7 +123,7 @@ fun NoteTile(
                 Row(verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) {
                         NoteIdentity()
-                        Text(agoText(Instant.ofEpochMilli(note.updatedAt)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        Text(agoText(Instant.ofEpochMilli(note.updatedAt)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Box {
                         IconTip(stringResource(Res.string.home_more_options)) { IconButton(onClick = { menu = true }) { Icon(SavedIcons.MoreHoriz, contentDescription = stringResource(Res.string.home_more_options)) } }

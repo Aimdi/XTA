@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -99,6 +98,7 @@ import com.aimdi.xtanative.ui.saved.Keeping
 import com.aimdi.xtanative.ui.saved.LocalKeeper
 import com.aimdi.xtanative.ui.saved.savedHere
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.heightIn
 
 /**
  * The network whose posts are drawn below it, by its plugin's id: the app
@@ -579,7 +579,7 @@ private fun ReplyLine(handle: String, onClick: () -> Unit) {
 @Composable
 private fun CountsLine(post: NetworkPost, archive: PluginPostArchive?) {
     Row(
-        Modifier.fillMaxWidth().padding(top = 10.dp, end = if (archive == null) 24.dp else 0.dp).height(if (archive == null) 20.dp else 40.dp),
+        Modifier.fillMaxWidth().padding(top = 10.dp, end = if (archive == null) 24.dp else 0.dp).heightIn(min = if (archive == null) 20.dp else 40.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {

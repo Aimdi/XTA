@@ -192,7 +192,7 @@ private fun CompactAccountHeader(account: XAccount?, onClose: (() -> Unit)?, ope
         ) {
             AccountMark(account, 32.dp)
             Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 account?.screenName?.takeIf { it.isNotEmpty() }?.let { name ->
                     Text("@$name", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -268,6 +268,7 @@ private fun RowScope.GroupRowText(group: FollowGroup) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
     if (group.pinned) {

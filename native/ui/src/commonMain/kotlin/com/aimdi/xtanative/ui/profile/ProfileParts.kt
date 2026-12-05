@@ -142,7 +142,7 @@ private fun SwitchRow(title: String, description: String, checked: Boolean, onCh
 internal fun HandleLine(handle: String, note: String, onNote: (() -> Unit)?) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(handle, color = muted, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+        Text(handle, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         if (onNote != null) {
             Text(" · ", color = muted)
             NoteInline(note, onNote)

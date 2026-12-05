@@ -236,7 +236,7 @@ private fun NarrowWall(
                 FilterChip(
                     selected = source.id == chosen.id,
                     onClick = { pick(source) },
-                    label = { Text(listOfNotNull(emoji, name).joinToString(" "), maxLines = 1) },
+                    label = { Text(listOfNotNull(emoji, name).joinToString(" "), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 )
             }
         }

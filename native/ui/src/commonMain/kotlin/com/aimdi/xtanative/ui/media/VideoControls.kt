@@ -121,6 +121,7 @@ import com.aimdi.xtanative.ui.post.MenuRowMetrics
 import com.aimdi.xtanative.ui.theme.keyboardFocusShown
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+import com.aimdi.xtanative.ui.common.holdingText
 
 private enum class VideoSheet { MORE, SPEED, QUALITY }
 
@@ -489,6 +490,7 @@ private fun SeekBar(state: VideoState, modifier: Modifier, onTouch: () -> Unit, 
     val played = dragged ?: VideoRules.fraction(state.positionMs, state.durationMs)
     val buffered = VideoRules.fraction(state.bufferedMs, state.durationMs)
     val position = VideoRules.timeText(state.positionMs) + " / " + VideoRules.timeText(state.durationMs)
+    val rise = SEEK_TIME_RISE.holdingText(SEEK_TIME_LINE, 2.dp)
     Box(
         modifier
             .fillMaxWidth()
@@ -547,7 +549,7 @@ private fun SeekBar(state: VideoState, modifier: Modifier, onTouch: () -> Unit, 
                 maxLines = 1,
                 modifier = Modifier
                     .align(Alignment.TopStart)
-                    .offset { IntOffset(SeekTime.left(at, barWidth, timeWidth), -SEEK_TIME_RISE.roundToPx()) }
+                    .offset { IntOffset(SeekTime.left(at, barWidth, timeWidth), -rise.roundToPx()) }
                     .onSizeChanged { timeWidth = it.width }
                     .clip(RoundedCornerShape(6.dp))
                     .background(Color.Black.copy(alpha = 0.7f))
@@ -559,6 +561,9 @@ private fun SeekBar(state: VideoState, modifier: Modifier, onTouch: () -> Unit, 
 
 /** How far above the bar's top the time being sought stands, clear of the finger. */
 private val SEEK_TIME_RISE = 22.dp
+
+/** The time's line at the normal text size: it rises further once a large text size makes it taller, so it stays off the bar. */
+private val SEEK_TIME_LINE = 20.dp
 
 /** Where the time being sought stands along the seek bar. */
 internal object SeekTime {

@@ -76,6 +76,9 @@ import com.aimdi.xtanative.ui.search.LoadedSearchButton
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.text.style.TextOverflow
+import com.aimdi.xtanative.ui.common.holdingText
 
 /** What Following's bar does when its controls are used. */
 internal class FollowingCalls(
@@ -112,16 +115,17 @@ internal fun FollowingTopBar(look: FollowingLook, calls: FollowingCalls, behavio
             val titled = framed && FollowingBar.fit(maxWidth.value, labels + titleWidth(), actions) != BarFit.TWO_ROWS
             val fit = FollowingBar.fit(maxWidth.value, if (titled) labels + titleWidth() else labels, actions)
             val padding = if (fit == BarFit.ONE_ROW) FollowingBar.TAB_PADDING.dp else FollowingBar.COMPACT_PADDING.dp
+            val rowHeight = followingBarHeight()
             if (fit == BarFit.TWO_ROWS) {
                 Column {
                     Row(Modifier.fillMaxWidth().height(FollowingBar.HEIGHT.dp), horizontalArrangement = Arrangement.End) { Controls(look, calls) }
-                    Row(Modifier.height(FollowingBar.HEIGHT.dp).padding(start = FollowingBar.INSET.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Row(Modifier.height(rowHeight).padding(start = FollowingBar.INSET.dp), verticalAlignment = Alignment.CenterVertically) {
                         PickerButton(look.unread, titled, calls.onPicker)
                         ModeTabs(look.mediaOnly, padding, calls.onMedia)
                     }
                 }
             } else {
-                Row(Modifier.fillMaxWidth().height(FollowingBar.HEIGHT.dp).padding(start = FollowingBar.INSET.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().height(rowHeight).padding(start = FollowingBar.INSET.dp), verticalAlignment = Alignment.CenterVertically) {
                     PickerButton(look.unread, titled, calls.onPicker)
                     Box(Modifier.weight(1f)) { ModeTabs(look.mediaOnly, padding, calls.onMedia) }
                     Controls(look, calls)
@@ -130,6 +134,18 @@ internal fun FollowingTopBar(look: FollowingLook, calls: FollowingCalls, behavio
         }
     }
 }
+
+/**
+ * The height of Following's row with its tabs and of the bars headed as it
+ * is: [FollowingBar.HEIGHT], taller where a large text size would not fit
+ * a tab's 20 dp line (or the desktop's titled picker's) with room round it.
+ */
+@Composable
+internal fun followingBarHeight(): Dp = FollowingBar.HEIGHT.dp.holdingText(TAB_LINE, TAB_AROUND)
+
+/** A tab's line and the room above and below it, at the normal text size. */
+private val TAB_LINE = 20.dp
+private val TAB_AROUND = 16.dp
 
 /** The titled picker's name and chevron beyond its 48 dp mark, in dp ([TitledPicker]). */
 @Composable
@@ -310,7 +326,7 @@ private fun TitledPicker(name: String, unread: Boolean, onPicker: () -> Unit) {
     val opener = switcherButton("following", onPicker)
     Row(
         Modifier
-            .height(FollowingBar.TOUCH_TARGET.dp)
+            .heightIn(min = FollowingBar.TOUCH_TARGET.dp)
             .clip(RoundedCornerShape(8.dp))
             .then(opener.modifier)
             .clickable(onClick = opener.onClick)
@@ -324,7 +340,7 @@ private fun TitledPicker(name: String, unread: Boolean, onPicker: () -> Unit) {
         Box(Modifier.size(FollowingBar.TOUCH_TARGET.dp), contentAlignment = Alignment.Center) {
             UnreadDot(unread) { Icon(HomeIcons.DynamicFeed, contentDescription = null) }
         }
-        Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Icon(GroupIcons.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp).size(18.dp))
     }
 }

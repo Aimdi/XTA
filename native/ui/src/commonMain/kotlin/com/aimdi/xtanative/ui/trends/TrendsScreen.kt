@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -113,6 +112,7 @@ import com.aimdi.xtanative.ui.search.rememberRecentPick
 import com.aimdi.xtanative.ui.search.searchablePlugins
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.widthIn
 
 /**
  * Where Discover leads: a search of X ([openSearch] with a query, [openPeople]
@@ -284,7 +284,7 @@ private fun ScopeChips(plugins: List<SearchablePlugin>, scope: String, onSelect:
     ) {
         chips.forEach { id ->
             val label = plugins.firstOrNull { it.id == id }?.title(language) ?: x
-            FlatFilterChip(selected = id == scope, onClick = { onSelect(id) }, label = { Text(label, maxLines = 1) })
+            FlatFilterChip(selected = id == scope, onClick = { onSelect(id) }, label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) })
         }
     }
 }
@@ -339,6 +339,7 @@ private fun PlaceTab(place: XTrendPlace, selected: Boolean, onShow: (XTrendPlace
             style = MaterialTheme.typography.titleSmall,
             color = if (selected) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(
@@ -401,7 +402,7 @@ private fun TrendRow(rank: Int, trend: XTrend, onClick: () -> Unit) {
         Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(rank.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(36.dp))
+        Text(rank.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(min = 36.dp).padding(end = 4.dp))
         Column(Modifier.weight(1f)) {
             TipText(trend.name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             trend.volume?.let { volume ->

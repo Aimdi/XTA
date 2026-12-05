@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -114,7 +113,7 @@ internal fun NetworkTopBar(
 private fun TitleRow(id: String, ui: HomeUi, networks: HomeNetworks, client: PluginClientBar, unread: Boolean, calls: NetworkBarCalls, actions: @Composable RowScope.() -> Unit) {
     val name = networkName(id, ui)
     val subtitle = client.subtitle
-    Box(Modifier.fillMaxWidth().height(TITLE_ROW)) {
+    Box(Modifier.fillMaxWidth().heightIn(min = TITLE_ROW)) {
         Avatar(id, name, networks, AvatarMark(unread, client.unread), calls.onAvatar, client.switchAccount, Modifier.align(Alignment.CenterStart).padding(start = 6.dp))
         Column(
             Modifier

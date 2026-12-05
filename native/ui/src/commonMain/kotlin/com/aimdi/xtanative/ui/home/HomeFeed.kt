@@ -396,7 +396,7 @@ private fun TimelineTopBar(
     // In the desktop's frame as low as Following's bar and the columns' heads beside it, the name as theirs.
     val framed = LocalWideFrame.current != null
     TopAppBar(
-        expandedHeight = if (framed) FollowingBar.HEIGHT.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
+        expandedHeight = if (framed) followingBarHeight() else TopAppBarDefaults.TopAppBarExpandedHeight,
         navigationIcon = { if (current != null) PickerMark(current, ui, networks, look.anyUnread, calls.onTab) { calls.openSheet(HomeSheet.PICKER) } },
         title = {
             TipText(

@@ -171,6 +171,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.heightIn
 
 /**
  * The plugin store, in XTA's shape: the plugins installed first, then what
@@ -455,7 +456,7 @@ private fun InstalledBox(shown: InstalledPlugin, plugins: AppPlugins, locale: Lo
     val info = listOfNotNull(installedStatus(state.status, null, use, locale).takeIf { it.isNotEmpty() }, use?.let { footprint(it, locale) })
     Row(
         modifier
-            .height(52.dp)
+            .heightIn(min = 52.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(enabled = onClick != null) { onClick?.invoke() }
             .padding(start = 12.dp),

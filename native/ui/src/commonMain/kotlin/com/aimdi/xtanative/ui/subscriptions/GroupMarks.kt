@@ -18,25 +18,20 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import coil3.compose.SubcomposeAsyncImage
 import com.aimdi.xtanative.core.backup.FollowGroup
 import com.aimdi.xtanative.ui.theme.LocalXLook
+import com.aimdi.xtanative.ui.common.unscaledSp
 
 /** [argb] as a Compose colour. */
 fun groupColor(argb: Long): Color = Color(argb.toInt())
 
 /** White on a dark colour, near-black on a pale one, as XTA draws on a group's colour. */
 fun onGroupColor(argb: Long): Color = if (GroupLook.isDark(argb)) Color.White else Color.Black.copy(alpha = 0.87f)
-
-/** A size in dp as text that does not grow with the reader's text size, so a letter never outgrows its disc. */
-@Composable
-private fun fixedSp(size: Dp): TextUnit = with(LocalDensity.current) { (size.toPx() / density).dp.toSp() / fontScale }
 
 /**
  * A group's mark (group_identity.dart's GroupMark): a disc in the group's
@@ -52,7 +47,7 @@ fun GroupMark(name: String, seed: Long, emoji: String?, icon: String?, markStyle
     val onSeed = onGroupColor(seed)
     Box(modifier.size(size).clip(CircleShape).background(groupColor(seed)), contentAlignment = Alignment.Center) {
         when (GroupLook.markKind(markStyle, emoji, icon)) {
-            GroupMarkKind.EMOJI -> Text(GroupLook.firstGrapheme(emoji.orEmpty()), style = TextStyle(fontSize = fixedSp(size * 0.5f)))
+            GroupMarkKind.EMOJI -> Text(GroupLook.firstGrapheme(emoji.orEmpty()), style = TextStyle(fontSize = (size * 0.5f).unscaledSp()))
             GroupMarkKind.SYMBOL -> GroupIcons.mark(GroupLook.iconKey(icon))?.let {
                 Icon(it, contentDescription = null, tint = onSeed, modifier = Modifier.size(size * 0.5f))
             } ?: Initial(name, onSeed, size)
@@ -63,7 +58,7 @@ fun GroupMark(name: String, seed: Long, emoji: String?, icon: String?, markStyle
 
 @Composable
 private fun Initial(name: String, color: Color, size: Dp) {
-    Text(GroupLook.initial(name), color = color, style = TextStyle(fontSize = fixedSp(size * 0.46f), fontWeight = FontWeight.Bold))
+    Text(GroupLook.initial(name), color = color, style = TextStyle(fontSize = (size * 0.46f).unscaledSp(), fontWeight = FontWeight.Bold))
 }
 
 /** A member's face: their picture, with their initial on a colour of their own while it loads or when there is none. */
@@ -75,7 +70,7 @@ fun MemberFaceView(face: MemberFace, size: Dp, modifier: Modifier = Modifier) {
             Text(
                 GroupLook.faceInitial(face.name, face.id),
                 color = Color.White,
-                style = TextStyle(fontSize = fixedSp(size * 0.46f), fontWeight = FontWeight.Bold),
+                style = TextStyle(fontSize = (size * 0.46f).unscaledSp(), fontWeight = FontWeight.Bold),
             )
         }
     }
@@ -109,7 +104,7 @@ fun MemberMosaic(faces: List<MemberFace>, groupName: String, groupSeed: Long, ri
                     Text(
                         GroupLook.faceInitial(groupName, groupName),
                         color = onGroupColor(groupSeed),
-                        style = TextStyle(fontSize = fixedSp(diameter * 0.46f), fontWeight = FontWeight.Bold),
+                        style = TextStyle(fontSize = (diameter * 0.46f).unscaledSp(), fontWeight = FontWeight.Bold),
                     )
                 }
             }

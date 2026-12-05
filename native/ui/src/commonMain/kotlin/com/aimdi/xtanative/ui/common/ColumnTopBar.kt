@@ -41,12 +41,17 @@ fun ColumnTopAppBar(
             title = title,
             navigationIcon = navigationIcon,
             actions = actions,
+            expandedHeight = TopAppBarDefaults.TopAppBarExpandedHeight.holdingText(TITLE_LINE, TITLE_AROUND),
             windowInsets = TopAppBarDefaults.windowInsets.add(WindowInsets(left = inset, right = inset)),
             colors = colors,
             scrollBehavior = scrollBehavior,
         )
     }
 }
+
+/** A bar's title's line (the theme's titleLarge) and the room round it: the bar grows from Material's 64 dp once a large text size needs it. */
+private val TITLE_LINE = 24.dp
+private val TITLE_AROUND = 16.dp
 
 /**
  * [content], a row that belongs with a [ColumnTopAppBar] (a group's chips),

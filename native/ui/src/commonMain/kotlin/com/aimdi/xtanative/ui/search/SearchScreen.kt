@@ -314,7 +314,7 @@ private fun SearchTabs(selected: SearchTab, onSelect: (SearchTab) -> Unit) {
             XtaTab(
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
-                text = { Text(stringResource(tabName(tab)), maxLines = 1) },
+                text = { Text(stringResource(tabName(tab)), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 selectedContentColor = MaterialTheme.colorScheme.onBackground,
                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )

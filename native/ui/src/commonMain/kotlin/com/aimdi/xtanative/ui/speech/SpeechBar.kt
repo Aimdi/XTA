@@ -175,7 +175,7 @@ private fun SleepButton(speech: AppSpeech) {
                         contentDescription = label
                         stateDescription = remaining
                     },
-                ) { Text(stringResource(Res.string.ago_minutes, minutes), style = MaterialTheme.typography.labelMedium, maxLines = 1) }
+                ) { Text(stringResource(Res.string.ago_minutes, minutes), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

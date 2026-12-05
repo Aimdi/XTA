@@ -43,6 +43,7 @@ import com.aimdi.xtanative.ui.generated.resources.home_unread_count
 import com.aimdi.xtanative.ui.generated.resources.saved_media_only
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 
 /** What a deck column's own choices come to. */
 internal object DeckLook {
@@ -129,6 +130,7 @@ internal fun ColumnUnread(column: DeckColumn) {
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary,
         maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(start = 8.dp),
     )
 }

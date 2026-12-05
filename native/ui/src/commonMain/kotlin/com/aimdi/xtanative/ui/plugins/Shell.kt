@@ -82,6 +82,7 @@ import com.aimdi.xtanative.ui.home.verticalScrollByKeys
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.theme.edgeColor
 import org.jetbrains.compose.resources.stringResource
+import com.aimdi.xtanative.ui.common.holdingText
 
 /**
  * A plugin's sort and filter button at the end of the shell's feed row (the
@@ -203,6 +204,10 @@ internal fun ShellStatus.color(): Color? = when (this) {
 /** The shell's feed row's height. */
 internal val FEED_ROW_HEIGHT = 44.dp
 
+/** A feed's word's line, and the room above and below it: the row grows from [FEED_ROW_HEIGHT] once a large text size needs more. */
+private val FEED_WORD_LINE = 20.dp
+private val FEED_WORD_AROUND = 16.dp
+
 /**
  * The shell's second row: [feeds] as words that scroll sideways, fading at
  * the end, the one shown bold with a 26 by 3 dp line in [accent] (else the
@@ -212,7 +217,7 @@ internal val FEED_ROW_HEIGHT = 44.dp
 internal fun ShellFeedRow(feeds: List<PluginHomeTab>, filter: ShellFilter?, accent: Color?, modifier: Modifier = Modifier) {
     val color = accent ?: MaterialTheme.colorScheme.primary
     Column(modifier.fillMaxWidth().background(MaterialTheme.colorScheme.background)) {
-        Row(Modifier.fillMaxWidth().height(FEED_ROW_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().height(FEED_ROW_HEIGHT.holdingText(FEED_WORD_LINE, FEED_WORD_AROUND)), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.weight(1f).fillMaxHeight().fadingEnd()) {
                 Row(Modifier.fillMaxHeight().horizontalScroll(rememberScrollState()).padding(start = 4.dp, end = 24.dp)) {
                     feeds.forEach { FeedWord(it, color) }

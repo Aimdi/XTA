@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -248,7 +247,7 @@ private fun SwitcherBody(ui: HomeUi, networks: HomeNetworks, shown: HomeTab?, un
                             var menu by remember { mutableStateOf(false) }
                             // A right click (the Menu key, Shift+F10) offers Add to Deck.
                             Box(Modifier.weight(1f).onSecondaryClick { menu = true }.opensMenuByKey { menu = true }) {
-                                NetworkTile(tab, ui, networks, shown = shown == tab, lit = tab.key in unread, Modifier.fillMaxWidth().height(if (compact) 72.dp else 88.dp)) {
+                                NetworkTile(tab, ui, networks, shown = shown == tab, lit = tab.key in unread, Modifier.fillMaxWidth().heightIn(min = if (compact) 72.dp else 88.dp)) {
                                     if (tab is HomeTab.Network) calls.onNetwork(tab.id) else calls.onTimeline(tab)
                                 }
                                 TimelineRowMenu(menu, deckColumnOfTab(tab), onDismiss = { menu = false })
@@ -296,7 +295,7 @@ private fun HeadActions(plugin: SheetPlugin?, compact: Boolean = false) {
     }
     plugin?.onSwitchAccount?.let { switch ->
         TextButton(onClick = closer.closing(switch), modifier = Modifier.heightIn(min = if (compact) 40.dp else 48.dp)) {
-            Text(stringResource(Res.string.home_switch_account), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+            Text(stringResource(Res.string.home_switch_account), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(GroupIcons.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp).size(18.dp))
         }
     }
@@ -393,6 +392,7 @@ private fun WordRow(label: String, picked: Boolean, lit: Boolean, count: Int?, u
             fontWeight = if (picked) FontWeight.Bold else FontWeight.Medium,
             color = if (picked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         when {
             !lit -> Unit
@@ -420,7 +420,8 @@ private fun NetworkTile(tab: HomeTab, ui: HomeUi, networks: HomeNetworks, shown:
             },
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // The tile grows to this at a large text size, with the compact tile's margin kept.
+        Column(Modifier.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
                 TimelineMark(tab, networks, 28.dp)
                 if (lit) {

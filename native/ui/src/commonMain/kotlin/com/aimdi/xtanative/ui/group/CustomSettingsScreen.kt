@@ -204,7 +204,7 @@ private fun ContentFilterRow(current: ContentFilter, onPick: (ContentFilter) -> 
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         filters.forEachIndexed { index, filter ->
             SegmentedButton(selected = current == filter, onClick = { onPick(filter) }, shape = SegmentedButtonDefaults.itemShape(index, filters.size), icon = {}) {
-                Text(contentFilterLabel(filter), maxLines = 1)
+                Text(contentFilterLabel(filter), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -365,7 +365,7 @@ private fun LanguageFilterRow(prefs: FeedPrefs, actions: GroupSettingsActions) {
                 enabled = active || action == LanguageAction.OFF,
                 shape = SegmentedButtonDefaults.itemShape(index, choices.size),
                 icon = {},
-            ) { Text(stringResource(label), maxLines = 1) }
+            ) { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     }
 }

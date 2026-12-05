@@ -92,6 +92,9 @@ import org.jetbrains.compose.resources.stringResource
 import com.aimdi.xtanative.ui.settings.isDesktop
 import com.aimdi.xtanative.ui.common.EmptyState
 import com.aimdi.xtanative.ui.home.rowMovedBySpokenActions
+import androidx.compose.material3.LocalTextStyle
+import com.aimdi.xtanative.ui.common.unscaled
+import com.aimdi.xtanative.ui.common.unscaledSp
 
 /** Each level of nesting moves a list row this far in. */
 private val NEST_INDENT = 20.dp
@@ -488,7 +491,9 @@ private fun ListMark(tile: GroupTile) {
                 tile.group.name.trim().take(1).uppercase().ifEmpty { "?" },
                 color = onGroupColor(seed),
                 fontWeight = FontWeight.Bold,
-                fontSize = 16.sp,
+                // The disc does not grow with the text size, so neither does its letter.
+                fontSize = 16.dp.unscaledSp(),
+                style = LocalTextStyle.current.unscaled(),
             )
         }
     }

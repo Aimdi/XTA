@@ -259,7 +259,7 @@ private fun WallCard(tile: WallTile, all: List<MediaGridItem>, grid: MediaGridRo
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
                 )
-                Text(agoText(post.createdAt), style = MaterialTheme.typography.labelMedium, color = quiet, maxLines = 1)
+                Text(agoText(post.createdAt), style = MaterialTheme.typography.labelMedium, color = quiet, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -383,7 +383,7 @@ private fun PluginWallCard(post: NetworkPost, actions: NetworkPostActions) {
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(horizontal = 6.dp),
                 )
-                Text(agoText(post.createdAt), style = MaterialTheme.typography.labelMedium, color = quiet, maxLines = 1)
+                Text(agoText(post.createdAt), style = MaterialTheme.typography.labelMedium, color = quiet, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }

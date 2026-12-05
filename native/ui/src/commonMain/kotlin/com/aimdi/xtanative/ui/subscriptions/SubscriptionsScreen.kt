@@ -70,6 +70,7 @@ import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.destructiveTextColors
 import com.aimdi.xtanative.ui.common.dialogDefault
+import com.aimdi.xtanative.ui.common.holdingText
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.groups_are_you_sure
@@ -97,6 +98,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 
 /** Where the Subscriptions tab leads; a destination this build has no screen for yet is null. */
 class SubscriptionsNavigation(
@@ -303,7 +305,7 @@ private fun Header(
             if (onBack != null) TopBarBack(onBack)
         },
         title = {
-            Row(Modifier.height(56.dp)) {
+            Row(Modifier.height(56.dp.holdingText(20.dp, 16.dp))) {
                 HeaderTab(GroupIcons.FolderOutlined, stringResource(Res.string.groups_groups), state.tab == SubscriptionsTab.GROUPS) { onTab(SubscriptionsTab.GROUPS) }
                 HeaderTab(GroupIcons.PeopleOutlined, stringResource(Res.string.groups_subscriptions), state.tab == SubscriptionsTab.PEOPLE) {
                     onTab(SubscriptionsTab.PEOPLE)
@@ -332,7 +334,7 @@ private fun HeaderTab(icon: ImageVector, label: String, selected: Boolean, onCli
         Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
-            Text(label, color = color, style = MaterialTheme.typography.titleSmall, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+            Text(label, color = color, style = MaterialTheme.typography.titleSmall, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (selected) {
             Box(

@@ -65,6 +65,8 @@ import com.aimdi.xtanative.ui.generated.resources.search
 import com.aimdi.xtanative.ui.generated.resources.settings_no_results
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.unit.Dp
+import com.aimdi.xtanative.ui.common.holdingText
 
 /** Where the desktop's drop-down list of a choice stands, how tall it is, and how the keys move along it. Pure, so the rules are tested. */
 internal object ChoiceDropdownPlace {
@@ -185,7 +187,7 @@ internal fun <T> ChoiceDropdown(
                     Box(Modifier.size(0.dp).focusRequester(keys).focusable())
                 }
                 val rows = ChoiceDropdownPlace.rows(options.size)
-                Box(Modifier.fillMaxWidth().height((ChoiceDropdownPlace.ROW * rows).dp + 8.dp)) {
+                Box(Modifier.fillMaxWidth().height(dropdownRow() * rows + 8.dp)) {
                     LazyColumn(state = list, contentPadding = androidx.compose.foundation.layout.PaddingValues(vertical = 4.dp)) {
                         items(shown.size) { at ->
                             val index = shown[at]
@@ -209,6 +211,10 @@ internal fun <T> ChoiceDropdown(
 /** How many frames the list asks for the keys before giving up. */
 private const val FOCUS_TRIES = 10
 
+/** A row's height: [ChoiceDropdownPlace.ROW], taller where a large text size would not fit an option's 20 dp line with room round it. */
+@Composable
+private fun dropdownRow(): Dp = ChoiceDropdownPlace.ROW.dp.holdingText(20.dp, 12.dp)
+
 /** Scrolls so [row] is in view, as little as it takes. */
 private suspend fun LazyListState.keepInView(row: Int) {
     val visible = layoutInfo.visibleItemsInfo
@@ -225,7 +231,7 @@ private suspend fun LazyListState.keepInView(row: Int) {
 private fun DropdownOption(label: String, chosen: Boolean, lit: Boolean, onHover: () -> Unit, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().height(ChoiceDropdownPlace.ROW.dp).padding(horizontal = 4.dp).clip(RoundedCornerShape(8.dp))
+        Modifier.fillMaxWidth().height(dropdownRow()).padding(horizontal = 4.dp).clip(RoundedCornerShape(8.dp))
             .background(if (lit) colors.onSurface.copy(alpha = 0.08f) else Color.Transparent)
             .pointerInput(Unit) {
                 awaitPointerEventScope {

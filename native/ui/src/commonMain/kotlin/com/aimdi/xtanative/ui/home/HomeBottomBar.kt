@@ -102,9 +102,19 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.unit.Dp
+import com.aimdi.xtanative.ui.common.holdingText
 
 /** The bar's height above the system's gesture area, with or without labels (kHomeNavigationHeight). */
 private val BAR_HEIGHT = 64.dp
+
+/** A label's line, and what stands with it in the bar: the 26 dp icon, the label's 2 dp and a margin. */
+private val LABEL_LINE = 20.dp
+private val BESIDE_LABEL = 36.dp
+
+/** The bar's height: [BAR_HEIGHT], taller where its [labels] would not fit it at a large text size. */
+@Composable
+private fun barHeight(labels: Boolean): Dp = if (labels) BAR_HEIGHT.holdingText(LABEL_LINE, BESIDE_LABEL) else BAR_HEIGHT
 
 /** How much of the page's colour the bar is drawn in (kHomeNavigationBarOpacity). */
 private const val BAR_OPACITY = 0.88f
@@ -243,7 +253,7 @@ internal fun HomeBottomBar(
             .barSwipe(page, ui.bar.size, onPage),
     ) {
         Hairline()
-        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(BAR_HEIGHT)) {
+        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(barHeight(ui.navigationLabels))) {
             slots.forEachIndexed { index, slot ->
                 when (slot) {
                     BarSlot.Networks -> BarItem(stringResource(Res.string.home_networks), index == selected, ui.navigationLabels, onClick = onNetworks) { on ->
@@ -280,7 +290,7 @@ internal fun NetworkSectionsBar(ui: HomeUi, state: HomeBarsState, takeover: Netw
             .background(MaterialTheme.colorScheme.background.copy(alpha = BAR_OPACITY)),
     ) {
         Hairline()
-        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(BAR_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(barHeight(ui.navigationLabels && takeover.house)), verticalAlignment = Alignment.CenterVertically) {
             if (takeover.house) {
                 BarItem(stringResource(Res.string.home_home), selected = false, labels = ui.navigationLabels, onClick = takeover.onHome ?: onHome) {
                     Icon(HomeBarIcons.Home, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp))
