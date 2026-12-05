@@ -1,11 +1,9 @@
 package com.aimdi.xtanative.ui.pluginstore
 
-import com.aimdi.xtanative.ui.common.destructiveTextColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -87,13 +85,16 @@ import com.aimdi.xtanative.pluginhost.PluginState
 import com.aimdi.xtanative.pluginhost.PluginStatus
 import com.aimdi.xtanative.pluginhost.PluginStoreState
 import com.aimdi.xtanative.store.settings.Settings
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.RowSkeleton
 import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.currentLocale
+import com.aimdi.xtanative.ui.common.destructiveTextColors
 import com.aimdi.xtanative.ui.common.dialogDefault
+import com.aimdi.xtanative.ui.common.menuToggle
 import com.aimdi.xtanative.ui.feed.ProvenanceColors
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.cancel
@@ -137,7 +138,6 @@ import com.aimdi.xtanative.ui.generated.resources.plugin_store
 import com.aimdi.xtanative.ui.generated.resources.plugin_store_empty
 import com.aimdi.xtanative.ui.generated.resources.plugin_store_no_results
 import com.aimdi.xtanative.ui.generated.resources.plugin_store_search
-import com.aimdi.xtanative.ui.generated.resources.saved_clear_search
 import com.aimdi.xtanative.ui.generated.resources.plugin_store_show_private
 import com.aimdi.xtanative.ui.generated.resources.plugin_uninstall
 import com.aimdi.xtanative.ui.generated.resources.plugin_uninstall_confirm
@@ -146,16 +146,17 @@ import com.aimdi.xtanative.ui.generated.resources.plugin_update
 import com.aimdi.xtanative.ui.generated.resources.plugin_update_to
 import com.aimdi.xtanative.ui.generated.resources.plugin_version
 import com.aimdi.xtanative.ui.generated.resources.retry
+import com.aimdi.xtanative.ui.generated.resources.saved_clear_search
 import com.aimdi.xtanative.ui.generated.resources.settings
 import com.aimdi.xtanative.ui.generated.resources.settings_show_as_tab
 import com.aimdi.xtanative.ui.home.FindsWithKeys
-import com.aimdi.xtanative.ui.post.KeyedMenuRows
 import com.aimdi.xtanative.ui.home.MicroblogGroupingRow
 import com.aimdi.xtanative.ui.home.isFrameRoot
 import com.aimdi.xtanative.ui.home.rememberLeaveField
 import com.aimdi.xtanative.ui.plugins.MessageText
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.currentLanguage
+import com.aimdi.xtanative.ui.post.KeyedMenuRows
 import com.aimdi.xtanative.ui.saved.KeepNotice
 import com.aimdi.xtanative.ui.saved.KeepNotices
 import com.aimdi.xtanative.ui.settings.SETTINGS_MAX_WIDTH
@@ -748,6 +749,7 @@ private fun InstalledMenu(
                         onTab(!tab)
                     },
                     trailingIcon = { Checkbox(checked = tab, onCheckedChange = null) },
+                    modifier = Modifier.menuToggle(tab),
                 )
             }
             if (pinned != null) {
@@ -758,6 +760,7 @@ private fun InstalledMenu(
                         onPin(!pinned)
                     },
                     trailingIcon = { Checkbox(checked = pinned, onCheckedChange = null) },
+                    modifier = Modifier.menuToggle(pinned),
                 )
             }
             DropdownMenuItem(
@@ -784,6 +787,7 @@ private fun ShowPrivateMenu(showPrivate: Boolean, onChange: (Boolean) -> Unit) {
                     onChange(!showPrivate)
                 },
                 trailingIcon = { Checkbox(checked = showPrivate, onCheckedChange = null) },
+                modifier = Modifier.menuToggle(showPrivate),
             )
         } }
     }
