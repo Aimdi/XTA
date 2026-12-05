@@ -332,20 +332,21 @@ class AppPlugins(
 
     /**
      * The page on its network of group member [memberId] ("<plugin id>:<account>"):
-     * the screen its running plugin has for the account
-     * ([XtaPlugin.routeForAccount]), as XTA opens a group's member there; null
-     * for an X account or a search in [searches], or where the plugin has none.
+     * [route] where its row or Discover names one, else the screen its running
+     * plugin has for the account ([XtaPlugin.routeForAccount]), as XTA opens a
+     * group's member there ([PluginMembers.destination]); null for an X
+     * account or a search in [searches], or where neither names one.
      */
-    fun destinationForMember(memberId: String, searches: Set<String> = emptySet()): Destination? {
+    fun destinationForMember(memberId: String, searches: Set<String> = emptySet(), route: String? = null): Destination? {
         val list = running.value
-        val (id, account) = PluginMembers.owner(memberId, list.mapTo(HashSet()) { it.plugin.id }, searches) ?: return null
-        val plugin = list.firstOrNull { it.plugin.id == id }?.plugin ?: return null
-        return guardedNow { plugin.routeForAccount(account) }?.let { Destination.PluginRoute(id, it) }
+        return PluginMembers.destination(memberId, route, list.mapTo(HashSet()) { it.plugin.id }, searches) { id, account ->
+            list.firstOrNull { it.plugin.id == id }?.plugin?.let { plugin -> guardedNow { plugin.routeForAccount(account) } }
+        }
     }
 
     /** Opens group member [memberId]'s page on its network ([destinationForMember]), answering whether one opened. */
-    fun openMember(memberId: String, searches: Set<String> = emptySet()): Boolean {
-        val destination = destinationForMember(memberId, searches) ?: return false
+    fun openMember(memberId: String, searches: Set<String> = emptySet(), route: String? = null): Boolean {
+        val destination = destinationForMember(memberId, searches, route) ?: return false
         navigator.go(destination)
         return true
     }
@@ -531,8 +532,7 @@ class AppPlugins(
         }
 
         override fun open(row: SubscriptionRow) {
-            val plugin = row.plugin ?: return
-            row.route?.let { navigator.go(Destination.PluginRoute(plugin, it)) }
+            if (row.plugin != null) openMember(row.id, route = row.route)
         }
 
         override suspend fun accounts(): List<NetworkAccount> = running.value.flatMap { running ->

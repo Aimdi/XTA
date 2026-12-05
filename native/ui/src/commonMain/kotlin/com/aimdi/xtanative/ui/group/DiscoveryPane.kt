@@ -72,7 +72,8 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.core.x.model.XThread
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.data.Problem
-import com.aimdi.xtanative.data.plugins.Destination
+import com.aimdi.xtanative.data.plugins.AppPlugins
+import com.aimdi.xtanative.data.plugins.PluginMembers
 import com.aimdi.xtanative.store.follows.Judgement
 import com.aimdi.xtanative.store.settings.SubscriptionPrefs
 import com.aimdi.xtanative.ui.common.Avatar
@@ -435,16 +436,19 @@ private fun CandidateRow(candidate: Candidate, state: DiscoveryUi, open: Boolean
 /** Text under the name lines up with the name, past the avatar. */
 private val TEXT_INSET = 68.dp
 
-/** Where a candidate's profile opens: X's screen, else its plugin's; where a plugin named none, the post that shows it, as the app opens links. */
+/**
+ * Where a candidate's profile opens: X's screen, else its plugin's, the one it
+ * named or the one its plugin has for the account ([AppPlugins.openMember]);
+ * where neither is, the post that shows it, as the app opens links.
+ */
 @Composable
 private fun rememberOpenProfile(candidate: Candidate, rows: RowActions): () -> Unit {
     val plugins = LocalPlugins.current
     return remember(candidate.key, rows) {
         {
-            val route = rows.vm.routeOf(candidate)
             when {
                 candidate.source == Discovery.X -> rows.posts.openProfile(candidate.handle)
-                route != null -> plugins.navigator.go(Destination.PluginRoute(candidate.source, route))
+                plugins.openMember(PluginMembers.memberId(candidate.source, candidate.id), route = rows.vm.routeOf(candidate)) -> Unit
                 else -> candidate.postUrl.takeIf { it.isNotEmpty() }?.let(rows.posts.openLink)
             }
         }
