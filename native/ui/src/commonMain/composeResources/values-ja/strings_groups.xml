@@ -50,8 +50,8 @@
     <string name="groups_expire_never">期限なし</string>
     <string name="groups_expire_week">1週間で期限切れ</string>
     <string name="groups_feed_empty">過去7日間にツイートが見つかりませんでした！</string>
-    <string name="groups_feed_issue">Feed issue detected</string>
-    <string name="groups_feed_unrelated">Your feed seems to contain posts from people you do not follow.\n\nThis is a know bug on X side.\n\nTo fix it, try to log out from your current account and log in with another account.</string>
+    <string name="groups_feed_issue">フィードの問題を検出しました</string>
+    <string name="groups_feed_unrelated">フォローしていない人の投稿がフィードに含まれているようです。\n\nこれは X 側の既知の不具合です。\n\n直すには、現在のアカウントからログアウトし、別のアカウントでログインしてみてください。</string>
     <string name="groups_filter_fold">折りたたむ</string>
     <string name="groups_filter_hide">非表示</string>
     <string name="groups_filter_timed">期限付き</string>
@@ -100,14 +100,14 @@
     <string name="groups_merge_into">他のグループに統合…</string>
     <string name="groups_min_likes">いいねの下限</string>
     <string name="groups_min_reposts">リポストの下限</string>
-    <string name="groups_more_info">More info</string>
+    <string name="groups_more_info">詳細</string>
     <string name="groups_muted">ミュートする語</string>
     <string name="groups_muted_description">これらの語を含む投稿を隠します。単語は語全体にのみ一致し、フレーズはどこでも一致します。</string>
     <string name="groups_muted_hint">語やフレーズを追加</string>
     <string name="groups_name">グループ名</string>
     <string name="groups_nest_inside">グループの中に入れる</string>
     <string name="groups_nest_nothing">なし（独立したグループ）</string>
-    <string name="groups_never_show_again">Never show again</string>
+    <string name="groups_never_show_again">今後表示しない</string>
     <string name="groups_no">いいえ</string>
     <string name="groups_no_broken">すべての購読アカウントは現在も存在しています。</string>
     <string name="groups_no_members">このグループは空です！</string>
@@ -141,7 +141,7 @@
     <string name="groups_search">検索</string>
     <string name="groups_search_failed">検索結果の読み込みに失敗しました。</string>
     <string name="groups_search_subscriptions">購読を検索</string>
-    <string name="groups_search_term">Search term</string>
+    <string name="groups_search_term">検索語</string>
     <string name="groups_settings">設定</string>
     <string name="groups_sheet_all">すべてのグループ</string>
     <string name="groups_sheet_create">「%1$s」を作成して追加</string>
@@ -241,5 +241,5 @@
     <string name="groups_undo_failed">元に戻せませんでした。データが変更された可能性があります。</string>
     <string name="group_discovery_suggested_for">Bluesky が %1$s に関連しておすすめ</string>
     <string name="unable_to_load_the_group">グループの読み込みに失敗しました</string>
-    <string name="unable_to_refresh_the_subscriptions">Unable to refresh the subscriptions</string>
+    <string name="unable_to_refresh_the_subscriptions">登録アカウントを更新できません</string>
 </resources>

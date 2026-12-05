@@ -241,7 +241,7 @@
     <string name="groups_discovery_suggested_for">Suggéré par %1$s pour %2$s</string>
     <string name="groups_discovery_related_to">Proche des œuvres de %1$s</string>
     <plurals name="groups_discovery_and_more">
-        <item quantity="one">et 1 autre</item>
+        <item quantity="one">et %1$d autre</item>
         <item quantity="other">et %1$d autres</item>
     </plurals>
     <string name="groups_changes_saved">Modifications enregistrées</string>

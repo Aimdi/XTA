@@ -237,7 +237,7 @@
     <string name="settings_import_read_positions_description">Standardmäßig aus: eine Position von einem anderen Gerät markiert Beiträge als gesehen, die du nie gelesen hast.</string>
     <string name="settings_cat_subreddits">Subreddits</string>
     <string name="settings_cat_booru_tags">Booru-Tags</string>
-    <string name="settings_cat_eh_favorites">Favorites</string>
+    <string name="settings_cat_eh_favorites">Favoriten</string>
     <string name="settings_cat_eh_history">Verlauf</string>
     <string name="settings_cat_tiktok_accounts">Konten</string>
     <string name="settings_cat_instagram_accounts">Konten</string>

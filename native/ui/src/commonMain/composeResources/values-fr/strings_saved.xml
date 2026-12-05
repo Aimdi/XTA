@@ -33,12 +33,12 @@
     <string name="saved_are_you_sure">Êtes-vous sûr ?</string>
     <string name="saved_delete_selected_title">Retirer les publications sélectionnées ?</string>
     <plurals name="saved_delete_selected">
-        <item quantity="one">Cela retire 1 publication enregistrée de cet appareil.</item>
+        <item quantity="one">Cela retire %1$d publication enregistrée de cet appareil.</item>
         <item quantity="other">Cela retire %1$d publications enregistrées de cet appareil.</item>
     </plurals>
     <string name="saved_none_selected">Aucune publication sélectionnée</string>
     <plurals name="saved_selected">
-        <item quantity="one">1 publication sélectionnée</item>
+        <item quantity="one">%1$d publication sélectionnée</item>
         <item quantity="other">%1$d publications sélectionnées</item>
     </plurals>
     <string name="saved_clear_selection">Effacer la sélection</string>

@@ -237,7 +237,7 @@
     <string name="settings_import_read_positions_description">Desactivado de forma predeterminada: una posición de otro dispositivo marca como vistas publicaciones que no has leído.</string>
     <string name="settings_cat_subreddits">Subreddits</string>
     <string name="settings_cat_booru_tags">Etiquetas Booru</string>
-    <string name="settings_cat_eh_favorites">Favorites</string>
+    <string name="settings_cat_eh_favorites">Favoritos</string>
     <string name="settings_cat_eh_history">Historial</string>
     <string name="settings_cat_tiktok_accounts">Cuentas</string>
     <string name="settings_cat_instagram_accounts">Cuentas</string>

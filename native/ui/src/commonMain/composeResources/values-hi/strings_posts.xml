@@ -5,13 +5,13 @@
     <string name="posts_add_to_group">समूह में जोड़ें</string>
     <string name="posts_copy_text">टेक्स्ट कॉपी करें</string>
     <string name="posts_article_on_x">X पर लेख</string>
-    <string name="posts_boosts">Reposts</string>
+    <string name="posts_boosts">रीपोस्ट</string>
     <string name="posts_collapse">संक्षिप्त करें</string>
     <string name="posts_expand">विस्तार करें</string>
     <string name="posts_link_more">इस लिंक वाली अन्य पोस्ट: %1$d</string>
     <string name="posts_community">समुदाय</string>
     <string name="posts_community_notes">समुदाय नोट्स</string>
-    <string name="posts_continue_thread">Continue thread</string>
+    <string name="posts_continue_thread">थ्रेड आगे पढ़ें</string>
     <string name="posts_filter_all">सभी</string>
     <string name="posts_filter_bookmarks">बुकमार्क</string>
     <string name="posts_filter_broadcasts">प्रसारण</string>
@@ -54,13 +54,13 @@
     <string name="posts_private_profile">निजी प्रोफ़ाइल</string>
     <string name="posts_profile_note_add">निजी नोट जोड़ें</string>
     <string name="posts_profile_note_short">नोट</string>
-    <string name="posts_profile_note_hint">Only on this device — never synced</string>
-    <string name="posts_profile_note_save">Save note</string>
-    <string name="posts_profile_note_title">Private note</string>
+    <string name="posts_profile_note_hint">केवल इस डिवाइस पर — कभी सिंक नहीं होता</string>
+    <string name="posts_profile_note_save">नोट सहेजें</string>
+    <string name="posts_profile_note_title">निजी नोट</string>
     <string name="posts_protected_posts">केवल X पर स्वीकृत अनुसरणकर्ता ही @%1$s की पोस्ट देख सकते हैं।</string>
-    <string name="posts_quiet_account">Max posts per feed load</string>
-    <string name="posts_quiet_account_description">Limit how many posts from this account appear in a group feed load. Off means no limit.</string>
-    <string name="posts_quiet_account_off">Off</string>
+    <string name="posts_quiet_account">हर फ़ीड लोड में अधिकतम पोस्ट</string>
+    <string name="posts_quiet_account_description">समूह फ़ीड के एक लोड में इस खाते की कितनी पोस्ट दिखें, इसकी सीमा तय करें। बंद का मतलब कोई सीमा नहीं।</string>
+    <string name="posts_quiet_account_off">बंद</string>
     <string name="posts_quotes">उद्धरण</string>
     <string name="posts_replies_missing">जवाब लोड नहीं हो सके</string>
     <string name="posts_no_replies_yet">अभी कोई जवाब नहीं</string>
@@ -69,8 +69,8 @@
     <string name="posts_reposted_by">इन्होंने फिर से साझा किया</string>
     <string name="posts_retry">पुनः प्रयास करें</string>
     <string name="posts_scroll_to_top">ऊपर स्क्रॉल करें</string>
-    <string name="posts_sensitive_always">Always show sensitive media</string>
-    <string name="posts_sensitive_show">Show</string>
+    <string name="posts_sensitive_always">संवेदनशील मीडिया हमेशा दिखाएँ</string>
+    <string name="posts_sensitive_show">दिखाएँ</string>
     <string name="posts_show_additional_replies">और उत्तर दिखाएँ</string>
     <string name="posts_show_more">अधिक दिखाने के लिए क्लिक करें</string>
     <string name="posts_show_original">मूल पोस्ट दिखाएँ</string>
@@ -103,7 +103,7 @@
         <item quantity="other">%1$s बार देखा गया</item>
     </plurals>
     <plurals name="posts_followed_by_many">
-        <item quantity="one">%1$s, %2$s और आपकी सदस्यताओं में से 1 अन्य फ़ॉलो करते हैं</item>
+        <item quantity="one">%1$s, %2$s और आपकी सदस्यताओं में से %3$d अन्य फ़ॉलो करते हैं</item>
         <item quantity="other">%1$s, %2$s और आपकी सदस्यताओं में से %3$d अन्य फ़ॉलो करते हैं</item>
     </plurals>
     <plurals name="posts_followed_by_basis">

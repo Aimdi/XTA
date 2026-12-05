@@ -5,13 +5,13 @@
     <string name="posts_add_to_group">Gruba ekle</string>
     <string name="posts_copy_text">Metni kopyala</string>
     <string name="posts_article_on_x">X'te makale</string>
-    <string name="posts_boosts">Reposts</string>
+    <string name="posts_boosts">Yeniden paylaşımlar</string>
     <string name="posts_collapse">Daralt</string>
     <string name="posts_expand">Genişlet</string>
     <string name="posts_link_more">Bu bağlantıyı paylaşan diğer gönderiler: %1$d</string>
     <string name="posts_community">Topluluk</string>
     <string name="posts_community_notes">Topluluk notları</string>
-    <string name="posts_continue_thread">Continue thread</string>
+    <string name="posts_continue_thread">Diziye devam et</string>
     <string name="posts_filter_all">Hepsi</string>
     <string name="posts_filter_bookmarks">Yer imleri</string>
     <string name="posts_filter_broadcasts">Yayınlar</string>
@@ -54,13 +54,13 @@
     <string name="posts_private_profile">Gizli profil</string>
     <string name="posts_profile_note_add">Özel not ekle</string>
     <string name="posts_profile_note_short">Not</string>
-    <string name="posts_profile_note_hint">Only on this device — never synced</string>
-    <string name="posts_profile_note_save">Save note</string>
-    <string name="posts_profile_note_title">Private note</string>
+    <string name="posts_profile_note_hint">Yalnızca bu cihazda — asla eşitlenmez</string>
+    <string name="posts_profile_note_save">Notu kaydet</string>
+    <string name="posts_profile_note_title">Özel not</string>
     <string name="posts_protected_posts">@%1$s kullanıcısının tweetlerini yalnızca X'teki onaylanmış takipçiler görebilir.</string>
-    <string name="posts_quiet_account">Max posts per feed load</string>
-    <string name="posts_quiet_account_description">Limit how many posts from this account appear in a group feed load. Off means no limit.</string>
-    <string name="posts_quiet_account_off">Off</string>
+    <string name="posts_quiet_account">Yükleme başına en fazla gönderi</string>
+    <string name="posts_quiet_account_description">Bu hesabın bir grup akışı yüklemesinde en fazla kaç gönderisinin görüneceğini sınırlar. Kapalı, sınır yok demektir.</string>
+    <string name="posts_quiet_account_off">Kapalı</string>
     <string name="posts_quotes">Alıntılar</string>
     <string name="posts_replies_missing">Yanıtlar yüklenemedi</string>
     <string name="posts_no_replies_yet">Henüz yanıt yok</string>
@@ -69,8 +69,8 @@
     <string name="posts_reposted_by">Yeniden paylaşanlar</string>
     <string name="posts_retry">Yeniden dene</string>
     <string name="posts_scroll_to_top">En üste kaydır</string>
-    <string name="posts_sensitive_always">Always show sensitive media</string>
-    <string name="posts_sensitive_show">Show</string>
+    <string name="posts_sensitive_always">Hassas medyayı her zaman göster</string>
+    <string name="posts_sensitive_show">Göster</string>
     <string name="posts_show_additional_replies">Daha fazla yanıt göster</string>
     <string name="posts_show_more">Daha fazlasını görmek için tıkla</string>
     <string name="posts_show_original">Özgün gönderiyi göster</string>
@@ -99,6 +99,7 @@
     <string name="posts_zen_replies">Yanıtları göstermek için yorum düğmesini basılı tut</string>
     <string name="posts_zen_replies_desktop">Yanıtları göstermek için yorum düğmesine sağ tıkla</string>
     <plurals name="posts_views_count">
+        <item quantity="one">%1$s görüntülenme</item>
         <item quantity="other">%1$s görüntülenme</item>
     </plurals>
     <plurals name="posts_followed_by_many">

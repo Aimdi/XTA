@@ -33,12 +33,12 @@
     <string name="saved_are_you_sure">क्या आप सुनिश्चित हैं?</string>
     <string name="saved_delete_selected_title">चुनी गई पोस्ट हटाएँ?</string>
     <plurals name="saved_delete_selected">
-        <item quantity="one">इससे इस डिवाइस से 1 सहेजी गई पोस्ट हट जाएगी।</item>
+        <item quantity="one">इससे इस डिवाइस से %1$d सहेजी गई पोस्ट हट जाएगी।</item>
         <item quantity="other">इससे इस डिवाइस से %1$d सहेजी गई पोस्ट हट जाएँगी।</item>
     </plurals>
     <string name="saved_none_selected">कोई पोस्ट नहीं चुनी गई</string>
     <plurals name="saved_selected">
-        <item quantity="one">1 पोस्ट चुनी गई</item>
+        <item quantity="one">%1$d पोस्ट चुनी गई</item>
         <item quantity="other">%1$d पोस्ट चुनी गईं</item>
     </plurals>
     <string name="saved_clear_selection">चयन हटाएँ</string>

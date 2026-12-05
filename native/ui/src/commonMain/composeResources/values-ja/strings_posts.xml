@@ -34,7 +34,7 @@
     <string name="posts_hide_retweets">リツイートを非表示</string>
     <string name="posts_hide_retweets_description">このユーザーのリツイートをフィードに表示しません</string>
     <string name="posts_joined">%1$sに登録</string>
-    <string name="posts_more">More info</string>
+    <string name="posts_more">詳細</string>
     <string name="posts_no_followers">このユーザーをフォローしている人はいません！</string>
     <string name="posts_no_follows">このユーザーは誰もフォローしていません！</string>
     <string name="posts_no_likes">いいねした投稿はまだありません — ハートはこの端末にだけ保存されます</string>

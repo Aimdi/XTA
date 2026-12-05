@@ -5,13 +5,13 @@
     <string name="posts_add_to_group">新增至群組</string>
     <string name="posts_copy_text">複製文字</string>
     <string name="posts_article_on_x">X 上的文章</string>
-    <string name="posts_boosts">Reposts</string>
+    <string name="posts_boosts">轉發</string>
     <string name="posts_collapse">收起</string>
     <string name="posts_expand">展開</string>
     <string name="posts_link_more">分享此連結的其他貼文：%1$d</string>
     <string name="posts_community">社群</string>
     <string name="posts_community_notes">社群備註</string>
-    <string name="posts_continue_thread">Continue thread</string>
+    <string name="posts_continue_thread">繼續閱讀討論串</string>
     <string name="posts_filter_all">全部</string>
     <string name="posts_filter_bookmarks">書籤</string>
     <string name="posts_filter_broadcasts">直播</string>
@@ -54,13 +54,13 @@
     <string name="posts_private_profile">私人個人資料</string>
     <string name="posts_profile_note_add">新增私人備註</string>
     <string name="posts_profile_note_short">備註</string>
-    <string name="posts_profile_note_hint">Only on this device — never synced</string>
-    <string name="posts_profile_note_save">Save note</string>
-    <string name="posts_profile_note_title">Private note</string>
+    <string name="posts_profile_note_hint">僅存於此裝置，不會同步</string>
+    <string name="posts_profile_note_save">儲存備註</string>
+    <string name="posts_profile_note_title">私人備註</string>
     <string name="posts_protected_posts">只有 X 上經核准的追蹤者才能查看 @%1$s 的推文。</string>
-    <string name="posts_quiet_account">Max posts per feed load</string>
-    <string name="posts_quiet_account_description">Limit how many posts from this account appear in a group feed load. Off means no limit.</string>
-    <string name="posts_quiet_account_off">Off</string>
+    <string name="posts_quiet_account">每次載入的貼文上限</string>
+    <string name="posts_quiet_account_description">限制此帳號在每次載入群組動態時出現的貼文數。關閉表示不限制。</string>
+    <string name="posts_quiet_account_off">關閉</string>
     <string name="posts_quotes">引用</string>
     <string name="posts_replies_missing">無法載入回覆</string>
     <string name="posts_no_replies_yet">尚無回覆</string>
@@ -69,8 +69,8 @@
     <string name="posts_reposted_by">轉發者</string>
     <string name="posts_retry">重試</string>
     <string name="posts_scroll_to_top">捲動到頂端</string>
-    <string name="posts_sensitive_always">Always show sensitive media</string>
-    <string name="posts_sensitive_show">Show</string>
+    <string name="posts_sensitive_always">一律顯示敏感媒體</string>
+    <string name="posts_sensitive_show">顯示</string>
     <string name="posts_show_additional_replies">顯示更多回覆</string>
     <string name="posts_show_more"> 
 點擊以顯示更多…</string>

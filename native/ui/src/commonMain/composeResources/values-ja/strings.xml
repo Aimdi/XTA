@@ -54,5 +54,5 @@
     <string name="problem_x_user_missing">ユーザーが見つかりません</string>
     <string name="problem_x_suspended">凍結済みアカウント</string>
     <string name="problem_x_forbidden">Twitterによればアクセス禁止</string>
-    <string name="problem_x_guest">X has invalidated our access token. Please try re-opening XTA!</string>
+    <string name="problem_x_guest">X がアクセストークンを無効にしました。XTA を開き直してください。</string>
 </resources>

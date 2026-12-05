@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Crash reports and the screens shown when something breaks: XTA's own wording (lib/l10n), placeholders positional. -->
 <resources>
-    <string name="crash_reports_auth_failed">GitHub rejected the token (check permissions)</string>
-    <string name="crash_reports_disabled_toast">Enable crash reports first</string>
-    <string name="crash_reports_duplicate">This crash was already reported</string>
-    <string name="crash_reports_enabled">Send crash reports to GitHub</string>
-    <string name="crash_reports_enabled_description">When enabled, uncaught crashes open a GitHub issue in your repo. Off by default. Requires a personal access token with Issues write access. Never embeds a token in the app.</string>
-    <string name="crash_reports_invalid_repo">Repository must look like owner/name</string>
-    <string name="crash_reports_missing_token">Add a GitHub access token first</string>
-    <string name="crash_reports_rate_limited">Too many crash reports were sent recently</string>
-    <string name="crash_reports_repo">GitHub repository</string>
-    <string name="crash_reports_repo_description">owner/name of the repository that should receive crash issues</string>
-    <string name="crash_reports_send_test">Send test crash report</string>
-    <string name="crash_reports_send_test_description">Creates a sample GitHub issue to verify the token and repository</string>
-    <string name="crash_reports_test_failed">Could not send the crash report</string>
-    <string name="crash_reports_test_sent">Test crash report sent</string>
-    <string name="crash_reports_token">GitHub access token</string>
-    <string name="crash_reports_token_description">Fine-grained or classic PAT with permission to create issues. Stored only on this device and excluded from backups.</string>
-    <string name="crash_reports_token_hint">ghp_… or github_pat_…</string>
+    <string name="crash_reports_auth_failed">GitHub ने टोकन अस्वीकार कर दिया (अनुमतियाँ जाँचें)</string>
+    <string name="crash_reports_disabled_toast">पहले क्रैश रिपोर्ट चालू करें</string>
+    <string name="crash_reports_duplicate">यह क्रैश पहले ही रिपोर्ट हो चुका है</string>
+    <string name="crash_reports_enabled">क्रैश रिपोर्ट GitHub पर भेजें</string>
+    <string name="crash_reports_enabled_description">चालू होने पर, बिना संभाले गए क्रैश आपके रिपॉज़िटरी में GitHub issue खोलते हैं। डिफ़ॉल्ट रूप से बंद। Issues लिखने की अनुमति वाला व्यक्तिगत एक्सेस टोकन चाहिए। ऐप में कभी कोई टोकन नहीं डाला जाता।</string>
+    <string name="crash_reports_invalid_repo">रिपॉज़िटरी owner/name जैसी होनी चाहिए</string>
+    <string name="crash_reports_missing_token">पहले GitHub एक्सेस टोकन जोड़ें</string>
+    <string name="crash_reports_rate_limited">हाल ही में बहुत अधिक क्रैश रिपोर्ट भेजी गईं</string>
+    <string name="crash_reports_repo">GitHub रिपॉज़िटरी</string>
+    <string name="crash_reports_repo_description">उस रिपॉज़िटरी का owner/name जिसमें क्रैश issue आने चाहिए</string>
+    <string name="crash_reports_send_test">परीक्षण क्रैश रिपोर्ट भेजें</string>
+    <string name="crash_reports_send_test_description">टोकन और रिपॉज़िटरी जाँचने के लिए एक नमूना GitHub issue बनाता है</string>
+    <string name="crash_reports_test_failed">क्रैश रिपोर्ट नहीं भेजी जा सकी</string>
+    <string name="crash_reports_test_sent">परीक्षण क्रैश रिपोर्ट भेजी गई</string>
+    <string name="crash_reports_token">GitHub एक्सेस टोकन</string>
+    <string name="crash_reports_token_description">issue बनाने की अनुमति वाला fine-grained या classic PAT। केवल इसी डिवाइस पर रखा जाता है और बैकअप में शामिल नहीं होता।</string>
+    <string name="crash_reports_token_hint">ghp_… या github_pat_…</string>
     <string name="crash_something_broke">XTA में कुछ टूट गया।</string>
     <string name="crash_start_failed">डेटाबेस माइग्रेशन नहीं चला सकते</string>
 </resources>

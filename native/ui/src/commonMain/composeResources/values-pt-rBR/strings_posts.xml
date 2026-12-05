@@ -11,7 +11,7 @@
     <string name="posts_link_more">Mais publicações com este link: %1$d</string>
     <string name="posts_community">Comunidade</string>
     <string name="posts_community_notes">Notas da comunidade</string>
-    <string name="posts_continue_thread">Continue thread</string>
+    <string name="posts_continue_thread">Continuar o fio</string>
     <string name="posts_filter_all">Tudo</string>
     <string name="posts_filter_bookmarks">Favoritos</string>
     <string name="posts_filter_broadcasts">Transmissões</string>
@@ -54,13 +54,13 @@
     <string name="posts_private_profile">Perfil privado</string>
     <string name="posts_profile_note_add">Adicionar nota privada</string>
     <string name="posts_profile_note_short">Nota</string>
-    <string name="posts_profile_note_hint">Only on this device — never synced</string>
-    <string name="posts_profile_note_save">Save note</string>
-    <string name="posts_profile_note_title">Private note</string>
+    <string name="posts_profile_note_hint">Só neste dispositivo — nunca é sincronizada</string>
+    <string name="posts_profile_note_save">Salvar nota</string>
+    <string name="posts_profile_note_title">Nota privada</string>
     <string name="posts_protected_posts">Somente seguidores aprovados no X podem ver os tweets de @%1$s.</string>
-    <string name="posts_quiet_account">Max posts per feed load</string>
-    <string name="posts_quiet_account_description">Limit how many posts from this account appear in a group feed load. Off means no limit.</string>
-    <string name="posts_quiet_account_off">Off</string>
+    <string name="posts_quiet_account">Máx. de posts por carregamento</string>
+    <string name="posts_quiet_account_description">Limita quantos posts desta conta aparecem em cada carregamento do feed de um grupo. Desligado significa sem limite.</string>
+    <string name="posts_quiet_account_off">Desligado</string>
     <string name="posts_quotes">Citações</string>
     <string name="posts_replies_missing">Não foi possível carregar as respostas</string>
     <string name="posts_no_replies_yet">Nenhuma resposta ainda</string>
@@ -69,8 +69,8 @@
     <string name="posts_reposted_by">Republicado por</string>
     <string name="posts_retry">Tentar novamente</string>
     <string name="posts_scroll_to_top">Rolar para o topo</string>
-    <string name="posts_sensitive_always">Always show sensitive media</string>
-    <string name="posts_sensitive_show">Show</string>
+    <string name="posts_sensitive_always">Sempre mostrar mídia sensível</string>
+    <string name="posts_sensitive_show">Mostrar</string>
     <string name="posts_show_additional_replies">Mostrar mais respostas</string>
     <string name="posts_show_more">Clique para ver mais</string>
     <string name="posts_show_original">Mostrar o post original</string>
@@ -88,7 +88,7 @@
     <string name="posts_tab_posts">Tweets</string>
     <string name="posts_tab_replies">Respostas</string>
     <string name="posts_tab_saved">Salvo</string>
-    <string name="posts_thread">Thread</string>
+    <string name="posts_thread">Fio</string>
     <string name="posts_translate">Traduzir o post</string>
     <string name="posts_unavailable">Este tweet está indisponível. Provavelmente foi deletado.</string>
     <string name="posts_user_not_found">Usuário não encontrado</string>
@@ -103,7 +103,7 @@
         <item quantity="other">%1$s visualizações</item>
     </plurals>
     <plurals name="posts_followed_by_many">
-        <item quantity="one">Seguido por %1$s, %2$s e mais 1 das suas inscrições</item>
+        <item quantity="one">Seguido por %1$s, %2$s e mais %3$d das suas inscrições</item>
         <item quantity="other">Seguido por %1$s, %2$s e mais %3$d das suas inscrições</item>
     </plurals>
     <plurals name="posts_followed_by_basis">

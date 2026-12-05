@@ -33,12 +33,12 @@
     <string name="saved_are_you_sure">Tem certeza?</string>
     <string name="saved_delete_selected_title">Remover as publicações selecionadas?</string>
     <plurals name="saved_delete_selected">
-        <item quantity="one">Isso remove 1 publicação salva deste dispositivo.</item>
+        <item quantity="one">Isso remove %1$d publicação salva deste dispositivo.</item>
         <item quantity="other">Isso remove %1$d publicações salvas deste dispositivo.</item>
     </plurals>
     <string name="saved_none_selected">Nenhuma publicação selecionada</string>
     <plurals name="saved_selected">
-        <item quantity="one">1 publicação selecionada</item>
+        <item quantity="one">%1$d publicação selecionada</item>
         <item quantity="other">%1$d publicações selecionadas</item>
     </plurals>
     <string name="saved_clear_selection">Limpar seleção</string>
@@ -61,7 +61,7 @@
     <string name="saved_hide">Ocultar</string>
     <string name="saved_show">Mostrar</string>
     <plurals name="saved_folder_count">
-        <item quantity="one">1 publicação</item>
+        <item quantity="one">%1$d publicação</item>
         <item quantity="other">%1$d publicações</item>
     </plurals>
     <string name="saved_delete_folder">Excluir pasta?</string>

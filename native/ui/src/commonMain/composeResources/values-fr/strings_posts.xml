@@ -103,7 +103,7 @@
         <item quantity="other">%1$s vues</item>
     </plurals>
     <plurals name="posts_followed_by_many">
-        <item quantity="one">Suivi par %1$s, %2$s et 1 autre de vos abonnements</item>
+        <item quantity="one">Suivi par %1$s, %2$s et %3$d autre de vos abonnements</item>
         <item quantity="other">Suivi par %1$s, %2$s et %3$d autres de vos abonnements</item>
     </plurals>
     <plurals name="posts_followed_by_basis">

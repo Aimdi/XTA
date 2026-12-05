@@ -36,9 +36,9 @@
     <string name="groups_custom">自定义</string>
     <string name="groups_date_created">创建日期</string>
     <string name="groups_date_subscribed">订阅日期</string>
-    <string name="groups_deck">Deck</string>
-    <string name="groups_deck_pin">固定到 Deck</string>
-    <string name="groups_deck_unpin">从 Deck 取消固定</string>
+    <string name="groups_deck">多栏</string>
+    <string name="groups_deck_pin">固定到多栏</string>
+    <string name="groups_deck_unpin">从多栏取消固定</string>
     <string name="groups_delete">删除</string>
     <string name="groups_edit">编辑分组</string>
     <string name="groups_delete_confirm">您确定要删除订阅组 %1$s 吗？</string>
