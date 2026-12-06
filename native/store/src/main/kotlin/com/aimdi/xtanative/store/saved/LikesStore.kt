@@ -49,6 +49,18 @@ class LikesStore(dir: StoreDir, scope: CoroutineScope? = null, private val clock
         Edit(listOf(like) + likes.filterNot { it.id == id }, like, fresh = id)
     }
 
+    /**
+     * Likes [id] when it is not liked and takes the like back when it is, as
+     * one step under the likes' lock: taps that race each other end where as
+     * many taps in turn would. True when it is liked now.
+     */
+    suspend fun toggle(id: String, authorId: String?, content: JsonElement?): Boolean = kept.edit { likes ->
+        when {
+            likes.any { it.id == id } -> Edit(likes.filterNot { it.id == id }, false)
+            else -> Edit(listOf(LikedPost(id, authorId, content, clock())) + likes, true, fresh = id)
+        }
+    }
+
     /** Takes the like back, and deletes what was kept of the post. */
     suspend fun unlike(id: String) {
         kept.edit { likes -> Edit(if (likes.none { it.id == id }) likes else likes.filterNot { it.id == id }, Unit) }

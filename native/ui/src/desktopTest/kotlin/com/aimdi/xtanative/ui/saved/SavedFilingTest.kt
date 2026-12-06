@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.ui.saved
 
+import com.aimdi.xtanative.data.AppGraph
 import com.aimdi.xtanative.store.downloads.DownloadDestination
 import com.aimdi.xtanative.store.saved.SavedContent
 import com.aimdi.xtanative.store.saved.SavedFolder
@@ -9,12 +10,14 @@ import com.aimdi.xtanative.store.settings.DownloadType
 import com.aimdi.xtanative.store.settings.MediaPrefs
 import com.aimdi.xtanative.store.settings.SavedPrefs
 import com.aimdi.xtanative.store.settings.SettingsStore
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.runBlocking
 
 class SavedFilingTest {
@@ -46,6 +49,35 @@ class SavedFilingTest {
         settings.set(MediaPrefs.downloadType, DownloadType.ASK)
         assertEquals(AutoDownload.NeedsFolder, filing.file("2", "u2", xTweet("2", photo = true), folder.id))
         assertEquals(AutoDownload.None, filing.file("3", "u3", xTweet("3", photo = true), null))
+    }
+
+    @Test
+    fun theBookmarksToggleSavesAndAsksForTheFoldersDownloadsOrTakesOut(): Unit = runBlocking {
+        val folder = saved.createFolder("Photos", autoDownload = true)!!
+        assertIs<AutoDownload.Start>(filing.toggle("1", "u1", xTweet("1", photo = true), folder.id))
+        assertEquals(folder.id, saved.index().folderOf("1"))
+        assertNull(filing.toggle("1", "u1", xTweet("1", photo = true), folder.id), "taken out: nothing to download")
+        assertFalse(saved.index().isSaved("1"))
+    }
+
+    @Test
+    fun heartsAndBookmarksTappedFasterThanTheyWriteEndWhereAsManyTapsInTurnWould(): Unit = runBlocking {
+        val graph = AppGraph(Files.createTempDirectory("keeping-taps").toFile(), flowOf(true), "test")
+        val item = Keepable("1", "u1", xTweet("1"))
+        repeat(4) {
+            Keeping.toggleLike(graph.keeper, item)
+            Keeping.toggleSave(graph.keeper, item)
+        }
+        graph.awaitWrites()
+        assertFalse(graph.likes.isLiked("1"), "four taps leave the heart as it was")
+        assertFalse(graph.saved.index().isSaved("1"))
+        repeat(3) {
+            Keeping.toggleLike(graph.keeper, item)
+            Keeping.toggleSave(graph.keeper, item)
+        }
+        graph.awaitWrites()
+        assertTrue(graph.likes.isLiked("1"), "three turn it")
+        assertTrue(graph.saved.index().isSaved("1"))
     }
 
     @Test

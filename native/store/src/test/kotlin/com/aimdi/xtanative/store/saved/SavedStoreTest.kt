@@ -9,6 +9,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 class SavedStoreTest {
@@ -33,6 +36,20 @@ class SavedStoreTest {
         assertTrue(saved.library().isSaved("1"))
         assertEquals("art", saved.library().folderOf("1"))
         assertNull(saved.library().folderOf("2"))
+    }
+
+    @Test
+    fun aToggleSavesOrTakesOutInOneStepHoweverFastTheTapsCome() = timed {
+        val saved = store()
+        assertEquals("art", saved.toggle("1", "u1", post, folderId = "art")?.folderId)
+        assertEquals(post, saved.contentOf("1"))
+        assertNull(saved.toggle("1", "u1", post))
+        assertFalse(saved.index().isSaved("1"))
+        // Taps that race each other: an even number leaves the post as it was, an odd one turns it.
+        (0 until 6).map { launch(Dispatchers.Default) { saved.toggle("2", null, null) } }.joinAll()
+        assertFalse(saved.index().isSaved("2"))
+        (0 until 5).map { launch(Dispatchers.Default) { saved.toggle("2", null, null) } }.joinAll()
+        assertTrue(saved.index().isSaved("2"))
     }
 
     @Test
