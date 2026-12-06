@@ -20,7 +20,7 @@
     <string name="settings_account">Kontoj</string>
     <string name="settings_account_hint">X-kontoj sur ĉi tiu aparato</string>
     <string name="settings_plugin_store">Kromprogramejo</string>
-    <string name="settings_plugin_store_description">Foliumi kaj administri malnepranj kromprogramojn</string>
+    <string name="settings_plugin_store_description">Foliumi kaj administri malneprajn kromprogramojn</string>
     <string name="settings_data">Datumoj</string>
     <string name="settings_data_hint">Importo, eksportado kaj sinkronigo</string>
     <string name="settings_ai">AI-provizanto</string>

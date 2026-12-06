@@ -5,10 +5,10 @@
     <string name="account_hint">Ім\'я користувача, без @</string>
     <string name="accounts">Акаунти</string>
     <plurals name="accounts_pending">
-        <item quantity="one">Лишився ще %1$d обліковий запис — потягни, щоб оновити</item>
-        <item quantity="few">Лишилося ще %1$d облікові записи — потягни, щоб оновити</item>
-        <item quantity="many">Лишилося ще %1$d облікових записів — потягни, щоб оновити</item>
-        <item quantity="other">Лишилося ще %1$d облікового запису — потягни, щоб оновити</item>
+        <item quantity="one">Лишилося прочитати ще %1$d обліковий запис — потягніть, щоб оновити</item>
+        <item quantity="few">Лишилося прочитати ще %1$d облікові записи — потягніть, щоб оновити</item>
+        <item quantity="many">Лишилося прочитати ще %1$d облікових записів — потягніть, щоб оновити</item>
+        <item quantity="other">Лишилося прочитати ще %1$d облікового запису — потягніть, щоб оновити</item>
     </plurals>
     <string name="add_account">Додати акаунт</string>
     <string name="all">Все</string>

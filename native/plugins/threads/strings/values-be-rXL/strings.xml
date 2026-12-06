@@ -5,10 +5,10 @@
     <string name="account_hint">Imia karystalnika, biez @</string>
     <string name="accounts">Akaunty</string>
     <plurals name="accounts_pending">
-        <item quantity="one">Zastałosia pračytać jašče %1$d rachunak — paciahni, kab abnavić</item>
-        <item quantity="few">Zastałosia pračytać jašče %1$d rachunki — paciahni, kab abnavić</item>
-        <item quantity="many">Zastałosia pračytać jašče %1$d rachunkaŭ — paciahni, kab abnavić</item>
-        <item quantity="other">Zastałosia pračytać jašče %1$d rachunku — paciahni, kab abnavić</item>
+        <item quantity="one">Zastałosia pračytać jašče %1$d akaŭnt — paciahnicie, kab abnavić</item>
+        <item quantity="few">Zastałosia pračytać jašče %1$d akaŭnty — paciahnicie, kab abnavić</item>
+        <item quantity="many">Zastałosia pračytać jašče %1$d akaŭntaŭ — paciahnicie, kab abnavić</item>
+        <item quantity="other">Zastałosia pračytać jašče %1$d akaŭnta — paciahnicie, kab abnavić</item>
     </plurals>
     <string name="add_account">Dadać ulikovy zapis</string>
     <string name="all">Usio</string>

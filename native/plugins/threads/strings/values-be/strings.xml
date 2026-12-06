@@ -5,10 +5,10 @@
     <string name="account_hint">Імя карыстальніка, без @</string>
     <string name="accounts">Уліковыя запісы</string>
     <plurals name="accounts_pending">
-        <item quantity="one">Засталося прачытаць яшчэ %1$d рахунак — пацягні, каб абнавіць</item>
-        <item quantity="few">Засталося прачытаць яшчэ %1$d рахункі — пацягні, каб абнавіць</item>
-        <item quantity="many">Засталося прачытаць яшчэ %1$d рахункаў — пацягні, каб абнавіць</item>
-        <item quantity="other">Засталося прачытаць яшчэ %1$d рахунку — пацягні, каб абнавіць</item>
+        <item quantity="one">Засталося прачытаць яшчэ %1$d акаўнт — пацягніце, каб абнавіць</item>
+        <item quantity="few">Засталося прачытаць яшчэ %1$d акаўнты — пацягніце, каб абнавіць</item>
+        <item quantity="many">Засталося прачытаць яшчэ %1$d акаўнтаў — пацягніце, каб абнавіць</item>
+        <item quantity="other">Засталося прачытаць яшчэ %1$d акаўнта — пацягніце, каб абнавіць</item>
     </plurals>
     <string name="add_account">Дадаць уліковы запіс</string>
     <string name="all">Усе</string>

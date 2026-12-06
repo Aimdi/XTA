@@ -47,7 +47,7 @@
     <string name="groups_enter_list">x.com/i/lists/…</string>
     <string name="groups_expire_day">1 दिन में समाप्त</string>
     <string name="groups_expire_month">1 महीने में समाप्त</string>
-    <string name="groups_expire_never">कभी समाप्त न हो</string>
+    <string name="groups_expire_never">कभी समाप्त नहीं</string>
     <string name="groups_expire_week">1 सप्ताह में समाप्त</string>
     <string name="groups_feed_empty">पिछले 7 दिनों की कोई पोस्ट नहीं मिली!</string>
     <string name="groups_feed_issue">फ़ीड समस्या का पता चला</string>

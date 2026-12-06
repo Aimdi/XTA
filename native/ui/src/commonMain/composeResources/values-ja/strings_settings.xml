@@ -139,7 +139,7 @@
     <string name="settings_hardware_decoding_description">デコードした映像を一度コピーせずそのまま画面へ渡すため、動画の再生中もスクロールが滑らかになります。端末によっては映像が黒くなることがあり、その場合はこの設定を戻してください。</string>
     <string name="settings_background_play">バックグラウンド再生</string>
     <string name="settings_background_play_description">バックグラウンドでの再生を許可する</string>
-    <string name="settings_background_play_other_apps">他のアプリをバックグラウンドで再生</string>
+    <string name="settings_background_play_other_apps">他のアプリのバックグラウンド再生</string>
     <string name="settings_background_play_other_apps_description">他のアプリがバックグラウンドで再生を続けられるようにします</string>
     <string name="settings_download_handling">ダウンロード制御</string>
     <string name="settings_download_handling_description">どのようにダウンロードするか</string>
