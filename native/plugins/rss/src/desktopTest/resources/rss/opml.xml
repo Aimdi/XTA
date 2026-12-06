@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<opml version="1.0">
+  <head><title>Feeds exported from another reader</title><dateCreated>Sat, 05 Dec 2026 10:00:00 GMT</dateCreated></head>
+  <body>
+    <outline text="Tech" title="Tech">
+      <outline type="rss" text="A" title="A" xmlUrl="https://a.example/feed/" htmlUrl="https://a.example/"/>
+      <outline type="rss" text="A again" xmlurl="https://A.example/feed"/>
+      <outline text="Deeper">
+        <outline type="rss" text="Atom &amp; more" xmlUrl="https://atom.example/feed.atom"/>
+      </outline>
+    </outline>
+    <outline text="Just a site" htmlUrl="https://site.example/"/>
+    <outline type="rss" text="B" xmlUrl=" https://b.example/atom.xml "/>
+    <outline type="rss" text="Broken" xmlUrl="not an address"/>
+  </body>
+</opml>
