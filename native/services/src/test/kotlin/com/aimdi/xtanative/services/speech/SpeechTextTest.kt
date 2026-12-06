@@ -132,4 +132,13 @@ class SpeechTextTest {
         survival.case("a held reading in a run of spaces") { restOfChunk("a" + " ".repeat(200_000) + "\n" + " ".repeat(200_000) + "b", 300_000) }
         survival.check()
     }
+
+    @Test
+    fun anUtteranceIsNeverCutInsideAnEmoji() {
+        val text = "a" + "😀".repeat(200)
+        val chunks = chunkForSpeech(text, maxChars = 300, firstMaxChars = 100)
+        assertEquals(text, chunks.joinToString(""))
+        assertEquals(listOf(299, 102), chunks.map { it.length }, "the first stops before the emoji the limit falls in")
+        assertTrue(chunks.none { it.last().isHighSurrogate() || it.first().isLowSurrogate() })
+    }
 }

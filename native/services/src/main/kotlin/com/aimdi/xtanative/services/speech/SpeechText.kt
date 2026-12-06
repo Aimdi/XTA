@@ -55,7 +55,7 @@ fun chunkForSpeech(text: String, maxChars: Int = 3500, firstMaxChars: Int = maxC
             if (sentence.isEmpty()) continue
             if (sentence.length > maxChars) {
                 flush()
-                chunks.addAll(sentence.chunked(maxChars))
+                chunks.addAll(cutWhole(sentence, maxChars))
                 opening = false
                 continue
             }
@@ -72,6 +72,24 @@ fun chunkForSpeech(text: String, maxChars: Int = 3500, firstMaxChars: Int = maxC
 }
 
 private const val PARAGRAPH = "\n\n"
+
+/**
+ * [text] in pieces of at most [max] UTF-16 units, none ending between the
+ * two halves of a character outside the Basic Multilingual Plane (an emoji):
+ * a half on its own is no character, and a voice reads it as a question
+ * mark, if at all.
+ */
+private fun cutWhole(text: String, max: Int): List<String> {
+    val pieces = ArrayList<String>()
+    var start = 0
+    while (start < text.length) {
+        var end = minOf(start + max, text.length)
+        if (end < text.length && end - start > 1 && text[end - 1].isHighSurrogate() && text[end].isLowSurrogate()) end--
+        pieces.add(text.substring(start, end))
+        start = end
+    }
+    return pieces
+}
 
 /**
  * A blank line, however it is spaced: a whole run of space with two line
