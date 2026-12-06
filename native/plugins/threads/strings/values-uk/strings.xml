@@ -84,6 +84,7 @@
     <string name="posts">Дописи</string>
     <string name="profile_private">Цей профіль закритий: публічно лише те, що він каже про себе.</string>
     <string name="verified_account">Підтверджений акаунт</string>
+    <string name="private_profile">Приватний профіль</string>
     <string name="profile_replies">Відповіді</string>
     <string name="recent">Нещодавні</string>
     <string name="recent_searches">Недавні пошуки</string>

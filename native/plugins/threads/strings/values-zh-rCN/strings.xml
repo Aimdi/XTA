@@ -78,6 +78,7 @@
     <string name="posts">帖子</string>
     <string name="profile_private">该资料为私密，公开的只有其自我介绍。</string>
     <string name="verified_account">已认证账号</string>
+    <string name="private_profile">私密个人资料</string>
     <string name="profile_replies">回复</string>
     <string name="recent">最新</string>
     <string name="recent_searches">最近搜索</string>

@@ -80,6 +80,7 @@
     <string name="posts">Beiträge</string>
     <string name="profile_private">Dieses Profil ist privat, öffentlich ist nur, was es über sich selbst sagt.</string>
     <string name="verified_account">Verifiziertes Konto</string>
+    <string name="private_profile">Privates Profil</string>
     <string name="profile_replies">Antworten</string>
     <string name="recent">Neueste</string>
     <string name="recent_searches">Letzte Suchen</string>

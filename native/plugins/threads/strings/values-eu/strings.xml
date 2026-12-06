@@ -80,6 +80,7 @@
     <string name="posts">Argitalpenak</string>
     <string name="profile_private">Profil hau pribatua da; publikoa bere buruaz dioena baino ez da.</string>
     <string name="verified_account">Egiaztatutako kontua</string>
+    <string name="private_profile">Profil pribatua</string>
     <string name="profile_replies">Erantzunak</string>
     <string name="recent">Azkenak</string>
     <string name="recent_searches">Azken bilaketak</string>

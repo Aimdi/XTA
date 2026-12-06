@@ -82,6 +82,7 @@
     <string name="posts">Publications</string>
     <string name="profile_private">Ce profil est privé : seul ce qu\'il dit de lui-même est public.</string>
     <string name="verified_account">Compte vérifié</string>
+    <string name="private_profile">Profil privé</string>
     <string name="profile_replies">Réponses</string>
     <string name="recent">Récents</string>
     <string name="recent_searches">Recherches récentes</string>

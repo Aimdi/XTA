@@ -80,6 +80,7 @@
     <string name="posts">पोस्ट</string>
     <string name="profile_private">यह प्रोफ़ाइल निजी है; सार्वजनिक केवल वही है जो यह अपने बारे में कहती है।</string>
     <string name="verified_account">सत्यापित खाता</string>
+    <string name="private_profile">निजी प्रोफ़ाइल</string>
     <string name="profile_replies">जवाब</string>
     <string name="recent">हाल की</string>
     <string name="recent_searches">हाल की खोजें</string>

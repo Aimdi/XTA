@@ -84,6 +84,7 @@
     <string name="posts">Příspěvky</string>
     <string name="profile_private">Tento profil je soukromý – veřejné je jen to, co o sobě uvádí.</string>
     <string name="verified_account">Ověřený účet</string>
+    <string name="private_profile">Soukromý profil</string>
     <string name="profile_replies">Odpovědi</string>
     <string name="recent">Nejnovější</string>
     <string name="recent_searches">Nedávná hledání</string>

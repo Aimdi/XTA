@@ -147,7 +147,7 @@ internal fun ThreadsProfileCard(app: ThreadsApp, profile: ThreadsProfile, onFilt
                     modifier = Modifier.weight(1f, fill = false),
                 )
                 if (profile.isVerified) Icon(XIcons.Verified, contentDescription = pluginString(Strings.verified_account), tint = Color.Unspecified, modifier = Modifier.padding(start = 6.dp).size(20.dp))
-                if (profile.isPrivate) Icon(Icons.Filled.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 6.dp).size(18.dp))
+                if (profile.isPrivate) Icon(Icons.Filled.Lock, contentDescription = pluginString(Strings.private_profile), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 6.dp).size(18.dp))
             }
             ProfileHandleLine(app, profile.username)
             profile.biography.trim().takeIf { it.isNotEmpty() || profile.facts.bioFragments.any { run -> run.isSticker } }?.let { bio ->

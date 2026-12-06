@@ -82,6 +82,7 @@
     <string name="posts">Posts</string>
     <string name="profile_private">This profile is private, so only what it says about itself is public.</string>
     <string name="verified_account">Verified account</string>
+    <string name="private_profile">Private profile</string>
     <string name="profile_replies">Replies</string>
     <string name="recent">Recent</string>
     <string name="recent_searches">Recent searches</string>
