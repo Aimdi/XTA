@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -107,7 +108,8 @@ private fun Timeline(app: RssApp, timeline: RssTimelineState, frame: PluginFrame
     val filtered = filter != RssFilter.ALL || tag != null
     val refresh = { app.timeline.refresh(force = true) }
     Column(Modifier.fillMaxSize()) {
-        FilterRow(filter, tag, RssTags.all(tags), timeline.failed, onFilter, onTag, refresh)
+        // Over the items' reading column, not at the pane's edge in a wide window.
+        PluginReadingColumn(PaddingValues()) { column -> FilterRow(filter, tag, RssTags.all(tags), timeline.failed, onFilter, onTag, refresh, Modifier.padding(column)) }
         val list = rememberLazyListState()
         ScrollsToTop(list, frame.toTop)
         if (shown.isEmpty()) {
@@ -128,8 +130,17 @@ private fun Timeline(app: RssApp, timeline: RssTimelineState, frame: PluginFrame
 
 /** The feeds that failed, then All, Unread and each tag, as XTA's filter row: the one chosen shows a check. */
 @Composable
-private fun FilterRow(filter: RssFilter, tag: String?, tags: List<String>, failed: Int, onFilter: (RssFilter) -> Unit, onTag: (String) -> Unit, onRetry: () -> Unit) {
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+private fun FilterRow(
+    filter: RssFilter,
+    tag: String?,
+    tags: List<String>,
+    failed: Int,
+    onFilter: (RssFilter) -> Unit,
+    onTag: (String) -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
         if (failed > 0) PartialFailureButton(pluginPlural(Strings.partial_error, failed, failed), onRetry)
         PluginFilterChip(pluginString(Strings.all), filter == RssFilter.ALL && tag == null, { onFilter(RssFilter.ALL) })
         PluginFilterChip(pluginString(Strings.unread), filter == RssFilter.UNREAD, { onFilter(RssFilter.UNREAD) })
