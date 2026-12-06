@@ -1,7 +1,7 @@
 package com.aimdi.xtanative.services.speech
 
+import com.aimdi.xtanative.core.mutants.Survival
 import com.aimdi.xtanative.services.HostileText
-import com.aimdi.xtanative.services.Survival
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue

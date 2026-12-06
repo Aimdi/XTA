@@ -1,6 +1,6 @@
 package com.aimdi.xtanative.services.speech
 
-import com.aimdi.xtanative.services.Survival
+import com.aimdi.xtanative.core.mutants.Survival
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

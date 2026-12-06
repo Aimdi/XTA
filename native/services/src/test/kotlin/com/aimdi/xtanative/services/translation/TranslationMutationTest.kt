@@ -2,9 +2,9 @@ package com.aimdi.xtanative.services.translation
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.mutants.JsonMutants
+import com.aimdi.xtanative.core.mutants.Survival
 import com.aimdi.xtanative.services.FakeHttp
 import com.aimdi.xtanative.services.HostileText
-import com.aimdi.xtanative.services.Survival
 import com.aimdi.xtanative.services.ai.AiConfig
 import com.aimdi.xtanative.services.ai.AiProvider
 import com.aimdi.xtanative.services.ai.XTranslator

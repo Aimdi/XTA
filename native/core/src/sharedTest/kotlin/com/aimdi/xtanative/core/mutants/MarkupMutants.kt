@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.core.mutants
 
 import kotlin.random.Random
+import kotlin.test.assertNull
 import org.jsoup.Jsoup
 import org.jsoup.nodes.Document
 import org.jsoup.nodes.Element
@@ -20,7 +21,8 @@ import org.jsoup.parser.Parser
  * [of] keeps every change of a small document; of a large one, the changes
  * nearest the root first up to half of its cap, then a seeded sample of the
  * rest, the same on every run. `XTA_MUTANTS=all` (or a number) in the
- * environment widens the cap for a run by hand.
+ * environment widens the cap for a run by hand. [assertReads] runs a
+ * reader over them, each read with a time of its own to finish.
  *
  * Every module's tests compile this one file, as they do [JsonMutants]
  * (core/src/sharedTest).
@@ -75,6 +77,33 @@ object MarkupMutants {
         val nearest = byDepth.take(cap / 2)
         val sampled = byDepth.drop(cap / 2).shuffled(Random(seed)).take(cap - nearest.size)
         return (nearest + sampled).sorted().map(every::get)
+    }
+
+    /**
+     * [read] run on every mutant of [source], a page or feed as the site
+     * sent it, read with [parser] (at most [cap] of them), each as a
+     * [Survival] case with [millis] to finish: it may answer anything, or
+     * fail as [typed] allows (the reader's deliberate failure, such as a
+     * network's `NetworkRequestException`), never otherwise: no crash, no
+     * stack overflow, no read still running when its time is up. [source]
+     * itself must read without failing, or no mutant would reach the
+     * reader. Fails naming each mutant that did not survive, and where;
+     * answers how many mutants were read.
+     */
+    fun assertReads(
+        source: String,
+        parser: () -> Parser,
+        typed: (Throwable) -> Boolean,
+        cap: Int = cap(),
+        millis: Long = 5_000,
+        read: (String) -> Unit,
+    ): Int {
+        assertNull(runCatching { read(source) }.exceptionOrNull(), "the document as sent reads, so its mutants reach the reader")
+        val mutants = of(source, parser, cap)
+        val survival = Survival("the mutants of a document of ${source.length} characters", millis, typed)
+        mutants.forEach { mutant -> survival.case(mutant.toString()) { read(mutant.text) } }
+        survival.check()
+        return mutants.size
     }
 
     /** Every mutant of [source]: the document's own first, then each element's in document order. */

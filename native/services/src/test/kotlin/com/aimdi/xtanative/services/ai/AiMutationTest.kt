@@ -2,11 +2,11 @@ package com.aimdi.xtanative.services.ai
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.mutants.JsonMutants
+import com.aimdi.xtanative.core.mutants.Survival
 import com.aimdi.xtanative.core.x.model.XEntity
 import com.aimdi.xtanative.core.x.model.XTranslation
 import com.aimdi.xtanative.services.FakeHttp
 import com.aimdi.xtanative.services.HostileText
-import com.aimdi.xtanative.services.Survival
 import com.aimdi.xtanative.services.response
 import kotlin.test.Test
 import kotlin.test.assertEquals

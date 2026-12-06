@@ -73,7 +73,12 @@ it every one-step reshaping of its fixtures (`JsonMutants.assertReads`, in
 `core/src/sharedTest/.../mutants/`, which every module's tests and every
 plugin's compile; `networks/src/sharedTest`'s `assertReads` without a failure
 of its own takes `NetworkRequestException`): each must read what is left or
-fail with the network's typed failure, never crash.
+fail with the network's typed failure, never crash. A parser of HTML or XML
+gets a `<Name>MarkupMutantsTest` too (`MarkupMutants.assertReads`, beside
+it): each reshaping of the page (an element removed, renamed, doubled or
+nested thousands deep, the page cut short) runs under `Survival`, bounded in
+time, so a read without end or a stack overflow fails it as a crash does. Walk
+a document with jsoup's `NodeTraversor` or a loop, never by recursion.
 Port the rules XTA's own tests encode (`test/` in the Flutter app at `fab7619b`; grep for the
 plugin's name). Fixtures come from XTA's `test/fixtures/` where they exist;
 copy only what you use and keep them small.

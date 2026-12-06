@@ -1,4 +1,4 @@
-package com.aimdi.xtanative.services
+package com.aimdi.xtanative.core.mutants
 
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
@@ -7,12 +7,13 @@ import java.util.concurrent.TimeoutException
 import kotlin.test.assertTrue
 
 /**
- * Hostile inputs run through the readers of :services one case at a time,
- * for the mutation tests that hold them to "whatever a server or the reader
- * hands it, a read returns": each case runs on a thread of its own and has
- * [millis] to finish. A case survives when it returns, or throws what
- * [deliberate] accepts (the module's own typed failure, such as a
- * `TranslationException`). It fails when it throws anything else (a
+ * Hostile inputs run through a reader one case at a time, for the mutation
+ * tests that hold the readers of :services and the plugins to "whatever a
+ * server or the reader hands it, a read returns": each case runs on a
+ * thread of its own and has [millis] to finish. A case survives when it
+ * returns, or throws what [deliberate] accepts (the reader's own typed
+ * failure, such as a `TranslationException` or a network's
+ * `NetworkRequestException`). It fails when it throws anything else (a
  * NullPointerException, an IndexOutOfBounds from a cut, a
  * NumberFormatException, an IllegalArgument from a `require`, a
  * StackOverflowError) or is still running when its time is up, as a regular

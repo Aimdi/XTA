@@ -142,8 +142,8 @@ keeps XTA's rows) and runs its tests, as `jvmcheck.sh networks` does for a netwo
 still in `networks/`. Both compile `networks/src/sharedTest` (the live tests'
 `served`, and a network's typed failure for `JsonMutants.assertReads`) and
 `core/src/sharedTest` (the reshaped answers and documents of `JsonMutants` and
-`MarkupMutants`, which every module's tests compile too), as Gradle's `srcDir`
-adds them, with the tests.
+`MarkupMutants`, and `Survival`'s time bound, which every module's tests
+compile too), as Gradle's `srcDir` adds them, with the tests.
 
 `live_summary.py <native dir>` lists, after the live job, the probes that
 failed, those skipped as inconclusive with the `LIVE inconclusive:` reasons

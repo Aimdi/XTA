@@ -1,9 +1,9 @@
 package com.aimdi.xtanative.services.links
 
+import com.aimdi.xtanative.core.mutants.Survival
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.core.x.model.XUser
 import com.aimdi.xtanative.services.FakeHttp
-import com.aimdi.xtanative.services.Survival
 import com.aimdi.xtanative.services.response
 import kotlin.test.Test
 import kotlin.test.assertEquals
