@@ -70,6 +70,7 @@ import com.aimdi.xtanative.ui.plugins.rememberKept
 import com.aimdi.xtanative.ui.plugins.rememberPluginSheetState
 import com.aimdi.xtanative.ui.post.PostIcons
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** Instagram in the app's search: the accounts people search finds (instagram_discover_search.dart), a typed @handle opening its profile. */
@@ -152,7 +153,8 @@ private sealed interface SheetSearch {
  * XTA's search sheet (instagram_search_sheet.dart): a guest's typed @handle
  * opens its profile, as a guest cannot search people; with a session, names
  * and handles search people, a failure with a handle typed opening it
- * still. Before a search, the recent ones.
+ * still. Before a search, the recent ones; a new search stops one still
+ * reading, so its late answer never replaces the newer one or opens a profile.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -162,6 +164,7 @@ internal fun InstagramSearchSheet(app: InstagramApp, initial: String?, onDismiss
     val settings by app.prefs.collectAsState()
     val guest = !app.hasSession(settings)
     val scope = rememberCoroutineScope()
+    val searching = remember { arrayOfNulls<Job>(1) }
     val open = { handle: String -> onDismiss(); app.openProfile(handle) }
     val run = { typed: String ->
         val query = typed.trim()
@@ -170,6 +173,7 @@ internal fun InstagramSearchSheet(app: InstagramApp, initial: String?, onDismiss
             query.isEmpty() -> Unit
             InstagramDiscovery.opensHandle(!guest, query) && handle != null -> { app.remember(handle); open(handle) }
             else -> {
+                searching[0]?.cancel()
                 search = SheetSearch.Searching
                 scope.launch {
                     search = try {
@@ -183,7 +187,7 @@ internal fun InstagramSearchSheet(app: InstagramApp, initial: String?, onDismiss
                         }
                         SheetSearch.Failed(e)
                     }
-                }
+                }.also { searching[0] = it }
             }
         }
     }
