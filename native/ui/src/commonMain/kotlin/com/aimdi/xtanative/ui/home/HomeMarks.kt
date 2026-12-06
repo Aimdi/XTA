@@ -1,7 +1,5 @@
 package com.aimdi.xtanative.ui.home
 
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
@@ -17,7 +15,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
@@ -31,7 +28,6 @@ import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.request.CachePolicy
 import coil3.request.ImageRequest
-import com.aimdi.xtanative.core.backup.FollowGroup
 import com.aimdi.xtanative.core.x.XAccount
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.settings.AccountPrefs
@@ -81,19 +77,6 @@ private fun MonogramMark(account: XAccount?, size: Dp, modifier: Modifier) {
         return
     }
     LetterMark(Monogram.initial(name, account.id), Color(Monogram.colour(account.id)), size, modifier)
-}
-
-/** A group's mark: its emoji, else its initial on its colour. */
-@Composable
-internal fun GroupMark(group: FollowGroup, size: Dp, modifier: Modifier = Modifier) {
-    val emoji = group.emoji?.takeIf { it.isNotBlank() }
-    if (emoji == null) {
-        LetterMark(Monogram.initial(group.name, group.id), Color(Monogram.colour(group.id)), size, modifier)
-        return
-    }
-    Box(modifier.size(size).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant), contentAlignment = Alignment.Center) {
-        Text(emoji, fontSize = (size * 0.5f).unscaledSp(), style = LocalTextStyle.current.unscaled(), maxLines = 1)
-    }
 }
 
 /** [content] with a dot while [off] accounts or groups are turned off, XTA's mark on Home feed accounts; said as how many. */

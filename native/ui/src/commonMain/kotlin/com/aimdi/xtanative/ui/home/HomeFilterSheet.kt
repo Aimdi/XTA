@@ -75,6 +75,7 @@ import com.aimdi.xtanative.ui.generated.resources.home_no_results
 import com.aimdi.xtanative.ui.generated.resources.search
 import com.aimdi.xtanative.ui.generated.resources.signin_add_account
 import com.aimdi.xtanative.ui.settings.isDesktop
+import com.aimdi.xtanative.ui.subscriptions.GroupMark
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 

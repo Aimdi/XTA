@@ -76,6 +76,7 @@ import com.aimdi.xtanative.ui.generated.resources.settings_avatar_title
 import com.aimdi.xtanative.ui.media.MediaIcons
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.search.DiscoverIcons
+import com.aimdi.xtanative.ui.subscriptions.GroupMark
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
