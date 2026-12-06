@@ -114,7 +114,7 @@ jobs:
       # a pattern with it compiles on the desktop and crashes the app on Android.
       - name: Regular expressions Android compiles
         run: |
-          if grep -rnE '\(\?[a-zA-Z]*U[a-zA-Z]*\)|UNICODE_CHARACTER_CLASS|\\+p\{java' --include='*.kt' native; then
+          if grep -rnE '\(\?[a-zA-Z]*U[a-zA-Z]*\)|UNICODE_CHARACTER_CLASS|\\+p\{java' --include='*.kt' .; then
             echo "::error::Android's ICU regex refuses (?U) and Java's own classes: write [\\s\\p{Z}] and the like"
             exit 1
           fi
