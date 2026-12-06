@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.store.downloads
 
 import com.aimdi.xtanative.store.saved.answer
+import com.aimdi.xtanative.store.saved.timed
 import com.aimdi.xtanative.store.saved.waitUntil
 import java.io.File
 import java.nio.file.Files
@@ -9,14 +10,16 @@ import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
-import com.aimdi.xtanative.store.saved.timed
+import kotlinx.coroutines.sync.Mutex
 
 class DownloadTransferTest {
     private val staging = Files.createTempDirectory("staging").toFile()
@@ -191,6 +194,22 @@ class DownloadTransferTest {
         transfer.run(DownloadEntry("bg", "https://example.org/cat.jpg", "cat.jpg", background = true), DownloadCancellation(), { _, _ -> }, { phases += it })
         assertFalse(seen!!.background)
         assertEquals(listOf(DownloadStatus.CHOOSING_LOCATION), phases)
+    }
+
+    @Test
+    fun aDownloadCancelledAsItsTurnForTheDialogComesLeavesTheTurnToTheNext() = timed {
+        val turn = Mutex()
+        val cancellation = DownloadCancellation()
+        // Cancelled the moment the turn is taken, before the job that took it is done.
+        val racing = object : Mutex by turn {
+            override suspend fun lock(owner: Any?) {
+                turn.lock(owner)
+                cancellation.cancel()
+                awaitCancellation()
+            }
+        }
+        assertFailsWith<DownloadCancelled> { DownloadTransfer.takeTurn(racing, cancellation, Any()) }
+        assertFalse(turn.isLocked, "the next download gets the dialog")
     }
 
     @Test
