@@ -37,6 +37,20 @@ class BlueskyParserTest {
         assertEquals("https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:alice/2@jpeg", second.url, "a thumbnail when there is no full size")
         assertNull(second.aspectRatio)
         assertFalse(second.isVideo)
+        assertEquals("https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:alice/1@jpeg", first.thumbUrl, "the thumbnail kept beside the full size")
+        assertNull(second.thumbUrl, "no other reading than the one it has")
+    }
+
+    @Test
+    fun aGridTileShowsTheThumbnailWhereItFillsTheSquare() {
+        val full = "https://cdn.bsky.app/img/feed_fullsize/plain/did:plc:alice/1@jpeg"
+        val thumb = "https://cdn.bsky.app/img/feed_thumbnail/plain/did:plc:alice/1@jpeg"
+        assertEquals(thumb, BlueskyMedia(full, aspectRatio = 2200.0 / 1312, thumbUrl = thumb).tileUrl)
+        assertEquals(thumb, BlueskyMedia(full, aspectRatio = 0.5, thumbUrl = thumb).tileUrl)
+        assertEquals(full, BlueskyMedia(full, aspectRatio = 3.0, thumbUrl = thumb).tileUrl, "a panorama's short side needs the full size")
+        assertEquals(full, BlueskyMedia(full, thumbUrl = thumb).tileUrl, "an unknown shape keeps the full size")
+        assertEquals(full, BlueskyMedia(full, aspectRatio = 1.0).tileUrl)
+        assertEquals(thumb, BlueskyMediaTile(bluePost("pic", media = listOf(BlueskyMedia(full, aspectRatio = 1.0, thumbUrl = thumb)))).imageUrl)
     }
 
     @Test

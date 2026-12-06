@@ -163,7 +163,8 @@ object BlueskyParser {
             if (!embed.exists) return
             embed["images"].list.forEach { image ->
                 val url = image["fullsize"].string ?: image["thumb"].string
-                if (!url.isNullOrEmpty()) add(BlueskyMedia(url, image["aspectRatio"].aspect(), image["alt"].string))
+                val thumb = image["thumb"].string?.takeIf { it.isNotEmpty() && it != url }
+                if (!url.isNullOrEmpty()) add(BlueskyMedia(url, image["aspectRatio"].aspect(), image["alt"].string, thumbUrl = thumb))
             }
             if (embed["media"].exists) addEmbed(embed["media"])
             if ("embed.video" in embed["\$type"].string.orEmpty()) add(video(embed))
