@@ -369,7 +369,10 @@
     <string name="intro_sources_label">Vali kodulehe ajajooned</string>
     <string name="settings_crash_title">Tõrketeated</string>
     <string name="settings_crash_none">Salvestatud tõrketeateid pole</string>
-    <string name="settings_image_cache_size">%1$s selles seadmes. Üle %2$d päeva vanad pildid eemaldatakse ise.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s selles seadmes. Üle %2$d päeva vanad pildid eemaldatakse ise.</item>
+        <item quantity="other">%1$s selles seadmes. Üle %2$d päeva vanad pildid eemaldatakse ise.</item>
+    </plurals>
     <string name="settings_move_up">Liiguta üles</string>
     <string name="settings_move_down">Liiguta alla</string>
     <string name="intro_device_footnote">Tõrketeated jäävad välja lülitatuks, kuni lisad seadetes oma GitHubi tunnuse.</string>
@@ -448,7 +451,18 @@
     <string name="settings_sync_conflict_merge">Ühenda ja sünkrooni</string>
     <string name="settings_sync_conflict_overwrite">Kirjuta server üle</string>
     <string name="settings_sync_activity">Hiljutine sünkroonimistegevus</string>
-    <string name="settings_sync_summary_counts">%1$d jälgitavat · %2$d gruppi · %3$d salvestatud · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d jälgitav</item>
+        <item quantity="other">%1$d jälgitavat</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d grupp</item>
+        <item quantity="other">%1$d gruppi</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d salvestatud</item>
+        <item quantity="other">%1$d salvestatud</item>
+    </plurals>
     <string name="settings_sync_failed_short">Sünkroonimine ebaõnnestus: %1$s</string>
     <string name="settings_sync_auto_on">Automaatne sünkroonimine sees</string>
     <string name="settings_design_preview_author">XTA kujundus</string>

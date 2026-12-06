@@ -369,7 +369,12 @@
     <string name="intro_sources_label">Vybar stužak dla hałoŭnaj</string>
     <string name="settings_crash_title">Spravazdačy pra zboi</string>
     <string name="settings_crash_none">Spravazdač pra zboi niama</string>
-    <string name="settings_image_cache_size">%1$s na hetaj pryladzie. Vyjavy, starejšyja za %2$d dzion, vydalajucca sami.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s na hetaj pryladzie. Vyjavy, starejšyja za %2$d dzień, vydalajucca sami.</item>
+        <item quantity="few">%1$s na hetaj pryladzie. Vyjavy, starejšyja za %2$d dni, vydalajucca sami.</item>
+        <item quantity="many">%1$s na hetaj pryladzie. Vyjavy, starejšyja za %2$d dzion, vydalajucca sami.</item>
+        <item quantity="other">%1$s na hetaj pryladzie. Vyjavy, starejšyja za %2$d dnia, vydalajucca sami.</item>
+    </plurals>
     <string name="settings_move_up">Pieramiascić vyšej</string>
     <string name="settings_move_down">Pieramiascić nižej</string>
     <string name="intro_device_footnote">Spravazdačy pra zboi vyklučany, pakul vy nie dadaście svoj ułasny token GitHub u naładach.</string>
@@ -452,7 +457,24 @@
     <string name="settings_sync_conflict_merge">Abjadnać i sinchranizavać</string>
     <string name="settings_sync_conflict_overwrite">Pierazapisać server</string>
     <string name="settings_sync_activity">Apošniaja aktyŭnasć sinchranizacyi</string>
-    <string name="settings_sync_summary_counts">%1$d padpisak · %2$d hrup · %3$d zachavanych · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d padpiska</item>
+        <item quantity="few">%1$d padpiski</item>
+        <item quantity="many">%1$d padpisak</item>
+        <item quantity="other">%1$d padpiski</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d hrupa</item>
+        <item quantity="few">%1$d hrupy</item>
+        <item quantity="many">%1$d hrup</item>
+        <item quantity="other">%1$d hrupy</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d zachavany</item>
+        <item quantity="few">%1$d zachavanyja</item>
+        <item quantity="many">%1$d zachavanych</item>
+        <item quantity="other">%1$d zachavanaha</item>
+    </plurals>
     <string name="settings_sync_failed_short">Pamyłka sinchranizacyi: %1$s</string>
     <string name="settings_sync_auto_on">Aŭtasinchranizacyja ŭkł.</string>
     <string name="settings_design_preview_author">Dyzajn XTA</string>

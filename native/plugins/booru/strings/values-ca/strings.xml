@@ -178,7 +178,11 @@
     <string name="tags">Etiquetes</string>
     <string name="test_connection">Prova la connexió</string>
     <string name="test_failed">La prova del booru ha fallat: %1$s</string>
-    <string name="test_ok">El lloc ha respost (mostra de %1$d)</string>
+    <plurals name="test_ok">
+        <item quantity="one">El lloc ha respost (mostra de %1$d)</item>
+        <item quantity="many">El lloc ha respost (mostra de %1$d)</item>
+        <item quantity="other">El lloc ha respost (mostra de %1$d)</item>
+    </plurals>
     <string name="tile_details">Detalls sota les miniatures</string>
     <string name="tile_details_description">Lloc, primeres etiquetes i puntuació sota cada publicació de la graella</string>
     <string name="tile_label">Publicació: %1$s</string>
@@ -191,7 +195,16 @@
     <string name="updated_on">Actualitzat el %1$s</string>
     <string name="uploaded_by">Pujat per %1$s</string>
     <string name="video">Vídeo</string>
-    <string name="votes">%1$d a favor, %2$d en contra</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d a favor, %2$s</item>
+        <item quantity="many">%1$d a favor, %2$s</item>
+        <item quantity="other">%1$d a favor, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d en contra</item>
+        <item quantity="many">%1$d en contra</item>
+        <item quantity="other">%1$d en contra</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Aquesta etiqueta no té pàgina wiki</string>
     <string name="settings_title">Configuració de Booru</string>

@@ -119,8 +119,12 @@
     <string name="import_starter_intro">貼上公開入門包網址。其中的名單會變成本機追蹤，不會寫入 Bluesky。</string>
     <string name="invalid_starter">這不是 Bluesky 入門包網址</string>
     <string name="import_action">匯入</string>
-    <string name="imported_so_far">已匯入 %1$s 位使用者</string>
-    <string name="import_finished">已完成，共 %1$s 位使用者</string>
+    <plurals name="imported_so_far">
+        <item quantity="other">已匯入 %1$d 位使用者</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="other">已完成，共 %1$d 位使用者</item>
+    </plurals>
     <string name="unable_to_import">無法匯入</string>
     <string name="settings_intro">無需設定即可閱讀 — 公共 AppView 已填好。只有自建時才改。不需要登入 Bluesky。</string>
     <string name="instance">AppView</string>

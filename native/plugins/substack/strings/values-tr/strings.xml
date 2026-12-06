@@ -159,5 +159,8 @@
     <string name="turned_away">Substack\'in bot denetimi bu bağlantıyı geri çevirdi. Tarayıcınızda açın veya daha sonra tekrar deneyin.</string>
     <string name="image_view">Tam ekranda görüntüle</string>
     <string name="feed_subscriptions">Abonelikler</string>
-    <string name="unread_count">%1$d okunmamış</string>
+    <plurals name="unread_count">
+        <item quantity="one">%1$d okunmamış</item>
+        <item quantity="other">%1$d okunmamış</item>
+    </plurals>
 </resources>

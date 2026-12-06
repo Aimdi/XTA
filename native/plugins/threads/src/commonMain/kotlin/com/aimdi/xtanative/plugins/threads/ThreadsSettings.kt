@@ -197,7 +197,7 @@ private fun Accounts(app: ThreadsApp) {
                         try {
                             val result = try {
                                 val added = app.importFollows()
-                                if (added > 0) Strings.imported_follows.get(language, added) else Strings.imported_follows_none.get(language)
+                                if (added > 0) Strings.imported_follows.get(added, language, added) else Strings.imported_follows_none.get(language)
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
@@ -214,7 +214,7 @@ private fun Accounts(app: ThreadsApp) {
         if (accounts.isNotEmpty()) {
             TextButton(onClick = {
                 copy(accounts.joinToString("\n") { "@" + it.handle })
-                app.notices.tell(Strings.handles_copied.get(language, accounts.size))
+                app.notices.tell(Strings.handles_copied.get(accounts.size, language, accounts.size))
             }) { Text(pluginString(Strings.copy_handles)) }
         }
     }

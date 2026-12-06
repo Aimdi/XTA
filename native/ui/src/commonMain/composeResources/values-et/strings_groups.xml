@@ -24,7 +24,10 @@
     <string name="groups_combine_clear">Tühjenda</string>
     <string name="groups_combine_hint">Hoia rühma all, et lugeda seda koos selle rühmaga</string>
     <string name="groups_combine_hint_desktop">Tee rühmal paremklõps, et lugeda seda koos selle rühmaga</string>
-    <string name="groups_combined_count">Koos loetakse veel %1$d</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">Koos loetakse veel %1$d</item>
+        <item quantity="other">Koos loetakse veel %1$d</item>
+    </plurals>
     <string name="groups_compact">Kompaktne</string>
     <string name="groups_content_default">Vaikimisi</string>
     <string name="groups_content_filter">Sisufilter</string>
@@ -58,7 +61,10 @@
     <string name="groups_filters">Filtrid</string>
     <string name="groups_find_broken">Otsi katkisi tellimusi</string>
     <string name="groups_finish">Lõpeta</string>
-    <string name="groups_finished_with">%1$s kasutaja importimine on valmis</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">%1$d kasutaja importimine on valmis</item>
+        <item quantity="other">%1$d kasutaja importimine on valmis</item>
+    </plurals>
     <string name="groups_fold_hide_again">Peida uuesti</string>
     <string name="groups_fold_matched">Vaste: %1$s</string>
     <string name="groups_groups">Grupid</string>
@@ -76,7 +82,10 @@
     <string name="groups_import_note">Palun arvesta, et XTA kasutab tellimuste impordiks päringut, mille kasutamise sagedust Twitter piirab. Seega kui sul on palju jälgitavaid kontosid, siis import ei pruugi õnnestuda.</string>
     <string name="groups_import_sort">Järjesta uued tellimused rühmadesse</string>
     <string name="groups_import_subscriptions">Tellimuste import</string>
-    <string name="groups_imported_so_far">Seni on imporditud %1$s kasutajat</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">Seni on imporditud %1$d kasutaja</item>
+        <item quantity="other">Seni on imporditud %1$d kasutajat</item>
+    </plurals>
     <string name="groups_in_following">Kaasa Jälgin ja Sulle voos</string>
     <string name="groups_include_replies">Sealhulgas vastused</string>
     <string name="groups_include_reposts">Sealhulgas kordussäutsud</string>
@@ -123,7 +132,10 @@
     <string name="groups_pack_export">Ekspordi pakett</string>
     <string name="groups_pack_exported">Tellimuste pakett on jagamiseks valmis</string>
     <string name="groups_pack_import">Impordi pakett</string>
-    <string name="groups_pack_imported">Imporditud „%1$s“ (liikmeid: %2$d)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">Imporditud „%1$s“ (liikmeid: %2$d)</item>
+        <item quantity="other">Imporditud „%1$s“ (liikmeid: %2$d)</item>
+    </plurals>
     <string name="groups_pack_invalid">See fail ei ole kehtiv tellimuste pakett</string>
     <string name="groups_pick_color">Palun vali värv!</string>
     <string name="groups_pin">Kinnita</string>

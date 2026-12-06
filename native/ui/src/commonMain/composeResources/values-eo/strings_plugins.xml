@@ -23,7 +23,10 @@
     <string name="plugin_not_started">Instalita, sed ne eblis lanĉi ĝin.</string>
     <string name="plugin_not_running">Ĉi tiu kromprogramo ne funkcias. La vendejo de kromprogramoj instalas ĝin.</string>
     <string name="plugin_storage_empty">Ankoraŭ nenio konservita</string>
-    <string name="plugin_storage_used">%1$d eroj · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d ero · %2$s</item>
+        <item quantity="other">%1$d eroj · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Ĉi tiu kromprogramo ne plu estas proponata.</string>
     <string name="plugin_failed_newer_plugin">Ĉi tiu versio ne plu funkcias kun ĉi tiu aplikaĵo. Ĝia ĝisdatigo funkcios.</string>
     <string name="plugin_failed_download">La elŝuto malsukcesis (%1$d). Reprovu.</string>
@@ -61,5 +64,4 @@
     <string name="plugin_store_no_results">Ne rezultoj</string>
     <string name="plugin_open_client">Malfermi %1$s</string>
     <string name="plugin_installed_count">Instalitaj · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d ero · %2$s</string>
 </resources>

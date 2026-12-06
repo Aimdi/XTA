@@ -176,7 +176,10 @@
     <string name="tags">Tags</string>
     <string name="test_connection">Verbinding testen</string>
     <string name="test_failed">Booru-test mislukt: %1$s</string>
-    <string name="test_ok">De site antwoordde (%1$d als voorbeeld)</string>
+    <plurals name="test_ok">
+        <item quantity="one">De site antwoordde (%1$d als voorbeeld)</item>
+        <item quantity="other">De site antwoordde (%1$d als voorbeeld)</item>
+    </plurals>
     <string name="tile_details">Details onder miniaturen</string>
     <string name="tile_details_description">Host, eerste tags en score onder elke post in het raster</string>
     <string name="tile_label">Bericht: %1$s</string>
@@ -189,7 +192,14 @@
     <string name="updated_on">Bijgewerkt op %1$s</string>
     <string name="uploaded_by">Geüpload door %1$s</string>
     <string name="video">Video</string>
-    <string name="votes">%1$d upvotes, %2$d downvotes</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d upvote, %2$s</item>
+        <item quantity="other">%1$d upvotes, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d downvote</item>
+        <item quantity="other">%1$d downvotes</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Deze tag heeft geen wikipagina</string>
     <string name="settings_title">Booru-instellingen</string>

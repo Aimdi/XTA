@@ -119,8 +119,12 @@
     <string name="import_starter_intro">Dán URL starter pack công khai. Danh sách đó thành follow trên máy — không ghi gì lên Bluesky.</string>
     <string name="invalid_starter">Đó không phải URL starter pack Bluesky</string>
     <string name="import_action">Nhập</string>
-    <string name="imported_so_far">%1$s người đang theo dõi đã được nhập</string>
-    <string name="import_finished">Thành công với %1$s người dùng</string>
+    <plurals name="imported_so_far">
+        <item quantity="other">Đã nhập %1$d người dùng</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="other">Thành công với %1$d người dùng</item>
+    </plurals>
     <string name="unable_to_import">Không thể nhập</string>
     <string name="settings_intro">Đọc được ngay không cần cấu hình — AppView công khai đã điền sẵn. Chỉ đổi khi bạn tự chạy. Không cần đăng nhập Bluesky.</string>
     <string name="instance">AppView</string>

@@ -89,7 +89,14 @@
     <string name="home_sort_filter_on">الترتيب والتصفية، مُعدَّل</string>
     <string name="home_sort_reset">إعادة الضبط</string>
     <string name="home_switch_account">تبديل الحساب</string>
-    <string name="home_unread_count">غير المقروءة: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="zero">غير المقروءة: %1$d</item>
+        <item quantity="one">غير المقروءة: %1$d</item>
+        <item quantity="two">غير المقروءة: %1$d</item>
+        <item quantity="few">غير المقروءة: %1$d</item>
+        <item quantity="many">غير المقروءة: %1$d</item>
+        <item quantity="other">غير المقروءة: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">تعليم الكل كمقروء</string>
     <string name="home_deck_width_same">مثل باقي الأعمدة</string>
     <string name="home_deck_show_unread">إظهار عدد غير المقروء</string>
@@ -108,6 +115,13 @@
     <string name="home_deck_scroll_top_all">التمرير لأعلى في كل الأعمدة</string>
     <string name="home_deck_auto_refresh">تحديث تلقائي</string>
     <string name="home_deck_auto_refresh_off">إيقاف</string>
-    <string name="home_deck_auto_refresh_minutes">كل %1$d دقيقة</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="zero">كل %1$d دقيقة</item>
+        <item quantity="one">كل دقيقة</item>
+        <item quantity="two">كل دقيقتين</item>
+        <item quantity="few">كل %1$d دقائق</item>
+        <item quantity="many">كل %1$d دقيقة</item>
+        <item quantity="other">كل %1$d دقيقة</item>
+    </plurals>
     <string name="home_deck_clear_all">مسح كل الأعمدة</string>
 </resources>

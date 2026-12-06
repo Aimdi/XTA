@@ -304,7 +304,10 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">This song can’t be played right now</string>
     <string name="import_follows">Import follows from Threads</string>
-    <string name="imported_follows">Imported %1$d accounts</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Imported %1$d account</item>
+        <item quantity="other">Imported %1$d accounts</item>
+    </plurals>
     <string name="imported_follows_none">No new accounts to import</string>
     <string name="max_posts_per_account">Max posts per account</string>
     <string name="max_posts_per_account_description">Keep any single account from crowding the Home timeline.</string>
@@ -332,7 +335,10 @@
     <string name="retry_all">Retry all</string>
     <string name="search_replies_hint">Search replies</string>
     <string name="copy_handles">Copy handles</string>
-    <string name="handles_copied">Copied %1$d handles</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Copied %1$d handle</item>
+        <item quantity="other">Copied %1$d handles</item>
+    </plurals>
     <string name="clear_cache">Clear cached data</string>
     <string name="clear_cache_description">Clears cached Threads feeds so the next refresh loads fresh posts. Follows, likes, topics, notes and your session stay untouched.</string>
     <string name="cache_cleared">Threads cache cleared</string>

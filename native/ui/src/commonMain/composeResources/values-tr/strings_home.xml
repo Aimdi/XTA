@@ -85,7 +85,10 @@
     <string name="home_sort_filter_on">Sırala ve filtrele, değiştirildi</string>
     <string name="home_sort_reset">Sıfırla</string>
     <string name="home_switch_account">Hesap değiştir</string>
-    <string name="home_unread_count">%1$d okunmamış</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">%1$d okunmamış</item>
+        <item quantity="other">%1$d okunmamış</item>
+    </plurals>
     <string name="home_mark_all_read">Tümünü okundu işaretle</string>
     <string name="home_deck_width_same">Diğer sütunlarla aynı</string>
     <string name="home_deck_show_unread">Okunmamış sayısını göster</string>
@@ -104,6 +107,9 @@
     <string name="home_deck_scroll_top_all">Tümünü en üste kaydır</string>
     <string name="home_deck_auto_refresh">Otomatik yenileme</string>
     <string name="home_deck_auto_refresh_off">Kapalı</string>
-    <string name="home_deck_auto_refresh_minutes">Her %1$d dk</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Her %1$d dk</item>
+        <item quantity="other">Her %1$d dk</item>
+    </plurals>
     <string name="home_deck_clear_all">Tüm sütunları temizle</string>
 </resources>

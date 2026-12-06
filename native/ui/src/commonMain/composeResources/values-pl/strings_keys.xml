@@ -79,9 +79,19 @@
     <string name="palette_action_clear_image_cache">Wyczyść pamięć podręczną obrazów</string>
     <string name="palette_state_on">Wł.</string>
     <string name="palette_state_off">Wył.</string>
-    <string name="palette_accounts_resting">%1$d wstrzymanych</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d wstrzymane</item>
+        <item quantity="few">%1$d wstrzymane</item>
+        <item quantity="many">%1$d wstrzymanych</item>
+        <item quantity="other">%1$d wstrzymanego</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Wszystkie sprawne</string>
-    <string name="palette_accounts_retried">Ponawianie %1$d kont X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Ponawianie %1$d konta X</item>
+        <item quantity="few">Ponawianie %1$d kont X</item>
+        <item quantity="many">Ponawianie %1$d kont X</item>
+        <item quantity="other">Ponawianie %1$d konta X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Wyczyszczono pamięć podręczną obrazów</string>
     <string name="palette_theme_set">Motyw: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

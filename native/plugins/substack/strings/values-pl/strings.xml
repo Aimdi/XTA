@@ -165,5 +165,10 @@
     <string name="turned_away">Kontrola botów Substacka odrzuciła to połączenie. Otwórz w przeglądarce albo spróbuj ponownie później.</string>
     <string name="image_view">Pokaż na pełnym ekranie</string>
     <string name="feed_subscriptions">Subskrypcje</string>
-    <string name="unread_count">Nieprzeczytane: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Nieprzeczytane: %1$d</item>
+        <item quantity="few">Nieprzeczytane: %1$d</item>
+        <item quantity="many">Nieprzeczytane: %1$d</item>
+        <item quantity="other">Nieprzeczytane: %1$d</item>
+    </plurals>
 </resources>

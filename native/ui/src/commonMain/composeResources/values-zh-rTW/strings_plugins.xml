@@ -23,7 +23,9 @@
     <string name="plugin_not_started">已安裝，但無法啟動。</string>
     <string name="plugin_not_running">此外掛未在執行。外掛商店會安裝它。</string>
     <string name="plugin_storage_empty">尚未儲存任何內容</string>
-    <string name="plugin_storage_used">%1$d 個項目 · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="other">%1$d 個項目 · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">此外掛已不再提供。</string>
     <string name="plugin_failed_newer_plugin">此版本已無法在此應用程式中使用。它的更新可以。</string>
     <string name="plugin_failed_download">下載失敗（%1$d）。請再試一次。</string>
@@ -60,5 +62,4 @@
     <string name="plugin_store_no_results">沒有結果</string>
     <string name="plugin_open_client">開啟%1$s</string>
     <string name="plugin_installed_count">已安裝 · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d 個項目 · %2$s</string>
 </resources>

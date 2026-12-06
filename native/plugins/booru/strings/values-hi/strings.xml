@@ -176,7 +176,10 @@
     <string name="tags">टैग</string>
     <string name="test_connection">कनेक्शन जाँचें</string>
     <string name="test_failed">बूरू जाँच विफल: %1$s</string>
-    <string name="test_ok">साइट ने जवाब दिया (%1$d नमूना)</string>
+    <plurals name="test_ok">
+        <item quantity="one">साइट ने जवाब दिया (%1$d नमूना)</item>
+        <item quantity="other">साइट ने जवाब दिया (%1$d नमूने)</item>
+    </plurals>
     <string name="tile_details">थंबनेल के नीचे विवरण</string>
     <string name="tile_details_description">ग्रिड में हर पोस्ट के नीचे होस्ट, पहले टैग और स्कोर</string>
     <string name="tile_label">पोस्ट: %1$s</string>
@@ -189,7 +192,14 @@
     <string name="updated_on">%1$s को अपडेट किया गया</string>
     <string name="uploaded_by">%1$s द्वारा अपलोड किया गया</string>
     <string name="video">वीडियो</string>
-    <string name="votes">%1$d अपवोट, %2$d डाउनवोट</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d अपवोट, %2$s</item>
+        <item quantity="other">%1$d अपवोट, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d डाउनवोट</item>
+        <item quantity="other">%1$d डाउनवोट</item>
+    </plurals>
     <string name="wiki">विकी</string>
     <string name="wiki_empty">इस टैग का कोई विकी पेज नहीं है</string>
     <string name="settings_title">Booru सेटिंग्स</string>

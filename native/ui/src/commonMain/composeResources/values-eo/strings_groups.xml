@@ -24,7 +24,10 @@
     <string name="groups_combine_clear">Vakigi</string>
     <string name="groups_combine_hint">Tenu grupon por legi ĝin kune kun ĉi tiu</string>
     <string name="groups_combine_hint_desktop">Dekstre alklaku grupon por legi ĝin kune kun ĉi tiu</string>
-    <string name="groups_combined_count">Kune legiĝas ankoraŭ %1$d</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">Kune legiĝas ankoraŭ %1$d</item>
+        <item quantity="other">Kune legiĝas ankoraŭ %1$d</item>
+    </plurals>
     <string name="groups_compact">Kompakta</string>
     <string name="groups_content_default">Defaŭlta</string>
     <string name="groups_content_filter">Enhava filtrilo</string>
@@ -58,7 +61,10 @@
     <string name="groups_filters">Filtriloj</string>
     <string name="groups_find_broken">Trovi difektitajn abonojn</string>
     <string name="groups_finish">Fini</string>
-    <string name="groups_finished_with">Finiĝis kun %1$s uzantoj</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Finiĝis kun %1$d uzanto</item>
+        <item quantity="other">Finiĝis kun %1$d uzantoj</item>
+    </plurals>
     <string name="groups_fold_hide_again">Kaŝi denove</string>
     <string name="groups_fold_matched">Kongruo: %1$s</string>
     <string name="groups_groups">Grupoj</string>
@@ -76,7 +82,10 @@
     <string name="groups_import_note">Bonvolu noti, ke la metodon XTA uzas por importi abonojn peze rapidolimigante de Twitter, do eble malsukcesus se vi havus tre multajn da kontojn abonitajn.</string>
     <string name="groups_import_sort">Ordigi la novajn abonojn en grupojn</string>
     <string name="groups_import_subscriptions">Importi abonojn</string>
-    <string name="groups_imported_so_far">%1$s uzantoj importiĝis ĝis nun</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">%1$d uzanto importiĝis ĝis nun</item>
+        <item quantity="other">%1$d uzantoj importiĝis ĝis nun</item>
+    </plurals>
     <string name="groups_in_following">Inkluzivi en Abonoj kaj Por vi</string>
     <string name="groups_include_replies">Ampleksi respondojn</string>
     <string name="groups_include_reposts">Ampleksi repepojn</string>
@@ -123,7 +132,10 @@
     <string name="groups_pack_export">Eksporti pakon</string>
     <string name="groups_pack_exported">Abonpako preta por kunhavigo</string>
     <string name="groups_pack_import">Importi pakon</string>
-    <string name="groups_pack_imported">Importis „%1$s“ (%2$d membroj)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">Importis „%1$s“ (%2$d membro)</item>
+        <item quantity="other">Importis „%1$s“ (%2$d membroj)</item>
+    </plurals>
     <string name="groups_pack_invalid">Tiu dosiero ne estas valida abonpako</string>
     <string name="groups_pick_color">Elekti koloron!</string>
     <string name="groups_pin">Alpingli</string>

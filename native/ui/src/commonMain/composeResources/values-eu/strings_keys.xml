@@ -79,9 +79,15 @@
     <string name="palette_action_clear_image_cache">Garbitu irudien cachea</string>
     <string name="palette_state_on">Aktibatuta</string>
     <string name="palette_state_off">Desaktibatuta</string>
-    <string name="palette_accounts_resting">%1$d pausatuta</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d pausatuta</item>
+        <item quantity="other">%1$d pausatuta</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Guztiak ondo</string>
-    <string name="palette_accounts_retried">%1$d X kontu berriro saiatzen</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">%1$d X kontu berriro saiatzen</item>
+        <item quantity="other">%1$d X kontu berriro saiatzen</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Irudien cachea garbituta</string>
     <string name="palette_theme_set">Gaia: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

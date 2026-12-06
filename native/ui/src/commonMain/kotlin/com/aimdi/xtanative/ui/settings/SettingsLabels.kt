@@ -16,6 +16,11 @@ import org.jetbrains.compose.resources.stringResource
 
 // What each choice is called, in XTA's words.
 
+/** [parts] said one after another, joined as the reader's language joins two parts read together (`pattern_label_comma_value`). */
+@Composable
+internal fun readTogether(parts: List<String>): String =
+    parts.reduceOrNull { said, next -> stringResource(Res.string.pattern_label_comma_value, said, next) }.orEmpty()
+
 @Composable
 internal fun qualityLabel(quality: MediaQuality): String = stringResource(
     when (quality) {

@@ -26,7 +26,12 @@
     <string name="opml_import_description_desktop">Obserwuje każdy kanał z pliku; te, które już obserwujesz, pozostają bez zmian. Plik OPML możesz też upuścić na tym ekranie.</string>
     <string name="opml_importing">Importowanie: %1$d z %2$d</string>
     <string name="opml_result">Dodano: %1$d · Już obserwowane: %2$d · Nieudane: %3$d</string>
-    <string name="partial_error">Nie udało się wczytać źródeł: %1$d</string>
+    <plurals name="partial_error">
+        <item quantity="one">Nie udało się wczytać %1$d źródła</item>
+        <item quantity="few">Nie udało się wczytać %1$d źródeł</item>
+        <item quantity="many">Nie udało się wczytać %1$d źródeł</item>
+        <item quantity="other">Nie udało się wczytać %1$d źródła</item>
+    </plurals>
     <string name="plugin_description">Obserwuj publiczne kanały RSS i Atom. Nieprzeczytane zostaje na tym urządzeniu.</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">Nie ma jeszcze nic do czytania</string>

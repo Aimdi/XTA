@@ -85,7 +85,10 @@
     <string name="home_sort_filter_on">Sortieren &amp; Filtern, geändert</string>
     <string name="home_sort_reset">Zurücksetzen</string>
     <string name="home_switch_account">Konto wechseln</string>
-    <string name="home_unread_count">%1$d ungelesen</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">%1$d ungelesen</item>
+        <item quantity="other">%1$d ungelesen</item>
+    </plurals>
     <string name="home_mark_all_read">Alles als gelesen markieren</string>
     <string name="home_deck_width_same">Wie die anderen Spalten</string>
     <string name="home_deck_show_unread">Anzahl ungelesener anzeigen</string>
@@ -104,6 +107,9 @@
     <string name="home_deck_scroll_top_all">Alle nach oben scrollen</string>
     <string name="home_deck_auto_refresh">Auto-Aktualisierung</string>
     <string name="home_deck_auto_refresh_off">Aus</string>
-    <string name="home_deck_auto_refresh_minutes">Alle %1$d Min.</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Jede Minute</item>
+        <item quantity="other">Alle %1$d Min.</item>
+    </plurals>
     <string name="home_deck_clear_all">Alle Spalten leeren</string>
 </resources>

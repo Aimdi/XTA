@@ -369,7 +369,12 @@
     <string name="intro_sources_label">Výběr časových os pro Domů</string>
     <string name="settings_crash_title">Hlášení pádů</string>
     <string name="settings_crash_none">Žádné uložené hlášení pádu</string>
-    <string name="settings_image_cache_size">%1$s v tomto zařízení. Obrázky starší než %2$d dní se mažou samy.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s v tomto zařízení. Obrázky starší než %2$d den se mažou samy.</item>
+        <item quantity="few">%1$s v tomto zařízení. Obrázky starší než %2$d dny se mažou samy.</item>
+        <item quantity="many">%1$s v tomto zařízení. Obrázky starší než %2$d dní se mažou samy.</item>
+        <item quantity="other">%1$s v tomto zařízení. Obrázky starší než %2$d dní se mažou samy.</item>
+    </plurals>
     <string name="settings_move_up">Posunout nahoru</string>
     <string name="settings_move_down">Posunout dolů</string>
     <string name="intro_device_footnote">Hlášení pádů zůstává vypnuté, dokud v nastavení nepřidáte vlastní token GitHubu.</string>
@@ -452,7 +457,24 @@
     <string name="settings_sync_conflict_merge">Sloučit a synchronizovat</string>
     <string name="settings_sync_conflict_overwrite">Přepsat server</string>
     <string name="settings_sync_activity">Nedávná aktivita synchronizace</string>
-    <string name="settings_sync_summary_counts">%1$d sledovaných · %2$d skupin · %3$d uložených · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d sledovaný</item>
+        <item quantity="few">%1$d sledované</item>
+        <item quantity="many">%1$d sledovaných</item>
+        <item quantity="other">%1$d sledovaných</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d skupina</item>
+        <item quantity="few">%1$d skupiny</item>
+        <item quantity="many">%1$d skupin</item>
+        <item quantity="other">%1$d skupin</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d uložený</item>
+        <item quantity="few">%1$d uložené</item>
+        <item quantity="many">%1$d uložených</item>
+        <item quantity="other">%1$d uložených</item>
+    </plurals>
     <string name="settings_sync_failed_short">Synchronizace selhala: %1$s</string>
     <string name="settings_sync_auto_on">Automatická synchronizace zapnuta</string>
     <string name="settings_design_preview_author">Vzhled XTA</string>

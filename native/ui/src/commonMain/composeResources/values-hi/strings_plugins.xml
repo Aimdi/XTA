@@ -23,7 +23,10 @@
     <string name="plugin_not_started">इंस्टॉल हो गया, पर शुरू नहीं हो सका।</string>
     <string name="plugin_not_running">यह प्लगइन नहीं चल रहा है। प्लगइन स्टोर इसे इंस्टॉल करता है।</string>
     <string name="plugin_storage_empty">अभी तक कुछ भी सहेजा नहीं गया</string>
-    <string name="plugin_storage_used">%1$d आइटम · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d आइटम · %2$s</item>
+        <item quantity="other">%1$d आइटम · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">यह प्लगइन अब उपलब्ध नहीं है।</string>
     <string name="plugin_failed_newer_plugin">यह संस्करण अब इस ऐप के साथ काम नहीं करता। इसका अपडेट करेगा।</string>
     <string name="plugin_failed_download">डाउनलोड विफल रहा (%1$d)। फिर से कोशिश करें।</string>
@@ -61,5 +64,4 @@
     <string name="plugin_store_no_results">कोई परिणाम नहीं</string>
     <string name="plugin_open_client">%1$s खोलें</string>
     <string name="plugin_installed_count">इंस्टॉल किए गए · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d आइटम · %2$s</string>
 </resources>

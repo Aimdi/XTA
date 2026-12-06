@@ -302,7 +302,10 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Seda lugu ei saa praegu esitada</string>
     <string name="import_follows">Impordi jälgitavad Threadsist</string>
-    <string name="imported_follows">Imporditi %1$d kontot</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Imporditi %1$d konto</item>
+        <item quantity="other">Imporditi %1$d kontot</item>
+    </plurals>
     <string name="imported_follows_none">Uusi kontosid pole importida</string>
     <string name="max_posts_per_account">Max postitusi konto kohta</string>
     <string name="max_posts_per_account_description">Hoiab ära, et üks konto ujutaks avalehe voo üle.</string>
@@ -330,7 +333,10 @@
     <string name="retry_all">Proovi kõiki uuesti</string>
     <string name="search_replies_hint">Otsi vastustest</string>
     <string name="copy_handles">Kopeeri kasutajanimed</string>
-    <string name="handles_copied">Kopeeriti %1$d kasutajanime</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Kopeeriti %1$d kasutajanimi</item>
+        <item quantity="other">Kopeeriti %1$d kasutajanime</item>
+    </plurals>
     <string name="clear_cache">Tühjenda vahemälu</string>
     <string name="clear_cache_description">Kustutab vahemällu salvestatud Threadsi vood, et järgmine värskendus laeks uued postitused. Jälgitavad, meeldimised, teemad, märkmed ja seanss jäävad alles.</string>
     <string name="cache_cleared">Threadsi vahemälu tühjendatud</string>

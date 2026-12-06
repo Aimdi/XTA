@@ -23,7 +23,12 @@
     <string name="plugin_not_started">Nainstalováno, ale nepodařilo se spustit.</string>
     <string name="plugin_not_running">Tento plugin neběží. Nainstaluje ho obchod s pluginy.</string>
     <string name="plugin_storage_empty">Zatím nic uloženo</string>
-    <string name="plugin_storage_used">Položek: %1$d · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d položka · %2$s</item>
+        <item quantity="few">%1$d položky · %2$s</item>
+        <item quantity="many">%1$d položek · %2$s</item>
+        <item quantity="other">%1$d položek · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Tento plugin se už nenabízí.</string>
     <string name="plugin_failed_newer_plugin">Tato verze už s touto aplikací nefunguje. Její aktualizace ano.</string>
     <string name="plugin_failed_download">Stahování selhalo (%1$d). Zkuste to znovu.</string>
@@ -63,5 +68,4 @@
     <string name="plugin_store_no_results">Žádné výsledky</string>
     <string name="plugin_open_client">Otevřít %1$s</string>
     <string name="plugin_installed_count">Nainstalované · %1$d</string>
-    <string name="plugin_storage_used_one">Položek: %1$d · %2$s</string>
 </resources>

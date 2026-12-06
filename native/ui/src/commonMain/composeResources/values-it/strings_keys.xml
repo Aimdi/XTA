@@ -79,9 +79,17 @@
     <string name="palette_action_clear_image_cache">Svuota cache immagini</string>
     <string name="palette_state_on">Attivo</string>
     <string name="palette_state_off">Disattivo</string>
-    <string name="palette_accounts_resting">%1$d in pausa</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d in pausa</item>
+        <item quantity="many">%1$d in pausa</item>
+        <item quantity="other">%1$d in pausa</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Tutti attivi</string>
-    <string name="palette_accounts_retried">Nuovo tentativo per %1$d account X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Nuovo tentativo per %1$d account X</item>
+        <item quantity="many">Nuovo tentativo per %1$d di account X</item>
+        <item quantity="other">Nuovo tentativo per %1$d account X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Cache immagini svuotata</string>
     <string name="palette_theme_set">Tema: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

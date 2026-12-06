@@ -24,7 +24,9 @@
     <string name="groups_combine_clear">清除</string>
     <string name="groups_combine_hint">長按群組即可與目前群組一起閱讀</string>
     <string name="groups_combine_hint_desktop">在群組上按右鍵即可與目前群組一起閱讀</string>
-    <string name="groups_combined_count">正在一起閱讀另外 %1$d 個</string>
+    <plurals name="groups_combined_count">
+        <item quantity="other">正在一起閱讀另外 %1$d 個</item>
+    </plurals>
     <string name="groups_compact">緊湊</string>
     <string name="groups_content_default">預設</string>
     <string name="groups_content_filter">內容過濾</string>
@@ -58,7 +60,9 @@
     <string name="groups_filters">篩選器</string>
     <string name="groups_find_broken">尋找失效的訂閱</string>
     <string name="groups_finish">完成</string>
-    <string name="groups_finished_with">已完成，共 %1$s 位使用者</string>
+    <plurals name="groups_finished_with">
+        <item quantity="other">已完成，共 %1$d 位使用者</item>
+    </plurals>
     <string name="groups_fold_hide_again">再次隱藏</string>
     <string name="groups_fold_matched">符合：%1$s</string>
     <string name="groups_groups">群組</string>
@@ -76,7 +80,9 @@
     <string name="groups_import_note">請注意，XTA 用於匯入訂閱的方法受到 X 的嚴格速率限制，因此如果您有大量追蹤的帳號，此操作可能會失敗。</string>
     <string name="groups_import_sort">把新訂閱分到群組</string>
     <string name="groups_import_subscriptions">匯入訂閱</string>
-    <string name="groups_imported_so_far">已匯入 %1$s 位使用者</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="other">已匯入 %1$d 位使用者</item>
+    </plurals>
     <string name="groups_in_following">納入「追蹤中」與「為你推薦」</string>
     <string name="groups_include_replies">包含回覆</string>
     <string name="groups_include_reposts">包含轉貼</string>
@@ -123,7 +129,9 @@
     <string name="groups_pack_export">匯出訂閱包</string>
     <string name="groups_pack_exported">訂閱包已可分享</string>
     <string name="groups_pack_import">匯入訂閱包</string>
-    <string name="groups_pack_imported">已匯入「%1$s」（%2$d 位成員）</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="other">已匯入「%1$s」（%2$d 位成員）</item>
+    </plurals>
     <string name="groups_pack_invalid">這個檔案不是有效的訂閱包</string>
     <string name="groups_pick_color">挑選顏色！</string>
     <string name="groups_pin">置頂</string>

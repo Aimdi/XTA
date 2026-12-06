@@ -316,7 +316,12 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Эту песню сейчас нельзя воспроизвести</string>
     <string name="import_follows">Импортировать подписки из Threads</string>
-    <string name="imported_follows">Импортировано аккаунтов: %1$d</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Импортировано аккаунтов: %1$d</item>
+        <item quantity="few">Импортировано аккаунтов: %1$d</item>
+        <item quantity="many">Импортировано аккаунтов: %1$d</item>
+        <item quantity="other">Импортировано аккаунтов: %1$d</item>
+    </plurals>
     <string name="imported_follows_none">Нет новых аккаунтов для импорта</string>
     <string name="max_posts_per_account">Макс. постов на аккаунт</string>
     <string name="max_posts_per_account_description">Не даёт одному аккаунту заполнить главную ленту.</string>
@@ -346,7 +351,12 @@
     <string name="retry_all">Повторить все</string>
     <string name="search_replies_hint">Поиск по ответам</string>
     <string name="copy_handles">Копировать имена</string>
-    <string name="handles_copied">Скопировано аккаунтов: %1$d</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Скопировано аккаунтов: %1$d</item>
+        <item quantity="few">Скопировано аккаунтов: %1$d</item>
+        <item quantity="many">Скопировано аккаунтов: %1$d</item>
+        <item quantity="other">Скопировано аккаунтов: %1$d</item>
+    </plurals>
     <string name="clear_cache">Очистить кэш</string>
     <string name="clear_cache_description">Очищает кэшированные ленты Threads, чтобы следующее обновление загрузило свежие посты. Подписки, лайки, темы, заметки и сессия останутся на месте.</string>
     <string name="cache_cleared">Кэш Threads очищен</string>

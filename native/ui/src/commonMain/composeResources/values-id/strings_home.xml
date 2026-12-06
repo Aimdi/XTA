@@ -84,7 +84,9 @@
     <string name="home_sort_filter_on">Urutkan &amp; filter, diubah</string>
     <string name="home_sort_reset">Atur ulang</string>
     <string name="home_switch_account">Ganti akun</string>
-    <string name="home_unread_count">%1$d belum dibaca</string>
+    <plurals name="home_unread_count">
+        <item quantity="other">%1$d belum dibaca</item>
+    </plurals>
     <string name="home_mark_all_read">Tandai semua sudah dibaca</string>
     <string name="home_deck_width_same">Sama dengan kolom lain</string>
     <string name="home_deck_show_unread">Tampilkan jumlah belum dibaca</string>
@@ -103,6 +105,8 @@
     <string name="home_deck_scroll_top_all">Gulir semua ke atas</string>
     <string name="home_deck_auto_refresh">Segarkan otomatis</string>
     <string name="home_deck_auto_refresh_off">Nonaktif</string>
-    <string name="home_deck_auto_refresh_minutes">Setiap %1$d mnt</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="other">Setiap %1$d mnt</item>
+    </plurals>
     <string name="home_deck_clear_all">Hapus semua kolom</string>
 </resources>

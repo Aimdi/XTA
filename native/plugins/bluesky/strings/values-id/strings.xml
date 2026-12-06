@@ -119,8 +119,12 @@
     <string name="import_starter_intro">Tempel URL starter pack publik. Daftarnya menjadi follow lokal — tidak ada yang ditulis ke Bluesky.</string>
     <string name="invalid_starter">Itu bukan URL starter pack Bluesky</string>
     <string name="import_action">Impor</string>
-    <string name="imported_so_far">%1$s pengguna terimpor sejauh ini</string>
-    <string name="import_finished">Selesai dengan %1$s pengguna</string>
+    <plurals name="imported_so_far">
+        <item quantity="other">%1$d pengguna terimpor sejauh ini</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="other">Selesai dengan %1$d pengguna</item>
+    </plurals>
     <string name="unable_to_import">Tidak bisa mengimpor</string>
     <string name="settings_intro">Membaca langsung jalan — AppView publik sudah terisi. Ubah hanya jika Anda punya sendiri. Login Bluesky tidak diperlukan.</string>
     <string name="instance">AppView</string>

@@ -18,9 +18,26 @@
     <string name="account_requests_only">Oculto nos feeds · usado para requisições</string>
     <string name="home_notice_locked">%1$s parece bloqueada no X — verifique no X ou aguarde</string>
     <string name="account_recheck_pending">Aguardando nova verificação — tente novamente para testar agora</string>
-    <string name="account_summary_pool">%1$d contas · %2$d ativas</string>
-    <string name="account_summary_attention">%1$d precisam de atenção</string>
-    <string name="account_summary_rate_limited">%1$d limitadas</string>
+    <plurals name="account_summary_accounts">
+        <item quantity="one">%1$d conta</item>
+        <item quantity="many">%1$d de contas</item>
+        <item quantity="other">%1$d contas</item>
+    </plurals>
+    <plurals name="account_summary_healthy">
+        <item quantity="one">%1$d ativa</item>
+        <item quantity="many">%1$d ativas</item>
+        <item quantity="other">%1$d ativas</item>
+    </plurals>
+    <plurals name="account_summary_attention">
+        <item quantity="one">%1$d precisa de atenção</item>
+        <item quantity="many">%1$d precisam de atenção</item>
+        <item quantity="other">%1$d precisam de atenção</item>
+    </plurals>
+    <plurals name="account_summary_rate_limited">
+        <item quantity="one">%1$d limitada</item>
+        <item quantity="many">%1$d limitadas</item>
+        <item quantity="other">%1$d limitadas</item>
+    </plurals>
     <string name="account_retry_all">Tentar todas</string>
     <string name="account_resign_in">Entrar novamente</string>
     <string name="account_filter_all">Todas</string>

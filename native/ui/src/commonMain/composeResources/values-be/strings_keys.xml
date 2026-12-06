@@ -79,9 +79,19 @@
     <string name="palette_action_clear_image_cache">Ачысціць кэш выяў</string>
     <string name="palette_state_on">Укл.</string>
     <string name="palette_state_off">Выкл.</string>
-    <string name="palette_accounts_resting">%1$d на паўзе</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d на паўзе</item>
+        <item quantity="few">%1$d на паўзе</item>
+        <item quantity="many">%1$d на паўзе</item>
+        <item quantity="other">%1$d на паўзе</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Усе працуюць</string>
-    <string name="palette_accounts_retried">Паўторная праверка %1$d акаўнтаў X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Паўторная праверка %1$d акаўнта X</item>
+        <item quantity="few">Паўторная праверка %1$d акаўнтаў X</item>
+        <item quantity="many">Паўторная праверка %1$d акаўнтаў X</item>
+        <item quantity="other">Паўторная праверка %1$d акаўнта X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Кэш выяў ачышчаны</string>
     <string name="palette_theme_set">Тэма: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

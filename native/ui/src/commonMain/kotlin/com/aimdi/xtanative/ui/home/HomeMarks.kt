@@ -9,6 +9,7 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material3.Badge
 import androidx.compose.material3.BadgedBox
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,14 +35,14 @@ import com.aimdi.xtanative.core.backup.FollowGroup
 import com.aimdi.xtanative.core.x.XAccount
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.settings.AccountPrefs
+import com.aimdi.xtanative.ui.common.unscaled
+import com.aimdi.xtanative.ui.common.unscaledSp
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.home_unread
 import com.aimdi.xtanative.ui.generated.resources.home_unread_count
 import com.aimdi.xtanative.ui.group.ReadMarks
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.material3.LocalTextStyle
-import com.aimdi.xtanative.ui.common.unscaled
-import com.aimdi.xtanative.ui.common.unscaledSp
 
 /**
  * The reader's mark in the top corner and the menu (XTA's ChromeAvatarMark):
@@ -125,4 +126,4 @@ internal fun UnreadDot(unread: Boolean, count: Int? = null, content: @Composable
 /** How a feed's unread mark is said: "12 unread", or "Unread" where it keeps no count. */
 @Composable
 internal fun unreadLabel(count: Int?): String =
-    if (count == null) stringResource(Res.string.home_unread) else stringResource(Res.string.home_unread_count, count)
+    if (count == null) stringResource(Res.string.home_unread) else pluralStringResource(Res.plurals.home_unread_count, count, count)

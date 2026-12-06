@@ -180,7 +180,12 @@
     <string name="tags">Теги</string>
     <string name="test_connection">Перевірити з’єднання</string>
     <string name="test_failed">Перевірка буру не вдалася: %1$s</string>
-    <string name="test_ok">Сайт відповів (зразок: %1$d)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Сайт відповів (зразок: %1$d)</item>
+        <item quantity="few">Сайт відповів (зразок: %1$d)</item>
+        <item quantity="many">Сайт відповів (зразок: %1$d)</item>
+        <item quantity="other">Сайт відповів (зразок: %1$d)</item>
+    </plurals>
     <string name="tile_details">Відомості під ескізами</string>
     <string name="tile_details_description">Сайт, перші теги й оцінка під кожним дописом у сітці</string>
     <string name="tile_label">Допис: %1$s</string>
@@ -193,7 +198,18 @@
     <string name="updated_on">Оновлено %1$s</string>
     <string name="uploaded_by">Завантажено користувачем %1$s</string>
     <string name="video">Відео</string>
-    <string name="votes">За: %1$d, проти: %2$d</string>
+    <plurals name="votes">
+        <item quantity="one">За: %1$d, %2$s</item>
+        <item quantity="few">За: %1$d, %2$s</item>
+        <item quantity="many">За: %1$d, %2$s</item>
+        <item quantity="other">За: %1$d, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">проти: %1$d</item>
+        <item quantity="few">проти: %1$d</item>
+        <item quantity="many">проти: %1$d</item>
+        <item quantity="other">проти: %1$d</item>
+    </plurals>
     <string name="wiki">Вікі</string>
     <string name="wiki_empty">Цей тег не має вікі-сторінки</string>
     <string name="settings_title">Налаштування Booru</string>

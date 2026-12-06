@@ -24,7 +24,12 @@
     <string name="groups_combine_clear">Zrušit</string>
     <string name="groups_combine_hint">Podržte skupinu, abyste ji četli spolu s touto</string>
     <string name="groups_combine_hint_desktop">Klikněte pravým tlačítkem na skupinu, abyste ji četli spolu s touto</string>
-    <string name="groups_combined_count">Společně se čte ještě %1$d</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">Společně se čte ještě %1$d</item>
+        <item quantity="few">Společně se čte ještě %1$d</item>
+        <item quantity="many">Společně se čte ještě %1$d</item>
+        <item quantity="other">Společně se čte ještě %1$d</item>
+    </plurals>
     <string name="groups_compact">Kompaktní</string>
     <string name="groups_content_default">Výchozí</string>
     <string name="groups_content_filter">Filtr obsahu</string>
@@ -58,7 +63,12 @@
     <string name="groups_filters">Filtry</string>
     <string name="groups_find_broken">Najít nefunkční odběry</string>
     <string name="groups_finish">Dokončit</string>
-    <string name="groups_finished_with">Dokončeno s %1$s uživateli</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Dokončeno s %1$d uživatelem</item>
+        <item quantity="few">Dokončeno s %1$d uživateli</item>
+        <item quantity="many">Dokončeno s %1$d uživateli</item>
+        <item quantity="other">Dokončeno s %1$d uživateli</item>
+    </plurals>
     <string name="groups_fold_hide_again">Znovu skrýt</string>
     <string name="groups_fold_matched">Shoda: %1$s</string>
     <string name="groups_groups">Skupiny</string>
@@ -76,7 +86,12 @@
     <string name="groups_import_note">Vezměte prosím na vědomí, že způsob, který používá XTA pro import odběrů je silně limitován Twitterem, takže při velkém množství sledovaných účtů může tato akce selhat.</string>
     <string name="groups_import_sort">Zařadit nové odběry do skupin</string>
     <string name="groups_import_subscriptions">Importovat odběry</string>
-    <string name="groups_imported_so_far">Zatím importováno %1$s uživatelů</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">Zatím importován %1$d uživatel</item>
+        <item quantity="few">Zatím importováni %1$d uživatelé</item>
+        <item quantity="many">Zatím importováno %1$d uživatelů</item>
+        <item quantity="other">Zatím importováno %1$d uživatelů</item>
+    </plurals>
     <string name="groups_in_following">Zahrnout do Sledování a Pro vás</string>
     <string name="groups_include_replies">Zahrnout odpovědi</string>
     <string name="groups_include_reposts">Zahrnout retweety</string>
@@ -123,7 +138,12 @@
     <string name="groups_pack_export">Exportovat balíček</string>
     <string name="groups_pack_exported">Balíček odběrů je připraven ke sdílení</string>
     <string name="groups_pack_import">Importovat balíček</string>
-    <string name="groups_pack_imported">Importováno „%1$s“ (členů: %2$d)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">Importováno „%1$s“ (členů: %2$d)</item>
+        <item quantity="few">Importováno „%1$s“ (členů: %2$d)</item>
+        <item quantity="many">Importováno „%1$s“ (členů: %2$d)</item>
+        <item quantity="other">Importováno „%1$s“ (členů: %2$d)</item>
+    </plurals>
     <string name="groups_pack_invalid">Tento soubor není platný balíček odběrů</string>
     <string name="groups_pick_color">Vyberte si barvu!</string>
     <string name="groups_pin">Připnout</string>

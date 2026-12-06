@@ -369,7 +369,10 @@
     <string name="intro_sources_label">Elekti templiniojn por Hejmo</string>
     <string name="settings_crash_title">Raportoj pri paneoj</string>
     <string name="settings_crash_none">Neniu konservita raporto pri paneo</string>
-    <string name="settings_image_cache_size">%1$s en ĉi tiu aparato. Bildoj pli malnovaj ol %2$d tagoj foriĝas memstare.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s en ĉi tiu aparato. Bildoj pli malnovaj ol %2$d tago foriĝas memstare.</item>
+        <item quantity="other">%1$s en ĉi tiu aparato. Bildoj pli malnovaj ol %2$d tagoj foriĝas memstare.</item>
+    </plurals>
     <string name="settings_move_up">Movi supren</string>
     <string name="settings_move_down">Movi malsupren</string>
     <string name="intro_device_footnote">Raportoj pri paneoj restas malŝaltitaj ĝis vi aldonas vian propran GitHub-ĵetonon en la agordoj.</string>
@@ -448,7 +451,18 @@
     <string name="settings_sync_conflict_merge">Kunfandi kaj sinkronigi</string>
     <string name="settings_sync_conflict_overwrite">Anstataŭigi servilon</string>
     <string name="settings_sync_activity">Freŝa sinkroniga agado</string>
-    <string name="settings_sync_summary_counts">%1$d sekvatoj · %2$d grupoj · %3$d konservitaj · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d sekvato</item>
+        <item quantity="other">%1$d sekvatoj</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d grupo</item>
+        <item quantity="other">%1$d grupoj</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d konservita</item>
+        <item quantity="other">%1$d konservitaj</item>
+    </plurals>
     <string name="settings_sync_failed_short">Sinkronigo malsukcesis: %1$s</string>
     <string name="settings_sync_auto_on">Aŭtomata sinkronigo ŝaltita</string>
     <string name="settings_design_preview_author">XTA-Dezajno</string>

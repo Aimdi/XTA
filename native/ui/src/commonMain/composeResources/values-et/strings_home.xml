@@ -85,7 +85,10 @@
     <string name="home_sort_filter_on">Sortimine ja filtrid, muudetud</string>
     <string name="home_sort_reset">Lähtesta</string>
     <string name="home_switch_account">Vaheta kontot</string>
-    <string name="home_unread_count">Lugemata: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Lugemata: %1$d</item>
+        <item quantity="other">Lugemata: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Märgi kõik loetuks</string>
     <string name="home_deck_width_same">Sama mis teistel veergudel</string>
     <string name="home_deck_show_unread">Näita lugemata arvu</string>
@@ -104,6 +107,9 @@
     <string name="home_deck_scroll_top_all">Keri kõik üles</string>
     <string name="home_deck_auto_refresh">Automaatne värskendamine</string>
     <string name="home_deck_auto_refresh_off">Väljas</string>
-    <string name="home_deck_auto_refresh_minutes">Iga %1$d min järel</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Iga %1$d min järel</item>
+        <item quantity="other">Iga %1$d min järel</item>
+    </plurals>
     <string name="home_deck_clear_all">Tühjenda kõik veerud</string>
 </resources>

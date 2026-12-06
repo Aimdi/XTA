@@ -18,9 +18,38 @@
     <string name="account_requests_only">مخفي من الخلاصات · يُستخدم للطلبات</string>
     <string name="home_notice_locked">يبدو أن %1$s مقفل على X — تحقّق في X أو انتظر</string>
     <string name="account_recheck_pending">بانتظار إعادة الفحص — أعد المحاولة للاختبار الآن</string>
-    <string name="account_summary_pool">%1$d حسابات · %2$d سليمة</string>
-    <string name="account_summary_attention">%1$d تحتاج انتباهًا</string>
-    <string name="account_summary_rate_limited">%1$d محدودة مؤقتًا</string>
+    <plurals name="account_summary_accounts">
+        <item quantity="zero">%1$d حساب</item>
+        <item quantity="one">حساب واحد</item>
+        <item quantity="two">حسابان</item>
+        <item quantity="few">%1$d حسابات</item>
+        <item quantity="many">%1$d حسابًا</item>
+        <item quantity="other">%1$d حساب</item>
+    </plurals>
+    <plurals name="account_summary_healthy">
+        <item quantity="zero">لا حسابات سليمة</item>
+        <item quantity="one">حساب واحد سليم</item>
+        <item quantity="two">حسابان سليمان</item>
+        <item quantity="few">%1$d حسابات سليمة</item>
+        <item quantity="many">%1$d حسابًا سليمًا</item>
+        <item quantity="other">%1$d حساب سليم</item>
+    </plurals>
+    <plurals name="account_summary_attention">
+        <item quantity="zero">لا حساب يحتاج انتباهًا</item>
+        <item quantity="one">حساب واحد يحتاج انتباهًا</item>
+        <item quantity="two">حسابان يحتاجان انتباهًا</item>
+        <item quantity="few">%1$d حسابات تحتاج انتباهًا</item>
+        <item quantity="many">%1$d حسابًا يحتاج انتباهًا</item>
+        <item quantity="other">%1$d حساب يحتاج انتباهًا</item>
+    </plurals>
+    <plurals name="account_summary_rate_limited">
+        <item quantity="zero">لا حساب محدود مؤقتًا</item>
+        <item quantity="one">حساب واحد محدود مؤقتًا</item>
+        <item quantity="two">حسابان محدودان مؤقتًا</item>
+        <item quantity="few">%1$d حسابات محدودة مؤقتًا</item>
+        <item quantity="many">%1$d حسابًا محدودًا مؤقتًا</item>
+        <item quantity="other">%1$d حساب محدود مؤقتًا</item>
+    </plurals>
     <string name="account_retry_all">إعادة محاولة الكل</string>
     <string name="account_resign_in">تسجيل الدخول مجددًا</string>
     <string name="account_filter_all">الكل</string>

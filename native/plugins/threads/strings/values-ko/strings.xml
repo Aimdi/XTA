@@ -295,7 +295,9 @@
     <string name="song_explicit_mark">19</string>
     <string name="song_unavailable">이 노래는 지금 재생할 수 없습니다</string>
     <string name="import_follows">Threads에서 팔로잉 가져오기</string>
-    <string name="imported_follows">계정 %1$d개를 가져왔습니다</string>
+    <plurals name="imported_follows">
+        <item quantity="other">계정 %1$d개를 가져왔습니다</item>
+    </plurals>
     <string name="imported_follows_none">가져올 새 계정이 없습니다</string>
     <string name="max_posts_per_account">계정당 최대 게시물 수</string>
     <string name="max_posts_per_account_description">한 계정이 홈 타임라인을 가득 채우지 않도록 제한합니다.</string>
@@ -322,7 +324,9 @@
     <string name="retry_all">모두 다시 시도</string>
     <string name="search_replies_hint">답글 검색</string>
     <string name="copy_handles">핸들 복사</string>
-    <string name="handles_copied">핸들 %1$d개를 복사했습니다</string>
+    <plurals name="handles_copied">
+        <item quantity="other">핸들 %1$d개를 복사했습니다</item>
+    </plurals>
     <string name="clear_cache">캐시 지우기</string>
     <string name="clear_cache_description">캐시된 Threads 피드를 지워 다음 새로고침에서 최신 게시물을 불러옵니다. 팔로우, 좋아요, 토픽, 메모 및 세션은 유지됩니다.</string>
     <string name="cache_cleared">Threads 캐시를 지웠습니다</string>

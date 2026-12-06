@@ -159,5 +159,8 @@
     <string name="turned_away">Substacks robotsjekk avviste denne tilkoblingen. Åpne den i nettleseren, eller prøv igjen senere.</string>
     <string name="image_view">Vis i fullskjerm</string>
     <string name="feed_subscriptions">Abonnementer</string>
-    <string name="unread_count">%1$d uleste</string>
+    <plurals name="unread_count">
+        <item quantity="one">%1$d ulest</item>
+        <item quantity="other">%1$d uleste</item>
+    </plurals>
 </resources>

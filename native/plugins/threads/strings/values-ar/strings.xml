@@ -330,7 +330,14 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">لا يمكن تشغيل هذه الأغنية الآن</string>
     <string name="import_follows">استيراد المتابَعات من Threads</string>
-    <string name="imported_follows">تم استيراد %1$d حسابات</string>
+    <plurals name="imported_follows">
+        <item quantity="zero">تم استيراد %1$d حساب</item>
+        <item quantity="one">تم استيراد حساب واحد</item>
+        <item quantity="two">تم استيراد حسابين</item>
+        <item quantity="few">تم استيراد %1$d حسابات</item>
+        <item quantity="many">تم استيراد %1$d حسابًا</item>
+        <item quantity="other">تم استيراد %1$d حساب</item>
+    </plurals>
     <string name="imported_follows_none">لا توجد حسابات جديدة للاستيراد</string>
     <string name="max_posts_per_account">الحد الأقصى للمنشورات لكل حساب</string>
     <string name="max_posts_per_account_description">منع أي حساب واحد من ملء الخلاصة الرئيسية.</string>
@@ -362,7 +369,14 @@
     <string name="retry_all">إعادة المحاولة للكل</string>
     <string name="search_replies_hint">البحث في الردود</string>
     <string name="copy_handles">نسخ أسماء المستخدمين</string>
-    <string name="handles_copied">تم نسخ %1$d اسم مستخدم</string>
+    <plurals name="handles_copied">
+        <item quantity="zero">تم نسخ %1$d اسم مستخدم</item>
+        <item quantity="one">تم نسخ اسم مستخدم واحد</item>
+        <item quantity="two">تم نسخ اسمَي مستخدم</item>
+        <item quantity="few">تم نسخ %1$d أسماء مستخدمين</item>
+        <item quantity="many">تم نسخ %1$d اسم مستخدم</item>
+        <item quantity="other">تم نسخ %1$d اسم مستخدم</item>
+    </plurals>
     <string name="clear_cache">مسح البيانات المخزنة مؤقتًا</string>
     <string name="clear_cache_description">يمسح خلاصات Threads المخزنة مؤقتًا لتحميل منشورات جديدة عند التحديث التالي. تبقى المتابعات والإعجابات والمواضيع والملاحظات والجلسة دون تغيير.</string>
     <string name="cache_cleared">تم مسح ذاكرة التخزين المؤقت لـ Threads</string>

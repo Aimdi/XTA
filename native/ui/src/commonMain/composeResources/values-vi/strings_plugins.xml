@@ -23,7 +23,9 @@
     <string name="plugin_not_started">Đã cài đặt nhưng không khởi động được.</string>
     <string name="plugin_not_running">Plugin này không chạy. Cửa hàng plugin sẽ cài đặt nó.</string>
     <string name="plugin_storage_empty">Chưa lưu gì</string>
-    <string name="plugin_storage_used">%1$d mục · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="other">%1$d mục · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Plugin này không còn được cung cấp.</string>
     <string name="plugin_failed_newer_plugin">Phiên bản này không còn chạy với ứng dụng này. Bản cập nhật của nó sẽ chạy.</string>
     <string name="plugin_failed_download">Tải xuống thất bại (%1$d). Hãy thử lại.</string>
@@ -60,5 +62,4 @@
     <string name="plugin_store_no_results">Không có kết quả</string>
     <string name="plugin_open_client">Mở %1$s</string>
     <string name="plugin_installed_count">Đã cài đặt · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d mục · %2$s</string>
 </resources>

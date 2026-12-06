@@ -180,7 +180,12 @@
     <string name="tags">Теги</string>
     <string name="test_connection">Проверить соединение</string>
     <string name="test_failed">Проверка буру не удалась: %1$s</string>
-    <string name="test_ok">Сайт ответил (образец: %1$d)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Сайт ответил (образец: %1$d)</item>
+        <item quantity="few">Сайт ответил (образец: %1$d)</item>
+        <item quantity="many">Сайт ответил (образец: %1$d)</item>
+        <item quantity="other">Сайт ответил (образец: %1$d)</item>
+    </plurals>
     <string name="tile_details">Сведения под миниатюрами</string>
     <string name="tile_details_description">Сайт, первые теги и оценка под каждым постом в сетке</string>
     <string name="tile_label">Пост: %1$s</string>
@@ -193,7 +198,18 @@
     <string name="updated_on">Обновлено %1$s</string>
     <string name="uploaded_by">Загружено пользователем %1$s</string>
     <string name="video">Видео</string>
-    <string name="votes">За: %1$d, против: %2$d</string>
+    <plurals name="votes">
+        <item quantity="one">За: %1$d, %2$s</item>
+        <item quantity="few">За: %1$d, %2$s</item>
+        <item quantity="many">За: %1$d, %2$s</item>
+        <item quantity="other">За: %1$d, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">против: %1$d</item>
+        <item quantity="few">против: %1$d</item>
+        <item quantity="many">против: %1$d</item>
+        <item quantity="other">против: %1$d</item>
+    </plurals>
     <string name="wiki">Вики</string>
     <string name="wiki_empty">У этого тега нет вики-страницы</string>
     <string name="settings_title">Настройки Booru</string>

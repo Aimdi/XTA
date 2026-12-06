@@ -26,7 +26,9 @@
     <string name="opml_import_description_desktop">Mengikuti setiap umpan di file; yang sudah Anda ikuti tetap seperti semula. Anda juga bisa meletakkan file OPML di layar ini.</string>
     <string name="opml_importing">Mengimpor %1$d dari %2$d</string>
     <string name="opml_result">Ditambahkan: %1$d · Sudah diikuti: %2$d · Gagal: %3$d</string>
-    <string name="partial_error">Tidak dapat memuat %1$d sumber</string>
+    <plurals name="partial_error">
+        <item quantity="other">Tidak dapat memuat %1$d sumber</item>
+    </plurals>
     <string name="plugin_description">Ikuti umpan RSS dan Atom publik. Yang belum dibaca tetap di perangkat ini.</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">Belum ada yang bisa dibaca</string>

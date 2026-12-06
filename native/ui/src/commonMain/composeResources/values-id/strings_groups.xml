@@ -24,7 +24,9 @@
     <string name="groups_combine_clear">Bersihkan</string>
     <string name="groups_combine_hint">Tahan grup untuk membacanya bersama grup ini</string>
     <string name="groups_combine_hint_desktop">Klik kanan grup untuk membacanya bersama grup ini</string>
-    <string name="groups_combined_count">%1$d lainnya dibaca bersamaan</string>
+    <plurals name="groups_combined_count">
+        <item quantity="other">%1$d lainnya dibaca bersamaan</item>
+    </plurals>
     <string name="groups_compact">Ringkas</string>
     <string name="groups_content_default">Bawaan</string>
     <string name="groups_content_filter">Filter konten</string>
@@ -58,7 +60,9 @@
     <string name="groups_filters">Filter</string>
     <string name="groups_find_broken">Cari langganan yang rusak</string>
     <string name="groups_finish">Selesai</string>
-    <string name="groups_finished_with">Selesai dengan %1$s pengguna</string>
+    <plurals name="groups_finished_with">
+        <item quantity="other">Selesai dengan %1$d pengguna</item>
+    </plurals>
     <string name="groups_fold_hide_again">Sembunyikan lagi</string>
     <string name="groups_fold_matched">Cocok: %1$s</string>
     <string name="groups_groups">Grup</string>
@@ -76,7 +80,9 @@
     <string name="groups_import_note">Mohon dicatat bahwa metode yang XTA gunakan untuk mengimpor langganan sangat dibatasi oleh Twitter, jadi ini mungkin akan gagal jika Anda mengikuti banyak akun.</string>
     <string name="groups_import_sort">Urutkan langganan baru ke dalam grup</string>
     <string name="groups_import_subscriptions">Impor langganan</string>
-    <string name="groups_imported_so_far">%1$s pengguna terimpor sejauh ini</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="other">%1$d pengguna terimpor sejauh ini</item>
+    </plurals>
     <string name="groups_in_following">Sertakan di Mengikuti dan Untuk Anda</string>
     <string name="groups_include_replies">Sertakan balasan</string>
     <string name="groups_include_reposts">Sertakan cuit ulang</string>
@@ -123,7 +129,9 @@
     <string name="groups_pack_export">Ekspor paket</string>
     <string name="groups_pack_exported">Paket langganan siap dibagikan</string>
     <string name="groups_pack_import">Impor paket</string>
-    <string name="groups_pack_imported">“%1$s” diimpor (%2$d anggota)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="other">“%1$s” diimpor (%2$d anggota)</item>
+    </plurals>
     <string name="groups_pack_invalid">File itu bukan paket langganan yang valid</string>
     <string name="groups_pick_color">Pilih sebuah warna!</string>
     <string name="groups_pin">Sematkan</string>

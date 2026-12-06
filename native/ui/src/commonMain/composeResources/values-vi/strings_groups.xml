@@ -24,7 +24,9 @@
     <string name="groups_combine_clear">Xóa</string>
     <string name="groups_combine_hint">Giữ một nhóm để đọc cùng với nhóm này</string>
     <string name="groups_combine_hint_desktop">Nhấp chuột phải vào một nhóm để đọc cùng với nhóm này</string>
-    <string name="groups_combined_count">Đang đọc thêm %1$d nhóm cùng lúc</string>
+    <plurals name="groups_combined_count">
+        <item quantity="other">Đang đọc thêm %1$d nhóm cùng lúc</item>
+    </plurals>
     <string name="groups_compact">Thu gọn</string>
     <string name="groups_content_default">Mặc định</string>
     <string name="groups_content_filter">Bộ lọc nội dung</string>
@@ -58,7 +60,9 @@
     <string name="groups_filters">Bộ lọc</string>
     <string name="groups_find_broken">Tìm các lượt theo dõi bị hỏng</string>
     <string name="groups_finish">Kết thúc</string>
-    <string name="groups_finished_with">Thành công với %1$s người dùng</string>
+    <plurals name="groups_finished_with">
+        <item quantity="other">Thành công với %1$d người dùng</item>
+    </plurals>
     <string name="groups_fold_hide_again">Ẩn lại</string>
     <string name="groups_fold_matched">Khớp: %1$s</string>
     <string name="groups_groups">Nhóm</string>
@@ -76,7 +80,9 @@
     <string name="groups_import_note">Lưu ý là phương thức của XTA đang bị giới hạn nặng nề bởi Twitter vậy nên có thể thất bại khi bạn đang có quá nhiều người theo dõi</string>
     <string name="groups_import_sort">Xếp các đăng ký mới vào nhóm</string>
     <string name="groups_import_subscriptions">Nhập đăng kí</string>
-    <string name="groups_imported_so_far">%1$s người đang theo dõi đã được nhập</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="other">Đã nhập %1$d người dùng</item>
+    </plurals>
     <string name="groups_in_following">Gồm trong Đang theo dõi và Dành cho bạn</string>
     <string name="groups_include_replies">Bao gồm những phản hồi</string>
     <string name="groups_include_reposts">Bao gồm những bài đăng lại</string>
@@ -123,7 +129,9 @@
     <string name="groups_pack_export">Xuất gói</string>
     <string name="groups_pack_exported">Gói đăng ký đã sẵn sàng để chia sẻ</string>
     <string name="groups_pack_import">Nhập gói</string>
-    <string name="groups_pack_imported">Đã nhập “%1$s” (%2$d thành viên)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="other">Đã nhập “%1$s” (%2$d thành viên)</item>
+    </plurals>
     <string name="groups_pack_invalid">Tệp này không phải là gói đăng ký hợp lệ</string>
     <string name="groups_pick_color">Chọn màu!</string>
     <string name="groups_pin">Ghim</string>

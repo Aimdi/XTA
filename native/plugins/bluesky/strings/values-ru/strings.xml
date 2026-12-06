@@ -119,8 +119,18 @@
     <string name="import_starter_intro">Вставьте ссылку на публичный стартовый пак. Его список станет локальными подписками — в Bluesky ничего не записывается.</string>
     <string name="invalid_starter">Это не ссылка на стартовый пак Bluesky</string>
     <string name="import_action">Импортировать</string>
-    <string name="imported_so_far">Импортировано %1$s аккаунтов на данный момент</string>
-    <string name="import_finished">Завершена работа с аккаунтами %1$s</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">Пока импортирован %1$d аккаунт</item>
+        <item quantity="few">Пока импортировано %1$d аккаунта</item>
+        <item quantity="many">Пока импортировано %1$d аккаунтов</item>
+        <item quantity="other">Пока импортировано %1$d аккаунта</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Готово, импортирован %1$d аккаунт</item>
+        <item quantity="few">Готово, импортировано %1$d аккаунта</item>
+        <item quantity="many">Готово, импортировано %1$d аккаунтов</item>
+        <item quantity="other">Готово, импортировано %1$d аккаунта</item>
+    </plurals>
     <string name="unable_to_import">Не удаётся импортировать</string>
     <string name="settings_intro">Чтение работает без настройки — публичный AppView уже заполнен. Меняйте только при своём. Вход в Bluesky не нужен.</string>
     <string name="instance">AppView</string>

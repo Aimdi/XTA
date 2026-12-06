@@ -79,9 +79,19 @@
     <string name="palette_action_clear_image_cache">Ačyścić keš vyjaŭ</string>
     <string name="palette_state_on">Ukł.</string>
     <string name="palette_state_off">Vykł.</string>
-    <string name="palette_accounts_resting">%1$d na paŭzie</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d na paŭzie</item>
+        <item quantity="few">%1$d na paŭzie</item>
+        <item quantity="many">%1$d na paŭzie</item>
+        <item quantity="other">%1$d na paŭzie</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Usie pracujuć</string>
-    <string name="palette_accounts_retried">Paŭtornaja pravierka %1$d akaŭntaŭ X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Paŭtornaja pravierka %1$d akaŭnta X</item>
+        <item quantity="few">Paŭtornaja pravierka %1$d akaŭntaŭ X</item>
+        <item quantity="many">Paŭtornaja pravierka %1$d akaŭntaŭ X</item>
+        <item quantity="other">Paŭtornaja pravierka %1$d akaŭnta X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Keš vyjaŭ ačyščany</string>
     <string name="palette_theme_set">Tema: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

@@ -121,7 +121,10 @@
     <string name="keep_screen_on">Teni la ekranon ŝaltita dum legado</string>
     <string name="keep_screen_on_description">Malhelpas ke la ekrano malŝaltiĝu en la legilo</string>
     <string name="test_connection">Testi la konekton</string>
-    <string name="test_ok">La retejo respondis (%1$d galerioj)</string>
+    <plurals name="test_ok">
+        <item quantity="one">La retejo respondis (%1$d galerio)</item>
+        <item quantity="other">La retejo respondis (%1$d galerioj)</item>
+    </plurals>
     <string name="test_failed">La testo de EH malsukcesis: %1$s</string>
     <string name="settings_title">Agordoj de EH</string>
     <string name="show_tab">Montri langeton EH</string>

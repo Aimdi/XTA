@@ -23,7 +23,10 @@
     <string name="plugin_not_started">Geïnstalleerd, maar kon niet worden gestart.</string>
     <string name="plugin_not_running">Deze plugin draait niet. De pluginwinkel installeert hem.</string>
     <string name="plugin_storage_empty">Nog niets opgeslagen</string>
-    <string name="plugin_storage_used">%1$d items · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d item · %2$s</item>
+        <item quantity="other">%1$d items · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Deze plugin wordt niet meer aangeboden.</string>
     <string name="plugin_failed_newer_plugin">Deze versie werkt niet meer met deze app. Zijn update wel.</string>
     <string name="plugin_failed_download">Het downloaden is mislukt (%1$d). Probeer het opnieuw.</string>
@@ -61,5 +64,4 @@
     <string name="plugin_store_no_results">Geen resultaten</string>
     <string name="plugin_open_client">%1$s openen</string>
     <string name="plugin_installed_count">Geïnstalleerd · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d item · %2$s</string>
 </resources>

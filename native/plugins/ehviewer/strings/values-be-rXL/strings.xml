@@ -129,7 +129,12 @@
     <string name="keep_screen_on">Nie vyklučać ekran padčas čytannia</string>
     <string name="keep_screen_on_description">Ekran nie pahasnie ŭ čytalcy</string>
     <string name="test_connection">Pravieryć złučennie</string>
-    <string name="test_ok">Sajt adkazaŭ (halerej: %1$d)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Sajt adkazaŭ (halerej: %1$d)</item>
+        <item quantity="few">Sajt adkazaŭ (halerej: %1$d)</item>
+        <item quantity="many">Sajt adkazaŭ (halerej: %1$d)</item>
+        <item quantity="other">Sajt adkazaŭ (halerej: %1$d)</item>
+    </plurals>
     <string name="test_failed">Pravierka EH nie ŭdalasia: %1$s</string>
     <string name="settings_title">Nalady EH</string>
     <string name="show_tab">Pakazvać układku EH</string>

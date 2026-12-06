@@ -174,7 +174,9 @@
     <string name="tags">Tag</string>
     <string name="test_connection">Uji koneksi</string>
     <string name="test_failed">Uji booru gagal: %1$s</string>
-    <string name="test_ok">Situs menjawab (%1$d sampel)</string>
+    <plurals name="test_ok">
+        <item quantity="other">Situs menjawab (%1$d sampel)</item>
+    </plurals>
     <string name="tile_details">Detail di bawah thumbnail</string>
     <string name="tile_details_description">Host, tag pertama, dan skor di bawah setiap postingan di kisi</string>
     <string name="tile_label">Postingan: %1$s</string>
@@ -187,7 +189,12 @@
     <string name="updated_on">Diperbarui pada %1$s</string>
     <string name="uploaded_by">Diunggah oleh %1$s</string>
     <string name="video">Video</string>
-    <string name="votes">%1$d vote positif, %2$d vote negatif</string>
+    <plurals name="votes">
+        <item quantity="other">%1$d vote positif, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="other">%1$d vote negatif</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Tag ini tidak punya halaman wiki</string>
     <string name="settings_title">Pengaturan Booru</string>

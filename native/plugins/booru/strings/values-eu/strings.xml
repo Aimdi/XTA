@@ -176,7 +176,10 @@
     <string name="tags">Etiketak</string>
     <string name="test_connection">Probatu konexioa</string>
     <string name="test_failed">Booru probak huts egin du: %1$s</string>
-    <string name="test_ok">Guneak erantzun du (%1$d lagin)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Guneak erantzun du (%1$d lagin)</item>
+        <item quantity="other">Guneak erantzun du (%1$d lagin)</item>
+    </plurals>
     <string name="tile_details">Xehetasunak miniaturen azpian</string>
     <string name="tile_details_description">Ostalaria, lehen etiketak eta puntuazioa saretako argitalpen bakoitzaren azpian</string>
     <string name="tile_label">Argitalpena: %1$s</string>
@@ -189,7 +192,14 @@
     <string name="updated_on">Eguneratze-data: %1$s</string>
     <string name="uploaded_by">%1$s erabiltzaileak igoa</string>
     <string name="video">Bideoa</string>
-    <string name="votes">%1$d aldeko, %2$d aurkako</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d aldeko, %2$s</item>
+        <item quantity="other">%1$d aldeko, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d aurkako</item>
+        <item quantity="other">%1$d aurkako</item>
+    </plurals>
     <string name="wiki">Wikia</string>
     <string name="wiki_empty">Etiketa honek ez du wiki-orririk</string>
     <string name="settings_title">Booru ezarpenak</string>

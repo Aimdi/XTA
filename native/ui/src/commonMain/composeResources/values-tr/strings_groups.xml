@@ -24,7 +24,10 @@
     <string name="groups_combine_clear">Temizle</string>
     <string name="groups_combine_hint">Bir grubu bununla birlikte okumak için basılı tutun</string>
     <string name="groups_combine_hint_desktop">Bir grubu bununla birlikte okumak için ona sağ tıklayın</string>
-    <string name="groups_combined_count">%1$d grup daha birlikte okunuyor</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">%1$d grup daha birlikte okunuyor</item>
+        <item quantity="other">%1$d grup daha birlikte okunuyor</item>
+    </plurals>
     <string name="groups_compact">Kompakt</string>
     <string name="groups_content_default">Varsayılan</string>
     <string name="groups_content_filter">İçerik filtresi</string>
@@ -58,7 +61,10 @@
     <string name="groups_filters">Filtreler</string>
     <string name="groups_find_broken">Bozuk abonelikleri bul</string>
     <string name="groups_finish">Bitir</string>
-    <string name="groups_finished_with">%1$s kullanıcı ile tamamlandı</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">%1$d kullanıcı ile tamamlandı</item>
+        <item quantity="other">%1$d kullanıcı ile tamamlandı</item>
+    </plurals>
     <string name="groups_fold_hide_again">Yeniden gizle</string>
     <string name="groups_fold_matched">Eşleşen: %1$s</string>
     <string name="groups_groups">Gruplar</string>
@@ -76,7 +82,10 @@
     <string name="groups_import_note">XTA'ın abonelikleri içe aktarmak için kullandığı yöntemin Twitter tarafından yüksek oranda sınırlandırıldığını, bu nedenle çok sayıda takip ettiğiniz hesap varsa bunun başarısız olabileceğini lütfen unutmayın.</string>
     <string name="groups_import_sort">Yeni abonelikleri gruplara ayır</string>
     <string name="groups_import_subscriptions">Abonelikleri içe aktar</string>
-    <string name="groups_imported_so_far">Şimdiye kadar %1$s kullanıcı içe aktarıldı</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">Şimdiye kadar %1$d kullanıcı içe aktarıldı</item>
+        <item quantity="other">Şimdiye kadar %1$d kullanıcı içe aktarıldı</item>
+    </plurals>
     <string name="groups_in_following">Takip edilenler ve Sana özel’e dahil et</string>
     <string name="groups_include_replies">Yanıtları dahil et</string>
     <string name="groups_include_reposts">Retweet'leri dahil et</string>
@@ -123,7 +132,10 @@
     <string name="groups_pack_export">Paketi dışa aktar</string>
     <string name="groups_pack_exported">Abonelik paketi paylaşılmaya hazır</string>
     <string name="groups_pack_import">Paket içe aktar</string>
-    <string name="groups_pack_imported">“%1$s” içe aktarıldı (%2$d üye)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">“%1$s” içe aktarıldı (%2$d üye)</item>
+        <item quantity="other">“%1$s” içe aktarıldı (%2$d üye)</item>
+    </plurals>
     <string name="groups_pack_invalid">Bu dosya geçerli bir abonelik paketi değil</string>
     <string name="groups_pick_color">Bir renk seçin!</string>
     <string name="groups_pin">Sabitle</string>

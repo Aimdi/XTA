@@ -79,9 +79,15 @@
     <string name="palette_action_clear_image_cache">Bildcache leeren</string>
     <string name="palette_state_on">An</string>
     <string name="palette_state_off">Aus</string>
-    <string name="palette_accounts_resting">%1$d pausiert</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d pausiert</item>
+        <item quantity="other">%1$d pausiert</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Alle aktiv</string>
-    <string name="palette_accounts_retried">%1$d X-Accounts werden erneut geprüft</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">%1$d X-Account wird erneut geprüft</item>
+        <item quantity="other">%1$d X-Accounts werden erneut geprüft</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Bildcache geleert</string>
     <string name="palette_theme_set">Design: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

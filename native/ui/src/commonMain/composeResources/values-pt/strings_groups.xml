@@ -24,7 +24,11 @@
     <string name="groups_combine_clear">Limpar</string>
     <string name="groups_combine_hint">Mantenha um grupo premido para o ler juntamente com este</string>
     <string name="groups_combine_hint_desktop">Clique com o botão direito num grupo para o ler juntamente com este</string>
-    <string name="groups_combined_count">A ler mais %1$d em conjunto</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">A ler mais %1$d em conjunto</item>
+        <item quantity="many">A ler mais %1$d em conjunto</item>
+        <item quantity="other">A ler mais %1$d em conjunto</item>
+    </plurals>
     <string name="groups_compact">Compacto</string>
     <string name="groups_content_default">Predefinição</string>
     <string name="groups_content_filter">Filtro de conteúdo</string>
@@ -58,7 +62,11 @@
     <string name="groups_filters">Filtros</string>
     <string name="groups_find_broken">Procurar subscrições inválidas</string>
     <string name="groups_finish">Terminar</string>
-    <string name="groups_finished_with">Terminou com %1$s utilizadores</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Terminou com %1$d utilizador</item>
+        <item quantity="many">Terminou com %1$d de utilizadores</item>
+        <item quantity="other">Terminou com %1$d utilizadores</item>
+    </plurals>
     <string name="groups_fold_hide_again">Ocultar de novo</string>
     <string name="groups_fold_matched">Correspondência: %1$s</string>
     <string name="groups_groups">Grupos</string>
@@ -76,7 +84,11 @@
     <string name="groups_import_note">Observe que o método que o XTA usa para importar inscrições é fortemente limitado pelo Twitter, portanto, isso pode falhar se estiver a seguir muitas contas.</string>
     <string name="groups_import_sort">Ordenar as novas subscrições em grupos</string>
     <string name="groups_import_subscriptions">Importar inscrições</string>
-    <string name="groups_imported_so_far">%1$s utilizadores importados até agora</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">%1$d utilizador importado até agora</item>
+        <item quantity="many">%1$d de utilizadores importados até agora</item>
+        <item quantity="other">%1$d utilizadores importados até agora</item>
+    </plurals>
     <string name="groups_in_following">Incluir em A seguir e Para si</string>
     <string name="groups_include_replies">Incluir respostas</string>
     <string name="groups_include_reposts">Incluir retweets</string>
@@ -123,7 +135,11 @@
     <string name="groups_pack_export">Exportar pacote</string>
     <string name="groups_pack_exported">Pacote de subscrições pronto a partilhar</string>
     <string name="groups_pack_import">Importar pacote</string>
-    <string name="groups_pack_imported">«%1$s» importado (%2$d membros)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">«%1$s» importado (%2$d membro)</item>
+        <item quantity="many">«%1$s» importado (%2$d de membros)</item>
+        <item quantity="other">«%1$s» importado (%2$d membros)</item>
+    </plurals>
     <string name="groups_pack_invalid">Esse ficheiro não é um pacote de subscrições válido</string>
     <string name="groups_pick_color">Escolha uma cor!</string>
     <string name="groups_pin">Fixar</string>

@@ -159,5 +159,8 @@
     <string name="turned_away">Substacki robotikontroll lükkas selle ühenduse tagasi. Ava see brauseris või proovi hiljem uuesti.</string>
     <string name="image_view">Vaata täisekraanil</string>
     <string name="feed_subscriptions">Tellimused</string>
-    <string name="unread_count">Lugemata: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Lugemata: %1$d</item>
+        <item quantity="other">Lugemata: %1$d</item>
+    </plurals>
 </resources>

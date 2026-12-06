@@ -369,7 +369,11 @@
     <string name="intro_sources_label">Tria cronologies per a l'inici</string>
     <string name="settings_crash_title">Informes d'errors</string>
     <string name="settings_crash_none">No hi ha cap informe d'errors desat</string>
-    <string name="settings_image_cache_size">%1$s en aquest dispositiu. Les imatges de fa més de %2$d dies s'eliminen soles.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s en aquest dispositiu. Les imatges de fa més de %2$d dia s'eliminen soles.</item>
+        <item quantity="many">%1$s en aquest dispositiu. Les imatges de fa més de %2$d de dies s'eliminen soles.</item>
+        <item quantity="other">%1$s en aquest dispositiu. Les imatges de fa més de %2$d dies s'eliminen soles.</item>
+    </plurals>
     <string name="settings_move_up">Mou amunt</string>
     <string name="settings_move_down">Mou avall</string>
     <string name="intro_device_footnote">Els informes d\'errors queden desactivats fins que afegeixis el teu propi token de GitHub a la configuració.</string>
@@ -450,7 +454,21 @@
     <string name="settings_sync_conflict_merge">Fusiona i sincronitza</string>
     <string name="settings_sync_conflict_overwrite">Sobreescriu el servidor</string>
     <string name="settings_sync_activity">Activitat de sincronització recent</string>
-    <string name="settings_sync_summary_counts">%1$d seguits · %2$d grups · %3$d desats · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d seguit</item>
+        <item quantity="many">%1$d de seguits</item>
+        <item quantity="other">%1$d seguits</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d grup</item>
+        <item quantity="many">%1$d de grups</item>
+        <item quantity="other">%1$d grups</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d desat</item>
+        <item quantity="many">%1$d desats</item>
+        <item quantity="other">%1$d desats</item>
+    </plurals>
     <string name="settings_sync_failed_short">Error de sincronització: %1$s</string>
     <string name="settings_sync_auto_on">Sincronització automàtica activa</string>
     <string name="settings_design_preview_author">Disseny d'XTA</string>

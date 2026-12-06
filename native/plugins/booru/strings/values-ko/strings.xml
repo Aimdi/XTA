@@ -174,7 +174,9 @@
     <string name="tags">태그</string>
     <string name="test_connection">연결 테스트</string>
     <string name="test_failed">부루 테스트 실패: %1$s</string>
-    <string name="test_ok">사이트가 응답했습니다(샘플 %1$d개)</string>
+    <plurals name="test_ok">
+        <item quantity="other">사이트가 응답했습니다(샘플 %1$d개)</item>
+    </plurals>
     <string name="tile_details">썸네일 아래에 세부 정보 표시</string>
     <string name="tile_details_description">그리드의 각 게시물 아래에 호스트, 앞쪽 태그, 점수를 표시합니다</string>
     <string name="tile_label">게시물: %1$s</string>
@@ -187,7 +189,12 @@
     <string name="updated_on">업데이트: %1$s</string>
     <string name="uploaded_by">업로더: %1$s</string>
     <string name="video">동영상</string>
-    <string name="votes">추천 %1$d, 비추천 %2$d</string>
+    <plurals name="votes">
+        <item quantity="other">추천 %1$d, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="other">비추천 %1$d</item>
+    </plurals>
     <string name="wiki">위키</string>
     <string name="wiki_empty">이 태그에는 위키 문서가 없습니다</string>
     <string name="settings_title">Booru 설정</string>

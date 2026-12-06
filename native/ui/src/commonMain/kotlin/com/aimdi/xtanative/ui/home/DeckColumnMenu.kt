@@ -19,6 +19,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -44,8 +45,8 @@ import com.aimdi.xtanative.ui.generated.resources.home_more_options
 import com.aimdi.xtanative.ui.generated.resources.home_unread_count
 import com.aimdi.xtanative.ui.generated.resources.saved_media_only
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 
 /** What a deck column's own choices come to. */
 internal object DeckLook {
@@ -143,7 +144,7 @@ internal fun ColumnUnread(column: DeckColumn) {
     val now by LocalGraph.current.unread.now.collectAsStateWithLifecycle()
     val count = now.count(tab.key) ?: return
     Text(
-        stringResource(Res.string.home_unread_count, count),
+        pluralStringResource(Res.plurals.home_unread_count, count, count),
         style = MaterialTheme.typography.labelMedium,
         color = MaterialTheme.colorScheme.primary,
         maxLines = 1,

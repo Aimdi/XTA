@@ -79,9 +79,15 @@
     <string name="palette_action_clear_image_cache">Tühjenda pildivahemälu</string>
     <string name="palette_state_on">Sees</string>
     <string name="palette_state_off">Väljas</string>
-    <string name="palette_accounts_resting">%1$d ootel</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d ootel</item>
+        <item quantity="other">%1$d ootel</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Kõik korras</string>
-    <string name="palette_accounts_retried">Proovitakse uuesti %1$d X-kontot</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Proovitakse uuesti %1$d X-konto</item>
+        <item quantity="other">Proovitakse uuesti %1$d X-kontot</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Pildivahemälu tühjendatud</string>
     <string name="palette_theme_set">Teema: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

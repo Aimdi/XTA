@@ -369,7 +369,9 @@
     <string name="intro_sources_label">홈에 표시할 타임라인 선택</string>
     <string name="settings_crash_title">충돌 보고서</string>
     <string name="settings_crash_none">보관된 충돌 보고서 없음</string>
-    <string name="settings_image_cache_size">이 기기에 %1$s. %2$d일이 지난 이미지는 자동으로 삭제됩니다.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="other">이 기기에 %1$s. %2$d일이 지난 이미지는 자동으로 삭제됩니다.</item>
+    </plurals>
     <string name="settings_move_up">위로 이동</string>
     <string name="settings_move_down">아래로 이동</string>
     <string name="intro_device_footnote">충돌 보고서는 설정에서 직접 GitHub 토큰을 추가하기 전까지 꺼져 있습니다.</string>
@@ -446,7 +448,15 @@
     <string name="settings_sync_conflict_merge">병합 및 동기화</string>
     <string name="settings_sync_conflict_overwrite">서버 덮어쓰기</string>
     <string name="settings_sync_activity">최근 동기화 활동</string>
-    <string name="settings_sync_summary_counts">팔로우 %1$d · 그룹 %2$d · 저장됨 %3$d · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="other">팔로우 %1$d</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="other">그룹 %1$d</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="other">저장됨 %1$d</item>
+    </plurals>
     <string name="settings_sync_failed_short">동기화 실패: %1$s</string>
     <string name="settings_sync_auto_on">자동 동기화 켜짐</string>
     <string name="settings_design_preview_author">XTA 디자인</string>

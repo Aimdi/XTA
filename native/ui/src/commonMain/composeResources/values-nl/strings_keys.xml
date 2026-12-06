@@ -79,9 +79,15 @@
     <string name="palette_action_clear_image_cache">Afbeeldingscache wissen</string>
     <string name="palette_state_on">Aan</string>
     <string name="palette_state_off">Uit</string>
-    <string name="palette_accounts_resting">%1$d gepauzeerd</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d gepauzeerd</item>
+        <item quantity="other">%1$d gepauzeerd</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Allemaal actief</string>
-    <string name="palette_accounts_retried">%1$d X-accounts opnieuw proberen</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">%1$d X-account opnieuw proberen</item>
+        <item quantity="other">%1$d X-accounts opnieuw proberen</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Afbeeldingscache gewist</string>
     <string name="palette_theme_set">Thema: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

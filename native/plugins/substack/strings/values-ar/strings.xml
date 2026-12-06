@@ -171,5 +171,12 @@
     <string name="turned_away">رفض فحص الروبوتات في Substack هذا الاتصال. افتحه في متصفحك أو حاول لاحقًا.</string>
     <string name="image_view">عرض بملء الشاشة</string>
     <string name="feed_subscriptions">الاشتراكات</string>
-    <string name="unread_count">غير المقروءة: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="zero">غير المقروءة: %1$d</item>
+        <item quantity="one">غير المقروءة: %1$d</item>
+        <item quantity="two">غير المقروءة: %1$d</item>
+        <item quantity="few">غير المقروءة: %1$d</item>
+        <item quantity="many">غير المقروءة: %1$d</item>
+        <item quantity="other">غير المقروءة: %1$d</item>
+    </plurals>
 </resources>

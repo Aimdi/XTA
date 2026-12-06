@@ -87,7 +87,12 @@
     <string name="home_sort_filter_on">Sortowanie i filtry, zmienione</string>
     <string name="home_sort_reset">Resetuj</string>
     <string name="home_switch_account">Przełącz konto</string>
-    <string name="home_unread_count">Nieprzeczytane: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Nieprzeczytane: %1$d</item>
+        <item quantity="few">Nieprzeczytane: %1$d</item>
+        <item quantity="many">Nieprzeczytane: %1$d</item>
+        <item quantity="other">Nieprzeczytane: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Oznacz wszystko jako przeczytane</string>
     <string name="home_deck_width_same">Jak pozostałe kolumny</string>
     <string name="home_deck_show_unread">Pokazuj liczbę nieprzeczytanych</string>
@@ -106,6 +111,11 @@
     <string name="home_deck_scroll_top_all">Przewiń wszystko na górę</string>
     <string name="home_deck_auto_refresh">Automatyczne odświeżanie</string>
     <string name="home_deck_auto_refresh_off">Wył.</string>
-    <string name="home_deck_auto_refresh_minutes">Co %1$d min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Co %1$d min</item>
+        <item quantity="few">Co %1$d min</item>
+        <item quantity="many">Co %1$d min</item>
+        <item quantity="other">Co %1$d min</item>
+    </plurals>
     <string name="home_deck_clear_all">Wyczyść wszystkie kolumny</string>
 </resources>

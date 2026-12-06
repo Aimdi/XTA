@@ -85,7 +85,10 @@
     <string name="home_sort_filter_on">Sort &amp; filter, changed</string>
     <string name="home_sort_reset">Reset</string>
     <string name="home_switch_account">Switch account</string>
-    <string name="home_unread_count">%1$d unread</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">%1$d unread</item>
+        <item quantity="other">%1$d unread</item>
+    </plurals>
     <string name="home_mark_all_read">Mark all as read</string>
     <string name="home_deck_width_same">Same as the other columns</string>
     <string name="home_deck_show_unread">Show unread count</string>
@@ -104,6 +107,9 @@
     <string name="home_deck_scroll_top_all">Scroll all to top</string>
     <string name="home_deck_auto_refresh">Auto-refresh</string>
     <string name="home_deck_auto_refresh_off">Off</string>
-    <string name="home_deck_auto_refresh_minutes">Every %1$d min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Every minute</item>
+        <item quantity="other">Every %1$d min</item>
+    </plurals>
     <string name="home_deck_clear_all">Clear all columns</string>
 </resources>

@@ -23,7 +23,9 @@
     <string name="plugin_not_started">已安装，但无法启动。</string>
     <string name="plugin_not_running">此插件未在运行。插件商店会安装它。</string>
     <string name="plugin_storage_empty">尚未存储任何内容</string>
-    <string name="plugin_storage_used">%1$d 项 · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="other">%1$d 项 · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">此插件已不再提供。</string>
     <string name="plugin_failed_newer_plugin">此版本已无法在此应用中使用。它的更新可以。</string>
     <string name="plugin_failed_download">下载失败（%1$d）。请重试。</string>
@@ -60,5 +62,4 @@
     <string name="plugin_store_no_results">没有结果</string>
     <string name="plugin_open_client">打开%1$s</string>
     <string name="plugin_installed_count">已安装 · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d 项 · %2$s</string>
 </resources>

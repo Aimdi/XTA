@@ -25,7 +25,10 @@
     <string name="translation_examples_note">आप जो अनुवाद करते हैं, वह आपके चुने हुए सर्वर को भेजा जाता है। आप LibreTranslate अपने कंप्यूटर या सर्वर पर भी चला सकते हैं।</string>
     <string name="translation_test">जाँचें</string>
     <string name="translation_testing">जाँच हो रही है…</string>
-    <string name="translation_test_ok">सर्वर जवाब दे रहा है: %1$d भाषाएँ</string>
+    <plurals name="translation_test_ok">
+        <item quantity="one">सर्वर जवाब दे रहा है: %1$d भाषा</item>
+        <item quantity="other">सर्वर जवाब दे रहा है: %1$d भाषाएँ</item>
+    </plurals>
     <string name="translation_unreachable">सर्वर ने जवाब नहीं दिया। पता और अपना कनेक्शन जाँचें।</string>
     <string name="translation_refused">सर्वर ने मना कर दिया। शायद उसे API कुंजी चाहिए, या कुंजी गलत है।</string>
     <string name="translation_rate_limited">अभी बहुत ज़्यादा अनुवाद हो रहे हैं। बाद में फिर कोशिश करें।</string>

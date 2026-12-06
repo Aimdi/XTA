@@ -119,8 +119,22 @@
     <string name="import_starter_intro">الصق رابط حزمة بداية عامة. تُنسخ قائمتها إلى متابعاتك المحلية — لا يُكتب شيء إلى Bluesky.</string>
     <string name="invalid_starter">هذا ليس رابط حزمة بداية على Bluesky</string>
     <string name="import_action">استيراد</string>
-    <string name="imported_so_far">%1$s المستخدمين المستوردون حتى الآن</string>
-    <string name="import_finished">تم الانتهاء بـ%1$s مستخدم</string>
+    <plurals name="imported_so_far">
+        <item quantity="zero">لم يُستورد أي مستخدم حتى الآن</item>
+        <item quantity="one">استُورد مستخدم واحد حتى الآن</item>
+        <item quantity="two">استُورد مستخدمان حتى الآن</item>
+        <item quantity="few">استُورد %1$d مستخدمين حتى الآن</item>
+        <item quantity="many">استُورد %1$d مستخدمًا حتى الآن</item>
+        <item quantity="other">استُورد %1$d مستخدم حتى الآن</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="zero">تم الانتهاء بـ%1$d مستخدم</item>
+        <item quantity="one">تم الانتهاء بمستخدم واحد</item>
+        <item quantity="two">تم الانتهاء بمستخدمَين</item>
+        <item quantity="few">تم الانتهاء بـ%1$d مستخدمين</item>
+        <item quantity="many">تم الانتهاء بـ%1$d مستخدمًا</item>
+        <item quantity="other">تم الانتهاء بـ%1$d مستخدم</item>
+    </plurals>
     <string name="unable_to_import">غير قادر على الاستيراد</string>
     <string name="settings_intro">القراءة تعمل بلا إعداد — AppView العام مُعبَّأ مسبقًا. غيّره فقط إن كنت تشغّل خادمك. لا يلزم تسجيل دخول إلى Bluesky.</string>
     <string name="instance">AppView</string>

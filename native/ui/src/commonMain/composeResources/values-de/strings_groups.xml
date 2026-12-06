@@ -24,7 +24,10 @@
     <string name="groups_combine_clear">Aufheben</string>
     <string name="groups_combine_hint">Halte eine Gruppe gedrückt, um sie zusammen mit dieser zu lesen</string>
     <string name="groups_combine_hint_desktop">Rechtsklick auf eine Gruppe, um sie zusammen mit dieser zu lesen</string>
-    <string name="groups_combined_count">%1$d weitere werden mitgelesen</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">%1$d weitere wird mitgelesen</item>
+        <item quantity="other">%1$d weitere werden mitgelesen</item>
+    </plurals>
     <string name="groups_compact">Kompakt</string>
     <string name="groups_content_default">Standard</string>
     <string name="groups_content_filter">Inhaltsfilter</string>
@@ -58,7 +61,10 @@
     <string name="groups_filters">Filter</string>
     <string name="groups_find_broken">Defekte Abos finden</string>
     <string name="groups_finish">Fertig</string>
-    <string name="groups_finished_with">Beendet mit insgesamt %1$s Nutzern</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Beendet mit insgesamt %1$d Nutzer</item>
+        <item quantity="other">Beendet mit insgesamt %1$d Nutzern</item>
+    </plurals>
     <string name="groups_fold_hide_again">Wieder ausblenden</string>
     <string name="groups_fold_matched">Treffer: %1$s</string>
     <string name="groups_groups">Gruppen</string>
@@ -76,7 +82,10 @@
     <string name="groups_import_note">Bitte beachte, dass XTA zum Importieren der Abonnements eine von Twitter stark durchsatzratenbegrenzte Methode verwendet. Der Import schlägt möglicherweise fehl, wenn du vielen Accounts folgst.</string>
     <string name="groups_import_sort">Neue Abos in Gruppen sortieren</string>
     <string name="groups_import_subscriptions">Abonnements importieren</string>
-    <string name="groups_imported_so_far">%1$s bisher importierte Benutzer</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">%1$d bisher importierter Benutzer</item>
+        <item quantity="other">%1$d bisher importierte Benutzer</item>
+    </plurals>
     <string name="groups_in_following">In „Folge ich“ und „Für dich“ einbeziehen</string>
     <string name="groups_include_replies">Antworten anzeigen</string>
     <string name="groups_include_reposts">Reposts anzeigen</string>
@@ -123,7 +132,10 @@
     <string name="groups_pack_export">Paket exportieren</string>
     <string name="groups_pack_exported">Abo-Paket zum Teilen bereit</string>
     <string name="groups_pack_import">Paket importieren</string>
-    <string name="groups_pack_imported">„%1$s“ importiert (%2$d Mitglieder)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">„%1$s“ importiert (%2$d Mitglied)</item>
+        <item quantity="other">„%1$s“ importiert (%2$d Mitglieder)</item>
+    </plurals>
     <string name="groups_pack_invalid">Diese Datei ist kein gültiges Abo-Paket</string>
     <string name="groups_pick_color">Wähle eine Farbe!</string>
     <string name="groups_pin">Anheften</string>

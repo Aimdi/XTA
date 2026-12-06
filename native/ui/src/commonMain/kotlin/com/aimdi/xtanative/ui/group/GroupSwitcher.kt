@@ -162,7 +162,7 @@ private fun CombineHint(count: Int, onClear: () -> Unit) {
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(GroupIcons.PlaylistAddCheck, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Text(stringResource(Res.string.groups_combined_count, count), color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp).weight(1f))
+        Text(pluralStringResource(Res.plurals.groups_combined_count, count, count), color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp).weight(1f))
         TextButton(onClick = onClear) { Text(stringResource(Res.string.groups_combine_clear)) }
     }
 }

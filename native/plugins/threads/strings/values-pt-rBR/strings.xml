@@ -308,7 +308,11 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Não dá para tocar esta música agora</string>
     <string name="import_follows">Importar seguidos do Threads</string>
-    <string name="imported_follows">%1$d contas importadas</string>
+    <plurals name="imported_follows">
+        <item quantity="one">%1$d conta importada</item>
+        <item quantity="many">%1$d de contas importadas</item>
+        <item quantity="other">%1$d contas importadas</item>
+    </plurals>
     <string name="imported_follows_none">Nenhuma conta nova para importar</string>
     <string name="max_posts_per_account">Máx. de publicações por conta</string>
     <string name="max_posts_per_account_description">Evita que uma única conta domine a timeline inicial.</string>
@@ -336,7 +340,11 @@
     <string name="retry_all">Tentar todos novamente</string>
     <string name="search_replies_hint">Buscar nas respostas</string>
     <string name="copy_handles">Copiar nomes de usuário</string>
-    <string name="handles_copied">%1$d nomes de usuário copiados</string>
+    <plurals name="handles_copied">
+        <item quantity="one">%1$d nome de usuário copiado</item>
+        <item quantity="many">%1$d de nomes de usuário copiados</item>
+        <item quantity="other">%1$d nomes de usuário copiados</item>
+    </plurals>
     <string name="clear_cache">Limpar cache</string>
     <string name="clear_cache_description">Limpa os feeds do Threads em cache para que a próxima atualização carregue publicações recentes. Seguidos, curtidas, tópicos, notas e sua sessão continuam intactos.</string>
     <string name="cache_cleared">Cache do Threads limpo</string>

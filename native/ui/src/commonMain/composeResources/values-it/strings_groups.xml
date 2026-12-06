@@ -24,7 +24,11 @@
     <string name="groups_combine_clear">Azzera</string>
     <string name="groups_combine_hint">Tieni premuto un gruppo per leggerlo insieme a questo</string>
     <string name="groups_combine_hint_desktop">Fai clic destro su un gruppo per leggerlo insieme a questo</string>
-    <string name="groups_combined_count">Altri %1$d letti insieme</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">Un altro letto insieme</item>
+        <item quantity="many">Altri %1$d letti insieme</item>
+        <item quantity="other">Altri %1$d letti insieme</item>
+    </plurals>
     <string name="groups_compact">Compatto</string>
     <string name="groups_content_default">Predefinito</string>
     <string name="groups_content_filter">Filtro dei contenuti</string>
@@ -58,7 +62,11 @@
     <string name="groups_filters">Filtri</string>
     <string name="groups_find_broken">Trova iscrizioni non funzionanti</string>
     <string name="groups_finish">Fine</string>
-    <string name="groups_finished_with">Finito con %1$s utenti</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Finito con %1$d utente</item>
+        <item quantity="many">Finito con %1$d di utenti</item>
+        <item quantity="other">Finito con %1$d utenti</item>
+    </plurals>
     <string name="groups_fold_hide_again">Nascondi di nuovo</string>
     <string name="groups_fold_matched">Corrispondenza: %1$s</string>
     <string name="groups_groups">Gruppi</string>
@@ -76,7 +84,11 @@
     <string name="groups_import_note">Si ricorda che il metodo che XTA usa per importare le iscrizioni è fortemente limitato da Twitter, quindi potrebbe fallire se segui molti account.</string>
     <string name="groups_import_sort">Ordina le nuove iscrizioni nei gruppi</string>
     <string name="groups_import_subscriptions">Importa iscrizioni</string>
-    <string name="groups_imported_so_far">%1$s utenti importati finora</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">%1$d utente importato finora</item>
+        <item quantity="many">%1$d di utenti importati finora</item>
+        <item quantity="other">%1$d utenti importati finora</item>
+    </plurals>
     <string name="groups_in_following">Includi in Seguiti e Per te</string>
     <string name="groups_include_replies">Includi risposte</string>
     <string name="groups_include_reposts">Includi retweet</string>
@@ -123,7 +135,11 @@
     <string name="groups_pack_export">Esporta pacchetto</string>
     <string name="groups_pack_exported">Pacchetto di iscrizioni pronto da condividere</string>
     <string name="groups_pack_import">Importa pacchetto</string>
-    <string name="groups_pack_imported">«%1$s» importato (%2$d membri)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">«%1$s» importato (%2$d membro)</item>
+        <item quantity="many">«%1$s» importato (%2$d di membri)</item>
+        <item quantity="other">«%1$s» importato (%2$d membri)</item>
+    </plurals>
     <string name="groups_pack_invalid">Il file non è un pacchetto di iscrizioni valido</string>
     <string name="groups_pick_color">Scegli un colore!</string>
     <string name="groups_pin">Fissa</string>

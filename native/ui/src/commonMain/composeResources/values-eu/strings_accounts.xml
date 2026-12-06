@@ -18,9 +18,22 @@
     <string name="account_requests_only">Jarioetan ezkutatuta · eskaeretarako erabilia</string>
     <string name="home_notice_locked">%1$s X-en blokeatuta dagoela dirudi — egiaztatu X-en edo itxaron</string>
     <string name="account_recheck_pending">Berriro egiaztatzeko zain — saiatu berriro orain probatzeko</string>
-    <string name="account_summary_pool">%1$d kontu · %2$d ondo</string>
-    <string name="account_summary_attention">%1$d berrikusteko</string>
-    <string name="account_summary_rate_limited">%1$d mugatuta</string>
+    <plurals name="account_summary_accounts">
+        <item quantity="one">%1$d kontu</item>
+        <item quantity="other">%1$d kontu</item>
+    </plurals>
+    <plurals name="account_summary_healthy">
+        <item quantity="one">%1$d ondo</item>
+        <item quantity="other">%1$d ondo</item>
+    </plurals>
+    <plurals name="account_summary_attention">
+        <item quantity="one">%1$d berrikusteko</item>
+        <item quantity="other">%1$d berrikusteko</item>
+    </plurals>
+    <plurals name="account_summary_rate_limited">
+        <item quantity="one">%1$d mugatuta</item>
+        <item quantity="other">%1$d mugatuta</item>
+    </plurals>
     <string name="account_retry_all">Saiatu guztiak berriro</string>
     <string name="account_resign_in">Hasi saioa berriro</string>
     <string name="account_filter_all">Guztiak</string>

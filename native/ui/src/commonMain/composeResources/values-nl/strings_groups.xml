@@ -24,7 +24,10 @@
     <string name="groups_combine_clear">Wissen</string>
     <string name="groups_combine_hint">Houd een groep ingedrukt om die samen met deze te lezen</string>
     <string name="groups_combine_hint_desktop">Klik met de rechtermuisknop op een groep om die samen met deze te lezen</string>
-    <string name="groups_combined_count">%1$d andere worden meegelezen</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">%1$d andere wordt meegelezen</item>
+        <item quantity="other">%1$d andere worden meegelezen</item>
+    </plurals>
     <string name="groups_compact">Compact</string>
     <string name="groups_content_default">Standaard</string>
     <string name="groups_content_filter">Inhoudsfilter</string>
@@ -58,7 +61,10 @@
     <string name="groups_filters">Filters</string>
     <string name="groups_find_broken">Verbroken abonnementen zoeken</string>
     <string name="groups_finish">Voltooien</string>
-    <string name="groups_finished_with">Klaar met %1$s gebruikers</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Klaar met %1$d gebruiker</item>
+        <item quantity="other">Klaar met %1$d gebruikers</item>
+    </plurals>
     <string name="groups_fold_hide_again">Opnieuw verbergen</string>
     <string name="groups_fold_matched">Overeenkomst: %1$s</string>
     <string name="groups_groups">Groepen</string>
@@ -76,7 +82,10 @@
     <string name="groups_import_note">Let op: de methode die XTA gebruikt om abonnementen te importeren is zwaar beperkt door X, dus dit kan mislukken als je veel gevolgde accounts hebt.</string>
     <string name="groups_import_sort">Nieuwe abonnementen in groepen zetten</string>
     <string name="groups_import_subscriptions">Abonnementen importeren</string>
-    <string name="groups_imported_so_far">%1$s gebruikers tot nu toe geïmporteerd</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">%1$d gebruiker tot nu toe geïmporteerd</item>
+        <item quantity="other">%1$d gebruikers tot nu toe geïmporteerd</item>
+    </plurals>
     <string name="groups_in_following">Opnemen in Volgend en Voor jou</string>
     <string name="groups_include_replies">Reacties toevoegen</string>
     <string name="groups_include_reposts">Reposts opnemen</string>
@@ -123,7 +132,10 @@
     <string name="groups_pack_export">Pakket exporteren</string>
     <string name="groups_pack_exported">Abonnementspakket klaar om te delen</string>
     <string name="groups_pack_import">Pakket importeren</string>
-    <string name="groups_pack_imported">“%1$s” geïmporteerd (%2$d leden)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">“%1$s” geïmporteerd (%2$d lid)</item>
+        <item quantity="other">“%1$s” geïmporteerd (%2$d leden)</item>
+    </plurals>
     <string name="groups_pack_invalid">Dat bestand is geen geldig abonnementspakket</string>
     <string name="groups_pick_color">Kies een kleur!</string>
     <string name="groups_pin">Vastzetten</string>

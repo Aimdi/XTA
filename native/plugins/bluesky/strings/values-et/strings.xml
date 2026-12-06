@@ -119,8 +119,14 @@
     <string name="import_starter_intro">Kleebi avaliku stardipaki aadress. Selle nimekiri saab sinu kohalikeks jälgimisteks — Blueskysse midagi ei kirjutata.</string>
     <string name="invalid_starter">See ei ole Bluesky stardipaki aadress</string>
     <string name="import_action">Impordi</string>
-    <string name="imported_so_far">Seni on imporditud %1$s kasutajat</string>
-    <string name="import_finished">%1$s kasutaja importimine on valmis</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">Seni on imporditud %1$d kasutaja</item>
+        <item quantity="other">Seni on imporditud %1$d kasutajat</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">%1$d kasutaja importimine on valmis</item>
+        <item quantity="other">%1$d kasutaja importimine on valmis</item>
+    </plurals>
     <string name="unable_to_import">Ei ole võimalik importida</string>
     <string name="settings_intro">Lugemine töötab seadistuseta — avalik AppView on juba täidetud. Muuda ainult oma AppView’i korral. Bluesky sisselogimist pole vaja.</string>
     <string name="instance">AppView</string>

@@ -23,7 +23,10 @@
     <string name="plugin_not_started">Instalatu da, baina ezin izan da abiarazi.</string>
     <string name="plugin_not_running">Plugin hau ez dago martxan. Pluginen dendak instalatzen du.</string>
     <string name="plugin_storage_empty">Oraindik ez dago ezer gordeta</string>
-    <string name="plugin_storage_used">%1$d elementu · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d elementu · %2$s</item>
+        <item quantity="other">%1$d elementu · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Plugin hau ez da gehiago eskaintzen.</string>
     <string name="plugin_failed_newer_plugin">Bertsio honek ez du gehiago funtzionatzen aplikazio honekin. Bere eguneraketak bai.</string>
     <string name="plugin_failed_download">Deskargak huts egin du (%1$d). Saiatu berriro.</string>
@@ -61,5 +64,4 @@
     <string name="plugin_store_no_results">Ez dago emaitzarik</string>
     <string name="plugin_open_client">Ireki %1$s</string>
     <string name="plugin_installed_count">Instalatuta · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d elementu · %2$s</string>
 </resources>

@@ -25,7 +25,9 @@
     <string name="translation_examples_note">翻訳する文章は、選んだサーバーに送られます。LibreTranslate は自分のパソコンやサーバーで動かすこともできます。</string>
     <string name="translation_test">テスト</string>
     <string name="translation_testing">テスト中…</string>
-    <string name="translation_test_ok">サーバーは応答しています: %1$d 言語</string>
+    <plurals name="translation_test_ok">
+        <item quantity="other">サーバーは応答しています: %1$d 言語</item>
+    </plurals>
     <string name="translation_unreachable">サーバーが応答しませんでした。アドレスと接続を確認してください。</string>
     <string name="translation_refused">サーバーに拒否されました。API キーが必要か、キーが間違っている可能性があります。</string>
     <string name="translation_rate_limited">翻訳が多すぎます。しばらくしてからもう一度お試しください。</string>

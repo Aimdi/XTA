@@ -159,5 +159,9 @@
     <string name="turned_away">La comprobación antibots de Substack ha rechazado esta conexión. Ábrelo en el navegador o inténtalo más tarde.</string>
     <string name="image_view">Ver a pantalla completa</string>
     <string name="feed_subscriptions">Suscripciones</string>
-    <string name="unread_count">Sin leer: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Sin leer: %1$d</item>
+        <item quantity="many">Sin leer: %1$d</item>
+        <item quantity="other">Sin leer: %1$d</item>
+    </plurals>
 </resources>

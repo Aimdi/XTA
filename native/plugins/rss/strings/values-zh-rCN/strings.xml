@@ -26,7 +26,9 @@
     <string name="opml_import_description_desktop">关注文件中列出的每个订阅源；已关注的保持不变。也可以把 OPML 文件拖放到此屏幕上。</string>
     <string name="opml_importing">正在导入：%1$d/%2$d</string>
     <string name="opml_result">已添加：%1$d · 已关注：%2$d · 失败：%3$d</string>
-    <string name="partial_error">无法加载 %1$d 个来源</string>
+    <plurals name="partial_error">
+        <item quantity="other">无法加载 %1$d 个来源</item>
+    </plurals>
     <string name="plugin_description">关注公开的 RSS 和 Atom 订阅源。未读保存在本机。</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">暂无可读内容</string>

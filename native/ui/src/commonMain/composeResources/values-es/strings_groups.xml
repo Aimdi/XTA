@@ -24,7 +24,11 @@
     <string name="groups_combine_clear">Quitar</string>
     <string name="groups_combine_hint">Mantén pulsado un grupo para leerlo junto a este</string>
     <string name="groups_combine_hint_desktop">Haz clic derecho en un grupo para leerlo junto a este</string>
-    <string name="groups_combined_count">Leyendo %1$d más a la vez</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">Leyendo %1$d más a la vez</item>
+        <item quantity="many">Leyendo %1$d más a la vez</item>
+        <item quantity="other">Leyendo %1$d más a la vez</item>
+    </plurals>
     <string name="groups_compact">Compacto</string>
     <string name="groups_content_default">Predeterminado</string>
     <string name="groups_content_filter">Filtro de contenido</string>
@@ -58,7 +62,11 @@
     <string name="groups_filters">Filtros</string>
     <string name="groups_find_broken">Buscar suscripciones rotas</string>
     <string name="groups_finish">Finalizar</string>
-    <string name="groups_finished_with">Finalizado con %1$s usuarios</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Finalizado con %1$d usuario</item>
+        <item quantity="many">Finalizado con %1$d de usuarios</item>
+        <item quantity="other">Finalizado con %1$d usuarios</item>
+    </plurals>
     <string name="groups_fold_hide_again">Ocultar de nuevo</string>
     <string name="groups_fold_matched">Coincide: %1$s</string>
     <string name="groups_groups">Grupos</string>
@@ -76,7 +84,11 @@
     <string name="groups_import_note">Ten en cuenta que el método que XTA usa para importar suscripciones está muy limitado por X, por lo que puede fallar si tienes muchas cuentas seguidas.</string>
     <string name="groups_import_sort">Ordenar las suscripciones nuevas en grupos</string>
     <string name="groups_import_subscriptions">Importar suscripciones</string>
-    <string name="groups_imported_so_far">%1$s usuarios importados hasta ahora</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">%1$d usuario importado hasta ahora</item>
+        <item quantity="many">%1$d de usuarios importados hasta ahora</item>
+        <item quantity="other">%1$d usuarios importados hasta ahora</item>
+    </plurals>
     <string name="groups_in_following">Incluir en Siguiendo y Para ti</string>
     <string name="groups_include_replies">Incluye las respuestas</string>
     <string name="groups_include_reposts">Incluye los retweets</string>
@@ -123,7 +135,11 @@
     <string name="groups_pack_export">Exportar paquete</string>
     <string name="groups_pack_exported">Paquete de suscripciones listo para compartir</string>
     <string name="groups_pack_import">Importar paquete</string>
-    <string name="groups_pack_imported">Se importó «%1$s» (%2$d miembros)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">Se importó «%1$s» (%2$d miembro)</item>
+        <item quantity="many">Se importó «%1$s» (%2$d de miembros)</item>
+        <item quantity="other">Se importó «%1$s» (%2$d miembros)</item>
+    </plurals>
     <string name="groups_pack_invalid">Ese archivo no es un paquete de suscripciones válido</string>
     <string name="groups_pick_color">¡Elige un color!</string>
     <string name="groups_pin">Fijar</string>

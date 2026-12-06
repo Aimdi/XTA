@@ -122,8 +122,14 @@
     <string name="import_starter_intro">Paste a public starter-pack URL. Its list becomes local follows — nothing is written to Bluesky.</string>
     <string name="invalid_starter">That is not a Bluesky starter-pack URL</string>
     <string name="import_action">Import</string>
-    <string name="imported_so_far">%1$s users imported so far</string>
-    <string name="import_finished">Finished with %1$s users</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">%1$d user imported so far</item>
+        <item quantity="other">%1$d users imported so far</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Finished with %1$d user</item>
+        <item quantity="other">Finished with %1$d users</item>
+    </plurals>
     <string name="unable_to_import">Unable to import</string>
     <string name="settings_intro">Reading works without setup — the public AppView is already filled in. Change it only if you run your own. No Bluesky login is required.</string>
     <string name="instance">AppView</string>

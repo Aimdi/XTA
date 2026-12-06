@@ -26,7 +26,11 @@
     <string name="opml_import_description_desktop">Urmărește fiecare flux din fișier; cele pe care le urmărești deja rămân la fel. Poți și să plasezi un fișier OPML pe acest ecran.</string>
     <string name="opml_importing">Se importă: %1$d din %2$d</string>
     <string name="opml_result">Adăugate: %1$d · Deja urmărite: %2$d · Eșuate: %3$d</string>
-    <string name="partial_error">Nu s-au putut încărca %1$d surse</string>
+    <plurals name="partial_error">
+        <item quantity="one">Nu s-a putut încărca %1$d sursă</item>
+        <item quantity="few">Nu s-au putut încărca %1$d surse</item>
+        <item quantity="other">Nu s-au putut încărca %1$d de surse</item>
+    </plurals>
     <string name="plugin_description">Urmărește fluxuri RSS și Atom publice. Necititele rămân pe acest dispozitiv.</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">Încă nu există nimic de citit</string>

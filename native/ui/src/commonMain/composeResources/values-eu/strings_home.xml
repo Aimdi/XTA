@@ -85,7 +85,10 @@
     <string name="home_sort_filter_on">Ordenatu eta iragazi, aldatua</string>
     <string name="home_sort_reset">Berrezarri</string>
     <string name="home_switch_account">Aldatu kontua</string>
-    <string name="home_unread_count">Irakurri gabeak: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Irakurri gabeak: %1$d</item>
+        <item quantity="other">Irakurri gabeak: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Markatu dena irakurrita</string>
     <string name="home_deck_width_same">Beste zutabeen berdina</string>
     <string name="home_deck_show_unread">Erakutsi irakurri gabeen kopurua</string>
@@ -104,6 +107,9 @@
     <string name="home_deck_scroll_top_all">Joan guztien goialdera</string>
     <string name="home_deck_auto_refresh">Auto-freskatzea</string>
     <string name="home_deck_auto_refresh_off">Desaktibatuta</string>
-    <string name="home_deck_auto_refresh_minutes">%1$d minuturo</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">%1$d minuturo</item>
+        <item quantity="other">%1$d minuturo</item>
+    </plurals>
     <string name="home_deck_clear_all">Garbitu zutabe guztiak</string>
 </resources>

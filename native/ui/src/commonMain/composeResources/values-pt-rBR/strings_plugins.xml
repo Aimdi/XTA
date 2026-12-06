@@ -23,7 +23,11 @@
     <string name="plugin_not_started">Instalado, mas não foi possível iniciá-lo.</string>
     <string name="plugin_not_running">Este plugin não está em execução. A loja de plugins o instala.</string>
     <string name="plugin_storage_empty">Nada armazenado ainda</string>
-    <string name="plugin_storage_used">%1$d itens · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d item · %2$s</item>
+        <item quantity="many">%1$d de itens · %2$s</item>
+        <item quantity="other">%1$d itens · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Este plugin não está mais disponível.</string>
     <string name="plugin_failed_newer_plugin">Esta versão não funciona mais com este app. A atualização vai funcionar.</string>
     <string name="plugin_failed_download">O download falhou (%1$d). Tente de novo.</string>
@@ -61,5 +65,4 @@
     <string name="plugin_store_no_results">Nenhum resultado</string>
     <string name="plugin_open_client">Abrir %1$s</string>
     <string name="plugin_installed_count">Instalados · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d item · %2$s</string>
 </resources>

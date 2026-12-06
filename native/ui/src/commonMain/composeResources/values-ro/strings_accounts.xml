@@ -18,9 +18,26 @@
     <string name="account_requests_only">Ascuns din fluxuri · folosit pentru cereri</string>
     <string name="home_notice_locked">%1$s pare blocat pe X — verifică pe X sau așteaptă</string>
     <string name="account_recheck_pending">Așteaptă o nouă verificare — reîncearcă pentru a testa acum</string>
-    <string name="account_summary_pool">%1$d conturi · %2$d sănătoase</string>
-    <string name="account_summary_attention">%1$d necesită atenție</string>
-    <string name="account_summary_rate_limited">%1$d limitate</string>
+    <plurals name="account_summary_accounts">
+        <item quantity="one">%1$d cont</item>
+        <item quantity="few">%1$d conturi</item>
+        <item quantity="other">%1$d de conturi</item>
+    </plurals>
+    <plurals name="account_summary_healthy">
+        <item quantity="one">%1$d sănătos</item>
+        <item quantity="few">%1$d sănătoase</item>
+        <item quantity="other">%1$d sănătoase</item>
+    </plurals>
+    <plurals name="account_summary_attention">
+        <item quantity="one">%1$d necesită atenție</item>
+        <item quantity="few">%1$d necesită atenție</item>
+        <item quantity="other">%1$d necesită atenție</item>
+    </plurals>
+    <plurals name="account_summary_rate_limited">
+        <item quantity="one">%1$d limitat</item>
+        <item quantity="few">%1$d limitate</item>
+        <item quantity="other">%1$d limitate</item>
+    </plurals>
     <string name="account_retry_all">Reîncearcă toate</string>
     <string name="account_resign_in">Conectează-te din nou</string>
     <string name="account_filter_all">Toate</string>

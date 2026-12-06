@@ -146,7 +146,7 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
     LaunchedEffect(vm) {
         vm.notice.collect { notice ->
             val text = when (notice) {
-                is SubscriptionsNotice.PackImported -> getString(Res.string.groups_pack_imported, notice.name, notice.count)
+                is SubscriptionsNotice.PackImported -> getPluralString(Res.plurals.groups_pack_imported, notice.count, notice.name, notice.count)
                 SubscriptionsNotice.PackInvalid -> getString(Res.string.groups_pack_invalid)
             }
             snackbars.showSnackbar(text)

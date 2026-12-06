@@ -122,7 +122,10 @@
     <string name="keep_screen_on">Keep screen on while reading</string>
     <string name="keep_screen_on_description">Stops the screen from sleeping in the reader</string>
     <string name="test_connection">Test connection</string>
-    <string name="test_ok">Site answered (%1$d galleries)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Site answered (%1$d gallery)</item>
+        <item quantity="other">Site answered (%1$d galleries)</item>
+    </plurals>
     <string name="test_failed">EH test failed: %1$s</string>
     <string name="settings_title">EH settings</string>
     <string name="show_tab">Show EH tab</string>

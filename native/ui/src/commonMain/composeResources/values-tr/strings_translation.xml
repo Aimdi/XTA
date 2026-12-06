@@ -25,7 +25,10 @@
     <string name="translation_examples_note">Çevirdiğiniz metin seçtiğiniz sunucuya gönderilir. LibreTranslate'i kendi bilgisayarınızda veya sunucunuzda da çalıştırabilirsiniz.</string>
     <string name="translation_test">Dene</string>
     <string name="translation_testing">Deneniyor…</string>
-    <string name="translation_test_ok">Sunucu yanıt veriyor: %1$d dil</string>
+    <plurals name="translation_test_ok">
+        <item quantity="one">Sunucu yanıt veriyor: %1$d dil</item>
+        <item quantity="other">Sunucu yanıt veriyor: %1$d dil</item>
+    </plurals>
     <string name="translation_unreachable">Sunucu yanıt vermedi. Adresi ve bağlantınızı kontrol edin.</string>
     <string name="translation_refused">Sunucu reddetti. Bir API anahtarı gerekebilir veya anahtar yanlış olabilir.</string>
     <string name="translation_rate_limited">Şu anda çok fazla çeviri var. Daha sonra yeniden deneyin.</string>

@@ -24,7 +24,11 @@
     <string name="groups_combine_clear">Neteja</string>
     <string name="groups_combine_hint">Mantén premut un grup per llegir-lo amb aquest</string>
     <string name="groups_combine_hint_desktop">Fes clic amb el botó dret en un grup per llegir-lo amb aquest</string>
-    <string name="groups_combined_count">Llegint-ne %1$d més alhora</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">Llegint-ne %1$d més alhora</item>
+        <item quantity="many">Llegint-ne %1$d més alhora</item>
+        <item quantity="other">Llegint-ne %1$d més alhora</item>
+    </plurals>
     <string name="groups_compact">Compacte</string>
     <string name="groups_content_default">Per defecte</string>
     <string name="groups_content_filter">Filtre de contingut</string>
@@ -58,7 +62,11 @@
     <string name="groups_filters">Filtres</string>
     <string name="groups_find_broken">Cerca subscripcions trencades</string>
     <string name="groups_finish">Finalitza</string>
-    <string name="groups_finished_with">Finalitzat amb %1$s usuaris</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Finalitzat amb %1$d usuari</item>
+        <item quantity="many">Finalitzat amb %1$d d'usuaris</item>
+        <item quantity="other">Finalitzat amb %1$d usuaris</item>
+    </plurals>
     <string name="groups_fold_hide_again">Torna a amagar</string>
     <string name="groups_fold_matched">Coincidència: %1$s</string>
     <string name="groups_groups">Grups</string>
@@ -76,7 +84,11 @@
     <string name="groups_import_note">Tingueu en compte que el mètode que XTA utilitza per importar subscripcions està fortament limitat per Twitter, de manera que això pot fallar si teniu molts comptes seguits.</string>
     <string name="groups_import_sort">Ordena les subscripcions noves en grups</string>
     <string name="groups_import_subscriptions">Importar subscripcions</string>
-    <string name="groups_imported_so_far">%1$s usuaris importats per ara</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">%1$d usuari importat per ara</item>
+        <item quantity="many">%1$d d'usuaris importats per ara</item>
+        <item quantity="other">%1$d usuaris importats per ara</item>
+    </plurals>
     <string name="groups_in_following">Incloure a Seguint i Per a tu</string>
     <string name="groups_include_replies">Incloure respostes</string>
     <string name="groups_include_reposts">Incloure retuits</string>
@@ -123,7 +135,11 @@
     <string name="groups_pack_export">Exporta el paquet</string>
     <string name="groups_pack_exported">Paquet de subscripcions a punt per compartir</string>
     <string name="groups_pack_import">Importa un paquet</string>
-    <string name="groups_pack_imported">S’ha importat «%1$s» (%2$d membres)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">S’ha importat «%1$s» (%2$d membre)</item>
+        <item quantity="many">S’ha importat «%1$s» (%2$d de membres)</item>
+        <item quantity="other">S’ha importat «%1$s» (%2$d membres)</item>
+    </plurals>
     <string name="groups_pack_invalid">Aquest fitxer no és un paquet de subscripcions vàlid</string>
     <string name="groups_pick_color">Tria un color!</string>
     <string name="groups_pin">Fixa</string>

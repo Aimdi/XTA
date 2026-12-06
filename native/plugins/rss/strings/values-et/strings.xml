@@ -26,7 +26,10 @@
     <string name="opml_import_description_desktop">Hakkab jälgima iga failis olevat voogu; juba jälgitavad jäävad samaks. OPML-faili võid ka sellele ekraanile lohistada.</string>
     <string name="opml_importing">Importimine: %1$d/%2$d</string>
     <string name="opml_result">Lisatud: %1$d · Juba jälgitud: %2$d · Ebaõnnestus: %3$d</string>
-    <string name="partial_error">%1$d allika laadimine ebaõnnestus</string>
+    <plurals name="partial_error">
+        <item quantity="one">%1$d allika laadimine ebaõnnestus</item>
+        <item quantity="other">%1$d allika laadimine ebaõnnestus</item>
+    </plurals>
     <string name="plugin_description">Jälgi avalikke RSS- ja Atom-vooge. Lugemata jääb sellesse seadmesse.</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">Pole veel midagi lugeda</string>

@@ -309,7 +309,11 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Această melodie nu poate fi redată acum</string>
     <string name="import_follows">Importă conturile urmărite din Threads</string>
-    <string name="imported_follows">S-au importat %1$d conturi</string>
+    <plurals name="imported_follows">
+        <item quantity="one">S-a importat %1$d cont</item>
+        <item quantity="few">S-au importat %1$d conturi</item>
+        <item quantity="other">S-au importat %1$d de conturi</item>
+    </plurals>
     <string name="imported_follows_none">Niciun cont nou de importat</string>
     <string name="max_posts_per_account">Max. postări per cont</string>
     <string name="max_posts_per_account_description">Împiedică un singur cont să aglomereze fluxul Acasă.</string>
@@ -338,7 +342,11 @@
     <string name="retry_all">Reîncearcă toate</string>
     <string name="search_replies_hint">Caută în răspunsuri</string>
     <string name="copy_handles">Copiază numele de utilizator</string>
-    <string name="handles_copied">S-au copiat %1$d nume de utilizator</string>
+    <plurals name="handles_copied">
+        <item quantity="one">S-a copiat %1$d nume de utilizator</item>
+        <item quantity="few">S-au copiat %1$d nume de utilizator</item>
+        <item quantity="other">S-au copiat %1$d de nume de utilizator</item>
+    </plurals>
     <string name="clear_cache">Golește memoria cache</string>
     <string name="clear_cache_description">Șterge fluxurile Threads din cache pentru ca următoarea reîmprospătare să încarce postări noi. Conturile urmărite, aprecierile, subiectele, notele și sesiunea rămân neschimbate.</string>
     <string name="cache_cleared">Memoria cache Threads a fost golită</string>

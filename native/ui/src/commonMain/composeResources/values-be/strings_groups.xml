@@ -24,7 +24,12 @@
     <string name="groups_combine_clear">Скінуць</string>
     <string name="groups_combine_hint">Утрымлівайце групу, каб чытаць яе разам з гэтай</string>
     <string name="groups_combine_hint_desktop">Націсніце на групу правай кнопкай мышы, каб чытаць яе разам з гэтай</string>
-    <string name="groups_combined_count">Разам чытаецца яшчэ: %1$d</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">Разам чытаецца яшчэ: %1$d</item>
+        <item quantity="few">Разам чытаецца яшчэ: %1$d</item>
+        <item quantity="many">Разам чытаецца яшчэ: %1$d</item>
+        <item quantity="other">Разам чытаецца яшчэ: %1$d</item>
+    </plurals>
     <string name="groups_compact">Кампактна</string>
     <string name="groups_content_default">Стандартна</string>
     <string name="groups_content_filter">Фільтр змесціва</string>
@@ -58,7 +63,12 @@
     <string name="groups_filters">Фільтры</string>
     <string name="groups_find_broken">Пошук няспраўных падпісак</string>
     <string name="groups_finish">Завяршыць</string>
-    <string name="groups_finished_with">Завершана праца з акаўнтамі %1$s</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Гатова, імпартаваны %1$d акаўнт</item>
+        <item quantity="few">Гатова, імпартаваны %1$d акаўнты</item>
+        <item quantity="many">Гатова, імпартавана %1$d акаўнтаў</item>
+        <item quantity="other">Гатова, імпартавана %1$d акаўнта</item>
+    </plurals>
     <string name="groups_fold_hide_again">Схаваць зноў</string>
     <string name="groups_fold_matched">Супадзенне: %1$s</string>
     <string name="groups_groups">Групы</string>
@@ -76,7 +86,12 @@
     <string name="groups_import_note">Улічыце, што метад, які выкарыстоўвае XTA для імпарту падпісак, вельмі абмежаваны хуткасцю Twitter, таму пры наяўнасці вялікай колькасці падпісак гэта можа не спрацаваць.</string>
     <string name="groups_import_sort">Размеркаваць новыя падпіскі па групах</string>
     <string name="groups_import_subscriptions">Імпартаваць падпіскі</string>
-    <string name="groups_imported_so_far">Імпартавана %1$s акаўнтаў на дадзены момант</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">Пакуль імпартаваны %1$d акаўнт</item>
+        <item quantity="few">Пакуль імпартаваны %1$d акаўнты</item>
+        <item quantity="many">Пакуль імпартавана %1$d акаўнтаў</item>
+        <item quantity="other">Пакуль імпартавана %1$d акаўнта</item>
+    </plurals>
     <string name="groups_in_following">Уключаць у «Чытаю» і «Для вас»</string>
     <string name="groups_include_replies">Уключаючы адказы</string>
     <string name="groups_include_reposts">Уключаючы рэтвіты</string>
@@ -123,7 +138,12 @@
     <string name="groups_pack_export">Экспартаваць набор</string>
     <string name="groups_pack_exported">Набор падпісак гатовы, ім можна падзяліцца</string>
     <string name="groups_pack_import">Імпартаваць набор</string>
-    <string name="groups_pack_imported">Імпартавана «%1$s» (удзельнікаў: %2$d)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">Імпартавана «%1$s» (удзельнікаў: %2$d)</item>
+        <item quantity="few">Імпартавана «%1$s» (удзельнікаў: %2$d)</item>
+        <item quantity="many">Імпартавана «%1$s» (удзельнікаў: %2$d)</item>
+        <item quantity="other">Імпартавана «%1$s» (удзельнікаў: %2$d)</item>
+    </plurals>
     <string name="groups_pack_invalid">Гэты файл не з'яўляецца наборам падпісак</string>
     <string name="groups_pick_color">Абярыце колер!</string>
     <string name="groups_pin">Замацаваць</string>

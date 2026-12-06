@@ -119,8 +119,18 @@
     <string name="import_starter_intro">Wklej publiczny adres starter packa. Jego lista trafia do lokalnych obserwowanych — nic nie jest zapisywane w Bluesky.</string>
     <string name="invalid_starter">To nie jest adres starter packa Bluesky</string>
     <string name="import_action">Importuj</string>
-    <string name="imported_so_far">Do tej pory zaimportowano %1$s użytkowników</string>
-    <string name="import_finished">Ukończono z %1$s użytkownikami</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">Do tej pory zaimportowano %1$d użytkownika</item>
+        <item quantity="few">Do tej pory zaimportowano %1$d użytkowników</item>
+        <item quantity="many">Do tej pory zaimportowano %1$d użytkowników</item>
+        <item quantity="other">Do tej pory zaimportowano %1$d użytkownika</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Ukończono z %1$d użytkownikiem</item>
+        <item quantity="few">Ukończono z %1$d użytkownikami</item>
+        <item quantity="many">Ukończono z %1$d użytkownikami</item>
+        <item quantity="other">Ukończono z %1$d użytkownika</item>
+    </plurals>
     <string name="unable_to_import">Nie można zaimportować</string>
     <string name="settings_intro">Czytanie działa bez konfiguracji — publiczny AppView jest już wpisany. Zmień tylko przy własnym. Logowanie do Bluesky nie jest potrzebne.</string>
     <string name="instance">AppView</string>

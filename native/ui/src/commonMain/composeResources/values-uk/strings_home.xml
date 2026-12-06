@@ -87,7 +87,12 @@
     <string name="home_sort_filter_on">Сортування й фільтри, змінено</string>
     <string name="home_sort_reset">Скинути</string>
     <string name="home_switch_account">Змінити обліковий запис</string>
-    <string name="home_unread_count">Непрочитані: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Непрочитані: %1$d</item>
+        <item quantity="few">Непрочитані: %1$d</item>
+        <item quantity="many">Непрочитані: %1$d</item>
+        <item quantity="other">Непрочитані: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Позначити все як прочитане</string>
     <string name="home_deck_width_same">Як в інших колонок</string>
     <string name="home_deck_show_unread">Показувати кількість непрочитаних</string>
@@ -106,6 +111,11 @@
     <string name="home_deck_scroll_top_all">Прокрутити всі догори</string>
     <string name="home_deck_auto_refresh">Автооновлення</string>
     <string name="home_deck_auto_refresh_off">Вимк.</string>
-    <string name="home_deck_auto_refresh_minutes">Кожні %1$d хв</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Кожну %1$d хв</item>
+        <item quantity="few">Кожні %1$d хв</item>
+        <item quantity="many">Кожні %1$d хв</item>
+        <item quantity="other">Кожні %1$d хв</item>
+    </plurals>
     <string name="home_deck_clear_all">Очистити всі стовпці</string>
 </resources>

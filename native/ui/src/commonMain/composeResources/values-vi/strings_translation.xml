@@ -25,7 +25,9 @@
     <string name="translation_examples_note">Nội dung bạn dịch sẽ được gửi tới máy chủ bạn chọn. Bạn cũng có thể tự chạy LibreTranslate trên máy tính hoặc máy chủ của mình.</string>
     <string name="translation_test">Kiểm tra</string>
     <string name="translation_testing">Đang kiểm tra…</string>
-    <string name="translation_test_ok">Máy chủ phản hồi: %1$d ngôn ngữ</string>
+    <plurals name="translation_test_ok">
+        <item quantity="other">Máy chủ phản hồi: %1$d ngôn ngữ</item>
+    </plurals>
     <string name="translation_unreachable">Máy chủ không phản hồi. Hãy kiểm tra địa chỉ và kết nối.</string>
     <string name="translation_refused">Máy chủ từ chối. Có thể cần khóa API, hoặc khóa không đúng.</string>
     <string name="translation_rate_limited">Hiện có quá nhiều lượt dịch. Hãy thử lại sau.</string>

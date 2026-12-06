@@ -23,7 +23,9 @@
     <string name="plugin_not_started">Terpasang, tetapi tidak bisa dijalankan.</string>
     <string name="plugin_not_running">Plugin ini tidak berjalan. Toko plugin yang memasangnya.</string>
     <string name="plugin_storage_empty">Belum ada yang tersimpan</string>
-    <string name="plugin_storage_used">%1$d item · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="other">%1$d item · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Plugin ini tidak ditawarkan lagi.</string>
     <string name="plugin_failed_newer_plugin">Versi ini tidak lagi berfungsi dengan aplikasi ini. Pembaruannya akan berfungsi.</string>
     <string name="plugin_failed_download">Unduhan gagal (%1$d). Coba lagi.</string>
@@ -60,5 +62,4 @@
     <string name="plugin_store_no_results">Tidak ada hasil</string>
     <string name="plugin_open_client">Buka %1$s</string>
     <string name="plugin_installed_count">Terpasang · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d item · %2$s</string>
 </resources>

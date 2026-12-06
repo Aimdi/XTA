@@ -117,7 +117,9 @@
     <string name="keep_screen_on">읽는 동안 화면 켜 두기</string>
     <string name="keep_screen_on_description">뷰어에서 화면이 꺼지지 않게 합니다</string>
     <string name="test_connection">연결 테스트</string>
-    <string name="test_ok">사이트가 응답했습니다(갤러리 %1$d개)</string>
+    <plurals name="test_ok">
+        <item quantity="other">사이트가 응답했습니다(갤러리 %1$d개)</item>
+    </plurals>
     <string name="test_failed">EH 테스트 실패: %1$s</string>
     <string name="settings_title">EH 설정</string>
     <string name="show_tab">EH 탭 표시</string>

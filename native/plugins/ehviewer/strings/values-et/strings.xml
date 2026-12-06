@@ -121,7 +121,10 @@
     <string name="keep_screen_on">Hoia ekraan lugemise ajal sees</string>
     <string name="keep_screen_on_description">Takistab ekraani kustumist lugejas</string>
     <string name="test_connection">Testi ühendust</string>
-    <string name="test_ok">Sait vastas (%1$d galeriid)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Sait vastas (%1$d galerii)</item>
+        <item quantity="other">Sait vastas (%1$d galeriid)</item>
+    </plurals>
     <string name="test_failed">EH test nurjus: %1$s</string>
     <string name="settings_title">EH seaded</string>
     <string name="show_tab">Näita EH vahekaarti</string>

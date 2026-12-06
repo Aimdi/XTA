@@ -308,7 +308,11 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Ce titre ne peut pas être lu pour le moment</string>
     <string name="import_follows">Importer les abonnements de Threads</string>
-    <string name="imported_follows">%1$d comptes importés</string>
+    <plurals name="imported_follows">
+        <item quantity="one">%1$d compte importé</item>
+        <item quantity="many">%1$d de comptes importés</item>
+        <item quantity="other">%1$d comptes importés</item>
+    </plurals>
     <string name="imported_follows_none">Aucun nouveau compte à importer</string>
     <string name="max_posts_per_account">Max. de publications par compte</string>
     <string name="max_posts_per_account_description">Empêche un seul compte d’envahir le fil Accueil.</string>
@@ -336,7 +340,11 @@
     <string name="retry_all">Tout réessayer</string>
     <string name="search_replies_hint">Rechercher dans les réponses</string>
     <string name="copy_handles">Copier les identifiants</string>
-    <string name="handles_copied">%1$d identifiants copiés</string>
+    <plurals name="handles_copied">
+        <item quantity="one">%1$d identifiant copié</item>
+        <item quantity="many">%1$d d’identifiants copiés</item>
+        <item quantity="other">%1$d identifiants copiés</item>
+    </plurals>
     <string name="clear_cache">Vider le cache</string>
     <string name="clear_cache_description">Efface les fils Threads en cache afin que la prochaine actualisation charge des publications fraîches. Vos abonnements, mentions J’aime, sujets, notes et session restent intacts.</string>
     <string name="cache_cleared">Cache Threads vidé</string>

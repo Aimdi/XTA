@@ -121,7 +121,10 @@
     <string name="keep_screen_on">Scherm aan houden tijdens het lezen</string>
     <string name="keep_screen_on_description">Voorkomt dat het scherm in de lezer uitgaat</string>
     <string name="test_connection">Verbinding testen</string>
-    <string name="test_ok">De site antwoordde (%1$d galerijen)</string>
+    <plurals name="test_ok">
+        <item quantity="one">De site antwoordde (%1$d galerij)</item>
+        <item quantity="other">De site antwoordde (%1$d galerijen)</item>
+    </plurals>
     <string name="test_failed">EH-test mislukt: %1$s</string>
     <string name="settings_title">EH-instellingen</string>
     <string name="show_tab">EH-tabblad tonen</string>

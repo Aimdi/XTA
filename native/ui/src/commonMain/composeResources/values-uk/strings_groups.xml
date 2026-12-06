@@ -24,7 +24,12 @@
     <string name="groups_combine_clear">Скинути</string>
     <string name="groups_combine_hint">Утримуйте групу, щоб читати її разом із цією</string>
     <string name="groups_combine_hint_desktop">Клацніть групу правою кнопкою миші, щоб читати її разом із цією</string>
-    <string name="groups_combined_count">Разом читається ще: %1$d</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">Разом читається ще: %1$d</item>
+        <item quantity="few">Разом читається ще: %1$d</item>
+        <item quantity="many">Разом читається ще: %1$d</item>
+        <item quantity="other">Разом читається ще: %1$d</item>
+    </plurals>
     <string name="groups_compact">Компактно</string>
     <string name="groups_content_default">Типово</string>
     <string name="groups_content_filter">Фільтр вмісту</string>
@@ -58,7 +63,12 @@
     <string name="groups_filters">Фільтри</string>
     <string name="groups_find_broken">Пошук неробочих підписок</string>
     <string name="groups_finish">Завершити</string>
-    <string name="groups_finished_with">Завершено з %1$s користувачами</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Завершено з %1$d користувачем</item>
+        <item quantity="few">Завершено з %1$d користувачами</item>
+        <item quantity="many">Завершено з %1$d користувачами</item>
+        <item quantity="other">Завершено з %1$d користувача</item>
+    </plurals>
     <string name="groups_fold_hide_again">Знову приховати</string>
     <string name="groups_fold_matched">Збіг: %1$s</string>
     <string name="groups_groups">Групи</string>
@@ -76,7 +86,12 @@
     <string name="groups_import_note">Будь ласка, зверніть увагу, що метод, який використовує XTA для імпорту підписок, сильно обмежений Twitter, тому він може не спрацювати, якщо у вас багато акаунтів, на які ви підписані.</string>
     <string name="groups_import_sort">Розподілити нові підписки по групах</string>
     <string name="groups_import_subscriptions">Імпорт підписок</string>
-    <string name="groups_imported_so_far">%1$s імпортованих користувачів</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">Поки що імпортовано %1$d користувача</item>
+        <item quantity="few">Поки що імпортовано %1$d користувачів</item>
+        <item quantity="many">Поки що імпортовано %1$d користувачів</item>
+        <item quantity="other">Поки що імпортовано %1$d користувача</item>
+    </plurals>
     <string name="groups_in_following">Включати в «Стежу» та «Для вас»</string>
     <string name="groups_include_replies">Включити відповіді</string>
     <string name="groups_include_reposts">Включити ретвіти</string>
@@ -123,7 +138,12 @@
     <string name="groups_pack_export">Експортувати набір</string>
     <string name="groups_pack_exported">Набір підписок готовий, ним можна поділитися</string>
     <string name="groups_pack_import">Імпортувати набір</string>
-    <string name="groups_pack_imported">Імпортовано «%1$s» (учасників: %2$d)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">Імпортовано «%1$s» (учасників: %2$d)</item>
+        <item quantity="few">Імпортовано «%1$s» (учасників: %2$d)</item>
+        <item quantity="many">Імпортовано «%1$s» (учасників: %2$d)</item>
+        <item quantity="other">Імпортовано «%1$s» (учасників: %2$d)</item>
+    </plurals>
     <string name="groups_pack_invalid">Цей файл не є набором підписок</string>
     <string name="groups_pick_color">Вибери колір!</string>
     <string name="groups_pin">Закріпити</string>

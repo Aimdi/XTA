@@ -79,9 +79,19 @@
     <string name="palette_action_clear_image_cache">Очистити кеш зображень</string>
     <string name="palette_state_on">Увімк.</string>
     <string name="palette_state_off">Вимк.</string>
-    <string name="palette_accounts_resting">%1$d на паузі</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d на паузі</item>
+        <item quantity="few">%1$d на паузі</item>
+        <item quantity="many">%1$d на паузі</item>
+        <item quantity="other">%1$d на паузі</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Усі працюють</string>
-    <string name="palette_accounts_retried">Повторна перевірка %1$d акаунтів X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Повторна перевірка %1$d акаунта X</item>
+        <item quantity="few">Повторна перевірка %1$d акаунтів X</item>
+        <item quantity="many">Повторна перевірка %1$d акаунтів X</item>
+        <item quantity="other">Повторна перевірка %1$d акаунта X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Кеш зображень очищено</string>
     <string name="palette_theme_set">Тема: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

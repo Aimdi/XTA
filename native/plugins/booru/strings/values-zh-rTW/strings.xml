@@ -174,7 +174,9 @@
     <string name="tags">標籤</string>
     <string name="test_connection">測試連線</string>
     <string name="test_failed">Booru 測試失敗：%1$s</string>
-    <string name="test_ok">網站已回應（樣本 %1$d 則）</string>
+    <plurals name="test_ok">
+        <item quantity="other">網站已回應（樣本 %1$d 則）</item>
+    </plurals>
     <string name="tile_details">縮圖下方顯示詳細資訊</string>
     <string name="tile_details_description">在網格中每則貼文下方顯示站點、前幾個標籤和分數</string>
     <string name="tile_label">貼文：%1$s</string>
@@ -187,7 +189,12 @@
     <string name="updated_on">更新於 %1$s</string>
     <string name="uploaded_by">上傳者：%1$s</string>
     <string name="video">影片</string>
-    <string name="votes">%1$d 票贊同，%2$d 票反對</string>
+    <plurals name="votes">
+        <item quantity="other">%1$d 票贊同，%2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="other">%1$d 票反對</item>
+    </plurals>
     <string name="wiki">維基</string>
     <string name="wiki_empty">此標籤沒有維基頁面</string>
     <string name="settings_title">Booru 設定</string>

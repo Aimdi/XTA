@@ -119,8 +119,14 @@
     <string name="import_starter_intro">Füge die URL eines öffentlichen Starter-Packs ein. Dessen Liste wird zu lokalen Follows — auf Bluesky wird nichts geschrieben.</string>
     <string name="invalid_starter">Das ist keine Bluesky-Starter-Pack-URL</string>
     <string name="import_action">Importieren</string>
-    <string name="imported_so_far">%1$s bisher importierte Benutzer</string>
-    <string name="import_finished">Beendet mit insgesamt %1$s Nutzern</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">%1$d bisher importierter Benutzer</item>
+        <item quantity="other">%1$d bisher importierte Benutzer</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Beendet mit insgesamt %1$d Nutzer</item>
+        <item quantity="other">Beendet mit insgesamt %1$d Nutzern</item>
+    </plurals>
     <string name="unable_to_import">Import nicht möglich</string>
     <string name="settings_intro">Lesen funktioniert ohne Einrichtung — die öffentliche AppView ist schon eingetragen. Ändere sie nur, wenn du eine eigene betreibst. Kein Bluesky-Login nötig.</string>
     <string name="instance">AppView</string>

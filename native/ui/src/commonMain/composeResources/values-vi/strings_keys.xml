@@ -79,9 +79,13 @@
     <string name="palette_action_clear_image_cache">Xóa bộ nhớ đệm ảnh</string>
     <string name="palette_state_on">Bật</string>
     <string name="palette_state_off">Tắt</string>
-    <string name="palette_accounts_resting">%1$d đang nghỉ</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="other">%1$d đang nghỉ</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Tất cả ổn định</string>
-    <string name="palette_accounts_retried">Đang thử lại %1$d tài khoản X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="other">Đang thử lại %1$d tài khoản X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Đã xóa bộ nhớ đệm ảnh</string>
     <string name="palette_theme_set">Giao diện: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

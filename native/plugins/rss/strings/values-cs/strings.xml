@@ -26,7 +26,12 @@
     <string name="opml_import_description_desktop">Začne sledovat každý kanál ze souboru; ty, které už sledujete, zůstanou beze změny. Soubor OPML můžete také přetáhnout na tuto obrazovku.</string>
     <string name="opml_importing">Import: %1$d z %2$d</string>
     <string name="opml_result">Přidáno: %1$d · Už sledováno: %2$d · Selhalo: %3$d</string>
-    <string name="partial_error">Počet zdrojů, které se nepodařilo načíst: %1$d</string>
+    <plurals name="partial_error">
+        <item quantity="one">Nepodařilo se načíst %1$d zdroj</item>
+        <item quantity="few">Nepodařilo se načíst %1$d zdroje</item>
+        <item quantity="many">Nepodařilo se načíst %1$d zdrojů</item>
+        <item quantity="other">Nepodařilo se načíst %1$d zdrojů</item>
+    </plurals>
     <string name="plugin_description">Sledujte veřejné kanály RSS a Atom. Nepřečtené zůstane v tomto zařízení.</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">Zatím není co číst</string>

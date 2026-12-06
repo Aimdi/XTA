@@ -54,6 +54,7 @@ import com.aimdi.xtanative.ui.plugins.PluginHomeTab
 import com.aimdi.xtanative.ui.plugins.ShellFeedRow
 import com.aimdi.xtanative.ui.plugins.color
 import com.aimdi.xtanative.ui.plugins.pluginAccent
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The shell's first row: the plugin's avatar, its name and subtitle, its search. */
@@ -161,7 +162,7 @@ internal class AvatarMark(val unread: Boolean, val count: Int?) {
 @Composable
 private fun Avatar(id: String, name: String, networks: HomeNetworks, mark: AvatarMark, onClick: () -> Unit, onAccounts: (() -> Unit)?, modifier: Modifier) {
     val accent = MaterialTheme.colorScheme.primary
-    val count = mark.count?.takeIf { it > 0 }?.let { stringResource(Res.string.home_unread_count, it) }
+    val count = mark.count?.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.home_unread_count, it, it) }
     val label = listOfNotNull(name, count ?: stringResource(Res.string.home_unread).takeIf { mark.dot }, stringResource(Res.string.home_switcher_title)).joinToString(", ")
     val switchLabel = stringResource(Res.string.home_switch_account)
     val opener = switcherButton("network:$id", onClick)

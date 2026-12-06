@@ -79,9 +79,13 @@
     <string name="palette_action_clear_image_cache">清除图片缓存</string>
     <string name="palette_state_on">开</string>
     <string name="palette_state_off">关</string>
-    <string name="palette_accounts_resting">%1$d 个暂停中</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="other">%1$d 个暂停中</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">全部正常</string>
-    <string name="palette_accounts_retried">正在重试 %1$d 个 X 账号</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="other">正在重试 %1$d 个 X 账号</item>
+    </plurals>
     <string name="palette_image_cache_cleared">已清除图片缓存</string>
     <string name="palette_theme_set">主题：%1$s</string>
     <string name="palette_toggle_state">%1$s：%2$s</string>

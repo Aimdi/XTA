@@ -308,7 +308,11 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Ara no es pot reproduir aquesta cançó</string>
     <string name="import_follows">Importa els comptes seguits de Threads</string>
-    <string name="imported_follows">S’han importat %1$d comptes</string>
+    <plurals name="imported_follows">
+        <item quantity="one">S’ha importat %1$d compte</item>
+        <item quantity="many">S’han importat %1$d de comptes</item>
+        <item quantity="other">S’han importat %1$d comptes</item>
+    </plurals>
     <string name="imported_follows_none">No hi ha comptes nous per importar</string>
     <string name="max_posts_per_account">Màxim de publicacions per compte</string>
     <string name="max_posts_per_account_description">Evita que un sol compte ompli la cronologia d’Inici.</string>
@@ -336,7 +340,11 @@
     <string name="retry_all">Reintenta-ho tot</string>
     <string name="search_replies_hint">Cerca a les respostes</string>
     <string name="copy_handles">Copia els noms d’usuari</string>
-    <string name="handles_copied">S’han copiat %1$d noms d’usuari</string>
+    <plurals name="handles_copied">
+        <item quantity="one">S’ha copiat %1$d nom d’usuari</item>
+        <item quantity="many">S’han copiat %1$d de noms d’usuari</item>
+        <item quantity="other">S’han copiat %1$d noms d’usuari</item>
+    </plurals>
     <string name="clear_cache">Esborra la memòria cau</string>
     <string name="clear_cache_description">Esborra els canals de Threads a la memòria cau perquè la propera actualització carregui publicacions noves. Els seguits, m’agrada, temes, notes i la sessió es mantenen intactes.</string>
     <string name="cache_cleared">Memòria cau de Threads esborrada</string>

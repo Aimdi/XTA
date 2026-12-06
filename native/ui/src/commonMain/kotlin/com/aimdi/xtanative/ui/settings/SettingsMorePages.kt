@@ -106,6 +106,7 @@ import com.aimdi.xtanative.ui.theme.edgeColor
 import java.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 // ---- Home (_home.dart) ----
@@ -226,7 +227,7 @@ internal fun AccountSettings(title: String, vm: SettingsViewModel, onBack: () ->
         tick++
     }
     val visible = remember(items, filter, query) { AccountHub.filter(items, filter, query) }
-    val retriedTemplate = stringResource(Res.string.palette_accounts_retried, summary.attention)
+    val retriedTemplate = pluralStringResource(Res.plurals.palette_accounts_retried, summary.attention, summary.attention)
     SettingsPage(
         title,
         onBack,
@@ -395,16 +396,21 @@ private fun AccountHealthCard(summary: AccountHealthSummary, onRetryAll: (() -> 
                 )
                 Column(Modifier.weight(1f)) {
                     Text(
-                        stringResource(Res.string.account_summary_pool, summary.total, summary.healthy),
+                        readTogether(
+                            listOf(
+                                pluralStringResource(Res.plurals.account_summary_accounts, summary.total, summary.total),
+                                pluralStringResource(Res.plurals.account_summary_healthy, summary.healthy, summary.healthy),
+                            ),
+                        ),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     val extras = buildList {
-                        if (summary.attention > 0) add(stringResource(Res.string.account_summary_attention, summary.attention))
-                        if (summary.rateLimited > 0) add(stringResource(Res.string.account_summary_rate_limited, summary.rateLimited))
+                        if (summary.attention > 0) add(pluralStringResource(Res.plurals.account_summary_attention, summary.attention, summary.attention))
+                        if (summary.rateLimited > 0) add(pluralStringResource(Res.plurals.account_summary_rate_limited, summary.rateLimited, summary.rateLimited))
                     }
                     if (extras.isNotEmpty()) {
                         Text(
-                            extras.joinToString(" · "),
+                            readTogether(extras),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (summary.attention > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                         )

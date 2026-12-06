@@ -18,9 +18,30 @@
     <string name="account_requests_only">Приховано у стрічках · використовується для запитів</string>
     <string name="home_notice_locked">Схоже, %1$s заблоковано на X — перевірте в X або зачекайте</string>
     <string name="account_recheck_pending">Очікує повторної перевірки — повторіть, щоб перевірити зараз</string>
-    <string name="account_summary_pool">%1$d акаунтів · %2$d справні</string>
-    <string name="account_summary_attention">%1$d потребують уваги</string>
-    <string name="account_summary_rate_limited">%1$d обмежені</string>
+    <plurals name="account_summary_accounts">
+        <item quantity="one">%1$d акаунт</item>
+        <item quantity="few">%1$d акаунти</item>
+        <item quantity="many">%1$d акаунтів</item>
+        <item quantity="other">%1$d акаунта</item>
+    </plurals>
+    <plurals name="account_summary_healthy">
+        <item quantity="one">%1$d справний</item>
+        <item quantity="few">%1$d справні</item>
+        <item quantity="many">%1$d справних</item>
+        <item quantity="other">%1$d справного</item>
+    </plurals>
+    <plurals name="account_summary_attention">
+        <item quantity="one">%1$d потребує уваги</item>
+        <item quantity="few">%1$d потребують уваги</item>
+        <item quantity="many">%1$d потребують уваги</item>
+        <item quantity="other">%1$d потребує уваги</item>
+    </plurals>
+    <plurals name="account_summary_rate_limited">
+        <item quantity="one">%1$d з обмеженням</item>
+        <item quantity="few">%1$d з обмеженням</item>
+        <item quantity="many">%1$d з обмеженням</item>
+        <item quantity="other">%1$d з обмеженням</item>
+    </plurals>
     <string name="account_retry_all">Повторити всі</string>
     <string name="account_resign_in">Увійти знову</string>
     <string name="account_filter_all">Усі</string>

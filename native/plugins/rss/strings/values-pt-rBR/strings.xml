@@ -26,7 +26,11 @@
     <string name="opml_import_description_desktop">Segue cada feed do arquivo; os que você já segue ficam como estão. Você também pode soltar um arquivo OPML nesta tela.</string>
     <string name="opml_importing">Importando: %1$d de %2$d</string>
     <string name="opml_result">Adicionadas: %1$d · Já seguidas: %2$d · Com falha: %3$d</string>
-    <string name="partial_error">Não foi possível carregar %1$d fontes</string>
+    <plurals name="partial_error">
+        <item quantity="one">Não foi possível carregar %1$d fonte</item>
+        <item quantity="many">Não foi possível carregar %1$d de fontes</item>
+        <item quantity="other">Não foi possível carregar %1$d fontes</item>
+    </plurals>
     <string name="plugin_description">Siga feeds RSS e Atom públicos. O não lido fica neste dispositivo.</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">Ainda não há nada para ler</string>

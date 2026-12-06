@@ -162,5 +162,9 @@
     <string name="turned_away">Verificarea anti-bot a Substack a respins această conexiune. Deschide-l în browser sau încearcă mai târziu.</string>
     <string name="image_view">Vezi pe tot ecranul</string>
     <string name="feed_subscriptions">Abonamente</string>
-    <string name="unread_count">Necitite: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Necitite: %1$d</item>
+        <item quantity="few">Necitite: %1$d</item>
+        <item quantity="other">Necitite: %1$d</item>
+    </plurals>
 </resources>

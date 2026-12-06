@@ -119,8 +119,12 @@
     <string name="import_starter_intro">公開スターターパックのURLを貼り付けます。そのリストが端末上のフォローになります。Blueskyには何も書き込みません。</string>
     <string name="invalid_starter">BlueskyのスターターパックURLではありません</string>
     <string name="import_action">インポート</string>
-    <string name="imported_so_far">%1$sユーザーがインポートされました</string>
-    <string name="import_finished">%1$sユーザーのインポートが完了しました</string>
+    <plurals name="imported_so_far">
+        <item quantity="other">%1$dユーザーがインポートされました</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="other">%1$dユーザーのインポートが完了しました</item>
+    </plurals>
     <string name="unable_to_import">インポートできませんでした</string>
     <string name="settings_intro">設定なしで読めます — 公開 AppView が最初から入っています。自前のときだけ変えてください。Bluesky ログインは不要です。</string>
     <string name="instance">AppView</string>

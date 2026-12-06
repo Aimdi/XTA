@@ -302,7 +302,10 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Bu şarkı şu anda çalınamıyor</string>
     <string name="import_follows">Threads’ten takip edilenleri içe aktar</string>
-    <string name="imported_follows">%1$d hesap içe aktarıldı</string>
+    <plurals name="imported_follows">
+        <item quantity="one">%1$d hesap içe aktarıldı</item>
+        <item quantity="other">%1$d hesap içe aktarıldı</item>
+    </plurals>
     <string name="imported_follows_none">İçe aktarılacak yeni hesap yok</string>
     <string name="max_posts_per_account">Hesap başına maks. gönderi</string>
     <string name="max_posts_per_account_description">Tek bir hesabın Ana akışı doldurmasını önler.</string>
@@ -330,7 +333,10 @@
     <string name="retry_all">Tümünü yeniden dene</string>
     <string name="search_replies_hint">Yanıtlarda ara</string>
     <string name="copy_handles">Kullanıcı adlarını kopyala</string>
-    <string name="handles_copied">%1$d kullanıcı adı kopyalandı</string>
+    <plurals name="handles_copied">
+        <item quantity="one">%1$d kullanıcı adı kopyalandı</item>
+        <item quantity="other">%1$d kullanıcı adı kopyalandı</item>
+    </plurals>
     <string name="clear_cache">Önbelleği temizle</string>
     <string name="clear_cache_description">Bir sonraki yenilemede taze gönderilerin yüklenmesi için önbellekteki Threads akışlarını temizler. Takipler, beğeniler, konular, notlar ve oturumunuz korunur.</string>
     <string name="cache_cleared">Threads önbelleği temizlendi</string>

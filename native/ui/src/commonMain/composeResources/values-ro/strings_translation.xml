@@ -25,7 +25,11 @@
     <string name="translation_examples_note">Ce traduci este trimis la serverul ales. Poți rula LibreTranslate și pe propriul calculator sau server.</string>
     <string name="translation_test">Testează</string>
     <string name="translation_testing">Se testează…</string>
-    <string name="translation_test_ok">Serverul răspunde: %1$d limbi</string>
+    <plurals name="translation_test_ok">
+        <item quantity="one">Serverul răspunde: %1$d limbă</item>
+        <item quantity="few">Serverul răspunde: %1$d limbi</item>
+        <item quantity="other">Serverul răspunde: %1$d de limbi</item>
+    </plurals>
     <string name="translation_unreachable">Serverul nu a răspuns. Verifică adresa și conexiunea.</string>
     <string name="translation_refused">Serverul a refuzat. Poate are nevoie de o cheie API sau cheia e greșită.</string>
     <string name="translation_rate_limited">Prea multe traduceri acum. Încearcă mai târziu.</string>

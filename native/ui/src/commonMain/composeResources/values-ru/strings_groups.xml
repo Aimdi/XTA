@@ -24,7 +24,12 @@
     <string name="groups_combine_clear">Сбросить</string>
     <string name="groups_combine_hint">Удерживайте группу, чтобы читать её вместе с этой</string>
     <string name="groups_combine_hint_desktop">Щёлкните группу правой кнопкой мыши, чтобы читать её вместе с этой</string>
-    <string name="groups_combined_count">Вместе читается ещё: %1$d</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">Вместе читается ещё: %1$d</item>
+        <item quantity="few">Вместе читается ещё: %1$d</item>
+        <item quantity="many">Вместе читается ещё: %1$d</item>
+        <item quantity="other">Вместе читается ещё: %1$d</item>
+    </plurals>
     <string name="groups_compact">Компактно</string>
     <string name="groups_content_default">По умолчанию</string>
     <string name="groups_content_filter">Фильтр контента</string>
@@ -58,7 +63,12 @@
     <string name="groups_filters">Фильтры</string>
     <string name="groups_find_broken">Поиск неработающих подписок</string>
     <string name="groups_finish">Завершить</string>
-    <string name="groups_finished_with">Завершена работа с аккаунтами %1$s</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Готово, импортирован %1$d аккаунт</item>
+        <item quantity="few">Готово, импортировано %1$d аккаунта</item>
+        <item quantity="many">Готово, импортировано %1$d аккаунтов</item>
+        <item quantity="other">Готово, импортировано %1$d аккаунта</item>
+    </plurals>
     <string name="groups_fold_hide_again">Скрыть снова</string>
     <string name="groups_fold_matched">Совпадение: %1$s</string>
     <string name="groups_groups">Группы</string>
@@ -76,7 +86,12 @@
     <string name="groups_import_note">Учтите, что метод, используемый XTA для импорта подписок, сильно ограничен скоростью Twitter, поэтому при наличии большого количества подписок это может не сработать.</string>
     <string name="groups_import_sort">Распределить новые подписки по группам</string>
     <string name="groups_import_subscriptions">Импортировать подписки</string>
-    <string name="groups_imported_so_far">Импортировано %1$s аккаунтов на данный момент</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">Пока импортирован %1$d аккаунт</item>
+        <item quantity="few">Пока импортировано %1$d аккаунта</item>
+        <item quantity="many">Пока импортировано %1$d аккаунтов</item>
+        <item quantity="other">Пока импортировано %1$d аккаунта</item>
+    </plurals>
     <string name="groups_in_following">Включать в «Читаю» и «Для вас»</string>
     <string name="groups_include_replies">Включая ответы</string>
     <string name="groups_include_reposts">Включая ретвиты</string>
@@ -123,7 +138,12 @@
     <string name="groups_pack_export">Экспортировать набор</string>
     <string name="groups_pack_exported">Набор подписок готов, им можно поделиться</string>
     <string name="groups_pack_import">Импортировать набор</string>
-    <string name="groups_pack_imported">Импортирован «%1$s» (участников: %2$d)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">Импортирован «%1$s» (участников: %2$d)</item>
+        <item quantity="few">Импортирован «%1$s» (участников: %2$d)</item>
+        <item quantity="many">Импортирован «%1$s» (участников: %2$d)</item>
+        <item quantity="other">Импортирован «%1$s» (участников: %2$d)</item>
+    </plurals>
     <string name="groups_pack_invalid">Этот файл не является набором подписок</string>
     <string name="groups_pick_color">Выберите цвет!</string>
     <string name="groups_pin">Закрепить</string>

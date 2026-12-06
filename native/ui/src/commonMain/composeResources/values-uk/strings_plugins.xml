@@ -23,7 +23,12 @@
     <string name="plugin_not_started">Встановлено, але не вдалося запустити.</string>
     <string name="plugin_not_running">Цей плагін не працює. Його встановлює крамниця плагінів.</string>
     <string name="plugin_storage_empty">Поки нічого не збережено</string>
-    <string name="plugin_storage_used">Елементів: %1$d · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d елемент · %2$s</item>
+        <item quantity="few">%1$d елементи · %2$s</item>
+        <item quantity="many">%1$d елементів · %2$s</item>
+        <item quantity="other">%1$d елемента · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Цей плагін більше не пропонується.</string>
     <string name="plugin_failed_newer_plugin">Ця версія більше не працює з цим застосунком. Її оновлення працюватиме.</string>
     <string name="plugin_failed_download">Не вдалося завантажити (%1$d). Спробуйте ще раз.</string>
@@ -63,5 +68,4 @@
     <string name="plugin_store_no_results">Немає результатів</string>
     <string name="plugin_open_client">Відкрити %1$s</string>
     <string name="plugin_installed_count">Встановлені · %1$d</string>
-    <string name="plugin_storage_used_one">Елементів: %1$d · %2$s</string>
 </resources>

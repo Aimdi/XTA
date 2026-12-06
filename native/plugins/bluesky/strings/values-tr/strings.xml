@@ -119,8 +119,14 @@
     <string name="import_starter_intro">Herkese açık bir başlangıç paketi URL’si yapıştırın. Listesi yerel takipleriniz olur — Bluesky’ye hiçbir şey yazılmaz.</string>
     <string name="invalid_starter">Bu bir Bluesky başlangıç paketi URL’si değil</string>
     <string name="import_action">İçe aktar</string>
-    <string name="imported_so_far">Şimdiye kadar %1$s kullanıcı içe aktarıldı</string>
-    <string name="import_finished">%1$s kullanıcı ile tamamlandı</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">Şimdiye kadar %1$d kullanıcı içe aktarıldı</item>
+        <item quantity="other">Şimdiye kadar %1$d kullanıcı içe aktarıldı</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">%1$d kullanıcı ile tamamlandı</item>
+        <item quantity="other">%1$d kullanıcı ile tamamlandı</item>
+    </plurals>
     <string name="unable_to_import">İçe aktarılamıyor</string>
     <string name="settings_intro">Kurulum olmadan okunur — genel AppView zaten dolu. Yalnızca kendi AppView’iniz varsa değiştirin. Bluesky girişi gerekmez.</string>
     <string name="instance">AppView</string>

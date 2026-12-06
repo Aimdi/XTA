@@ -120,7 +120,7 @@ internal fun postFacts(post: BooruPost, language: String, locale: Locale, zone: 
     val down = post.downScore
     return listOfNotNull(
         post.score?.let { Fact(Icons.Outlined.ThumbUp, number(it), Strings.score.get(language, it)) },
-        if (up != null && down != null) Fact(BooruIcons.Votes, "+${number(up)} −${number(down)}", Strings.votes.get(language, up, down)) else null,
+        if (up != null && down != null) Fact(BooruIcons.Votes, "+${number(up)} −${number(down)}", Strings.votes.get(up, language, up, Strings.votes_down.get(down, language, down))) else null,
         post.favCount?.let { Fact(Icons.Filled.FavoriteBorder, number(it), Strings.favorites.get(it, language, it)) },
         post.rating?.let { Fact(BooruIcons.Rating, ratingText(it).get(language), null) },
         if (post.width > 0 && post.height > 0) Fact(BooruIcons.Size, "${post.width} × ${post.height}", null) else null,

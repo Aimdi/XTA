@@ -25,7 +25,10 @@
     <string name="translation_examples_note">Wat je vertaalt, wordt naar de gekozen server gestuurd. Je kunt LibreTranslate ook op je eigen computer of server draaien.</string>
     <string name="translation_test">Testen</string>
     <string name="translation_testing">Bezig met testen…</string>
-    <string name="translation_test_ok">De server antwoordt: %1$d talen</string>
+    <plurals name="translation_test_ok">
+        <item quantity="one">De server antwoordt: %1$d taal</item>
+        <item quantity="other">De server antwoordt: %1$d talen</item>
+    </plurals>
     <string name="translation_unreachable">De server antwoordde niet. Controleer het adres en je verbinding.</string>
     <string name="translation_refused">De server weigerde. Misschien is er een API-sleutel nodig, of klopt de sleutel niet.</string>
     <string name="translation_rate_limited">Te veel vertalingen op dit moment. Probeer het later opnieuw.</string>

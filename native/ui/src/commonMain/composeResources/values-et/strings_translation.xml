@@ -25,7 +25,10 @@
     <string name="translation_examples_note">Tõlgitav tekst saadetakse sinu valitud serverisse. LibreTranslate'i saab käitada ka oma arvutis või serveris.</string>
     <string name="translation_test">Proovi</string>
     <string name="translation_testing">Proovin…</string>
-    <string name="translation_test_ok">Server vastab: %1$d keelt</string>
+    <plurals name="translation_test_ok">
+        <item quantity="one">Server vastab: %1$d keel</item>
+        <item quantity="other">Server vastab: %1$d keelt</item>
+    </plurals>
     <string name="translation_unreachable">Server ei vastanud. Kontrolli aadressi ja ühendust.</string>
     <string name="translation_refused">Server keeldus. Võib-olla on vaja API-võtit või on võti vale.</string>
     <string name="translation_rate_limited">Praegu on liiga palju tõlkeid. Proovi hiljem uuesti.</string>

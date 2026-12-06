@@ -84,7 +84,9 @@
     <string name="home_sort_filter_on">排序和筛选（已更改）</string>
     <string name="home_sort_reset">重置</string>
     <string name="home_switch_account">切换账号</string>
-    <string name="home_unread_count">%1$d 篇未读</string>
+    <plurals name="home_unread_count">
+        <item quantity="other">%1$d 篇未读</item>
+    </plurals>
     <string name="home_mark_all_read">全部标为已读</string>
     <string name="home_deck_width_same">与其他栏相同</string>
     <string name="home_deck_show_unread">显示未读数</string>
@@ -103,6 +105,8 @@
     <string name="home_deck_scroll_top_all">全部滚回顶部</string>
     <string name="home_deck_auto_refresh">自动刷新</string>
     <string name="home_deck_auto_refresh_off">关</string>
-    <string name="home_deck_auto_refresh_minutes">每 %1$d 分钟</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="other">每 %1$d 分钟</item>
+    </plurals>
     <string name="home_deck_clear_all">清空所有列</string>
 </resources>

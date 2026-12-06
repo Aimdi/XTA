@@ -176,7 +176,10 @@
     <string name="tags">Etikedoj</string>
     <string name="test_connection">Testi la konekton</string>
     <string name="test_failed">La booru-testo malsukcesis: %1$s</string>
-    <string name="test_ok">La retejo respondis (specimeno el %1$d)</string>
+    <plurals name="test_ok">
+        <item quantity="one">La retejo respondis (specimeno el %1$d)</item>
+        <item quantity="other">La retejo respondis (specimeno el %1$d)</item>
+    </plurals>
     <string name="tile_details">Detaloj sub miniaturoj</string>
     <string name="tile_details_description">Retejo, unuaj etikedoj kaj poentaro sub ĉiu afiŝo en la krado</string>
     <string name="tile_label">Afiŝo: %1$s</string>
@@ -189,7 +192,14 @@
     <string name="updated_on">Ĝisdatigita je %1$s</string>
     <string name="uploaded_by">Alŝutita de %1$s</string>
     <string name="video">Video</string>
-    <string name="votes">%1$d por, %2$d kontraŭ</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d por, %2$s</item>
+        <item quantity="other">%1$d por, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d kontraŭ</item>
+        <item quantity="other">%1$d kontraŭ</item>
+    </plurals>
     <string name="wiki">Vikio</string>
     <string name="wiki_empty">Ĉi tiu etikedo ne havas vikipaĝon</string>
     <string name="settings_title">Agordoj de Booru</string>

@@ -295,7 +295,9 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">この曲は現在再生できません</string>
     <string name="import_follows">Threadsからフォロー中をインポート</string>
-    <string name="imported_follows">%1$d件のアカウントをインポートしました</string>
+    <plurals name="imported_follows">
+        <item quantity="other">%1$d件のアカウントをインポートしました</item>
+    </plurals>
     <string name="imported_follows_none">インポートする新しいアカウントはありません</string>
     <string name="max_posts_per_account">アカウントごとの最大投稿数</string>
     <string name="max_posts_per_account_description">1つのアカウントでホームタイムラインが埋まるのを防ぎます。</string>
@@ -322,7 +324,9 @@
     <string name="retry_all">すべて再試行</string>
     <string name="search_replies_hint">返信を検索</string>
     <string name="copy_handles">ハンドルをコピー</string>
-    <string name="handles_copied">%1$d件のハンドルをコピーしました</string>
+    <plurals name="handles_copied">
+        <item quantity="other">%1$d件のハンドルをコピーしました</item>
+    </plurals>
     <string name="clear_cache">キャッシュをクリア</string>
     <string name="clear_cache_description">キャッシュ済みのThreadsフィードを消去し、次回の更新で最新の投稿を読み込みます。フォロー、いいね、トピック、メモ、セッションは保持されます。</string>
     <string name="cache_cleared">Threadsのキャッシュをクリアしました</string>

@@ -369,7 +369,12 @@
     <string name="intro_sources_label">Выбар стужак для галоўнай</string>
     <string name="settings_crash_title">Справаздачы пра збоі</string>
     <string name="settings_crash_none">Справаздач пра збоі няма</string>
-    <string name="settings_image_cache_size">%1$s на гэтай прыладзе. Выявы, старэйшыя за %2$d дзён, выдаляюцца самі.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s на гэтай прыладзе. Выявы, старэйшыя за %2$d дзень, выдаляюцца самі.</item>
+        <item quantity="few">%1$s на гэтай прыладзе. Выявы, старэйшыя за %2$d дні, выдаляюцца самі.</item>
+        <item quantity="many">%1$s на гэтай прыладзе. Выявы, старэйшыя за %2$d дзён, выдаляюцца самі.</item>
+        <item quantity="other">%1$s на гэтай прыладзе. Выявы, старэйшыя за %2$d дня, выдаляюцца самі.</item>
+    </plurals>
     <string name="settings_move_up">Перамясціць вышэй</string>
     <string name="settings_move_down">Перамясціць ніжэй</string>
     <string name="intro_device_footnote">Справаздачы пра збоі выключаны, пакуль вы не дадасце свой уласны токен GitHub у наладах.</string>
@@ -452,7 +457,24 @@
     <string name="settings_sync_conflict_merge">Аб’яднаць і сінхранізаваць</string>
     <string name="settings_sync_conflict_overwrite">Перазапісаць сервер</string>
     <string name="settings_sync_activity">Апошняя актыўнасць сінхранізацыі</string>
-    <string name="settings_sync_summary_counts">%1$d падпісак · %2$d груп · %3$d захаваных · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d падпіска</item>
+        <item quantity="few">%1$d падпіскі</item>
+        <item quantity="many">%1$d падпісак</item>
+        <item quantity="other">%1$d падпіскі</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d група</item>
+        <item quantity="few">%1$d групы</item>
+        <item quantity="many">%1$d груп</item>
+        <item quantity="other">%1$d групы</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d захаваны</item>
+        <item quantity="few">%1$d захаваныя</item>
+        <item quantity="many">%1$d захаваных</item>
+        <item quantity="other">%1$d захаванага</item>
+    </plurals>
     <string name="settings_sync_failed_short">Памылка сінхранізацыі: %1$s</string>
     <string name="settings_sync_auto_on">Аўтасінхранізацыя ўкл.</string>
     <string name="settings_design_preview_author">Дызайн XTA</string>

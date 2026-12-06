@@ -86,7 +86,11 @@
     <string name="home_sort_filter_on">Sortare și filtre, modificate</string>
     <string name="home_sort_reset">Resetează</string>
     <string name="home_switch_account">Schimbă contul</string>
-    <string name="home_unread_count">Necitite: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Necitite: %1$d</item>
+        <item quantity="few">Necitite: %1$d</item>
+        <item quantity="other">Necitite: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Marchează totul ca citit</string>
     <string name="home_deck_width_same">La fel ca celelalte coloane</string>
     <string name="home_deck_show_unread">Afișează numărul de necitite</string>
@@ -105,6 +109,10 @@
     <string name="home_deck_scroll_top_all">Derulează totul în sus</string>
     <string name="home_deck_auto_refresh">Reîmprospătare automată</string>
     <string name="home_deck_auto_refresh_off">Oprit</string>
-    <string name="home_deck_auto_refresh_minutes">La fiecare %1$d min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">În fiecare minut</item>
+        <item quantity="few">La fiecare %1$d min</item>
+        <item quantity="other">La fiecare %1$d min</item>
+    </plurals>
     <string name="home_deck_clear_all">Șterge toate coloanele</string>
 </resources>

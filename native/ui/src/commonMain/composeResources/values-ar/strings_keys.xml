@@ -79,9 +79,23 @@
     <string name="palette_action_clear_image_cache">مسح ذاكرة الصور المؤقتة</string>
     <string name="palette_state_on">مفعّل</string>
     <string name="palette_state_off">معطّل</string>
-    <string name="palette_accounts_resting">%1$d متوقف مؤقتاً</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="zero">لا حساب متوقف مؤقتًا</item>
+        <item quantity="one">حساب واحد متوقف مؤقتًا</item>
+        <item quantity="two">حسابان متوقفان مؤقتًا</item>
+        <item quantity="few">%1$d حسابات متوقفة مؤقتًا</item>
+        <item quantity="many">%1$d حسابًا متوقفًا مؤقتًا</item>
+        <item quantity="other">%1$d حساب متوقف مؤقتًا</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">الكل يعمل</string>
-    <string name="palette_accounts_retried">إعادة محاولة %1$d حسابات X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="zero">إعادة محاولة %1$d حساب على X</item>
+        <item quantity="one">إعادة محاولة حساب واحد على X</item>
+        <item quantity="two">إعادة محاولة حسابين على X</item>
+        <item quantity="few">إعادة محاولة %1$d حسابات على X</item>
+        <item quantity="many">إعادة محاولة %1$d حسابًا على X</item>
+        <item quantity="other">إعادة محاولة %1$d حساب على X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">تم مسح ذاكرة الصور المؤقتة</string>
     <string name="palette_theme_set">المظهر: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

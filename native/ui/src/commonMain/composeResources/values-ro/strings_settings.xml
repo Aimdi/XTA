@@ -369,7 +369,11 @@
     <string name="intro_sources_label">Alege cronologiile pentru Acasă</string>
     <string name="settings_crash_title">Rapoarte de eroare</string>
     <string name="settings_crash_none">Niciun raport de eroare păstrat</string>
-    <string name="settings_image_cache_size">%1$s pe acest dispozitiv. Imaginile mai vechi de %2$d zile sunt șterse automat.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s pe acest dispozitiv. Imaginile mai vechi de %2$d zi sunt șterse automat.</item>
+        <item quantity="few">%1$s pe acest dispozitiv. Imaginile mai vechi de %2$d zile sunt șterse automat.</item>
+        <item quantity="other">%1$s pe acest dispozitiv. Imaginile mai vechi de %2$d de zile sunt șterse automat.</item>
+    </plurals>
     <string name="settings_move_up">Mută în sus</string>
     <string name="settings_move_down">Mută în jos</string>
     <string name="intro_device_footnote">Rapoartele de eroare rămân oprite până adaugi propriul token GitHub în setări.</string>
@@ -450,7 +454,21 @@
     <string name="settings_sync_conflict_merge">Îmbină și sincronizează</string>
     <string name="settings_sync_conflict_overwrite">Suprascrie serverul</string>
     <string name="settings_sync_activity">Activitate recentă de sincronizare</string>
-    <string name="settings_sync_summary_counts">%1$d urmăriri · %2$d grupuri · %3$d salvate · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d urmărire</item>
+        <item quantity="few">%1$d urmăriri</item>
+        <item quantity="other">%1$d de urmăriri</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d grup</item>
+        <item quantity="few">%1$d grupuri</item>
+        <item quantity="other">%1$d de grupuri</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d salvată</item>
+        <item quantity="few">%1$d salvate</item>
+        <item quantity="other">%1$d salvate</item>
+    </plurals>
     <string name="settings_sync_failed_short">Sincronizare eșuată: %1$s</string>
     <string name="settings_sync_auto_on">Sincronizare automată activă</string>
     <string name="settings_design_preview_author">Design XTA</string>

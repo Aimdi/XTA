@@ -121,7 +121,10 @@
     <string name="keep_screen_on">Hold skjermen på mens du leser</string>
     <string name="keep_screen_on_description">Hindrer at skjermen slås av i leseren</string>
     <string name="test_connection">Test tilkoblingen</string>
-    <string name="test_ok">Nettstedet svarte (%1$d gallerier)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Nettstedet svarte (%1$d galleri)</item>
+        <item quantity="other">Nettstedet svarte (%1$d gallerier)</item>
+    </plurals>
     <string name="test_failed">EH-testen mislyktes: %1$s</string>
     <string name="settings_title">EH-innstillinger</string>
     <string name="show_tab">Vis EH-fane</string>

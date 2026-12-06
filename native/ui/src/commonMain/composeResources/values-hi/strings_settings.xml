@@ -369,7 +369,10 @@
     <string name="intro_sources_label">होम के लिए टाइमलाइन चुनें</string>
     <string name="settings_crash_title">क्रैश रिपोर्ट</string>
     <string name="settings_crash_none">कोई क्रैश रिपोर्ट सहेजी नहीं गई</string>
-    <string name="settings_image_cache_size">इस डिवाइस पर %1$s। %2$d दिन से पुरानी तस्वीरें अपने-आप हट जाती हैं।</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">इस डिवाइस पर %1$s। %2$d दिन से पुरानी तस्वीरें अपने-आप हट जाती हैं।</item>
+        <item quantity="other">इस डिवाइस पर %1$s। %2$d दिन से पुरानी तस्वीरें अपने-आप हट जाती हैं।</item>
+    </plurals>
     <string name="settings_move_up">ऊपर ले जाएँ</string>
     <string name="settings_move_down">नीचे ले जाएँ</string>
     <string name="intro_device_footnote">क्रैश रिपोर्ट तब तक बंद रहती हैं जब तक आप सेटिंग में अपना GitHub टोकन नहीं जोड़ते।</string>
@@ -448,7 +451,18 @@
     <string name="settings_sync_conflict_merge">मर्ज और सिंक करें</string>
     <string name="settings_sync_conflict_overwrite">सर्वर ओवरराइट करें</string>
     <string name="settings_sync_activity">हाल की सिंक गतिविधि</string>
-    <string name="settings_sync_summary_counts">%1$d फ़ॉलो · %2$d समूह · %3$d सहेजे गए · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d फ़ॉलो</item>
+        <item quantity="other">%1$d फ़ॉलो</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d समूह</item>
+        <item quantity="other">%1$d समूह</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d सहेजा गया</item>
+        <item quantity="other">%1$d सहेजे गए</item>
+    </plurals>
     <string name="settings_sync_failed_short">सिंक विफल: %1$s</string>
     <string name="settings_sync_auto_on">ऑटो-सिंक चालू</string>
     <string name="settings_design_preview_author">XTA डिज़ाइन</string>

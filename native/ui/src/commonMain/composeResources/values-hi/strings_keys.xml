@@ -79,9 +79,15 @@
     <string name="palette_action_clear_image_cache">इमेज कैश साफ़ करें</string>
     <string name="palette_state_on">चालू</string>
     <string name="palette_state_off">बंद</string>
-    <string name="palette_accounts_resting">%1$d रुके हुए</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d रुका हुआ</item>
+        <item quantity="other">%1$d रुके हुए</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">सभी ठीक हैं</string>
-    <string name="palette_accounts_retried">%1$d X खाते फिर से आज़माए जा रहे हैं</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">%1$d X खाता फिर से आज़माया जा रहा है</item>
+        <item quantity="other">%1$d X खाते फिर से आज़माए जा रहे हैं</item>
+    </plurals>
     <string name="palette_image_cache_cleared">इमेज कैश साफ़ किया गया</string>
     <string name="palette_theme_set">थीम: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

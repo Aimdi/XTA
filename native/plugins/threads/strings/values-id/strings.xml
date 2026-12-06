@@ -295,7 +295,9 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Lagu ini tidak dapat diputar sekarang</string>
     <string name="import_follows">Impor daftar mengikuti dari Threads</string>
-    <string name="imported_follows">%1$d akun diimpor</string>
+    <plurals name="imported_follows">
+        <item quantity="other">%1$d akun diimpor</item>
+    </plurals>
     <string name="imported_follows_none">Tidak ada akun baru untuk diimpor</string>
     <string name="max_posts_per_account">Maks. postingan per akun</string>
     <string name="max_posts_per_account_description">Cegah satu akun membanjiri linimasa Beranda.</string>
@@ -322,7 +324,9 @@
     <string name="retry_all">Coba lagi semua</string>
     <string name="search_replies_hint">Cari balasan</string>
     <string name="copy_handles">Salin nama pengguna</string>
-    <string name="handles_copied">%1$d nama pengguna disalin</string>
+    <plurals name="handles_copied">
+        <item quantity="other">%1$d nama pengguna disalin</item>
+    </plurals>
     <string name="clear_cache">Hapus cache</string>
     <string name="clear_cache_description">Menghapus cache feed Threads agar pembaruan berikutnya memuat postingan baru. Daftar mengikuti, suka, topik, catatan, dan sesi Anda tetap aman.</string>
     <string name="cache_cleared">Cache Threads dibersihkan</string>

@@ -316,7 +316,12 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Tego utworu nie można teraz odtworzyć</string>
     <string name="import_follows">Importuj obserwowanych z Threads</string>
-    <string name="imported_follows">Zaimportowano kont: %1$d</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Zaimportowano kont: %1$d</item>
+        <item quantity="few">Zaimportowano kont: %1$d</item>
+        <item quantity="many">Zaimportowano kont: %1$d</item>
+        <item quantity="other">Zaimportowano kont: %1$d</item>
+    </plurals>
     <string name="imported_follows_none">Brak nowych kont do zaimportowania</string>
     <string name="max_posts_per_account">Maks. wpisów na konto</string>
     <string name="max_posts_per_account_description">Zapobiega zdominowaniu głównego kanału przez jedno konto.</string>
@@ -346,7 +351,12 @@
     <string name="retry_all">Ponów wszystkie</string>
     <string name="search_replies_hint">Szukaj w odpowiedziach</string>
     <string name="copy_handles">Kopiuj nazwy kont</string>
-    <string name="handles_copied">Skopiowano kont: %1$d</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Skopiowano kont: %1$d</item>
+        <item quantity="few">Skopiowano kont: %1$d</item>
+        <item quantity="many">Skopiowano kont: %1$d</item>
+        <item quantity="other">Skopiowano kont: %1$d</item>
+    </plurals>
     <string name="clear_cache">Wyczyść pamięć podręczną</string>
     <string name="clear_cache_description">Czyści zapisane kanały Threads, aby następne odświeżenie pobrało świeże wpisy. Obserwowani, polubienia, tematy, notatki i sesja pozostają nienaruszone.</string>
     <string name="cache_cleared">Wyczyszczono pamięć podręczną Threads</string>

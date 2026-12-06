@@ -87,7 +87,12 @@
     <string name="home_sort_filter_on">Сортировка и фильтры, изменено</string>
     <string name="home_sort_reset">Сбросить</string>
     <string name="home_switch_account">Сменить аккаунт</string>
-    <string name="home_unread_count">Непрочитанные: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Непрочитанные: %1$d</item>
+        <item quantity="few">Непрочитанные: %1$d</item>
+        <item quantity="many">Непрочитанные: %1$d</item>
+        <item quantity="other">Непрочитанные: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Отметить всё прочитанным</string>
     <string name="home_deck_width_same">Как у других колонок</string>
     <string name="home_deck_show_unread">Показывать число непрочитанных</string>
@@ -106,6 +111,11 @@
     <string name="home_deck_scroll_top_all">Прокрутить все вверх</string>
     <string name="home_deck_auto_refresh">Автообновление</string>
     <string name="home_deck_auto_refresh_off">Выкл.</string>
-    <string name="home_deck_auto_refresh_minutes">Каждые %1$d мин</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Каждую %1$d мин</item>
+        <item quantity="few">Каждые %1$d мин</item>
+        <item quantity="many">Каждые %1$d мин</item>
+        <item quantity="other">Каждые %1$d мин</item>
+    </plurals>
     <string name="home_deck_clear_all">Очистить все столбцы</string>
 </resources>

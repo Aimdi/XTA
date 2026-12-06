@@ -369,7 +369,11 @@
     <string name="intro_sources_label">Choisir les fils pour l'accueil</string>
     <string name="settings_crash_title">Rapports de plantage</string>
     <string name="settings_crash_none">Aucun rapport de plantage conservé</string>
-    <string name="settings_image_cache_size">%1$s sur cet appareil. Les images de plus de %2$d jours sont supprimées automatiquement.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s sur cet appareil. Les images de plus de %2$d jour sont supprimées automatiquement.</item>
+        <item quantity="many">%1$s sur cet appareil. Les images de plus de %2$d de jours sont supprimées automatiquement.</item>
+        <item quantity="other">%1$s sur cet appareil. Les images de plus de %2$d jours sont supprimées automatiquement.</item>
+    </plurals>
     <string name="settings_move_up">Monter</string>
     <string name="settings_move_down">Descendre</string>
     <string name="intro_device_footnote">Les rapports de plantage restent désactivés tant que vous n\'ajoutez pas votre propre jeton GitHub dans les paramètres.</string>
@@ -450,7 +454,21 @@
     <string name="settings_sync_conflict_merge">Fusionner et synchroniser</string>
     <string name="settings_sync_conflict_overwrite">Écraser le serveur</string>
     <string name="settings_sync_activity">Activité de synchronisation récente</string>
-    <string name="settings_sync_summary_counts">%1$d abonnements · %2$d groupes · %3$d enregistrés · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d abonnement</item>
+        <item quantity="many">%1$d d'abonnements</item>
+        <item quantity="other">%1$d abonnements</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d groupe</item>
+        <item quantity="many">%1$d de groupes</item>
+        <item quantity="other">%1$d groupes</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d enregistré</item>
+        <item quantity="many">%1$d enregistrés</item>
+        <item quantity="other">%1$d enregistrés</item>
+    </plurals>
     <string name="settings_sync_failed_short">Échec de synchronisation : %1$s</string>
     <string name="settings_sync_auto_on">Sync auto activée</string>
     <string name="settings_design_preview_author">Design XTA</string>

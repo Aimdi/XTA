@@ -125,7 +125,11 @@
     <string name="keep_screen_on">Mantener la pantalla encendida al leer</string>
     <string name="keep_screen_on_description">Evita que la pantalla se apague en el lector</string>
     <string name="test_connection">Probar conexión</string>
-    <string name="test_ok">El sitio respondió (%1$d galerías)</string>
+    <plurals name="test_ok">
+        <item quantity="one">El sitio respondió (%1$d galería)</item>
+        <item quantity="many">El sitio respondió (%1$d de galerías)</item>
+        <item quantity="other">El sitio respondió (%1$d galerías)</item>
+    </plurals>
     <string name="test_failed">La prueba de EH falló: %1$s</string>
     <string name="settings_title">Ajustes de EH</string>
     <string name="show_tab">Mostrar pestaña de EH</string>

@@ -119,8 +119,14 @@
     <string name="import_starter_intro">Algluu publikan startpakaĵan retadreson. Ĝia listo iĝas lokaj sekvoj — nenio skribiĝas al Bluesky.</string>
     <string name="invalid_starter">Tio ne estas Bluesky-startpakaĵa retadreso</string>
     <string name="import_action">Importi</string>
-    <string name="imported_so_far">%1$s uzantoj importiĝis ĝis nun</string>
-    <string name="import_finished">Finiĝis kun %1$s uzantoj</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">%1$d uzanto importiĝis ĝis nun</item>
+        <item quantity="other">%1$d uzantoj importiĝis ĝis nun</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Finiĝis kun %1$d uzanto</item>
+        <item quantity="other">Finiĝis kun %1$d uzantoj</item>
+    </plurals>
     <string name="unable_to_import">Ne eblas importi</string>
     <string name="settings_intro">Legado funkcias sen agordo — la publika AppView jam estas plenigita. Ŝanĝu nur se vi havas propran. Bluesky-ensaluto ne necesas.</string>
     <string name="instance">AppView</string>

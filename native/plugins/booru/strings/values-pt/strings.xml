@@ -178,7 +178,11 @@
     <string name="tags">Etiquetas</string>
     <string name="test_connection">Testar a ligação</string>
     <string name="test_failed">O teste do booru falhou: %1$s</string>
-    <string name="test_ok">O site respondeu (amostra de %1$d)</string>
+    <plurals name="test_ok">
+        <item quantity="one">O site respondeu (amostra de %1$d)</item>
+        <item quantity="many">O site respondeu (amostra de %1$d)</item>
+        <item quantity="other">O site respondeu (amostra de %1$d)</item>
+    </plurals>
     <string name="tile_details">Detalhes por baixo das miniaturas</string>
     <string name="tile_details_description">Anfitrião, primeiras etiquetas e pontuação por baixo de cada publicação na grelha</string>
     <string name="tile_label">Publicação: %1$s</string>
@@ -191,7 +195,16 @@
     <string name="updated_on">Atualizado a %1$s</string>
     <string name="uploaded_by">Carregado por %1$s</string>
     <string name="video">Vídeo</string>
-    <string name="votes">%1$d positivos, %2$d negativos</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d positivo, %2$s</item>
+        <item quantity="many">%1$d positivos, %2$s</item>
+        <item quantity="other">%1$d positivos, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d negativo</item>
+        <item quantity="many">%1$d negativos</item>
+        <item quantity="other">%1$d negativos</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Esta etiqueta não tem página na wiki</string>
     <string name="settings_title">Definições do Booru</string>

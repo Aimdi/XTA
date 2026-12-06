@@ -25,7 +25,12 @@
     <string name="translation_examples_note">Те, що ви перекладаєте, надсилається на обраний вами сервер. LibreTranslate можна запустити й на власному комп’ютері чи сервері.</string>
     <string name="translation_test">Перевірити</string>
     <string name="translation_testing">Перевірка…</string>
-    <string name="translation_test_ok">Сервер відповідає: мов — %1$d</string>
+    <plurals name="translation_test_ok">
+        <item quantity="one">Сервер відповідає: мов — %1$d</item>
+        <item quantity="few">Сервер відповідає: мов — %1$d</item>
+        <item quantity="many">Сервер відповідає: мов — %1$d</item>
+        <item quantity="other">Сервер відповідає: мов — %1$d</item>
+    </plurals>
     <string name="translation_unreachable">Сервер не відповів. Перевірте адресу та з’єднання.</string>
     <string name="translation_refused">Сервер відмовив. Можливо, потрібен ключ API або ключ неправильний.</string>
     <string name="translation_rate_limited">Забагато перекладів. Спробуйте пізніше.</string>

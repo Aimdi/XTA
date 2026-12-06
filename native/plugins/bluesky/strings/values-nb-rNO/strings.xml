@@ -119,8 +119,14 @@
     <string name="import_starter_intro">Lim inn URL-en til en offentlig startpakke. Listen blir lokale følger — ingenting skrives til Bluesky.</string>
     <string name="invalid_starter">Det er ikke en Bluesky-startpakke-URL</string>
     <string name="import_action">Importer</string>
-    <string name="imported_so_far">%1$s brukere importert så langt</string>
-    <string name="import_finished">Fullført med %1$s brukere</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">%1$d bruker importert så langt</item>
+        <item quantity="other">%1$d brukere importert så langt</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Fullført med %1$d bruker</item>
+        <item quantity="other">Fullført med %1$d brukere</item>
+    </plurals>
     <string name="unable_to_import">Kan ikke importere</string>
     <string name="settings_intro">Lesing fungerer uten oppsett — den offentlige AppView er allerede fylt inn. Endre bare hvis du har din egen. Bluesky-innlogging trengs ikke.</string>
     <string name="instance">AppView</string>

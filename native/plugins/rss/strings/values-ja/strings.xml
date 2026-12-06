@@ -26,7 +26,9 @@
     <string name="opml_import_description_desktop">ファイルにある各フィードをフォローします。フォロー中のものはそのままです。OPML ファイルをこの画面にドロップすることもできます。</string>
     <string name="opml_importing">読み込み中: %1$d/%2$d</string>
     <string name="opml_result">追加: %1$d · フォロー済み: %2$d · 失敗: %3$d</string>
-    <string name="partial_error">%1$d件のソースを読み込めませんでした</string>
+    <plurals name="partial_error">
+        <item quantity="other">%1$d件のソースを読み込めませんでした</item>
+    </plurals>
     <string name="plugin_description">公開されているRSSとAtomフィードをフォローします。未読はこの端末に残ります。</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">まだ読む記事がありません</string>

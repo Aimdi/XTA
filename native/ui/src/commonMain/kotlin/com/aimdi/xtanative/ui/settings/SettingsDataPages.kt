@@ -362,7 +362,7 @@ private fun ImageCacheRow() {
     }
     NavigationRow(
         stringResource(Res.string.settings_image_cache),
-        size?.let { stringResource(Res.string.settings_image_cache_size, formatByteSize(it), ImageCacheAge.MAX_AGE_DAYS) },
+        size?.let { pluralStringResource(Res.plurals.settings_image_cache_size, ImageCacheAge.MAX_AGE_DAYS, formatByteSize(it), ImageCacheAge.MAX_AGE_DAYS) },
         Icons.Outlined.Delete,
         chevron = false,
     ) { confirm = true }
@@ -956,7 +956,14 @@ private fun SyncStatusCard(
                 val bytes = state.lastBytes
                 if (subs != null && groups != null && saved != null && bytes != null) {
                     Text(
-                        stringResource(Res.string.settings_sync_summary_counts, subs, groups, saved, formatByteSize(bytes)),
+                        readTogether(
+                            listOf(
+                                pluralStringResource(Res.plurals.settings_sync_summary_follows, subs, subs),
+                                pluralStringResource(Res.plurals.settings_sync_summary_groups, groups, groups),
+                                pluralStringResource(Res.plurals.settings_sync_summary_saved, saved, saved),
+                                formatByteSize(bytes),
+                            ),
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )

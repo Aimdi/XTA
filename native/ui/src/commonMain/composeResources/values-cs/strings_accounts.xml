@@ -18,9 +18,30 @@
     <string name="account_requests_only">Skryto ve feedech · používá se pro požadavky</string>
     <string name="home_notice_locked">%1$s na X vypadá uzamčený — zkontrolujte to na X nebo počkejte</string>
     <string name="account_recheck_pending">Čeká na opětovnou kontrolu — zkuste to znovu hned</string>
-    <string name="account_summary_pool">%1$d účtů · %2$d v pořádku</string>
-    <string name="account_summary_attention">%1$d vyžaduje pozornost</string>
-    <string name="account_summary_rate_limited">%1$d omezeno</string>
+    <plurals name="account_summary_accounts">
+        <item quantity="one">%1$d účet</item>
+        <item quantity="few">%1$d účty</item>
+        <item quantity="many">%1$d účtů</item>
+        <item quantity="other">%1$d účtů</item>
+    </plurals>
+    <plurals name="account_summary_healthy">
+        <item quantity="one">%1$d v pořádku</item>
+        <item quantity="few">%1$d v pořádku</item>
+        <item quantity="many">%1$d v pořádku</item>
+        <item quantity="other">%1$d v pořádku</item>
+    </plurals>
+    <plurals name="account_summary_attention">
+        <item quantity="one">%1$d vyžaduje pozornost</item>
+        <item quantity="few">%1$d vyžadují pozornost</item>
+        <item quantity="many">%1$d vyžaduje pozornost</item>
+        <item quantity="other">%1$d vyžaduje pozornost</item>
+    </plurals>
+    <plurals name="account_summary_rate_limited">
+        <item quantity="one">%1$d omezeno</item>
+        <item quantity="few">%1$d omezeno</item>
+        <item quantity="many">%1$d omezeno</item>
+        <item quantity="other">%1$d omezeno</item>
+    </plurals>
     <string name="account_retry_all">Zkusit vše znovu</string>
     <string name="account_resign_in">Přihlásit znovu</string>
     <string name="account_filter_all">Vše</string>

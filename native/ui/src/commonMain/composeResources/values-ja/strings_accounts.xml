@@ -18,9 +18,18 @@
     <string name="account_requests_only">フィードでは非表示 · リクエストに使用</string>
     <string name="home_notice_locked">%1$s は X でロックされているようです — X で確認するかお待ちください</string>
     <string name="account_recheck_pending">再確認待ち — 再試行して今すぐテスト</string>
-    <string name="account_summary_pool">%1$d件のアカウント · %2$d件正常</string>
-    <string name="account_summary_attention">%1$d件要確認</string>
-    <string name="account_summary_rate_limited">%1$d件レート制限中</string>
+    <plurals name="account_summary_accounts">
+        <item quantity="other">%1$d件のアカウント</item>
+    </plurals>
+    <plurals name="account_summary_healthy">
+        <item quantity="other">%1$d件正常</item>
+    </plurals>
+    <plurals name="account_summary_attention">
+        <item quantity="other">%1$d件要確認</item>
+    </plurals>
+    <plurals name="account_summary_rate_limited">
+        <item quantity="other">%1$d件レート制限中</item>
+    </plurals>
     <string name="account_retry_all">すべて再試行</string>
     <string name="account_resign_in">再ログイン</string>
     <string name="account_filter_all">すべて</string>

@@ -24,7 +24,10 @@
     <string name="groups_combine_clear">Fjern</string>
     <string name="groups_combine_hint">Hold inne en gruppe for å lese den sammen med denne</string>
     <string name="groups_combine_hint_desktop">Høyreklikk på en gruppe for å lese den sammen med denne</string>
-    <string name="groups_combined_count">Leser %1$d til samtidig</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">Leser %1$d til samtidig</item>
+        <item quantity="other">Leser %1$d til samtidig</item>
+    </plurals>
     <string name="groups_compact">Kompakt</string>
     <string name="groups_content_default">Standard</string>
     <string name="groups_content_filter">Innholdsfilter</string>
@@ -58,7 +61,10 @@
     <string name="groups_filters">Filtre</string>
     <string name="groups_find_broken">Finn ødelagte abonnementer</string>
     <string name="groups_finish">Fullfør</string>
-    <string name="groups_finished_with">Fullført med %1$s brukere</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Fullført med %1$d bruker</item>
+        <item quantity="other">Fullført med %1$d brukere</item>
+    </plurals>
     <string name="groups_fold_hide_again">Skjul igjen</string>
     <string name="groups_fold_matched">Treff: %1$s</string>
     <string name="groups_groups">Grupper</string>
@@ -76,7 +82,10 @@
     <string name="groups_import_note">Vær oppmerksom på at metoden XTA bruker for å importere abonnementer er sterkt takstbegrenset av Twitter, så dette kan mislykkes hvis du har mange fulgte kontoer.</string>
     <string name="groups_import_sort">Sorter de nye abonnementene i grupper</string>
     <string name="groups_import_subscriptions">Importer abonnementer</string>
-    <string name="groups_imported_so_far">%1$s brukere importert så langt</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">%1$d bruker importert så langt</item>
+        <item quantity="other">%1$d brukere importert så langt</item>
+    </plurals>
     <string name="groups_in_following">Ta med i Følger og For deg</string>
     <string name="groups_include_replies">Ta med svar</string>
     <string name="groups_include_reposts">Inkluder retweets</string>
@@ -123,7 +132,10 @@
     <string name="groups_pack_export">Eksporter pakke</string>
     <string name="groups_pack_exported">Abonnementspakken er klar til deling</string>
     <string name="groups_pack_import">Importer pakke</string>
-    <string name="groups_pack_imported">Importerte «%1$s» (%2$d medlemmer)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">Importerte «%1$s» (%2$d medlem)</item>
+        <item quantity="other">Importerte «%1$s» (%2$d medlemmer)</item>
+    </plurals>
     <string name="groups_pack_invalid">Den filen er ikke en gyldig abonnementspakke</string>
     <string name="groups_pick_color">Velg en farge!</string>
     <string name="groups_pin">Fest</string>

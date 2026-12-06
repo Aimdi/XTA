@@ -174,7 +174,9 @@
     <string name="tags">タグ</string>
     <string name="test_connection">接続をテスト</string>
     <string name="test_failed">Booruのテストに失敗: %1$s</string>
-    <string name="test_ok">ホストが応答しました（サンプル %1$d）</string>
+    <plurals name="test_ok">
+        <item quantity="other">ホストが応答しました（サンプル %1$d）</item>
+    </plurals>
     <string name="tile_details">サムネイルの下に詳細を表示</string>
     <string name="tile_details_description">グリッドの各投稿の下にホスト、先頭のタグ、スコアを表示します</string>
     <string name="tile_label">投稿: %1$s</string>
@@ -187,7 +189,12 @@
     <string name="updated_on">更新日時: %1$s</string>
     <string name="uploaded_by">投稿者: %1$s</string>
     <string name="video">動画</string>
-    <string name="votes">高評価 %1$d、低評価 %2$d</string>
+    <plurals name="votes">
+        <item quantity="other">高評価 %1$d、%2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="other">低評価 %1$d</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">このタグにはWikiページがありません</string>
     <string name="settings_title">Booruの設定</string>

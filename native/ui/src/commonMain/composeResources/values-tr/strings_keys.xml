@@ -79,9 +79,15 @@
     <string name="palette_action_clear_image_cache">Görsel önbelleğini temizle</string>
     <string name="palette_state_on">Açık</string>
     <string name="palette_state_off">Kapalı</string>
-    <string name="palette_accounts_resting">%1$d bekliyor</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d bekliyor</item>
+        <item quantity="other">%1$d bekliyor</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Tümü sağlıklı</string>
-    <string name="palette_accounts_retried">%1$d X hesabı yeniden deneniyor</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">%1$d X hesabı yeniden deneniyor</item>
+        <item quantity="other">%1$d X hesabı yeniden deneniyor</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Görsel önbelleği temizlendi</string>
     <string name="palette_theme_set">Tema: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

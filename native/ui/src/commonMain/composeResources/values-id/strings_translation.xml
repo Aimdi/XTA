@@ -25,7 +25,9 @@
     <string name="translation_examples_note">Teks yang Anda terjemahkan dikirim ke server yang Anda pilih. Anda juga bisa menjalankan LibreTranslate di komputer atau server sendiri.</string>
     <string name="translation_test">Uji</string>
     <string name="translation_testing">Menguji…</string>
-    <string name="translation_test_ok">Server menjawab: %1$d bahasa</string>
+    <plurals name="translation_test_ok">
+        <item quantity="other">Server menjawab: %1$d bahasa</item>
+    </plurals>
     <string name="translation_unreachable">Server tidak menjawab. Periksa alamat dan koneksi Anda.</string>
     <string name="translation_refused">Server menolak. Mungkin perlu kunci API, atau kuncinya salah.</string>
     <string name="translation_rate_limited">Terlalu banyak terjemahan saat ini. Coba lagi nanti.</string>

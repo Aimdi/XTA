@@ -80,9 +80,15 @@
     <string name="palette_action_clear_image_cache">Clear image cache</string>
     <string name="palette_state_on">On</string>
     <string name="palette_state_off">Off</string>
-    <string name="palette_accounts_resting">%1$d resting</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d resting</item>
+        <item quantity="other">%1$d resting</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">All healthy</string>
-    <string name="palette_accounts_retried">Retrying %1$d X accounts</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Retrying %1$d X account</item>
+        <item quantity="other">Retrying %1$d X accounts</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Image cache cleared</string>
     <string name="palette_theme_set">Theme: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

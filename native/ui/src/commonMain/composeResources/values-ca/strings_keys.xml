@@ -79,9 +79,17 @@
     <string name="palette_action_clear_image_cache">Buida la memòria cau d'imatges</string>
     <string name="palette_state_on">Activat</string>
     <string name="palette_state_off">Desactivat</string>
-    <string name="palette_accounts_resting">%1$d en pausa</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d en pausa</item>
+        <item quantity="many">%1$d en pausa</item>
+        <item quantity="other">%1$d en pausa</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Tots actius</string>
-    <string name="palette_accounts_retried">Tornant a provar %1$d comptes d'X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Tornant a provar %1$d compte d'X</item>
+        <item quantity="many">Tornant a provar %1$d de comptes d'X</item>
+        <item quantity="other">Tornant a provar %1$d comptes d'X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Memòria cau d'imatges buidada</string>
     <string name="palette_theme_set">Tema: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

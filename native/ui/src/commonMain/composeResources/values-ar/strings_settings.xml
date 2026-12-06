@@ -369,7 +369,14 @@
     <string name="intro_sources_label">اختيار الخطوط الزمنية للرئيسية</string>
     <string name="settings_crash_title">تقارير الأعطال</string>
     <string name="settings_crash_none">لا يوجد تقرير أعطال محفوظ</string>
-    <string name="settings_image_cache_size">%1$s على هذا الجهاز. تُحذف الصور الأقدم من %2$d يومًا تلقائيًا.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="zero">%1$s على هذا الجهاز. تُحذف الصور الأقدم من %2$d يوم تلقائيًا.</item>
+        <item quantity="one">%1$s على هذا الجهاز. تُحذف الصور الأقدم من يوم واحد تلقائيًا.</item>
+        <item quantity="two">%1$s على هذا الجهاز. تُحذف الصور الأقدم من يومين تلقائيًا.</item>
+        <item quantity="few">%1$s على هذا الجهاز. تُحذف الصور الأقدم من %2$d أيام تلقائيًا.</item>
+        <item quantity="many">%1$s على هذا الجهاز. تُحذف الصور الأقدم من %2$d يومًا تلقائيًا.</item>
+        <item quantity="other">%1$s على هذا الجهاز. تُحذف الصور الأقدم من %2$d يوم تلقائيًا.</item>
+    </plurals>
     <string name="settings_move_up">نقل لأعلى</string>
     <string name="settings_move_down">نقل لأسفل</string>
     <string name="intro_device_footnote">تبقى تقارير الأعطال متوقفة حتى تضيف رمز GitHub الخاص بك في الإعدادات.</string>
@@ -456,7 +463,30 @@
     <string name="settings_sync_conflict_merge">دمج ومزامنة</string>
     <string name="settings_sync_conflict_overwrite">استبدال نسخة الخادم</string>
     <string name="settings_sync_activity">نشاط المزامنة الأخير</string>
-    <string name="settings_sync_summary_counts">%1$d متابَعة · %2$d مجموعات · %3$d محفوظة · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="zero">%1$d متابَعة</item>
+        <item quantity="one">متابَعة واحدة</item>
+        <item quantity="two">متابَعتان</item>
+        <item quantity="few">%1$d متابَعات</item>
+        <item quantity="many">%1$d متابَعةً</item>
+        <item quantity="other">%1$d متابَعة</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="zero">%1$d مجموعة</item>
+        <item quantity="one">مجموعة واحدة</item>
+        <item quantity="two">مجموعتان</item>
+        <item quantity="few">%1$d مجموعات</item>
+        <item quantity="many">%1$d مجموعةً</item>
+        <item quantity="other">%1$d مجموعة</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="zero">%1$d منشور محفوظ</item>
+        <item quantity="one">منشور محفوظ واحد</item>
+        <item quantity="two">منشوران محفوظان</item>
+        <item quantity="few">%1$d منشورات محفوظة</item>
+        <item quantity="many">%1$d منشورًا محفوظًا</item>
+        <item quantity="other">%1$d منشور محفوظ</item>
+    </plurals>
     <string name="settings_sync_failed_short">فشلت المزامنة: %1$s</string>
     <string name="settings_sync_auto_on">المزامنة التلقائية مفعّلة</string>
     <string name="settings_design_preview_author">تصميم XTA</string>

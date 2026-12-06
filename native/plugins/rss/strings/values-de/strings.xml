@@ -26,7 +26,10 @@
     <string name="opml_import_description_desktop">Abonniert jeden Feed aus der Datei; bestehende Abos bleiben unverändert. Du kannst eine OPML-Datei auch auf diese Seite ziehen.</string>
     <string name="opml_importing">Import: %1$d von %2$d</string>
     <string name="opml_result">Hinzugefügt: %1$d · Schon abonniert: %2$d · Fehlgeschlagen: %3$d</string>
-    <string name="partial_error">%1$d Quellen konnten nicht geladen werden</string>
+    <plurals name="partial_error">
+        <item quantity="one">%1$d Quelle konnte nicht geladen werden</item>
+        <item quantity="other">%1$d Quellen konnten nicht geladen werden</item>
+    </plurals>
     <string name="plugin_description">Öffentliche RSS- und Atom-Feeds folgen. Ungelesenes bleibt auf diesem Gerät.</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">Noch keine Inhalte zum Lesen</string>

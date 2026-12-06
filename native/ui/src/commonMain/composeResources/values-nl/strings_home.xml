@@ -85,7 +85,10 @@
     <string name="home_sort_filter_on">Sorteren en filteren, gewijzigd</string>
     <string name="home_sort_reset">Herstellen</string>
     <string name="home_switch_account">Account wisselen</string>
-    <string name="home_unread_count">%1$d ongelezen</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">%1$d ongelezen</item>
+        <item quantity="other">%1$d ongelezen</item>
+    </plurals>
     <string name="home_mark_all_read">Alles als gelezen markeren</string>
     <string name="home_deck_width_same">Zoals de andere kolommen</string>
     <string name="home_deck_show_unread">Aantal ongelezen tonen</string>
@@ -104,6 +107,9 @@
     <string name="home_deck_scroll_top_all">Alle kolommen naar boven</string>
     <string name="home_deck_auto_refresh">Automatisch vernieuwen</string>
     <string name="home_deck_auto_refresh_off">Uit</string>
-    <string name="home_deck_auto_refresh_minutes">Elke %1$d min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Elke minuut</item>
+        <item quantity="other">Elke %1$d min</item>
+    </plurals>
     <string name="home_deck_clear_all">Alle kolommen wissen</string>
 </resources>

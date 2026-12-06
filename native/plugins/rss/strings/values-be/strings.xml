@@ -26,7 +26,12 @@
     <string name="opml_import_description_desktop">Падпісваецца на кожную стужку з файла; існыя падпіскі застаюцца як ёсць. Файл OPML можна таксама перацягнуць на гэты экран.</string>
     <string name="opml_importing">Імпарт: %1$d з %2$d</string>
     <string name="opml_result">Дададзена: %1$d · Ужо ў падпісках: %2$d · Не ўдалося: %3$d</string>
-    <string name="partial_error">Не ўдалося загрузіць крыніцы: %1$d</string>
+    <plurals name="partial_error">
+        <item quantity="one">Не ўдалося загрузіць %1$d крыніцу</item>
+        <item quantity="few">Не ўдалося загрузіць %1$d крыніцы</item>
+        <item quantity="many">Не ўдалося загрузіць %1$d крыніц</item>
+        <item quantity="other">Не ўдалося загрузіць %1$d крыніцы</item>
+    </plurals>
     <string name="plugin_description">Чытайце публічныя стужкі RSS і Atom. Непрачытанае застаецца на гэтай прыладзе.</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">Пакуль няма чаго чытаць</string>

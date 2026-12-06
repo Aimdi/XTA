@@ -160,7 +160,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -471,7 +473,7 @@ internal fun rememberQuickTargets(nav: NavHostController): List<QuickTarget> {
             stringResource(Res.string.palette_action_retry_accounts),
             QuickKind.ACTION,
             QuickGo.Action(QuickAction.RETRY_X_ACCOUNTS),
-            subtitle = if (restingCount > 0) stringResource(Res.string.palette_accounts_resting, restingCount) else stringResource(Res.string.palette_accounts_all_healthy),
+            subtitle = if (restingCount > 0) pluralStringResource(Res.plurals.palette_accounts_resting, restingCount, restingCount) else stringResource(Res.string.palette_accounts_all_healthy),
             keywords = "health signed out locked reset",
         ),
         QuickTarget("action:clear-image-cache", stringResource(Res.string.palette_action_clear_image_cache), QuickKind.ACTION, QuickGo.Action(QuickAction.CLEAR_IMAGE_CACHE), keywords = "storage disk pictures"),
@@ -595,7 +597,7 @@ private fun runQuickAction(
                 withContext(Dispatchers.IO) {
                     resting.forEach { graph.accountHealth.write(it.id, XAccountHealth()) }
                 }
-                KeepNotices.say(getString(Res.string.palette_accounts_retried, resting.size))
+                KeepNotices.say(getPluralString(Res.plurals.palette_accounts_retried, resting.size, resting.size))
             }
         }
         QuickAction.CLEAR_IMAGE_CACHE -> scope.launch {

@@ -246,7 +246,7 @@ private fun FollowingSheet(app: ThreadsApp, onAdd: () -> Unit, onDismiss: () -> 
                                 try {
                                     val added = app.importFollows()
                                     app.host.tell(
-                                        if (added > 0) Strings.imported_follows.get(lang, added) else Strings.imported_follows_none.get(lang),
+                                        if (added > 0) Strings.imported_follows.get(added, lang, added) else Strings.imported_follows_none.get(lang),
                                     )
                                 } catch (e: CancellationException) {
                                     throw e

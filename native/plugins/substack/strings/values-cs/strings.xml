@@ -162,5 +162,10 @@
     <string name="turned_away">Kontrola botů na Substacku toto připojení odmítla. Otevřete to v prohlížeči, nebo to zkuste později.</string>
     <string name="image_view">Zobrazit na celou obrazovku</string>
     <string name="feed_subscriptions">Odběry</string>
-    <string name="unread_count">Nepřečteno: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Nepřečteno: %1$d</item>
+        <item quantity="few">Nepřečteno: %1$d</item>
+        <item quantity="many">Nepřečteno: %1$d</item>
+        <item quantity="other">Nepřečteno: %1$d</item>
+    </plurals>
 </resources>

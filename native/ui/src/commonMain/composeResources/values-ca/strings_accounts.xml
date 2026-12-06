@@ -18,9 +18,26 @@
     <string name="account_requests_only">Amagat dels canals · usat per a peticions</string>
     <string name="home_notice_locked">%1$s sembla bloquejat a X — comprova-ho a X o espera</string>
     <string name="account_recheck_pending">Esperant una nova comprovació — torna-ho a provar ara</string>
-    <string name="account_summary_pool">%1$d comptes · %2$d actius</string>
-    <string name="account_summary_attention">%1$d necessiten atenció</string>
-    <string name="account_summary_rate_limited">%1$d limitats</string>
+    <plurals name="account_summary_accounts">
+        <item quantity="one">%1$d compte</item>
+        <item quantity="many">%1$d de comptes</item>
+        <item quantity="other">%1$d comptes</item>
+    </plurals>
+    <plurals name="account_summary_healthy">
+        <item quantity="one">%1$d actiu</item>
+        <item quantity="many">%1$d actius</item>
+        <item quantity="other">%1$d actius</item>
+    </plurals>
+    <plurals name="account_summary_attention">
+        <item quantity="one">%1$d necessita atenció</item>
+        <item quantity="many">%1$d necessiten atenció</item>
+        <item quantity="other">%1$d necessiten atenció</item>
+    </plurals>
+    <plurals name="account_summary_rate_limited">
+        <item quantity="one">%1$d limitat</item>
+        <item quantity="many">%1$d limitats</item>
+        <item quantity="other">%1$d limitats</item>
+    </plurals>
     <string name="account_retry_all">Torna a provar-los tots</string>
     <string name="account_resign_in">Inicia sessió de nou</string>
     <string name="account_filter_all">Tots</string>

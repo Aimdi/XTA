@@ -316,7 +316,12 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Цю пісню зараз не можна відтворити</string>
     <string name="import_follows">Імпортувати підписки з Threads</string>
-    <string name="imported_follows">Імпортовано акаунтів: %1$d</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Імпортовано акаунтів: %1$d</item>
+        <item quantity="few">Імпортовано акаунтів: %1$d</item>
+        <item quantity="many">Імпортовано акаунтів: %1$d</item>
+        <item quantity="other">Імпортовано акаунтів: %1$d</item>
+    </plurals>
     <string name="imported_follows_none">Немає нових акаунтів для імпорту</string>
     <string name="max_posts_per_account">Макс. дописів на акаунт</string>
     <string name="max_posts_per_account_description">Не дає одному акаунту заповнити головну стрічку.</string>
@@ -346,7 +351,12 @@
     <string name="retry_all">Повторити всі</string>
     <string name="search_replies_hint">Пошук серед відповідей</string>
     <string name="copy_handles">Копіювати імена</string>
-    <string name="handles_copied">Скопійовано акаунтів: %1$d</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Скопійовано акаунтів: %1$d</item>
+        <item quantity="few">Скопійовано акаунтів: %1$d</item>
+        <item quantity="many">Скопійовано акаунтів: %1$d</item>
+        <item quantity="other">Скопійовано акаунтів: %1$d</item>
+    </plurals>
     <string name="clear_cache">Очистити кеш</string>
     <string name="clear_cache_description">Очищує кешовані стрічки Threads, щоб наступне оновлення завантажило свіжі дописи. Підписки, вподобання, теми, нотатки та сесія залишаться недоторканими.</string>
     <string name="cache_cleared">Кеш Threads очищено</string>

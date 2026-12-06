@@ -85,7 +85,10 @@
     <string name="home_sort_filter_on">Ordigi kaj filtri, ŝanĝita</string>
     <string name="home_sort_reset">Restarigi</string>
     <string name="home_switch_account">Ŝanĝi konton</string>
-    <string name="home_unread_count">Nelegitaj: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Nelegitaj: %1$d</item>
+        <item quantity="other">Nelegitaj: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Marki ĉion kiel legitajn</string>
     <string name="home_deck_width_same">Same kiel la aliaj kolumnoj</string>
     <string name="home_deck_show_unread">Montri nombron de nelegitaj</string>
@@ -104,6 +107,9 @@
     <string name="home_deck_scroll_top_all">Rulumi ĉiujn supren</string>
     <string name="home_deck_auto_refresh">Aŭtomata refreŝigo</string>
     <string name="home_deck_auto_refresh_off">Malŝaltita</string>
-    <string name="home_deck_auto_refresh_minutes">Ĉiun %1$d-an min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Ĉiun minuton</item>
+        <item quantity="other">Ĉiujn %1$d min</item>
+    </plurals>
     <string name="home_deck_clear_all">Forigi ĉiujn kolumnojn</string>
 </resources>

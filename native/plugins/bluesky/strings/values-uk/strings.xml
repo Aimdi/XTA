@@ -119,8 +119,18 @@
     <string name="import_starter_intro">Вставте посилання на публічний стартовий пак. Його список стане локальними підписками — у Bluesky нічого не записується.</string>
     <string name="invalid_starter">Це не посилання на стартовий пак Bluesky</string>
     <string name="import_action">Імпорт</string>
-    <string name="imported_so_far">%1$s імпортованих користувачів</string>
-    <string name="import_finished">Завершено з %1$s користувачами</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">Поки що імпортовано %1$d користувача</item>
+        <item quantity="few">Поки що імпортовано %1$d користувачів</item>
+        <item quantity="many">Поки що імпортовано %1$d користувачів</item>
+        <item quantity="other">Поки що імпортовано %1$d користувача</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Завершено з %1$d користувачем</item>
+        <item quantity="few">Завершено з %1$d користувачами</item>
+        <item quantity="many">Завершено з %1$d користувачами</item>
+        <item quantity="other">Завершено з %1$d користувача</item>
+    </plurals>
     <string name="unable_to_import">Не вдалося імпортувати</string>
     <string name="settings_intro">Читання працює без налаштування — публічний AppView уже заповнено. Змінюйте лише зі своїм. Вхід у Bluesky не потрібен.</string>
     <string name="instance">AppView</string>

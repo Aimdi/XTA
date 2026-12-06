@@ -369,7 +369,11 @@
     <string name="intro_sources_label">Scegli le timeline per la Home</string>
     <string name="settings_crash_title">Segnalazioni di crash</string>
     <string name="settings_crash_none">Nessuna segnalazione di crash conservata</string>
-    <string name="settings_image_cache_size">%1$s su questo dispositivo. Le immagini più vecchie di %2$d giorni vengono rimosse da sole.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s su questo dispositivo. Le immagini più vecchie di %2$d giorno vengono rimosse da sole.</item>
+        <item quantity="many">%1$s su questo dispositivo. Le immagini più vecchie di %2$d di giorni vengono rimosse da sole.</item>
+        <item quantity="other">%1$s su questo dispositivo. Le immagini più vecchie di %2$d giorni vengono rimosse da sole.</item>
+    </plurals>
     <string name="settings_move_up">Sposta su</string>
     <string name="settings_move_down">Sposta giù</string>
     <string name="intro_device_footnote">Le segnalazioni di crash restano disattivate finché non aggiungi il tuo token GitHub nelle impostazioni.</string>
@@ -450,7 +454,21 @@
     <string name="settings_sync_conflict_merge">Unisci e sincronizza</string>
     <string name="settings_sync_conflict_overwrite">Sovrascrivi server</string>
     <string name="settings_sync_activity">Attività di sincronizzazione recente</string>
-    <string name="settings_sync_summary_counts">%1$d seguiti · %2$d gruppi · %3$d salvati · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d seguito</item>
+        <item quantity="many">%1$d di seguiti</item>
+        <item quantity="other">%1$d seguiti</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d gruppo</item>
+        <item quantity="many">%1$d di gruppi</item>
+        <item quantity="other">%1$d gruppi</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d salvato</item>
+        <item quantity="many">%1$d salvati</item>
+        <item quantity="other">%1$d salvati</item>
+    </plurals>
     <string name="settings_sync_failed_short">Sincronizzazione non riuscita: %1$s</string>
     <string name="settings_sync_auto_on">Sync automatica attiva</string>
     <string name="settings_design_preview_author">Design XTA</string>

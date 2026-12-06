@@ -87,7 +87,12 @@
     <string name="home_sort_filter_on">Řazení a filtry, změněno</string>
     <string name="home_sort_reset">Obnovit</string>
     <string name="home_switch_account">Přepnout účet</string>
-    <string name="home_unread_count">Nepřečteno: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Nepřečteno: %1$d</item>
+        <item quantity="few">Nepřečteno: %1$d</item>
+        <item quantity="many">Nepřečteno: %1$d</item>
+        <item quantity="other">Nepřečteno: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Označit vše jako přečtené</string>
     <string name="home_deck_width_same">Stejná jako ostatní sloupce</string>
     <string name="home_deck_show_unread">Zobrazit počet nepřečtených</string>
@@ -106,6 +111,11 @@
     <string name="home_deck_scroll_top_all">Posunout vše nahoru</string>
     <string name="home_deck_auto_refresh">Automatické obnovení</string>
     <string name="home_deck_auto_refresh_off">Vyp.</string>
-    <string name="home_deck_auto_refresh_minutes">Každých %1$d min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Každou %1$d min</item>
+        <item quantity="few">Každé %1$d min</item>
+        <item quantity="many">Každých %1$d min</item>
+        <item quantity="other">Každých %1$d min</item>
+    </plurals>
     <string name="home_deck_clear_all">Vymazat všechny sloupce</string>
 </resources>

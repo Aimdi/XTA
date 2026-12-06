@@ -25,7 +25,10 @@
     <string name="plugin_not_started">Installed, but it couldn't be started.</string>
     <string name="plugin_not_running">This plugin isn't running. The plugin store installs it.</string>
     <string name="plugin_storage_empty">Nothing stored yet</string>
-    <string name="plugin_storage_used">%1$d items · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d item · %2$s</item>
+        <item quantity="other">%1$d items · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">This plugin isn't on offer any more.</string>
     <string name="plugin_failed_newer_plugin">This version no longer works with this app. Its update will.</string>
     <string name="plugin_failed_download">The download failed (%1$d). Try again.</string>
@@ -64,5 +67,4 @@
     <string name="plugin_store_no_results">No results</string>
     <string name="plugin_open_client">Open %1$s</string>
     <string name="plugin_installed_count">Installed · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d item · %2$s</string>
 </resources>

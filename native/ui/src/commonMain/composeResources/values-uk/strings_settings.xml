@@ -369,7 +369,12 @@
     <string name="intro_sources_label">Вибір стрічок для головної</string>
     <string name="settings_crash_title">Звіти про збої</string>
     <string name="settings_crash_none">Збережених звітів про збої немає</string>
-    <string name="settings_image_cache_size">%1$s на цьому пристрої. Зображення, старші за %2$d днів, видаляються самі.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s на цьому пристрої. Зображення, старші за %2$d день, видаляються самі.</item>
+        <item quantity="few">%1$s на цьому пристрої. Зображення, старші за %2$d дні, видаляються самі.</item>
+        <item quantity="many">%1$s на цьому пристрої. Зображення, старші за %2$d днів, видаляються самі.</item>
+        <item quantity="other">%1$s на цьому пристрої. Зображення, старші за %2$d дня, видаляються самі.</item>
+    </plurals>
     <string name="settings_move_up">Перемістити вгору</string>
     <string name="settings_move_down">Перемістити вниз</string>
     <string name="intro_device_footnote">Звіти про збої вимкнені, доки ви не додасте власний токен GitHub у налаштуваннях.</string>
@@ -452,7 +457,24 @@
     <string name="settings_sync_conflict_merge">Об’єднати й синхронізувати</string>
     <string name="settings_sync_conflict_overwrite">Перезаписати сервер</string>
     <string name="settings_sync_activity">Нещодавня активність синхронізації</string>
-    <string name="settings_sync_summary_counts">%1$d підписок · %2$d груп · %3$d збережених · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d підписка</item>
+        <item quantity="few">%1$d підписки</item>
+        <item quantity="many">%1$d підписок</item>
+        <item quantity="other">%1$d підписки</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d група</item>
+        <item quantity="few">%1$d групи</item>
+        <item quantity="many">%1$d груп</item>
+        <item quantity="other">%1$d групи</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d збережений</item>
+        <item quantity="few">%1$d збережені</item>
+        <item quantity="many">%1$d збережених</item>
+        <item quantity="other">%1$d збереженого</item>
+    </plurals>
     <string name="settings_sync_failed_short">Помилка синхронізації: %1$s</string>
     <string name="settings_sync_auto_on">Автосинхронізація увімк.</string>
     <string name="settings_design_preview_author">Дизайн XTA</string>

@@ -119,8 +119,12 @@
     <string name="import_starter_intro">粘贴公开入门包链接。其中的名单会变成本机关注，不会写入 Bluesky。</string>
     <string name="invalid_starter">这不是 Bluesky 入门包链接</string>
     <string name="import_action">导入</string>
-    <string name="imported_so_far">已导入 %1$s 名用户</string>
-    <string name="import_finished">%1$s 个用户已导入完成</string>
+    <plurals name="imported_so_far">
+        <item quantity="other">已导入 %1$d 名用户</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="other">%1$d 个用户已导入完成</item>
+    </plurals>
     <string name="unable_to_import">无法导入</string>
     <string name="settings_intro">无需配置即可阅读 — 公共 AppView 已填好。只有自建时才改。不需要登录 Bluesky。</string>
     <string name="instance">AppView</string>

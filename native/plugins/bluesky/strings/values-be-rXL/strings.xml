@@ -119,8 +119,18 @@
     <string name="import_starter_intro">Ustaŭcie publičnuju spasyłku na startovy pak. Jaho spis stanie lakalnymi padpiskami — u Bluesky ničoha nie zapisvajecca.</string>
     <string name="invalid_starter">Heta nie spasyłka na startovy pak Bluesky</string>
     <string name="import_action">Impartavać</string>
-    <string name="imported_so_far">Impartavana %1$s akaŭntaŭ na dadzieny momant</string>
-    <string name="import_finished">Zavieršana praca z akaŭntami %1$s</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">Pakul impartavany %1$d akaŭnt</item>
+        <item quantity="few">Pakul impartavany %1$d akaŭnty</item>
+        <item quantity="many">Pakul impartavana %1$d akaŭntaŭ</item>
+        <item quantity="other">Pakul impartavana %1$d akaŭnta</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Hatova, impartavany %1$d akaŭnt</item>
+        <item quantity="few">Hatova, impartavany %1$d akaŭnty</item>
+        <item quantity="many">Hatova, impartavana %1$d akaŭntaŭ</item>
+        <item quantity="other">Hatova, impartavana %1$d akaŭnta</item>
+    </plurals>
     <string name="unable_to_import">Nie atrymoŭvajecca impartavać</string>
     <string name="settings_intro">Čytannie pracuje biez nalady — publičny AppView užo zapoŭnieny. Zmianiajcie tolki kali majecie ŭlasny. Uvachod u Bluesky nie patrebny.</string>
     <string name="instance">AppView</string>

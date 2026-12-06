@@ -25,7 +25,10 @@
     <string name="translation_examples_note">Det du oversetter, sendes til serveren du velger. Du kan også kjøre LibreTranslate på din egen datamaskin eller server.</string>
     <string name="translation_test">Test</string>
     <string name="translation_testing">Tester …</string>
-    <string name="translation_test_ok">Serveren svarer: %1$d språk</string>
+    <plurals name="translation_test_ok">
+        <item quantity="one">Serveren svarer: %1$d språk</item>
+        <item quantity="other">Serveren svarer: %1$d språk</item>
+    </plurals>
     <string name="translation_unreachable">Serveren svarte ikke. Sjekk adressen og tilkoblingen.</string>
     <string name="translation_refused">Serveren avviste. Den trenger kanskje en API-nøkkel, eller nøkkelen er feil.</string>
     <string name="translation_rate_limited">For mange oversettelser akkurat nå. Prøv igjen senere.</string>

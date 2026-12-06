@@ -23,7 +23,14 @@
     <string name="plugin_not_started">ثُبّتت، لكن تعذّر تشغيلها.</string>
     <string name="plugin_not_running">هذه الإضافة لا تعمل. يثبّتها متجر الإضافات.</string>
     <string name="plugin_storage_empty">لم يُخزَّن أي شيء بعد</string>
-    <string name="plugin_storage_used">%1$d عنصر · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="zero">لا عناصر · %2$s</item>
+        <item quantity="one">عنصر واحد · %2$s</item>
+        <item quantity="two">عنصران · %2$s</item>
+        <item quantity="few">%1$d عناصر · %2$s</item>
+        <item quantity="many">%1$d عنصرًا · %2$s</item>
+        <item quantity="other">%1$d عنصر · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">لم تعد هذه الإضافة معروضة.</string>
     <string name="plugin_failed_newer_plugin">لم يعد هذا الإصدار يعمل مع هذا التطبيق. سيعمل تحديثه.</string>
     <string name="plugin_failed_download">فشل التنزيل (%1$d). حاول مجددًا.</string>
@@ -65,5 +72,4 @@
     <string name="plugin_store_no_results">لا نتائج</string>
     <string name="plugin_open_client">فتح %1$s</string>
     <string name="plugin_installed_count">مثبَّتة · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d عنصر · %2$s</string>
 </resources>

@@ -302,7 +302,10 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">यह गाना अभी नहीं चल सकता</string>
     <string name="import_follows">Threads से फ़ॉलो आयात करें</string>
-    <string name="imported_follows">%1$d खाते आयात किए गए</string>
+    <plurals name="imported_follows">
+        <item quantity="one">%1$d खाता आयात किया गया</item>
+        <item quantity="other">%1$d खाते आयात किए गए</item>
+    </plurals>
     <string name="imported_follows_none">आयात करने के लिए कोई नए खाते नहीं</string>
     <string name="max_posts_per_account">प्रति खाता अधिकतम पोस्ट</string>
     <string name="max_posts_per_account_description">किसी एक खाते को होम टाइमलाइन भरने से रोकें।</string>
@@ -330,7 +333,10 @@
     <string name="retry_all">सभी पुनः प्रयास करें</string>
     <string name="search_replies_hint">जवाब खोजें</string>
     <string name="copy_handles">हैंडल कॉपी करें</string>
-    <string name="handles_copied">%1$d हैंडल कॉपी किए गए</string>
+    <plurals name="handles_copied">
+        <item quantity="one">%1$d हैंडल कॉपी किया गया</item>
+        <item quantity="other">%1$d हैंडल कॉपी किए गए</item>
+    </plurals>
     <string name="clear_cache">कैश डेटा साफ़ करें</string>
     <string name="clear_cache_description">कैश किए गए Threads फ़ीड साफ़ करता है ताकि अगली बार ताज़ा पोस्ट लोड हों। फ़ॉलो, लाइक, विषय, नोट्स और आपका सत्र सुरक्षित रहते हैं।</string>
     <string name="cache_cleared">Threads कैश साफ़ किया गया</string>

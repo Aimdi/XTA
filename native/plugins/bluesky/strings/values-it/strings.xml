@@ -119,8 +119,16 @@
     <string name="import_starter_intro">Incolla l’URL di uno starter pack pubblico. La sua lista diventa follow locali — non viene scritto nulla su Bluesky.</string>
     <string name="invalid_starter">Questo non è un URL di starter pack Bluesky</string>
     <string name="import_action">Importa</string>
-    <string name="imported_so_far">%1$s utenti importati finora</string>
-    <string name="import_finished">Finito con %1$s utenti</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">%1$d utente importato finora</item>
+        <item quantity="many">%1$d di utenti importati finora</item>
+        <item quantity="other">%1$d utenti importati finora</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Finito con %1$d utente</item>
+        <item quantity="many">Finito con %1$d di utenti</item>
+        <item quantity="other">Finito con %1$d utenti</item>
+    </plurals>
     <string name="unable_to_import">Impossibile importare</string>
     <string name="settings_intro">La lettura funziona senza setup — l’AppView pubblico è già compilato. Cambialo solo se ne hai uno tuo. Non serve un account Bluesky.</string>
     <string name="instance">AppView</string>

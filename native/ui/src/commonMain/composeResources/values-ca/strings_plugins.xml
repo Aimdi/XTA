@@ -23,7 +23,11 @@
     <string name="plugin_not_started">S'ha instal·lat, però no s'ha pogut iniciar.</string>
     <string name="plugin_not_running">Aquest connector no s'està executant. La botiga de connectors l'instal·la.</string>
     <string name="plugin_storage_empty">Encara no hi ha res desat</string>
-    <string name="plugin_storage_used">%1$d elements · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d element · %2$s</item>
+        <item quantity="many">%1$d d'elements · %2$s</item>
+        <item quantity="other">%1$d elements · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Aquest connector ja no s'ofereix.</string>
     <string name="plugin_failed_newer_plugin">Aquesta versió ja no funciona amb aquesta aplicació. La seva actualització sí que ho farà.</string>
     <string name="plugin_failed_download">La baixada ha fallat (%1$d). Torna-ho a provar.</string>
@@ -61,5 +65,4 @@
     <string name="plugin_store_no_results">Sense resultats</string>
     <string name="plugin_open_client">Obre %1$s</string>
     <string name="plugin_installed_count">Instal·lats · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d element · %2$s</string>
 </resources>

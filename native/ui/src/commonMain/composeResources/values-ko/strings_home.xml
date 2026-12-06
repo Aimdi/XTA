@@ -84,7 +84,9 @@
     <string name="home_sort_filter_on">정렬 및 필터, 변경됨</string>
     <string name="home_sort_reset">초기화</string>
     <string name="home_switch_account">계정 전환</string>
-    <string name="home_unread_count">읽지 않음 %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="other">읽지 않음 %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">모두 읽음으로 표시</string>
     <string name="home_deck_width_same">다른 열과 같게</string>
     <string name="home_deck_show_unread">읽지 않은 수 표시</string>
@@ -103,6 +105,8 @@
     <string name="home_deck_scroll_top_all">모든 열 맨 위로</string>
     <string name="home_deck_auto_refresh">자동 새로고침</string>
     <string name="home_deck_auto_refresh_off">꺼짐</string>
-    <string name="home_deck_auto_refresh_minutes">%1$d분마다</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="other">%1$d분마다</item>
+    </plurals>
     <string name="home_deck_clear_all">모든 열 지우기</string>
 </resources>

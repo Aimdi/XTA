@@ -25,7 +25,14 @@
     <string name="translation_examples_note">يُرسَل ما تترجمه إلى الخادم الذي تختاره. ويمكنك أيضًا تشغيل LibreTranslate على حاسوبك أو خادمك.</string>
     <string name="translation_test">اختبار</string>
     <string name="translation_testing">جارٍ الاختبار…</string>
-    <string name="translation_test_ok">الخادم يستجيب: %1$d لغة</string>
+    <plurals name="translation_test_ok">
+        <item quantity="zero">الخادم يستجيب: %1$d لغة</item>
+        <item quantity="one">الخادم يستجيب: لغة واحدة</item>
+        <item quantity="two">الخادم يستجيب: لغتان</item>
+        <item quantity="few">الخادم يستجيب: %1$d لغات</item>
+        <item quantity="many">الخادم يستجيب: %1$d لغةً</item>
+        <item quantity="other">الخادم يستجيب: %1$d لغة</item>
+    </plurals>
     <string name="translation_unreachable">لم يستجب الخادم. تحقّق من العنوان ومن اتصالك.</string>
     <string name="translation_refused">رفض الخادم الطلب. قد يحتاج إلى مفتاح API، أو أن المفتاح غير صحيح.</string>
     <string name="translation_rate_limited">ترجمات كثيرة في الوقت الحالي. حاول لاحقًا.</string>

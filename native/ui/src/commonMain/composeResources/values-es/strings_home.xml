@@ -85,7 +85,11 @@
     <string name="home_sort_filter_on">Ordenar y filtrar, cambiado</string>
     <string name="home_sort_reset">Restablecer</string>
     <string name="home_switch_account">Cambiar de cuenta</string>
-    <string name="home_unread_count">Sin leer: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Sin leer: %1$d</item>
+        <item quantity="many">Sin leer: %1$d</item>
+        <item quantity="other">Sin leer: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Marcar todo como leído</string>
     <string name="home_deck_width_same">Igual que las demás columnas</string>
     <string name="home_deck_show_unread">Mostrar el número de no leídos</string>
@@ -104,6 +108,10 @@
     <string name="home_deck_scroll_top_all">Subir todas al inicio</string>
     <string name="home_deck_auto_refresh">Actualización automática</string>
     <string name="home_deck_auto_refresh_off">Desactivada</string>
-    <string name="home_deck_auto_refresh_minutes">Cada %1$d min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Cada %1$d min</item>
+        <item quantity="many">Cada %1$d min</item>
+        <item quantity="other">Cada %1$d min</item>
+    </plurals>
     <string name="home_deck_clear_all">Borrar todas las columnas</string>
 </resources>

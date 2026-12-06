@@ -302,7 +302,10 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Denne sangen kan ikke spilles av nå</string>
     <string name="import_follows">Importer fulgte fra Threads</string>
-    <string name="imported_follows">Importerte %1$d kontoer</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Importerte %1$d konto</item>
+        <item quantity="other">Importerte %1$d kontoer</item>
+    </plurals>
     <string name="imported_follows_none">Ingen nye kontoer å importere</string>
     <string name="max_posts_per_account">Maks innlegg per konto</string>
     <string name="max_posts_per_account_description">Hindre at én konto dominerer Hjem-tidslinjen.</string>
@@ -330,7 +333,10 @@
     <string name="retry_all">Prøv alle på nytt</string>
     <string name="search_replies_hint">Søk i svar</string>
     <string name="copy_handles">Kopier brukernavn</string>
-    <string name="handles_copied">Kopierte %1$d brukernavn</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Kopierte %1$d brukernavn</item>
+        <item quantity="other">Kopierte %1$d brukernavn</item>
+    </plurals>
     <string name="clear_cache">Tøm hurtigbuffer</string>
     <string name="clear_cache_description">Tømmer hurtigbufrede Threads-strømmer slik at neste oppdatering henter ferske innlegg. Fulgte, likerklikk, emner, notater og økten beholdes.</string>
     <string name="cache_cleared">Threads-hurtigbuffer tømt</string>

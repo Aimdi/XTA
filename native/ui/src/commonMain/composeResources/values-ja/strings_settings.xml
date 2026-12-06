@@ -369,7 +369,9 @@
     <string name="intro_sources_label">ホームに表示するタイムラインを選ぶ</string>
     <string name="settings_crash_title">クラッシュレポート</string>
     <string name="settings_crash_none">保存されたクラッシュレポートはありません</string>
-    <string name="settings_image_cache_size">この端末で %1$s。%2$d 日より古い画像は自動的に削除されます。</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="other">この端末で %1$s。%2$d 日より古い画像は自動的に削除されます。</item>
+    </plurals>
     <string name="settings_move_up">上へ移動</string>
     <string name="settings_move_down">下へ移動</string>
     <string name="intro_device_footnote">クラッシュレポートは、設定で自分の GitHub トークンを追加するまでオフのままです。</string>
@@ -446,7 +448,15 @@
     <string name="settings_sync_conflict_merge">マージして同期</string>
     <string name="settings_sync_conflict_overwrite">サーバーを上書き</string>
     <string name="settings_sync_activity">最近の同期アクティビティ</string>
-    <string name="settings_sync_summary_counts">フォロー %1$d · グループ %2$d · 保存済み %3$d · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="other">フォロー %1$d</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="other">グループ %1$d</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="other">保存済み %1$d</item>
+    </plurals>
     <string name="settings_sync_failed_short">同期に失敗しました: %1$s</string>
     <string name="settings_sync_auto_on">自動同期オン</string>
     <string name="settings_design_preview_author">XTA デザイン</string>

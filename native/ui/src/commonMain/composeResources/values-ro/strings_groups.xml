@@ -24,7 +24,11 @@
     <string name="groups_combine_clear">Șterge</string>
     <string name="groups_combine_hint">Țineți apăsat un grup pentru a-l citi împreună cu acesta</string>
     <string name="groups_combine_hint_desktop">Faceți clic dreapta pe un grup pentru a-l citi împreună cu acesta</string>
-    <string name="groups_combined_count">Se mai citesc %1$d împreună</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">Se mai citește %1$d împreună</item>
+        <item quantity="few">Se mai citesc %1$d împreună</item>
+        <item quantity="other">Se mai citesc %1$d împreună</item>
+    </plurals>
     <string name="groups_compact">Compact</string>
     <string name="groups_content_default">Implicit</string>
     <string name="groups_content_filter">Filtru de conținut</string>
@@ -58,7 +62,11 @@
     <string name="groups_filters">Filtre</string>
     <string name="groups_find_broken">Caută abonamente nefuncționale</string>
     <string name="groups_finish">Terminați</string>
-    <string name="groups_finished_with">Finalizat cu %1$s utilizatori</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Finalizat cu %1$d utilizator</item>
+        <item quantity="few">Finalizat cu %1$d utilizatori</item>
+        <item quantity="other">Finalizat cu %1$d de utilizatori</item>
+    </plurals>
     <string name="groups_fold_hide_again">Ascunde din nou</string>
     <string name="groups_fold_matched">Potrivire: %1$s</string>
     <string name="groups_groups">Grupuri</string>
@@ -76,7 +84,11 @@
     <string name="groups_import_note">Rețineți că metoda pe care XTA o folosește pentru a importa abonamente este puternic limitată de X, deci poate eșua dacă aveți multe conturi urmărite.</string>
     <string name="groups_import_sort">Sortează abonamentele noi în grupuri</string>
     <string name="groups_import_subscriptions">Importați abonamente</string>
-    <string name="groups_imported_so_far">%1$s utilizatori importați până acum</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">%1$d utilizator importat până acum</item>
+        <item quantity="few">%1$d utilizatori importați până acum</item>
+        <item quantity="other">%1$d de utilizatori importați până acum</item>
+    </plurals>
     <string name="groups_in_following">Include în Urmăresc și Pentru tine</string>
     <string name="groups_include_replies">Includeți răspunsuri</string>
     <string name="groups_include_reposts">Includeți repostări</string>
@@ -123,7 +135,11 @@
     <string name="groups_pack_export">Exportă pachetul</string>
     <string name="groups_pack_exported">Pachetul de abonamente e gata de partajat</string>
     <string name="groups_pack_import">Importă un pachet</string>
-    <string name="groups_pack_imported">„%1$s” importat (membri: %2$d)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">„%1$s” importat (membri: %2$d)</item>
+        <item quantity="few">„%1$s” importat (membri: %2$d)</item>
+        <item quantity="other">„%1$s” importat (membri: %2$d)</item>
+    </plurals>
     <string name="groups_pack_invalid">Fișierul nu este un pachet de abonamente valid</string>
     <string name="groups_pick_color">Alegeți o culoare!</string>
     <string name="groups_pin">Fixează</string>

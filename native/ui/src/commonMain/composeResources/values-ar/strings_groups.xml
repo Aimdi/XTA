@@ -24,7 +24,14 @@
     <string name="groups_combine_clear">مسح</string>
     <string name="groups_combine_hint">اضغط مطولًا على مجموعة لقراءتها مع هذه المجموعة</string>
     <string name="groups_combine_hint_desktop">انقر بزر الفأرة الأيمن على مجموعة لقراءتها مع هذه المجموعة</string>
-    <string name="groups_combined_count">تُقرأ %1$d أخرى معها</string>
+    <plurals name="groups_combined_count">
+        <item quantity="zero">لا تُقرأ مجموعات أخرى معها</item>
+        <item quantity="one">تُقرأ مجموعة أخرى معها</item>
+        <item quantity="two">تُقرأ مجموعتان أخريان معها</item>
+        <item quantity="few">تُقرأ %1$d مجموعات أخرى معها</item>
+        <item quantity="many">تُقرأ %1$d مجموعةً أخرى معها</item>
+        <item quantity="other">تُقرأ %1$d مجموعة أخرى معها</item>
+    </plurals>
     <string name="groups_compact">مضغوط</string>
     <string name="groups_content_default">افتراضي</string>
     <string name="groups_content_filter">تصفية المحتوى</string>
@@ -58,7 +65,14 @@
     <string name="groups_filters">المرشحات</string>
     <string name="groups_find_broken">البحث عن الاشتراكات المعطوبة</string>
     <string name="groups_finish">انهاء</string>
-    <string name="groups_finished_with">تم الانتهاء بـ%1$s مستخدم</string>
+    <plurals name="groups_finished_with">
+        <item quantity="zero">تم الانتهاء بـ%1$d مستخدم</item>
+        <item quantity="one">تم الانتهاء بمستخدم واحد</item>
+        <item quantity="two">تم الانتهاء بمستخدمَين</item>
+        <item quantity="few">تم الانتهاء بـ%1$d مستخدمين</item>
+        <item quantity="many">تم الانتهاء بـ%1$d مستخدمًا</item>
+        <item quantity="other">تم الانتهاء بـ%1$d مستخدم</item>
+    </plurals>
     <string name="groups_fold_hide_again">إخفاء مجددًا</string>
     <string name="groups_fold_matched">مطابقة: %1$s</string>
     <string name="groups_groups">المجموعات</string>
@@ -76,7 +90,14 @@
     <string name="groups_import_note">يرجى ملاحظة أن الطريقة التي يستخدمها XTA لاستيراد الاشتراكات محدودة بشكل كبير من قبل Twitter ، لذلك قد يفشل هذا إذا كان لديك الكثير من الحسابات المتابعة.</string>
     <string name="groups_import_sort">فرز الاشتراكات الجديدة في مجموعات</string>
     <string name="groups_import_subscriptions">استيراد الاشتراكات</string>
-    <string name="groups_imported_so_far">%1$s المستخدمين المستوردون حتى الآن</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="zero">لم يُستورد أي مستخدم حتى الآن</item>
+        <item quantity="one">استُورد مستخدم واحد حتى الآن</item>
+        <item quantity="two">استُورد مستخدمان حتى الآن</item>
+        <item quantity="few">استُورد %1$d مستخدمين حتى الآن</item>
+        <item quantity="many">استُورد %1$d مستخدمًا حتى الآن</item>
+        <item quantity="other">استُورد %1$d مستخدم حتى الآن</item>
+    </plurals>
     <string name="groups_in_following">تضمين في المتابَعون ولك</string>
     <string name="groups_include_replies">تضمين الردود</string>
     <string name="groups_include_reposts">تضمين إعادات التغاريد</string>
@@ -123,7 +144,14 @@
     <string name="groups_pack_export">تصدير الحزمة</string>
     <string name="groups_pack_exported">حزمة الاشتراكات جاهزة للمشاركة</string>
     <string name="groups_pack_import">استيراد حزمة</string>
-    <string name="groups_pack_imported">تم استيراد «%1$s» (الأعضاء: %2$d)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="zero">تم استيراد «%1$s» (الأعضاء: %2$d)</item>
+        <item quantity="one">تم استيراد «%1$s» (الأعضاء: %2$d)</item>
+        <item quantity="two">تم استيراد «%1$s» (الأعضاء: %2$d)</item>
+        <item quantity="few">تم استيراد «%1$s» (الأعضاء: %2$d)</item>
+        <item quantity="many">تم استيراد «%1$s» (الأعضاء: %2$d)</item>
+        <item quantity="other">تم استيراد «%1$s» (الأعضاء: %2$d)</item>
+    </plurals>
     <string name="groups_pack_invalid">هذا الملف ليس حزمة اشتراكات صالحة</string>
     <string name="groups_pick_color">اختر لون!</string>
     <string name="groups_pin">تثبيت</string>

@@ -278,7 +278,7 @@ internal fun TestConnection(app: BooruApp) {
 }
 
 private suspend fun testMessage(app: BooruApp, language: String): String = try {
-    Strings.test_ok.get(language, app.client.latest(limit = 1).posts.size)
+    app.client.latest(limit = 1).posts.size.let { sampled -> Strings.test_ok.get(sampled, language, sampled) }
 } catch (error: kotlin.coroutines.cancellation.CancellationException) {
     throw error
 } catch (error: Exception) {

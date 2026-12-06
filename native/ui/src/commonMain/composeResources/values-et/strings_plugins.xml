@@ -23,7 +23,10 @@
     <string name="plugin_not_started">Installitud, kuid seda ei õnnestunud käivitada.</string>
     <string name="plugin_not_running">See plugin ei tööta. Pluginapood installib selle.</string>
     <string name="plugin_storage_empty">Midagi pole veel salvestatud</string>
-    <string name="plugin_storage_used">%1$d üksust · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d üksus · %2$s</item>
+        <item quantity="other">%1$d üksust · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Seda pluginat enam ei pakuta.</string>
     <string name="plugin_failed_newer_plugin">See versioon ei tööta enam selle rakendusega. Selle uuendus töötab.</string>
     <string name="plugin_failed_download">Allalaadimine ebaõnnestus (%1$d). Proovi uuesti.</string>
@@ -61,5 +64,4 @@
     <string name="plugin_store_no_results">Tulemusi pole</string>
     <string name="plugin_open_client">Ava %1$s</string>
     <string name="plugin_installed_count">Installitud · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d üksus · %2$s</string>
 </resources>

@@ -302,7 +302,10 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Ĉi tiu kanto nun ne ludeblas</string>
     <string name="import_follows">Importi sekvatojn el Threads</string>
-    <string name="imported_follows">Importis %1$d kontojn</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Importis %1$d konton</item>
+        <item quantity="other">Importis %1$d kontojn</item>
+    </plurals>
     <string name="imported_follows_none">Neniuj novaj kontoj por importi</string>
     <string name="max_posts_per_account">Maks. afiŝoj por konto</string>
     <string name="max_posts_per_account_description">Malhelpas, ke unu konto plenigu la ĉefan fluon.</string>
@@ -330,7 +333,10 @@
     <string name="retry_all">Reprovi ĉion</string>
     <string name="search_replies_hint">Serĉi en respondoj</string>
     <string name="copy_handles">Kopii nomojn</string>
-    <string name="handles_copied">Kopiis %1$d nomojn</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Kopiis %1$d nomon</item>
+        <item quantity="other">Kopiis %1$d nomojn</item>
+    </plurals>
     <string name="clear_cache">Malplenigi kaŝmemoron</string>
     <string name="clear_cache_description">Forigas kaŝmemoritajn fluojn de Threads por ke la sekva refreŝigo ŝargu freŝajn afiŝojn. Sekvatoj, ŝatoj, temoj, notoj kaj via seanco restas netuŝitaj.</string>
     <string name="cache_cleared">Kaŝmemoro de Threads malplenigita</string>

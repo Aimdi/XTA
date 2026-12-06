@@ -23,7 +23,12 @@
     <string name="plugin_not_started">Усталяваны, але не запусціўся.</string>
     <string name="plugin_not_running">Гэты плагін не працуе. Яго ўсталёўвае крама плагінаў.</string>
     <string name="plugin_storage_empty">Пакуль нічога не захавана</string>
-    <string name="plugin_storage_used">Элементаў: %1$d · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d элемент · %2$s</item>
+        <item quantity="few">%1$d элементы · %2$s</item>
+        <item quantity="many">%1$d элементаў · %2$s</item>
+        <item quantity="other">%1$d элемента · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Гэты плагін больш не прапануецца.</string>
     <string name="plugin_failed_newer_plugin">Гэтая версія больш не працуе з гэтай праграмай. Яе абнаўленне будзе працаваць.</string>
     <string name="plugin_failed_download">Не ўдалося спампаваць (%1$d). Паспрабуйце яшчэ раз.</string>
@@ -63,5 +68,4 @@
     <string name="plugin_store_no_results">Нічога не знойдзена</string>
     <string name="plugin_open_client">Адкрыць %1$s</string>
     <string name="plugin_installed_count">Усталяваныя · %1$d</string>
-    <string name="plugin_storage_used_one">Элементаў: %1$d · %2$s</string>
 </resources>

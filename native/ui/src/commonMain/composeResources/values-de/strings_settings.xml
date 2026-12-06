@@ -369,7 +369,10 @@
     <string name="intro_sources_label">Timelines für Start auswählen</string>
     <string name="settings_crash_title">Absturzberichte</string>
     <string name="settings_crash_none">Kein Absturzbericht gespeichert</string>
-    <string name="settings_image_cache_size">%1$s auf diesem Gerät. Bilder, die älter als %2$d Tage sind, werden automatisch entfernt.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s auf diesem Gerät. Bilder, die älter als %2$d Tag sind, werden automatisch entfernt.</item>
+        <item quantity="other">%1$s auf diesem Gerät. Bilder, die älter als %2$d Tage sind, werden automatisch entfernt.</item>
+    </plurals>
     <string name="settings_move_up">Nach oben</string>
     <string name="settings_move_down">Nach unten</string>
     <string name="intro_device_footnote">Absturzberichte bleiben aus, bis du in den Einstellungen dein eigenes GitHub-Token einträgst.</string>
@@ -448,7 +451,18 @@
     <string name="settings_sync_conflict_merge">Zusammenführen &amp; sync</string>
     <string name="settings_sync_conflict_overwrite">Server überschreiben</string>
     <string name="settings_sync_activity">Letzte Sync-Aktivität</string>
-    <string name="settings_sync_summary_counts">%1$d Abos · %2$d Gruppen · %3$d gespeichert · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d Abo</item>
+        <item quantity="other">%1$d Abos</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d Gruppe</item>
+        <item quantity="other">%1$d Gruppen</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d gespeichert</item>
+        <item quantity="other">%1$d gespeichert</item>
+    </plurals>
     <string name="settings_sync_failed_short">Sync fehlgeschlagen: %1$s</string>
     <string name="settings_sync_auto_on">Auto-Sync an</string>
     <string name="settings_design_preview_author">XTA-Design</string>

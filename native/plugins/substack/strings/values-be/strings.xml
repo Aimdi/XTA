@@ -165,5 +165,10 @@
     <string name="turned_away">Праверка Substack на ботаў не прапусціла гэта злучэнне. Адкрыйце ў браўзеры або паспрабуйце пазней.</string>
     <string name="image_view">Глядзець на ўвесь экран</string>
     <string name="feed_subscriptions">Падпіскі</string>
-    <string name="unread_count">Непрачытаныя: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Непрачытаныя: %1$d</item>
+        <item quantity="few">Непрачытаныя: %1$d</item>
+        <item quantity="many">Непрачытаныя: %1$d</item>
+        <item quantity="other">Непрачытаныя: %1$d</item>
+    </plurals>
 </resources>

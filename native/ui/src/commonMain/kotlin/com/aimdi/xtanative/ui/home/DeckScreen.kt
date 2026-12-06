@@ -188,6 +188,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** How many frames Add column's field waits to be laid out before it takes the keys. */
@@ -909,7 +910,7 @@ private fun WidthMenu(
                 val label = if (minutes == 0) {
                     stringResource(Res.string.home_deck_auto_refresh_off)
                 } else {
-                    stringResource(Res.string.home_deck_auto_refresh_minutes, minutes)
+                    pluralStringResource(Res.plurals.home_deck_auto_refresh_minutes, minutes, minutes)
                 }
                 DropdownMenuItem(
                     text = { Text(label) },

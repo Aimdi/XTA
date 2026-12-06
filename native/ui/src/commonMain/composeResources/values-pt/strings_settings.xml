@@ -369,7 +369,11 @@
     <string name="intro_sources_label">Escolher cronologias para o Início</string>
     <string name="settings_crash_title">Relatórios de falhas</string>
     <string name="settings_crash_none">Nenhum relatório de falhas guardado</string>
-    <string name="settings_image_cache_size">%1$s neste dispositivo. As imagens com mais de %2$d dias são removidas automaticamente.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s neste dispositivo. As imagens com mais de %2$d dia são removidas automaticamente.</item>
+        <item quantity="many">%1$s neste dispositivo. As imagens com mais de %2$d de dias são removidas automaticamente.</item>
+        <item quantity="other">%1$s neste dispositivo. As imagens com mais de %2$d dias são removidas automaticamente.</item>
+    </plurals>
     <string name="settings_move_up">Mover para cima</string>
     <string name="settings_move_down">Mover para baixo</string>
     <string name="intro_device_footnote">Os relatórios de falhas ficam desligados até adicionares o teu próprio token do GitHub nas definições.</string>
@@ -450,7 +454,21 @@
     <string name="settings_sync_conflict_merge">Combinar e sincronizar</string>
     <string name="settings_sync_conflict_overwrite">Substituir servidor</string>
     <string name="settings_sync_activity">Atividade de sincronização recente</string>
-    <string name="settings_sync_summary_counts">%1$d seguidos · %2$d grupos · %3$d guardados · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d seguido</item>
+        <item quantity="many">%1$d de seguidos</item>
+        <item quantity="other">%1$d seguidos</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d grupo</item>
+        <item quantity="many">%1$d de grupos</item>
+        <item quantity="other">%1$d grupos</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d guardado</item>
+        <item quantity="many">%1$d guardados</item>
+        <item quantity="other">%1$d guardados</item>
+    </plurals>
     <string name="settings_sync_failed_short">Falha na sincronização: %1$s</string>
     <string name="settings_sync_auto_on">Sincronização automática ativa</string>
     <string name="settings_design_preview_author">Design XTA</string>

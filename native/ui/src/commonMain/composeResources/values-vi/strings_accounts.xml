@@ -18,9 +18,18 @@
     <string name="account_requests_only">Ẩn khỏi bảng tin · dùng cho yêu cầu</string>
     <string name="home_notice_locked">%1$s có vẻ bị khóa trên X — hãy kiểm tra trên X hoặc chờ</string>
     <string name="account_recheck_pending">Đang chờ kiểm tra lại — thử lại để kiểm tra ngay</string>
-    <string name="account_summary_pool">%1$d tài khoản · %2$d ổn định</string>
-    <string name="account_summary_attention">%1$d cần chú ý</string>
-    <string name="account_summary_rate_limited">%1$d bị giới hạn</string>
+    <plurals name="account_summary_accounts">
+        <item quantity="other">%1$d tài khoản</item>
+    </plurals>
+    <plurals name="account_summary_healthy">
+        <item quantity="other">%1$d ổn định</item>
+    </plurals>
+    <plurals name="account_summary_attention">
+        <item quantity="other">%1$d cần chú ý</item>
+    </plurals>
+    <plurals name="account_summary_rate_limited">
+        <item quantity="other">%1$d bị giới hạn</item>
+    </plurals>
     <string name="account_retry_all">Thử lại tất cả</string>
     <string name="account_resign_in">Đăng nhập lại</string>
     <string name="account_filter_all">Tất cả</string>

@@ -159,5 +159,9 @@
     <string name="turned_away">La vérification anti-robots de Substack a refusé cette connexion. Ouvrez-le dans votre navigateur ou réessayez plus tard.</string>
     <string name="image_view">Afficher en plein écran</string>
     <string name="feed_subscriptions">Abonnements</string>
-    <string name="unread_count">Non lus : %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Non lus : %1$d</item>
+        <item quantity="many">Non lus : %1$d</item>
+        <item quantity="other">Non lus : %1$d</item>
+    </plurals>
 </resources>

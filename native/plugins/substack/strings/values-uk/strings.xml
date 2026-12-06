@@ -165,5 +165,10 @@
     <string name="turned_away">Перевірка Substack на ботів не пропустила це з\'єднання. Відкрийте в браузері або спробуйте пізніше.</string>
     <string name="image_view">Переглянути на весь екран</string>
     <string name="feed_subscriptions">Підписки</string>
-    <string name="unread_count">Непрочитані: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Непрочитані: %1$d</item>
+        <item quantity="few">Непрочитані: %1$d</item>
+        <item quantity="many">Непрочитані: %1$d</item>
+        <item quantity="other">Непрочитані: %1$d</item>
+    </plurals>
 </resources>

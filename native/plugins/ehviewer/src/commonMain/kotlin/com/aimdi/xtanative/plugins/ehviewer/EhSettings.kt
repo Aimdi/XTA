@@ -156,7 +156,7 @@ private fun TestConnection(app: EhApp) {
                 try {
                     app.ready()
                     val page = app.client.popular()
-                    app.notices.tell(Strings.test_ok.get(language, page.items.size))
+                    app.notices.tell(Strings.test_ok.get(page.items.size, language, page.items.size))
                 } catch (e: CancellationException) {
                     throw e
                 } catch (e: Exception) {

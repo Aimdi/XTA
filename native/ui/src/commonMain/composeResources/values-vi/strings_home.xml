@@ -84,7 +84,9 @@
     <string name="home_sort_filter_on">Sắp xếp và lọc, đã thay đổi</string>
     <string name="home_sort_reset">Đặt lại</string>
     <string name="home_switch_account">Đổi tài khoản</string>
-    <string name="home_unread_count">%1$d chưa đọc</string>
+    <plurals name="home_unread_count">
+        <item quantity="other">%1$d chưa đọc</item>
+    </plurals>
     <string name="home_mark_all_read">Đánh dấu tất cả đã đọc</string>
     <string name="home_deck_width_same">Giống các cột khác</string>
     <string name="home_deck_show_unread">Hiện số chưa đọc</string>
@@ -103,6 +105,8 @@
     <string name="home_deck_scroll_top_all">Cuộn tất cả lên đầu</string>
     <string name="home_deck_auto_refresh">Tự động làm mới</string>
     <string name="home_deck_auto_refresh_off">Tắt</string>
-    <string name="home_deck_auto_refresh_minutes">Mỗi %1$d phút</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="other">Mỗi %1$d phút</item>
+    </plurals>
     <string name="home_deck_clear_all">Xóa tất cả cột</string>
 </resources>

@@ -316,7 +316,12 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Hetuju piesniu zaraz niemahčyma prajhrać</string>
     <string name="import_follows">Impartavać padpiski z Threads</string>
-    <string name="imported_follows">Impartavana akaŭntaŭ: %1$d</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Impartavana akaŭntaŭ: %1$d</item>
+        <item quantity="few">Impartavana akaŭntaŭ: %1$d</item>
+        <item quantity="many">Impartavana akaŭntaŭ: %1$d</item>
+        <item quantity="other">Impartavana akaŭntaŭ: %1$d</item>
+    </plurals>
     <string name="imported_follows_none">Niama novych akaŭntaŭ dlia impartu</string>
     <string name="max_posts_per_account">Maks. dopisaŭ na akaŭnt</string>
     <string name="max_posts_per_account_description">Nie dazvaliaje adnamu akaŭntu zapaŭniać haloŭnuju stužku.</string>
@@ -346,7 +351,12 @@
     <string name="retry_all">Paŭtaryć usie</string>
     <string name="search_replies_hint">Pošuk siarod adkazaŭ</string>
     <string name="copy_handles">Skapiravać imiony</string>
-    <string name="handles_copied">Skapiravana akaŭntaŭ: %1$d</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Skapiravana akaŭntaŭ: %1$d</item>
+        <item quantity="few">Skapiravana akaŭntaŭ: %1$d</item>
+        <item quantity="many">Skapiravana akaŭntaŭ: %1$d</item>
+        <item quantity="other">Skapiravana akaŭntaŭ: %1$d</item>
+    </plurals>
     <string name="clear_cache">Ačyścić keš</string>
     <string name="clear_cache_description">Ačyščaje zakešavanyja stužki Threads, kab nastupnaje abnaŭliennie zahruzila śviežyja dopisy. Padpiski, uppadabanni, temy, natatki i siesija zastanucca niekrnutymi.</string>
     <string name="cache_cleared">Keš Threads ačyščany</string>

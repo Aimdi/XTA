@@ -308,7 +308,11 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Ahora no se puede reproducir esta canción</string>
     <string name="import_follows">Importar seguidos de Threads</string>
-    <string name="imported_follows">Se importaron %1$d cuentas</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Se importó %1$d cuenta</item>
+        <item quantity="many">Se importaron %1$d de cuentas</item>
+        <item quantity="other">Se importaron %1$d cuentas</item>
+    </plurals>
     <string name="imported_follows_none">No hay cuentas nuevas para importar</string>
     <string name="max_posts_per_account">Máximo de publicaciones por cuenta</string>
     <string name="max_posts_per_account_description">Evita que una sola cuenta acapare la cronología de Inicio.</string>
@@ -336,7 +340,11 @@
     <string name="retry_all">Reintentar todo</string>
     <string name="search_replies_hint">Buscar en respuestas</string>
     <string name="copy_handles">Copiar usuarios</string>
-    <string name="handles_copied">Se copiaron %1$d usuarios</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Se copió %1$d usuario</item>
+        <item quantity="many">Se copiaron %1$d de usuarios</item>
+        <item quantity="other">Se copiaron %1$d usuarios</item>
+    </plurals>
     <string name="clear_cache">Borrar caché</string>
     <string name="clear_cache_description">Borra los feeds de Threads en caché para que la próxima actualización cargue publicaciones nuevas. Tus seguidos, me gusta, temas, notas y sesión no se modifican.</string>
     <string name="cache_cleared">Caché de Threads borrada</string>

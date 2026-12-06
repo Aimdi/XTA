@@ -178,7 +178,11 @@
     <string name="tags">Etichete</string>
     <string name="test_connection">Testează conexiunea</string>
     <string name="test_failed">Testul booru a eșuat: %1$s</string>
-    <string name="test_ok">Site-ul a răspuns (eșantion de %1$d)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Site-ul a răspuns (eșantion de %1$d)</item>
+        <item quantity="few">Site-ul a răspuns (eșantion de %1$d)</item>
+        <item quantity="other">Site-ul a răspuns (eșantion de %1$d)</item>
+    </plurals>
     <string name="tile_details">Detalii sub miniaturi</string>
     <string name="tile_details_description">Site-ul, primele etichete și scorul sub fiecare postare din grilă</string>
     <string name="tile_label">Postare: %1$s</string>
@@ -191,7 +195,16 @@
     <string name="updated_on">Actualizat pe %1$s</string>
     <string name="uploaded_by">Încărcat de %1$s</string>
     <string name="video">Videoclip</string>
-    <string name="votes">Voturi pozitive: %1$d, negative: %2$d</string>
+    <plurals name="votes">
+        <item quantity="one">Voturi pozitive: %1$d, %2$s</item>
+        <item quantity="few">Voturi pozitive: %1$d, %2$s</item>
+        <item quantity="other">Voturi pozitive: %1$d, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">negative: %1$d</item>
+        <item quantity="few">negative: %1$d</item>
+        <item quantity="other">negative: %1$d</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Această etichetă nu are pagină wiki</string>
     <string name="settings_title">Setări Booru</string>

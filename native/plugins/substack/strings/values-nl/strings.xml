@@ -159,5 +159,8 @@
     <string name="turned_away">De botcontrole van Substack heeft deze verbinding geweigerd. Open het in je browser of probeer het later opnieuw.</string>
     <string name="image_view">Volledig scherm bekijken</string>
     <string name="feed_subscriptions">Abonnementen</string>
-    <string name="unread_count">%1$d ongelezen</string>
+    <plurals name="unread_count">
+        <item quantity="one">%1$d ongelezen</item>
+        <item quantity="other">%1$d ongelezen</item>
+    </plurals>
 </resources>

@@ -369,7 +369,12 @@
     <string name="intro_sources_label">Wybór osi czasu dla Kart</string>
     <string name="settings_crash_title">Raporty o awariach</string>
     <string name="settings_crash_none">Brak zapisanych raportów o awariach</string>
-    <string name="settings_image_cache_size">%1$s na tym urządzeniu. Obrazy starsze niż %2$d dni są usuwane automatycznie.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s na tym urządzeniu. Obrazy starsze niż %2$d dzień są usuwane automatycznie.</item>
+        <item quantity="few">%1$s na tym urządzeniu. Obrazy starsze niż %2$d dni są usuwane automatycznie.</item>
+        <item quantity="many">%1$s na tym urządzeniu. Obrazy starsze niż %2$d dni są usuwane automatycznie.</item>
+        <item quantity="other">%1$s na tym urządzeniu. Obrazy starsze niż %2$d dnia są usuwane automatycznie.</item>
+    </plurals>
     <string name="settings_move_up">Przesuń w górę</string>
     <string name="settings_move_down">Przesuń w dół</string>
     <string name="intro_device_footnote">Raporty o awariach pozostają wyłączone, dopóki nie dodasz własnego tokena GitHub w ustawieniach.</string>
@@ -452,7 +457,24 @@
     <string name="settings_sync_conflict_merge">Połącz i synchronizuj</string>
     <string name="settings_sync_conflict_overwrite">Nadpisz serwer</string>
     <string name="settings_sync_activity">Ostatnia aktywność synchronizacji</string>
-    <string name="settings_sync_summary_counts">%1$d obserwowanych · %2$d grup · %3$d zapisanych · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d obserwowany</item>
+        <item quantity="few">%1$d obserwowane</item>
+        <item quantity="many">%1$d obserwowanych</item>
+        <item quantity="other">%1$d obserwowanego</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d grupa</item>
+        <item quantity="few">%1$d grupy</item>
+        <item quantity="many">%1$d grup</item>
+        <item quantity="other">%1$d grupy</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d zapisany</item>
+        <item quantity="few">%1$d zapisane</item>
+        <item quantity="many">%1$d zapisanych</item>
+        <item quantity="other">%1$d zapisanego</item>
+    </plurals>
     <string name="settings_sync_failed_short">Błąd synchronizacji: %1$s</string>
     <string name="settings_sync_auto_on">Autosynchronizacja włączona</string>
     <string name="settings_design_preview_author">Wygląd XTA</string>

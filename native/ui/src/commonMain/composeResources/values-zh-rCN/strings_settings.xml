@@ -369,7 +369,9 @@
     <string name="intro_sources_label">为主页选择时间线</string>
     <string name="settings_crash_title">崩溃报告</string>
     <string name="settings_crash_none">没有保留的崩溃报告</string>
-    <string name="settings_image_cache_size">此设备上有 %1$s。超过 %2$d 天的图片会自动删除。</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="other">此设备上有 %1$s。超过 %2$d 天的图片会自动删除。</item>
+    </plurals>
     <string name="settings_move_up">上移</string>
     <string name="settings_move_down">下移</string>
     <string name="intro_device_footnote">崩溃报告保持关闭，直到你在设置中添加自己的 GitHub 令牌。</string>
@@ -446,7 +448,15 @@
     <string name="settings_sync_conflict_merge">合并并同步</string>
     <string name="settings_sync_conflict_overwrite">覆盖服务器</string>
     <string name="settings_sync_activity">最近同步记录</string>
-    <string name="settings_sync_summary_counts">%1$d 关注 · %2$d 分组 · %3$d 收藏 · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="other">%1$d 关注</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="other">%1$d 分组</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="other">%1$d 收藏</item>
+    </plurals>
     <string name="settings_sync_failed_short">同步失败：%1$s</string>
     <string name="settings_sync_auto_on">自动同步已开启</string>
     <string name="settings_design_preview_author">XTA 设计</string>

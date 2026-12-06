@@ -119,8 +119,14 @@
     <string name="import_starter_intro">Itsatsi hasierako pakete publiko baten URLa. Haren zerrenda zure tokiko jarraipenetara kopiatzen da — ez da ezer idazten Blueskyn.</string>
     <string name="invalid_starter">Hori ez da Bluesky hasierako pakete URL bat</string>
     <string name="import_action">Inportatu</string>
-    <string name="imported_so_far">Orain arte inportatutako %1$s erabiltzaileak</string>
-    <string name="import_finished">%1$s erabiltzaileekin amaitu da</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">Orain arte erabiltzaile %1$d inportatu da</item>
+        <item quantity="other">Orain arte %1$d erabiltzaile inportatu dira</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">%1$d erabiltzailerekin amaitu da</item>
+        <item quantity="other">%1$d erabiltzaileekin amaitu da</item>
+    </plurals>
     <string name="unable_to_import">Ezin da inportatu</string>
     <string name="settings_intro">Irakurtzeak funtzionatzen du konfiguraziorik gabe — AppView publikoa dagoeneko beteta dago. Aldatu soilik zeure bat baduzu. Ez da Bluesky saiorik behar.</string>
     <string name="instance">AppView</string>

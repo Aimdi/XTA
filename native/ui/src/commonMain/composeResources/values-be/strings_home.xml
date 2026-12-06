@@ -87,7 +87,12 @@
     <string name="home_sort_filter_on">Сартаванне і фільтры, зменена</string>
     <string name="home_sort_reset">Скінуць</string>
     <string name="home_switch_account">Змяніць уліковы запіс</string>
-    <string name="home_unread_count">Непрачытаныя: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Непрачытаныя: %1$d</item>
+        <item quantity="few">Непрачытаныя: %1$d</item>
+        <item quantity="many">Непрачытаныя: %1$d</item>
+        <item quantity="other">Непрачытаныя: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Пазначыць усё як прачытанае</string>
     <string name="home_deck_width_same">Як у іншых калонак</string>
     <string name="home_deck_show_unread">Паказваць колькасць непрачытанага</string>
@@ -106,6 +111,11 @@
     <string name="home_deck_scroll_top_all">Пракруціць усе ўверх</string>
     <string name="home_deck_auto_refresh">Аўтаабнаўленне</string>
     <string name="home_deck_auto_refresh_off">Выкл.</string>
-    <string name="home_deck_auto_refresh_minutes">Кожныя %1$d хв</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Кожную %1$d хв</item>
+        <item quantity="few">Кожныя %1$d хв</item>
+        <item quantity="many">Кожныя %1$d хв</item>
+        <item quantity="other">Кожныя %1$d хв</item>
+    </plurals>
     <string name="home_deck_clear_all">Ачысціць усе слупкі</string>
 </resources>

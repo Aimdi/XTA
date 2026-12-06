@@ -70,6 +70,7 @@ import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.RetryMessage
 import com.aimdi.xtanative.ui.plugins.ScrollsToTop
 import com.aimdi.xtanative.ui.plugins.networkProblemText
+import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.problemOf
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -129,7 +130,7 @@ private fun Timeline(app: RssApp, timeline: RssTimelineState, frame: PluginFrame
 @Composable
 private fun FilterRow(filter: RssFilter, tag: String?, tags: List<String>, failed: Int, onFilter: (RssFilter) -> Unit, onTag: (String) -> Unit, onRetry: () -> Unit) {
     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (failed > 0) PartialFailureButton(pluginString(Strings.partial_error, failed), onRetry)
+        if (failed > 0) PartialFailureButton(pluginPlural(Strings.partial_error, failed, failed), onRetry)
         PluginFilterChip(pluginString(Strings.all), filter == RssFilter.ALL && tag == null, { onFilter(RssFilter.ALL) })
         PluginFilterChip(pluginString(Strings.unread), filter == RssFilter.UNREAD, { onFilter(RssFilter.UNREAD) })
         tags.forEach { each -> PluginFilterChip(each, tag == each, { onTag(each) }) }

@@ -24,7 +24,12 @@
     <string name="groups_combine_clear">Wyczyść</string>
     <string name="groups_combine_hint">Przytrzymaj grupę, aby czytać ją razem z tą</string>
     <string name="groups_combine_hint_desktop">Kliknij grupę prawym przyciskiem, aby czytać ją razem z tą</string>
-    <string name="groups_combined_count">Czytasz razem jeszcze %1$d</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">Czytasz razem jeszcze %1$d</item>
+        <item quantity="few">Czytasz razem jeszcze %1$d</item>
+        <item quantity="many">Czytasz razem jeszcze %1$d</item>
+        <item quantity="other">Czytasz razem jeszcze %1$d</item>
+    </plurals>
     <string name="groups_compact">Kompaktowy</string>
     <string name="groups_content_default">Domyślnie</string>
     <string name="groups_content_filter">Filtr treści</string>
@@ -58,7 +63,12 @@
     <string name="groups_filters">Filtry</string>
     <string name="groups_find_broken">Znajdź uszkodzone subskrypcje</string>
     <string name="groups_finish">Zakończ</string>
-    <string name="groups_finished_with">Ukończono z %1$s użytkownikami</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Ukończono z %1$d użytkownikiem</item>
+        <item quantity="few">Ukończono z %1$d użytkownikami</item>
+        <item quantity="many">Ukończono z %1$d użytkownikami</item>
+        <item quantity="other">Ukończono z %1$d użytkownika</item>
+    </plurals>
     <string name="groups_fold_hide_again">Ukryj ponownie</string>
     <string name="groups_fold_matched">Dopasowanie: %1$s</string>
     <string name="groups_groups">Grupy</string>
@@ -76,7 +86,12 @@
     <string name="groups_import_note">Pamiętaj, że metoda, której używa XTA do importowania subskrypcji, jest mocno ograniczona przez Twittera, więc może się to nie udać, jeśli masz dużo obserwowanych kont.</string>
     <string name="groups_import_sort">Posortuj nowe subskrypcje do grup</string>
     <string name="groups_import_subscriptions">Importuj subskrypcje</string>
-    <string name="groups_imported_so_far">Do tej pory zaimportowano %1$s użytkowników</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">Do tej pory zaimportowano %1$d użytkownika</item>
+        <item quantity="few">Do tej pory zaimportowano %1$d użytkowników</item>
+        <item quantity="many">Do tej pory zaimportowano %1$d użytkowników</item>
+        <item quantity="other">Do tej pory zaimportowano %1$d użytkownika</item>
+    </plurals>
     <string name="groups_in_following">Uwzględnij w Obserwowani i Dla Ciebie</string>
     <string name="groups_include_replies">Uwzględniaj odpowiedzi</string>
     <string name="groups_include_reposts">Uwzględniaj tweety podane dalej</string>
@@ -123,7 +138,12 @@
     <string name="groups_pack_export">Eksportuj pakiet</string>
     <string name="groups_pack_exported">Pakiet subskrypcji gotowy do udostępnienia</string>
     <string name="groups_pack_import">Importuj pakiet</string>
-    <string name="groups_pack_imported">Zaimportowano „%1$s” (członków: %2$d)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">Zaimportowano „%1$s” (członków: %2$d)</item>
+        <item quantity="few">Zaimportowano „%1$s” (członków: %2$d)</item>
+        <item quantity="many">Zaimportowano „%1$s” (członków: %2$d)</item>
+        <item quantity="other">Zaimportowano „%1$s” (członków: %2$d)</item>
+    </plurals>
     <string name="groups_pack_invalid">Ten plik nie jest prawidłowym pakietem subskrypcji</string>
     <string name="groups_pick_color">Wybierz kolor!</string>
     <string name="groups_pin">Przypnij</string>

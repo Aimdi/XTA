@@ -176,7 +176,10 @@
     <string name="tags">Etiketler</string>
     <string name="test_connection">Bağlantıyı test et</string>
     <string name="test_failed">Booru testi başarısız: %1$s</string>
-    <string name="test_ok">Site yanıt verdi (%1$d örnek)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Site yanıt verdi (%1$d örnek)</item>
+        <item quantity="other">Site yanıt verdi (%1$d örnek)</item>
+    </plurals>
     <string name="tile_details">Küçük resimlerin altında ayrıntılar</string>
     <string name="tile_details_description">Izgaradaki her gönderinin altında site, ilk etiketler ve puan</string>
     <string name="tile_label">Gönderi: %1$s</string>
@@ -189,7 +192,14 @@
     <string name="updated_on">%1$s tarihinde güncellendi</string>
     <string name="uploaded_by">Yükleyen: %1$s</string>
     <string name="video">Video</string>
-    <string name="votes">%1$d olumlu, %2$d olumsuz</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d olumlu, %2$s</item>
+        <item quantity="other">%1$d olumlu, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d olumsuz</item>
+        <item quantity="other">%1$d olumsuz</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Bu etiketin wiki sayfası yok</string>
     <string name="settings_title">Booru ayarları</string>

@@ -79,9 +79,15 @@
     <string name="palette_action_clear_image_cache">Malplenigi bildkaŝmemoron</string>
     <string name="palette_state_on">Ŝaltita</string>
     <string name="palette_state_off">Malŝaltita</string>
-    <string name="palette_accounts_resting">%1$d paŭzitaj</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d paŭzita</item>
+        <item quantity="other">%1$d paŭzitaj</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Ĉiuj sanaj</string>
-    <string name="palette_accounts_retried">Reprovante %1$d X-kontojn</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Reprovante %1$d X-konton</item>
+        <item quantity="other">Reprovante %1$d X-kontojn</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Bildkaŝmemoro malplenigita</string>
     <string name="palette_theme_set">Etoso: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

@@ -176,7 +176,10 @@
     <string name="tags">Tagger</string>
     <string name="test_connection">Test tilkoblingen</string>
     <string name="test_failed">Booru-testen mislyktes: %1$s</string>
-    <string name="test_ok">Nettstedet svarte (%1$d i utvalget)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Nettstedet svarte (%1$d i utvalget)</item>
+        <item quantity="other">Nettstedet svarte (%1$d i utvalget)</item>
+    </plurals>
     <string name="tile_details">Detaljer under miniatyrbildene</string>
     <string name="tile_details_description">Vert, de første taggene og poengsum under hvert innlegg i rutenettet</string>
     <string name="tile_label">Innlegg: %1$s</string>
@@ -189,7 +192,14 @@
     <string name="updated_on">Oppdatert %1$s</string>
     <string name="uploaded_by">Lastet opp av %1$s</string>
     <string name="video">Video</string>
-    <string name="votes">%1$d oppstemmer, %2$d nedstemmer</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d oppstemme, %2$s</item>
+        <item quantity="other">%1$d oppstemmer, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d nedstemme</item>
+        <item quantity="other">%1$d nedstemmer</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Denne taggen har ingen wikiside</string>
     <string name="settings_title">Booru-innstillinger</string>

@@ -79,9 +79,15 @@
     <string name="palette_action_clear_image_cache">Tøm bildebuffer</string>
     <string name="palette_state_on">På</string>
     <string name="palette_state_off">Av</string>
-    <string name="palette_accounts_resting">%1$d hviler</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d hviler</item>
+        <item quantity="other">%1$d hviler</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Alle friske</string>
-    <string name="palette_accounts_retried">Prøver %1$d X-kontoer på nytt</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Prøver %1$d X-konto på nytt</item>
+        <item quantity="other">Prøver %1$d X-kontoer på nytt</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Bildebuffer tømt</string>
     <string name="palette_theme_set">Tema: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

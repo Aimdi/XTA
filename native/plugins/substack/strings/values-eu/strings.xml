@@ -159,5 +159,8 @@
     <string name="turned_away">Substack-en bot egiaztapenak konexio hau baztertu du. Ireki nabigatzailean, edo saiatu berriro geroago.</string>
     <string name="image_view">Ikusi pantaila osoan</string>
     <string name="feed_subscriptions">Harpidetzak</string>
-    <string name="unread_count">Irakurri gabeak: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Irakurri gabeak: %1$d</item>
+        <item quantity="other">Irakurri gabeak: %1$d</item>
+    </plurals>
 </resources>

@@ -119,8 +119,14 @@
     <string name="import_starter_intro">Plak de URL van een openbaar starter pack. De lijst wordt lokale follows — er wordt niets naar Bluesky geschreven.</string>
     <string name="invalid_starter">Dat is geen Bluesky-starter-pack-URL</string>
     <string name="import_action">Importeren</string>
-    <string name="imported_so_far">%1$s gebruikers tot nu toe geïmporteerd</string>
-    <string name="import_finished">Klaar met %1$s gebruikers</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">%1$d gebruiker tot nu toe geïmporteerd</item>
+        <item quantity="other">%1$d gebruikers tot nu toe geïmporteerd</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Klaar met %1$d gebruiker</item>
+        <item quantity="other">Klaar met %1$d gebruikers</item>
+    </plurals>
     <string name="unable_to_import">Kan niet importeren</string>
     <string name="settings_intro">Lezen werkt zonder instellingen — de openbare AppView staat al ingevuld. Wijzig alleen als je er zelf een hebt. Geen Bluesky-login nodig.</string>
     <string name="instance">AppView</string>

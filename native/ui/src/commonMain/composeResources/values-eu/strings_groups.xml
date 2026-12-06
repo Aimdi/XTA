@@ -24,7 +24,10 @@
     <string name="groups_combine_clear">Garbitu</string>
     <string name="groups_combine_hint">Eutsi talde bati hau honekin batera irakurtzeko</string>
     <string name="groups_combine_hint_desktop">Egin eskuineko klik talde batean hau honekin batera irakurtzeko</string>
-    <string name="groups_combined_count">Beste %1$d batera irakurtzen</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">Beste %1$d batera irakurtzen</item>
+        <item quantity="other">Beste %1$d batera irakurtzen</item>
+    </plurals>
     <string name="groups_compact">Trinkoa</string>
     <string name="groups_content_default">Lehenetsia</string>
     <string name="groups_content_filter">Eduki-iragazkia</string>
@@ -58,7 +61,10 @@
     <string name="groups_filters">Filtroak</string>
     <string name="groups_find_broken">Bilatu hondatutako harpidetzak</string>
     <string name="groups_finish">Amaitu</string>
-    <string name="groups_finished_with">%1$s erabiltzaileekin amaitu da</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">%1$d erabiltzailerekin amaitu da</item>
+        <item quantity="other">%1$d erabiltzaileekin amaitu da</item>
+    </plurals>
     <string name="groups_fold_hide_again">Ezkutatu berriro</string>
     <string name="groups_fold_matched">Bat dator: %1$s</string>
     <string name="groups_groups">Taldeak</string>
@@ -76,7 +82,10 @@
     <string name="groups_import_note">Kontuan izan XTA-ek Twitter bidez harpidetzak inportatzeko erabiltzen duen modua oso mugatuta dagoela eta kontu asko jarraian baditu, huts egin dezakeela.</string>
     <string name="groups_import_sort">Ordenatu harpidetza berriak taldeetan</string>
     <string name="groups_import_subscriptions">Inportatu harpidetzak</string>
-    <string name="groups_imported_so_far">Orain arte inportatutako %1$s erabiltzaileak</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">Orain arte erabiltzaile %1$d inportatu da</item>
+        <item quantity="other">Orain arte %1$d erabiltzaile inportatu dira</item>
+    </plurals>
     <string name="groups_in_following">Sartu Jarraitzen eta Zuretzat-en</string>
     <string name="groups_include_replies">Erantzunak sartu</string>
     <string name="groups_include_reposts">Birtxioak sartu</string>
@@ -123,7 +132,10 @@
     <string name="groups_pack_export">Esportatu paketea</string>
     <string name="groups_pack_exported">Harpidetza-paketea partekatzeko prest</string>
     <string name="groups_pack_import">Inportatu paketea</string>
-    <string name="groups_pack_imported">«%1$s» inportatuta (%2$d kide)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">«%1$s» inportatuta (%2$d kide)</item>
+        <item quantity="other">«%1$s» inportatuta (%2$d kide)</item>
+    </plurals>
     <string name="groups_pack_invalid">Fitxategi hori ez da baliozko harpidetza-pakete bat</string>
     <string name="groups_pick_color">Aukeratu kolore bat!</string>
     <string name="groups_pin">Finkatu</string>

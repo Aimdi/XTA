@@ -23,7 +23,12 @@
     <string name="plugin_not_started">Ustalavany, ale nie zapusciŭsia.</string>
     <string name="plugin_not_running">Hety plahin nie pracuje. Jaho ŭstaloŭvaje krama plahinaŭ.</string>
     <string name="plugin_storage_empty">Pakul ničoha nie zachavana</string>
-    <string name="plugin_storage_used">Elementaŭ: %1$d · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d element · %2$s</item>
+        <item quantity="few">%1$d elementy · %2$s</item>
+        <item quantity="many">%1$d elementaŭ · %2$s</item>
+        <item quantity="other">%1$d elementa · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Hety plahin bolš nie prapanujecca.</string>
     <string name="plugin_failed_newer_plugin">Hetaja viersija bolš nie pracuje z hetaj prahramaj. Jaje abnaŭlennie budzie pracavać.</string>
     <string name="plugin_failed_download">Nie ŭdałosia spampavać (%1$d). Pasprabujcie jašče raz.</string>
@@ -63,5 +68,4 @@
     <string name="plugin_store_no_results">Niama vyniku</string>
     <string name="plugin_open_client">Adkryć %1$s</string>
     <string name="plugin_installed_count">Ustalavanyja · %1$d</string>
-    <string name="plugin_storage_used_one">Elementaŭ: %1$d · %2$s</string>
 </resources>

@@ -134,7 +134,6 @@ import com.aimdi.xtanative.ui.generated.resources.plugin_open
 import com.aimdi.xtanative.ui.generated.resources.plugin_pin
 import com.aimdi.xtanative.ui.generated.resources.plugin_storage_empty
 import com.aimdi.xtanative.ui.generated.resources.plugin_storage_used
-import com.aimdi.xtanative.ui.generated.resources.plugin_storage_used_one
 import com.aimdi.xtanative.ui.generated.resources.plugin_store
 import com.aimdi.xtanative.ui.generated.resources.plugin_store_empty
 import com.aimdi.xtanative.ui.generated.resources.plugin_store_no_results
@@ -171,6 +170,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -651,12 +651,11 @@ private fun Footprint(use: PluginUse, locale: Locale) {
     Text(footprint(use, locale), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
 }
 
-/** [Footprint]'s words; one item is said in the singular ("1 item"), not "1 items". */
+/** [Footprint]'s words: how many items, in the form the reader's language gives that count, and their size. */
 @Composable
 private fun footprint(use: PluginUse, locale: Locale): String = when {
     use.items == 0 && use.dataBytes == 0L -> stringResource(Res.string.plugin_storage_empty)
-    use.items == 1 -> stringResource(Res.string.plugin_storage_used_one, use.items, size(use.dataBytes, locale))
-    else -> stringResource(Res.string.plugin_storage_used, use.items, size(use.dataBytes, locale))
+    else -> pluralStringResource(Res.plurals.plugin_storage_used, use.items, use.items, size(use.dataBytes, locale))
 }
 
 /** The download's progress under its row. */

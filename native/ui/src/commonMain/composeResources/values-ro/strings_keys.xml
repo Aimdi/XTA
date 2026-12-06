@@ -79,9 +79,17 @@
     <string name="palette_action_clear_image_cache">Golește cache-ul de imagini</string>
     <string name="palette_state_on">Activat</string>
     <string name="palette_state_off">Dezactivat</string>
-    <string name="palette_accounts_resting">%1$d în pauză</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d în pauză</item>
+        <item quantity="few">%1$d în pauză</item>
+        <item quantity="other">%1$d în pauză</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Toate sănătoase</string>
-    <string name="palette_accounts_retried">Se reîncearcă %1$d conturi X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Se reîncearcă %1$d cont X</item>
+        <item quantity="few">Se reîncearcă %1$d conturi X</item>
+        <item quantity="other">Se reîncearcă %1$d de conturi X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Cache-ul de imagini a fost golit</string>
     <string name="palette_theme_set">Temă: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

@@ -302,7 +302,10 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Dieser Song kann gerade nicht abgespielt werden</string>
     <string name="import_follows">Gefolgte Konten aus Threads importieren</string>
-    <string name="imported_follows">%1$d Konten importiert</string>
+    <plurals name="imported_follows">
+        <item quantity="one">%1$d Konto importiert</item>
+        <item quantity="other">%1$d Konten importiert</item>
+    </plurals>
     <string name="imported_follows_none">Keine neuen Konten zum Importieren</string>
     <string name="max_posts_per_account">Max. Beiträge pro Konto</string>
     <string name="max_posts_per_account_description">Verhindert, dass ein einzelnes Konto den Start-Feed überflutet.</string>
@@ -330,7 +333,10 @@
     <string name="retry_all">Alle wiederholen</string>
     <string name="search_replies_hint">Antworten durchsuchen</string>
     <string name="copy_handles">Handles kopieren</string>
-    <string name="handles_copied">%1$d Handles kopiert</string>
+    <plurals name="handles_copied">
+        <item quantity="one">%1$d Handle kopiert</item>
+        <item quantity="other">%1$d Handles kopiert</item>
+    </plurals>
     <string name="clear_cache">Cache leeren</string>
     <string name="clear_cache_description">Löscht zwischengespeicherte Threads-Feeds, damit die nächste Aktualisierung frische Beiträge lädt. Gefolgte Konten, Likes, Themen, Notizen und deine Sitzung bleiben erhalten.</string>
     <string name="cache_cleared">Threads-Cache geleert</string>

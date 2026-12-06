@@ -159,5 +159,9 @@
     <string name="turned_away">La comprovació antibots de Substack ha rebutjat aquesta connexió. Obre-ho al navegador o torna-ho a provar més tard.</string>
     <string name="image_view">Mostra a pantalla completa</string>
     <string name="feed_subscriptions">Subscripcions</string>
-    <string name="unread_count">No llegits: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">No llegits: %1$d</item>
+        <item quantity="many">No llegits: %1$d</item>
+        <item quantity="other">No llegits: %1$d</item>
+    </plurals>
 </resources>

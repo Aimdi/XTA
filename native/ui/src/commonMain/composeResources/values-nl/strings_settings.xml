@@ -369,7 +369,10 @@
     <string name="intro_sources_label">Tijdlijnen voor de startpagina kiezen</string>
     <string name="settings_crash_title">Crashrapporten</string>
     <string name="settings_crash_none">Geen crashrapporten bewaard</string>
-    <string name="settings_image_cache_size">%1$s op dit apparaat. Afbeeldingen ouder dan %2$d dagen worden vanzelf verwijderd.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s op dit apparaat. Afbeeldingen ouder dan %2$d dag worden vanzelf verwijderd.</item>
+        <item quantity="other">%1$s op dit apparaat. Afbeeldingen ouder dan %2$d dagen worden vanzelf verwijderd.</item>
+    </plurals>
     <string name="settings_move_up">Omhoog</string>
     <string name="settings_move_down">Omlaag</string>
     <string name="intro_device_footnote">Crashrapporten blijven uit tot je in de instellingen je eigen GitHub-token toevoegt.</string>
@@ -448,7 +451,18 @@
     <string name="settings_sync_conflict_merge">Samenvoegen en synchroniseren</string>
     <string name="settings_sync_conflict_overwrite">Server overschrijven</string>
     <string name="settings_sync_activity">Recente synchronisatie-activiteit</string>
-    <string name="settings_sync_summary_counts">%1$d gevolgd · %2$d groepen · %3$d opgeslagen · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d gevolgd</item>
+        <item quantity="other">%1$d gevolgd</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d groep</item>
+        <item quantity="other">%1$d groepen</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d opgeslagen</item>
+        <item quantity="other">%1$d opgeslagen</item>
+    </plurals>
     <string name="settings_sync_failed_short">Synchronisatie mislukt: %1$s</string>
     <string name="settings_sync_auto_on">Automatisch synchroniseren aan</string>
     <string name="settings_design_preview_author">XTA-ontwerp</string>
