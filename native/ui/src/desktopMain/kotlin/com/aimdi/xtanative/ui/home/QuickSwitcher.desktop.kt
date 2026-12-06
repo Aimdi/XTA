@@ -269,13 +269,12 @@ internal fun QuickSwitcher(
                         }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    // Wraps rather than cuts: with large text or long words the last keys would be lost to an ellipsis.
                     Text(
                         stringResource(Res.string.palette_footer_hints),
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -322,7 +321,7 @@ private fun QuickRow(target: QuickTarget, chosen: Boolean, recent: Boolean, rece
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = if (recent) DiscoverIcons.History else kindIcon(target.kind),
+            imageVector = if (recent) DiscoverIcons.History else rowIcon(target),
             contentDescription = null,
             tint = muted,
             modifier = Modifier.size(18.dp),
@@ -352,6 +351,25 @@ private fun QuickRow(target: QuickTarget, chosen: Boolean, recent: Boolean, rece
             Text(label, style = MaterialTheme.typography.labelMedium, color = muted, maxLines = 1)
         }
     }
+}
+
+/** A row's icon: a screen shows the icon the window's side column gives it, so the screens are told apart; every other row its kind's. */
+private fun rowIcon(target: QuickTarget): ImageVector {
+    val destination = HomeDestination.entries.firstOrNull { "screen:" + it.route == target.id }
+    return when {
+        target.id == "home" -> HomeBarIcons.Home
+        target.id == "screen:signin" -> DiscoverIcons.PersonAdd
+        destination != null -> barIcon(destination) ?: menuIcon(destination, selected = false)
+        else -> kindIcon(target.kind)
+    }
+}
+
+/** The outline a bar page has in the side column ([BarPageIcon]); null for a screen that is no bar page. */
+private fun barIcon(destination: HomeDestination): ImageVector? = when (destination.barPage) {
+    HomeBar.SUBSCRIPTIONS -> HomeBarIcons.Subscriptions
+    HomeBar.TRENDING -> HomeBarIcons.Discover
+    HomeBar.SAVED -> HomeBarIcons.Saved
+    else -> null
 }
 
 private fun kindIcon(kind: QuickKind): ImageVector = when (kind) {
