@@ -122,6 +122,11 @@ jobs:
       - name: Core tests
         run: ./gradlew :core:test :networks:test :store:test :services:test :plugin-host:test :plugins:test :mock-x:test --console=plain
 
+      # JUnit passes over a @Test that returns a value without a word, such as
+      # `fun x() = runBlocking { ... }` ending in assertFailsWith: none may.
+      - name: Every test JUnit was given ran
+        run: python3 -I tool/test_returns.py {core,networks,store,services,plugin-host,tool/mock-x}/build/classes/kotlin/test plugins/*/build/classes/kotlin/desktop/test
+
       - name: Signing key
         env:
           SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
@@ -449,6 +454,10 @@ jobs:
       # graph: the step towards a module of its own (tool/plugin_api_reach.py).
       - name: The plugin API stays off the app graph
         run: python3 -I native/tool/plugin_api_reach.py --edges 0 --check
+
+      # As the build job checks the other modules' tests (tool/test_returns.py).
+      - name: Every screen test JUnit was given ran
+        run: python3 -I native/tool/test_returns.py native/ui/build/classes/kotlin/desktop/test
 
       - uses: actions/upload-artifact@v4
         with:

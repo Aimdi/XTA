@@ -77,6 +77,20 @@ What it cannot check:
   are only close to Google's, so the output is for compiling against, not for
   shipping or running.
 
+## Tests JUnit never runs: `test_returns.py`
+
+JUnit Jupiter passes over a `@Test` method that returns a value, and says
+nothing: in Kotlin, `fun x() = runBlocking { ... }` whose last line is a value
+such as `assertFailsWith { ... }`. Write it `= runBlocking<Unit> { ... }`.
+`jvmcheck.sh` and `uilogic.sh` list such tests with `TestReturns.kt` and fail
+("SOME TESTS NEVER RUN"); CI reads the class files Gradle compiled:
+
+```bash
+python3 -I native/tool/test_returns.py native/core/build/classes/kotlin/test
+```
+
+It exits 1 on such a test, and 2 when a folder holds no test at all.
+
 ## Latin Belarusian: `belarusian_latin.py`
 
 ```bash
