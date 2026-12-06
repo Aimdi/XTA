@@ -58,4 +58,22 @@ class PluginLoaderTest {
         val noConstructor = assertIs<PluginLoad.Refused>(loader.load(installed.copy(entryClass = NeedsArgument::class.java.name), file))
         assertTrue((noConstructor.reason as PluginFailure.LoadFailed).detail.startsWith("NoSuchMethodException"))
     }
+
+    @Test
+    fun whereFilesAreCheckedAtEachLoadARecordRewrittenToAnotherApiOrEntryClassLoadsNothing() {
+        // The file is the app's, signed and untouched; the record beside it was rewritten.
+        val signed = TestKeys.sign(jar, TestKeys.app)
+        val signedFile = File(file.parentFile, "signed-hello.jar").apply { writeBytes(signed) }
+        val record = installed.copy(sha256 = sha256(signed), size = signed.size.toLong())
+        val checking = PluginLoader(JarClassLoaderFactory, testPluginsHidden, PluginApi(1, 2), JarSignatureVerifier(TestKeys.fingerprint(TestKeys.app)))
+        assertIs<PluginLoad.Loaded>(checking.load(record, signedFile))
+        val rewritten = listOf(
+            record.copy(apiVersion = 2),
+            record.copy(entryClass = "java.lang.Object"),
+            record.copy(entryClass = NeedsArgument::class.java.name),
+            record.copy(id = "other"),
+            record.copy(version = "1.0.1"),
+        )
+        rewritten.forEach { assertEquals(PluginLoad.Refused(PluginFailure.Damaged), checking.load(it, signedFile), it.toString()) }
+    }
 }

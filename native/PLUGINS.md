@@ -750,7 +750,12 @@ and publishes them with `plugins.json` (the catalogue, made by
 
 Installing checks the size and SHA-256 from the catalogue, then the
 signature; a plugin that fails either is deleted, never loaded. On Android the
-file is made read-only before loading (Android 14 requires it). A local build
+file is made read-only before loading (Android 14 requires it). On the
+desktop, whose plugin folder other programs can write, each load checks the
+signature again, and that the file's own `xta-plugin.json` names the id,
+version, API and entry class the record of its install does. An `apiVersion`
+the catalogue or a manifest gives that is no whole number (or one past 32
+bits) makes that entry or file none, never one for another API. A local build
 without the release key bakes in the debug certificate and says so; it loads
 only plugins built on the same machine.
 
