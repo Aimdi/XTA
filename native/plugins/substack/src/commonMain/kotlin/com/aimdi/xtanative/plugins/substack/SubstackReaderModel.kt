@@ -112,7 +112,13 @@ internal class ReaderModel(private val app: SubstackApp, opened: SubstackPost, p
         val content = when (SubstackReading.bodyFor(post)) {
             SubstackReaderBody.ARTICLE -> {
                 val article = withContext(Dispatchers.Default) { parsed.of(post) } ?: return show(post.copy(bodyHtml = null))
-                val kept = runCatching { app.host.offline.articleImages(SubstackOffline.idOf(post)) }.getOrDefault(emptyMap())
+                val kept = try {
+                    app.host.offline.articleImages(SubstackOffline.idOf(post))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    emptyMap()
+                }
                 ReaderContent.Article(article, SubstackReading.isPreview(post), kept)
             }
             SubstackReaderBody.PAYWALL -> ReaderContent.Paywall
