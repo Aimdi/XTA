@@ -8,6 +8,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 /** XTA's EhFeedStore, which the home tabs and every search read their lists through. */
@@ -76,5 +79,61 @@ class EhFeedTest {
         feed.refresh()
         assertNull(feed.state.value.error)
         assertEquals(listOf(1L), feed.gids)
+    }
+
+    /** A read that waits for its answer, each one kept in [answers] in the order asked. */
+    private fun waiting(answers: MutableList<CompletableDeferred<Page<EhGallery>>>) =
+        EhFeed { CompletableDeferred<Page<EhGallery>>().also { answers += it }.await() }
+
+    @Test
+    fun aRefreshOvertakenByANewerOneChangesNothingWhenItAnswersLate() = runBlocking<Unit> {
+        val answers = mutableListOf<CompletableDeferred<Page<EhGallery>>>()
+        val feed = waiting(answers)
+        val older = launch(start = CoroutineStart.UNDISPATCHED) { feed.refresh() }
+        val newer = launch(start = CoroutineStart.UNDISPATCHED) { feed.refresh() }
+
+        answers[1].complete(Page(listOf(gallery(2)), null))
+        newer.join()
+        answers[0].complete(Page(listOf(gallery(1)), "n2"))
+        older.join()
+
+        assertEquals(listOf(2L), feed.gids, "the toplist shows the window chosen last")
+        assertFalse(feed.state.value.hasMore)
+        assertFalse(feed.state.value.loading)
+    }
+
+    @Test
+    fun aRefreshCancelledWhileANewerOneReadsLeavesItLoading() = runBlocking<Unit> {
+        val answers = mutableListOf<CompletableDeferred<Page<EhGallery>>>()
+        val feed = waiting(answers)
+        val older = launch(start = CoroutineStart.UNDISPATCHED) { feed.refresh() }
+        val newer = launch(start = CoroutineStart.UNDISPATCHED) { feed.refresh() }
+
+        older.cancel()
+        older.join()
+        assertTrue(feed.state.value.loading, "the newer read is still on its way")
+
+        answers[1].complete(Page(listOf(gallery(2)), null))
+        newer.join()
+        assertEquals(listOf(2L), feed.gids)
+        assertFalse(feed.state.value.loading)
+    }
+
+    @Test
+    fun aNextPageAskedForBeforeTheListWasReadAgainIsNotAddedToIt() = runBlocking<Unit> {
+        var first = 1L
+        val more = CompletableDeferred<Page<EhGallery>>()
+        val feed = EhFeed { next -> if (next == null) Page(listOf(gallery(first)), "n2") else more.await() }
+        feed.refresh()
+        val loading = launch(start = CoroutineStart.UNDISPATCHED) { feed.loadMore() }
+
+        first = 5
+        feed.refresh()
+        more.complete(Page(listOf(gallery(2)), null))
+        loading.join()
+
+        assertEquals(listOf(5L), feed.gids)
+        assertTrue(feed.state.value.hasMore, "the list read again keeps its own next page")
+        assertFalse(feed.state.value.loadingMore)
     }
 }
