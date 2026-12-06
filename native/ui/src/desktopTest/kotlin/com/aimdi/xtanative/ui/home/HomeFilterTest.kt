@@ -5,13 +5,26 @@ import com.aimdi.xtanative.core.feed.FeedSettings
 import com.aimdi.xtanative.core.feed.FeedSort
 import com.aimdi.xtanative.core.session.Session
 import com.aimdi.xtanative.core.x.XAccount
+import com.aimdi.xtanative.data.SessionStore
+import com.aimdi.xtanative.store.StoreDir
 import com.aimdi.xtanative.store.settings.AccountPrefs
 import com.aimdi.xtanative.store.settings.HomePrefs
 import com.aimdi.xtanative.store.settings.Settings
+import com.aimdi.xtanative.store.settings.SettingsStore
+import java.io.File
+import java.nio.file.Files
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.TimeUnit
+import kotlin.coroutines.CoroutineContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Runnable
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 
 /** XTA's home feed accounts sheet (lib/home/home_filter_sheet.dart, home_account_filter.dart, home_group_filter.dart). */
 class HomeFilterTest {
@@ -73,4 +86,42 @@ class HomeFilterTest {
         assertEquals(listOf("following", "for_you", "group:g1", "group:g2"), HomeUnread.feeds(session).map { it.key })
         assertEquals("for_you", HomeUnread.feedKey(HomeTab.ForYou))
     }
+
+    @Test
+    fun anApplyCancelledAsHomeClosesLandsInTheSettingsAndTheSessionBoth() {
+        val folder = Files.createTempDirectory("home-filter").toFile()
+        val settings = SettingsStore(StoreDir(folder))
+        val sessions = SessionStore(File(folder, "session.json"), Session(accounts = accounts, groups = groups))
+        runBlocking { settings.load() }
+        val settingsFile = File(folder, "settings.json")
+        val steps = Steps()
+        val home = CoroutineScope(steps).launch { HomeFilter.apply(settings, sessions, HomeFilterDraft(accountsOff = setOf("2"), groupsOff = setOf("g2"))) }
+        // Home closes as soon as the settings are on the disk: the step that comes back from that write is run cancelled.
+        var closed = false
+        val until = System.currentTimeMillis() + 10_000
+        while (!home.isCompleted && System.currentTimeMillis() < until) {
+            val step = steps.next() ?: continue
+            if (!closed && settingsFile.isFile && "home.feed_disabled_account_ids" in settingsFile.readText()) {
+                home.cancel()
+                closed = true
+            }
+            step.run()
+        }
+        assertTrue(closed, "Home closed while the filter was being applied")
+        runBlocking {
+            assertEquals(listOf("2"), settings.load()[AccountPrefs.disabledAccountIds])
+            assertEquals(setOf("g2"), sessions.load().offFollowing, "the session too, never the settings alone")
+            assertEquals(setOf("g2"), SessionStore(File(folder, "session.json")).load().offFollowing, "on the disk")
+        }
+        folder.deleteRecursively()
+    }
+}
+
+/** A dispatcher whose steps run only when the test takes them. */
+private class Steps : CoroutineDispatcher() {
+    private val queue = LinkedBlockingQueue<Runnable>()
+
+    override fun dispatch(context: CoroutineContext, block: Runnable) = queue.put(block)
+
+    fun next(): Runnable? = queue.poll(10, TimeUnit.MILLISECONDS)
 }
