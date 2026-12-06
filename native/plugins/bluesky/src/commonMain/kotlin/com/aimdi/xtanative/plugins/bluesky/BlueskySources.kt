@@ -80,6 +80,10 @@ internal class BlueskyFeeds(private val app: BlueskyApp, private val scope: Coro
     private var catalogRequest = 0
     private var catalogServer: String? = null
 
+    /** Counts the reads of the reader's own feeds: one for a handle or AppView changed since is dropped. */
+    @Volatile
+    private var createdRequest = 0
+
     fun pages(server: String, uri: String): PagedItems<BlueskyPost> = pages.of(server, uri)
 
     /** The feed remembered on this AppView, the catalog's first page and the reader's own feeds, once per AppView and handle. */
@@ -143,14 +147,15 @@ internal class BlueskyFeeds(private val app: BlueskyApp, private val scope: Coro
     }
 
     private fun loadCreated(handle: String) {
+        val request = ++createdRequest
         scope.launch {
             try {
                 val feeds = if (handle.isEmpty()) emptyList() else app.client.actorFeeds(handle).items
-                mutable.update { it.copy(created = feeds, createdProblem = null) }
+                if (request == createdRequest) mutable.update { it.copy(created = feeds, createdProblem = null) }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                mutable.update { it.copy(createdProblem = problemOf(e)) }
+                if (request == createdRequest) mutable.update { it.copy(createdProblem = problemOf(e)) }
             }
         }
     }

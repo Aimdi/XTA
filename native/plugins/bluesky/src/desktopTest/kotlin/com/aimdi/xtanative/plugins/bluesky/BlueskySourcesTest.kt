@@ -223,6 +223,31 @@ class BlueskySourcesTest {
     }
 
     @Test
+    fun theFeedsOfAHandleTheReaderLeftNeverReplaceThoseOfTheHandleNow() = runBlocking {
+        val old = CompletableDeferred<XResponse>()
+        val host = FakeHost { url ->
+            when {
+                method(url) != "app.bsky.feed.getActorFeeds" -> catalog()
+                url.queryParameter("actor") == "old.test" -> old.await()
+                else -> catalog("mine")
+            }
+        }
+        val app = BlueskyApp(host)
+        app.prefs.set(BlueskyPrefs.handle, "old.test")
+        eventually { app.prefs.handle.value == "old.test" }
+        app.feeds.ensureLoaded()
+        eventually { host.asked.any { it.queryParameter("actor") == "old.test" } }
+        app.prefs.set(BlueskyPrefs.handle, "new.test")
+        eventually { app.prefs.handle.value == "new.test" }
+        app.feeds.ensureLoaded()
+        eventually { app.feeds.state.value.created.map { it.displayName } == listOf("mine") }
+        old.complete(catalog("theirs"))
+        Thread.sleep(50)
+        assertEquals(listOf("mine"), app.feeds.state.value.created.map { it.displayName })
+        app.close()
+    }
+
+    @Test
     fun aCatalogCursorThatComesRoundAgainEndsItAndRepeatsAreDropped() = runBlocking {
         val host = FakeHost { url -> if (url.queryParameter("cursor") == null) catalog("a", cursor = "next") else catalog("a", "b", cursor = "next") }
         val app = BlueskyApp(host)
