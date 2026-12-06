@@ -140,8 +140,10 @@ has not changed reuses the compiled `:core` and the others.
 `:networks` (and `:store`, for a reading layer that imports it, as Stocks'
 keeps XTA's rows) and runs its tests, as `jvmcheck.sh networks` does for a network
 still in `networks/`. Both compile `networks/src/sharedTest` (the live tests'
-`served` and the reshaped answers of `JsonMutants`, as Gradle's `srcDir` adds
-it) with the tests.
+`served`, and a network's typed failure for `JsonMutants.assertReads`) and
+`core/src/sharedTest` (the reshaped answers and documents of `JsonMutants` and
+`MarkupMutants`, which every module's tests compile too), as Gradle's `srcDir`
+adds them, with the tests.
 
 `live_summary.py <native dir>` lists, after the live job, the probes that
 failed, those skipped as inconclusive with the `LIVE inconclusive:` reasons

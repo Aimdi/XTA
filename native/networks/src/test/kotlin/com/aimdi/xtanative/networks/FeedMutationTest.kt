@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.networks
 
+import com.aimdi.xtanative.core.mutants.MarkupMutants
 import kotlin.test.Test
 import kotlin.test.assertTrue
 import okhttp3.HttpUrl.Companion.toHttpUrl

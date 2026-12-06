@@ -1,11 +1,12 @@
 package com.aimdi.xtanative.networks.booru
 
 import com.aimdi.xtanative.core.json.J
+import com.aimdi.xtanative.core.mutants.JsonMutants
 import com.aimdi.xtanative.networks.booru.BooruEngine.DANBOORU
 import com.aimdi.xtanative.networks.booru.BooruEngine.E621
 import com.aimdi.xtanative.networks.booru.BooruEngine.GELBOORU_V2
 import com.aimdi.xtanative.networks.booru.BooruEngine.MOEBOORU
-import com.aimdi.xtanative.networks.mutants.JsonMutants
+import com.aimdi.xtanative.networks.mutants.assertReads
 import kotlin.test.Test
 
 /**

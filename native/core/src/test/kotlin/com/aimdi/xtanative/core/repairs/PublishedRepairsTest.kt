@@ -2,7 +2,7 @@ package com.aimdi.xtanative.core.repairs
 
 import com.aimdi.xtanative.core.PublishedFiles
 import com.aimdi.xtanative.core.json.J
-import com.aimdi.xtanative.core.json.JsonMutants
+import com.aimdi.xtanative.core.mutants.JsonMutants
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

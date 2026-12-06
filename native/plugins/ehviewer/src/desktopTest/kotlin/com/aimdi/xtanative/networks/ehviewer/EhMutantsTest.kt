@@ -1,6 +1,6 @@
 package com.aimdi.xtanative.networks.ehviewer
 
-import com.aimdi.xtanative.networks.mutants.JsonMutants
+import com.aimdi.xtanative.core.mutants.JsonMutants
 import kotlin.test.Test
 
 /**

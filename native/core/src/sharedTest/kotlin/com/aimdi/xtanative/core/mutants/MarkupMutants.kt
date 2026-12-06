@@ -1,4 +1,4 @@
-package com.aimdi.xtanative.networks
+package com.aimdi.xtanative.core.mutants
 
 import kotlin.random.Random
 import org.jsoup.Jsoup
@@ -21,6 +21,9 @@ import org.jsoup.parser.Parser
  * nearest the root first up to half of its cap, then a seeded sample of the
  * rest, the same on every run. `XTA_MUTANTS=all` (or a number) in the
  * environment widens the cap for a run by hand.
+ *
+ * Every module's tests compile this one file, as they do [JsonMutants]
+ * (core/src/sharedTest).
  */
 object MarkupMutants {
     /**

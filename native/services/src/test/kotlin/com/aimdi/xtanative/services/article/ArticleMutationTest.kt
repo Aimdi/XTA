@@ -1,7 +1,7 @@
 package com.aimdi.xtanative.services.article
 
 import com.aimdi.xtanative.core.json.J
-import com.aimdi.xtanative.services.JsonMutants
+import com.aimdi.xtanative.core.mutants.JsonMutants
 import com.aimdi.xtanative.services.Survival
 import kotlin.test.Test
 import kotlin.test.assertEquals

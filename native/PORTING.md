@@ -70,8 +70,10 @@ matter, and one that a page which is not that shape fails. For each client
 call, a test with a fake `XHttp` that checks the URL, parameters and headers
 sent, and the pagination. For each parser, a `<Name>MutantsTest` that hands
 it every one-step reshaping of its fixtures (`JsonMutants.assertReads`, in
-`networks/src/sharedTest/.../mutants/`): each must read what is left or fail
-with the network's typed failure, never crash.
+`core/src/sharedTest/.../mutants/`, which every module's tests and every
+plugin's compile; `networks/src/sharedTest`'s `assertReads` without a failure
+of its own takes `NetworkRequestException`): each must read what is left or
+fail with the network's typed failure, never crash.
 Port the rules XTA's own tests encode (`test/` in the Flutter app at `fab7619b`; grep for the
 plugin's name). Fixtures come from XTA's `test/fixtures/` where they exist;
 copy only what you use and keep them small.

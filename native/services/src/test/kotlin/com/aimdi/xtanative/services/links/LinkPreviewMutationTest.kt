@@ -1,7 +1,7 @@
 package com.aimdi.xtanative.services.links
 
+import com.aimdi.xtanative.core.mutants.MarkupMutants
 import com.aimdi.xtanative.services.FakeHttp
-import com.aimdi.xtanative.services.MarkupMutants
 import com.aimdi.xtanative.services.Survival
 import com.aimdi.xtanative.services.response
 import com.aimdi.xtanative.services.util.WebLink

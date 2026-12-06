@@ -1,7 +1,7 @@
 package com.aimdi.xtanative.core.x.parse
 
 import com.aimdi.xtanative.core.json.J
-import com.aimdi.xtanative.core.json.JsonMutants
+import com.aimdi.xtanative.core.mutants.JsonMutants
 import com.aimdi.xtanative.core.x.XReadException
 import com.aimdi.xtanative.core.x.model.PhotoSize
 import com.aimdi.xtanative.core.x.model.XAffiliation

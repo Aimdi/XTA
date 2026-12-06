@@ -1,8 +1,9 @@
 package com.aimdi.xtanative.networks.hackernews
 
+import com.aimdi.xtanative.core.mutants.JsonMutants
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
-import com.aimdi.xtanative.networks.mutants.JsonMutants
+import com.aimdi.xtanative.networks.mutants.assertReads
 import kotlin.test.Test
 import kotlinx.coroutines.runBlocking
 
