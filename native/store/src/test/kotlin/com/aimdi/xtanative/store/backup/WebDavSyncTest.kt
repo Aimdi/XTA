@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.store.backup
 
+import com.aimdi.xtanative.core.x.http.ResponseTooLargeException
 import com.aimdi.xtanative.store.StoreDir
 import com.sun.net.httpserver.HttpServer
 import com.sun.net.httpserver.HttpsConfigurator
@@ -17,6 +18,7 @@ import javax.net.ssl.TrustManagerFactory
 import javax.net.ssl.X509TrustManager
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -30,7 +32,9 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Response
+import okhttp3.ResponseBody.Companion.asResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.buffer
 
 /** A WebDAV server in memory: documents by path, each with a strong ETag, and the conditional writes a real one honours. */
 private class FakeDav(var etags: Boolean = true, var reachable: Boolean = true) : WebDavHttp {
@@ -519,6 +523,29 @@ class WebDavSyncTest {
         val response = OkHttpWebDav(client).send("GET", "https://cloud.example.com/remote.php/dav/files/alice/xta-backup.json".toHttpUrl(), emptyMap(), null)
         assertEquals("identity", seenAcceptEncoding)
         assertEquals("\"strong-nextcloud\"", response.etag)
+    }
+
+    @Test
+    fun okHttpWebDavRefusesAnAnswerLongerThanABackupWithoutReadingIt(): Unit = runBlocking {
+        val unread = object : okio.Source {
+            override fun read(sink: okio.Buffer, byteCount: Long): Long = error("read although announced too long")
+
+            override fun timeout() = okio.Timeout.NONE
+
+            override fun close() = Unit
+        }
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            Response.Builder()
+                .request(chain.request())
+                .protocol(Protocol.HTTP_1_1)
+                .code(200)
+                .message("OK")
+                .body(unread.buffer().asResponseBody("application/json".toMediaType(), OkHttpWebDav.MAX_BODY_BYTES + 1))
+                .build()
+        }.build()
+        assertFailsWith<ResponseTooLargeException> {
+            OkHttpWebDav(client).send("GET", "https://cloud.example.com/remote.php/dav/files/alice/xta-backup.json".toHttpUrl(), emptyMap(), null)
+        }
     }
 
     @Test
