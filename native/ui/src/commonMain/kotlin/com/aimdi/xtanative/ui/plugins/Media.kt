@@ -72,8 +72,10 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChanged
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
@@ -118,6 +120,7 @@ import com.aimdi.xtanative.ui.media.VideoQuality
 import com.aimdi.xtanative.ui.media.VideoRules
 import com.aimdi.xtanative.ui.media.VideoSource
 import com.aimdi.xtanative.ui.media.ViewerKey
+import com.aimdi.xtanative.ui.media.ViewerKeys
 import com.aimdi.xtanative.ui.media.ViewerZoom
 import com.aimdi.xtanative.ui.media.pageKeyOf
 import com.aimdi.xtanative.ui.media.rememberVideoPlayers
@@ -275,6 +278,7 @@ fun MediaPager(
     val reduced = LocalReducedMotion.current
     val pager = rememberPagerState(initialPage = start.coerceIn(0, (items.size - 1).coerceAtLeast(0))) { items.size }
     val turn = { by: Int -> (pager.currentPage + by).takeIf { it in items.indices }?.let { page -> scope.launch { pager.turnTo(page, reduced) } } }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     // The desktop's right-click menu, Ctrl+C and Ctrl+S, as the app's own viewer has them.
     val fileMenu = rememberViewerFileMenu(snackbar, refocus = { runCatching { focus.requestFocus() } }) { items.getOrNull(pager.currentPage)?.let(PluginDownloads::viewerSave) }
     // The zoom and pan keys for the photo shown, which pages' photos are zoomed in, and the video shown's keys, as the app's viewer has them.
@@ -293,8 +297,7 @@ fun MediaPager(
                     PageKey.None -> return@onKeyEvent false
                 }
                 when (key) {
-                    ViewerKey.PREVIOUS -> true.also { turn(-1) }
-                    ViewerKey.NEXT -> true.also { turn(1) }
+                    ViewerKey.PREVIOUS, ViewerKey.NEXT -> true.also { turn(ViewerKeys.turnBy(key, rtl)) }
                     ViewerKey.FIRST -> true.also { turn(-pager.currentPage) }
                     ViewerKey.LAST -> true.also { turn(items.size - 1 - pager.currentPage) }
                     ViewerKey.CLOSE -> true.also { onClose() }
