@@ -19,5 +19,5 @@
     <string name="crash_reports_token_description">Fine-grained või klassikaline PAT, millel on õigus issue’sid luua. Hoitakse ainult selles seadmes ja varukoopiatesse see ei lähe.</string>
     <string name="crash_reports_token_hint">ghp_… või github_pat_…</string>
     <string name="crash_something_broke">Midagi läks nüüd XTA'is katki.</string>
-    <string name="crash_start_failed">Quackeri andmebaaside versiooniuuendus ei õnnestu</string>
+    <string name="crash_start_failed">Andmebaaside versiooniuuendus ei õnnestu</string>
 </resources>

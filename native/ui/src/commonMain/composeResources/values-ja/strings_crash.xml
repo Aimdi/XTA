@@ -18,6 +18,6 @@
     <string name="crash_reports_token">GitHub アクセストークン</string>
     <string name="crash_reports_token_description">Issue 作成権限のある fine-grained またはクラシック PAT。この端末のみに保存され、バックアップからは除外されます。</string>
     <string name="crash_reports_token_hint">ghp_… または github_pat_…</string>
-    <string name="crash_something_broke">Quackerに異常が発生しました。</string>
+    <string name="crash_something_broke">XTAに異常が発生しました。</string>
     <string name="crash_start_failed">データベース移行ができませんでした</string>
 </resources>

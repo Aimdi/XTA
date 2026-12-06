@@ -18,6 +18,6 @@
     <string name="crash_reports_token">Přístupový token GitHubu</string>
     <string name="crash_reports_token_description">Fine-grained nebo klasický PAT s oprávněním zakládat issue. Uloží se jen v tomto zařízení a nezahrnuje se do záloh.</string>
     <string name="crash_reports_token_hint">ghp_… nebo github_pat_…</string>
-    <string name="crash_something_broke">Něco se pokazilo ve Quackeru.</string>
+    <string name="crash_something_broke">Něco se pokazilo v XTA.</string>
     <string name="crash_start_failed">Nepodařilo se spustit migrace databáze</string>
 </resources>

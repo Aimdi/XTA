@@ -39,7 +39,7 @@
     <string name="settings_system">Systemowy</string>
     <string name="settings_system_language">Systemowy (%1$s)</string>
     <string name="settings_update_check">Sprawdzaj aktualizacje</string>
-    <string name="settings_update_check_description">Sprawdzaj aktualizacje po uruchomieniu Quackera</string>
+    <string name="settings_update_check_description">Sprawdzaj aktualizacje po uruchomieniu XTA</string>
     <string name="settings_confirm_close">Potwierdź zamknięcie</string>
     <string name="settings_confirm_close_description">Pytaj o potwierdzenie przed zamknięciem aplikacji</string>
     <string name="settings_clean_links">Usuń śledzenie z linków</string>
@@ -331,7 +331,7 @@
     <string name="settings_report_bug">Zgłoś błąd</string>
     <string name="settings_report_bug_description">Daj znać programistom, jeśli coś się zepsuło</string>
     <string name="settings_licenses">Licencje</string>
-    <string name="settings_licenses_description">Całe świetne oprogramowanie używane przez Quackera</string>
+    <string name="settings_licenses_description">Całe świetne oprogramowanie używane przez XTA</string>
     <string name="settings_intro_again">Pokaż wprowadzenie ponownie</string>
     <string name="settings_intro_again_description">Obejrzyj jeszcze raz karty z pierwszego uruchomienia.</string>
     <string name="settings_open_logs">Otwórz folder dzienników</string>
