@@ -10,6 +10,7 @@ import com.aimdi.xtanative.networks.Page
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonArray
@@ -143,7 +144,11 @@ class EhClient(
         return parsing { EhParser.imagePage(body, page, now.host) } ?: throw EhException(EhErrorKind.BAD_RESPONSE, "Could not read the image page: $url")
     }
 
-    /** A gallery as the `gdata` API describes it, tags with their namespaces; null when the API does not know it. */
+    /**
+     * A gallery as the `gdata` API describes it, tags with their namespaces; null when the API does
+     * not know it. An answer without `gmetadata`, as the API's `{"error": …}` for a request it
+     * refuses, is a bad response, not a gallery it does not know.
+     */
     suspend fun galleryMeta(gid: Long, token: String): EhGallery? {
         val body = api(
             buildJsonObject {
@@ -152,6 +157,10 @@ class EhClient(
                 put("namespace", 1)
             },
         )
+        val answer = J.parse(body)
+        if (answer["gmetadata"].raw !is JsonArray) {
+            throw EhException(EhErrorKind.BAD_RESPONSE, "$API_URL: no gmetadata${answer["error"].string?.let { " ($it)" }.orEmpty()}")
+        }
         return EhParser.gdata(body).firstOrNull()
     }
 

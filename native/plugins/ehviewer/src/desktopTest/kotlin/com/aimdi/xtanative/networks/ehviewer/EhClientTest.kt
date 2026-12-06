@@ -237,6 +237,16 @@ class EhClientTest {
     }
 
     @Test
+    fun theApisErrorWhereTheGalleriesWereIsABadResponseNotAnUnknownGallery() = runBlocking<Unit> {
+        listOf(fixture("gdata_error.json"), """{"data":{"gmetadata":[]}}""").forEach { body ->
+            val error = assertFailsWith<EhException>(body) { client(site(body)).galleryMeta(gid = 2, token = "x") }
+            assertEquals(EhErrorKind.BAD_RESPONSE, error.kind)
+        }
+        val unknown = """{"gmetadata":[{"gid":2,"error":"Key missing, or incorrect key provided."}]}"""
+        assertNull(client(site(unknown)).galleryMeta(gid = 2, token = "x"), "an entry's own error is a gallery the API does not know")
+    }
+
+    @Test
     fun tagSuggestionsAskTheApiAndAnyFailureSuggestsNothing() = runBlocking<Unit> {
         val site = site(fixture("tagsuggest.json"))
         val guest = client(site, EhSettings())
