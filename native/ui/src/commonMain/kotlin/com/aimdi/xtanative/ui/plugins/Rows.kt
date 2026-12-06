@@ -119,8 +119,9 @@ private fun RowScope.SwitchWords(label: String, checked: Boolean, description: S
 
 /**
  * A setting that does something when tapped (clears, tests, picks): the whole
- * row is the button, [icon] before [label], [description] under it, and
- * [trailing] at its end (a spinner while it works).
+ * row is the button, [icon] before [label] in the grey of a switch row's and
+ * the app's own settings' icons, [description] under it, and [trailing] at
+ * its end (a spinner while it works).
  */
 @Composable
 fun PluginActionRow(
@@ -133,10 +134,10 @@ fun PluginActionRow(
     trailing: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        icon?.let { Icon(it, contentDescription = null, modifier = Modifier.padding(end = 16.dp)) }
+        icon?.let { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 16.dp)) }
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
             if (!description.isNullOrBlank()) {
