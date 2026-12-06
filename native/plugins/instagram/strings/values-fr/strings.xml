@@ -36,6 +36,8 @@
     <string name="plugin_description">Parcourez les profils Instagram publics en privé — les abonnements restent sur cet appareil</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Les publications publiques de ce compte ne sont pas disponibles sans connexion Instagram.</string>
+    <string name="verified_account">Compte vérifié</string>
+    <string name="private_profile">Profil privé</string>
     <string name="recent_searches">Recherches récentes</string>
     <string name="retry">Réessayer</string>
     <string name="search">Rechercher</string>

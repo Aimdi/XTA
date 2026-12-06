@@ -36,6 +36,8 @@
     <string name="plugin_description">공개 Instagram 프로필을 비공개로 둘러보세요 — 팔로우는 이 기기에만 남습니다</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">이 계정의 공개 게시물은 Instagram 로그인 없이는 볼 수 없습니다.</string>
+    <string name="verified_account">인증된 계정</string>
+    <string name="private_profile">비공개 프로필</string>
     <string name="recent_searches">최근 검색</string>
     <string name="retry">재시도</string>
     <string name="search">검색</string>

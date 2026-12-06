@@ -36,6 +36,8 @@
     <string name="plugin_description">Смотрите публичные профили Instagram приватно — подписки остаются на этом устройстве</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Публичные посты этого аккаунта недоступны без входа в Instagram.</string>
+    <string name="verified_account">Подтверждённый аккаунт</string>
+    <string name="private_profile">Приватный профиль</string>
     <string name="recent_searches">Недавние поиски</string>
     <string name="retry">Повторить</string>
     <string name="search">Поиск</string>

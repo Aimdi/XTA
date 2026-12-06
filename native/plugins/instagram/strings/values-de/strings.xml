@@ -36,6 +36,8 @@
     <string name="plugin_description">Öffentliche Instagram-Profile privat ansehen — Folgen bleibt auf diesem Gerät</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Öffentliche Beiträge dieses Kontos sind ohne Instagram-Anmeldung nicht verfügbar.</string>
+    <string name="verified_account">Verifiziertes Konto</string>
+    <string name="private_profile">Privates Profil</string>
     <string name="recent_searches">Letzte Suchen</string>
     <string name="retry">Erneut versuchen</string>
     <string name="search">Suchen</string>

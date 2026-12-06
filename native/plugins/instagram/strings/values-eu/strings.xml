@@ -36,6 +36,8 @@
     <string name="plugin_description">Arakatu Instagrameko profil publikoak pribatuan — jarraipenak gailu honetan geratzen dira</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Kontu honen argitalpen publikoak ez daude eskuragarri Instagramen saioa hasi gabe.</string>
+    <string name="verified_account">Egiaztatutako kontua</string>
+    <string name="private_profile">Profil pribatua</string>
     <string name="recent_searches">Azken bilaketak</string>
     <string name="retry">Saiatu berriro</string>
     <string name="search">Bilatu</string>

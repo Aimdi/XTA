@@ -156,7 +156,7 @@ private fun Header(app: InstagramApp, profile: InstagramProfile) {
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(profile.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    if (profile.isVerified) Icon(XIcons.Verified, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.padding(start = 6.dp).size(20.dp))
+                    if (profile.isVerified) Icon(XIcons.Verified, contentDescription = pluginString(Strings.verified_account), tint = Color.Unspecified, modifier = Modifier.padding(start = 6.dp).size(20.dp))
                 }
                 Text("@" + profile.username)
             }

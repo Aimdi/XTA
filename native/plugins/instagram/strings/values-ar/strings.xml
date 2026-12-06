@@ -36,6 +36,8 @@
     <string name="plugin_description">تصفح حسابات إنستغرام العامة بخصوصية — المتابَعون يبقون على هذا الجهاز</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">المنشورات العامة لهذا الحساب غير متاحة دون تسجيل دخول إلى إنستغرام.</string>
+    <string name="verified_account">حساب موثّق</string>
+    <string name="private_profile">ملف شخصي خاص</string>
     <string name="recent_searches">عمليات البحث الأخيرة</string>
     <string name="retry">إعادة المحاولة</string>
     <string name="search">بحث</string>

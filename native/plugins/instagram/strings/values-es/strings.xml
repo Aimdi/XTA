@@ -36,6 +36,8 @@
     <string name="plugin_description">Explora perfiles públicos de Instagram en privado: los seguimientos se quedan en este dispositivo</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Las publicaciones públicas de esta cuenta no están disponibles sin iniciar sesión en Instagram.</string>
+    <string name="verified_account">Cuenta verificada</string>
+    <string name="private_profile">Perfil privado</string>
     <string name="recent_searches">Búsquedas recientes</string>
     <string name="retry">Reintentar</string>
     <string name="search">Buscar</string>

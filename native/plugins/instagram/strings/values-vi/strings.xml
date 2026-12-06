@@ -36,6 +36,8 @@
     <string name="plugin_description">Xem hồ sơ Instagram công khai một cách riêng tư — theo dõi ở lại trên thiết bị này</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Bài viết công khai của tài khoản này không xem được nếu chưa đăng nhập Instagram.</string>
+    <string name="verified_account">Tài khoản đã xác minh</string>
+    <string name="private_profile">Trang cá nhân riêng tư</string>
     <string name="recent_searches">Tìm kiếm gần đây</string>
     <string name="retry">Thử lại</string>
     <string name="search">Tìm</string>

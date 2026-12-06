@@ -36,6 +36,8 @@
     <string name="plugin_description">公開のInstagramプロフィールを非公開で閲覧 — フォローはこの端末に残ります</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">このアカウントの公開投稿は、Instagramにログインしないと表示できません。</string>
+    <string name="verified_account">認証済みアカウント</string>
+    <string name="private_profile">非公開プロフィール</string>
     <string name="recent_searches">最近の検索</string>
     <string name="retry">再試行</string>
     <string name="search">検索</string>

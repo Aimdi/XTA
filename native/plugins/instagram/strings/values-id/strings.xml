@@ -36,6 +36,8 @@
     <string name="plugin_description">Jelajahi profil Instagram publik secara pribadi — mengikuti tetap di perangkat ini</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Postingan publik akun ini tidak tersedia tanpa masuk ke Instagram.</string>
+    <string name="verified_account">Akun terverifikasi</string>
+    <string name="private_profile">Profil privat</string>
     <string name="recent_searches">Pencarian terbaru</string>
     <string name="retry">Ulang</string>
     <string name="search">Cari</string>

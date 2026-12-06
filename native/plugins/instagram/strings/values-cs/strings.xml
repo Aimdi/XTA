@@ -36,6 +36,8 @@
     <string name="plugin_description">Prohlížejte veřejné profily Instagramu soukromě — sledování zůstává v tomto zařízení</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Veřejné příspěvky tohoto účtu nejsou bez přihlášení k Instagramu dostupné.</string>
+    <string name="verified_account">Ověřený účet</string>
+    <string name="private_profile">Soukromý profil</string>
     <string name="recent_searches">Nedávná hledání</string>
     <string name="retry">Zkusit znovu</string>
     <string name="search">Hledat</string>

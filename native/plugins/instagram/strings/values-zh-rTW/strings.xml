@@ -36,6 +36,8 @@
     <string name="plugin_description">私下瀏覽公開的 Instagram 個人檔案 — 追蹤只留在這部裝置上</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">未登入 Instagram 時，無法查看此帳號的公開貼文。</string>
+    <string name="verified_account">已認證帳號</string>
+    <string name="private_profile">私人個人資料</string>
     <string name="recent_searches">最近搜尋</string>
     <string name="retry">重試</string>
     <string name="search">搜尋</string>

@@ -36,6 +36,8 @@
     <string name="plugin_description">Herkese açık Instagram profillerine özel bakın — takipler bu cihazda kalır</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Bu hesabın herkese açık gönderileri Instagram girişi olmadan görünmez.</string>
+    <string name="verified_account">Doğrulanmış hesap</string>
+    <string name="private_profile">Gizli profil</string>
     <string name="recent_searches">Son aramalar</string>
     <string name="retry">Yeniden dene</string>
     <string name="search">Ara</string>

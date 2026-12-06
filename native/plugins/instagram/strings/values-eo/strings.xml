@@ -36,6 +36,8 @@
     <string name="plugin_description">Rigardu publikajn Instagram-profilojn private — sekvoj restas sur ĉi tiu aparato</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Publikaj afiŝoj de ĉi tiu konto ne haveblas sen ensaluto al Instagram.</string>
+    <string name="verified_account">Kontrolita konto</string>
+    <string name="private_profile">Profilo privata</string>
     <string name="recent_searches">Lastaj serĉoj</string>
     <string name="retry">Reprovi</string>
     <string name="search">Serĉi</string>

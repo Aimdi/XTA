@@ -36,6 +36,8 @@
     <string name="plugin_description">Sirvi avalikke Instagrami profiile privaatselt — jälgimised jäävad sellesse seadmesse</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Selle konto avalikud postitused pole ilma Instagrami sisselogimiseta saadaval.</string>
+    <string name="verified_account">Kinnitatud konto</string>
+    <string name="private_profile">Privaatne profiil</string>
     <string name="recent_searches">Hiljutised otsingud</string>
     <string name="retry">Proovi uuesti</string>
     <string name="search">Otsi</string>

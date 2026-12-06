@@ -36,6 +36,8 @@
     <string name="plugin_description">Se offentlige Instagram-profiler privat — følgerne blir på denne enheten</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Offentlige innlegg fra denne kontoen er ikke tilgjengelige uten Instagram-innlogging.</string>
+    <string name="verified_account">Verifisert konto</string>
+    <string name="private_profile">Privat profil</string>
     <string name="recent_searches">Nylige søk</string>
     <string name="retry">Prøv på nytt</string>
     <string name="search">Søk</string>

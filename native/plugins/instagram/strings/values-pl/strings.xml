@@ -36,6 +36,8 @@
     <string name="plugin_description">Przeglądaj publiczne profile Instagramu prywatnie — obserwacje zostają na tym urządzeniu</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Publiczne posty tego konta są niedostępne bez logowania do Instagrama.</string>
+    <string name="verified_account">Zweryfikowane konto</string>
+    <string name="private_profile">Profil prywatny</string>
     <string name="recent_searches">Ostatnie wyszukiwania</string>
     <string name="retry">Ponów</string>
     <string name="search">Szukaj</string>

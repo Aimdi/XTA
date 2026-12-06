@@ -36,6 +36,8 @@
     <string name="plugin_description">Bekijk openbare Instagram-profielen privé — volgen blijft op dit apparaat</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Openbare berichten van dit account zijn niet beschikbaar zonder Instagram-login.</string>
+    <string name="verified_account">Geverifieerd account</string>
+    <string name="private_profile">Privé profiel</string>
     <string name="recent_searches">Recente zoekopdrachten</string>
     <string name="retry">Opnieuw</string>
     <string name="search">Zoeken</string>

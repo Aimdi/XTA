@@ -129,11 +129,11 @@ private fun LazyListScope.people(users: List<InstagramSearchUser>, onOpen: (Stri
             headlineContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("@" + user.username, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    if (user.isVerified) Icon(XIcons.Verified, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.padding(start = 4.dp).size(16.dp))
+                    if (user.isVerified) Icon(XIcons.Verified, contentDescription = pluginString(Strings.verified_account), tint = Color.Unspecified, modifier = Modifier.padding(start = 4.dp).size(16.dp))
                 }
             },
             supportingContent = user.fullName.takeIf { it.isNotEmpty() }?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
-            trailingContent = if (user.isPrivate) { { Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(18.dp)) } } else null,
+            trailingContent = if (user.isPrivate) { { Icon(Icons.Filled.Lock, contentDescription = pluginString(Strings.private_profile), modifier = Modifier.size(18.dp)) } } else null,
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             modifier = Modifier.clickable { onOpen(user.username) },
         )
