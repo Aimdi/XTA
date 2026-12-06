@@ -99,12 +99,19 @@ class PixivClient(
 
     private val refreshToken: String get() = store.credentials.refreshToken.trim()
 
-    /** GETs an app-API [path] (or an absolute URL, such as a list's `next_url`) and parses its JSON. [auth] false sends no token. */
+    /**
+     * GETs an app-API [path] (or an absolute URL, such as a list's `next_url`)
+     * and parses its JSON. [auth] false sends no token. Pixiv's error body
+     * (`{"error": {…}}`) is a failure even on a success status: read on, it
+     * would be an empty list or a work not bookmarked.
+     */
     suspend fun getJson(path: String, query: Map<String, String> = emptyMap(), auth: Boolean = true): J {
         val url = requireNotNull(pixivUrl(path, query)) { "Not a Pixiv address: $path" }
         val response = call(url, auth)
         val json = withContext(Dispatchers.Default) { J.parse(response.body) }
-        return json.takeIf(::isAnswer) ?: throw NetworkRequestException(PIXIV_NETWORK, response.code, "${url.encodedPath}: not JSON")
+        if (!isAnswer(json)) throw NetworkRequestException(PIXIV_NETWORK, response.code, "${url.encodedPath}: not JSON")
+        pixivErrorIn(json)?.let { throw NetworkRequestException(PIXIV_NETWORK, response.code, "${url.encodedPath}: $it") }
+        return json
     }
 
     /** The page a list's `next_url` points at. */
@@ -522,6 +529,16 @@ internal fun pixivUrl(path: String, query: Map<String, String> = emptyMap()): Ht
  * lenient parser would take a maintenance page for a bare string.
  */
 private fun isAnswer(json: J): Boolean = json.raw is JsonObject || json.raw is JsonArray
+
+/**
+ * What Pixiv's error body says (`{"error": {"user_message", "message", "reason"}}`),
+ * the first of them that is not blank; null when [json] is not one.
+ */
+internal fun pixivErrorIn(json: J): String? {
+    val error = json["error"]
+    if (error.raw !is JsonObject) return null
+    return listOf("user_message", "message", "reason").firstNotNullOfOrNull { PixivText.nonEmpty(error[it].string) } ?: "error"
+}
 
 /** Where a list goes on: its `next_url`, when that is an address the client can ask. */
 internal fun nextOf(json: J): String? = PixivText.nonEmpty(json["next_url"].string)?.takeIf { pixivUrl(it) != null }
