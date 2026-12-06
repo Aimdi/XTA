@@ -62,8 +62,8 @@ object NativeUpdates {
     /** A release's tag: `v1.0.0`. */
     private val RELEASE_TAG = Regex("""^v\d+(?:\.\d+)*$""")
 
-    /** `native-0.1.45` as [0, 1, 45], `v1.0.0` as [1, 0, 0]; null for any other tag (`native-plugins`, XTA's `aimdi186`, `v4.12.0-aimdi44`). */
-    fun versionOf(tag: String): List<Int>? = TAG.find(tag.trim())?.groupValues?.get(1)?.split('.')?.map { it.toInt() }
+    /** `native-0.1.45` as [0, 1, 45], `v1.0.0` as [1, 0, 0]; null for any other tag (`native-plugins`, XTA's `aimdi186`, `v4.12.0-aimdi44`, a number past an Int). */
+    fun versionOf(tag: String): List<Int>? = TAG.find(tag.trim())?.groupValues?.get(1)?.split('.')?.map { it.toIntOrNull() ?: return null }
 
     /** A version name, `0.1.45`, as numbers; null for one that is not. */
     fun numbersOf(version: String): List<Int>? = version.trim().removePrefix("v").split('.').map { it.toIntOrNull() ?: return null }.takeIf { it.isNotEmpty() }
