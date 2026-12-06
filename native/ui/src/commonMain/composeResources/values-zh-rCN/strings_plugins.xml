@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">还没有可提供的插件。</string>
     <string name="plugin_catalogue_unavailable">无法获取插件列表</string>
     <string name="plugin_catalogue_cached">正在显示上次获取到的列表</string>
-    <string name="plugin_installed">已安装</string>
+    <string name="plugin_installed_named">已安装 %1$s</string>
     <string name="plugin_available">可用</string>
     <string name="plugin_install">安装</string>
     <string name="plugin_update">更新</string>

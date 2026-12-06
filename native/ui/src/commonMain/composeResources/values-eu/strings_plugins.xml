@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Oraindik ez da pluginik eskaintzen.</string>
     <string name="plugin_catalogue_unavailable">Ezin izan da pluginen zerrenda eskuratu</string>
     <string name="plugin_catalogue_cached">Jasotako azken zerrenda erakusten ari da</string>
-    <string name="plugin_installed">Instalatuta</string>
+    <string name="plugin_installed_named">%1$s instalatu da</string>
     <string name="plugin_available">Erabilgarri</string>
     <string name="plugin_install">Instalatu</string>
     <string name="plugin_update">Eguneratu</string>

@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">提供中のプラグインはまだありません。</string>
     <string name="plugin_catalogue_unavailable">プラグイン一覧を取得できませんでした</string>
     <string name="plugin_catalogue_cached">最後に取得できた一覧を表示しています</string>
-    <string name="plugin_installed">インストール済み</string>
+    <string name="plugin_installed_named">%1$s をインストールしました</string>
     <string name="plugin_available">利用可能</string>
     <string name="plugin_install">インストール</string>
     <string name="plugin_update">アップデート</string>

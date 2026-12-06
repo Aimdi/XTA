@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Encara no s'ofereix cap connector.</string>
     <string name="plugin_catalogue_unavailable">No s'ha pogut obtenir la llista de connectors</string>
     <string name="plugin_catalogue_cached">Es mostra la darrera llista rebuda</string>
-    <string name="plugin_installed">Instal·lats</string>
+    <string name="plugin_installed_named">S'ha instal·lat %1$s</string>
     <string name="plugin_available">Disponibles</string>
     <string name="plugin_install">Instal·la</string>
     <string name="plugin_update">Actualitza</string>

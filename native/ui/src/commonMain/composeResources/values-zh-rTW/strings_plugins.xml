@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">目前還沒有提供任何外掛。</string>
     <string name="plugin_catalogue_unavailable">無法取得外掛清單</string>
     <string name="plugin_catalogue_cached">正在顯示上次取得的清單</string>
-    <string name="plugin_installed">已安裝</string>
+    <string name="plugin_installed_named">已安裝 %1$s</string>
     <string name="plugin_available">可用</string>
     <string name="plugin_install">安裝</string>
     <string name="plugin_update">更新</string>

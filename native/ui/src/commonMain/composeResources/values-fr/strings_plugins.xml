@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Aucune extension n’est encore proposée.</string>
     <string name="plugin_catalogue_unavailable">Impossible de récupérer la liste des extensions</string>
     <string name="plugin_catalogue_cached">La dernière liste reçue est affichée</string>
-    <string name="plugin_installed">Installées</string>
+    <string name="plugin_installed_named">L’extension %1$s est installée</string>
     <string name="plugin_available">Disponibles</string>
     <string name="plugin_install">Installer</string>
     <string name="plugin_update">Mettre à jour</string>

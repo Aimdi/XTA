@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Henüz sunulan bir eklenti yok.</string>
     <string name="plugin_catalogue_unavailable">Eklenti listesi alınamadı</string>
     <string name="plugin_catalogue_cached">Alınabilen son liste gösteriliyor</string>
-    <string name="plugin_installed">Yüklü</string>
+    <string name="plugin_installed_named">%1$s yüklendi</string>
     <string name="plugin_available">Kullanılabilir</string>
     <string name="plugin_install">Yükle</string>
     <string name="plugin_update">Güncelle</string>

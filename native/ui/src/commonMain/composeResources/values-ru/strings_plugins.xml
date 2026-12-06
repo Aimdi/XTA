@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Пока нет доступных плагинов.</string>
     <string name="plugin_catalogue_unavailable">Не удалось получить список плагинов</string>
     <string name="plugin_catalogue_cached">Показан последний полученный список</string>
-    <string name="plugin_installed">Установленные</string>
+    <string name="plugin_installed_named">%1$s установлен</string>
     <string name="plugin_available">Доступные</string>
     <string name="plugin_install">Установить</string>
     <string name="plugin_update">Обновить</string>

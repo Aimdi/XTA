@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Non viene ancora offerto nessun plugin.</string>
     <string name="plugin_catalogue_unavailable">Impossibile recuperare l’elenco dei plugin</string>
     <string name="plugin_catalogue_cached">Viene mostrato l’ultimo elenco ricevuto</string>
-    <string name="plugin_installed">Installati</string>
+    <string name="plugin_installed_named">%1$s è stato installato</string>
     <string name="plugin_available">Disponibili</string>
     <string name="plugin_install">Installa</string>
     <string name="plugin_update">Aggiorna</string>

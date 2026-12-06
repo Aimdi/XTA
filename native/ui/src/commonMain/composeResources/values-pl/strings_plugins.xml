@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Nie ma jeszcze żadnych wtyczek w ofercie.</string>
     <string name="plugin_catalogue_unavailable">Nie udało się pobrać listy wtyczek</string>
     <string name="plugin_catalogue_cached">Wyświetlana jest ostatnia pobrana lista</string>
-    <string name="plugin_installed">Zainstalowane</string>
+    <string name="plugin_installed_named">Zainstalowano %1$s</string>
     <string name="plugin_available">Dostępne</string>
     <string name="plugin_install">Zainstaluj</string>
     <string name="plugin_update">Aktualizuj</string>

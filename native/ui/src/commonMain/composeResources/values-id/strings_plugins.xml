@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Belum ada plugin yang ditawarkan.</string>
     <string name="plugin_catalogue_unavailable">Daftar plugin tidak bisa diambil</string>
     <string name="plugin_catalogue_cached">Menampilkan daftar terakhir yang diterima</string>
-    <string name="plugin_installed">Terpasang</string>
+    <string name="plugin_installed_named">%1$s sudah terpasang</string>
     <string name="plugin_available">Tersedia</string>
     <string name="plugin_install">Pasang</string>
     <string name="plugin_update">Perbarui</string>

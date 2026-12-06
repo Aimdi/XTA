@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">अभी कोई प्लगइन उपलब्ध नहीं कराया गया है।</string>
     <string name="plugin_catalogue_unavailable">प्लगइन सूची प्राप्त नहीं की जा सकी</string>
     <string name="plugin_catalogue_cached">पिछली प्राप्त सूची दिखाई जा रही है</string>
-    <string name="plugin_installed">इंस्टॉल किए गए</string>
+    <string name="plugin_installed_named">%1$s इंस्टॉल हो गया</string>
     <string name="plugin_available">उपलब्ध</string>
     <string name="plugin_install">इंस्टॉल करें</string>
     <string name="plugin_update">अपडेट करें</string>

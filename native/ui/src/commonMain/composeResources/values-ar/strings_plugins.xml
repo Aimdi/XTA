@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">لا توجد إضافات معروضة بعد.</string>
     <string name="plugin_catalogue_unavailable">تعذّر جلب قائمة الإضافات</string>
     <string name="plugin_catalogue_cached">يتم عرض آخر قائمة تم جلبها</string>
-    <string name="plugin_installed">مثبَّتة</string>
+    <string name="plugin_installed_named">تم تثبيت %1$s</string>
     <string name="plugin_available">متاحة</string>
     <string name="plugin_install">تثبيت</string>
     <string name="plugin_update">تحديث</string>

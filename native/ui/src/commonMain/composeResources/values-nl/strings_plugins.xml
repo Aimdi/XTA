@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Er worden nog geen plugins aangeboden.</string>
     <string name="plugin_catalogue_unavailable">De pluginlijst kon niet worden opgehaald</string>
     <string name="plugin_catalogue_cached">De laatst opgehaalde lijst wordt getoond</string>
-    <string name="plugin_installed">Geïnstalleerd</string>
+    <string name="plugin_installed_named">%1$s is geïnstalleerd</string>
     <string name="plugin_available">Beschikbaar</string>
     <string name="plugin_install">Installeren</string>
     <string name="plugin_update">Bijwerken</string>

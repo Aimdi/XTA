@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">아직 제공되는 플러그인이 없습니다.</string>
     <string name="plugin_catalogue_unavailable">플러그인 목록을 가져오지 못했습니다</string>
     <string name="plugin_catalogue_cached">마지막으로 받은 목록을 표시합니다</string>
-    <string name="plugin_installed">설치됨</string>
+    <string name="plugin_installed_named">%1$s을(를) 설치했습니다</string>
     <string name="plugin_available">사용 가능</string>
     <string name="plugin_install">설치</string>
     <string name="plugin_update">업데이트</string>

@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Zatím se nenabízejí žádné pluginy.</string>
     <string name="plugin_catalogue_unavailable">Seznam pluginů se nepodařilo načíst</string>
     <string name="plugin_catalogue_cached">Zobrazuje se poslední načtený seznam</string>
-    <string name="plugin_installed">Nainstalované</string>
+    <string name="plugin_installed_named">Plugin %1$s je nainstalován</string>
     <string name="plugin_available">Dostupné</string>
     <string name="plugin_install">Nainstalovat</string>
     <string name="plugin_update">Aktualizovat</string>

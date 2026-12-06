@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Noch werden keine Plugins angeboten.</string>
     <string name="plugin_catalogue_unavailable">Die Plugin-Liste konnte nicht geladen werden</string>
     <string name="plugin_catalogue_cached">Angezeigt wird die zuletzt geladene Liste</string>
-    <string name="plugin_installed">Installiert</string>
+    <string name="plugin_installed_named">%1$s ist installiert</string>
     <string name="plugin_available">Verfügbar</string>
     <string name="plugin_install">Installieren</string>
     <string name="plugin_update">Aktualisieren</string>

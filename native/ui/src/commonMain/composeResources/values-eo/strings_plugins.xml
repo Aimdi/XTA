@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Ankoraŭ neniu kromprogramo estas proponata.</string>
     <string name="plugin_catalogue_unavailable">Ne eblis akiri la liston de kromprogramoj</string>
     <string name="plugin_catalogue_cached">Montriĝas la lasta ricevita listo</string>
-    <string name="plugin_installed">Instalitaj</string>
+    <string name="plugin_installed_named">%1$s estas instalita</string>
     <string name="plugin_available">Disponeblaj</string>
     <string name="plugin_install">Instali</string>
     <string name="plugin_update">Ĝisdatigi</string>

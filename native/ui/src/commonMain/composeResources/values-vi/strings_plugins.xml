@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Chưa có plugin nào được cung cấp.</string>
     <string name="plugin_catalogue_unavailable">Không lấy được danh sách plugin</string>
     <string name="plugin_catalogue_cached">Đang hiển thị danh sách nhận được gần nhất</string>
-    <string name="plugin_installed">Đã cài đặt</string>
+    <string name="plugin_installed_named">Đã cài đặt %1$s</string>
     <string name="plugin_available">Có sẵn</string>
     <string name="plugin_install">Cài đặt</string>
     <string name="plugin_update">Cập nhật</string>

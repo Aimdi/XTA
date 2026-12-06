@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Pluginaid veel ei pakuta.</string>
     <string name="plugin_catalogue_unavailable">Pluginate loendit ei õnnestunud hankida</string>
     <string name="plugin_catalogue_cached">Kuvatakse viimane saabunud loend</string>
-    <string name="plugin_installed">Installitud</string>
+    <string name="plugin_installed_named">%1$s on installitud</string>
     <string name="plugin_available">Saadaval</string>
     <string name="plugin_install">Installi</string>
     <string name="plugin_update">Uuenda</string>
