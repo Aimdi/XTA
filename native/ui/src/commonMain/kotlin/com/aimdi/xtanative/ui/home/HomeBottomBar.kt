@@ -104,6 +104,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.unit.Dp
 import com.aimdi.xtanative.ui.common.holdingText
+import com.aimdi.xtanative.ui.common.labelAtStart
 
 /** The bar's height above the system's gesture area, with or without labels (kHomeNavigationHeight). */
 private val BAR_HEIGHT = 64.dp
@@ -484,7 +485,7 @@ private fun NetworkRow(id: String, rows: NetworkRows, indent: Boolean = false) {
             rows.ui.networks.firstOrNull { it.id == id }?.title ?: id,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
+            modifier = Modifier.weight(1f).padding(horizontal = 16.dp).labelAtStart(),
         )
         if (id == rows.current) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
     }

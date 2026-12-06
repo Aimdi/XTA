@@ -81,6 +81,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import com.aimdi.xtanative.ui.common.layoutStartAlign
 import kotlinx.coroutines.launch
 
 /** A settings page: its title, Back, and what it holds, on the page's own background, no wider than [SETTINGS_MAX_WIDTH]. */
@@ -169,7 +170,7 @@ private fun RowText(title: String, description: String?, enabled: Boolean, modif
             color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (!description.isNullOrEmpty()) {
-            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = layoutStartAlign())
         }
     }
 }
@@ -243,7 +244,8 @@ internal fun NavigationRow(
                 },
             )
             if (!description.isNullOrEmpty()) {
-                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Under its title though it reads the other way: a folder's path in the Arabic app.
+                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = layoutStartAlign())
             }
         }
         if (trailing != null) {
@@ -265,7 +267,7 @@ internal fun InfoRow(title: String, description: String? = null, icon: ImageVect
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            if (!description.isNullOrEmpty()) Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!description.isNullOrEmpty()) Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = layoutStartAlign())
         }
     }
 }

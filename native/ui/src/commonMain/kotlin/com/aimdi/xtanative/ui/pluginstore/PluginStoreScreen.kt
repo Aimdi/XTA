@@ -94,6 +94,7 @@ import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.currentLocale
+import com.aimdi.xtanative.ui.common.labelAtStart
 import com.aimdi.xtanative.ui.common.menuToggle
 import com.aimdi.xtanative.ui.feed.ProvenanceColors
 import com.aimdi.xtanative.ui.feed.brandMarkColor
@@ -464,7 +465,7 @@ private fun InstalledBox(shown: InstalledPlugin, plugins: AppPlugins, locale: Lo
     ) {
         StoreMark(shown.running, name)
         Spacer(Modifier.width(10.dp))
-        TipText(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        TipText(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).labelAtStart())
         val home = plugin?.homeTab != null
         InstalledMenu(
             pinned = shown.marks.pinned.takeIf { home },

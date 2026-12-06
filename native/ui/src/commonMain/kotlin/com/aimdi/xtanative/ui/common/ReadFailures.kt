@@ -207,7 +207,8 @@ fun ReadFailureSheet(source: ReadSource, problem: Problem?, onRetry: () -> Unit,
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
                     "${source.name} · ${problem?.let { readFailureText(it) } ?: stringResource(Res.string.problem_oops)}",
-                    style = MaterialTheme.typography.titleSmall,
+                    // The network's name starts the line where the app's words do, though they read the other way.
+                    style = MaterialTheme.typography.titleSmall.copy(textDirection = layoutTextDirection()),
                     modifier = Modifier.weight(1f),
                 )
                 IconTip(stringResource(Res.string.close)) { IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, stringResource(Res.string.close)) } }

@@ -86,6 +86,7 @@ import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.currentLocale
+import com.aimdi.xtanative.ui.common.labelAtStart
 import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.discover_clear
@@ -180,7 +181,8 @@ internal fun HomeSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
                                 .weight(1f)
                                 .semantics { hideFromAccessibility() }
                                 .slotDragHandle(slots, page.id, ids, mouseOnly = true) { from, to -> save(HomePages.moved(pages, from, to)) }
-                                .padding(vertical = 12.dp),
+                                .padding(vertical = 12.dp)
+                                .labelAtStart(),
                         )
                         IconTip(stringResource(Res.string.settings_move_up)) { IconButton(onClick = { save(HomePages.moved(pages, index, index - 1)) }, enabled = index > 0) {
                             Icon(Icons.Outlined.KeyboardArrowUp, stringResource(Res.string.settings_move_up))

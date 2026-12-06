@@ -124,6 +124,7 @@ import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.TopBarBack
+import com.aimdi.xtanative.ui.common.labelAtStart
 import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.common.unscaled
@@ -805,7 +806,7 @@ private fun LayoutsMenu(
                     DropdownMenuItem(
                         text = {
                             Row(verticalAlignment = Alignment.CenterVertically) {
-                                Text(preset.name, Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(preset.name, Modifier.weight(1f).labelAtStart(), maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 if (preset.id == active?.id) {
                                     Spacer(Modifier.width(8.dp))
                                     Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(16.dp))
@@ -1103,7 +1104,7 @@ private fun AddColumnRow(entry: AddEntry, label: String, onPick: (AddEntry) -> U
             style = if (pointer) MaterialTheme.typography.bodyMedium else MaterialTheme.typography.bodyLarge,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.weight(1f).labelAtStart(),
         )
         if (entry.added) Icon(Icons.Filled.Check, stringResource(Res.string.home_deck_show_in), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
     }

@@ -225,6 +225,17 @@ What it does not:
   left, uses `AbsoluteAlignment` and `absoluteOffset`.
 - A video's time readout reads left to right, as its seek bar runs
   (`TextDirection.Ltr`, `VideoControls.kt`).
+- A text lines up by its own words, so a label that may read the other way
+  (a network's, a plugin's, a group's or a place's name in Latin letters in
+  the Arabic app) and is given a row's weight or a whole width sits at the
+  far end of its room, away from its icon. Wrap it to its words with
+  `Modifier.labelAtStart()` (`ui/common/LayoutStart.kt`), last after the
+  weight and any click or drag, so it starts where the row starts and what
+  follows keeps the row's end; a block that wraps and fills its width (a
+  folder's path under a setting) takes `textAlign = layoutStartAlign()`; a
+  line in the app's words that begins with a name takes
+  `textDirection = layoutTextDirection()`. A post's, an article's or a
+  note's text keeps its own direction's alignment.
 
 Put the choice in a plain function that takes `rtl` and test both ways
 (`DragSlotsTest`, `DeckAddsTest`, `MediaRulesTest`).
