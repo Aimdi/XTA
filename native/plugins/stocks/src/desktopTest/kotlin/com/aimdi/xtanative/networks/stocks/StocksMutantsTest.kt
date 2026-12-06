@@ -2,6 +2,7 @@ package com.aimdi.xtanative.networks.stocks
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.networks.NetworkRequestException
+import com.aimdi.xtanative.networks.mutants.JsonMutants
 import java.time.Duration
 import kotlin.test.Test
 import kotlinx.coroutines.runBlocking

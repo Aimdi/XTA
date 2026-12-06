@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.networks.reddit
 
 import com.aimdi.xtanative.core.json.J
+import com.aimdi.xtanative.networks.mutants.JsonMutants
 import kotlin.test.Test
 import kotlinx.coroutines.runBlocking
 

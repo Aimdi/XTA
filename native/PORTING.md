@@ -68,7 +68,10 @@ ending in `assertFailsWith` (`tool/test_returns.py`, `jvmcheck.sh`). For each
 response shape, a test that parses a fixture and checks the fields that
 matter, and one that a page which is not that shape fails. For each client
 call, a test with a fake `XHttp` that checks the URL, parameters and headers
-sent, and the pagination.
+sent, and the pagination. For each parser, a `<Name>MutantsTest` that hands
+it every one-step reshaping of its fixtures (`JsonMutants.assertReads`, in
+`networks/src/sharedTest/.../mutants/`): each must read what is left or fail
+with the network's typed failure, never crash.
 Port the rules XTA's own tests encode (`test/` in the Flutter app at `fab7619b`; grep for the
 plugin's name). Fixtures come from XTA's `test/fixtures/` where they exist;
 copy only what you use and keep them small.
@@ -76,7 +79,7 @@ copy only what you use and keep them small.
 A live test, if the network is readable without an account: `<Name>LiveTest`,
 skipped unless `RUN_LIVE=true` (see `core/.../live/XLiveTest.kt`). CI's live job
 runs every `*LiveTest`; it never blocks a build. Wrap each read in `served`
-(`networks/src/liveTest/.../LiveProbes.kt`, compiled into `:networks`' tests
+(`networks/src/sharedTest/.../LiveProbes.kt`, compiled into `:networks`' tests
 and every plugin's): a read the network did not serve (a 429 or its own
 throttle, a 502 to 530, a challenge page, no answer) skips the test as
 inconclusive with its reason, and the job's summary lists it; an answer that

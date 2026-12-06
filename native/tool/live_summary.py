@@ -8,7 +8,7 @@ Reads the JUnit reports the live job's test tasks wrote
 failed, those skipped as inconclusive with the reasons they logged, and those
 that passed with a part left unread. A reason is a `LIVE inconclusive:` line:
 a read the network did not serve (a rate limit, an outage or challenge page,
-no answer; networks/src/liveTest and XLiveTest). The list goes to the file
+no answer; networks/src/sharedTest and XLiveTest). The list goes to the file
 GITHUB_STEP_SUMMARY names, else to standard output, and each inconclusive
 probe is also a warning on the run's page, so a network that goes unread day
 after day is seen. It never fails: the tests say what failed.

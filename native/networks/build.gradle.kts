@@ -11,9 +11,10 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
-    // What every live probe shares (src/liveTest): a read the network did not serve is inconclusive, not
-    // failed. Every plugin's desktopTest compiles it too (plugins/build.gradle.kts).
-    sourceSets.getByName("test").kotlin.srcDir("src/liveTest/kotlin")
+    // What every network's tests share (src/sharedTest): the live probes' rule that a read the network did
+    // not serve is inconclusive, not failed, and the reshaped answers its readers must survive. Every
+    // plugin's desktopTest compiles it too (plugins/build.gradle.kts).
+    sourceSets.getByName("test").kotlin.srcDir("src/sharedTest/kotlin")
 }
 
 // The other networks XTA reads, beside X: one package each, plain Kotlin like :core.

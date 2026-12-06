@@ -139,8 +139,9 @@ has not changed reuses the compiled `:core` and the others.
 `jvmcheck.sh plugins/<id>` compiles its reading layer (`networks.<id>`) with
 `:networks` (and `:store`, for a reading layer that imports it, as Stocks'
 keeps XTA's rows) and runs its tests, as `jvmcheck.sh networks` does for a network
-still in `networks/`. Both compile `networks/src/liveTest` (the live tests'
-`served`, as Gradle's `srcDir` adds it) with the tests.
+still in `networks/`. Both compile `networks/src/sharedTest` (the live tests'
+`served` and the reshaped answers of `JsonMutants`, as Gradle's `srcDir` adds
+it) with the tests.
 
 `live_summary.py <native dir>` lists, after the live job, the probes that
 failed, those skipped as inconclusive with the `LIVE inconclusive:` reasons

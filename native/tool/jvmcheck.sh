@@ -78,9 +78,9 @@ elif [ "${module#plugins/}" != "$module" ]; then
   fi
   compile "$out/plugin" "$cp:$classes" "" "$here/$module/src/commonMain/kotlin/com/aimdi/xtanative/networks/$id"
   classes="$classes:$out/plugin"
-  # With the live probes' shared support, as plugins/build.gradle.kts adds it to every plugin's desktopTest.
+  # With what every network's tests share (live probes, reshaped answers), as plugins/build.gradle.kts adds it.
   compile "$out/test" "$cp:$classes:$testlibs" "$out/plugin" "$here/$module/src/desktopTest/kotlin/com/aimdi/xtanative/networks/$id" \
-    "$here/networks/src/liveTest/kotlin"
+    "$here/networks/src/sharedTest/kotlin"
   cp -r "$here/$module/src/desktopTest/resources/." "$out/test/" 2> /dev/null || true
 else
   for dep in $(deps_of "$module"); do
@@ -89,8 +89,8 @@ else
   done
   compile "$out/$module" "$cp:$classes" "" "$here/$module/src/main/kotlin"
   classes="$classes:$out/$module"
-  # src/liveTest is a module's live probes' support (:networks'), compiled with its tests as Gradle does.
-  compile "$out/test" "$cp:$classes:$testlibs" "$out/$module" "$here/$module/src/test/kotlin" "$here/$module/src/liveTest/kotlin"
+  # src/sharedTest is what a module's tests share with the plugins' (:networks'), compiled with its tests as Gradle does.
+  compile "$out/test" "$cp:$classes:$testlibs" "$out/$module" "$here/$module/src/test/kotlin" "$here/$module/src/sharedTest/kotlin"
   cp -r "$here/$module/src/test/resources/." "$out/test/" 2> /dev/null || true
 fi
 

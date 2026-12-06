@@ -1,4 +1,4 @@
-package com.aimdi.xtanative.networks.stocks
+package com.aimdi.xtanative.networks.mutants
 
 import com.aimdi.xtanative.networks.NetworkRequestException
 import kotlin.test.assertNull
@@ -19,7 +19,7 @@ import kotlinx.serialization.json.JsonPrimitive
  * of every other shape (a tuple's parts, a list's odd row), and at most
  * [LIMIT] mutants come out, spread evenly over the answer, so a plugin's
  * tests stay fast. The same answer always gives the same mutants. Every
- * plugin's tests keep this same copy.
+ * plugin's tests compile this one file (networks/src/sharedTest).
  */
 internal object JsonMutants {
     /** One mutant: what was changed and where, and the whole answer with it. */

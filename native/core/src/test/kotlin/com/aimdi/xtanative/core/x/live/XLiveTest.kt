@@ -154,7 +154,7 @@ class XLiveTest {
      * [read]'s answer; when x.com did not serve it, the probe is inconclusive:
      * skipped, saying why, with the `LIVE inconclusive:` line the live job's
      * summary lists (tool/live_summary.py), as every other network's probe is
-     * (networks/src/liveTest). Any other failure, a changed page or payload,
+     * (networks/src/sharedTest). Any other failure, a changed page or payload,
      * still fails it.
      */
     private suspend fun <T> served(what: String, read: suspend () -> T): T = try {
@@ -182,7 +182,7 @@ class XLiveTest {
         else -> null
     }
 
-    /** As networks/src/liveTest's `Unserved.status`: a 429, or a site down, in maintenance or lost behind its gateway. */
+    /** As networks/src/sharedTest's `Unserved.status`: a 429, or a site down, in maintenance or lost behind its gateway. */
     private fun status(code: Int): String? = when (code) {
         429 -> "rate limited (429)"
         502, 503, 504, in 520..530 -> "down or in maintenance ($code)"

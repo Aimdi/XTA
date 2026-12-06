@@ -2,6 +2,7 @@ package com.aimdi.xtanative.networks.mastodon
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.x.http.XResponse
+import com.aimdi.xtanative.networks.mutants.JsonMutants
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 import kotlinx.coroutines.runBlocking
