@@ -18,7 +18,6 @@ import kotlinx.coroutines.sync.withLock
  */
 class KeptSections(dir: StoreDir) {
     private val file = dir.file(FILE)
-    private val unreadable = dir.file("$FILE.unreadable")
     private val mutex = Mutex()
     private var current: BackupDocument? = null
 
@@ -66,8 +65,9 @@ class KeptSections(dir: StoreDir) {
         current?.let { return it }
         val text = file.read()
         val stored = text?.let(BackupDocument::parse)
-        // A file that cannot be read may be the only copy of an uninstalled plugin's rows: kept aside before anything replaces it.
-        if (text != null && stored == null) unreadable.write(text)
+        // A file that cannot be read may be the only copy of an uninstalled plugin's rows: kept aside before anything replaces
+        // it, under a name of its own, so a copy an earlier run set aside is never written over.
+        if (text != null && stored == null) file.keepUnreadable()
         legacyProfiles = stored?.let(::profilesOf)
         return (stored?.let(::keptOf) ?: BackupDocument()).also { current = it }
     }

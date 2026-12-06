@@ -294,6 +294,21 @@ class KeptSectionsTest {
             dir.deleteRecursively()
         }
     }
+
+    @Test
+    fun eachUnreadableFileIsSetAsideUnderANameOfItsOwnNeverOverAnEarlierCopy(): Unit = runBlocking {
+        val dir = Files.createTempDirectory("kept").toFile()
+        try {
+            val file = File(dir, KeptSections.FILE).apply { parentFile.mkdirs(); writeText("first, damaged") }
+            KeptSections(StoreDir(dir)).merge(BackupDocument(pluginSections = mapOf("a.b" to "1")))
+            file.writeText("second, damaged")
+            KeptSections(StoreDir(dir)).get()
+            val asides = file.parentFile.listFiles { f -> f.name.startsWith("kept.json.unreadable") }.orEmpty().map { it.readText() }
+            assertEquals(setOf("first, damaged", "second, damaged"), asides.toSet())
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
 }
 
 class BackupExportTest {
