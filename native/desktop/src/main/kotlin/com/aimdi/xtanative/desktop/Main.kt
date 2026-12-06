@@ -64,6 +64,7 @@ import com.aimdi.xtanative.ui.chrome.tray.StatusNotifier
 import com.aimdi.xtanative.ui.chrome.tray.TrayAction
 import com.aimdi.xtanative.ui.chrome.tray.TrayService
 import com.aimdi.xtanative.ui.chrome.tray.trayWords
+import com.aimdi.xtanative.ui.common.layoutKey
 import com.aimdi.xtanative.ui.home.ReorderDrags
 import com.aimdi.xtanative.ui.links.DesktopIncomingLinks
 import com.aimdi.xtanative.ui.media.VideoCheck
@@ -368,7 +369,7 @@ private fun ApplicationScope.RouteWindow(opened: OpenedWindow, app: DesktopApp, 
         icon = appIcon(),
         state = state,
         onPreviewKeyEvent = { event ->
-            if (event.type == KeyEventType.KeyDown && event.key == Key.Q && event.isCtrlPressed && !event.isAltPressed) onQuitKey()
+            if (event.type == KeyEventType.KeyDown && layoutKey(event) == Key.Q && event.isCtrlPressed && !event.isAltPressed) onQuitKey()
             if (event.reopensWindow()) return@Window true.also { DesktopWindows.reopen() }
             false
         },
@@ -390,8 +391,8 @@ private fun ApplicationScope.RouteWindow(opened: OpenedWindow, app: DesktopApp, 
     }
 }
 
-/** Ctrl+Shift+T: the window closed last opens again, as a browser's closed tab does. */
-private fun KeyEvent.reopensWindow(): Boolean = type == KeyEventType.KeyDown && key == Key.T && isCtrlPressed && isShiftPressed && !isAltPressed
+/** Ctrl+Shift+T: the window closed last opens again, as a browser's closed tab does; the key marked T's place on any layout ([layoutKey]). */
+private fun KeyEvent.reopensWindow(): Boolean = type == KeyEventType.KeyDown && layoutKey(this) == Key.T && isCtrlPressed && isShiftPressed && !isAltPressed
 
 /** A post window's size at the interface size [scale] ([SavedWindow.postWindow]), on the primary screen's work area. */
 /** The smallest a window may be at the interface size [scale] ([SavedWindow.minimum]), on the primary screen's work area. */

@@ -39,6 +39,10 @@ class DesktopColorSchemeTest {
         assertEquals(false, PortalColors.changed(signal(PortalColors.NAMESPACE, PortalColors.KEY, 2)))
         assertNull(PortalColors.changed(signal(PortalColors.NAMESPACE, "accent-color", 1)))
         assertNull(PortalColors.changed(signal("org.gnome.desktop.interface", PortalColors.KEY, 1)))
+        // No preference (GNOME's Default) is a change of the scheme, though it says neither dark nor light.
+        assertTrue(PortalColors.isChange(signal(PortalColors.NAMESPACE, PortalColors.KEY, 0)))
+        assertNull(PortalColors.changed(signal(PortalColors.NAMESPACE, PortalColors.KEY, 0)))
+        assertFalse(PortalColors.isChange(signal(PortalColors.NAMESPACE, "accent-color", 0)))
     }
 
     @Test
@@ -139,6 +143,11 @@ class DesktopColorSchemeTest {
             assertEquals(true, scheme.dark.value)
             portal.signal(PortalColors.PATH, PortalColors.SETTINGS, "SettingChanged", "ssv", listOf(PortalColors.NAMESPACE, PortalColors.KEY, Variant("u", 2L)))
             runBlocking { withTimeout(5_000) { scheme.dark.first { it == false } } }
+            // Dark again, then back to no preference (GNOME's Default): the app's dark goes with it.
+            portal.signal(PortalColors.PATH, PortalColors.SETTINGS, "SettingChanged", "ssv", listOf(PortalColors.NAMESPACE, PortalColors.KEY, Variant("u", 1L)))
+            runBlocking { withTimeout(5_000) { scheme.dark.first { it == true } } }
+            portal.signal(PortalColors.PATH, PortalColors.SETTINGS, "SettingChanged", "ssv", listOf(PortalColors.NAMESPACE, PortalColors.KEY, Variant("u", 0L)))
+            runBlocking { withTimeout(5_000) { scheme.dark.first { it == null } } }
             assertEquals(0xFF0000FF, scheme.accent.value)
             portal.signal(PortalColors.PATH, PortalColors.SETTINGS, "SettingChanged", "ssv", listOf(PortalAccent.NAMESPACE, PortalAccent.KEY, Variant("(ddd)", listOf(0.0, 1.0, 0.0))))
             runBlocking { withTimeout(5_000) { scheme.accent.first { it == 0xFF00FF00 } } }

@@ -61,7 +61,8 @@ class DesktopColorScheme(
         val bus = connect() ?: return
         connection = bus
         bus.onSignal = { signal ->
-            PortalColors.changed(signal)?.let { mutable.value = it }
+            // Back to "no preference" (GNOME's Default, its light) is a change too: what GTK_THEME says, else Java's word.
+            if (PortalColors.isChange(signal)) mutable.value = PortalColors.changed(signal) ?: PortalColors.fromGtkTheme(gtkTheme)
             PortalMotion.changed(signal)?.let { stillness.value = it }
             if (PortalAccent.isChange(signal)) tint.value = PortalAccent.argb(signal.body[2])
             PortalContrast.changed(signal)?.let { contrast.value = it }
@@ -182,12 +183,12 @@ object PortalColors {
         else -> null
     }
 
-    /** What a SettingChanged signal says of the color scheme; null for any other signal or setting. */
-    fun changed(signal: DBusMessage): Boolean? {
-        if (signal.iface != SETTINGS || signal.member != "SettingChanged" || signal.body.size < 3) return null
-        if (signal.body[0] != NAMESPACE || signal.body[1] != KEY) return null
-        return dark(signal.body[2])
-    }
+    /** Whether [signal] is the portal saying the color scheme changed, to dark, light or no preference ([changed]). */
+    fun isChange(signal: DBusMessage): Boolean =
+        signal.iface == SETTINGS && signal.member == "SettingChanged" && signal.body.size >= 3 && signal.body[0] == NAMESPACE && signal.body[1] == KEY
+
+    /** What a SettingChanged signal says of the color scheme; null for any other signal or setting, or no preference. */
+    fun changed(signal: DBusMessage): Boolean? = if (isChange(signal)) dark(signal.body[2]) else null
 
     /** GTK_THEME's ":dark" variant (Adwaita:dark), a desktop's way to ask for dark without a portal. */
     fun fromGtkTheme(theme: String?): Boolean? = if (theme?.endsWith(":dark", ignoreCase = true) == true) true else null
