@@ -4,7 +4,7 @@ import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import java.time.Instant
-import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
 import okhttp3.HttpUrl
 
 /** A response under test resources' `bluesky/`. */
@@ -16,7 +16,7 @@ internal fun ok(body: String) = XResponse(200, body)
 
 /** A stand-in AppView: answers every GET with [answer], and keeps what was asked and how. */
 internal class FakeAppView(private val answer: (HttpUrl) -> XResponse) : XHttp {
-    val asked: MutableList<HttpUrl> = Collections.synchronizedList(ArrayList())
+    val asked: MutableList<HttpUrl> = CopyOnWriteArrayList()
     var headers: Map<String, String> = emptyMap()
     var followedRedirects: Boolean? = null
 
