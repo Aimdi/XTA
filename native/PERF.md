@@ -298,6 +298,115 @@ Left, and why:
   run on the main thread just after the first frame: a candidate for a
   background thread if the frames after the first show it.
 
+## The desktop's start, measured
+
+The Linux app's cold start to its first frame, no longer only read. CI does
+not measure it; a round that does writes its row here.
+
+**How.** `xta-native --verbose` logs two lines (`desktop/StartMarks.kt`), in
+milliseconds after Java began: `XTA Native: start: main …, instance …, log
+…, app thread …, window files …, application …, graph …, proxy …, interface
+size …, graph started …, app started …, app awaited …, window …`, the
+screens' own `StartSteps` (root, home, …, skeleton composed), `drawn …,
+first frame …`; then `XTA Native: start posts: first post …, posts drawn
+…`. Each start had a fresh `XDG_*` home, ran against `:mock-x` under Xvfb
+(1280×960, `SKIKO_RENDER_API=SOFTWARE`), and was ended once Home's posts
+were drawn. The app was built without Gradle (kotlinc and uicheck's
+classes, a stub plugin certificate, the real Compose resources of the
+default language), jarred as the distribution's `lib/app`, and started
+with its JVM options, two ways: with no class-data archive, as a first
+start is, and with the AppCDS archive `bin/xta-native-launch` makes after
+it (dumped the same way: the class list of one start up to Home's posts,
+then `-Xshare:dump`). Each set was one warm-up of each build, then rounds
+of one start of each in turn; the numbers are medians, and the paired
+difference is the median of the rounds' own differences. The machine was
+shared: 4 vCPUs, OpenJDK 21 (the app ships 17), a load of 4 to 9 from
+other sessions. Nice alone did not hold that off (starts moved by ±2 s);
+the session's scheduling group at nice −15 (`/proc/self/autogroup`) did,
+to about ±150 ms.
+
+| Date | Commit | What changed | First frame, no archive | First frame, archive | Posts drawn, no archive / archive |
+|---|---|---|---|---|---|
+| 2026-12-06 | `390f1d7b8` + marks | Baseline | 2,610 ms (n=15) | 1,212 ms (n=29) | 3,245 / 1,670 ms |
+| 2026-12-06 | `78e365749` | The TLS set-up begun first, on a thread of its own | 2,403 ms (paired −125, 10/15 quicker) | 1,183 ms (paired −18, 16/29: noise) | 3,042 / 1,648 ms |
+
+**Where the time goes** (the baseline with the archive, medians): `main`
+began 140 ms after Java; the instance claimed by 160, the log by 205, the
+app-start thread started at 212; the main thread then drew the tray's
+pixmaps, read the window's files and the screens' work areas, and called
+`application` at 320. The app was ready at 435 (the graph made at 385):
+the window's first composition waited about 100 ms of it. The window (the
+AWT frame and its Skia layer) was made by 625, the root composed at 700,
+Home at 780, the skeleton at 1,040, the frame drawn at 1,170 and shown at
+1,210. Without the archive each step takes about twice as long: the app
+ready at 780, the window at 1,300, the first frame at 2,610.
+
+- **Processor time, not one thread's wait, bounds the start here.** By a
+  first frame of 1.2 s with the archive the process had used 2.4 s of
+  processor time, 4.8 s by 2.6 s without it. Read from `/proc` at the
+  first frame (archive): the C2 compiler about 950 ms, C1 about 500, the
+  toolkit thread 650, main 200–270, the coroutine threads 60–90, GC
+  nothing. On this machine work moved from one thread to another is only
+  as fast as a free core; only work taken away shortens the start for
+  certain.
+- **The app-start thread** (120 ms of processor time with the archive, 310
+  without): `AppProxy`'s initialization, OkHttp's TLS set-up (the system's
+  trust store read, the SSL context made), was 40–60% of its samples, all
+  of it inside the window's wait. The rest: `AppGraph`'s constructor (the X
+  client, the plugins' holder), the proxy's settings read, the interface
+  size.
+- **The toolkit thread** has no single hot spot: the window made (`pack`,
+  `addNotify`, 60–90 ms), skiko's library loaded (10–20 ms), Skia's
+  typeface lookup (about 10 ms), then composition spread over many
+  composables (in a wide window, the account menu beside Home is shown
+  and composed, as it must be).
+- **Classes.** Without the archive, 10,691 classes are loaded by the first
+  frame (12,230 by the posts): 677 of `java.lang.invoke`, about 566 hidden
+  classes the Kotlin lambdas' `invokedynamic` spins at run time, 60 of
+  `sun.security.ssl`, 51 of Java2D's Marlin (the tray's pixmaps only).
+- JFR's `jdk.ExecutionSample` saw only 72 samples in a whole start: a
+  thread loading or linking classes is in the VM and is not sampled. A
+  wall-clock sampler (every thread's stack every 2 ms from a Java agent)
+  read the threads instead.
+
+**Tried** (all against the same baseline, the same way):
+
+- **Kept: the TLS set-up begun first** (`desktop/Main.kt`): `AppProxy.client`
+  made on a thread of its own at the top of `main`, before the instance is
+  claimed, about 100 ms before the app-start thread needs it. Without the
+  archive: the app ready 81 ms sooner (paired, 13 of 15 rounds), the window
+  133 ms, the first frame 125 ms (10 of 15). With the archive: the app ready
+  36 ms sooner (20 of 29), the first frame −18 ms, within noise. Processor
+  time is the same: the work moved, so a busy machine gains less. A second
+  start, which only raises the first, does the set-up for nothing on a
+  daemon thread before it ends.
+- Dropped: the same thread started where the app-start thread starts
+  (after the log). The app-start thread reached `AppProxy` 30 ms later and
+  waited on the same class initialization: paired +34 ms without the
+  archive, +64 with it.
+- Dropped: the window's name, the tray's words and the app's icon made
+  before the first composition waits for the app, not after: −75 ms
+  without the archive, +13 with it; neither clear of the noise.
+- Dropped: the tray's twelve pixmaps drawn when a tray first asks for them
+  (on the bus's thread; never where there is no tray), on top of the kept
+  change: +86 ms without the archive (2 of 8 rounds quicker), −14 with it.
+  The main thread is not what the window waits for, and its processor time
+  fell by only 10–25 ms.
+
+**Next**, for a round that wants the first frame sooner:
+
+- Take processor work away rather than move it. The compilers are the
+  largest share; a round could weigh the Kotlin compiler's
+  `-Xlambdas=class` for `:ui` (no lambda classes spun at run time), or
+  lighter tiered-compilation settings in the launcher, against scrolling.
+- The window made while the app starts: its first composition waits for
+  the app before the AWT window and its Skia layer are made (about 190 ms
+  with the archive, 520 without); made beside the app's start, the wait
+  could vanish. It changes what the first composition can read, so it
+  needs care.
+- Measure on an idle machine with the GPU's rendering, where moved work
+  runs on free cores: the kept change should gain more there.
+
 ## After the start: redrawing and long sessions (audits, not measured)
 
 Two readings of what the app does once it is up, rather than at its start.
