@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.store.backup
 
+import com.aimdi.xtanative.store.settings.strictJson
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -211,6 +212,15 @@ class BackupDocumentTest {
         assertEquals(emptyList(), antenna.excludeTerms)
         assertEquals(AntennaRow.SEARCH, antenna.scope)
         assertEquals("a, b, c", (antenna.toJson()["include_terms"] as JsonPrimitive).content)
+    }
+
+    @Test
+    fun aGalleryRatingThatIsNoNumberIsLeftOutSoTheExportStaysJson() {
+        val rows = """{"gid": 1, "token": "t", "title": "T", "rating": "NaN"}, {"gid": 2, "token": "t", "title": "T", "rating": "1e999"}"""
+        val backup = BackupDocument.parse("""{"ehFavorites": [$rows], "ehHistory": [{"gid": 3, "token": "t", "title": "T", "rating": "4.5"}]}""")!!
+        assertEquals(listOf(null, null), backup.ehFavorites!!.map { it.gallery.rating })
+        assertEquals(4.5, backup.ehHistory!!.single().gallery.rating, "a number sent as text still reads")
+        assertNotNull(strictJson(backup.encode()), "XTA reads the export: JSON has no NaN nor Infinity")
     }
 
     @Test
