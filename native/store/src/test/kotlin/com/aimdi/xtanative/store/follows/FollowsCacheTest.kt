@@ -32,6 +32,19 @@ class FollowsCacheTest {
     }
 
     @Test
+    fun anUnfollowedAccountsListIsForgottenNowAndAfterARestart() {
+        runBlocking {
+            val cache = cache()
+            cache.remember("a", listOf(follow("p")))
+            cache.remember("b", listOf(follow("q")))
+            cache.forget(listOf("a", "never"))
+            assertEquals(setOf("b"), cache.remembered().keys)
+            assertEquals(listOf("a", "b"), cache.prioritize(listOf("b", "a")), "a forgotten list is read first again")
+            assertEquals(setOf("b"), cache().remembered().keys)
+        }
+    }
+
+    @Test
     fun aListIsTrustedForAMonthAndNoLonger() {
         runBlocking {
             cache().remember("a", listOf(follow("p")))

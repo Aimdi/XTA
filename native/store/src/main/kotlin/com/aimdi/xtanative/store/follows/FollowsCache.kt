@@ -62,6 +62,16 @@ class FollowsCache(
         runCatching { dir.file(fileName(memberId)).write(encode(memberId, entry).toString()) }
     }
 
+    /** Lets go of [members]' lists, in memory and on the device: the reader no longer follows them. */
+    suspend fun forget(members: Collection<String>) {
+        if (members.isEmpty()) return
+        restore()
+        members.forEach { member ->
+            memory.remove(member)
+            runCatching { dir.file(fileName(member)).delete() }
+        }
+    }
+
     /** Every list read within [retentionMillis], by account, without asking anyone. */
     suspend fun remembered(): Map<String, RememberedFollows> {
         restore()

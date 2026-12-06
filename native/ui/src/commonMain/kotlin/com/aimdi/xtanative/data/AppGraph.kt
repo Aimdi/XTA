@@ -285,6 +285,7 @@ class AppGraph(
             if (mockX == null) scope.launch { crashReporter.sendKept() }
         }
         scope.launch { sessions.load() }
+        scope.launch { FollowsUpkeep.forgetUnfollowed(sessions.state, follows) }
         // Where long videos were left, taken up from the last run.
         VideoPlaces.keepIn(File(files, "video_places.json"), scope)
         // Files a deleted note's undo set aside, left by the last run: no undo is offered any more.
