@@ -168,6 +168,22 @@ class DeepmarksClientTest {
     }
 
     @Test
+    fun deepmarksErrorBodyOnA200IsAFailureNotAPublishedBookmark() {
+        val error = failure { DeepmarksClient(FakeDeepmarks { json(fixture("error.json")) }).publishBookmark(account(), event()) }
+        assertEquals(200, (error as NetworkRequestException).code)
+        assertEquals(DeepmarksProblem.BAD_SERVER, DeepmarksProblem.of(error))
+    }
+
+    @Test
+    fun verifyingWantsTheListOfBookmarksNotAnErrorOrAnotherAnswer() {
+        for (body in listOf(fixture("error.json"), """{"status":"ok"}""", "[]")) {
+            val error = failure { DeepmarksClient(FakeDeepmarks { json(body) }).verify(account()) }
+            assertEquals(200, (error as NetworkRequestException).code, body)
+            assertEquals(DeepmarksProblem.BAD_SERVER, DeepmarksProblem.of(error), body)
+        }
+    }
+
+    @Test
     fun verifyingSurfacesTheLifetimeTierRequirement() {
         val error = failure {
             DeepmarksClient(FakeDeepmarks { json("""{"error":"api access is available to lifetime-tier members"}""", 402) }).verify(account())
