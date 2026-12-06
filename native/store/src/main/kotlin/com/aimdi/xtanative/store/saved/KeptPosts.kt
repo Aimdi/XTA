@@ -4,6 +4,7 @@ import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.store.StoreDir
 import com.aimdi.xtanative.store.keepUnreadable
 import com.aimdi.xtanative.store.replaceWith
+import com.aimdi.xtanative.store.syncFolder
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
@@ -385,7 +386,7 @@ internal class KeptPosts<T : Any, P : Any, X>(
         return next
     }
 
-    /** Writes every file, flushes every one, then gives each its name: far fewer waits for the disk than one flush per write. */
+    /** Writes every file, flushes every one, then gives each its name and flushes the folder's names once: far fewer waits for the disk than one flush per write. */
     private fun writeAll(files: List<Pair<File, String>>) {
         if (files.isEmpty()) return
         contentDir.mkdirs()
@@ -406,6 +407,7 @@ internal class KeptPosts<T : Any, P : Any, X>(
             parts.forEach { (part, _) -> runCatching { Files.deleteIfExists(part.toPath()) } }
             throw failure
         }
+        syncFolder(contentDir)
     }
 
     private fun moveOver(from: Path, to: Path) {
@@ -432,6 +434,8 @@ internal class KeptPosts<T : Any, P : Any, X>(
                 it.write("$head\n$line\n".toByteArray())
                 it.fd.sync()
             }
+            // A log just made keeps its name through a power loss only once the folder's names are flushed too.
+            if (head.isNotEmpty()) syncFolder(folder)
             logged++
         } catch (failure: Exception) {
             journal = false

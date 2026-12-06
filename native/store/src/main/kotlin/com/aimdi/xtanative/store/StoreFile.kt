@@ -5,10 +5,12 @@ import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStream
 import java.lang.ref.WeakReference
+import java.nio.channels.FileChannel
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
+import java.nio.file.StandardOpenOption
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
@@ -109,8 +111,9 @@ class StoreDir(val root: File) {
 
 /**
  * Replaces this file's text with [text] whole: written beside it and flushed
- * to the disk first, then given its name, so neither a crash nor a power
- * loss mid-save leaves it half written or empty.
+ * to the disk first, then given its name, and the folder's names flushed in
+ * turn, so neither a crash nor a power loss mid-save leaves it half written,
+ * empty, or back to what it held before.
  */
 fun File.replaceWith(text: String) = replaceWith(text.toByteArray())
 
@@ -123,6 +126,15 @@ fun File.replaceWith(bytes: ByteArray) = replaceThrough { it.write(bytes) }
 
 /** [replaceWith] by a copy of [source]'s bytes, streamed rather than held whole. */
 fun File.replaceWithCopyOf(source: File) = replaceThrough { out -> source.inputStream().use { it.copyTo(out) } }
+
+/**
+ * Flushes [folder]'s names to the disk: a file just given its name there, or
+ * made there, then keeps it through a power loss, which its own flush does
+ * not promise. False where the file system or the platform cannot open a
+ * folder for that; the write it follows stands all the same.
+ */
+internal fun syncFolder(folder: File): Boolean =
+    runCatching { FileChannel.open(folder.toPath(), StandardOpenOption.READ).use { it.force(true) } }.isSuccess
 
 /**
  * Writes this file, one the reader chose in a save dialog, through [write].
@@ -175,6 +187,7 @@ private fun File.replaceFrom(partial: Path, write: (FileOutputStream) -> Unit) {
         Files.deleteIfExists(partial)
         throw failure
     }
+    syncFolder(absoluteFile.parentFile)
 }
 
 private fun moveOver(from: Path, to: Path) {

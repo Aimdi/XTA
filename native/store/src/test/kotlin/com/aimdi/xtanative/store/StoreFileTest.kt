@@ -6,6 +6,7 @@ import java.nio.file.attribute.PosixFilePermissions
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -33,6 +34,16 @@ class StoreFileTest {
         assertContentEquals(byteArrayOf(1, 2, 3), file.readBytes())
         assertEquals(listOf("window.ini"), folder.list()!!.toList())
         assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(file.toPath())))
+        folder.deleteRecursively()
+    }
+
+    @Test
+    fun aFolderIsFlushedAfterANameIsGivenInItWhereTheSystemAllows() {
+        val folder = Files.createTempDirectory("synced").toFile()
+        assertTrue(syncFolder(folder), "Linux opens a folder to flush its names: the flush after a rename is no no-op")
+        assertFalse(syncFolder(File(folder, "gone")), "a folder that cannot be opened is skipped, not thrown")
+        File(folder, "kept.json").replaceWith("[1]")
+        assertEquals("[1]", File(folder, "kept.json").readText())
         folder.deleteRecursively()
     }
 
