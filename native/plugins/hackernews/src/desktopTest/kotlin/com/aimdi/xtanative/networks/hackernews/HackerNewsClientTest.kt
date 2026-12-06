@@ -257,8 +257,27 @@ class HackerNewsClientTest {
     }
 
     @Test
-    fun anAnswerThatIsNotJsonIsAnEmptyPage() = runBlocking {
-        val page = HackerNewsClient(FakeHn { XResponse(200, "<html>maintenance</html>") }).feed(HnFeed.NEWEST)
+    fun anAnswerThatIsNotJsonIsAFailureNotAnEmptyPage() = runBlocking {
+        val failure = assertFailsWith<NetworkRequestException> { HackerNewsClient(FakeHn { XResponse(200, "<html>maintenance</html>") }).feed(HnFeed.NEWEST) }
+        assertEquals("hackernews", failure.network)
+        assertEquals(200, failure.code, "an answer that could not be used, which the shared lists call something gone wrong")
+    }
+
+    @Test
+    fun aReshapedAnswerIsAFailureNotAnEmptyPage() = runBlocking {
+        val search = assertFailsWith<NetworkRequestException> { HackerNewsClient(FakeHn { XResponse(200, """{"results": []}""") }).search("rust") }
+        assertEquals(200, search.code)
+        val best = assertFailsWith<NetworkRequestException> { HackerNewsClient(FakeHn { XResponse(200, """{"ids": [1]}""") }).feed(HnFeed.BEST) }
+        assertEquals(200, best.code)
+        val thread = assertFailsWith<NetworkRequestException> { HackerNewsClient(FakeHn { XResponse(200, "[]") }).thread(1) }
+        assertEquals(200, thread.code)
+        val user = assertFailsWith<NetworkRequestException> { HackerNewsClient(FakeHn { XResponse(200, "<html></html>") }).user("pg") }
+        assertEquals(200, user.code, "a page, not Firebase's null: no 404")
+    }
+
+    @Test
+    fun anEmptySearchIsStillAnEmptyPage() = runBlocking {
+        val page = HackerNewsClient(FakeHn { XResponse(200, """{"hits": [], "nbPages": 0}""") }).search("zzzz")
         assertTrue(page.items.isEmpty())
         assertNull(page.next)
     }
