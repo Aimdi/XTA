@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -83,6 +85,7 @@ import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.problemText
 import com.aimdi.xtanative.ui.feed.PluginPostRow
@@ -214,16 +217,21 @@ internal fun DiscoveryPane(groupId: String, groupName: String, actions: PostActi
     val aiChip = showAiChip && rememberAiReady()
     val header = remember(vm, aiChip) { DiscoveryHeaderActions(vm, aiChip, onInfo = { info = true }) }
     val rows = remember(vm, actions, groupName) { RowActions(vm, actions, groupName, onOtherGroups = { picking = it }) }
+    val list = rememberLazyListState()
+    val empty = state.candidates.isEmpty() && !state.scanning
     Box(Modifier.fillMaxSize()) {
         PullToRefreshBox(isRefreshing = false, onRefresh = vm::load, modifier = Modifier.fillMaxSize()) {
-            when {
-                state.loading -> DiscoverySkeleton()
-                state.candidates.isEmpty() && !state.scanning -> DiscoveryEmpty(state, header)
-                else -> LazyColumn(Modifier.fillMaxSize()) {
-                    item(key = "header") { DiscoveryHeader(state, header, scanMore = true) }
-                    items(state.candidates, key = { it.key }) { candidate ->
-                        val open = candidate.key in expanded
-                        CandidateRow(candidate, state, open, rows) { expanded = if (open) expanded - candidate.key else expanded + candidate.key }
+            // In the reading column, as the group's posts and its bar's chips are.
+            WithReadingColumn(PaddingValues(), list.takeIf { !state.loading && !empty }) { column ->
+                when {
+                    state.loading -> DiscoverySkeleton(column)
+                    empty -> DiscoveryEmpty(state, header, column)
+                    else -> LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = column) {
+                        item(key = "header") { DiscoveryHeader(state, header, scanMore = true) }
+                        items(state.candidates, key = { it.key }) { candidate ->
+                            val open = candidate.key in expanded
+                            CandidateRow(candidate, state, open, rows) { expanded = if (open) expanded - candidate.key else expanded + candidate.key }
+                        }
                     }
                 }
             }
@@ -259,9 +267,9 @@ private fun NoticesOf(vm: DiscoveryViewModel, snackbars: SnackbarHostState) {
 
 /** Nothing to suggest: why, and "Scan more"; nothing read at all is a failure to report. */
 @Composable
-private fun DiscoveryEmpty(state: DiscoveryUi, header: DiscoveryHeaderActions) {
+private fun DiscoveryEmpty(state: DiscoveryUi, header: DiscoveryHeaderActions, column: PaddingValues) {
     val nothingRead = state.failures.isNotEmpty() && state.coverage.read == 0
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(column)) {
         DiscoveryHeader(state, header, scanMore = false)
         Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(DiscoveryIcons.ExploreOutlined, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(36.dp))
@@ -599,13 +607,13 @@ private fun RowMenu(candidate: Candidate, rows: RowActions, openProfile: () -> U
 
 /** Account-shaped placeholders for the first load (XTA's _DiscoverySkeleton): avatar, name, reason, snippet. */
 @Composable
-private fun DiscoverySkeleton() {
+private fun DiscoverySkeleton(column: PaddingValues) {
     val reduced = LocalReducedMotion.current
     val pulse = rememberInfiniteTransition(label = "discovery-skeleton")
     val animated by pulse.animateFloat(0.5f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "bone")
     val alpha = if (reduced) 0.75f else animated
     val bone = MaterialTheme.colorScheme.surfaceVariant
-    Column(Modifier.fillMaxSize().alpha(alpha)) {
+    Column(Modifier.fillMaxSize().padding(column).alpha(alpha)) {
         repeat(6) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Box(Modifier.size(40.dp).background(bone, CircleShape))
