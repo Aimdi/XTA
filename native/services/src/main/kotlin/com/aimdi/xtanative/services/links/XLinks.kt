@@ -266,7 +266,8 @@ object XLinks {
     private fun liveLink(url: String?): LiveLink? {
         var text = url?.trim()?.ifEmpty { null } ?: return null
         if (text.contains('…') || text.lowercase().contains("%e2%80%a6") || text.contains("...")) return null
-        text = text.replace(Regex("[.,);]+$"), "")
+        // Trimmed character by character: a regular expression anchored at the end tried a long run of them once from each.
+        text = text.trimEnd { it in ".,);" }
         if (!text.contains("://")) text = "https://$text"
         val link = WebLink.parse(text) ?: return null
         val parts = link.segments

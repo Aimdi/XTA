@@ -3,6 +3,7 @@ package com.aimdi.xtanative.services.links
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.core.x.model.XUser
 import com.aimdi.xtanative.services.FakeHttp
+import com.aimdi.xtanative.services.Survival
 import com.aimdi.xtanative.services.response
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -209,6 +210,14 @@ class XLinksTest {
         assertEquals("https://web.archive.org/web/*/twitter.com/jack/status/20*", XLinks.waybackUrl("jack", "20"))
         assertNull(XLinks.waybackUrl("not a handle", "20"))
         assertNull(XLinks.waybackUrl("jack", "20x"))
+    }
+
+    @Test
+    fun aLiveLinkEndingInThousandsOfPunctuationMarksIsReadInAMoment() {
+        val survival = Survival("a long tail of punctuation", millis = 3_000)
+        survival.case("a Space then commas") { assertEquals("1room", XLinks.spaceId("https://x.com/i/spaces/1room" + ",".repeat(200_000))) }
+        survival.case("commas inside a Space's link") { XLinks.spaceIdInText("x.com/i/spaces/1" + ",".repeat(200_000) + "a") }
+        survival.check()
     }
 
     @Test

@@ -33,14 +33,21 @@ object SharedLinks {
         "fxtwitter.com", "www.fxtwitter.com", "vxtwitter.com", "www.vxtwitter.com", "fixupx.com", "www.fixupx.com",
     )
     private val links = Regex("""(?:https?|pixiv)://[^\s<>"​]+""", RegexOption.IGNORE_CASE)
-    private val trailing = Regex("""[)\]}>.,!?;:'"]+$""")
+
+    /**
+     * What a link in a caption ends with that belongs to the sentence around
+     * it. Trimmed character by character: as a regular expression anchored
+     * at the end, a long run of them inside a link was tried once from each
+     * of its characters.
+     */
+    private const val TRAILING = ")]}>.,!?;:'\""
 
     /** X caps a search query at 500 characters. */
     private const val MAX_QUERY = 500
 
     /** Every web or Pixiv app link in [text], in order, trailing punctuation trimmed. */
     private fun sharedLinks(text: String): Sequence<WebLink> =
-        links.findAll(text).mapNotNull { WebLink.parse(it.value.replace(trailing, "")) }
+        links.findAll(text).mapNotNull { WebLink.parse(it.value.trimEnd { c -> c in TRAILING }) }
 
     /** Every http(s) link in shared text, in order. */
     fun urls(text: String): List<String> = sharedLinks(text).filter { it.scheme == "http" || it.scheme == "https" }.map { it.text }.toList()

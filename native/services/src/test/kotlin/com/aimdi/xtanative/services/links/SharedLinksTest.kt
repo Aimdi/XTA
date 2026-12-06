@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.services.links
 
 import com.aimdi.xtanative.services.FakeHttp
+import com.aimdi.xtanative.services.Survival
 import com.aimdi.xtanative.services.response
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -96,6 +97,14 @@ class SharedLinksTest {
         val query = (SharedLinks.target("😀".repeat(600)) as SharedTarget.Search).query
         assertEquals(500, query.codePointCount(0, query.length))
         assertEquals("😀".repeat(500), query)
+    }
+
+    @Test
+    fun aLinkEndingInThousandsOfPunctuationMarksIsTrimmedInAMoment() {
+        val survival = Survival("a long tail of punctuation", millis = 3_000)
+        survival.case("a link then commas") { assertEquals(listOf("https://x.com/a"), SharedLinks.urls("https://x.com/a" + ",".repeat(200_000))) }
+        survival.case("commas inside a link") { SharedLinks.urls("https://x.com/" + ",".repeat(200_000) + "a") }
+        survival.check()
     }
 
     @Test
