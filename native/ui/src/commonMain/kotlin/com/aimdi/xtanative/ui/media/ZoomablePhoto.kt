@@ -44,6 +44,7 @@ import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import com.aimdi.xtanative.ui.common.Motion
+import com.aimdi.xtanative.ui.common.rememberPicture
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.reader_media
 import kotlinx.coroutines.Job
@@ -64,6 +65,8 @@ private enum class PhotoGesture { UNDECIDED, TRANSFORM, SLIDE, PAGE }
  * turns the page. [motion] off makes every change at once. A finger's single
  * tap goes to [onTap] (the viewer hides or shows its bar); a mouse's click
  * does not, so the desktop's bar stays where its pointer looks for it.
+ * While it loads, what memory holds of it from a tile ([url], or one of
+ * [held], smaller sizes of it) shows in its place.
  */
 @Composable
 internal fun ZoomablePhoto(
@@ -77,6 +80,7 @@ internal fun ZoomablePhoto(
     onPercent: (Int) -> Unit = {},
     onTap: () -> Unit = {},
     sharpUrl: String? = null,
+    held: List<String> = emptyList(),
 ) {
     var scale by remember { mutableFloatStateOf(1f) }
     var area by remember { mutableStateOf(IntSize.Zero) }
@@ -226,7 +230,7 @@ internal fun ZoomablePhoto(
         contentAlignment = Alignment.Center,
     ) {
         AsyncImage(
-            model = url,
+            model = rememberPicture(url, held),
             contentDescription = alt,
             contentScale = ContentScale.Fit,
             onState = { state ->

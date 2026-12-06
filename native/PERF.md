@@ -328,3 +328,84 @@ weakly, and `FollowsUpkeep` forgets an unfollowed account's lists.
 ## Not done, and why
 
 - Narrowing the plugin contract's kept list: see above.
+
+## Pictures: what is fetched and decoded (an audit, not yet measured on a device)
+
+A reading of how both apps load pictures (Coil 3.2, `appImageLoader` in
+`ui/XtaNativeContent.kt`), for memory and for bytes over the network. Not in
+CI's numbers, which stop at the first screen; a round that measures a
+scrolled grid's bytes or the viewer's opening writes its row here.
+
+Found sound, and left:
+
+- **One loader**, on `AppProxy`'s client with no HTTP cache of its own (so
+  no picture is cached twice), twelve at once per host.
+- **Memory cache**: Coil's default, a share of the app's heap on Android;
+  on the desktop 15% of the 512 MB Coil assumes on any JVM, about 77 MB of
+  decoded pictures. **Disk cache**: Coil's limits (2% of the disk, 10 to
+  250 MB), in the app's cache on Android and `$XDG_CACHE_HOME/xta-native/images`
+  on the desktop, and pictures older than 30 days go at each launch
+  (`ImageCacheAge`). Nothing else keeps pictures: the chrome's avatar is one
+  file, and saved media are the reader's own.
+- **Decoded at their box's size**: every `AsyncImage` is in a bounded box
+  (a fixed size, a sized or aspect-ratio parent, or a bounded width with
+  `FillWidth`), and Compose's `AsyncImage` asks Coil for that box in pixels,
+  inexactly (never enlarged); the desktop's own decoder shrinks to the same
+  box, refuses pictures past 64 megapixels and decodes two at once. Hardware
+  bitmaps on Android (Coil's default). The viewer decodes at the screen's
+  size and reads a larger one (2560 pixels) only once zoomed in.
+- **Memory keys**: no request has transformations, so a picture's key is its
+  address alone: a larger decode replaces a smaller one, and a tile reuses a
+  larger one already held. Nothing is evicted for being asked at two sizes.
+- **Animated pictures**: no animated decoder is installed, so a GIF or an
+  animated WebP decodes its first frame at the box's size; X's GIFs are
+  MP4s; Pixiv's ugoira frames keep their own 48 MB budget.
+- **Sizes asked of the networks**: feed photos at the image-quality
+  setting's X size (`name=`), capped while data is saved; avatars `_200x200`
+  for 32–80 dp and `_normal` for 18–20 dp, `_400x400` in the viewer;
+  banners `1080x360`; Mastodon tiles its `preview_url`, the viewer the
+  original.
+
+Changed:
+
+- **The media grids' tiles ask for the size they show**
+  (`media/PhotoFit.kt`, `GridTile`): every tile of a profile's or a search's
+  media grid asked X for `medium` (up to 1200 pixels), whatever its size and
+  even while data was saved. A tile now asks for the smallest size that
+  still covers it pixel for pixel, from the window's width over the grid's
+  columns (never smaller than the tile is) and the photo's shape, no more
+  than `medium`, and `small` at most while data is saved. Three columns on a
+  1080-pixel phone: tiles of 360 pixels, so `small` (680 × 510 for a 4:3
+  photo, 0.35 megapixels) in place of `medium` (1200 × 900, 1.08): about a
+  third of the pixels and, by X's usual JPEGs, of the bytes (some 50–80 kB a
+  tile for 150–250). One column, a wide window, or a panorama cropped into a
+  square still asks for `medium`. What is decoded is the same, the tile's size.
+- **The viewer shows what a tile left in memory while its own size loads**
+  (`rememberPicture(url, held)` in `common/Pictures.kt`, `ZoomablePhoto`):
+  opened from a feed, the photo's own address is in memory at the tile's
+  size, which Coil does not use for a larger box, so the viewer showed only
+  its spinner while it decoded again; opened from a grid, the tile's smaller
+  size was not looked for at all. The first of those memory holds is now its
+  placeholder (`placeholderMemoryCacheKey`): no extra decode or byte.
+- **A video's poster in the viewer at the feed's size** (`PlayerVideoPage`,
+  the media session's art with it): it asked for `large` (2048 pixels, often
+  300 kB or more), a download seen only until the first frame, though the
+  feed's own size was in the cache. Now that size, from the cache when the
+  feed showed it, the grid's smaller one meanwhile. Where the desktop has no
+  player the poster stays `large`, as it is all there is to see.
+- **Bluesky's media grid tiles its thumbnails** (`BlueskyMedia.tileUrl`): its
+  squares (a third of the width) loaded each post's full-size picture (up to
+  2000 pixels); they now load the AppView's `thumb`, the full size staying
+  for the viewer and for a picture much wider or taller than square, whose
+  short side the thumbnail might not cover. The thumbnail is not kept in
+  saved snapshots, so a post read from one tiles its full size, as before.
+
+Left, and why:
+
+- Bluesky's feed rows still show the full size: a single picture fills the
+  column, which on a wide high-density screen may be wider than the
+  thumbnail. Bluesky's avatars come at the AppView's `avatar` size where
+  its `avatar_thumbnail` would do for a 40 dp face; the size of each of the
+  CDN's presets should be checked against the CDN before either moves.
+- Inline article pictures ask X for `large`: an article's column on a wide
+  desktop window may need it.

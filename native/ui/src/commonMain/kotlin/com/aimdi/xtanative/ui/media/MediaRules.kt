@@ -362,6 +362,9 @@ data class ViewerMedia(val pages: List<ViewerPage>, val asIs: Boolean = false) {
     /** The address [media] is shown at: its own, or at [size]. */
     fun shownUrl(media: XMedia, size: PhotoSize): String = if (asIs) media.url else photoUrl(media.url, size)
 
+    /** [media]'s smaller sizes than [size] a tile may have left in memory ([PhotoFit.held]); none for pictures shown as they are. */
+    fun heldUrls(media: XMedia, size: PhotoSize): List<String> = if (asIs) emptyList() else PhotoFit.held(size).map { photoUrl(media.url, it) }
+
     /** What a download of [page] saves, [playingUrl] being the variant a video plays; null when there is nothing to save. */
     fun save(page: ViewerPage, playingUrl: String? = null): MediaSave? = if (asIs) {
         MediaSave(page.media.url, MediaFiles.fileName(page.username, page.media.url), page.media.kind, page.postId)

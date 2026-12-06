@@ -43,6 +43,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -299,6 +300,21 @@ private fun MasonrySliceView(grid: MediaGridRows, slice: MasonrySlice) {
 }
 
 /**
+ * The size [item]'s photo loads at in [plan]'s grid: the smallest that covers
+ * its tile ([PhotoFit.gridTile]), smaller while data is saved on a metered
+ * network. Read from the window's width as it is laid out, so a resize redraws
+ * a tile only when its size changes.
+ */
+@Composable
+private fun rememberTilePhotoSize(item: MediaGridItem, plan: MediaGridPlan): PhotoSize {
+    val window = LocalWindowInfo.current
+    val fit by remember(item, plan, window) {
+        derivedStateOf { PhotoFit.gridTile(window.containerSize.width, plan.masonry.columns, plan.look.aspectOf(item), item.aspectRatio) }
+    }
+    return DataSaving.photoSize(fit, savesMobileData())
+}
+
+/**
  * One tile (media_grid.dart's _MediaGridTile): the picture or the video's
  * poster with its badge, or "Tap to show …" while media loads manually.
  * [read] says whether a screen reader reads it here: a tile cut by a stripe
@@ -309,7 +325,7 @@ private fun MasonrySliceView(grid: MediaGridRows, slice: MasonrySlice) {
 internal fun GridTile(item: MediaGridItem, index: Int, grid: MediaGridRows, modifier: Modifier, read: Boolean) {
     val shape = RoundedCornerShape(grid.plan.look.radius.dp)
     val type = typeLabel(item)
-    val url = item.thumbnailUrl?.let { photoUrl(it, PhotoSize.MEDIUM) }
+    val url = item.thumbnailUrl?.let { photoUrl(it, rememberTilePhotoSize(item, grid.plan)) }
     val reveal = { grid.state.revealed[item.key] = true }
     val shown = !loadsManually() || mediaShown(url, grid.state.revealed[item.key] == true, reveal)
     val label = stringResource(Res.string.pattern_label_value, stringResource(Res.string.reader_media), stringResource(Res.string.pattern_label_comma_value, type, "${index + 1}/${grid.plan.items.size}"))

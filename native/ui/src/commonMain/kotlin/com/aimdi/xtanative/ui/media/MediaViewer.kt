@@ -290,10 +290,11 @@ private fun MediaPages(viewed: ViewerMedia, start: Int, onClose: () -> Unit, onO
                                 onPercent = { zoomPercents[page] = it },
                                 onTap = { chromeHidden = !chromeHidden },
                                 sharpUrl = SharpPhoto.url(viewed.shownUrl(item, PhotoSize.LARGE), savesData),
+                                held = remember(viewed, item, size) { viewed.heldUrls(item, size) },
                             )
                             XMedia.Kind.VIDEO, XMedia.Kind.GIF -> {
                                 val download: ((String) -> Unit)? = if (saver == null) null else { url -> viewed.save(viewed.pages[page], url)?.let(saver::save) }
-                                val credit = remember(page, viewed) { viewed.pages.getOrNull(page)?.let { VideoCredit.of(posts.post(it.postId), photoUrl(item.url, PhotoSize.LARGE)) } }
+                                val credit = remember(page, viewed, size) { viewed.pages.getOrNull(page)?.let { VideoCredit.of(posts.post(it.postId), photoUrl(item.url, size)) } }
                                 CompositionLocalProvider(LocalVideoCredit provides credit, LocalViewerVideoKeys provides videoKeys) {
                                     VideoPage(item, active = pager.currentPage == page, onPlaying = { url -> playing[page] = url }, onDownload = download)
                                 }

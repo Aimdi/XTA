@@ -324,8 +324,9 @@ fun MediaPager(
         HorizontalPager(state = pager, modifier = Modifier.fillMaxSize().then(pageMenu), key = { it }) { page ->
             val item = items[page]
             when (item.kind) {
+                // Its tile's picture, where memory holds it, shows until the full one has loaded.
                 MediaItem.Kind.PHOTO -> ZoomingImage(
-                    rememberPicture(item.imageUrl),
+                    rememberPicture(item.imageUrl, remember(item) { listOfNotNull(item.thumbUrl) }),
                     item.alt,
                     Modifier.fillMaxSize(),
                     zoomKeys = zoomKeys.takeIf { pager.currentPage == page },
