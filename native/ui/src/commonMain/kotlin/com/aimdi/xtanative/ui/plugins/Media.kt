@@ -142,6 +142,13 @@ private val Gap = 2.dp
 val LocalMediaSave = staticCompositionLocalOf<((MediaItem) -> Unit)?> { null }
 
 /**
+ * The shape [MediaTiles] draws a lone item at: its own between 4:5 and 2:1,
+ * 16:9 when the plugin sent none, or one no box can take (a width over a
+ * height of zero), which `aspectRatio` throws on.
+ */
+internal fun loneTileAspect(aspect: Float?): Float = aspect?.takeIf { it.isFinite() && it > 0f }?.coerceIn(0.8f, 2f) ?: (16f / 9f)
+
+/**
  * Photos and videos laid out as the app lays out X's: one at its shape, two
  * side by side, three, or four in a square. Videos play in their tiles as X's
  * do, under Settings › Media (in a feed, the one seen most plays by itself
@@ -171,7 +178,7 @@ fun MediaTiles(items: List<MediaItem>, onOpen: (Int) -> Unit, modifier: Modifier
     }
     describing?.let { AltTextDialog(it) { describing = null } }
     when (items.size) {
-        1 -> tile(0, frame.aspectRatio((items[0].aspectRatio ?: (16f / 9f)).coerceIn(0.8f, 2f)))
+        1 -> tile(0, frame.aspectRatio(loneTileAspect(items[0].aspectRatio)))
         2 -> Row(frame.aspectRatio(16f / 9f), horizontalArrangement = Arrangement.spacedBy(Gap)) {
             tile(0, Modifier.weight(1f).fillMaxHeight())
             tile(1, Modifier.weight(1f).fillMaxHeight())
