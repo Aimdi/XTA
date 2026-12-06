@@ -115,8 +115,8 @@
             android:excludeFromRecents="false"
             android:exported="false" />
         <!-- Keeps reading aloud and a podcast playing when the app is left, with the media notification
-             (XTA's audio_service AudioService); its buttons come back through the receiver, and a headset's
-             buttons too, as XTA's MediaButtonReceiver takes them. -->
+             (XTA's audio_service AudioService); its buttons come back through the receiver. A headset's
+             buttons reach the active media session's callback, where Android routes them itself. -->
         <service
             android:name="com.aimdi.xtanative.ui.media.PlaybackService"
             android:exported="false"
@@ -130,13 +130,10 @@
         <receiver
             android:name="com.aimdi.xtanative.ui.downloads.DownloadsCancel"
             android:exported="false" />
+        <!-- The media notification's buttons and its swipe; only its own explicit intents reach it. -->
         <receiver
             android:name="com.aimdi.xtanative.ui.media.PlaybackButtons"
-            android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.MEDIA_BUTTON" />
-            </intent-filter>
-        </receiver>
+            android:exported="false" />
         <!-- A note's attachment or the photo the media viewer shares, handed to another app one file at a time. -->
         <provider
             android:name="androidx.core.content.FileProvider"

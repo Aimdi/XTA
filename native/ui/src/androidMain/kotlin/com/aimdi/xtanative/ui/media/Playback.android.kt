@@ -7,7 +7,6 @@ import android.media.session.PlaybackState
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
-import android.view.KeyEvent
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
@@ -84,7 +83,8 @@ internal fun frameworkSessions(context: Context): FrameworkAudioSessions =
  */
 internal class FrameworkAudioSessions(private val context: Context) : AudioSessions {
     private val main = Handler(Looper.getMainLooper())
-    private val session: MediaSession by lazy { MediaSession(context, "XTA Native").also(::listenTo) }
+    private val made: Lazy<MediaSession> = lazy { MediaSession(context, "XTA Native").also(::listenTo) }
+    private val session: MediaSession by made
     val notifications: PlaybackNotifications by lazy { PlaybackNotifications(context, session) }
 
     @Volatile
@@ -115,11 +115,6 @@ internal class FrameworkAudioSessions(private val context: Context) : AudioSessi
             },
             main,
         )
-    }
-
-    /** A headset's button the system broadcast to the app: the session's callback turns it into its control. */
-    fun mediaButton(event: KeyEvent) {
-        main.post { session.controller.dispatchMediaButtonEvent(event) }
     }
 
     /** A control pressed on the notification, the lock screen or a headset; stop also takes the session down. */
@@ -166,6 +161,8 @@ internal class FrameworkAudioSessions(private val context: Context) : AudioSessi
 
     private fun clearNow() {
         binding = null
+        // Nothing played in this process: no session to quiet and no notification of its own to take away.
+        if (!made.isInitialized()) return
         session.setPlaybackState(PlaybackState.Builder().setState(PlaybackState.STATE_NONE, 0, 0f).build())
         session.setMetadata(null)
         session.isActive = false
