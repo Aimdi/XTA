@@ -140,6 +140,14 @@ class XLinksTest {
     }
 
     @Test
+    fun aListIdIsReadFromWebLinksOnly() {
+        assertEquals("42", XLinks.listId("HTTPS://x.com/i/lists/42"))
+        assertEquals("42", XLinks.listId("/i/lists/42"))
+        listOf("javascript:/i/lists/42", "javascript://x.com/i/lists/42", "file:///i/lists/42", "intent://x.com/i/lists/42", "content://x.com/i/lists/42", "data:/i/lists/42")
+            .forEach { assertNull(XLinks.listId(it), it) }
+    }
+
+    @Test
     fun xLinksAreReadAsListsProfilesAndPosts() {
         assertEquals(XLink.XList("123"), XLinks.parse("https://x.com/i/lists/123"))
         assertEquals(XLink.Profile("DogsTrust"), XLinks.parse("https://x.com/DogsTrust"))

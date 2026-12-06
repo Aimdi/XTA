@@ -147,11 +147,15 @@ object XLinks {
     /** The screen name an X profile link points at, without resolving anything; null for posts, lists, other hosts. */
     fun profileScreenName(url: String?): String? = xLink(url)?.segments?.let(::profile)?.screenName
 
-    /** An X list id from what the reader typed: a bare number or a list URL. */
+    /**
+     * An X list id from what the reader typed: a bare number or a list URL.
+     * A link of another scheme than the web's (`javascript:`, `file:`)
+     * names no list, whatever its path says.
+     */
     fun listId(input: String): String? {
         val text = input.trim()
         if (digits.matches(text)) return text
-        return WebLink.parse(text)?.segments?.let(::list)?.id
+        return WebLink.parse(text)?.takeIf { it.scheme.isEmpty() || it.isWeb }?.segments?.let(::list)?.id
     }
 
     /**

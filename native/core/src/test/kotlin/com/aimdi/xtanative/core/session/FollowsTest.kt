@@ -35,6 +35,9 @@ class FollowsTest {
         assertNull(ListImport.listId("https://x.com/nasa"))
         assertNull(ListImport.listId("x.com/i/lists/42"), "XTA reads a link without its scheme as a path")
         assertNull(ListImport.listId("not a list"))
+        assertEquals("42", ListImport.listId("HTTPS://x.com/i/lists/42"))
+        listOf("javascript:/i/lists/42", "javascript://x.com/i/lists/42", "file:///i/lists/42", "data:/i/lists/42", "content://x.com/i/lists/42")
+            .forEach { assertNull(ListImport.listId(it), it) }
     }
 
     private class Lists(val name: String?, val pages: Map<String?, MemberPage>) : ListReads {
