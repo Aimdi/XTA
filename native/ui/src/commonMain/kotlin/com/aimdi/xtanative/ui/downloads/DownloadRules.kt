@@ -94,5 +94,5 @@ fun downloadNotice(entry: DownloadEntry, folder: String?): KeepNotice? = when {
 /** Whether [url] is a picture or video X serves, the saves whose failure names the status X returned. */
 internal fun xMedia(url: String): Boolean {
     val host = url.toHttpUrlOrNull()?.host?.lowercase() ?: return false
-    return host == "x.com" || host.endsWith(".x.com") || host == "twitter.com" || host.endsWith(".twitter.com") || host.endsWith("twimg.com")
+    return host == "x.com" || host.endsWith(".x.com") || host == "twitter.com" || host.endsWith(".twitter.com") || host == "twimg.com" || host.endsWith(".twimg.com")
 }
