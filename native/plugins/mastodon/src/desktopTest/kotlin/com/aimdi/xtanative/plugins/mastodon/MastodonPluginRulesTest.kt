@@ -17,6 +17,7 @@ import com.aimdi.xtanative.store.settings.PostsPrefs
 import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.ui.plugins.MediaItem
 import com.aimdi.xtanative.ui.plugins.TextRun
+import com.aimdi.xtanative.ui.plugins.problemOf
 import java.io.IOException
 import java.time.Instant
 import kotlin.test.Test
@@ -145,6 +146,9 @@ class MastodonPluginRulesTest {
         assertEquals(Strings.activity_unavailable, problemText(Problem.Refused(401), activity = true))
         assertEquals(Strings.error_unauthorized, problemText(Problem.Refused(403)))
         assertEquals(Strings.error_response, problemText(Problem.Refused(500)))
+        assertEquals(Strings.error_response, problemText(problemOf(NetworkRequestException(MastodonClient.NETWORK, 200, "no JSON"))), "an unreadable answer in a list, as on its own")
+        assertEquals(Strings.error_response, problemText(NetworkRequestException(MastodonClient.NETWORK, 200, "no JSON")))
+        assertEquals(Strings.error_network, problemText(problemOf(IOException("offline"))))
     }
 
     @Test

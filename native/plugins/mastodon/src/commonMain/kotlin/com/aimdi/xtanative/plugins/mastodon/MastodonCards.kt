@@ -108,7 +108,10 @@ internal fun problemText(error: Throwable): PluginText = when (MastodonFailure.o
 /**
  * What went wrong with a page of a list, from what the shared paged list
  * keeps of it; who boosted or quoted a post is a list some servers keep to
- * signed-in readers ([activity]), which is said so, as XTA says it.
+ * signed-in readers ([activity]), which is said so, as XTA says it. An
+ * answer that could not be used ([Problem.Other], a 200 that is no JSON) is
+ * the instance's unexpected answer, as [problemText] of the failure says it,
+ * not a connection that failed.
  */
 internal fun problemText(problem: Problem, activity: Boolean = false): PluginText = when (problem) {
     is Problem.Refused -> when (problem.code) {
@@ -118,5 +121,6 @@ internal fun problemText(problem: Problem, activity: Boolean = false): PluginTex
         else -> Strings.error_response
     }
     Problem.RateLimited -> Strings.error_rate_limited
+    Problem.Other -> Strings.error_response
     else -> Strings.error_network
 }
