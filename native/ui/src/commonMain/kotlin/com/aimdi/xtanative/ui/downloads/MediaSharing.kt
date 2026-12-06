@@ -48,14 +48,18 @@ object MediaSharing {
     /** A file a plugin made ([bytes] as [name], of [mime]) handed to the share sheet; false where the platform shares no files. */
     suspend fun shareBytes(files: PlatformFiles, bytes: ByteArray, name: String, mime: String): Boolean {
         val folder = files.shareFolder() ?: return false
-        val file = withContext(Dispatchers.IO) { freshIn(folder, safeDownloadName(name)).also { it.writeBytes(bytes) } }
+        val file = withContext(Dispatchers.IO) { freshIn(folder, name).also { it.writeBytes(bytes) } }
         return files.shareFile(file, mime)
     }
 
-    /** Where [name] goes in [folder], which keeps only the file shared last. */
+    /**
+     * Where [name] goes in [folder], which keeps only the file shared last:
+     * its last part alone, as a download's ([safeDownloadName]), so a name
+     * made of what a network sent (an account's name) stays in the folder.
+     */
     private fun freshIn(folder: File, name: String): File {
         folder.mkdirs()
         folder.listFiles()?.forEach { it.delete() }
-        return File(folder, name)
+        return File(folder, safeDownloadName(name))
     }
 }
