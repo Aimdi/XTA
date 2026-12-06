@@ -35,6 +35,13 @@ class HnModelsTest {
     }
 
     @Test
+    fun aTextNestedThousandsDeepReadsAsAFlatOne() {
+        val read = HnHtml.read("<div>".repeat(100_000) + """<p>See <a href="https://example.com/a">this</a>""")
+        assertEquals("See this", read.text)
+        assertEquals(listOf(HnTextLink(4, 8, "https://example.com/a")), read.links)
+    }
+
+    @Test
     fun aThreadsCommentsAndAStorysTextCarryTheirLinks() {
         val story = HnParser.firebaseStory(com.aimdi.xtanative.core.json.J.parse("""{"id":1,"type":"story","title":"Ask HN","text":"Try <a href=\"https://kotlinlang.org\">Kotlin</a>"}"""), 1)
         assertEquals(listOf(HnTextLink(4, 10, "https://kotlinlang.org")), story?.links)

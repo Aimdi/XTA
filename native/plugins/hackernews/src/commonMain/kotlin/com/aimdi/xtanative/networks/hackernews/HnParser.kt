@@ -7,6 +7,7 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
+import org.jsoup.select.NodeVisitor
 
 /** HN text arrives as HTML (`<p>`, `<i>`, `<a>`): read as plain text, paragraphs kept. */
 object HnHtml {
@@ -24,24 +25,41 @@ object HnHtml {
     fun read(raw: String?): HnText {
         val source = raw?.trim().orEmpty()
         if (source.isEmpty()) return HnText()
-        val out = StringBuilder()
-        val links = mutableListOf<HnTextLink>()
-        write(Jsoup.parseBodyFragment(source, BASE).body(), out, links)
+        val writer = Writer()
+        Jsoup.parseBodyFragment(source, BASE).body().traverse(writer)
+        val out = writer.out
         val lead = out.length - out.trimStart().length
         val text = out.trim().toString()
-        return HnText(text, links.mapNotNull { it.within(lead, text.length) }.sortedBy { it.start })
+        return HnText(text, writer.links.mapNotNull { it.within(lead, text.length) }.sortedBy { it.start })
     }
 
-    private fun write(node: Node, out: StringBuilder, links: MutableList<HnTextLink>) {
-        when (node) {
-            is TextNode -> out.append(node.wholeText)
-            is Element -> {
-                if (node.normalName() == "p" || node.normalName() == "br") out.append("\n\n")
-                val start = out.length
-                node.childNodes().forEach { write(it, out, links) }
-                val url = node.takeIf { it.normalName() == "a" }?.absUrl("href")?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
-                if (url != null && out.length > start) links += HnTextLink(start, out.length, url)
+    /**
+     * The text and links of the nodes jsoup's walk hands it, a node at a time
+     * rather than by recursion, so a text nested thousands deep reads as a
+     * flat one does instead of overflowing the stack.
+     */
+    private class Writer : NodeVisitor {
+        val out = StringBuilder()
+        val links = mutableListOf<HnTextLink>()
+
+        /** Where the text of each element still open began. */
+        private val starts = ArrayDeque<Int>()
+
+        override fun head(node: Node, depth: Int) {
+            when (node) {
+                is TextNode -> out.append(node.wholeText)
+                is Element -> {
+                    if (node.normalName() == "p" || node.normalName() == "br") out.append("\n\n")
+                    starts.addLast(out.length)
+                }
             }
+        }
+
+        override fun tail(node: Node, depth: Int) {
+            if (node !is Element) return
+            val start = starts.removeLast()
+            val url = node.takeIf { it.normalName() == "a" }?.absUrl("href")?.takeIf { it.startsWith("https://") || it.startsWith("http://") }
+            if (url != null && out.length > start) links += HnTextLink(start, out.length, url)
         }
     }
 }
