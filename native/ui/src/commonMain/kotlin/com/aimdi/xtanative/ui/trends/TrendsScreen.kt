@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -42,6 +43,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -62,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.core.x.model.XTrend
 import com.aimdi.xtanative.core.x.model.XTrendPlace
@@ -71,6 +74,7 @@ import com.aimdi.xtanative.ui.common.ActionsInTopBar
 import com.aimdi.xtanative.ui.common.FlatFilterChip
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.KeptModelOwners
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.ProblemView
@@ -113,7 +117,6 @@ import com.aimdi.xtanative.ui.search.rememberRecentPick
 import com.aimdi.xtanative.ui.search.searchablePlugins
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.layout.widthIn
 
 /**
  * Where Discover leads: a search of X ([openSearch] with a query, [openPeople]
@@ -294,15 +297,35 @@ private fun ScopeChips(plugins: List<SearchablePlugin>, scope: String, onSelect:
  * A plugin's search under the bar (discover_plugin_search.dart): until
  * something is typed, its landing where it shows one here ([send] putting a
  * query in the bar and searching it), else what it searches; then what it finds.
+ * Each search keeps what the plugin made for it apart ([PluginPanes]): Discover
+ * lives as long as Home, and the searches of a long session would pile up in it.
  */
 @Composable
 private fun PluginPane(plugin: SearchablePlugin, query: String, bottom: Dp, send: (String) -> Unit) {
     val frame = PluginFrame(PaddingValues(bottom = bottom))
-    when (DiscoverScopes.body(plugin.id, query, plugin.landsInDiscover)) {
-        DiscoverBody.PLUGIN_SEARCH -> Box(Modifier.fillMaxSize()) { SavesMediaOf(plugin.id) { plugin.search.Results(query, frame) } }
-        DiscoverBody.PLUGIN_LANDING -> Box(Modifier.fillMaxSize()) { SavesMediaOf(plugin.id) { plugin.search.Landing(frame, send) } }
-        else -> EmptyNote(stringResource(Res.string.discover_plugin_empty, plugin.title(currentLanguage())), icon = plugin.plugin.icon)
+    val panes = viewModel(key = PluginPanes.KEY) { KeptModelOwners(PluginPanes.KEPT) }.owners
+    val body = DiscoverScopes.body(plugin.id, query, plugin.landsInDiscover)
+    CompositionLocalProvider(LocalViewModelStoreOwner provides panes.of(PluginPanes.keyOf(plugin.id, body, query))) {
+        when (body) {
+            DiscoverBody.PLUGIN_SEARCH -> Box(Modifier.fillMaxSize()) { SavesMediaOf(plugin.id) { plugin.search.Results(query, frame) } }
+            DiscoverBody.PLUGIN_LANDING -> Box(Modifier.fillMaxSize()) { SavesMediaOf(plugin.id) { plugin.search.Landing(frame, send) } }
+            else -> EmptyNote(stringResource(Res.string.discover_plugin_empty, plugin.title(currentLanguage())), icon = plugin.plugin.icon)
+        }
     }
+}
+
+/**
+ * The plugins' searches Discover keeps what they made for: the [KEPT] shown
+ * last, so going back to a search just made shows it as it was, without
+ * asking the plugin again, and an older one is asked again.
+ */
+internal object PluginPanes {
+    const val KEPT = 6
+    const val KEY = "discover-plugin-panes"
+
+    /** The pane of [plugin]'s [body] for [query]: a landing is one whatever the bar holds. */
+    fun keyOf(plugin: String, body: DiscoverBody, query: String): String =
+        plugin + "|" + if (body == DiscoverBody.PLUGIN_SEARCH) "search|$query" else body.name
 }
 
 /** The places kept, one tab each; a long press on one but the world offers Delete. */

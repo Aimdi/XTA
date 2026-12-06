@@ -46,6 +46,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -73,6 +74,7 @@ import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.snapshots.SnapshotStateMap
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -94,10 +96,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.ViewModelStore
-import androidx.lifecycle.ViewModelStoreOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.core.session.DeckColumn
 import com.aimdi.xtanative.core.session.DeckColumnOptions
 import com.aimdi.xtanative.core.session.DeckColumns
@@ -111,10 +112,13 @@ import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.EmptyState
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.KeptModelOwners
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalOnline
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
 import com.aimdi.xtanative.ui.common.LocalSheetCloser
+import com.aimdi.xtanative.ui.common.ModelOwner
+import com.aimdi.xtanative.ui.common.ModelOwners
 import com.aimdi.xtanative.ui.common.ReadingColumn
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.SearchField
@@ -122,6 +126,8 @@ import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.common.rememberSheetState
+import com.aimdi.xtanative.ui.common.unscaled
+import com.aimdi.xtanative.ui.common.unscaledSp
 import com.aimdi.xtanative.ui.feed.FEED_STEPS_HEIGHT
 import com.aimdi.xtanative.ui.feed.FeedPlace
 import com.aimdi.xtanative.ui.feed.FeedStepButtons
@@ -183,9 +189,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.material3.LocalTextStyle
-import com.aimdi.xtanative.ui.common.unscaled
-import com.aimdi.xtanative.ui.common.unscaledSp
 
 /** How many frames Add column's field waits to be laid out before it takes the keys. */
 private const val FIELD_FOCUS_TRIES = 3
@@ -228,6 +231,9 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
     val autoRefreshMinutes by remember(settings) { settings.observe(DeckPrefs.autoRefreshMinutes) }.collectAsStateWithLifecycle(0)
     val presets = remember(rawPresets) { DeckPresets.decode(rawPresets) }
     val columnIds = remember(columns) { columns.map { it.id } }
+    // Each column of its own read (a search, a profile) keeps its view models apart, and lets them go once taken off.
+    val columnModels = viewModel { KeptModelOwners() }.owners
+    LaunchedEffect(columnIds) { columnModels.retain(columnIds) }
     val scope = rememberCoroutineScope()
     val edit: (change: (List<String>) -> List<String>) -> Unit = { change -> scope.launch { graph.sessions.update { it.copy(deck = change(it.deck)) } } }
     val options = deck.options
@@ -414,7 +420,7 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
                     val shownIds: List<Any> = columns.map { it.id }
                     // A post of a column's feed opens in the detail on the feed's trail ([DeckPage.Post.trail]).
                     val trails = remember(detail) { { id: String, trail: FeedTrail -> detail.show(DeckPage.Post(id, trail)) } }
-                    CompositionLocalProvider(LocalFeedTrailOpener provides trails) {
+                    CompositionLocalProvider(LocalFeedTrailOpener provides trails, LocalColumnModels provides columnModels) {
                         Row(Modifier.fillMaxHeight().slotViewport(slots).horizontalScroll(scroll)) {
                             columns.forEachIndexed { index, column ->
                                 key(column.id) {
@@ -664,7 +670,12 @@ internal fun DeckColumnView(
             is DeckColumn.Network -> NetworkColumn(column.networkId, label, place, calls, toTop, reads) { refreshed++ }
             is DeckColumn.Search, is DeckColumn.Profile, is DeckColumn.Antenna, is DeckColumn.SavedFolder -> {
                 ColumnHeader(column, label, place, calls, onRefresh = { refreshed++ })
-                LocalColumnBody(column, actions, reads, toTop)
+                val own = LocalColumnModels.current?.of(column.id)
+                if (own == null) {
+                    LocalColumnBody(column, actions, reads, toTop)
+                } else {
+                    CompositionLocalProvider(LocalViewModelStoreOwner provides own) { LocalColumnBody(column, actions, reads, toTop) }
+                }
             }
         }
     }
@@ -1097,6 +1108,9 @@ private fun AddColumnRow(entry: AddEntry, label: String, onPick: (AddEntry) -> U
     }
 }
 
+/** The deck's columns' own view models ([ModelOwners]), by column; null off the deck (Home's columns share Home's). */
+private val LocalColumnModels = staticCompositionLocalOf<ModelOwners?> { null }
+
 /** The detail column's key among the deck's columns ([ReadColumn]), apart from every column's id. */
 private object DetailColumn
 
@@ -1172,8 +1186,8 @@ private fun DetailView(detail: DeckDetail, actions: PostActions, place: FeedPlac
     val depth = detail.pages.size
     val key = "$depth:$page"
     // Each page its own view models (a post's conversation), which the deck's entry would otherwise keep until it closes.
-    val owners = remember { mutableMapOf<String, DetailPageOwner>() }
-    val owner = owners.getOrPut(key) { DetailPageOwner() }
+    val owners = remember { mutableMapOf<String, ModelOwner>() }
+    val owner = owners.getOrPut(key) { ModelOwner() }
     // A page replaced where it stood (a step along the feed, one opened where another was gone back from), or gone back
     // from, lets its kept state and its view models go.
     val shownAt = remember { mutableMapOf<Int, String>() }
@@ -1204,11 +1218,6 @@ private fun DetailView(detail: DeckDetail, actions: PostActions, place: FeedPlac
             is DeckPage.Profile -> ProfileScreen(page.screenName, actions, onBack = detail::back, userId = page.userId, ownKeys = false)
         }
     } }
-}
-
-/** A page of the deck's detail as the owner of its own view models, cleared once the page is gone for good. */
-private class DetailPageOwner : ViewModelStoreOwner {
-    override val viewModelStore = ViewModelStore()
 }
 
 /** Which of the detail's pages are gone for good once [key] shows at [depth]. */
