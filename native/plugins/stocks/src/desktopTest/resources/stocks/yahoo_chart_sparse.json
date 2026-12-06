@@ -1,0 +1,25 @@
+{
+  "chart": {
+    "result": [
+      {
+        "meta": {
+          "symbol": "VWAGY",
+          "exchangeName": "PNK",
+          "dataGranularity": "1d",
+          "range": "1mo",
+          "validRanges": ["1d", "5d", "1mo"]
+        },
+        "timestamp": [1764340200, 1764599400, 1764685800],
+        "indicators": {
+          "quote": [
+            {
+              "close": [10.42, null, 10.61],
+              "open": [10.3, null, 10.5]
+            }
+          ]
+        }
+      }
+    ],
+    "error": null
+  }
+}

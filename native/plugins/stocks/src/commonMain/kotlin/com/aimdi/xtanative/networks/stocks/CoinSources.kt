@@ -15,8 +15,12 @@ data class CoinBar(val at: Instant, val open: Double, val high: Double, val low:
 
 /** The exchanges' bars, and a coin's quote drawn from them as Yahoo draws one. */
 object CoinBars {
-    /** Coinbase's candles: `[time, low, high, open, close, volume]`, newest first. */
-    fun coinbase(json: J): List<CoinBar> = json.list.mapNotNull { row ->
+    /**
+     * Coinbase's candles: `[time, low, high, open, close, volume]`, newest
+     * first. Anything but a list (an `{"message": …}`) is not Coinbase's
+     * format ([TickerErrorKind.BAD_RESPONSE]), never "no such coin".
+     */
+    fun coinbase(json: J): List<CoinBar> = rowsOf(json, PriceHosts.COINBASE).mapNotNull { row ->
         val cells = row.list
         if (cells.size < 5) null else bar(cells[0].long?.let(Instant::ofEpochSecond), cells[3], cells[2], cells[1], cells[4])
     }
@@ -25,18 +29,24 @@ object CoinBars {
      * Kraken's OHLC bars `[time, open, high, low, close, vwap, volume, count]`
      * under Kraken's own name for the pair. An unknown pair is an error in
      * the body, not a status: [TickerErrorKind.NOT_FOUND]; any other error
-     * there is [TickerErrorKind.UNAVAILABLE].
+     * there is [TickerErrorKind.UNAVAILABLE], and an answer with no bars
+     * under any name is [TickerErrorKind.BAD_RESPONSE].
      */
     fun kraken(json: J): List<CoinBar> {
         val errors = json["error"].list.mapNotNull { it.string }
         if (errors.any { "Unknown asset pair" in it }) throw TickerException(TickerErrorKind.NOT_FOUND, "Kraken lists no such pair")
         if (errors.isNotEmpty()) throw TickerException(TickerErrorKind.UNAVAILABLE, "Kraken: ${errors.joinToString(", ")}")
         val rows = (json["result"].raw as? JsonObject)?.values?.firstOrNull { it is JsonArray }
+            ?: throw TickerException(TickerErrorKind.BAD_RESPONSE, "Kraken answered without bars")
         return J(rows).list.mapNotNull { row -> ohlc(row.list, Instant::ofEpochSecond) }
     }
 
-    /** Binance's klines `[openTime ms, open, high, low, close, ...]`, oldest first. */
-    fun binance(json: J): List<CoinBar> = json.list.mapNotNull { row -> ohlc(row.list, Instant::ofEpochMilli) }
+    /** Binance's klines `[openTime ms, open, high, low, close, ...]`, oldest first; anything but a list is [TickerErrorKind.BAD_RESPONSE]. */
+    fun binance(json: J): List<CoinBar> = rowsOf(json, PriceHosts.BINANCE).mapNotNull { row -> ohlc(row.list, Instant::ofEpochMilli) }
+
+    /** [json]'s rows when it is the list [host] answers bars with. */
+    private fun rowsOf(json: J, host: String): List<J> =
+        if (json.raw is JsonArray) json.list else throw TickerException(TickerErrorKind.BAD_RESPONSE, "$host answered without bars")
 
     /**
      * A coin's quote from [bars] (any order), as Yahoo draws one: a day from

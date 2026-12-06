@@ -2,6 +2,7 @@ package com.aimdi.xtanative.networks.stocks
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.networks.CryptoAddresses
+import kotlinx.serialization.json.JsonArray
 import okhttp3.HttpUrl
 
 /**
@@ -55,6 +56,9 @@ object GeckoTerminal {
             fdv = finiteFigure(figures["fdv_usd"].double, atLeast = 0.0),
         )
     }
+
+    /** Whether [json] is a pools answer: its `data` is a list, empty when the token trades nowhere. */
+    fun isAnswer(json: J): Boolean = json["data"].raw is JsonArray
 
     /** A base token's id is `{network}_{address}`. */
     private fun isBase(pool: J, asset: CryptoAsset): Boolean {
