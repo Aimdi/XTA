@@ -7,6 +7,7 @@ import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.Page
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
@@ -55,19 +56,19 @@ class BlueskyClient(
             "app.bsky.feed.getAuthorFeed",
             "actor" to actor, "limit" to "$limit", "cursor" to cursor?.ifEmpty { null }, "filter" to filter?.ifEmpty { null },
         )
-        return Page(BlueskyParser.feed(body), body["cursor"].string)
+        return Page(BlueskyParser.feed(body.holding("feed")), body["cursor"].string)
     }
 
     /** A custom feed's posts, in the feed's own order. */
     suspend fun feed(feed: String, limit: Int = 30, cursor: String? = null): Page<BlueskyPost> {
         val body = read("app.bsky.feed.getFeed", "feed" to feed, "limit" to "$limit", "cursor" to cursor?.ifEmpty { null })
-        return Page(BlueskyParser.feed(body), body["cursor"].string)
+        return Page(BlueskyParser.feed(body.holding("feed")), body["cursor"].string)
     }
 
     /** The posts of a public list's members. */
     suspend fun listFeed(list: String, limit: Int = 30, cursor: String? = null): Page<BlueskyPost> {
         val body = read("app.bsky.feed.getListFeed", "list" to list, "limit" to "$limit", "cursor" to cursor?.ifEmpty { null })
-        return Page(BlueskyParser.feed(body), body["cursor"].string)
+        return Page(BlueskyParser.feed(body.holding("feed")), body["cursor"].string)
     }
 
     /** One post and the conversation around it, [parentHeight] posts up and [depth] levels of replies down. */
@@ -79,24 +80,24 @@ class BlueskyClient(
     /** The posts at [uris] (`at://` ones, each once), asked 25 at a time as the lexicon allows. */
     suspend fun posts(uris: List<String>): List<BlueskyPost> =
         uris.filter { it.startsWith("at://") }.distinct().chunked(25).flatMap { batch ->
-            BlueskyParser.posts(read("app.bsky.feed.getPosts", *batch.map { "uris" to it }.toTypedArray()))
+            BlueskyParser.posts(read("app.bsky.feed.getPosts", *batch.map { "uris" to it }.toTypedArray()).holding("posts"))
         }
 
     /** The posts quoting [uri], 50 a page. */
     suspend fun quotes(uri: String, cursor: String? = null): Page<BlueskyPost> {
         val body = read("app.bsky.feed.getQuotes", "uri" to uri, "limit" to "50", "cursor" to cursor)
-        return Page(BlueskyParser.posts(body), body["cursor"].string)
+        return Page(BlueskyParser.posts(body.holding("posts")), body["cursor"].string)
     }
 
     /** The people who reposted [uri], 50 a page. */
     suspend fun repostedBy(uri: String, cursor: String? = null): Page<BlueskyProfile> {
         val body = read("app.bsky.feed.getRepostedBy", "uri" to uri, "limit" to "50", "cursor" to cursor)
-        return Page(BlueskyParser.people(body["repostedBy"].list), body["cursor"].string)
+        return Page(BlueskyParser.people(body.holding("repostedBy")["repostedBy"].list), body["cursor"].string)
     }
 
     /** Accounts matching [query], the first [limit] of them. */
     suspend fun searchActors(query: String, limit: Int = 10): List<BlueskyProfile> =
-        read("app.bsky.actor.searchActors", "q" to query, "limit" to "$limit")["actors"].list.map(BlueskyParser::profile)
+        read("app.bsky.actor.searchActors", "q" to query, "limit" to "$limit").holding("actors")["actors"].list.map(BlueskyParser::profile)
 
     /** A page of accounts matching [query]; [limit] is kept within the AppView's 1–100. */
     suspend fun searchActorsPage(query: String, limit: Int = 20, cursor: String? = null): Page<BlueskyProfile> {
@@ -104,7 +105,7 @@ class BlueskyClient(
             "app.bsky.actor.searchActors",
             "q" to query, "limit" to "${limit.coerceIn(1, 100)}", "cursor" to cursor?.ifEmpty { null },
         )
-        return Page(body["actors"].list.map(BlueskyParser::profile), body["cursor"].string)
+        return Page(body.holding("actors")["actors"].list.map(BlueskyParser::profile), body["cursor"].string)
     }
 
     /**
@@ -139,37 +140,37 @@ class BlueskyClient(
             "cursor" to cursor?.ifEmpty { null }?.takeIf { until == null },
             root = if (byTime) Bluesky.SEARCH_APP_VIEW else base,
         )
-        return Page(BlueskyParser.posts(body), if (byTime) BlueskyParser.searchCursor(body) else body["cursor"].string)
+        return Page(BlueskyParser.posts(body.holding("posts")), if (byTime) BlueskyParser.searchCursor(body) else body["cursor"].string)
     }
 
     /** Accounts the AppView suggests to a reader without an account. */
     suspend fun suggestions(limit: Int = 20): List<BlueskyProfile> =
-        read("app.bsky.actor.getSuggestions", "limit" to "$limit")["actors"].list.map(BlueskyParser::profile)
+        read("app.bsky.actor.getSuggestions", "limit" to "$limit").holding("actors")["actors"].list.map(BlueskyParser::profile)
 
     /** Accounts like [actor], as a profile suggests them; an AppView without suggestions answers none. */
     suspend fun suggestedFollowsByActor(actor: String): List<BlueskyProfile> =
-        read("app.bsky.graph.getSuggestedFollowsByActor", "actor" to actor)["suggestions"].list.map(BlueskyParser::profile)
+        read("app.bsky.graph.getSuggestedFollowsByActor", "actor" to actor).holding("suggestions")["suggestions"].list.map(BlueskyParser::profile)
 
     /** The accounts [actor] follows on Bluesky, as the AppView shows anyone. */
     suspend fun follows(actor: String, limit: Int = 100, cursor: String? = null): Page<BlueskyProfile> {
         val body = read("app.bsky.graph.getFollows", "actor" to actor, "limit" to "$limit", "cursor" to cursor?.ifEmpty { null })
-        return Page(BlueskyParser.people(body["follows"].list), body["cursor"].string)
+        return Page(BlueskyParser.people(body.holding("follows")["follows"].list), body["cursor"].string)
     }
 
     /** The accounts that follow [actor]. */
     suspend fun followers(actor: String, limit: Int = 100, cursor: String? = null): Page<BlueskyProfile> {
         val body = read("app.bsky.graph.getFollowers", "actor" to actor, "limit" to "$limit", "cursor" to cursor?.ifEmpty { null })
-        return Page(BlueskyParser.people(body["followers"].list), body["cursor"].string)
+        return Page(BlueskyParser.people(body.holding("followers")["followers"].list), body["cursor"].string)
     }
 
     /** The lists [actor] made. */
     suspend fun lists(actor: String, limit: Int = 50, cursor: String? = null): Page<BlueskyListInfo> =
-        BlueskyParser.lists(read("app.bsky.graph.getLists", "actor" to actor, "limit" to "$limit", "cursor" to cursor?.ifEmpty { null }))
+        BlueskyParser.lists(read("app.bsky.graph.getLists", "actor" to actor, "limit" to "$limit", "cursor" to cursor?.ifEmpty { null }).holding("lists"))
 
     /** A public list and a page of its members, the list named by its `at://` URI. */
     suspend fun list(listUri: String, limit: Int = 100, cursor: String? = null): BlueskyListMembers =
         BlueskyParser.listMembers(
-            read("app.bsky.graph.getList", "list" to listUri, "limit" to "$limit", "cursor" to cursor?.ifEmpty { null }),
+            read("app.bsky.graph.getList", "list" to listUri, "limit" to "$limit", "cursor" to cursor?.ifEmpty { null }).holding("items"),
         )
 
     /** The list a starter pack (by `at://` URI) gathers its accounts in; null when the AppView names none. */
@@ -188,7 +189,7 @@ class BlueskyClient(
     suspend fun feedGenerators(feeds: List<String>): List<BlueskyFeedGenerator> {
         val uris = feeds.map { it.trim() }.filter { it.isNotEmpty() }.take(25)
         if (uris.isEmpty()) return emptyList()
-        return BlueskyParser.feedGenerators(read("app.bsky.feed.getFeedGenerators", *uris.map { "feeds" to it }.toTypedArray()))
+        return BlueskyParser.feedGenerators(read("app.bsky.feed.getFeedGenerators", *uris.map { "feeds" to it }.toTypedArray()).holding("feeds"))
     }
 
     /** The popular custom feeds bsky.app's Discover lists, or those matching [query]. */
@@ -197,13 +198,13 @@ class BlueskyClient(
             "app.bsky.unspecced.getPopularFeedGenerators",
             "limit" to "$limit", "cursor" to cursor?.ifEmpty { null }, "query" to query?.ifEmpty { null },
         )
-        return Page(BlueskyParser.feedGenerators(body), body["cursor"].string)
+        return Page(BlueskyParser.feedGenerators(body.holding("feeds")), body["cursor"].string)
     }
 
     /** The custom feeds [actor] made (not the ones they saved). */
     suspend fun actorFeeds(actor: String, limit: Int = 50, cursor: String? = null): Page<BlueskyFeedGenerator> {
         val body = read("app.bsky.feed.getActorFeeds", "actor" to actor, "limit" to "$limit", "cursor" to cursor?.ifEmpty { null })
-        return Page(BlueskyParser.feedGenerators(body), body["cursor"].string)
+        return Page(BlueskyParser.feedGenerators(body.holding("feeds")), body["cursor"].string)
     }
 
     /** The `at://` URI of a list a link names, its owner's handle resolved to a DID when it is a bsky.app link. */
@@ -320,6 +321,13 @@ class BlueskyClient(
     }
 
     private fun unusable(message: String) = NetworkRequestException(Bluesky.NETWORK, 200, message)
+
+    /**
+     * This answer, when it holds the list [key] names (empty or not); else an
+     * answer that could not be used (an `{"error": …}` sent with 200, a
+     * reshaped API), not a list with nothing in it.
+     */
+    private fun J.holding(key: String): J = takeIf { it[key].raw is JsonArray } ?: throw unusable("no $key in the answer")
 
     private fun incomplete(what: String) = NetworkRequestException(Bluesky.NETWORK, 400, "incomplete $what reference")
 
