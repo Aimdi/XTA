@@ -277,7 +277,6 @@ object XLook {
     fun insetSurface(tokens: XLookTokens): Long =
         if (tokens.card == tokens.background) Contrast.alphaBlend(Contrast.withAlpha(tokens.onBackground, 0.06), tokens.card) else tokens.card
 
-    /** What floats above the page: ten percent lifted where cards are the page. */
     /**
      * A card raised by Material's tonal elevation ([PANEL_TINT]): a desktop
      * menu's panel and the popovers on Light's palettes, where it is the
@@ -285,6 +284,7 @@ object XLook {
      */
     fun panelSurface(tokens: XLookTokens): Long = Contrast.alphaBlend(Contrast.withAlpha(BLACK, PANEL_TINT), tokens.card)
 
+    /** What floats above the page: ten percent lifted where cards are the page. */
     fun floatingSurface(tokens: XLookTokens): Long =
         if (tokens.card == tokens.background) Contrast.alphaBlend(Contrast.withAlpha(tokens.onBackground, 0.10), tokens.card) else tokens.card
 
