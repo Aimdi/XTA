@@ -78,7 +78,7 @@ class LinkRouter(
      * a network, Substack's reader included: it stays out of the app.
      */
     fun route(url: String): NativeRoute? {
-        if (WebLink.schemeOf(url) !in ROUTED_SCHEMES) return null
+        if (!LinkOpening.readInApp(url)) return null
         if (!desktop && enabled(NetworkLink.SUBSTACK) && substack(url)) {
             return NativeRoute.Network(NetworkLink.Claimed(NetworkLink.SUBSTACK, url))
         }
@@ -98,15 +98,23 @@ class LinkRouter(
             else -> null
         }
     }
-
-    private companion object {
-        /** No scheme (`x.com/…`), the web's, and Pixiv's app links, which its reader opens. */
-        val ROUTED_SCHEMES = setOf("", "http", "https", "pixiv")
-    }
 }
 
 /** How a link leaves for the web once no XTA screen read it. */
 object LinkOpening {
+    /**
+     * Whether a screen of the app may read [url] at all: a link of no scheme
+     * (`x.com/…`), the web's, or Pixiv's app links, which its reader opens.
+     * A `javascript:`, `file:`, `intent:`, `data:` or `content:` link, or one
+     * of any other scheme, is read by no screen and no plugin, whatever its
+     * host and path say; the scheme is read as a browser reads it
+     * ([WebLink.schemeOf]), so a tab or a space before it changes nothing.
+     */
+    fun readInApp(url: String): Boolean = WebLink.schemeOf(url) in IN_APP_SCHEMES
+
+    /** No scheme, the web's, and Pixiv's app links. */
+    private val IN_APP_SCHEMES = setOf("", "http", "https", "pixiv")
+
     /** A web address a browser screen can show at all: http(s) with a host. */
     fun isBrowsable(url: String): Boolean = WebLink.parse(url)?.isWeb == true
 

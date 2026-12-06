@@ -144,6 +144,16 @@ class LinkOpeningTest {
     }
 
     @Test
+    fun onlyLinksOfNoSchemeTheWebsOrPixivsAreReadInTheApp() {
+        listOf("x.com/jack", "https://x.com/jack", "HTTP://x.com/jack", " https://bsky.app/profile/a", "pixiv://illusts/1", "/i/lists/1")
+            .forEach { assertTrue(LinkOpening.readInApp(it), it) }
+        listOf(
+            "javascript:alert(1)", "javascript://x.com/jack", " java\tscript://x.com/jack", "file:///etc/passwd", "intent://x.com/#Intent;end",
+            "data:text/html,x", "content://media/external/1", "mailto:a@b.c", "x-app://open", "vbscript:x", "about:blank",
+        ).forEach { assertFalse(LinkOpening.readInApp(it), it) }
+    }
+
+    @Test
     fun thePageMayFollowWebLinksAndItsOwnFramesButNoOtherScheme() {
         assertEquals(LinkNavigation.ASK_APP, linkNavigation("https://bsky.app/profile/a"))
         listOf("about:blank", "data:text/html,x", "blob:https://a/b").forEach { assertEquals(LinkNavigation.ALLOW, linkNavigation(it), it) }

@@ -30,6 +30,7 @@ import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
  * The screens a link can land on, bound by the app's navigation. A network,
@@ -53,7 +54,12 @@ class LinkScreens(
     val list: (id: String) -> Boolean = { false },
     /** Pixiv's search for a work's id; while it is null, a shared number is searched on X. */
     val pixivWork: ((id: String) -> Unit)? = null,
-    /** An installed plugin's screen for [url] (PLUGINS.md), asked before any other rule: true when one opened it. */
+    /**
+     * An installed plugin's screen for [url] (PLUGINS.md), asked before any
+     * other rule: true when one opened it. Only a link a screen of the app
+     * may read at all ([LinkOpening.readInApp]) is asked: never a
+     * `javascript:`, `file:` or `intent:` one.
+     */
     val plugin: (url: String) -> Boolean = { false },
     /**
      * Whether a plugin may still open [url] after asking the network. Quick,
@@ -226,15 +232,25 @@ object LinkSteps {
         return settings?.get(prefs.enabled) == true
     }
 
+    /**
+     * Whether [url] is a web page a browser can open: http or https, in any
+     * case, with a host, read as a browser reads an address (a space in its
+     * path is no reason to refuse it). Only such a link leaves for a browser;
+     * a `javascript:`, `file:`, `intent:`, `data:` or `content:` link never does.
+     */
+    fun isWebLink(url: String): Boolean = url.trim().toHttpUrlOrNull() != null
+
     /** The host of [url] in lower case, or null when it has none. */
     fun hostOf(url: String): String? = runCatching { URI(url.trim()).host?.lowercase() }.getOrNull()?.ifEmpty { null }
 
     /**
      * Whether the app claims [url]'s host (X's, its short links, the embed
      * mirrors and Pixiv's pages, as XTA's manifest claims them), so that a
-     * plain VIEW of it could land back in the app.
+     * plain VIEW of it could land back in the app. The manifest claims web
+     * links alone: a `javascript:` or `file:` link naming x.com is none.
      */
     fun claimedByApp(url: String): Boolean {
+        if (!LinkOpening.isBrowsable(url.trim())) return false
         val host = hostOf(url) ?: return false
         return host in XLinks.HOSTS || host in MIRROR_HOSTS || MIRROR_FAMILIES.any(host::endsWith) || LinkOpening.onClaimedHost(url)
     }
@@ -304,12 +320,12 @@ class LinkOpener(
     /** Leaves the app for [url], whatever XTA screen could read it (`openUri`). */
     fun openOutside(url: String) {
         val current = settings()
-        platform.launch(LinkOpening.outside(url, LinkSteps.settingsOf(current), platform.desktop, reopensApp(url)))
+        handOut(LinkOpening.outside(url, LinkSteps.settingsOf(current), platform.desktop, reopensApp(url)))
     }
 
     /** "Open in browser" from XTA's browser screen: the picked browser, or the system's choice; never this app. */
     fun leaveBrowserScreen(url: String) {
-        platform.launch(LinkSteps.leaving(url, LinkSteps.settingsOf(settings()), reopensApp(url)))
+        handOut(LinkSteps.leaving(url, LinkSteps.settingsOf(settings()), reopensApp(url)))
     }
 
     /** [url] as it leaves the app: without tracking unless the reader turned that off. */
@@ -324,7 +340,7 @@ class LinkOpener(
      */
     fun openOnScreen(url: String): Boolean {
         val screens = screens ?: return false
-        if (screens.plugin(url)) return true
+        if (pluginOpened(screens, url)) return true
         val current = settings()
         return when (val step = LinkSteps.step(url, LinkSteps.route(router(current), url), LinkSteps.settingsOf(current), platform.desktop, false, inPost = false)) {
             is LinkStep.Post -> true.also { screens.post(step.id) }
@@ -347,7 +363,7 @@ class LinkOpener(
     /** Opens [url] on a network's screen when one is on and reads it, answering whether one did. */
     fun openOnNetwork(url: String): Boolean {
         val screens = screens ?: return false
-        if (screens.plugin(url)) return true
+        if (pluginOpened(screens, url)) return true
         val route = router(settings()).route(url) as? NativeRoute.Network ?: return false
         return screens.network(route.link)
     }
@@ -363,7 +379,7 @@ class LinkOpener(
                 return
             }
         }
-        if (screens.plugin(url)) return
+        if (pluginOpened(screens, url)) return
         val current = settings()
         val step = LinkSteps.step(url, LinkSteps.route(router(current), url), LinkSteps.settingsOf(current), platform.desktop, reopensApp(url), inPost)
         when (step) {
@@ -381,7 +397,7 @@ class LinkOpener(
      */
     private fun leave(screens: LinkScreens, url: String, launch: LinkLaunch, from: LinkFrom?, title: String?) {
         val later = screens.pluginLater
-        if (platform.desktop || later == null || !screens.mightAskPlugin(url)) {
+        if (platform.desktop || later == null || !LinkOpening.readInApp(url) || !screens.mightAskPlugin(url)) {
             web(screens, launch, from, title)
             return
         }
@@ -392,6 +408,9 @@ class LinkOpener(
             if (!opened) web(screens, launch, from, title)
         }
     }
+
+    /** Whether a plugin opened [url] on its screen: only a link of a scheme the app reads is asked ([LinkScreens.plugin]). */
+    private fun pluginOpened(screens: LinkScreens, url: String): Boolean = LinkOpening.readInApp(url) && screens.plugin(url)
 
     private fun openScreen(screens: LinkScreens, route: NativeRoute): Boolean = when (route) {
         is NativeRoute.Network -> screens.network(route.link)
@@ -409,8 +428,17 @@ class LinkOpener(
         if (launch is LinkLaunch.InAppBrowser) {
             screens.browser(launch.url, remember(BrowserOpening(from, title)))
         } else {
-            platform.launch(launch)
+            handOut(launch)
         }
+    }
+
+    /**
+     * Hands [launch] to the platform when it leaves for a web page
+     * ([LinkSteps.isWebLink]); a link of any other scheme is no page to open
+     * anywhere, and the reader is told it could not be opened.
+     */
+    private fun handOut(launch: LinkLaunch) {
+        if (LinkSteps.isWebLink(launch.url)) platform.launch(launch) else notify(LinkNotice.UNABLE_TO_OPEN)
     }
 
     @Synchronized
