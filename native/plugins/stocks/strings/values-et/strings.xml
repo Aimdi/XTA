@@ -42,7 +42,7 @@
     <string name="open_in_browser">Ava brauseris</string>
     <string name="plugin_description">Jälgimisnimekiri, elavad turud ja cashtag-postitused — ilma kontota</string>
     <string name="plugin_name">Aktsiad</string>
-    <string name="posts">Säutsud</string>
+    <string name="posts">Postitused</string>
     <string name="posts_empty">Ükski postitus ei vasta otsingule</string>
     <string name="posts_followed">Kontod, mida sa jälgid</string>
     <string name="posts_others">Kõik teised</string>

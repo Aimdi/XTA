@@ -42,7 +42,7 @@
     <string name="open_in_browser">Åpne i nettleser</string>
     <string name="plugin_description">Overvåkingsliste, live markeder og cashtag-innlegg — uten konto</string>
     <string name="plugin_name">Aksjer</string>
-    <string name="posts">Tvitringer</string>
+    <string name="posts">Innlegg</string>
     <string name="posts_empty">Ingen innlegg samsvarer med søket ditt</string>
     <string name="posts_followed">Kontoer du følger</string>
     <string name="posts_others">Alle andre</string>

@@ -42,7 +42,7 @@
     <string name="open_in_browser">Открыть в браузере</string>
     <string name="plugin_description">Список наблюдения, рынки и посты с кэштегами — без аккаунта</string>
     <string name="plugin_name">Акции</string>
-    <string name="posts">Твиты</string>
+    <string name="posts">Посты</string>
     <string name="posts_empty">Нет постов, соответствующих вашему запросу</string>
     <string name="posts_followed">Аккаунты, на которые вы подписаны</string>
     <string name="posts_others">Все остальные</string>

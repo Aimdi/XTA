@@ -42,7 +42,7 @@
     <string name="open_in_browser">Відкрити у браузері</string>
     <string name="plugin_description">Список спостереження, ринки й дописи з кештегами — без облікового запису</string>
     <string name="plugin_name">Акції</string>
-    <string name="posts">Твіти</string>
+    <string name="posts">Дописи</string>
     <string name="posts_empty">Немає дописів, що відповідають вашому запиту</string>
     <string name="posts_followed">Облікові записи, на які ви підписані</string>
     <string name="posts_others">Усі інші</string>

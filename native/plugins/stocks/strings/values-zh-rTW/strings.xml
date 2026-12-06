@@ -42,7 +42,7 @@
     <string name="open_in_browser">在瀏覽器中開啟</string>
     <string name="plugin_description">自選、即時行情與 cashtag 貼文 — 無需帳號</string>
     <string name="plugin_name">股票</string>
-    <string name="posts">推文</string>
+    <string name="posts">貼文</string>
     <string name="posts_empty">沒有符合搜尋的貼文</string>
     <string name="posts_followed">你追蹤的帳號</string>
     <string name="posts_others">其他帳號</string>

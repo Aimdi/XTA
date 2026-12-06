@@ -42,7 +42,7 @@
     <string name="open_in_browser">Ireki nabigatzailean</string>
     <string name="plugin_description">Jarraipen-zerrenda, zuzeneko merkatuak eta cashtag mezuak — konturik gabe</string>
     <string name="plugin_name">Akzioak</string>
-    <string name="posts">Txioak</string>
+    <string name="posts">Argitalpenak</string>
     <string name="posts_empty">Ez dago zure bilaketarekin bat datorren argitalpenik</string>
     <string name="posts_followed">Jarraitzen dituzun kontuak</string>
     <string name="posts_others">Beste guztiak</string>

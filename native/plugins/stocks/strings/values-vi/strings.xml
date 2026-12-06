@@ -42,7 +42,7 @@
     <string name="open_in_browser">Mở trong trình duyệt</string>
     <string name="plugin_description">Danh mục theo dõi, thị trường trực tiếp và bài đăng cashtag — không cần tài khoản</string>
     <string name="plugin_name">Cổ phiếu</string>
-    <string name="posts">Bài viết</string>
+    <string name="posts">Bài đăng</string>
     <string name="posts_empty">Không có bài đăng nào khớp với tìm kiếm của bạn</string>
     <string name="posts_followed">Tài khoản bạn theo dõi</string>
     <string name="posts_others">Mọi người khác</string>

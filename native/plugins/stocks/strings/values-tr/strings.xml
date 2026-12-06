@@ -42,7 +42,7 @@
     <string name="open_in_browser">Tarayıcıda aç</string>
     <string name="plugin_description">İzleme listesi, canlı piyasalar ve cashtag gönderileri — hesapsız</string>
     <string name="plugin_name">Hisseler</string>
-    <string name="posts">Tweet'ler</string>
+    <string name="posts">Gönderiler</string>
     <string name="posts_empty">Aramanızla eşleşen gönderi yok</string>
     <string name="posts_followed">Takip ettiğiniz hesaplar</string>
     <string name="posts_others">Diğer herkes</string>

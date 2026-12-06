@@ -42,7 +42,7 @@
     <string name="open_in_browser">브라우저에서 열기</string>
     <string name="plugin_description">관심 종목, 실시간 시장, 캐시태그 게시물 — 계정 불필요</string>
     <string name="plugin_name">주식</string>
-    <string name="posts">트윗</string>
+    <string name="posts">게시물</string>
     <string name="posts_empty">검색과 일치하는 게시물이 없습니다</string>
     <string name="posts_followed">팔로우 중인 계정</string>
     <string name="posts_others">다른 계정</string>

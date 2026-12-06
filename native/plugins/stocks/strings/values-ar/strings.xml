@@ -42,7 +42,7 @@
     <string name="open_in_browser">فتح في المتصفح</string>
     <string name="plugin_description">قائمة متابعة وأسواق حية ومنشورات الكاش تاج — دون حساب</string>
     <string name="plugin_name">الأسهم</string>
-    <string name="posts">التغريدات</string>
+    <string name="posts">المنشورات</string>
     <string name="posts_empty">لا توجد منشورات مطابقة لبحثك</string>
     <string name="posts_followed">حسابات تتابعها</string>
     <string name="posts_others">الآخرون</string>

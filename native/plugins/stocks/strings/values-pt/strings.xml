@@ -42,7 +42,7 @@
     <string name="open_in_browser">Abrir no navegador</string>
     <string name="plugin_description">Lista de acompanhamento, mercados em direto e publicações com cashtag — sem conta</string>
     <string name="plugin_name">Ações</string>
-    <string name="posts">Tweets</string>
+    <string name="posts">Publicações</string>
     <string name="posts_empty">Nenhuma publicação corresponde à sua pesquisa</string>
     <string name="posts_followed">Contas que segues</string>
     <string name="posts_others">Todos os outros</string>

@@ -42,7 +42,7 @@
     <string name="open_in_browser">Otwórz w przeglądarce</string>
     <string name="plugin_description">Lista obserwowanych, rynki na żywo i posty z cashtagami — bez konta</string>
     <string name="plugin_name">Akcje</string>
-    <string name="posts">Tweety</string>
+    <string name="posts">Wpisy</string>
     <string name="posts_empty">Żadne wpisy nie pasują do wyszukiwania</string>
     <string name="posts_followed">Konta, które obserwujesz</string>
     <string name="posts_others">Wszyscy pozostali</string>

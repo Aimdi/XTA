@@ -42,7 +42,7 @@
     <string name="open_in_browser">Obre al navegador</string>
     <string name="plugin_description">Llista de seguiment, mercats en directe i publicacions amb cashtag — sense compte</string>
     <string name="plugin_name">Accions</string>
-    <string name="posts">Tuits</string>
+    <string name="posts">Publicacions</string>
     <string name="posts_empty">Cap publicació coincideix amb la cerca</string>
     <string name="posts_followed">Comptes que segueixes</string>
     <string name="posts_others">Tots els altres</string>
