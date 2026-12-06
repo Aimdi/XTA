@@ -35,6 +35,15 @@ class ProxyRulesTest {
     }
 
     @Test
+    fun onlyWhatJavaReadsAsAnAddressIsHandedToIt() {
+        listOf("::1", "fe80::1", "2001:db8::1", "::ffff:1.2.3.4", "1:2").forEach { assertTrue(NoProxyRules.readsAsIpv6(it), it) }
+        // Java looked these up as names: what the reader typed went to the resolver.
+        listOf(".:1", ".cafe:", "..:", ".", "cafe", "example.com", "").forEach { assertFalse(NoProxyRules.readsAsIpv6(it), it) }
+        assertTrue(NoProxyRules.parse(".:1, .cafe:").matches("x.cafe"), "an entry that is no address stays a name")
+        assertNull(NoProxyRules.literal(".:1"))
+    }
+
+    @Test
     fun aStarAloneTakesEveryHostAndNothingTakesNone() {
         assertTrue(NoProxyRules.parse("*").matches("anything.test"))
         assertFalse(NoProxyRules.parse("").matches("anything.test"))
