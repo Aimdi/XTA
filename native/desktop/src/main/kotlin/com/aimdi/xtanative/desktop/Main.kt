@@ -53,6 +53,7 @@ import com.aimdi.xtanative.ui.chrome.CommandLine
 import com.aimdi.xtanative.ui.chrome.Diagnostics
 import com.aimdi.xtanative.ui.chrome.InstanceMessage
 import com.aimdi.xtanative.ui.chrome.KeptWindowsFile
+import com.aimdi.xtanative.ui.chrome.LatestWrites
 import com.aimdi.xtanative.ui.chrome.SavedWindow
 import com.aimdi.xtanative.ui.chrome.SavedWindowFile
 import com.aimdi.xtanative.ui.chrome.ScreenArea
@@ -83,7 +84,9 @@ import java.util.concurrent.FutureTask
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.math.roundToInt
 import kotlin.system.exitProcess
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -167,13 +170,15 @@ fun main(args: Array<String>) {
     // Back where it was left, while a screen still shows enough of it there; else where the desktop puts a new window.
     val saved = windowFile.read().placedOn(screenAreas())
     val kept = AtomicReference(saved)
+    // Written on an IO thread as the window moves, and at the end where it ends; whichever was asked last stays.
+    val windowWrites = LatestWrites(Dispatchers.IO.asExecutor(), windowFile::write)
     // The windows left open beside it at the last quit, opened again once the main window shows (not while it starts in the tray).
     val keptWindows = KeptWindowsFile(File(files, "windows.ini"))
     val unopened = AtomicReference(keptWindows.read())
     val keepWindows = { keptWindows.write(DesktopWindows.keptOpen() + unopened.get()) }
     // The window's place and the writes under way (the reading place), once the app ends: quit, or SIGTERM at logout while in the tray.
     val closing = ClosingWrites {
-        windowFile.write(kept.get())
+        windowWrites.now(kept.get())
         keepWindows()
         if (starting.isDone) runBlocking { withTimeoutOrNull(2_000) { starting.started().graph.awaitWrites() } }
     }.onShutdown()
@@ -199,7 +204,7 @@ fun main(args: Array<String>) {
         // Each raise counted, so the window comes in front once it is on screen.
         var fronts by remember { mutableStateOf(0) }
         val quit = {
-            windowFile.write(kept.get())
+            windowWrites.now(kept.get())
             keepWindows()
             exitApplication()
         }
@@ -297,7 +302,7 @@ fun main(args: Array<String>) {
                         }
                         .distinctUntilChanged()
                         .debounce(500)
-                        .collect(windowFile::write)
+                        .collect(windowWrites::later)
                 }
                 DisposableEffect(window) {
                     Diagnostics.renderer = { window.renderApi.name }
@@ -394,7 +399,6 @@ private fun ApplicationScope.RouteWindow(opened: OpenedWindow, app: DesktopApp, 
 /** Ctrl+Shift+T: the window closed last opens again, as a browser's closed tab does; the key marked T's place on any layout ([layoutKey]). */
 private fun KeyEvent.reopensWindow(): Boolean = type == KeyEventType.KeyDown && layoutKey(this) == Key.T && isCtrlPressed && isShiftPressed && !isAltPressed
 
-/** A post window's size at the interface size [scale] ([SavedWindow.postWindow]), on the primary screen's work area. */
 /** The smallest a window may be at the interface size [scale] ([SavedWindow.minimum]), on the primary screen's work area. */
 private fun minimumSize(scale: Double): Dimension {
     val area = screenArea()
