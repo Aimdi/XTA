@@ -215,6 +215,22 @@ class XAdvancedSearchTest {
     }
 
     @Test
+    fun aGroupOfThousandsOfAccountsIsReadWithoutRunningOutOfStack() {
+        // One pattern for the group ran out of stack from about a thousand accounts on.
+        val accounts = List(5_000) { "reader$it" }
+        val search = XAdvancedSearch().withText(Filter.FROM_ACCOUNTS, accounts.joinToString(" "))
+        val read = XAdvancedSearch.fromQuery(search.query)
+        assertEquals(accounts.joinToString(" "), read.fromAccounts)
+        assertEquals(search.query, read.query)
+        assertEquals(accounts.joinToString(" "), XAdvancedSearch.fromQuery(accounts.joinToString(" OR ", "(", ")") { "to:$it" }).toAccounts)
+        listOf(
+            accounts.joinToString(" OR ", "(", ")") { "from:$it" }.replace("from:reader4999", "to:reader4999"),
+            accounts.joinToString(" OR ", "(", ")") { "from:$it" }.replace("from:reader4999", "from:"),
+            "(from:alice OR from:bob OR )", "(from:alice)", "(from:alice OR from:b-ob)", "(lang:fr OR lang:en)", "()", "(",
+        ).forEach { assertEquals(it, XAdvancedSearch.fromQuery(it).allWords, it.take(40)) }
+    }
+
+    @Test
     fun aQuotedOrGroupedStartStaysWholeWhenATrailingFilterIsRead() {
         val read = XAdvancedSearch.fromQuery("\"filter:images\" (cats OR dogs) filter:links")
         assertEquals("\"filter:images\" (cats OR dogs)", read.allWords)
