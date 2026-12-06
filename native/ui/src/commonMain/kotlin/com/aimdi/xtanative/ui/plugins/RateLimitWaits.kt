@@ -75,13 +75,26 @@ internal fun rateLimitResetOf(error: Throwable): Long? =
 internal fun rememberRateLimitWait(resetsAt: Long?): RateLimitWait {
     val zone = ZoneId.systemDefault()
     val wait by produceState(RateLimitWait.of(resetsAt, System.currentTimeMillis(), zone), resetsAt, zone) {
-        if (resetsAt == null) return@produceState
-        while (value !is RateLimitWait.Passed) {
-            delay(RateLimitWait.nextChangeIn(resetsAt, System.currentTimeMillis()))
-            value = RateLimitWait.of(resetsAt, System.currentTimeMillis(), zone)
-        }
+        followRateLimit(resetsAt, zone, System::currentTimeMillis) { value = it }
     }
     return wait
+}
+
+/**
+ * Tells [say] the wait for [resetsAt] at once, then again at each whole
+ * minute of it until it has passed. At once, because a view shown for one
+ * end and then given another (a source's row in Discover failing again)
+ * keeps what it was told for the first until it is told otherwise.
+ */
+internal suspend fun followRateLimit(resetsAt: Long?, zone: ZoneId, clock: () -> Long, say: (RateLimitWait) -> Unit) {
+    var wait = RateLimitWait.of(resetsAt, clock(), zone)
+    say(wait)
+    if (resetsAt == null) return
+    while (wait !is RateLimitWait.Passed) {
+        delay(RateLimitWait.nextChangeIn(resetsAt, clock()))
+        wait = RateLimitWait.of(resetsAt, clock(), zone)
+        say(wait)
+    }
 }
 
 /** "Try again in 4 minutes." / "Try again after 14:30.", or null when the wait is not known or is over. */

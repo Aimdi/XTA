@@ -16,6 +16,7 @@ import kotlin.test.assertNull
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 
@@ -68,6 +69,22 @@ class RateLimitWaitTest {
         assertEquals(Res.string.plugin_problem_rate_limited, rateLimitTitle(RateLimitWait.Passed))
         assertEquals("Limiting.\nTry again in 4 minutes.", ProblemLines("Limiting.", "Try again in 4 minutes.").text)
         assertEquals("Limited.", ProblemLines("Limited.").text)
+    }
+
+    @Test
+    fun aViewGivenANewEndSaysItAtOnceNotWhatTheOldOneCameTo() = runBlocking {
+        // A Discover row whose source was limited again after its first wait had passed kept "Passed", and said no wait.
+        val told = mutableListOf<RateLimitWait>()
+        followRateLimit(now - 1, zone, { now }) { told += it }
+        assertEquals(listOf<RateLimitWait>(RateLimitWait.Passed), told)
+        told.clear()
+        val following = launch { followRateLimit(now + 10 * 60_000, zone, { now }) { told += it } }
+        repeat(5) { yield() }
+        following.cancel()
+        assertEquals(listOf<RateLimitWait>(RateLimitWait.Minutes(10)), told)
+        told.clear()
+        followRateLimit(null, zone, { now }) { told += it }
+        assertEquals(listOf<RateLimitWait>(RateLimitWait.Unknown), told)
     }
 
     @Test
