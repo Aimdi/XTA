@@ -14,6 +14,7 @@ import com.aimdi.xtanative.store.saved.ArchiveAnnotation
 import com.aimdi.xtanative.store.saved.LocalPost
 import com.aimdi.xtanative.store.saved.SavedLibrary
 import com.aimdi.xtanative.store.saved.SavedPost
+import com.aimdi.xtanative.ui.subscriptions.SubscriptionRow
 import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -48,6 +49,58 @@ class LibrarySearchTest {
             LibrarySearch.accounts(session) + LibrarySearch.groups(session) +
             listOf(LibrarySearch.article(entry("art", OfflineKind.ARTICLE), "A long read on sourdough", ArchiveAnnotation(tags = setOf("baking"))))
     }
+
+    private fun pluginRow(id: String, name: String, handle: String, subtitle: String? = null) =
+        SubscriptionRow("reddit:$id", name, handle, plugin = "reddit", subtitle = subtitle, route = "user/$id")
+
+    private val ferris = pluginRow("ferris", "Ferris", "ferris", "u/ferris")
+    private val mayaElsewhere = pluginRow("maya", "Maya", "maya", "u/maya")
+    private val cooking = pluginRow("cooking", "Cooking tips", "cooking", "r/cooking")
+
+    @Test
+    fun theRunningPluginsAccountsAreFoundByNameAndHandleAndOpenOnTheirNetwork() {
+        val accounts = LibrarySearch.pluginAccounts(listOf(SubscriptionRow("1", "Maya Cook", "maya"), ferris, cooking))
+        assertEquals(listOf("plugin:reddit:ferris", "plugin:reddit:cooking"), accounts.map { it.id }, "X's rows are read from the session, not here")
+        assertTrue(accounts.all { it.kind == LibraryKind.ACCOUNT })
+        assertEquals(LibraryTarget.PluginAccount(ferris), accounts.first().target)
+        val library = LibrarySearch.inKindOrder(documents + accounts)
+        assertEquals(listOf("plugin:reddit:ferris"), LibrarySearch.results(library, "FERRIS", LibraryKind.ACCOUNT).map { it.id }, "by name or handle")
+        assertEquals(listOf("plugin:reddit:cooking"), LibrarySearch.results(library, "r/cooking", null).map { it.id }, "by what its plugin says under it")
+        assertEquals(
+            listOf("account:1", "search:kotlin coroutines", "plugin:reddit:ferris", "plugin:reddit:cooking", "group:a", "group:b"),
+            LibrarySearch.results(library, "", null).filter { it.kind == LibraryKind.ACCOUNT || it.kind == LibraryKind.GROUP }.map { it.id },
+            "after X's accounts and searches, before the groups",
+        )
+    }
+
+    @Test
+    fun aPluginsAccountRanksAmongXsByHowWellItMatches() {
+        val library = LibrarySearch.inKindOrder(documents + LibrarySearch.pluginAccounts(listOf(cooking, mayaElsewhere)))
+        assertEquals(
+            listOf("account:1", "plugin:reddit:maya"),
+            LibrarySearch.results(library, "maya", LibraryKind.ACCOUNT).map { it.id },
+            "X's first where both match the same",
+        )
+        assertEquals(
+            listOf("plugin:reddit:cooking", "account:1", "group:a"),
+            LibrarySearch.results(library, "cook", null).map { it.id },
+            "the start of a name ahead of a word in one, the groups after",
+        )
+        val ranks = library.filter { it.kind == LibraryKind.ACCOUNT }.associate { it.id to LibrarySearch.quality(it, "cook", "cook") }
+        assertEquals(mapOf("account:1" to 2, "search:kotlin coroutines" to 3, "plugin:reddit:cooking" to 1, "plugin:reddit:maya" to 3), ranks)
+        val found = listOf(doc("x1", "Ferdinand"), doc("x2", "Lucifer"), plugin(ferris), doc("x3", "fer"))
+        assertEquals(listOf(1, 3, 1, 0), found.map { LibrarySearch.quality(it, "fer", "fer") }, "a whole name best")
+        assertEquals(
+            listOf("x1", "plugin:reddit:ferris", "x2", "x3"),
+            LibrarySearch.ranked(found, listOf("fer")).map { it.id.removePrefix("account:") },
+            "X's keep their order; a plugin's goes ahead of the first it matches better",
+        )
+        assertEquals(found, LibrarySearch.ranked(found, emptyList()), "nothing typed, as read")
+    }
+
+    private fun doc(id: String, name: String) = LibraryDocument("account:$id", name, name.lowercase(), LibraryKind.ACCOUNT, LibraryTarget.Profile(name.lowercase(), id))
+
+    private fun plugin(row: SubscriptionRow) = LibrarySearch.pluginAccounts(listOf(row)).single()
 
     @Test
     fun aSearchFoldsCaseAccentsAndCompatibilityFormsAlike() {

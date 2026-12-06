@@ -13,6 +13,8 @@ import com.aimdi.xtanative.store.saved.SavedPost
 import com.aimdi.xtanative.store.saved.archivePlainText
 import com.aimdi.xtanative.ui.offline.OfflineOpen
 import com.aimdi.xtanative.ui.offline.OfflineRules
+import com.aimdi.xtanative.ui.subscriptions.PluginFollows
+import com.aimdi.xtanative.ui.subscriptions.SubscriptionRow
 import java.text.Normalizer
 
 /** What the library search finds, in XTA's order (reader_search_store.dart): its chips after All, and its results. */
@@ -41,12 +43,25 @@ sealed interface LibraryTarget {
 
     /** A post's pictures and videos kept offline. */
     data class OfflineMedia(val id: String) : LibraryTarget
+
+    /** A running plugin's account, as Subscriptions lists it ([row]): on its plugin's screen for it ([PluginFollows.open]). */
+    data class PluginAccount(val row: SubscriptionRow) : LibraryTarget
 }
 
 /** One of the reader's things: its [title], the rest it is found by ([text]), and where it opens. */
 data class LibraryDocument(val id: String, val title: String, val text: String, val kind: LibraryKind, val target: LibraryTarget) {
     /** What a search reads, folded once rather than at every key. */
     val folded: String = LibrarySearch.fold("$title $text")
+
+    /** What an account or a search is named by, folded, for [LibrarySearch.quality]: its name and its handle. */
+    internal val names: List<String> by lazy {
+        val handle = when (target) {
+            is LibraryTarget.Profile -> target.screenName
+            is LibraryTarget.PluginAccount -> target.row.screenName
+            else -> ""
+        }
+        listOf(title, handle).map(LibrarySearch::fold).filter { it.isNotEmpty() }.distinct()
+    }
 }
 
 /**
@@ -80,11 +95,58 @@ object LibrarySearch {
     /** The words of [query], folded; none for a blank query, which finds everything. */
     fun words(query: String): List<String> = fold(query).split(spaces).filter { it.isNotEmpty() }
 
-    /** [documents] holding every word of [query], of [kind] unless that is null (All), in their order. */
+    /** [documents] holding every word of [query], of [kind] unless that is null (All), in their order, the plugins' accounts [ranked] among X's. */
     fun results(documents: List<LibraryDocument>, query: String, kind: LibraryKind?): List<LibraryDocument> {
         val words = words(query)
-        return documents.filter { document -> (kind == null || document.kind == kind) && words.all(document.folded::contains) }
+        return ranked(documents.filter { document -> (kind == null || document.kind == kind) && words.all(document.folded::contains) }, words)
     }
+
+    /**
+     * How well [document]'s name or handle holds what was typed, [whole] (its
+     * words joined) and its [first] word, best first: 0 the whole of either, 1
+     * the start of either, 2 the start of a word of either, 3 elsewhere.
+     */
+    fun quality(document: LibraryDocument, whole: String, first: String): Int {
+        val names = document.names
+        return when {
+            names.any { it == whole } -> 0
+            names.any { it.startsWith(whole) } -> 1
+            names.any { name -> name.split(' ').any { it.startsWith(first) } } -> 2
+            else -> 3
+        }
+    }
+
+    /**
+     * [found], in kind order, with the running plugins' accounts placed among
+     * X's accounts and searches for [words]: those keep their order, and each
+     * plugin's account goes ahead of the first of them it matches better
+     * ([quality]), else after them all, the plugins' in Subscriptions' order
+     * where they match alike. Nothing typed leaves them after X's, as
+     * Subscriptions lists them.
+     */
+    fun ranked(found: List<LibraryDocument>, words: List<String>): List<LibraryDocument> {
+        val (network, rest) = found.partition { it.target is LibraryTarget.PluginAccount }
+        if (network.isEmpty() || words.isEmpty()) return found
+        val whole = words.joinToString(" ")
+        val first = words.first()
+        val waiting = ArrayDeque(network.map { it to quality(it, whole, first) }.sortedBy { it.second })
+        return buildList(found.size) {
+            fun placeBetterThan(quality: Int) {
+                while (waiting.isNotEmpty() && waiting.first().second < quality) add(waiting.removeFirst().first)
+            }
+            rest.forEach { document ->
+                when {
+                    document.kind == LibraryKind.ACCOUNT -> placeBetterThan(quality(document, whole, first))
+                    document.kind > LibraryKind.ACCOUNT -> placeBetterThan(Int.MAX_VALUE)
+                }
+                add(document)
+            }
+            placeBetterThan(Int.MAX_VALUE)
+        }
+    }
+
+    /** [documents] in the order of their kinds, each kind's in the order read: what was read in parts, as one library. */
+    fun inKindOrder(documents: List<LibraryDocument>): List<LibraryDocument> = documents.sortedBy { it.kind.ordinal }
 
     /** What a result says under its title: its text on a few lines, as XTA cuts it. */
     fun preview(text: String): String = text.replace(spaces, " ").trim().take(PREVIEW)
@@ -119,6 +181,15 @@ object LibrarySearch {
     fun accounts(session: Session): List<LibraryDocument> =
         session.following.map { LibraryDocument("account:${it.id}", it.name, it.screenName, LibraryKind.ACCOUNT, LibraryTarget.Profile(it.screenName, it.id)) } +
             session.searches.map { LibraryDocument("search:${it.query}", it.query, it.query, LibraryKind.ACCOUNT, LibraryTarget.Search(it.query)) }
+
+    /**
+     * The running plugins' accounts among [rows] (Subscriptions' rows), found
+     * by name, handle and what their plugin says under the name; each opens
+     * on its network.
+     */
+    fun pluginAccounts(rows: List<SubscriptionRow>): List<LibraryDocument> = rows.filter { it.plugin != null }.map { row ->
+        LibraryDocument("plugin:${row.id}", row.name, "${row.screenName} ${row.subtitle.orEmpty()}", LibraryKind.ACCOUNT, LibraryTarget.PluginAccount(row))
+    }
 
     /** The groups, in XTA's order. */
     fun groups(session: Session): List<LibraryDocument> = FollowGroup.ordered(session.groups).map { group ->
@@ -157,8 +228,8 @@ data class LibrarySearchUi(
     fun saysNoResults(results: List<LibraryDocument>): Boolean = results.isEmpty() && !(loading && documents.isEmpty()) && !failedWhole
 }
 
-/** The library as its search reads it from the app's stores. */
-class LibraryIndex(private val graph: AppGraph) {
+/** The library as its search reads it from the app's stores, and the accounts the running plugins follow from [follows]. */
+class LibraryIndex(private val graph: AppGraph, private val follows: PluginFollows = PluginFollows.None) {
     /** What reads at once, in XTA's order: the saved posts, the notes, what is followed and the groups. */
     suspend fun local(): List<LibraryDocument> {
         graph.sessions.load()
@@ -167,6 +238,9 @@ class LibraryIndex(private val graph: AppGraph) {
             LibrarySearch.accounts(session) + LibrarySearch.groups(session)
         return documents.distinctBy { it.id }
     }
+
+    /** The accounts the running plugins follow, as each keeps them on the device: nothing is asked of a network. */
+    suspend fun pluginAccounts(): List<LibraryDocument> = LibrarySearch.pluginAccounts(follows.current()).distinctBy { it.id }
 
     /** The offline collection, read after the rest: each article is opened for its text. */
     suspend fun articles(): List<LibraryDocument> {

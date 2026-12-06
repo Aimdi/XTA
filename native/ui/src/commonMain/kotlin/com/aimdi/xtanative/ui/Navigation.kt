@@ -298,8 +298,8 @@ internal object Routes {
         return "live?" + params.joinToString("&")
     }
 
-    /** The screen a result of the library search opens in. */
-    fun of(target: LibraryTarget): String = when (target) {
+    /** The screen a result of the library search opens in; none for a plugin's account, which its plugin opens. */
+    fun of(target: LibraryTarget): String? = when (target) {
         is LibraryTarget.XPost -> post(target.id)
         LibraryTarget.Saved -> SAVED
         is LibraryTarget.NoteThread -> noteThread(target.rootId)
@@ -308,6 +308,7 @@ internal object Routes {
         is LibraryTarget.Group -> group(target.id)
         is LibraryTarget.Article -> archive(target.id)
         is LibraryTarget.OfflineMedia -> offlineMedia(target.id)
+        is LibraryTarget.PluginAccount -> null
     }
 
     /** [text] escaped for a route, which is matched as a URI: a space as %20, which every platform decodes. */
@@ -902,7 +903,7 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
             CenteredPage {
                 LibrarySearchScreen(
                     entry.text("q"),
-                    open = { target -> if (target is LibraryTarget.XPost) actions.openPost(target.id) else nav.push(Routes.of(target)) },
+                    open = { target -> if (target is LibraryTarget.XPost) actions.openPost(target.id) else Routes.of(target)?.let { nav.push(it) } },
                     onBack = { nav.popBackStack() },
                 )
             }

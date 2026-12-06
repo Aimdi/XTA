@@ -81,20 +81,25 @@ import com.aimdi.xtanative.ui.home.foundWithKeys
 import com.aimdi.xtanative.ui.plugins.ScrollsToTop
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.pluginstore.LocalPlugins
+import com.aimdi.xtanative.ui.subscriptions.SubscriptionFace
+import com.aimdi.xtanative.ui.subscriptions.SubscriptionRow
+import com.aimdi.xtanative.ui.subscriptions.subscriptionSubtitle
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * XTA's "Search your library" (reader_search_screen.dart): the field, All and
  * a chip for each kind of thing, with the query typed X's search and each
  * plugin's a tap away, and the results, each opened in its own screen
- * through [open]. Coming back reads the library again.
+ * through [open], a plugin's account on its network. Coming back reads the
+ * library again.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun LibrarySearchScreen(initialQuery: String?, open: (LibraryTarget) -> Unit, onBack: () -> Unit) {
     var text by rememberSaveable { mutableStateOf(initialQuery.orEmpty()) }
     val graph = LocalGraph.current
-    val vm: LibrarySearchViewModel = viewModel { LibrarySearchViewModel(graph, text) }
+    val follows = LocalPlugins.current.follows
+    val vm: LibrarySearchViewModel = viewModel { LibrarySearchViewModel(graph, text, follows) }
     val state by vm.ui.collectAsStateWithLifecycle()
     val results = remember(state.documents, state.query, state.kind) { state.results }
     var shownBefore by remember { mutableStateOf(false) }
@@ -145,7 +150,10 @@ fun LibrarySearchScreen(initialQuery: String?, open: (LibraryTarget) -> Unit, on
                         items(results, key = { it.id }, contentType = { "result" }) { result ->
                             ResultRow(result) {
                                 vm.opening(result)
-                                open(result.target)
+                                when (val target = result.target) {
+                                    is LibraryTarget.PluginAccount -> follows.open(target.row)
+                                    else -> open(target)
+                                }
                             }
                         }
                     } } }
@@ -196,16 +204,29 @@ private fun ElsewhereChips(query: String, open: (LibraryTarget) -> Unit) {
     }
 }
 
+/** A result: its title and what it is; a plugin's account with its face and network, as Subscriptions shows it. */
 @Composable
 private fun ResultRow(result: LibraryDocument, onClick: () -> Unit) {
+    val account = (result.target as? LibraryTarget.PluginAccount)?.row
     ListItem(
         headlineContent = { TipText(result.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         supportingContent = {
-            TipText(kindLabel(result.kind) + " · " + LibrarySearch.preview(result.text), maxLines = 3, overflow = TextOverflow.Ellipsis)
+            val line = account?.let { networkName(it) + " · " + subscriptionSubtitle(it) } ?: LibrarySearch.preview(result.text)
+            TipText(kindLabel(result.kind) + " · " + line, maxLines = 3, overflow = TextOverflow.Ellipsis)
         },
+        leadingContent = account?.let { row -> { SubscriptionFace(row, 40.dp) } },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
         modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
     )
+}
+
+/** The name of [row]'s network, as its running plugin says it; its id when the plugin cannot say. */
+@Composable
+private fun networkName(row: SubscriptionRow): String {
+    val running by LocalPlugins.current.running.collectAsStateWithLifecycle()
+    val language = currentLanguage()
+    val owner = running.firstOrNull { it.plugin.id == row.plugin }
+    return owner?.let { runCatching { it.plugin.title(language) }.getOrNull() } ?: row.plugin.orEmpty()
 }
 
 /** A read that failed: Try again, floating over what was read. */
