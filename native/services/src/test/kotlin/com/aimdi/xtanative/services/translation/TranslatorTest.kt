@@ -2,6 +2,7 @@ package com.aimdi.xtanative.services.translation
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.services.FakeHttp
+import com.aimdi.xtanative.services.Survival
 import com.aimdi.xtanative.services.ai.AiConfig
 import com.aimdi.xtanative.services.ai.AiProvider
 import com.aimdi.xtanative.services.response
@@ -208,6 +209,18 @@ class TranslationPiecesTest {
         val cut = TranslationPieces.of(emoji, max = 51)
         assertEquals(emoji, cut.joinToString("") { it.text })
         assertTrue(cut.none { it.text.last().isHighSurrogate() })
+    }
+
+    @Test
+    fun aPieceOfOneUnitMovesOnPastHalfACharacter() {
+        val text = "\ud83d\ude00\ud83d\ude00"
+        // Bounded: cut short to nothing at the half, the cut was made there forever.
+        val survival = Survival("pieces of one unit", millis = 3_000)
+        survival.case("two emoji in pieces of 1") {
+            assertEquals(listOf("\ud83d", "\ude00", "\ud83d", "\ude00"), TranslationPieces.of(text, max = 1).map { it.text })
+        }
+        survival.check()
+        assertEquals(listOf(text.take(2), text.drop(2)), TranslationPieces.of(text, max = 3).map { it.text }, "a pair is kept whole where it fits")
     }
 }
 
