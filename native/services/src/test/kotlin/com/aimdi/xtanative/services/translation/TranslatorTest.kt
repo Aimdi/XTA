@@ -5,6 +5,7 @@ import com.aimdi.xtanative.core.mutants.Survival
 import com.aimdi.xtanative.services.FakeHttp
 import com.aimdi.xtanative.services.ai.AiConfig
 import com.aimdi.xtanative.services.ai.AiProvider
+import com.aimdi.xtanative.services.ai.TranslationCache
 import com.aimdi.xtanative.services.response
 import java.io.IOException
 import kotlin.test.Test
@@ -13,6 +14,10 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 class TranslatorTest {
@@ -101,6 +106,18 @@ class TranslatorTest {
         val again = Translator(libreServer(), kept).translate("Hallo Welt", libre, "en")
         assertEquals(Translated("Hello world", "de", "LibreTranslate"), again)
         assertEquals(1, http.asked.count { it.method == "POST" })
+    }
+
+    @Test
+    fun aTranslationCancelledWhileTheCacheIsReadAsksNoServer() = runBlocking {
+        val http = libreServer()
+        val slow = object : TranslationCache {
+            override suspend fun read(key: String): String? = awaitCancellation()
+
+            override suspend fun write(key: String, value: String, ttlMillis: Long) = Unit
+        }
+        launch(start = CoroutineStart.UNDISPATCHED) { Translator(http, slow).translate("Hallo Welt", libre, "en") }.cancelAndJoin()
+        assertTrue(http.asked.isEmpty(), "a cancelled read of the cache is not a miss")
     }
 
     @Test
@@ -242,5 +259,16 @@ class KeptTranslationsTest {
         assertNull(again.read("c"), "past its time")
         val damaged = KeptTranslations(load = { "{" }, save = {})
         assertNull(damaged.read("a"))
+    }
+
+    @Test
+    fun aReadCancelledWhileTheFileLoadsLosesNothingKept() = runBlocking {
+        var file: String? = null
+        KeptTranslations(load = { file }, save = { file = it }, clock = { 0L }).write("a", "1", 100)
+        var loads = 0
+        val kept = KeptTranslations(load = { if (loads++ == 0) awaitCancellation() else file }, save = { file = it }, clock = { 0L })
+        launch(start = CoroutineStart.UNDISPATCHED) { kept.read("b") }.cancelAndJoin()
+        kept.write("b", "2", 100)
+        assertEquals("1", KeptTranslations(load = { file }, save = {}, clock = { 0L }).read("a"), "the file still holds what was kept before")
     }
 }

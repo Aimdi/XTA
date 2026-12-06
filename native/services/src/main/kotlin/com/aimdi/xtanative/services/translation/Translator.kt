@@ -195,7 +195,7 @@ class Translator(
     }
 
     private suspend fun cached(key: String): Translated? {
-        val kept = runCatching { cache?.read(key) }.getOrNull() ?: return null
+        val kept = runCatching { cache?.read(key) }.getOrElse { if (it is CancellationException) throw it else null } ?: return null
         val json = J.parse(kept)
         val text = json["text"].string ?: return null
         return Translated(text, json["source"].string, json["by"].string.orEmpty())

@@ -14,6 +14,10 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 /** The translator over a stand-in for XClient.translate: what it asks, what it keeps, what it hands back. */
@@ -110,6 +114,19 @@ class XTranslatorTest {
         val fake = answering()
         assertEquals(hallo.text, translator(fake, MemoryCache(failing = true)).translate("1", "en", "de").text)
         assertEquals(1, fake.asked.size)
+    }
+
+    @Test
+    fun aTranslationCancelledWhileTheCacheIsReadAsksXForNothing(): Unit = runBlocking {
+        val fake = answering()
+        val slow = object : TranslationCache {
+            override suspend fun read(key: String): String? = awaitCancellation()
+
+            override suspend fun write(key: String, value: String, ttlMillis: Long) = Unit
+        }
+        val reading = launch(start = CoroutineStart.UNDISPATCHED) { translator(fake, slow).translate("1", "en", "de") }
+        reading.cancelAndJoin()
+        assertTrue(fake.asked.isEmpty(), "a cancelled read of the cache is not a miss")
     }
 
     @Test
