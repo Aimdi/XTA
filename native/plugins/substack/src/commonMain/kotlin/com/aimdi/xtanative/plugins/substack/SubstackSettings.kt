@@ -1,14 +1,11 @@
 package com.aimdi.xtanative.plugins.substack
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -30,8 +27,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.substack.SubstackOpml
 import com.aimdi.xtanative.networks.substack.SubstackOpmlImport
@@ -40,6 +35,7 @@ import com.aimdi.xtanative.store.settings.PrefChoice
 import com.aimdi.xtanative.store.settings.SubstackColumnWidth
 import com.aimdi.xtanative.store.settings.SubstackPrefs
 import com.aimdi.xtanative.store.settings.SubstackReaderFont
+import com.aimdi.xtanative.ui.plugins.PluginActionRow
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.PluginPlatform
 import com.aimdi.xtanative.ui.plugins.PluginSwitchRow
@@ -206,35 +202,28 @@ private fun OpmlRows(app: SubstackApp, notices: Notices, importOpml: (read: susp
     val scope = rememberCoroutineScope()
     val save = rememberTextFileSaver(pluginString(Strings.opml_export), "text/x-opml") { name -> if (name != null) notices.show(Strings.data_exported_to.get(language, name)) }
     val choose = rememberTextFileChooser(pluginString(Strings.opml_import), importOpml)
+    // The kit's action rows, so their icon, gap and lines are those of the switch rows above them.
     Column {
-        ActionRow(SubstackIcons.UploadFile, pluginString(Strings.opml_export), pluginString(Strings.opml_export_description), enabled = !running) {
-            scope.launch { save(FILE_NAME, SubstackOpml.export(app.follows.load().map { it.publication }, title)) }
-        }
+        PluginActionRow(
+            pluginString(Strings.opml_export),
+            onClick = { scope.launch { save(FILE_NAME, SubstackOpml.export(app.follows.load().map { it.publication }, title)) } },
+            description = pluginString(Strings.opml_export_description),
+            icon = SubstackIcons.UploadFile,
+            enabled = !running,
+        )
         val importing = progress?.takeIf { running }
-        ActionRow(
-            SubstackIcons.Download,
+        PluginActionRow(
             pluginString(Strings.opml_import),
-            when {
+            onClick = choose,
+            description = when {
                 importing != null -> pluginString(Strings.opml_importing, importing.done, importing.total)
                 PluginPlatform.isDesktop -> pluginString(Strings.opml_import_description_desktop)
                 else -> pluginString(Strings.opml_import_description)
             },
+            icon = SubstackIcons.Download,
             enabled = !running,
-            onClick = choose,
         )
         if (importing != null) LinearProgressIndicator(progress = { importing.done.toFloat() / importing.total.coerceAtLeast(1) }, modifier = Modifier.fillMaxWidth())
-    }
-}
-
-@Composable
-private fun ActionRow(icon: ImageVector, title: String, subtitle: String, enabled: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.width(24.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
     }
 }
 
