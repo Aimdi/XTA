@@ -20,11 +20,13 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -206,13 +208,18 @@ internal fun NoteSheet(note: String, onSave: (String) -> Unit, onDismiss: () -> 
 @Composable
 internal fun FollowedByLine(followedBy: FollowedBy, onOpen: () -> Unit) {
     val label = followedByText(followedBy) ?: return
+    val faces = followedBy.followers.take(3)
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
-        Box {
-            followedBy.followers.take(3).forEachIndexed { index, member ->
-                Box(Modifier.offset(x = (index * 16).dp).clip(CircleShape).background(MaterialTheme.colorScheme.background).padding(1.5.dp)) {
-                    Avatar(member.avatarUrl, 20.dp)
+        if (faces.isNotEmpty()) {
+            // As wide as the overlapping faces, so the text keeps one gap after the last of them.
+            Box(Modifier.width(FACE_STEP * (faces.size - 1) + FACE_SIZE)) {
+                faces.forEachIndexed { index, member ->
+                    Box(Modifier.offset(x = FACE_STEP * index).clip(CircleShape).background(MaterialTheme.colorScheme.background).padding(1.5.dp)) {
+                        Avatar(member.avatarUrl, 20.dp)
+                    }
                 }
             }
+            Spacer(Modifier.width(8.dp))
         }
         TipText(
             label,
@@ -220,10 +227,15 @@ internal fun FollowedByLine(followedBy: FollowedBy, onOpen: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = (followedBy.followers.take(3).size * 16 + 12).dp),
         )
     }
 }
+
+/** How far each face of the "Followed by" line sits from the one before it: less than its width, so they overlap. */
+private val FACE_STEP = 16.dp
+
+/** A face of the "Followed by" line: its 20dp picture in a 1.5dp ring of the page. */
+private val FACE_SIZE = 23.dp
 
 @Composable
 private fun followedByText(followedBy: FollowedBy): String? = when (val label = followedBy.label) {
