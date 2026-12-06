@@ -249,6 +249,8 @@ subprojects {
             provided.forEach { implementation(project(it)) }
             implementation(jsoup)
         }
+        // What every live probe shares: a read the network did not serve is inconclusive, not failed.
+        sourceSets.getByName("desktopTest").kotlin.srcDir(rootProject.file("networks/src/liveTest/kotlin"))
     }
 
     tasks.withType<Test>().configureEach {
