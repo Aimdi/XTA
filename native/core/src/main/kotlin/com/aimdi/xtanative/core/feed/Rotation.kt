@@ -156,11 +156,14 @@ object Rotation {
     /** How long one source may take before the others stop waiting for it. */
     const val SOURCE_MILLIS = 60_000L
 
-    /** [keys] never attempted first, then the longest ago; ties keep the caller's order. */
+    /**
+     * [keys] never attempted first, then the longest ago; ties keep the
+     * caller's order. Each key's time is read once: reads running alongside
+     * stamp members while this sorts them, and a time that changes mid-sort
+     * scrambles the order.
+     */
     fun prioritizeByAttempt(keys: List<String>, attemptedAt: (String) -> Long?): List<String> =
-        keys.distinct().withIndex()
-            .sortedWith(compareBy<IndexedValue<String>> { attemptedAt(it.value) ?: Long.MIN_VALUE }.thenBy { it.index })
-            .map { it.value }
+        keys.distinct().map { it to (attemptedAt(it) ?: Long.MIN_VALUE) }.sortedBy { it.second }.map { it.first }
 
     /**
      * How long one member's read may take so that [fetches] of them,

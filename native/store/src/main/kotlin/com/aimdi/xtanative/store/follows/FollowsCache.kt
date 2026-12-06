@@ -185,9 +185,14 @@ class FollowsCache(
 
 /** The order lists are read in, and how a few of them are read at once. */
 object FollowsOrder {
-    /** [keys] never attempted first, then the longest ago; ties keep their order. */
+    /**
+     * [keys] never attempted first, then the longest ago; ties keep their
+     * order. Each key's time is read once: reads running alongside keep
+     * lists while this sorts them, and a time that changes mid-sort
+     * scrambles the order.
+     */
     fun prioritized(keys: List<String>, attemptedAt: (String) -> Long?): List<String> =
-        keys.withIndex().sortedWith(compareBy({ attemptedAt(it.value) ?: Long.MIN_VALUE }, { it.index })).map { it.value }
+        keys.map { it to (attemptedAt(it) ?: Long.MIN_VALUE) }.sortedBy { it.second }.map { it.first }
 
     /**
      * [fetch] for each of [keys], [concurrency] at a time and each within

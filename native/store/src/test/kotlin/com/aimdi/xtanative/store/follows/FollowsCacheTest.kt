@@ -142,6 +142,15 @@ class FollowsCacheTest {
     }
 
     @Test
+    fun listsReadWhileTheyAreOrderedAreOrderedByOneLookEach() {
+        val before = mapOf("a" to 5L, "c" to 3L)
+        val looked = HashSet<String>()
+        // A parallel read keeps each list as soon as this one has looked at it: a second look finds it just read.
+        val ordered = FollowsOrder.prioritized(listOf("a", "b", "c", "d", "e", "f")) { key -> if (looked.add(key)) before[key] else 1_000L }
+        assertEquals(listOf("b", "d", "e", "f", "c", "a"), ordered)
+    }
+
+    @Test
     fun anUnreadableFileIsAListNeverRead() {
         runBlocking {
             dir.file("follows/a.json").write("{ not json")
