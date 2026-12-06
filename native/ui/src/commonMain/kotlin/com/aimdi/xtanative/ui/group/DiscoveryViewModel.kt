@@ -14,8 +14,8 @@ import com.aimdi.xtanative.services.ai.AiClient
 import com.aimdi.xtanative.services.ai.AiConfig
 import com.aimdi.xtanative.store.follows.Judgement
 import com.aimdi.xtanative.store.follows.KnownFollow
+import com.aimdi.xtanative.ui.feed.sourceProblemOf
 import com.aimdi.xtanative.ui.plugins.PluginDiscovered
-import com.aimdi.xtanative.ui.plugins.problemOf
 import com.aimdi.xtanative.ui.profile.KnownFollows
 import com.aimdi.xtanative.ui.subscriptions.GroupActions
 import com.aimdi.xtanative.ui.subscriptions.PluginFollows
@@ -426,7 +426,7 @@ internal class DiscoveryViewModel(
                 loading = it.loading && ranked.isEmpty(),
                 candidates = board.visible(ranked, followed, feedback),
                 coverage = board.coverage(totals),
-                failures = board.failures.mapValues { (_, error) -> problemOf(error) },
+                failures = board.failures.mapValues { (_, error) -> sourceProblemOf(error) },
                 canUndo = undo != null,
                 hasFeedback = feedback.isNotEmpty(),
                 usedAi = board.aiOrder != null,
