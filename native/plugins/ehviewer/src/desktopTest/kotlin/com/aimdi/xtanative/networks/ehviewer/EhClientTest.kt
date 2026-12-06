@@ -107,6 +107,14 @@ class EhClientTest {
     }
 
     @Test
+    fun anEmptyListPageIsARefusalOnExhentaiAndABadResponseElsewhereNotAnEmptyList() = runBlocking<Unit> {
+        val panda = assertFailsWith<EhException> { client(site(""), account.copy(useExhentai = true)).frontPage() }
+        assertEquals(EhErrorKind.UNAUTHORIZED, EhErrorKind.of(panda), "ExHentai's sad panda: the cookies do not let the reader in")
+        val blank = assertFailsWith<EhException> { client(site("  ")).popular() }
+        assertEquals(EhErrorKind.BAD_RESPONSE, EhErrorKind.of(blank))
+    }
+
+    @Test
     fun aGalleryPageAsksForItsPreviewSheet() = runBlocking<Unit> {
         val site = site(galleryHtml())
         val client = client(site)

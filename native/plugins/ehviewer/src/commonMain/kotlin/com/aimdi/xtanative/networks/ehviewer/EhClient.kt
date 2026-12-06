@@ -97,7 +97,20 @@ class EhClient(
             else -> next.toHttpUrlOrNull()?.takeIf { EhSettings.isSiteUrl(next) } ?: throw IllegalArgumentException("Not a page of the site: $next")
         }
         val body = page(url, now)
+        if (body.isBlank()) throw blankList(url)
         return parsing { EhParser.galleryList(body, now.host) }
+    }
+
+    /**
+     * A list's address that answered an empty page, which no list is: on
+     * ExHentai its "sad panda", the page it gives a reader it does not let
+     * in (cookies missing, expired or without its access), so a refusal the
+     * reader can mend in the settings; elsewhere a page that did not read.
+     * Either way not a list with nothing in it.
+     */
+    private fun blankList(url: HttpUrl): EhException = when (url.host) {
+        EhSettings.EXHENTAI.toHttpUrl().host -> EhException(EhErrorKind.UNAUTHORIZED, "ExHentai answered an empty page: $url")
+        else -> EhException(EhErrorKind.BAD_RESPONSE, "The site answered an empty page: $url")
     }
 
     /** One preview sheet (`?p=`, from 0) of a gallery's page. */
