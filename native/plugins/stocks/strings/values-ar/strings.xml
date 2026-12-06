@@ -17,7 +17,7 @@
     <string name="data_unavailable">تعذّر تحميل بيانات السوق</string>
     <string name="day_high">أعلى اليوم</string>
     <string name="day_low">أدنى اليوم</string>
-    <string name="empty">أضِف رمزًا لبدء موجز قائمة المراقبة</string>
+    <string name="empty">أضِف رمزًا لبدء موجز قائمة المتابعة</string>
     <string name="error">هذا ليس رمز سهم</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">تظهر المنشورات عن رموزك بالأسفل. المس رمزًا للتصفية؛ اضغط مطولًا لفتح صفحته.</string>
@@ -40,7 +40,7 @@
     <string name="no_results">لا نتائج</string>
     <string name="open">سعر الافتتاح</string>
     <string name="open_in_browser">فتح في المتصفح</string>
-    <string name="plugin_description">قائمة مراقبة وأسواق حية ومنشورات الكاش تاج — دون حساب</string>
+    <string name="plugin_description">قائمة متابعة وأسواق حية ومنشورات الكاش تاج — دون حساب</string>
     <string name="plugin_name">الأسهم</string>
     <string name="posts">التغريدات</string>
     <string name="posts_empty">لا توجد منشورات مطابقة لبحثك</string>
@@ -90,10 +90,10 @@
     <string name="type_index">مؤشر</string>
     <string name="type_stock">سهم</string>
     <string name="unsubscribe">إلغاء الاشتراك</string>
-    <string name="unwatch">إزالة من قائمة المراقبة</string>
+    <string name="unwatch">إزالة من قائمة المتابعة</string>
     <string name="volume">حجم التداول</string>
     <string name="volume_24h">حجم التداول (24 س)</string>
-    <string name="watch">إضافة إلى قائمة المراقبة</string>
+    <string name="watch">إضافة إلى قائمة المتابعة</string>
     <string name="watchlist">قائمة المتابعة</string>
     <string name="window_24h">24 س</string>
     <string name="year_high">أعلى 52 أسبوعًا</string>
@@ -101,7 +101,7 @@
     <string name="all_tickers">الكل</string>
     <string name="live_tickers">مباشر · الرموز: %1$d</string>
     <string name="prices_under_posts">عرض الأسعار أسفل المنشورات</string>
-    <string name="removed_from_watchlist">أُزيل من قائمة المراقبة</string>
+    <string name="removed_from_watchlist">أُزيل من قائمة المتابعة</string>
     <string name="undo">تراجع</string>
     <string name="move_up">نقل لأعلى</string>
     <string name="move_down">نقل لأسفل</string>

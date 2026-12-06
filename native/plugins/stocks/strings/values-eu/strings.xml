@@ -17,7 +17,7 @@
     <string name="data_unavailable">Ezin izan dira merkatuko datuak kargatu</string>
     <string name="day_high">Eguneko maximoa</string>
     <string name="day_low">Eguneko minimoa</string>
-    <string name="empty">Gehitu ticker bat watchlist feeda hasteko</string>
+    <string name="empty">Gehitu ticker bat jarraipen-zerrendaren feeda hasteko</string>
     <string name="error">Hori ez da burtsa-sinbolo bat</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Zure tickerrei buruzko mezuak behean agertzen dira. Sakatu iragazteko; luze sakatu orria irekitzeko.</string>
@@ -40,7 +40,7 @@
     <string name="no_results">Ez dago emaitzarik</string>
     <string name="open">Irekiera</string>
     <string name="open_in_browser">Ireki nabigatzailean</string>
-    <string name="plugin_description">Watchlist, zuzeneko merkatuak eta cashtag mezuak — konturik gabe</string>
+    <string name="plugin_description">Jarraipen-zerrenda, zuzeneko merkatuak eta cashtag mezuak — konturik gabe</string>
     <string name="plugin_name">Akzioak</string>
     <string name="posts">Txioak</string>
     <string name="posts_empty">Ez dago zure bilaketarekin bat datorren argitalpenik</string>
@@ -82,10 +82,10 @@
     <string name="type_index">Indizea</string>
     <string name="type_stock">Akzioa</string>
     <string name="unsubscribe">Kendu harpidetza</string>
-    <string name="unwatch">Kendu watchlistetik</string>
+    <string name="unwatch">Kendu jarraipen-zerrendatik</string>
     <string name="volume">Bolumena</string>
     <string name="volume_24h">24 orduko bolumena</string>
-    <string name="watch">Gehitu watchlistera</string>
+    <string name="watch">Gehitu jarraipen-zerrendara</string>
     <string name="watchlist">Jarraipen-zerrenda</string>
     <string name="window_24h">24 h</string>
     <string name="year_high">52 ast. gorena</string>
@@ -93,7 +93,7 @@
     <string name="all_tickers">Guztiak</string>
     <string name="live_tickers">Zuzenean · tickerrak: %1$d</string>
     <string name="prices_under_posts">Erakutsi prezioak argitalpenen azpian</string>
-    <string name="removed_from_watchlist">Watchlistetik kendu da</string>
+    <string name="removed_from_watchlist">Jarraipen-zerrendatik kendu da</string>
     <string name="undo">Desegin</string>
     <string name="move_up">Eraman gora</string>
     <string name="move_down">Eraman behera</string>

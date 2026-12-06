@@ -17,7 +17,7 @@
     <string name="data_unavailable">No s’han pogut carregar les dades del mercat</string>
     <string name="day_high">Màxim del dia</string>
     <string name="day_low">Mínim del dia</string>
-    <string name="empty">Afegeix un ticker per començar el feed de la watchlist</string>
+    <string name="empty">Afegeix un ticker per començar el feed de la llista de seguiment</string>
     <string name="error">Això no és un símbol borsari</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Les publicacions sobre els teus tickers apareixen a sota. Toca un símbol per filtrar; mantén premut per obrir-ne la pàgina.</string>
@@ -40,7 +40,7 @@
     <string name="no_results">Sense resultats</string>
     <string name="open">Obertura</string>
     <string name="open_in_browser">Obre al navegador</string>
-    <string name="plugin_description">Watchlist, mercats en directe i publicacions amb cashtag — sense compte</string>
+    <string name="plugin_description">Llista de seguiment, mercats en directe i publicacions amb cashtag — sense compte</string>
     <string name="plugin_name">Accions</string>
     <string name="posts">Tuits</string>
     <string name="posts_empty">Cap publicació coincideix amb la cerca</string>
@@ -84,10 +84,10 @@
     <string name="type_index">Índex</string>
     <string name="type_stock">Acció</string>
     <string name="unsubscribe">Anul·lar subscripció</string>
-    <string name="unwatch">Treu de la watchlist</string>
+    <string name="unwatch">Treu de la llista de seguiment</string>
     <string name="volume">Volum</string>
     <string name="volume_24h">Volum en 24 h</string>
-    <string name="watch">Afegeix a la watchlist</string>
+    <string name="watch">Afegeix a la llista de seguiment</string>
     <string name="watchlist">Llista de seguiment</string>
     <string name="window_24h">24 h</string>
     <string name="year_high">Màx. 52 set.</string>
@@ -95,7 +95,7 @@
     <string name="all_tickers">Tots</string>
     <string name="live_tickers">En directe · tickers: %1$d</string>
     <string name="prices_under_posts">Mostra els preus sota les publicacions</string>
-    <string name="removed_from_watchlist">S’ha tret de la watchlist</string>
+    <string name="removed_from_watchlist">S’ha tret de la llista de seguiment</string>
     <string name="undo">Desfés</string>
     <string name="move_up">Mou amunt</string>
     <string name="move_down">Mou avall</string>

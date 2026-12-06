@@ -17,7 +17,7 @@
     <string name="data_unavailable">Data pasar tidak dapat dimuat</string>
     <string name="day_high">Tertinggi hari ini</string>
     <string name="day_low">Terendah hari ini</string>
-    <string name="empty">Tambahkan ticker untuk memulai feed watchlist Anda</string>
+    <string name="empty">Tambahkan ticker untuk memulai feed daftar pantau Anda</string>
     <string name="error">Itu bukan simbol saham</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Kiriman tentang ticker Anda muncul di bawah. Ketuk untuk memfilter; tekan lama untuk membuka halaman.</string>
@@ -40,7 +40,7 @@
     <string name="no_results">Tidak ada hasil</string>
     <string name="open">Pembukaan</string>
     <string name="open_in_browser">Buka di browser</string>
-    <string name="plugin_description">Watchlist, pasar langsung, dan kiriman cashtag — tanpa akun</string>
+    <string name="plugin_description">Daftar pantau, pasar langsung, dan kiriman cashtag — tanpa akun</string>
     <string name="plugin_name">Saham</string>
     <string name="posts">Cuitan</string>
     <string name="posts_empty">Tidak ada postingan yang cocok dengan pencarian Anda</string>
@@ -80,10 +80,10 @@
     <string name="type_index">Indeks</string>
     <string name="type_stock">Saham</string>
     <string name="unsubscribe">Batal langganan</string>
-    <string name="unwatch">Hapus dari watchlist</string>
+    <string name="unwatch">Hapus dari daftar pantau</string>
     <string name="volume">Volume</string>
     <string name="volume_24h">Volume 24 jam</string>
-    <string name="watch">Tambah ke watchlist</string>
+    <string name="watch">Tambah ke daftar pantau</string>
     <string name="watchlist">Daftar pantau</string>
     <string name="window_24h">24 jam</string>
     <string name="year_high">Tertinggi 52 mgg</string>
@@ -91,7 +91,7 @@
     <string name="all_tickers">Semua</string>
     <string name="live_tickers">Langsung · ticker: %1$d</string>
     <string name="prices_under_posts">Tampilkan harga di bawah postingan</string>
-    <string name="removed_from_watchlist">Dihapus dari watchlist</string>
+    <string name="removed_from_watchlist">Dihapus dari daftar pantau</string>
     <string name="undo">Urungkan</string>
     <string name="move_up">Pindahkan ke atas</string>
     <string name="move_down">Pindahkan ke bawah</string>

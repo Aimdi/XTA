@@ -17,7 +17,7 @@
     <string name="data_unavailable">Không tải được dữ liệu thị trường</string>
     <string name="day_high">Cao nhất ngày</string>
     <string name="day_low">Thấp nhất ngày</string>
-    <string name="empty">Thêm mã để bắt đầu bảng tin watchlist</string>
+    <string name="empty">Thêm mã để bắt đầu bảng tin danh mục theo dõi</string>
     <string name="error">Đó không phải là mã cổ phiếu</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Bài viết về mã của bạn hiện bên dưới. Chạm để lọc; nhấn giữ để mở trang.</string>
@@ -40,7 +40,7 @@
     <string name="no_results">Không có kết quả</string>
     <string name="open">Mở cửa</string>
     <string name="open_in_browser">Mở trong trình duyệt</string>
-    <string name="plugin_description">Watchlist, thị trường trực tiếp và bài đăng cashtag — không cần tài khoản</string>
+    <string name="plugin_description">Danh mục theo dõi, thị trường trực tiếp và bài đăng cashtag — không cần tài khoản</string>
     <string name="plugin_name">Cổ phiếu</string>
     <string name="posts">Bài viết</string>
     <string name="posts_empty">Không có bài đăng nào khớp với tìm kiếm của bạn</string>
@@ -80,10 +80,10 @@
     <string name="type_index">Chỉ số</string>
     <string name="type_stock">Cổ phiếu</string>
     <string name="unsubscribe">Hủy đăng kí</string>
-    <string name="unwatch">Xóa khỏi watchlist</string>
+    <string name="unwatch">Xóa khỏi danh mục theo dõi</string>
     <string name="volume">Khối lượng</string>
     <string name="volume_24h">Khối lượng 24 giờ</string>
-    <string name="watch">Thêm vào watchlist</string>
+    <string name="watch">Thêm vào danh mục theo dõi</string>
     <string name="watchlist">Danh mục theo dõi</string>
     <string name="window_24h">24 giờ</string>
     <string name="year_high">Đỉnh 52 tuần</string>
@@ -91,7 +91,7 @@
     <string name="all_tickers">Tất cả</string>
     <string name="live_tickers">Trực tiếp · mã: %1$d</string>
     <string name="prices_under_posts">Hiện giá bên dưới bài đăng</string>
-    <string name="removed_from_watchlist">Đã xóa khỏi watchlist</string>
+    <string name="removed_from_watchlist">Đã xóa khỏi danh mục theo dõi</string>
     <string name="undo">Hoàn tác</string>
     <string name="move_up">Di chuyển lên</string>
     <string name="move_down">Di chuyển xuống</string>

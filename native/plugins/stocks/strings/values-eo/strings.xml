@@ -17,7 +17,7 @@
     <string name="data_unavailable">Ne eblis ŝargi merkatajn datumojn</string>
     <string name="day_high">Taga maksimumo</string>
     <string name="day_low">Taga minimumo</string>
-    <string name="empty">Aldonu tikeron por komenci vian watchlist-fluon</string>
+    <string name="empty">Aldonu tikeron por komenci la fluon de via observolisto</string>
     <string name="error">Tio ne estas tikera simbolo</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Afiŝoj pri viaj tikeroy aperas sube. Tuŝu por filtri; longe premu por malfermi la paĝon.</string>
@@ -40,7 +40,7 @@
     <string name="no_results">Ne rezultoj</string>
     <string name="open">Malfermo</string>
     <string name="open_in_browser">Malfermi en retumilo</string>
-    <string name="plugin_description">Watchlist, vivaj merkatoj kaj kashtag-afiŝoj — sen konto</string>
+    <string name="plugin_description">Observolisto, vivaj merkatoj kaj kashtag-afiŝoj — sen konto</string>
     <string name="plugin_name">Akcioj</string>
     <string name="posts">Pepoj</string>
     <string name="posts_empty">Neniu afiŝo kongruas kun via serĉo</string>
@@ -82,10 +82,10 @@
     <string name="type_index">Indekso</string>
     <string name="type_stock">Akcio</string>
     <string name="unsubscribe">Malaboni</string>
-    <string name="unwatch">Forigi el watchlist</string>
+    <string name="unwatch">Forigi el la observolisto</string>
     <string name="volume">Volumeno</string>
     <string name="volume_24h">Volumeno dum 24 h</string>
-    <string name="watch">Aldoni al watchlist</string>
+    <string name="watch">Aldoni al la observolisto</string>
     <string name="watchlist">Observolisto</string>
     <string name="window_24h">24 h</string>
     <string name="year_high">Maks. 52 sem.</string>
@@ -93,7 +93,7 @@
     <string name="all_tickers">Ĉiuj</string>
     <string name="live_tickers">Vive · simboloj: %1$d</string>
     <string name="prices_under_posts">Montri prezojn sub afiŝoj</string>
-    <string name="removed_from_watchlist">Forigita el watchlist</string>
+    <string name="removed_from_watchlist">Forigita el la observolisto</string>
     <string name="undo">Malfari</string>
     <string name="move_up">Movi supren</string>
     <string name="move_down">Movi malsupren</string>

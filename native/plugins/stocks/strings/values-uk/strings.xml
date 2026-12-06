@@ -17,7 +17,7 @@
     <string name="data_unavailable">Не вдалося завантажити ринкові дані</string>
     <string name="day_high">Макс. дня</string>
     <string name="day_low">Мін. дня</string>
-    <string name="empty">Додайте тікер, щоб розпочати стрічку вотчлиста</string>
+    <string name="empty">Додайте тікер, щоб розпочати стрічку списку спостереження</string>
     <string name="error">Це не біржовий тікер</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Дописи про ваші тікери з’являються нижче. Торкніться символу, щоб фільтрувати; утримуйте, щоб відкрити сторінку.</string>
@@ -40,7 +40,7 @@
     <string name="no_results">Немає результатів</string>
     <string name="open">Відкриття</string>
     <string name="open_in_browser">Відкрити у браузері</string>
-    <string name="plugin_description">Вотчлист, ринки й дописи з кештегами — без облікового запису</string>
+    <string name="plugin_description">Список спостереження, ринки й дописи з кештегами — без облікового запису</string>
     <string name="plugin_name">Акції</string>
     <string name="posts">Твіти</string>
     <string name="posts_empty">Немає дописів, що відповідають вашому запиту</string>
@@ -86,10 +86,10 @@
     <string name="type_index">Індекс</string>
     <string name="type_stock">Акція</string>
     <string name="unsubscribe">Відписатися</string>
-    <string name="unwatch">Прибрати з вотчлиста</string>
+    <string name="unwatch">Прибрати зі списку спостереження</string>
     <string name="volume">Обсяг</string>
     <string name="volume_24h">Обсяг за 24 год</string>
-    <string name="watch">Додати до вотчлиста</string>
+    <string name="watch">Додати до списку спостереження</string>
     <string name="watchlist">Список спостереження</string>
     <string name="window_24h">24 год</string>
     <string name="year_high">Макс. 52 тиж.</string>
@@ -97,7 +97,7 @@
     <string name="all_tickers">Усі</string>
     <string name="live_tickers">Наживо · тікери: %1$d</string>
     <string name="prices_under_posts">Показувати ціни під дописами</string>
-    <string name="removed_from_watchlist">Прибрано з вотчлиста</string>
+    <string name="removed_from_watchlist">Прибрано зі списку спостереження</string>
     <string name="undo">Скасувати</string>
     <string name="move_up">Перемістити вгору</string>
     <string name="move_down">Перемістити вниз</string>

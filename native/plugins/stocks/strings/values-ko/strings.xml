@@ -17,7 +17,7 @@
     <string name="data_unavailable">시장 데이터를 불러오지 못했습니다</string>
     <string name="day_high">당일 고가</string>
     <string name="day_low">당일 저가</string>
-    <string name="empty">티커를 추가해 워치리스트 피드를 시작하세요</string>
+    <string name="empty">티커를 추가해 관심 종목 피드를 시작하세요</string>
     <string name="error">티커 심볼이 아닙니다</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">티커에 대한 게시물이 아래에 표시됩니다. 탭하면 필터링되고, 길게 누르면 페이지가 열립니다.</string>
@@ -40,7 +40,7 @@
     <string name="no_results">결과 없음</string>
     <string name="open">시가</string>
     <string name="open_in_browser">브라우저에서 열기</string>
-    <string name="plugin_description">워치리스트, 실시간 시장, 캐시태그 게시물 — 계정 불필요</string>
+    <string name="plugin_description">관심 종목, 실시간 시장, 캐시태그 게시물 — 계정 불필요</string>
     <string name="plugin_name">주식</string>
     <string name="posts">트윗</string>
     <string name="posts_empty">검색과 일치하는 게시물이 없습니다</string>
@@ -80,10 +80,10 @@
     <string name="type_index">지수</string>
     <string name="type_stock">주식</string>
     <string name="unsubscribe">구독 해제</string>
-    <string name="unwatch">워치리스트에서 제거</string>
+    <string name="unwatch">관심 종목에서 제거</string>
     <string name="volume">거래량</string>
     <string name="volume_24h">24시간 거래량</string>
-    <string name="watch">워치리스트에 추가</string>
+    <string name="watch">관심 종목에 추가</string>
     <string name="watchlist">관심 종목</string>
     <string name="window_24h">24시간</string>
     <string name="year_high">52주 최고</string>
@@ -91,7 +91,7 @@
     <string name="all_tickers">전체</string>
     <string name="live_tickers">실시간 · 티커 %1$d개</string>
     <string name="prices_under_posts">게시물 아래에 가격 표시</string>
-    <string name="removed_from_watchlist">워치리스트에서 제거했습니다</string>
+    <string name="removed_from_watchlist">관심 종목에서 제거했습니다</string>
     <string name="undo">실행 취소</string>
     <string name="move_up">위로 이동</string>
     <string name="move_down">아래로 이동</string>

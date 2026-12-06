@@ -17,7 +17,7 @@
     <string name="data_unavailable">Não foi possível carregar os dados de mercado</string>
     <string name="day_high">Máximo do dia</string>
     <string name="day_low">Mínimo do dia</string>
-    <string name="empty">Adicione um ticker para iniciar o feed da watchlist</string>
+    <string name="empty">Adicione um ticker para iniciar o feed da lista de acompanhamento</string>
     <string name="error">Isto não é um símbolo de bolsa</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">As publicações sobre os seus tickers aparecem abaixo. Toque num símbolo para filtrar; mantenha premido para abrir a página.</string>
@@ -40,7 +40,7 @@
     <string name="no_results">Nenhum resultado</string>
     <string name="open">Abertura</string>
     <string name="open_in_browser">Abrir no navegador</string>
-    <string name="plugin_description">Watchlist, mercados em direto e publicações com cashtag — sem conta</string>
+    <string name="plugin_description">Lista de acompanhamento, mercados em direto e publicações com cashtag — sem conta</string>
     <string name="plugin_name">Ações</string>
     <string name="posts">Tweets</string>
     <string name="posts_empty">Nenhuma publicação corresponde à sua pesquisa</string>
@@ -84,10 +84,10 @@
     <string name="type_index">Índice</string>
     <string name="type_stock">Ação</string>
     <string name="unsubscribe">Cancelar inscrição</string>
-    <string name="unwatch">Remover da watchlist</string>
+    <string name="unwatch">Remover da lista de acompanhamento</string>
     <string name="volume">Volume</string>
     <string name="volume_24h">Volume 24 h</string>
-    <string name="watch">Adicionar à watchlist</string>
+    <string name="watch">Adicionar à lista de acompanhamento</string>
     <string name="watchlist">Lista de acompanhamento</string>
     <string name="window_24h">24 h</string>
     <string name="year_high">Máx. 52 sem.</string>
@@ -95,7 +95,7 @@
     <string name="all_tickers">Todos</string>
     <string name="live_tickers">Em direto · tickers: %1$d</string>
     <string name="prices_under_posts">Mostrar preços abaixo das publicações</string>
-    <string name="removed_from_watchlist">Removido da watchlist</string>
+    <string name="removed_from_watchlist">Removido da lista de acompanhamento</string>
     <string name="undo">Desfazer</string>
     <string name="move_up">Mover para cima</string>
     <string name="move_down">Mover para baixo</string>
