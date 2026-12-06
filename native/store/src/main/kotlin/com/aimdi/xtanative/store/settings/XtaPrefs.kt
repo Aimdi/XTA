@@ -66,6 +66,8 @@ object SecretPrefs {
         DeepmarksPrefs.apiBase to listOf(DeepmarksPrefs.apiKey, DeepmarksPrefs.secretKey),
         ThreadsPrefs.apiBase to listOf(ThreadsPrefs.apiToken),
         DataPrefs.webDavUrl to listOf(DataPrefs.webDavPassword),
+        // Crash reports are filed in this repository with the reader's own GitHub token, as the reader's account.
+        CrashReportPrefs.githubRepo to listOf(CrashReportPrefs.githubToken),
         // Booru sends its login and key to this host alone.
         BooruPrefs.credentialsHost to listOf(BooruPrefs.apiKey, BooruPrefs.siteCredentials),
     ).associate { (address, secrets) -> address.key to secrets.map { it.key } }
