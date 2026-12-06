@@ -156,6 +156,20 @@ class TikTokClientTest {
     }
 
     @Test
+    fun anAnswerThatIsNoVideoListIsUnreadableNotAnAccountWithoutVideos() {
+        val gateway = FakeTikTok { ok(fixture("gateway_error.json")) }
+        assertEquals(TikTokClient.UNREADABLE, refusal { client(gateway).creatorItems(secUid) }.code)
+        assertEquals(TikTokClient.UNREADABLE, refusal { client(FakeTikTok { ok("""{"data":{"itemList":[]}}""") }).creatorItems(secUid) }.code)
+    }
+
+    @Test
+    fun tikToksOwnAnswerWithoutAnItemListIsAnAccountWithoutVideos() = runBlocking<Unit> {
+        val page = client(FakeTikTok { ok("""{"statusCode":0,"hasMore":false,"cursor":"0"}""") }).creatorItems(secUid)
+        assertTrue(page.items.isEmpty())
+        assertNull(page.next)
+    }
+
+    @Test
     fun aVideoIsReadFromItsPage() = runBlocking<Unit> {
         val tiktok = FakeTikTok { ok(fixture("video.html")) }
         val post = client(tiktok).video("7300000000000000001")
