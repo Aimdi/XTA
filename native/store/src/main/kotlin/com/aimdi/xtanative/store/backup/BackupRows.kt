@@ -84,6 +84,12 @@ data class GroupRow(
     val markStyle: Int = 0,
     /** The group this one sits inside. */
     val parentId: String? = null,
+    /**
+     * Its place in the reader's own order; null until they put the groups in
+     * one. XTA's table has the column but its backup leaves it out, so a row
+     * without one is written without it, as XTA writes it.
+     */
+    val position: Int? = null,
 ) {
     fun toJson(): JsonObject = jsonRow(
         "id" to id,
@@ -96,7 +102,7 @@ data class GroupRow(
         "emoji" to emoji,
         "mark_style" to markStyle,
         "parent_id" to parentId,
-    )
+    ).let { row -> position?.let { JsonObject(row + ("position" to JsonPrimitive(it))) } ?: row }
 
     companion object {
         const val EVERYONE = "-1"
@@ -117,6 +123,7 @@ data class GroupRow(
                 emoji = row["emoji"].string,
                 markStyle = row["mark_style"].int?.takeIf { it in 0..3 } ?: 0,
                 parentId = row["parent_id"].string,
+                position = row["position"].int,
             )
         }
     }

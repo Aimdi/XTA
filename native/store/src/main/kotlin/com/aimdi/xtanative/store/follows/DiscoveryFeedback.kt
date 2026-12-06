@@ -27,6 +27,7 @@ data class Judgement(val action: Int, val terms: List<String>) {
  * kept until they reset it. A file that cannot be read gives no feedback;
  * one that cannot be understood (damaged, or a newer build's) is copied
  * aside to `<group>.json.unreadable-<millis>` before anything replaces it.
+ * On this device alone: XTA's backup never carried it, and neither does this one.
  */
 class DiscoveryFeedbackStore(private val dir: StoreDir) {
     suspend fun of(groupId: String): Map<String, Judgement> {

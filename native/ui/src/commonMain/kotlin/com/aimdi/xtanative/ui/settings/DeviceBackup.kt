@@ -106,7 +106,7 @@ class DeviceBackup(private val graph: AppGraph, private val clock: () -> Instant
      * accounts' health goes to the client's store, the plugin store's private
      * plugins to its own. Reading positions, Following's, For you's and the
      * groups', only when [includeReadPositions], into the read marks the
-     * feeds keep ([ReadMarks]). A store that refuses its section (a file it
+     * feeds keep ([ReadMarks]), where they move a mark on ([BackupRestore.movesOn]). A store that refuses its section (a file it
      * cannot read, a full disk) is skipped, the rest still restored: what was
      * skipped comes back, by the category the import preview names it.
      */
@@ -115,7 +115,7 @@ class DeviceBackup(private val graph: AppGraph, private val clock: () -> Instant
         val restoring = document.forRestore(includeReadPositions)
         val now = clock().toEpochMilli()
         val steps = RestoreSteps()
-        steps.run(BackupCategory.SETTINGS) { restoring.settings?.let { graph.settings.restore(it) } }
+        steps.run(BackupCategory.SETTINGS) { restoring.settings?.let { graph.settings.restore(BackupRestore.preferences(it)) } }
         steps.run(BackupCategory.SUBSCRIPTIONS) { restoreSession(restoring, keepsSignIns) }
         steps.run(BackupCategory.ACCOUNTS) { BackupRestore.accountHealth(restoring)?.forEach { (id, health) -> graph.accountHealth.write(id, BackupRestore.healthOver(graph.accountHealth.read(id), health)) } }
         steps.run(BackupCategory.PLUGINS) { BackupRestore.showPrivate(restoring)?.let { show -> graph.pluginPrefs.update { it.copy(showPrivate = show) } } }
@@ -148,7 +148,10 @@ class DeviceBackup(private val graph: AppGraph, private val clock: () -> Instant
 
     private suspend fun restorePositions(restoring: BackupDocument, now: Long) {
         val groups = graph.sessions.state.value?.groups.orEmpty().mapTo(HashSet()) { it.id }
-        BackupRestore.readPositions(restoring, groups).forEach { (key, position) -> marksOf(key).record(BackupRestore.markedThread(position), now) }
+        BackupRestore.readPositions(restoring, groups).forEach { (key, position) ->
+            val marks = marksOf(key)
+            if (BackupRestore.movesOn(marks.position(), position)) marks.record(BackupRestore.markedThread(position), now)
+        }
     }
 
     /** The read marks of the feed [key] names, where the feeds keep them. */

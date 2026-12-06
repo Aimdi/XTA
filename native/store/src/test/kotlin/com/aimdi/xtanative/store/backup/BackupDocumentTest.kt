@@ -326,6 +326,17 @@ class BackupDocumentTest {
     }
 
     @Test
+    fun aGroupsPlaceIsReadFromItsRowAndWrittenOnlyWhereItHasOne() {
+        val row = GroupRow("g", "G", createdAt = "2026-01-01T00:00:00.000Z", position = 3)
+        assertEquals(row, GroupRow.from(com.aimdi.xtanative.core.json.J(row.toJson())))
+        assertEquals("position", row.toJson().keys.last())
+        assertFalse("position" in row.copy(position = null).toJson(), "a row without one is XTA's, byte for byte")
+        val placed = full.replace("\"parent_id\":\"g0\"}", "\"parent_id\":\"g0\",\"position\":2}")
+        assertEquals(listOf(2), BackupDocument.parse(placed)!!.groups!!.map { it.position })
+        assertEquals(placed, BackupDocument.parse(placed)!!.encode())
+    }
+
+    @Test
     fun anEmptyOrGarbageFileIsNoBackup() {
         assertNull(BackupDocument.parse(""))
         assertNull(BackupDocument.parse(String(ByteArray(512) { (it * 59).toByte() }, Charsets.ISO_8859_1)))

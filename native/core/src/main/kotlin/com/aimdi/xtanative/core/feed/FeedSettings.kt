@@ -36,7 +36,8 @@ data class FeedSettings(
     val isDefault: Boolean get() = this == FeedSettings()
 
     companion object {
-        internal fun json(settings: FeedSettings): JsonObject = buildJsonObject {
+        /** [settings] as the session file keeps them, and a backup's settings carry them. */
+        fun json(settings: FeedSettings): JsonObject = buildJsonObject {
             settings.includeReplies?.let { put("replies", it) }
             settings.includeReposts?.let { put("reposts", it) }
             put("sort", settings.sort.stored)
@@ -44,7 +45,8 @@ data class FeedSettings(
             put("catchUp", settings.catchUp)
         }
 
-        internal fun of(row: J) = FeedSettings(
+        /** What [json] wrote; a key it lacks reads as its default. */
+        fun of(row: J): FeedSettings = FeedSettings(
             includeReplies = row["replies"].boolean,
             includeReposts = row["reposts"].boolean,
             sort = FeedSort.parse(row["sort"].string),
