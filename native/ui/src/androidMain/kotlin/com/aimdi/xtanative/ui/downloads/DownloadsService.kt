@@ -158,13 +158,13 @@ class DownloadsService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    override fun onCreate() {
-        super.onCreate()
-        running = this
-    }
-
-    /** In the foreground at once, as Android demands of a service started so; ended when the downloads already have. */
+    /**
+     * In the foreground at once, as Android demands of a service started so; ended when the downloads already have.
+     * Known as [running] only from here, not from onCreate: a service ended before it went into the foreground
+     * crashes the app ("did not then call startForeground"), and [DownloadNotifications] ends the one it finds.
+     */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        running = this
         val current = DownloadNotifications.latest
         val foreground = foreground(current ?: placeholder())
         if (current == null || !foreground) end()

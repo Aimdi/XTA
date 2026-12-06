@@ -153,12 +153,14 @@ class PlaybackService : Service() {
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    override fun onCreate() {
-        super.onCreate()
-        running = this
-    }
-
+    /**
+     * Known as [running] only from here, not from onCreate: a service ended
+     * before it went into the foreground crashes the app ("did not then call
+     * startForeground"), and [PlaybackNotifications.started] goes into the
+     * foreground before it ends one.
+     */
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        running = this
         frameworkSessions(this).notifications.started(this)
         return START_NOT_STICKY
     }
