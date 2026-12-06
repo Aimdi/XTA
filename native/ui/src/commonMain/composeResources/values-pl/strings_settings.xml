@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Przeciągany wpis obraca się wokół palca i kołysze w rytm prędkości.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Przeciągany wpis obraca się wokół wskaźnika i kołysze w rytm prędkości.</string>
     <string name="settings_accounts_empty">Dodaj konto, aby wczytać Dla Ciebie.</string>
-    <string name="settings_accounts_description">Wyłącz zapasowe konta trzymane tylko dla limitów. Dla Ciebie scala osi czasu włączonych kont; Obserwowani nadal używa lokalnych subskrypcji, ale pomija wyłączone konta przy pobieraniu. Komentarze i profile w razie potrzeby mogą użyć dowolnego konta.</string>
+    <string name="settings_accounts_description">Wyłącz konta, których nie chcesz widzieć w Dla Ciebie ani w Obserwowanych. Wyłączone konta pozostają ukryte w kanałach, ale nadal w pełni obsługują zapytania i wnoszą cały swój limit zapytań.</string>
     <string name="settings_account_delete_confirm">Wylogować @%1$s? XTA zapomni jego sesję na tym urządzeniu, a tej operacji nie można cofnąć.</string>
     <string name="settings_delete">Usuń</string>
     <string name="settings_unknown_username">Nieznana nazwa użytkownika</string>

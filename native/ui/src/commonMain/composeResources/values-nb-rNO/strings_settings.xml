@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Et innlegg du drar tilbake, dreier rundt fingeren din og svinger med farten din.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Et innlegg du drar tilbake, dreier rundt pekeren og svinger med farten din.</string>
     <string name="settings_accounts_empty">Legg til en konto for å laste For deg.</string>
-    <string name="settings_accounts_description">Slå av reservekontoer du bare beholder for høyere grenser. For deg slår sammen tidslinjene fra kontoer som er på; Følger bruker fortsatt lokale abonnementer, men hopper over avslåtte kontoer ved henting. Kommentarer og profiler kan fortsatt bruke hvilken som helst konto om nødvendig.</string>
+    <string name="settings_accounts_description">Slå av kontoer du ikke vil se i For deg eller Følger. Avslåtte kontoer forblir skjult i strømmene dine, men bidrar fortsatt fullt med alle forespørslene sine og kvoten sin for hastighetsgrenser.</string>
     <string name="settings_account_delete_confirm">Vil du logge av @%1$s? XTA glemmer økten på denne enheten, og det kan ikke angres.</string>
     <string name="settings_delete">Slett</string>
     <string name="settings_unknown_username">Ukjent brukernavn</string>

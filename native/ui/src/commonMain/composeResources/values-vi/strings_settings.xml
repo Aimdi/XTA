@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Bài viết bạn kéo lại sẽ xoay quanh ngón tay và đung đưa theo tốc độ của bạn.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Bài viết bạn kéo lại sẽ xoay quanh con trỏ và đung đưa theo tốc độ của bạn.</string>
     <string name="settings_accounts_empty">Thêm tài khoản để tải Dành cho bạn.</string>
-    <string name="settings_accounts_description">Tắt các tài khoản dự phòng bạn chỉ giữ vì giới hạn tốc độ. Dành cho bạn gộp dòng thời gian trang chủ từ các tài khoản còn bật; Đang theo dõi vẫn dùng đăng ký cục bộ nhưng bỏ qua tài khoản đã tắt khi tải. Bình luận và hồ sơ vẫn có thể dùng bất kỳ tài khoản nào nếu cần.</string>
+    <string name="settings_accounts_description">Tắt các tài khoản bạn không muốn thấy trong Dành cho bạn hoặc Đang theo dõi. Tài khoản đã tắt sẽ bị ẩn khỏi bảng tin của bạn, nhưng vẫn đóng góp đầy đủ mọi yêu cầu và hạn mức giới hạn tốc độ của chúng.</string>
     <string name="settings_account_delete_confirm">Đăng xuất @%1$s? XTA sẽ quên phiên đăng nhập trên thiết bị này và bạn không thể hoàn tác.</string>
     <string name="settings_delete">Xóa</string>
     <string name="settings_unknown_username">Tên người dùng không xác định</string>

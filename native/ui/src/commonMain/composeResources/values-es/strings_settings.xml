@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">La publicación que arrastras gira alrededor de tu dedo y se balancea según tu velocidad.</string>
     <string name="settings_swipe_back_tilt_description_desktop">La publicación que arrastras gira alrededor del puntero y se balancea según tu velocidad.</string>
     <string name="settings_accounts_empty">Añade una cuenta para cargar Para ti.</string>
-    <string name="settings_accounts_description">Desactiva las cuentas de reserva que solo guardas por los límites de tasa. Para ti fusiona las cronologías de las cuentas activas; Siguiendo sigue usando tus suscripciones locales, pero omite las cuentas desactivadas al cargar. Comentarios y perfiles aún pueden usar cualquier cuenta si hace falta.</string>
+    <string name="settings_accounts_description">Desactiva las cuentas que no quieras ver en Para ti o Siguiendo. Las cuentas desactivadas siguen ocultas en tus feeds, pero aportan todas sus solicitudes y toda su cuota de límite de tasa.</string>
     <string name="settings_account_delete_confirm">¿Cerrar la sesión de @%1$s? XTA olvidará su sesión en este dispositivo y no podrás deshacerlo.</string>
     <string name="settings_delete">Eliminar</string>
     <string name="settings_unknown_username">Nombre de usuario desconocido</string>

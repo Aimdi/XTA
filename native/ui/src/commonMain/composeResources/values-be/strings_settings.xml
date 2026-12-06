@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Пост, які вы цягнеце назад, паварочваецца вакол пальца і гойдаецца ад хуткасці руху.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Пост, які вы цягнеце назад, паварочваецца вакол курсора і гойдаецца ад хуткасці руху.</string>
     <string name="settings_accounts_empty">Дадайце акаўнт, каб загрузіць «Для вас».</string>
-    <string name="settings_accounts_description">Адключайце запасныя акаўнты, якія трымаеце толькі дзеля лімітаў. «Для вас» аб’ядноўвае стужкі ўключаных акаўнтаў; «Чытаю» далей выкарыстоўвае лакальныя падпіскі, але пры загрузцы прапускае адключаныя. Каментары і профілі пры патрэбе могуць выкарыстаць любы акаўнт.</string>
+    <string name="settings_accounts_description">Адключайце акаўнты, якіх не хочаце бачыць у «Для вас» ці «Чытаю». Адключаныя акаўнты застаюцца схаванымі ў стужках, але па-ранейшаму цалкам выкарыстоўваюцца для запытаў і дадаюць свае ліміты.</string>
     <string name="settings_account_delete_confirm">Выйсці з @%1$s? XTA забудзе гэты сеанс на прыладзе, і адрабіць гэта будзе немагчыма.</string>
     <string name="settings_delete">Выдаліць</string>
     <string name="settings_unknown_username">Невядомае імя карыстальніка</string>

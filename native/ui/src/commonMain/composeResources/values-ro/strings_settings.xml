@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Postarea pe care o tragi înapoi se rotește în jurul degetului și se leagănă după viteza ta.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Postarea pe care o tragi înapoi se rotește în jurul cursorului și se leagănă după viteza ta.</string>
     <string name="settings_accounts_empty">Adaugă un cont pentru a încărca Pentru tine.</string>
-    <string name="settings_accounts_description">Dezactivează conturile de rezervă ținute doar pentru limite. Pentru tine îmbină cronologiile conturilor lăsate pe pornit; Urmărești tot folosește abonamentele locale, dar sare peste conturile oprite la încărcare. Comentariile și profilurile pot folosi orice cont dacă e nevoie.</string>
+    <string name="settings_accounts_description">Dezactivează conturile pe care nu vrei să le vezi în Pentru dvs. sau Urmăresc. Conturile dezactivate rămân ascunse din fluxurile tale, dar contribuie în continuare cu toate cererile lor și cu întreaga cotă din limita de rată.</string>
     <string name="settings_account_delete_confirm">Deconectezi contul @%1$s? XTA va uita sesiunea de pe acest dispozitiv, iar acțiunea nu poate fi anulată.</string>
     <string name="settings_delete">Ștergeți</string>
     <string name="settings_unknown_username">Nume de utilizator necunoscut</string>

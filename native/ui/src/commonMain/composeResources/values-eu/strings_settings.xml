@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Atzera arrastatzen duzun argitalpenak zure hatzaren inguruan biratzen du eta abiaduraren arabera kulunkatzen da.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Atzera arrastatzen duzun argitalpenak erakuslearen inguruan biratzen du eta abiaduraren arabera kulunkatzen da.</string>
     <string name="settings_accounts_empty">Gehitu kontu bat Zuretzat kargatzeko.</string>
-    <string name="settings_accounts_description">Itzali tasa-mugetarako bakarrik gordetzen dituzun erreserba-kontuak. Zuretzat piztuta dauden kontuen hasierako kronologiak biltzen ditu; Jarraitzen tokiko harpidetzak erabiltzen jarraitzen du, baina itzalitakoak saltatzen ditu eskuratzean. Iruzkinek eta profilek edozein kontu erabil dezakete behar izanez gero.</string>
+    <string name="settings_accounts_description">Itzali Zuretzat edo Jarraitzen ataletan ikusi nahi ez dituzun kontuak. Itzalitako kontuak jarioetan ezkutatuta geratzen dira, baina eskaeretarako erabiltzen jarraitzen dira, beren tasa-mugen kuota osoarekin.</string>
     <string name="settings_account_delete_confirm">@%1$s kontuko saioa itxi nahi duzu? XTAk gailu honetako saioa ahaztuko du, eta ezingo da desegin.</string>
     <string name="settings_delete">Ezabatu</string>
     <string name="settings_unknown_username">Ezezaguna erabiltzaile-izena</string>

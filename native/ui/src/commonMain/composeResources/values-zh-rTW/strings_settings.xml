@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">拖回的貼文會繞著手指轉動，並隨你的速度擺動。</string>
     <string name="settings_swipe_back_tilt_description_desktop">拖回的貼文會繞著指標轉動，並隨你的速度擺動。</string>
     <string name="settings_accounts_empty">請新增帳號以載入「為你推薦」。</string>
-    <string name="settings_accounts_description">關閉只為提高速率限制而保留的備用帳號。「為你推薦」合併仍開啟帳號的首頁時間軸；「正在追蹤」仍使用本機訂閱，但抓取時會略過已關閉的帳號。留言與個人資料在需要時仍可使用任何帳號。</string>
+    <string name="settings_accounts_description">關閉你不想在「為您推薦」或「追蹤中」看到的帳號。已關閉的帳號會在動態中隱藏，但仍會照常分擔所有請求，並貢獻其全部速率限制額度。</string>
     <string name="settings_account_delete_confirm">要登出 @%1$s 嗎？XTA 將忘記該帳號在此裝置上的工作階段，且無法復原。</string>
     <string name="settings_delete">刪除</string>
     <string name="settings_unknown_username">未知的使用者名稱</string>

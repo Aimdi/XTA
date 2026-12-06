@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Geri sürüklediğiniz gönderi parmağınızın etrafında döner ve hızınıza göre sallanır.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Geri sürüklediğiniz gönderi işaretçinin etrafında döner ve hızınıza göre sallanır.</string>
     <string name="settings_accounts_empty">Sana özel’i yüklemek için bir hesap ekleyin.</string>
-    <string name="settings_accounts_description">Yalnızca hız limitleri için tuttuğunuz yedek hesapları kapatın. Sana özel, açık hesapların ana sayfa akışlarını birleştirir; Takip edilenler yerel aboneliklerinizi kullanmaya devam eder ancak kapalı hesapları çekerken atlar. Yorumlar ve profiller gerekirse hâlâ herhangi bir hesabı kullanabilir.</string>
+    <string name="settings_accounts_description">Senin için'de veya Takip edilenler'de görmek istemediğiniz hesapları kapatın. Kapatılan hesaplar akışlarınızda gizli kalır, ancak tüm istekleri ve hız limiti kotalarıyla katkı sağlamaya devam eder.</string>
     <string name="settings_account_delete_confirm">@%1$s hesabından çıkış yapılsın mı? XTA bu cihazdaki oturumu unutacak ve bu işlem geri alınamaz.</string>
     <string name="settings_delete">Sil</string>
     <string name="settings_unknown_username">Bilinmeyen kullanıcı adı</string>

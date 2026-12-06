@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Pos yang Anda seret kembali berputar di sekitar jari Anda dan berayun sesuai kecepatan Anda.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Pos yang Anda seret kembali berputar di sekitar penunjuk dan berayun sesuai kecepatan Anda.</string>
     <string name="settings_accounts_empty">Tambahkan akun untuk memuat Untuk Anda.</string>
-    <string name="settings_accounts_description">Matikan akun cadangan yang hanya Anda simpan untuk batas laju. Untuk Anda menggabungkan linimasa beranda dari akun yang tetap aktif; Mengikuti tetap memakai langganan lokal tetapi melewati akun yang dimatikan saat mengambil. Komentar dan profil masih bisa memakai akun mana pun jika perlu.</string>
+    <string name="settings_accounts_description">Matikan akun yang tidak ingin Anda lihat di Untuk Anda atau Mengikuti. Akun yang dimatikan tetap tersembunyi dari umpan Anda, tetapi masih menyumbang semua permintaan dan seluruh kuota batas lajunya.</string>
     <string name="settings_account_delete_confirm">Keluar dari @%1$s? XTA akan melupakan sesinya di perangkat ini, dan tindakan ini tidak dapat dibatalkan.</string>
     <string name="settings_delete">Hapus</string>
     <string name="settings_unknown_username">Nama pengguna tidak dikenal</string>

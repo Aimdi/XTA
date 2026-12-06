@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Příspěvek, který táhnete zpět, se otáčí kolem prstu a kývá se podle rychlosti.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Příspěvek, který táhnete zpět, se otáčí kolem ukazatele myši a kývá se podle rychlosti.</string>
     <string name="settings_accounts_empty">Přidejte účet pro načtení Pro vás.</string>
-    <string name="settings_accounts_description">Vypněte náhradní účty, které držíte jen kvůli limitům. Pro vás sloučí časové osy zapnutých účtů; Sleduji dál používá místní odběry, ale při načítání přeskočí vypnuté. Komentáře a profily můžou v případě potřeby použít kterýkoli účet.</string>
+    <string name="settings_accounts_description">Vypněte účty, které nechcete vidět v Pro tebe ani ve Sledování. Vypnuté účty zůstanou ve vašich feedech skryté, ale dál plně přispívají všemi svými požadavky i kvótou limitů.</string>
     <string name="settings_account_delete_confirm">Odhlásit účet @%1$s? XTA na tomto zařízení zapomene jeho relaci a tuto akci nelze vrátit zpět.</string>
     <string name="settings_delete">Odstranit</string>
     <string name="settings_unknown_username">Neznámé uživatelské jméno</string>

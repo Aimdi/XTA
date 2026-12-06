@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">拖回的帖子会绕着手指转动，并随你的速度摆动。</string>
     <string name="settings_swipe_back_tilt_description_desktop">拖回的帖子会绕着指针转动，并随你的速度摆动。</string>
     <string name="settings_accounts_empty">添加账号以加载“推荐”。</string>
-    <string name="settings_accounts_description">关掉只为提高速率限制而保留的备用账号。“推荐”合并仍开启账号的主页时间线；“正在关注”仍用本地订阅，但抓取时会跳过已关闭的账号。评论和资料页在需要时仍可用任意账号。</string>
+    <string name="settings_accounts_description">关掉你不想在“为你”或“正在关注”中看到的账号。关掉的账号会在信息流中隐藏，但仍会照常承担全部请求，并贡献其全部速率限制额度。</string>
     <string name="settings_account_delete_confirm">要退出 @%1$s 吗？XTA 将忘记该账号在本设备上的会话，且无法撤销。</string>
     <string name="settings_delete">删除</string>
     <string name="settings_unknown_username">未知用户名</string>

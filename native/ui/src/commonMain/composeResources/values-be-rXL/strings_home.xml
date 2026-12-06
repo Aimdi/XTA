@@ -50,7 +50,7 @@
 
     <string name="home_feed_accounts">Akaŭnty hałoŭnaj stužki</string>
     <string name="home_filter_accounts">Akaunty</string>
-    <string name="home_filter_accounts_explained">Adkliučajcie zapasnyja akaŭnty, jakija trymajecie tolki dziela limitaŭ. «Dla vas» abjadnoŭvaje stužki ŭklučanych akaŭntaŭ; «Čytaju» dalej vykarystoŭvaje lakalnyja padpiski, ale pry zahruzcy prapuskaje adklučanyja. Kamentary i profili pry patrebie mohuć vykarystać luby akaŭnt.</string>
+    <string name="home_filter_accounts_explained">Adkliučajcie akaŭnty, jakich nie chočacie bačyć u «Dla vas» ci «Čytaju». Adklučanyja akaŭnty zastajucca schavanymi ŭ stužkach, ale pa-raniejšamu całkam vykarystoŭvajucca dla zapytaŭ i dadajuć svaje limity.</string>
     <string name="home_filter_groups_explained">Vyklučycie hrupu, kab schavać jaje ŭdzielnikaŭ z «Čytaju». Układka hrupy zastajecca. Ich dopisy taksama znikajuć z «Dla vas».</string>
     <string name="home_filter_only_hint">Doŭha nacisnicie na punkt, kab pakinuć uklučanym tolki jaho.</string>
     <string name="home_filter_only_hint_desktop">Nacisnicie na punkt pravaj knopkaj myšy, kab pakinuć uklučanym tolki jaho.</string>

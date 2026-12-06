@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">A publicação que você arrasta de volta gira em torno do seu dedo e balança conforme a sua velocidade.</string>
     <string name="settings_swipe_back_tilt_description_desktop">A publicação que você arrasta de volta gira em torno do ponteiro e balança conforme a sua velocidade.</string>
     <string name="settings_accounts_empty">Adicione uma conta para carregar Para você.</string>
-    <string name="settings_accounts_description">Desative contas extras que você só mantém por limites de taxa. Para você mescla as timelines das contas ligadas; Seguindo ainda usa suas assinaturas locais, mas pula contas desligadas ao buscar. Comentários e perfis ainda podem usar qualquer conta se precisar.</string>
+    <string name="settings_accounts_description">Desative as contas que você não quer ver em Para você ou Seguindo. As contas desativadas ficam ocultas nos seus feeds, mas continuam contribuindo com todas as suas requisições e toda a sua cota de limite de taxa.</string>
     <string name="settings_account_delete_confirm">Sair da conta @%1$s? O XTA vai esquecer a sessão neste dispositivo, e não dá para desfazer.</string>
     <string name="settings_delete">Excluir</string>
     <string name="settings_unknown_username">Nome de usuário desconhecido</string>

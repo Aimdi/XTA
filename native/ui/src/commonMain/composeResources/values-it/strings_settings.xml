@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Il post che trascini indietro ruota attorno al dito e oscilla secondo la tua velocità.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Il post che trascini indietro ruota attorno al puntatore e oscilla secondo la tua velocità.</string>
     <string name="settings_accounts_empty">Aggiungi un account per caricare Per te.</string>
-    <string name="settings_accounts_description">Disattiva gli account di riserva tenuti solo per i limiti di frequenza. Per te unisce le timeline degli account lasciati attivi; Following usa ancora i tuoi abbonamenti locali ma salta gli account disattivati in fase di recupero. Commenti e profili possono ancora usare qualsiasi account se serve.</string>
+    <string name="settings_accounts_description">Disattiva gli account che non vuoi vedere in Per te o Seguiti. Gli account disattivati restano nascosti dai tuoi feed, ma continuano a contribuire con tutte le loro richieste e l’intera quota dei limiti di frequenza.</string>
     <string name="settings_account_delete_confirm">Vuoi disconnettere @%1$s? XTA dimenticherà la sua sessione su questo dispositivo e l'operazione non è reversibile.</string>
     <string name="settings_delete">Elimina</string>
     <string name="settings_unknown_username">Nome utente sconosciuto</string>

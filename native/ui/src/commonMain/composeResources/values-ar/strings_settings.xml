@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">المنشور الذي تسحبه للرجوع يدور حول إصبعك ويتمايل مع سرعتك.</string>
     <string name="settings_swipe_back_tilt_description_desktop">المنشور الذي تسحبه للرجوع يدور حول المؤشر ويتمايل مع سرعتك.</string>
     <string name="settings_accounts_empty">أضف حساباً لتحميل «لك».</string>
-    <string name="settings_accounts_description">عطّل الحسابات الاحتياطية التي تبقيها فقط لحدود المعدّل. «لك» يدمج الجداول الزمنية للحسابات المفعّلة؛ «المتابَعون» ما زال يستخدم اشتراكاتك المحلية لكنه يتجاوز الحسابات المعطّلة عند الجلب. يمكن للتعليقات والملفات الشخصية استخدام أي حساب عند الحاجة.</string>
+    <string name="settings_accounts_description">عطّل الحسابات التي لا تريد رؤيتها في «لك» أو «المتابَعون». تبقى الحسابات المعطّلة مخفية من خلاصاتك، لكنها تواصل الإسهام بكل طلباتها وحصتها من حدود المعدّل.</string>
     <string name="settings_account_delete_confirm">تسجيل الخروج من @%1$s؟ سينسى XTA جلسته على هذا الجهاز، ولا يمكن التراجع عن ذلك.</string>
     <string name="settings_delete">حذف</string>
     <string name="settings_unknown_username">اسم مستخدم غير معروف</string>

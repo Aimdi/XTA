@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">La publicació que arrossegues gira al voltant del dit i es gronxa segons la velocitat.</string>
     <string name="settings_swipe_back_tilt_description_desktop">La publicació que arrossegues gira al voltant del punter i es gronxa segons la velocitat.</string>
     <string name="settings_accounts_empty">Afegeix un compte per carregar Per a tu.</string>
-    <string name="settings_accounts_description">Desactiva els comptes de reserva que només guardes pels límits. Per a tu fusiona les cronologies dels comptes actius; Seguint continua usant les teves subscripcions locals, però omet els desactivats en carregar. Comentaris i perfils encara poden usar qualsevol compte si cal.</string>
+    <string name="settings_accounts_description">Desactiva els comptes que no vulguis veure a Per a tu o Seguint. Els comptes desactivats queden amagats dels canals, però continuen aportant totes les seves peticions i tota la seva quota de límits.</string>
     <string name="settings_account_delete_confirm">Vols tancar la sessió de @%1$s? El XTA n'oblidarà la sessió en aquest dispositiu i no ho podràs desfer.</string>
     <string name="settings_delete">Eliminar</string>
     <string name="settings_unknown_username">Nom d'usuari desconegut</string>

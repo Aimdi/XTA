@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">ドラッグして戻す投稿が指を中心に回転し、動かす速さに合わせて揺れます。</string>
     <string name="settings_swipe_back_tilt_description_desktop">ドラッグして戻す投稿がポインターを中心に回転し、動かす速さに合わせて揺れます。</string>
     <string name="settings_accounts_empty">おすすめを表示するにはアカウントを追加してください。</string>
-    <string name="settings_accounts_description">レート制限のためだけに残している予備アカウントをオフにします。おすすめはオンのアカウントのホームタイムラインをまとめます。フォロー中はローカルの購読を使いますが、オフにしたアカウントでは取得しません。コメントやプロフィールは必要ならどのアカウントでも使えます。</string>
+    <string name="settings_accounts_description">「おすすめ」や「フォロー中」に表示したくないアカウントをオフにします。オフにしたアカウントはフィードには表示されませんが、リクエストとレート制限の枠はこれまでどおりすべて使われます。</string>
     <string name="settings_account_delete_confirm">@%1$s からサインアウトしますか？この端末に残っているセッションは削除され、元に戻すことはできません。</string>
     <string name="settings_delete">削除</string>
     <string name="settings_unknown_username">不明なユーザー名</string>

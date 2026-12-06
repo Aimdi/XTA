@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Afiŝo, kiun vi trenas reen, turniĝas ĉirkaŭ via fingro kaj balanciĝas laŭ via rapido.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Afiŝo, kiun vi trenas reen, turniĝas ĉirkaŭ la musmontrilo kaj balanciĝas laŭ via rapido.</string>
     <string name="settings_accounts_empty">Aldonu konton por ŝargi Por vi.</string>
-    <string name="settings_accounts_description">Malŝaltu rezervajn kontojn, kiujn vi tenas nur pro limoj. Por vi kunfandas hejmajn templiniojn de ŝaltitaj kontoj; Sekvataj ankoraŭ uzas viajn lokajn abonojn, sed preterpasas malŝaltitajn kontojn dum lego. Komentoj kaj profiloj ankoraŭ povas uzi iun ajn konton se necese.</string>
+    <string name="settings_accounts_description">Malŝaltu kontojn, kiujn vi ne volas vidi en Por vi aŭ Abonoj. Malŝaltitaj kontoj restas kaŝitaj en viaj fluoj, sed daŭre kontribuas ĉiujn siajn petojn kaj sian tutan kvoton de limoj.</string>
     <string name="settings_account_delete_confirm">Ĉu elsaluti el @%1$s? XTA forgesos ĝian seancon en ĉi tiu aparato, kaj tion oni ne povas malfari.</string>
     <string name="settings_delete">Forigi</string>
     <string name="settings_unknown_username">Nekonata uzantnomo</string>

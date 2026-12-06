@@ -48,7 +48,7 @@
 
     <string name="home_feed_accounts">Avakuva kontod</string>
     <string name="home_filter_accounts">Kontod</string>
-    <string name="home_filter_accounts_explained">Lülita välja varukontod, mida hoiad vaid limiitide pärast. Sinu jaoks ühendab sisselülitatud kontode avalehe ajajooned; Jälgin kasutab endiselt kohalikke tellimusi, kuid jätab väljalülitatud kontod laadimisel vahele. Kommentaarid ja profiilid võivad vajadusel kasutada ükskõik millist kontot.</string>
+    <string name="home_filter_accounts_explained">Lülita välja kontod, mida sa ei taha näha voogudes Sinu jaoks ja Jälgin. Väljalülitatud kontod on voogudes peidetud, kuid kõik nende päringud ja kogu limiidikvoot on endiselt kasutusel.</string>
     <string name="home_filter_groups_explained">Lülita grupp välja, et peita selle liikmed voost Jälgin. Grupi vahekaart jääb. Nende postitused kaovad ka voost Sinu jaoks.</string>
     <string name="home_filter_only_hint">Vajuta pikalt, et jätta sisse ainult see.</string>
     <string name="home_filter_only_hint_desktop">Tee paremklõps, et jätta sisse ainult see.</string>
