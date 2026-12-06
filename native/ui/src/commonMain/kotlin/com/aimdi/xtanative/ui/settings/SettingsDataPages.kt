@@ -168,8 +168,9 @@ internal fun ImportPreviewDialog(document: BackupDocument, onDismiss: () -> Unit
                     )
                 }
                 counts.forEach { (category, count) ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Text(categoryLabel(category), modifier = Modifier.weight(1f))
+                    // The label only as wide as its words: one that reads the other way (Threads in Arabic) still starts the row.
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(categoryLabel(category), modifier = Modifier.weight(1f, fill = false))
                         Text(count.toString())
                     }
                 }

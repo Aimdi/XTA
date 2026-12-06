@@ -312,7 +312,8 @@ private fun TileName(tile: GroupTile) {
             Icon(GroupIcons.VisibilityOffOutlined, contentDescription = null, tint = meta, modifier = Modifier.size(13.dp))
             Spacer(Modifier.width(4.dp))
         }
-        TipText(tile.group.name, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        // Only as wide as the name, so a name that reads the other way (a Latin one in Arabic) still starts under the cover.
+        TipText(tile.group.name, maxLines = 1, overflow = TextOverflow.Ellipsis, fontSize = 16.sp, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false))
     }
 }
 
