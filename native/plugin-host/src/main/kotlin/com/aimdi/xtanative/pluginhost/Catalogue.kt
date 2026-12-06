@@ -137,18 +137,26 @@ data class PluginCatalogue(
         fun parse(text: String): PluginCatalogue? {
             val root = J.parse(text)
             if (root["plugins"].raw !is JsonArray) return null
-            val apiVersion = root["apiVersion"].int
-            val entries = root["plugins"].list.mapNotNull { entryOf(it, apiVersion ?: 1) }.distinctBy { it.id }
-            return PluginCatalogue(apiVersion, entries)
+            val documentApi = apiOf(root["apiVersion"], fallback = 1)
+            val entries = root["plugins"].list.mapNotNull { entryOf(it, documentApi) }.distinctBy { it.id }
+            return PluginCatalogue(root["apiVersion"].int, entries)
         }
 
-        private fun entryOf(json: J, documentApi: Int): CatalogueEntry? {
+        /**
+         * The plugin API [given] names, or [fallback] when it names none.
+         * One given that is no whole number an `Int` holds (`"x"`, `18.5`,
+         * 4294967298) is null: what it was built for is unknown, so it is
+         * never taken for another API, the document's or the first.
+         */
+        private fun apiOf(given: J, fallback: Int?): Int? = if (given.exists) given.int else fallback
+
+        private fun entryOf(json: J, documentApi: Int?): CatalogueEntry? {
             val id = json["id"].string?.takeIf(PluginNames::isId) ?: return null
             val version = json["version"].string?.takeIf(PluginNames::isVersion) ?: return null
             return CatalogueEntry(
                 id = id,
                 version = version,
-                apiVersion = json["apiVersion"].int ?: documentApi,
+                apiVersion = apiOf(json["apiVersion"], fallback = documentApi) ?: return null,
                 // As XTA reads it: only `false` itself holds an entry back.
                 available = json["available"].boolean != false,
                 isPrivate = json["private"].boolean == true,

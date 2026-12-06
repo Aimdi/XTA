@@ -116,4 +116,19 @@ class CatalogueTest {
         assertEquals("Hacker News", plain.name.resolve(Locale.JAPANESE))
         assertNull(plain.description.resolve(Locale.ENGLISH), "a blank text is no text")
     }
+
+    @Test
+    fun anApiVersionThatIsNoWholeNumberAnIntHoldsMakesTheEntryNoneRatherThanOneForAnotherApi() {
+        val unreadable = listOf("4294967298", "\"4294967298\"", "2147483648", "18.5", "\"18.0\"", "\"x\"", "true", "{}", "[]", "\"\"")
+        unreadable.forEach { api ->
+            val own = PluginCatalogue.parse("""{"apiVersion": 18, "plugins": [{"id": "a", "version": "1", "apiVersion": $api}]}""")
+            assertEquals(emptyList(), own?.entries, "an entry for API $api is not one for the document's")
+            val document = PluginCatalogue.parse("""{"apiVersion": $api, "plugins": [{"id": "a", "version": "1"}, {"id": "b", "version": "1", "apiVersion": 18}]}""")
+            assertEquals(listOf("b" to 18), document?.entries?.map { it.id to it.apiVersion }, "a document for API $api lends none")
+        }
+        listOf("18" to 18, "\"18\"" to 18, "1e1" to 10, "null" to 18).forEach { (api, read) ->
+            val entry = PluginCatalogue.parse("""{"apiVersion": 18, "plugins": [{"id": "a", "version": "1", "apiVersion": $api}]}""")?.entries?.single()
+            assertEquals(read, entry?.apiVersion, api)
+        }
+    }
 }
