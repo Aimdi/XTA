@@ -155,6 +155,37 @@ class BooruClientTest {
     }
 
     @Test
+    fun anErrorObjectSentWith200IsABadResponseNotAPageWithoutPosts() = runBlocking {
+        val sites = listOf(
+            BooruSettings(maxRating = EXPLICIT),
+            BooruSettings(MOEBOORU, "https://yande.re", maxRating = EXPLICIT),
+            BooruSettings(GELBOORU_V2, "https://gelbooru.com", maxRating = EXPLICIT),
+            BooruSettings(E621, "https://e621.net", maxRating = EXPLICIT),
+        )
+        sites.forEach { settings ->
+            val client = client(FakeBooru { ok(Fixtures.text("danbooru_error.json")) }, settings)
+            listOf(suspend { client.latest() }, suspend { client.popular(BooruPopularQuery.today()) }).forEach { read ->
+                val failure = refusalOf(read)
+                assertEquals(BAD_RESPONSE, BooruErrorKind.of(failure), settings.site.host)
+                assertEquals(200, failure.code)
+            }
+        }
+    }
+
+    @Test
+    fun anEmptyPostListInItsOwnShapeIsStillAnEmptyPage() = runBlocking {
+        val answers = listOf(
+            BooruSettings(maxRating = EXPLICIT) to "[]",
+            BooruSettings(GELBOORU_V2, "https://gelbooru.com", maxRating = EXPLICIT) to """{"@attributes":{"limit":40,"offset":0,"count":0}}""",
+            BooruSettings(GELBOORU_V2, "https://gelbooru.com", maxRating = EXPLICIT) to """{"@attributes":{"count":0},"post":[]}""",
+            BooruSettings(E621, "https://e621.net", maxRating = EXPLICIT) to """{"posts":[]}""",
+        )
+        answers.forEach { (settings, body) ->
+            assertTrue(client(FakeBooru { ok(body) }, settings).latest().posts.isEmpty(), body)
+        }
+    }
+
+    @Test
     fun aPageKeepsThePostsTheMutedTagsHidButNeverOneOverTheCap() = runBlocking {
         val http = FakeBooru { rows(danbooruRow(1, "solo"), danbooruRow(2, "smile"), danbooruRow(3, "solo", "e")) }
         val page = client(http, BooruSettings(maxRating = GENERAL, muted = setOf("Solo"))).latest()

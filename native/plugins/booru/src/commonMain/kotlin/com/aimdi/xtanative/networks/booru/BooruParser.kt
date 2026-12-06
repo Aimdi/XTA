@@ -68,6 +68,17 @@ object BooruParser {
         return list.list.mapNotNull { if (engine == BooruEngine.E621) e621Post(it, host) else post(it, engine, host) }
     }
 
+    /**
+     * Whether [root] is a post list as [engine] sends one, empty or not: a list, gelbooru.com's
+     * `post` list or the `@attributes` it sends alone when nothing matched, e621's `posts`. A
+     * booru's error object (`{"success": false, …}`) or another answer is none.
+     */
+    fun isPostList(root: J, engine: BooruEngine): Boolean = root.raw is JsonArray || when (engine) {
+        BooruEngine.GELBOORU_V2 -> root["post"].raw is JsonArray || root["@attributes"].raw is JsonObject
+        BooruEngine.E621 -> root["posts"].raw is JsonArray
+        BooruEngine.DANBOORU, BooruEngine.MOEBOORU -> false
+    }
+
     /** Tag rows with their kinds and counts, from JSON or from a Gelbooru fork's XML. */
     fun tagSuggestions(reply: BooruTagReply, engine: BooruEngine): List<BooruTagSuggestion> = when (reply) {
         is BooruTagReply.Xml -> xmlTags(reply.text, engine)
