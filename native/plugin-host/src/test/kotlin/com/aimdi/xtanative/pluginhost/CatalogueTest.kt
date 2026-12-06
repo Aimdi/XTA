@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.pluginhost
 
+import com.aimdi.xtanative.core.json.J
 import java.util.Locale
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -130,5 +131,13 @@ class CatalogueTest {
             val entry = PluginCatalogue.parse("""{"apiVersion": 18, "plugins": [{"id": "a", "version": "1", "apiVersion": $api}]}""")?.entries?.single()
             assertEquals(read, entry?.apiVersion, api)
         }
+    }
+
+    @Test
+    fun aFileHeavierThanAnyPluginIsNoFileToDownload() {
+        val of = { size: Long -> PluginArtifact.from(J.parse("""{"url": "https://example.org/a.jar", "sha256": "$sha", "size": $size}""")) }
+        assertEquals(PluginArtifact.MAX_SIZE, of(PluginArtifact.MAX_SIZE)?.size)
+        assertNull(of(PluginArtifact.MAX_SIZE + 1), "the download would read that much before the SHA-256 could refuse it")
+        assertNull(of(Long.MAX_VALUE))
     }
 }

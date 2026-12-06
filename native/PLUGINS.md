@@ -749,7 +749,8 @@ and publishes them with `plugins.json` (the catalogue, made by
 ```
 
 Installing checks the size and SHA-256 from the catalogue, then the
-signature; a plugin that fails either is deleted, never loaded. On Android the
+signature (a file the catalogue says weighs over 64 MB is none, so a broken
+catalogue cannot fill the disk before the checks refuse it); a plugin that fails either is deleted, never loaded. On Android the
 file is made read-only before loading (Android 14 requires it). On the
 desktop, whose plugin folder other programs can write, each load checks the
 signature again, and that the file's own `xta-plugin.json` names the id,
