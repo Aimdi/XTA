@@ -13,6 +13,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -38,16 +40,15 @@ import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.data.inFirstKinds
 import com.aimdi.xtanative.networks.NetworkFailure
 import com.aimdi.xtanative.networks.Page
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Warning
 import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.STATE_MARK
-import com.aimdi.xtanative.ui.common.StateActions
-import com.aimdi.xtanative.ui.common.StateFrame
-import com.aimdi.xtanative.ui.common.StateTitle
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.ReadFailureSheet
 import com.aimdi.xtanative.ui.common.ReadSource
+import com.aimdi.xtanative.ui.common.STATE_MARK
+import com.aimdi.xtanative.ui.common.StateActions
+import com.aimdi.xtanative.ui.common.StateBody
+import com.aimdi.xtanative.ui.common.StateFrame
+import com.aimdi.xtanative.ui.common.StateTitle
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.plugin_problem_no_account
@@ -85,9 +86,13 @@ fun problemOf(error: Throwable): Problem = when (error) {
 
 /** [problem] in plain words, naming [network] ("Bluesky"); a rate limit with a known end says when to try again. */
 @Composable
-fun networkProblemText(problem: Problem, network: String): String = when (problem) {
-    is Problem.RateLimitedUntil -> networkRateLimitText(network, problem.resetsAt)
-    else -> firstKindsText(problem.inFirstKinds, network)
+fun networkProblemText(problem: Problem, network: String): String = networkProblemLines(problem, network).text
+
+/** [problem] as [networkProblemText] says it, the rate limit's wait apart from what heads it. */
+@Composable
+private fun networkProblemLines(problem: Problem, network: String): ProblemLines = when (problem) {
+    is Problem.RateLimitedUntil -> networkRateLimitLines(network, problem.resetsAt)
+    else -> ProblemLines(firstKindsText(problem.inFirstKinds, network))
 }
 
 /** [problem] as [networkProblemText] says it, where a rate limit ends at [resetsAt] when the read that failed said so. */
@@ -111,10 +116,12 @@ private fun firstKindsText(first: Problem, network: String): String = when (firs
 fun NetworkProblemView(problem: Problem, network: String, onRetry: () -> Unit, modifier: Modifier = Modifier) {
     // The app's own failed pages' frame and words ([ProblemView]).
     StateFrame(modifier) {
-        val message = networkProblemText(problem, network)
+        val lines = networkProblemLines(problem, network)
         Icon(Icons.Outlined.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(bottom = 8.dp).size(STATE_MARK.dp))
-        StateTitle(message)
-        StateActions { RetryNotice(message, onRetry, problem) }
+        // The title is read out each time it changes: the wait, which moves on each minute, goes under it.
+        StateTitle(lines.title)
+        lines.hint?.let { StateBody(it) }
+        StateActions { RetryNotice(lines.text, onRetry, problem) }
     }
 }
 

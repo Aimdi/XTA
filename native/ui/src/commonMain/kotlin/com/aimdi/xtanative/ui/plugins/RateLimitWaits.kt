@@ -17,6 +17,7 @@ import com.aimdi.xtanative.ui.generated.resources.plugin_problem_retry_minutes
 import java.time.Instant
 import java.time.ZoneId
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -94,12 +95,33 @@ internal fun rateLimitHint(wait: RateLimitWait): String? = when (wait) {
     }
 }
 
+/**
+ * The words a rate limit is headed by for [wait]: "limiting reads" where a
+ * hint under them says when to try again, else "try again in a few
+ * minutes". The same as the minutes pass, so a failed page's title, which a
+ * screen reader reads out each time it changes, is not read out every minute.
+ */
+internal fun rateLimitTitle(wait: RateLimitWait): StringResource = when (wait) {
+    RateLimitWait.Unknown, RateLimitWait.Passed -> Res.string.plugin_problem_rate_limited
+    is RateLimitWait.Minutes, is RateLimitWait.Until -> Res.string.plugin_problem_limiting
+}
+
+/** A failure's words as a failed page shows them: its [title], and when to try again under it ([hint]), which moves on as the minutes pass. */
+internal data class ProblemLines(val title: String, val hint: String? = null) {
+    /** Both, a line each, as a row or a sheet says them. */
+    val text: String get() = hint?.let { "$title\n$it" } ?: title
+}
+
+/** [network]'s rate limit in the shared words, with when to try again where [resetsAt] is still to come. */
+@Composable
+internal fun networkRateLimitLines(network: String, resetsAt: Long?): ProblemLines {
+    val wait = rememberRateLimitWait(resetsAt)
+    return ProblemLines(stringResource(rateLimitTitle(wait), network), rateLimitHint(wait))
+}
+
 /** [network]'s rate limit in the shared words, saying when to try again where [resetsAt] is still to come. */
 @Composable
-internal fun networkRateLimitText(network: String, resetsAt: Long?): String =
-    rateLimitHint(rememberRateLimitWait(resetsAt))
-        ?.let { stringResource(Res.string.plugin_problem_limiting, network) + "\n" + it }
-        ?: stringResource(Res.string.plugin_problem_rate_limited, network)
+internal fun networkRateLimitText(network: String, resetsAt: Long?): String = networkRateLimitLines(network, resetsAt).text
 
 /** A plugin's own words for a rate limit ([message]), with when to try again under them where [resetsAt] is still to come. */
 @Composable

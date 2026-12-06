@@ -3,6 +3,9 @@ package com.aimdi.xtanative.ui.plugins
 import com.aimdi.xtanative.core.x.XRateLimitedException
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.networks.NetworkRequestException
+import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.plugin_problem_limiting
+import com.aimdi.xtanative.ui.generated.resources.plugin_problem_rate_limited
 import java.io.IOException
 import java.time.Instant
 import java.time.ZoneId
@@ -54,6 +57,17 @@ class RateLimitWaitTest {
     fun theWordsMoveOnAtEachWholeMinuteOfTheWait() {
         assertEquals(30_000, RateLimitWait.nextChangeIn(now + 4 * 60_000 + 30_000, now))
         assertEquals(60_000, RateLimitWait.nextChangeIn(now + 4 * 60_000, now))
+    }
+
+    @Test
+    fun aFailedPagesTitleStaysAsTheMinutesPassAndTheWaitGoesUnderIt() {
+        // The title is a polite live region: words that changed each minute were read out each minute.
+        val titles = listOf(RateLimitWait.Minutes(4), RateLimitWait.Minutes(3), RateLimitWait.Until(now + 90 * 60_000, today = true)).map(::rateLimitTitle)
+        assertEquals(listOf(Res.string.plugin_problem_limiting), titles.distinct())
+        assertEquals(Res.string.plugin_problem_rate_limited, rateLimitTitle(RateLimitWait.Unknown))
+        assertEquals(Res.string.plugin_problem_rate_limited, rateLimitTitle(RateLimitWait.Passed))
+        assertEquals("Limiting.\nTry again in 4 minutes.", ProblemLines("Limiting.", "Try again in 4 minutes.").text)
+        assertEquals("Limited.", ProblemLines("Limited.").text)
     }
 
     @Test
