@@ -54,6 +54,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.data.plugins.Destination
+import com.aimdi.xtanative.ui.common.Avatar
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.DeviceProblemView
 import com.aimdi.xtanative.ui.common.FilterKeys
@@ -204,7 +205,7 @@ private fun ElsewhereChips(query: String, open: (LibraryTarget) -> Unit) {
     }
 }
 
-/** A result: its title and what it is; a plugin's account with its face and network, as Subscriptions shows it. */
+/** A result: its title and what it is; an account with its face, and a plugin's with its network, as Subscriptions shows them. */
 @Composable
 private fun ResultRow(result: LibraryDocument, onClick: () -> Unit) {
     val account = (result.target as? LibraryTarget.PluginAccount)?.row
@@ -214,7 +215,11 @@ private fun ResultRow(result: LibraryDocument, onClick: () -> Unit) {
             val line = account?.let { networkName(it) + " · " + subscriptionSubtitle(it) } ?: LibrarySearch.preview(result.text)
             TipText(kindLabel(result.kind) + " · " + line, maxLines = 3, overflow = TextOverflow.Ellipsis)
         },
-        leadingContent = account?.let { row -> { SubscriptionFace(row, 40.dp) } },
+        leadingContent = when {
+            account != null -> { { SubscriptionFace(account, 40.dp) } }
+            result.target is LibraryTarget.Profile -> { { Avatar(result.avatarUrl, 40.dp) } }
+            else -> null
+        },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
         modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
     )

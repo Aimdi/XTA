@@ -36,7 +36,7 @@ class LibrarySearchTest {
     private val note = LocalPost("n1", "Groceries for Łódź", 1, 1)
     private val reply = LocalPost("n2", "and bread", 2, 2, replyTo = "n1")
     private val session = Session(
-        following = listOf(FollowedAccount("1", "maya", "Maya Cook", null, false, true, 0)),
+        following = listOf(FollowedAccount("1", "maya", "Maya Cook", "https://pbs.twimg.com/maya.jpg", false, true, 0)),
         searches = listOf(SavedSearch("kotlin coroutines", 0)),
         groups = listOf(FollowGroup("b", "Recipes", emptyList()), FollowGroup("a", "Cooking", emptyList(), pinned = true)),
     )
@@ -134,6 +134,7 @@ class LibrarySearchTest {
         assertEquals(LibraryTarget.Saved, targets["saved:reddit:r1"], "another network's post is in Saved")
         assertEquals(LibraryTarget.NoteThread("n1"), targets["note:n2"], "a reply opens its thread from the start")
         assertEquals(LibraryTarget.Profile("maya", "1"), targets["account:1"], "an account opens by its id")
+        assertEquals("https://pbs.twimg.com/maya.jpg", documents.single { it.id == "account:1" }.avatarUrl, "an account shows the picture kept with the follow")
         assertEquals(LibraryTarget.Search("kotlin coroutines"), targets["search:kotlin coroutines"])
         assertEquals(LibraryTarget.Group("a"), targets["group:a"])
         assertEquals(LibraryTarget.Article("art"), targets["article:art"])

@@ -48,8 +48,12 @@ sealed interface LibraryTarget {
     data class PluginAccount(val row: SubscriptionRow) : LibraryTarget
 }
 
-/** One of the reader's things: its [title], the rest it is found by ([text]), and where it opens. */
-data class LibraryDocument(val id: String, val title: String, val text: String, val kind: LibraryKind, val target: LibraryTarget) {
+/**
+ * One of the reader's things: its [title], the rest it is found by ([text]),
+ * where it opens, and for an X account followed here, the picture kept with
+ * the follow ([avatarUrl]), as Subscriptions shows it.
+ */
+data class LibraryDocument(val id: String, val title: String, val text: String, val kind: LibraryKind, val target: LibraryTarget, val avatarUrl: String? = null) {
     /** What a search reads, folded once rather than at every key. */
     val folded: String = LibrarySearch.fold("$title $text")
 
@@ -179,7 +183,7 @@ object LibrarySearch {
 
     /** The X accounts followed here, by name and handle, then the searches followed. */
     fun accounts(session: Session): List<LibraryDocument> =
-        session.following.map { LibraryDocument("account:${it.id}", it.name, it.screenName, LibraryKind.ACCOUNT, LibraryTarget.Profile(it.screenName, it.id)) } +
+        session.following.map { LibraryDocument("account:${it.id}", it.name, it.screenName, LibraryKind.ACCOUNT, LibraryTarget.Profile(it.screenName, it.id), it.avatarUrl) } +
             session.searches.map { LibraryDocument("search:${it.query}", it.query, it.query, LibraryKind.ACCOUNT, LibraryTarget.Search(it.query)) }
 
     /**
