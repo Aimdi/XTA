@@ -19,7 +19,6 @@ import androidx.compose.material.icons.automirrored.outlined.ExitToApp
 import androidx.compose.material.icons.outlined.AddCircle
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Done
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
@@ -94,6 +93,7 @@ import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.home_refresh
+import com.aimdi.xtanative.ui.home.HomeIcons
 import com.aimdi.xtanative.ui.importer.rememberBackupChooser
 import com.aimdi.xtanative.ui.importer.takesDroppedBackup
 import com.aimdi.xtanative.ui.media.VideoCaching
@@ -253,8 +253,8 @@ internal fun DataSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
     SettingsPage(title, onBack, snackbar) { padding ->
         SettingsList(padding, view = Modifier.takesDroppedBackup(enabled = offered == null, onDropped = takeBackup)) {
             UnreadableFilesNotice(vm)
-            NavigationRow(stringResource(Res.string.settings_downloads), icon = Icons.Outlined.KeyboardArrowDown) { onOpen(SettingsRoutes.DOWNLOADS) }
-            NavigationRow(stringResource(Res.string.settings_offline), icon = Icons.Outlined.Done) { onOpen(SettingsRoutes.OFFLINE) }
+            NavigationRow(stringResource(Res.string.settings_downloads), icon = HomeIcons.DownloadOutlined) { onOpen(SettingsRoutes.DOWNLOADS) }
+            NavigationRow(stringResource(Res.string.settings_offline), icon = SettingsIcons.OfflinePinOutlined) { onOpen(SettingsRoutes.OFFLINE) }
             ImageCacheRow()
             VideoCacheRow()
             NavigationRow(stringResource(Res.string.settings_import), stringResource(if (isDesktop) Res.string.settings_import_description_desktop else Res.string.settings_import_description), Icons.Outlined.AddCircle, chevron = false, onClick = choose)
