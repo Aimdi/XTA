@@ -58,6 +58,17 @@ class XAccountsTest {
     }
 
     @Test
+    fun countsChangingWhileAnAccountIsPickedStillPickOne() {
+        var calls = 0
+        val selector = XAccountSelector(
+            listOf(account("a"), account("b"), account("c")),
+            inFlight = { calls++ % 4 },
+            remaining = { 100 - calls++ % 7 },
+        )
+        repeat(200) { assertTrue(selector.pick(emptySet(), it) != null, "a busy count read twice could leave no account") }
+    }
+
+    @Test
     fun healthyAccountsComeBeforeFlaggedOnes() {
         val selector = XAccountSelector(listOf(account("bad"), account("good")), flagged = { it.id == "bad" })
         assertEquals(setOf("good"), picks(selector))
