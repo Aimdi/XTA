@@ -130,14 +130,17 @@ class PixivClient(
     /**
      * POSTs [fields] as a form to an app-API [path], signed in like any read:
      * the bookmark, follow and watchlist writes. An empty answer reads as an
-     * empty object.
+     * empty object; Pixiv's error body is a failure even on a success status,
+     * so a write Pixiv refused is never counted as done.
      */
     suspend fun postForm(path: String, fields: Map<String, String>): J {
         val url = requireNotNull(pixivUrl(path)) { "Not a Pixiv address: $path" }
         val form = formOf(fields.toList())
         val response = send(url, auth = true) { headers -> http.post(url, headers, form, FORM) }
         if (response.body.isBlank()) return J(JsonObject(emptyMap()))
-        return J.parse(response.body).takeIf(::isAnswer) ?: throw NetworkRequestException(PIXIV_NETWORK, response.code, "${url.encodedPath}: not JSON")
+        val json = J.parse(response.body).takeIf(::isAnswer) ?: throw NetworkRequestException(PIXIV_NETWORK, response.code, "${url.encodedPath}: not JSON")
+        pixivErrorIn(json)?.let { throw NetworkRequestException(PIXIV_NETWORK, response.code, "${url.encodedPath}: $it") }
+        return json
     }
 
     /** A list payload as the reader's filters show it; [ownList] keeps all the reader saved or posted, R-18 and AI works included. */

@@ -95,4 +95,34 @@ class PixivWritesTest {
         assertFailsWith<NetworkRequestException> { PixivBookmarkApi(pixiv(FakePixivHttp { answer("<html>maintenance</html>") })).delete(5) }
         Unit
     }
+
+    @Test
+    fun pixivsErrorBodyOnASuccessStatusIsAFailedWriteNotADoneOne() {
+        val error = javaClass.getResource("/pixiv/error.json")!!.readText()
+        val writes: List<suspend (PixivClient) -> Unit> = listOf(
+            { PixivBookmarkApi(it).add(5, "public", listOf("blue")) },
+            { PixivBookmarkApi(it).delete(5) },
+            { PixivNovelApi(it).addBookmark(8, "public") },
+            { PixivNovelApi(it).deleteBookmark(8) },
+            { PixivSocialApi(it).follow(9) },
+            { PixivSocialApi(it).unfollow(9) },
+            { PixivDiscoveryApi(it).addToWatchlist(3) },
+            { PixivDiscoveryApi(it).removeFromWatchlist(3) },
+            { PixivNovelApi(it).addToWatchlist(4) },
+            { PixivNovelApi(it).removeFromWatchlist(4) },
+        )
+        writes.forEach { write ->
+            val http = FakePixivHttp { answer(error) }
+            val failure = assertFailsWith<NetworkRequestException> { runBlocking { write(pixiv(http)) } }
+            assertEquals(PIXIV_NETWORK, failure.network)
+            assertEquals(200, failure.code)
+            assertTrue("Offset must be no more than 5000" in failure.message.orEmpty(), failure.message)
+            assertEquals(1, http.asked.size, "a refusal in the body is not sent again")
+        }
+    }
+
+    @Test
+    fun anEmptyOrPlainAnswerToAWriteIsStillDone() = runBlocking {
+        listOf("", "{}", """{"result": "ok"}""").forEach { body -> PixivSocialApi(pixiv(FakePixivHttp { answer(body) })).follow(9) }
+    }
 }
