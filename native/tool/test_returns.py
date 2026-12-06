@@ -16,7 +16,10 @@ import pathlib
 import struct
 import sys
 
-TEST = "Lorg/junit/jupiter/api/Test;"
+# JUnit Jupiter's, and JUnit 4's, which kotlin("test") gives a Kotlin
+# Multiplatform JVM target such as :ui's desktop one; JUnit 4 refuses a test
+# that returns a value out loud, but its tests still count as tests here.
+TESTS = ("Lorg/junit/jupiter/api/Test;", "Lorg/junit/Test;")
 # The size of each constant pool entry after its tag, and the slots it takes.
 FIXED = {3: (4, 1), 4: (4, 1), 5: (8, 2), 6: (8, 2), 7: (2, 1), 8: (2, 1), 9: (4, 1), 10: (4, 1),
          11: (4, 1), 12: (4, 1), 15: (3, 1), 16: (2, 1), 17: (4, 1), 18: (4, 1), 19: (2, 1), 20: (2, 1)}
@@ -114,7 +117,7 @@ def returning_tests(path):
     r.take(6)
     r.take(2 * r.u2())
     members(r, utf8)
-    tests = [(name, descriptor) for name, descriptor, types in members(r, utf8) if TEST in types]
+    tests = [(name, descriptor) for name, descriptor, types in members(r, utf8) if any(t in types for t in TESTS)]
     return [f"{name}{descriptor}" for name, descriptor in tests if not descriptor.endswith(")V")], bool(tests)
 
 
