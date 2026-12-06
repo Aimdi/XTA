@@ -4,6 +4,7 @@ import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.OutputStream
+import java.lang.ref.WeakReference
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
 import java.nio.file.Path
@@ -48,9 +49,15 @@ class StoreFile(private val file: File) {
     }
 }
 
-/** The directory the app gives the store; each name is always the same [StoreFile]. */
+/**
+ * The directory the app gives the store; each name is the same [StoreFile]
+ * for as long as anything holds it, so its reads and writes take turns. One
+ * nothing holds is let go: a store with a file per key (a profile, a feed)
+ * would otherwise keep one for every key this run touched.
+ */
 class StoreDir(val root: File) {
-    private val files = HashMap<String, StoreFile>()
+    private val files = HashMap<String, WeakReference<StoreFile>>()
+    private var sweepAt = SWEEP_FROM
     private val unreadableNames = MutableStateFlow<Set<String>>(emptySet())
 
     /**
@@ -65,7 +72,22 @@ class StoreDir(val root: File) {
 
     /** [name] may hold one level of folder ("saved/folders.json"). */
     @Synchronized
-    fun file(name: String): StoreFile = files.getOrPut(name) { StoreFile(File(root, name)) }
+    fun file(name: String): StoreFile {
+        files[name]?.get()?.let { return it }
+        if (files.size >= sweepAt) {
+            files.values.removeAll { it.get() == null }
+            sweepAt = maxOf(SWEEP_FROM, files.size * 2)
+        }
+        return StoreFile(File(root, name)).also { files[name] = WeakReference(it) }
+    }
+
+    /** How many names are remembered, let go or not (tests). */
+    internal val remembered: Int @Synchronized get() = files.size
+
+    private companion object {
+        /** Names remembered before the ones let go are forgotten; then twice as many as were still held. */
+        const val SWEEP_FROM = 64
+    }
 }
 
 /**
@@ -149,9 +171,12 @@ private fun moveOver(from: Path, to: Path) {
 /** Later than any staging file an earlier run left, earlier than any this run makes; the slack covers coarse file times. */
 private val thisRunStarted = System.currentTimeMillis() - 2_000
 
-private val sweptTargets: MutableSet<String> = ConcurrentHashMap.newKeySet()
-
-/** Per folder, the stale staging files found when this run first wrote or read there: one listing each, however many files it holds. */
+/**
+ * Per folder, the stale staging files found when this run first wrote or read
+ * there and not yet swept: one listing each, however many files it holds. A
+ * file's are taken off as they are swept, so a folder without any keeps
+ * nothing per file of it.
+ */
 private val staleInFolder = ConcurrentHashMap<String, List<File>>()
 
 private val stagedName = Regex("^\\..+\\.[0-9]+\\.part$")
@@ -164,11 +189,13 @@ fun isStaleStagedWrite(file: File, before: Long = thisRunStarted): Boolean =
 private fun File.sweepStagedOnce() {
     val target = absoluteFile
     val folder = target.parentFile ?: return
-    if (!sweptTargets.add(target.path)) return
     val stale = staleInFolder.computeIfAbsent(folder.path) { folder.listFiles()?.filter { isStaleStagedWrite(it) }.orEmpty() }
     if (stale.isEmpty()) return
     val prefix = ".${target.name}."
-    stale.filter { it.name.startsWith(prefix) && it.name.removePrefix(prefix).removeSuffix(".part").all(Char::isDigit) }.forEach { it.delete() }
+    val own = stale.filter { it.name.startsWith(prefix) && it.name.removePrefix(prefix).removeSuffix(".part").all(Char::isDigit) }
+    if (own.isEmpty()) return
+    staleInFolder.computeIfPresent(folder.path) { _, left -> left - own.toSet() }
+    own.forEach { it.delete() }
 }
 
 /**

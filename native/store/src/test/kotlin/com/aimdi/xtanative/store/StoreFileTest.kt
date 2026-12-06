@@ -8,6 +8,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 
 class StoreFileTest {
@@ -62,6 +63,37 @@ class StoreFileTest {
         assertEquals(false, feeds.exists())
         assertEquals(true, isStaleStagedWrite(other))
         assertEquals(false, isStaleStagedWrite(notOurs))
+        folder.deleteRecursively()
+    }
+
+    @Test
+    fun aFileHeldIsTheSameAndOnesNothingHoldsAreLetGo() {
+        val dir = StoreDir(Files.createTempDirectory("held").toFile())
+        val held = (0 until 200).map { dir.file("profiles/$it.json") }
+        (0 until 200).forEach { assertSame(held[it], dir.file("profiles/$it.json")) }
+        var remembered = Int.MAX_VALUE
+        for (round in 0 until 20) {
+            repeat(1_000) { dir.file("feeds/$round-$it.json") }
+            System.gc()
+            remembered = dir.remembered
+            if (remembered < 2_000) break
+        }
+        assertTrue(remembered < 2_000, "remembered $remembered")
+        (0 until 200).forEach { assertSame(held[it], dir.file("profiles/$it.json")) }
+        dir.root.deleteRecursively()
+    }
+
+    @Test
+    fun aFileTouchedAgainFindsItsStagingSweptAlready(): Unit = runBlocking {
+        val folder = Files.createTempDirectory("again").toFile()
+        val crashed = File(folder, ".kept.json.77.part").apply { writeText("half"); setLastModified(System.currentTimeMillis() - 60L * 60 * 1000) }
+        val dir = StoreDir(folder)
+        dir.file("kept.json").write("[1]")
+        assertEquals(false, crashed.exists())
+        crashed.writeText("again")
+        crashed.setLastModified(System.currentTimeMillis() - 60L * 60 * 1000)
+        dir.file("kept.json").write("[2]")
+        assertEquals(true, crashed.exists())
         folder.deleteRecursively()
     }
 }
