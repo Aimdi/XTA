@@ -52,7 +52,7 @@ data class TranslationConfig(
     val isValid: Boolean
         get() = when {
             endpoint.length > 2048 || apiKey.length > 8192 -> false
-            target.isNotEmpty() && !TARGET.matches(target) -> false
+            target.isNotEmpty() && !isLanguageTag(target) -> false
             else -> when (service) {
                 TranslationService.OFF -> true
                 TranslationService.AI -> ai.isConfigured && runCatching { AiClient.chatUrl(ai.baseUrl) }.isSuccess
@@ -121,8 +121,22 @@ data class TranslationConfig(
         const val DEEPL_FREE = "https://api-free.deepl.com"
         const val DEEPL_PRO = "https://api.deepl.com"
 
-        private val TARGET = Regex("^[A-Za-z]{2,3}([_-][A-Za-z0-9]{2,8})*$")
         private val KNOWN_ENDS = listOf("/v2/translate", "/translate", "/languages")
+
+        /**
+         * Whether [text] is a language as a target is written: two or three
+         * letters, then any number of parts of two to eight letters or
+         * digits, each after `_` or `-` (`de`, `pt_BR`, `zh-Hant-TW`). Read
+         * part by part: as a regular expression, each part took a step of
+         * the stack, and a target of a few thousand parts, from a settings
+         * file or a backup, overflowed it.
+         */
+        private fun isLanguageTag(text: String): Boolean {
+            fun letter(c: Char) = c in 'a'..'z' || c in 'A'..'Z'
+            val parts = text.split('_', '-')
+            return parts.first().let { it.length in 2..3 && it.all(::letter) } &&
+                parts.drop(1).all { part -> part.length in 2..8 && part.all { letter(it) || it in '0'..'9' } }
+        }
 
         /** DeepL's host for [apiKey]: a Free key ends in `:fx`. */
         fun deeplBase(apiKey: String): String = if (apiKey.trim().endsWith(":fx")) DEEPL_FREE else DEEPL_PRO

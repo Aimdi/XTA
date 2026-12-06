@@ -169,6 +169,16 @@ class TranslationConfigTest {
     }
 
     @Test
+    fun aTargetOfThousandsOfPartsIsNoLanguageAndOverflowsNothing() {
+        val endless = "ab" + "-aa".repeat(4_000)
+        assertEquals(false, TranslationConfig(TranslationService.LIBRE, "https://lt.example.org", target = endless + "!").isValid)
+        assertEquals(true, TranslationConfig(TranslationService.LIBRE, "https://lt.example.org", target = endless).isValid, "as long as it is, it is written as a tag is")
+        assertEquals(TranslationService.LIBRE, TranslationConfig.read("""{"version":1,"provider":"libre","endpoint":"https://lt.example.org","target":"$endless"}""", "", AiConfig()).service)
+        listOf("de", "pt_BR", "zh-Hant-TW", "be_XL", "sr-Latn-RS").forEach { assertTrue(TranslationConfig(target = it).isValid, it) }
+        listOf("d", "deutsch", "pt_", "pt_B", "-de", "de-", "zh-Hant1234567", "1de", "dé").forEach { assertEquals(false, TranslationConfig(target = it).isValid, it) }
+    }
+
+    @Test
     fun eachServiceNamesALanguageItsOwnWay() {
         assertEquals("EN-US", TranslationLanguages.deepl("en"))
         assertEquals("ZH-HANT", TranslationLanguages.deepl("zh_Hant"))
