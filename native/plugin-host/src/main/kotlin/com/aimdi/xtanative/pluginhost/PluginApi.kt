@@ -34,9 +34,9 @@ internal object PluginVersions {
     }
 
     private fun comparePart(a: String, b: String): Int {
-        val byNumber = compareValues(numberOf(a), numberOf(b))
-        val restA = a.dropWhile(Char::isDigit)
-        val restB = b.dropWhile(Char::isDigit)
+        val byNumber = compareNumbers(a.takeWhile(::isDigit), b.takeWhile(::isDigit))
+        val restA = a.dropWhile(::isDigit)
+        val restB = b.dropWhile(::isDigit)
         return when {
             byNumber != 0 -> byNumber
             restA == restB -> 0
@@ -47,5 +47,20 @@ internal object PluginVersions {
         }
     }
 
-    private fun numberOf(part: String): Long = part.takeWhile(Char::isDigit).toLongOrNull() ?: -1
+    /**
+     * Two runs of digits by the numbers they write, however long ("10000000000000000000"
+     * after "9", where a Long would overflow and make a downgrade look like an update);
+     * no digits at all come before any number.
+     */
+    private fun compareNumbers(a: String, b: String): Int {
+        val x = a.trimStart('0')
+        val y = b.trimStart('0')
+        return when {
+            a.isEmpty() || b.isEmpty() -> compareValues(a.isNotEmpty(), b.isNotEmpty())
+            x.length != y.length -> compareValues(x.length, y.length)
+            else -> x.compareTo(y)
+        }
+    }
+
+    private fun isDigit(c: Char): Boolean = c in '0'..'9'
 }
