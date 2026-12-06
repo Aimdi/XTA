@@ -10,6 +10,7 @@ import java.nio.channels.SocketChannel
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 /**
@@ -151,10 +152,14 @@ class DBusConnection private constructor(private val channel: SocketChannel) : A
         /** How long a call waits for its answer. */
         private const val CALL_MS = 3_000L
 
+        /** How long connecting and the SASL exchange may take before the bus counts as none. */
+        private const val HANDSHAKE_MS = 3_000L
+
         /**
          * The session bus: $DBUS_SESSION_BUS_ADDRESS, else the user's bus in
          * $XDG_RUNTIME_DIR; null where there is none this can reach (an
-         * abstract socket, which Java cannot open, or no bus at all).
+         * abstract socket, which Java cannot open, an address wrongly
+         * written, a bus that never answers, or none at all).
          */
         fun session(): DBusConnection? {
             val socket = DBusAddress.socketOf(System.getenv("DBUS_SESSION_BUS_ADDRESS"), System.getenv("XDG_RUNTIME_DIR")) ?: return null
@@ -162,11 +167,24 @@ class DBusConnection private constructor(private val channel: SocketChannel) : A
         }
 
         /** Connects to the bus listening on [socket]; null when it cannot. */
-        fun connect(socket: File): DBusConnection? {
+        fun connect(socket: File): DBusConnection? = connect(socket, HANDSHAKE_MS)
+
+        /**
+         * Connects to [socket], giving up on a bus that takes the connection
+         * but has not answered the exchange in [handshakeMs]: the channel is
+         * closed under the connect or read that waits, which then throws.
+         */
+        internal fun connect(socket: File, handshakeMs: Long): DBusConnection? {
             val channel = runCatching { SocketChannel.open(StandardProtocolFamily.UNIX) }.getOrNull() ?: return null
+            // Whichever comes first, the exchange done or the time up, claims it; the time up closes the channel.
+            val settled = AtomicBoolean(false)
+            CompletableFuture.delayedExecutor(handshakeMs, TimeUnit.MILLISECONDS).execute {
+                if (settled.compareAndSet(false, true)) runCatching { channel.close() }
+            }
             return try {
                 channel.connect(UnixDomainSocketAddress.of(socket.toPath()))
                 authenticate(channel, uid() ?: return null.also { channel.close() })
+                if (!settled.compareAndSet(false, true)) return null.also { channel.close() }
                 val connection = DBusConnection(channel).also { it.start() }
                 // A bus that never said who this is: let go of the socket and its reader.
                 connection.takeIf { it.uniqueName != null && it.open } ?: null.also { connection.close() }
@@ -216,7 +234,8 @@ object DBusAddress {
     /**
      * The socket of the first `unix:path=` in [address] (several are
      * separated by ';', values %-escaped), else `bus` in [runtimeDir] when no
-     * address is set; null for an address with no path (an abstract socket).
+     * address is set; null for an address with no path (an abstract socket)
+     * or whose path is wrongly escaped, so a bad variable is no bus, never a failure.
      */
     fun socketOf(address: String?, runtimeDir: String?): File? {
         if (address.isNullOrBlank()) return runtimeDir?.takeIf { it.isNotBlank() }?.let { File(it, "bus") }?.takeIf { it.exists() }
@@ -224,18 +243,20 @@ object DBusAddress {
             val (transport, rest) = entry.split(':', limit = 2).takeIf { it.size == 2 } ?: return@firstNotNullOfOrNull null
             if (transport != "unix") return@firstNotNullOfOrNull null
             rest.split(',').firstNotNullOfOrNull { pair ->
-                pair.split('=', limit = 2).takeIf { it.size == 2 && it[0] == "path" }?.let { File(unescape(it[1])) }
+                pair.split('=', limit = 2).takeIf { it.size == 2 && it[0] == "path" }?.let { unescape(it[1]) }?.let(::File)
             }
         }
     }
 
-    private fun unescape(value: String): String {
+    /** [value] with its `%xx` escapes undone; null when one is not two hex digits. */
+    private fun unescape(value: String): String? {
         val out = ByteArrayOutputStream()
         var at = 0
         while (at < value.length) {
             val c = value[at]
-            if (c == '%' && at + 2 < value.length) {
-                out.write(value.substring(at + 1, at + 3).toInt(16))
+            if (c == '%') {
+                val byte = value.substring(at + 1, minOf(at + 3, value.length)).takeIf { it.length == 2 && it.all(::isHex) }?.toInt(16) ?: return null
+                out.write(byte)
                 at += 3
             } else {
                 out.write(c.code)
@@ -244,4 +265,6 @@ object DBusAddress {
         }
         return out.toString(Charsets.UTF_8)
     }
+
+    private fun isHex(c: Char): Boolean = c in '0'..'9' || c in 'a'..'f' || c in 'A'..'F'
 }
