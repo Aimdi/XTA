@@ -74,7 +74,9 @@ object LinkPreviews {
     /**
      * The preview a page gives itself, read from its HTML; null when it names
      * neither a title, a description nor a picture. Relative picture
-     * addresses are read against [url].
+     * addresses are read against [url]. The page's own address stands in
+     * for [url] only when it is a web link: a card opens it when tapped, and
+     * a page that names `javascript:` or `file:` as its address must not.
      */
     fun parse(html: String, url: String): LinkPreview? {
         val document = Jsoup.parse(html, url)
@@ -83,7 +85,7 @@ object LinkPreviews {
         val image = metaUrl(document, "og:image", "og:image:url", "og:image:secure_url", "twitter:image", "twitter:image:src")
         if (title == null && description == null && image == null) return null
         return LinkPreview(
-            url = metaUrl(document, "og:url") ?: url,
+            url = metaUrl(document, "og:url")?.takeIf { WebLink.parse(it)?.isWeb == true } ?: url,
             title = title,
             description = description,
             imageUrl = image,
