@@ -133,6 +133,8 @@ class WebSourcesKeptTest {
         assertEquals(WebSourceFailureKind.TOO_LARGE to null, WebSourceReading.failure(WebSourceLimitException(WebSourceLimitException.Kind.TOO_LARGE, "x")))
         assertEquals(WebSourceFailureKind.STATUS to 503, WebSourceReading.failure(NetworkRequestException("websources", 503, "busy")))
         assertEquals(WebSourceFailureKind.UNREACHABLE to null, WebSourceReading.failure(IOException("down")))
+        assertEquals(WebSourceFailureKind.RATE_LIMITED to null, WebSourceReading.failure(NetworkRequestException("websources", 429, "slow down")), "a limit, the app's rest included, is said as one")
+        assertEquals(WebSourceFailureKind.UNREADABLE to null, WebSourceReading.failure(NetworkRequestException("websources", 200, "no JSON")))
 
         val bare = WebSourceItem(sourceId = "nasa", id = "1", title = "No picture")
         val one = WebSourceItem(sourceId = "nasa", id = "2", title = "One", image = "https://images.example/1.jpg")

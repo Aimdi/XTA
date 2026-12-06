@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.networks.websources
 
 import com.aimdi.xtanative.networks.JsSpace
+import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.RssDates
 import com.aimdi.xtanative.networks.RssParser
 import java.time.Instant
@@ -122,7 +123,7 @@ object WebSourcePages {
     }
 
     private fun jsonPage(source: WebSourceDefinition, list: WebSourceList, body: String, url: HttpUrl, page: Int?, query: String?): WebSourcePage {
-        val root = runCatching { Json.parseToJsonElement(body) }.getOrNull() ?: return empty
+        val root = runCatching { Json.parseToJsonElement(body) }.getOrNull() ?: throw unreadable(url, "JSON")
         val found = WebSourcePaths.jsonValuesAt(root, list.items)
         // A path that leads to one list gives its elements; [*] gives each element found.
         val elements = (found.singleOrNull() as? JsonArray) ?: found
@@ -142,7 +143,9 @@ object WebSourcePages {
 
     /** RSS and Atom pages are read as the RSS reader reads a feed: one page, no next. */
     private fun rssPage(source: WebSourceDefinition, body: String, url: HttpUrl): WebSourcePage {
-        val items = RssParser.parse(body, feedUrl = url.toString()).items.take(MAX_ITEMS).map { item ->
+        val channel = RssParser.parse(body, feedUrl = url.toString())
+        if (channel.items.isEmpty() && channel.title.isNullOrBlank() && !RssParser.looksLikeFeed(body)) throw unreadable(url, "a feed")
+        val items = channel.items.take(MAX_ITEMS).map { item ->
             WebSourceItem(
                 sourceId = source.id,
                 id = item.id,
@@ -159,6 +162,14 @@ object WebSourcePages {
         }
         return WebSourcePage(items, next = null)
     }
+
+    /**
+     * A list's page that is not what its source reads (a sign-in or challenge
+     * page where JSON or a feed was due): an answer that could not be used, a
+     * 200 the reader is told of, not a list with nothing in it.
+     */
+    private fun unreadable(url: HttpUrl, due: String) =
+        NetworkRequestException(WebSources.NETWORK, 200, "$url answered with no $due")
 
     private fun posts(source: WebSourceDefinition, list: WebSourceList, elements: List<Read>, url: HttpUrl): List<WebSourceItem> =
         elements.take(MAX_ITEMS).mapNotNull { post(source, list.fields, it, url) }
