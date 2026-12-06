@@ -82,6 +82,20 @@ class RssTimelineModelTest {
     }
 
     @Test
+    fun aFirstReadNoFeedAnswersSaysWhyAndIsNotTakenAsFresh(): Unit = runBlocking {
+        val web = object : XHttp {
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse = throw java.io.IOException("offline")
+        }
+        val model = RssTimelineModel(RssClient(web), this, file()) { listOf(feed) }
+
+        model.refresh()
+        val after = withTimeout(5_000) { model.state.first { it.loaded && !it.loading } }
+        assertTrue(after.items.isEmpty())
+        assertTrue(after.error is java.io.IOException, "the pane shows no connection, not an empty timeline: ${after.error}")
+        assertEquals(null, after.fetchedAt, "not fresh: the next look reads again")
+    }
+
+    @Test
     fun aFeedThatFailsKeepsItsItemsBesideTheOthersFreshOnes(): Unit = runBlocking {
         val down = RssFeed(id = "https://b.example/feed", feedUrl = "https://b.example/feed", name = "B")
         val store = file()

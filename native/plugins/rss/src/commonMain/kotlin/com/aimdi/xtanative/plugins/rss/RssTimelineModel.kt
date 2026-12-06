@@ -85,9 +85,11 @@ internal class RssTimelineModel(
         try {
             val timeline = client.timeline(followed)
             val shown = state.value.items
-            // No feed answered (offline, the budget spent): what is shown and kept stays, to be read again.
-            if (timeline.failed == followed.size && shown.isNotEmpty()) {
-                mutable.update { it.copy(loading = false, loaded = true, failed = timeline.failed) }
+            // No feed answered (offline, a limit, the budget spent): what is shown and kept stays, to be
+            // read again; with nothing shown, why the read failed is, as a failed read of one feed says it.
+            if (timeline.failed == followed.size) {
+                val error = timeline.problem.takeIf { shown.isEmpty() }
+                mutable.update { it.copy(loading = false, loaded = true, failed = timeline.failed, error = error) }
                 return
             }
             val read = RssTimelineState(

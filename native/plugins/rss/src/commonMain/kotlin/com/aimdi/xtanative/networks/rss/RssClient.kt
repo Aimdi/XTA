@@ -25,8 +25,18 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
  * nothing written anywhere. A feed answers with one page: its items.
  */
 class RssClient(private val http: XHttp) {
-    /** The channel at [feedUrl], with its items. */
-    suspend fun channel(feedUrl: String): RssChannel = parsed(read(address(feedUrl)), feedUrl)
+    /**
+     * The channel at [feedUrl], with its items. An answer that is no feed and
+     * reads as nothing (a web page, a portal's sign-in, a moved feed's site) is
+     * a [NetworkRequestException] of 200, an answer that could not be used: not
+     * a feed with nothing new in it.
+     */
+    suspend fun channel(feedUrl: String): RssChannel {
+        val body = read(address(feedUrl))
+        val channel = parsed(body, feedUrl)
+        if (Rss.unreadable(body, channel)) throw NetworkRequestException(Rss.NETWORK, 200, "$feedUrl answered with no feed")
+        return channel
+    }
 
     /**
      * [feed]'s items, named after the feed as followed: an item without a
@@ -73,16 +83,22 @@ class RssClient(private val http: XHttp) {
      * unless [budgetMillis] says otherwise), and each feed gets its share of it
      * ([Rotation.memberBudgetMillis]): a stalled feed is counted as failed rather
      * than hold the timeline up, and feeds still waiting when the budget is
-     * spent fail at once without being asked.
+     * spent fail at once without being asked. Why the first feed failed comes
+     * with it, for a timeline no feed answered to say.
      */
     suspend fun timeline(feeds: List<RssFeed>, budgetMillis: Long = Rotation.SOURCE_MILLIS): RssTimeline = withContext(XRequestBudget(budgetMillis)) {
         val reading = Semaphore(AT_ONCE)
         val each = Rotation.memberBudgetMillis(feeds.size, AT_ONCE)
         val read = coroutineScope {
-            feeds.map { feed -> async { reading.withPermit { orNull { withRequestBudget(each, feed.feedUrl) { items(feed).items } } } } }.awaitAll()
+            feeds.map { feed -> async { reading.withPermit { attempt { withRequestBudget(each, feed.feedUrl) { items(feed).items } } } } }.awaitAll()
         }
-        val failed = feeds.zip(read).filter { (_, items) -> items == null }.mapTo(LinkedHashSet()) { (feed, _) -> feed.id }
-        RssTimeline(Rss.merge(emptyList(), read.filterNotNull().flatten()), failed = read.count { it == null }, failedIds = failed)
+        val failed = feeds.zip(read).filter { (_, items) -> items.isFailure }.mapTo(LinkedHashSet()) { (feed, _) -> feed.id }
+        RssTimeline(
+            Rss.merge(emptyList(), read.mapNotNull { it.getOrNull() }.flatten()),
+            failed = read.count { it.isFailure },
+            failedIds = failed,
+            problem = read.firstNotNullOfOrNull { it.exceptionOrNull() },
+        )
     }
 
     private suspend fun resolve(input: String): Pair<String, String> {
@@ -120,6 +136,14 @@ class RssClient(private val http: XHttp) {
     /** Feeds can be long: they are parsed away from the caller's thread, which may be the UI's. */
     private suspend fun parsed(body: String, feedUrl: String): RssChannel =
         withContext(Dispatchers.Default) { RssParser.parse(body, feedUrl) }
+
+    private suspend fun <T> attempt(read: suspend () -> T): Result<T> = try {
+        Result.success(read())
+    } catch (cancelled: CancellationException) {
+        throw cancelled
+    } catch (failure: Exception) {
+        Result.failure(failure)
+    }
 
     private suspend fun <T> orNull(read: suspend () -> T): T? = try {
         read()
