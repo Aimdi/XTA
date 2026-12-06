@@ -223,7 +223,8 @@ jobs:
   # Live x.com, as XTA's own X check reads it: the request signer derived from
   # x.com's pages with no session, then @X's profile as a guest, and every
   # network's live test. It says whether the app still reaches them; their
-  # moods hold no release back. It runs on every push and, alone, once a day
+  # moods hold no release back, and a read a network does not serve is
+  # inconclusive, not failed. It runs on every push and, alone, once a day
   # (the schedule above): XTA's daily probe. When X's request signing breaks,
   # core/x/signing is repaired by hand; nothing opens a repair by itself.
   live:
@@ -252,11 +253,23 @@ jobs:
         run: |
           # The networks that are plugins test in their own modules. --continue:
           # one network failing must not keep the others from reporting.
+          # --tests and --rerun belong to the task named before them, so each
+          # task has its own: with one --rerun at the end, :core:test and
+          # :networks:test came from the build cache, and x.com went unread.
           plugins=()
           for f in plugins/*/build.gradle.kts; do
-            plugins+=(":plugins:$(basename "$(dirname "$f")"):desktopTest" --tests '*LiveTest*')
+            plugins+=(":plugins:$(basename "$(dirname "$f")"):desktopTest" --tests '*LiveTest*' --rerun)
           done
-          ./gradlew :core:test --tests '*XLiveTest*' :networks:test --tests '*LiveTest*' "${plugins[@]}" --rerun --continue --console=plain
+          ./gradlew :core:test --tests '*XLiveTest*' --rerun :networks:test --tests '*LiveTest*' --rerun "${plugins[@]}" \
+            --continue --console=plain
+
+      # A probe a network did not serve (a rate limit, an outage or challenge
+      # page, no answer) is skipped as inconclusive, never failed. Each is
+      # listed on the run's summary and as a warning on its page, so a network
+      # that goes unread day after day is seen.
+      - name: Name the inconclusive probes
+        if: always()
+        run: python3 -I tool/live_summary.py .
 
   # Every screen on an emulator, against the stand-in for X
   # (native/tool/mock-x): no account, no live request. Fails

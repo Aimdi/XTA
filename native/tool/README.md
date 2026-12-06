@@ -139,7 +139,14 @@ has not changed reuses the compiled `:core` and the others.
 `jvmcheck.sh plugins/<id>` compiles its reading layer (`networks.<id>`) with
 `:networks` (and `:store`, for a reading layer that imports it, as Stocks'
 keeps XTA's rows) and runs its tests, as `jvmcheck.sh networks` does for a network
-still in `networks/`.
+still in `networks/`. Both compile `networks/src/liveTest` (the live tests'
+`served`, as Gradle's `srcDir` adds it) with the tests.
+
+`live_summary.py <native dir>` lists, after the live job, the probes that
+failed, those skipped as inconclusive with the `LIVE inconclusive:` reasons
+they logged, and those that passed with a part unread, on the run's summary
+page (`GITHUB_STEP_SUMMARY`, else standard output) and as warnings. It reads
+the JUnit reports under `*/build/test-results/` and always exits 0.
 
 `plugin_catalogue.py` writes `plugins.json` from the entries and files the
 plugins build made (`--android`, `--desktop`, `--base-url`, `--copy-to`):
