@@ -100,6 +100,14 @@ class SharedLinksTest {
     }
 
     @Test
+    fun aPortPastEveryPortOrNoNumberIsAPortAndIsRefused() {
+        listOf(
+            "https://x.com:99999999999/jack", "https://x.com:abc/jack", "https://user@x.com:99999999999/jack", "https://x.com:65536/jack",
+        ).forEach { assertNull(SharedLinks.appLink(it), it) }
+        assertEquals("https://x.com:/jack", SharedLinks.appLink("https://x.com:/jack"), "an empty port is no port")
+    }
+
+    @Test
     fun aLinkOfAnotherSchemeIsNeverReadAsAnXLink() {
         listOf("javascript://x.com/jack", "file://x.com/jack", "intent://x.com/jack#Intent;end", " JavaScript://t.co/abc", "java\tscript://x.com/a").forEach {
             assertFalse(SharedLinks.readsAsXLink(it), it)

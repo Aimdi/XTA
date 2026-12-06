@@ -11,12 +11,24 @@ import java.net.URLDecoder
 internal class WebLink private constructor(private val uri: URI, val text: String) {
     val scheme: String = uri.scheme?.lowercase().orEmpty()
 
-    val host: String = (uri.host ?: authorityHost(uri.rawAuthority)).orEmpty().lowercase().removeSurrounding("[", "]")
+    /**
+     * The authority as written when java.net.URI did not read it as a
+     * server's (a host with `_` or letters past ASCII, a port that is no
+     * number or past every port): its host, credentials and port are then
+     * read from it here.
+     */
+    private val registry: String? = uri.rawAuthority?.takeIf { uri.host == null }
 
-    val userInfo: String? = uri.rawUserInfo
+    val host: String = (uri.host ?: authorityHost(registry)).orEmpty().lowercase().removeSurrounding("[", "]")
 
-    /** The port the link names, -1 when it names none. */
-    val port: Int = uri.port
+    /** The credentials written before the host, null when there are none. */
+    val userInfo: String? = uri.rawUserInfo ?: registry?.takeIf { '@' in it }?.substringBeforeLast('@')
+
+    /**
+     * Whether the link names a port, as a number or not: `x.com:443`,
+     * `x.com:99999999999` and `x.com:abc` all do; `x.com:` does not.
+     */
+    val hasPort: Boolean = uri.port != -1 || registry?.let(::authorityPort).orEmpty().isNotEmpty()
 
     val path: String = uri.rawPath.orEmpty()
 
@@ -90,6 +102,11 @@ internal class WebLink private constructor(private val uri: URI, val text: Strin
 
         private fun authorityHost(authority: String?): String? =
             authority?.substringAfterLast('@')?.let { if (it.startsWith('[')) it.substringBefore(']') + "]" else it.substringBefore(':') }
+
+        /** The port written after the host in [authority], empty for none. */
+        private fun authorityPort(authority: String): String = authority.substringAfterLast('@').let { server ->
+            if (server.startsWith('[')) server.substringAfter(']', "").removePrefix(":") else server.substringAfter(':', "")
+        }
 
         private fun decodeSegment(segment: String): String =
             runCatching { URLDecoder.decode(segment.replace("+", "%2B"), Charsets.UTF_8) }.getOrDefault(segment)

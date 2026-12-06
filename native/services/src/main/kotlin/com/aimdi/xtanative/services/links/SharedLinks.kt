@@ -111,7 +111,7 @@ object SharedLinks {
 
     private fun supported(link: WebLink, pixiv: Boolean): Boolean {
         val web = link.scheme == "https" || link.scheme == "http"
-        return (web || link.scheme == "pixiv") && link.userInfo == null && link.port == -1 &&
+        return (web || link.scheme == "pixiv") && link.userInfo == null && !link.hasPort &&
             ((web && link.host in shareHosts) || (pixiv && isPixivShare(link)))
     }
 
