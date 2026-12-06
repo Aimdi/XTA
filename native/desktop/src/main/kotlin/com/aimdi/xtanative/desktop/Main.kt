@@ -75,6 +75,7 @@ import com.aimdi.xtanative.ui.media.mpris.MprisSessions
 import com.aimdi.xtanative.ui.saved.DesktopNotices
 import com.aimdi.xtanative.ui.saved.DesktopNotifications
 import com.aimdi.xtanative.ui.theme.DesktopColorScheme
+import com.aimdi.xtanative.ui.theme.StartingBackground
 import java.awt.Dimension
 import java.awt.GraphicsEnvironment
 import java.awt.KeyboardFocusManager
@@ -91,6 +92,7 @@ import kotlinx.coroutines.asExecutor
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.runBlocking
@@ -155,9 +157,9 @@ fun main(args: Array<String>) {
     // The image loader the screens and the plugins share, named before anything of the app runs.
     SingletonImageLoader.setSafe { context -> appImageLoader(context) }
     // The app is made and started on a thread of its own while this one sets up the tray, the window's file and the
-    // toolkit: neither waits for the other until the window's first composition (native/PERF.md).
-    val starting = FutureTask { desktopApp(files).also { it.start() } }
-    Thread(starting, "app-start").start()
+    // toolkit, and makes the main window: the window shows the screens once the app is there (native/PERF.md).
+    val starting = AppStart { desktopApp(files).also { it.start() } }
+    starting.begin()
     StartMarks.mark("app thread")
     val raises = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val trayClicks = MutableSharedFlow<TrayAction>(extraBufferCapacity = 4)
@@ -191,24 +193,24 @@ fun main(args: Array<String>) {
     val closing = ClosingWrites {
         windowWrites.now(kept.get())
         keepWindows()
-        if (starting.isDone) runBlocking { withTimeoutOrNull(2_000) { starting.started().graph.awaitWrites() } }
+        if (starting.isDone) runBlocking { withTimeoutOrNull(2_000) { starting.await().graph.awaitWrites() } }
     }.onShutdown()
     // The process waits for the writes the closing window asked for (the reading place) before it ends.
     StartMarks.mark("application")
     application(exitProcessOnExit = false) {
-        val app = remember { starting.started().also { StartMarks.mark("app awaited") } }
+        // Null while the app starts: the main window is made meanwhile, and what needs the app comes with it.
+        val app = starting.app
         var beforeFullscreen by remember { mutableStateOf<WindowPlacement?>(null) }
-        val graph = app.graph
+        val graph = app?.graph
         val name = appName()
         LaunchedEffect(name) { MprisSessions.service.identity = name }
-        MediaControlsPlainWords(graph.settings, name)
         val words = trayWords(name)
         LaunchedEffect(words) {
             tray.words(words)
             tray.start()
         }
-        val toTray by remember(graph) { graph.settings.observe(DesktopPrefs.closeToTray) }.collectAsState(initial = false)
-        val uiScale by remember(graph) { graph.settings.observe(DesktopPrefs.uiScale) }.collectAsState(initial = 1.0)
+        val toTray by remember(graph) { graph?.settings?.observe(DesktopPrefs.closeToTray) ?: emptyFlow() }.collectAsState(initial = false)
+        val uiScale by remember(graph) { graph?.settings?.observe(DesktopPrefs.uiScale) ?: emptyFlow() }.collectAsState(initial = 1.0)
         val inTray by tray.shown.collectAsState()
         // `--minimized` starts hidden in the tray, once the tray shows the icon and Close to tray is on; else the window opens.
         var visible by remember { mutableStateOf(!startHidden) }
@@ -222,8 +224,8 @@ fun main(args: Array<String>) {
         }
         // A window that breaks is written down as a crash and quits the app ([WindowCrash]), not hidden to the tray behind Swing's dialog.
         // The windows open are not kept then: one that breaks as it opens would break every start.
-        val crashes = remember(graph) {
-            WindowCrash.handlers({ graph.crashReports.recordCaught(it, Thread.currentThread().name) }) {
+        val crashes = remember {
+            WindowCrash.handlers({ starting.await().graph.crashReports.recordCaught(it, Thread.currentThread().name) }) {
                 keptWindows.crashed()
                 quit()
             }
@@ -236,11 +238,6 @@ fun main(args: Array<String>) {
             }
         }
         LaunchedEffect(visible) { tray.windowShown(visible) }
-        LaunchedEffect(visible) {
-            if (!visible) return@LaunchedEffect
-            val areas = screenAreas()
-            DesktopWindows.restore(unopened.getAndSet(emptyList()).map { it.copy(bounds = it.bounds?.placedOn(areas)) })
-        }
         LaunchedEffect(Unit) {
             trayClicks.collect { action ->
                 when {
@@ -264,12 +261,20 @@ fun main(args: Array<String>) {
         }
         // The tray's Play/Pause, while something plays or is paused in the app.
         LaunchedEffect(Unit) { MprisSessions.service.session.collect { tray.media(StatusNotifier.media(it)) } }
-        if (startHidden) {
-            LaunchedEffect(Unit) {
-                val hides = withTimeoutOrNull(TRAY_WAIT_MS) { tray.shown.first { it } } == true &&
-                    graph.settings.observe(DesktopPrefs.closeToTray).first()
-                if (!hides) visible = true
-                deciding = false
+        if (graph != null) {
+            MediaControlsPlainWords(graph.settings, name)
+            LaunchedEffect(visible) {
+                if (!visible) return@LaunchedEffect
+                val areas = screenAreas()
+                DesktopWindows.restore(unopened.getAndSet(emptyList()).map { it.copy(bounds = it.bounds?.placedOn(areas)) })
+            }
+            if (startHidden) {
+                LaunchedEffect(Unit) {
+                    val hides = withTimeoutOrNull(TRAY_WAIT_MS) { tray.shown.first { it } } == true &&
+                        graph.settings.observe(DesktopPrefs.closeToTray).first()
+                    if (!hides) visible = true
+                    deciding = false
+                }
             }
         }
         // A tray that goes away while the window is hidden in it gives the window back.
@@ -336,25 +341,34 @@ fun main(args: Array<String>) {
                         if (DesktopWindows.showsMain(visible && !state.isMinimized, window.isActive, appActive)) raises.tryEmit(Unit)
                     }
                 }
+                // Read here, as the window's content is composed: an app that started while the window was made shows at once.
+                val shown = starting.ready?.also { StartMarks.mark("app awaited") }
                 CompositionLocalProvider(LocalUriHandler provides SystemBrowser, LocalShowMainWindow provides showMain) {
-                    Box(Modifier.fillMaxSize().then(remember { StartMarks.watch() })) {
-                        XtaNativeContent(graph, app.plugins)
-                        // A download or offline save that ends while another window is in use is told by the desktop too.
-                        val notifies by remember(graph) { graph.settings.observe(DesktopPrefs.notifications) }.collectAsState(initial = true)
-                        DesktopNotices(name, notifies) { KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow != null }
-                        VideoCheck.Shown()
-                        WindowCrash.TestCrash("main")
+                    // Until the app is there, the colour its screens come in on.
+                    if (shown == null) {
+                        StartingBackground()
+                    } else {
+                        Box(Modifier.fillMaxSize().then(remember { StartMarks.watch() })) {
+                            XtaNativeContent(shown.graph, shown.plugins)
+                            // A download or offline save that ends while another window is in use is told by the desktop too.
+                            val notifies by remember(shown.graph) { shown.graph.settings.observe(DesktopPrefs.notifications) }.collectAsState(initial = true)
+                            DesktopNotices(name, notifies) { KeyboardFocusManager.getCurrentKeyboardFocusManager().activeWindow != null }
+                            VideoCheck.Shown()
+                            WindowCrash.TestCrash("main")
+                        }
                     }
                 }
             }
             // The posts, profiles, searches and communities opened in windows of their own (Ctrl+click, a middle click, the post menu's Open in new window).
             val others by DesktopWindows.opened.collectAsState()
-            for (opened in others) {
-                key(opened.serial) { RouteWindow(opened, app, name, uiScale, quit, onQuitKey = { raises.tryEmit(Unit) }) }
+            if (app != null) {
+                for (opened in others) {
+                    key(opened.serial) { RouteWindow(opened, app, name, uiScale, quit, onQuitKey = { raises.tryEmit(Unit) }) }
+                }
             }
         }
     }
-    starting.started()
+    starting.await()
     closing.run()
     instance.close()
     exitProcess(0)
@@ -425,11 +439,35 @@ private const val NEW_SEARCH_LINK = "https://x.com/search"
 /** How long `--minimized` waits for a tray to show the icon before it opens the window after all. */
 private const val TRAY_WAIT_MS = 4_000L
 
-/** The app once made and started; what failed doing it fails here, as it did before it moved off this thread. */
-private fun FutureTask<DesktopApp>.started(): DesktopApp = try {
-    get()
-} catch (e: ExecutionException) {
-    throw e.cause ?: e
+/**
+ * The app made and started on a thread of its own ([begin]) while the main thread sets up the tray, the window's
+ * files and the main window, which shows the screens once [app] is there rather than being made after it.
+ */
+private class AppStart(make: () -> DesktopApp) {
+    private val task = FutureTask(make)
+    private val ended = mutableStateOf(false)
+
+    /** Whether the start has ended, either way. */
+    val isDone: Boolean get() = task.isDone
+
+    /** The app once its start has ended, else null; a composition reading it is composed again as it ends, and what failed fails there. */
+    val app: DesktopApp? get() = if (ended.value) await() else null
+
+    /** [app] for the main window's screens: null too when the start failed, which the application's own composition fails for. */
+    val ready: DesktopApp? get() = if (ended.value) runCatching(::await).getOrNull() else null
+
+    /** Makes and starts the app on the "app-start" thread. */
+    fun begin() = Thread({
+        task.run()
+        ended.value = true
+    }, "app-start").start()
+
+    /** The app, waiting for its start; what failed doing it fails here, as it did before it moved off the main thread. */
+    fun await(): DesktopApp = try {
+        task.get()
+    } catch (e: ExecutionException) {
+        throw e.cause ?: e
+    }
 }
 
 /** Where [saved] was left, or the desktop's own place for a window when it has none. */
