@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Meeldimised: %1$s</string>
     <string name="reader_link_replies">Vastused: %1$s</string>
     <string name="reader_link_reposts">Jagamised: %1$s</string>
-    <string name="reader_link_share_post">Jaga säutsu linki</string>
+    <string name="reader_link_share_post">Jaga postituse linki</string>
     <string name="reader_link_unable">Linki ei saa avada</string>
     <string name="reader_link_opened_outside">See leht avati brauseris.</string>
     <string name="reader_links_open_in">Ava lingid siin</string>

@@ -52,7 +52,7 @@
     <string name="groups_expire_month">Aegub 1 kuu pärast</string>
     <string name="groups_expire_never">Ei aegu kunagi</string>
     <string name="groups_expire_week">Aegub 1 nädala pärast</string>
-    <string name="groups_feed_empty">Viimase 7 päeva andmetest ei leidu ühtegi säutsu!</string>
+    <string name="groups_feed_empty">Viimase 7 päeva andmetest ei leidu ühtegi postitust!</string>
     <string name="groups_feed_issue">Voo probleem tuvastatud</string>
     <string name="groups_feed_unrelated">Teie voog näib sisaldavat postitusi inimestelt, keda te ei jälgi</string>
     <string name="groups_filter_fold">Voldi kokku</string>
@@ -88,7 +88,7 @@
     </plurals>
     <string name="groups_in_following">Kaasa Jälgin ja Sulle voos</string>
     <string name="groups_include_replies">Sealhulgas vastused</string>
-    <string name="groups_include_reposts">Sealhulgas kordussäutsud</string>
+    <string name="groups_include_reposts">Sealhulgas uuesti jagamised</string>
     <string name="groups_invalid_list">See ei näe välja nagu loendi link ega ID</string>
     <string name="groups_language_action">Postitused muudes keeltes</string>
     <string name="groups_language_filter">Keelefilter</string>
@@ -126,7 +126,7 @@
     <string name="groups_none_description">Grupid ühendavad tellimused kohandatud voogudeks. Pika vajutusega saad gruppi muuta.</string>
     <string name="groups_none_description_desktop">Grupid ühendavad tellimused kohandatud voogudeks. Paremklõpsuga saad gruppi muuta.</string>
     <string name="groups_none_yet">Gruppe pole veel</string>
-    <string name="groups_not_all_posts">Märkus: X-i piirangute tõttu ei pruugi kõik säutsud olla kaasatud</string>
+    <string name="groups_not_all_posts">Märkus: X-i piirangute tõttu ei pruugi kõik postitused olla kaasatud</string>
     <string name="groups_ok">Sobib</string>
     <string name="groups_open_profile">Ava profiil</string>
     <string name="groups_pack_export">Ekspordi pakett</string>
@@ -141,7 +141,7 @@
     <string name="groups_pin">Kinnita</string>
     <string name="groups_please_enter_a_name">Palun sisesta nimi</string>
     <string name="groups_popular">Populaarsed</string>
-    <string name="groups_popular_description">Kuva kõigepealt populaarseimad säutsud, mitte uusimad</string>
+    <string name="groups_popular_description">Kuva kõigepealt populaarseimad postitused, mitte uusimad</string>
     <string name="groups_quiet_account">Maks. postitusi ühe laadimise kohta</string>
     <string name="groups_quiet_account_description">Piirab, mitu selle konto postitust ühes grupi voo laadimises kuvatakse. Väljas tähendab piiranguta.</string>
     <string name="groups_quiet_account_off">Väljas</string>
@@ -221,7 +221,7 @@
 
     <string name="groups_discover">Avasta</string>
     <string name="groups_media">Meedia</string>
-    <string name="groups_media_empty">Viimase 7 päeva andmetest ei leidu ühtegi meediaga säutsu!</string>
+    <string name="groups_media_empty">Viimase 7 päeva andmetest ei leidu ühtegi meediaga postitust!</string>
     <string name="groups_discovery_scan_more">Otsi veel</string>
     <string name="groups_discovery_empty">Sarnaseid jälgimata kontosid pole veel leitud. Proovi uuesti, kui rühma liikmed on jaganud rohkem postitusi.</string>
     <string name="groups_discovery_partial">Mõnda allikat ei saanud laadida. Uuesti proovimiseks tõmba alla.</string>

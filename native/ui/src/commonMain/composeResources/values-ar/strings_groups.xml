@@ -56,7 +56,7 @@
     <string name="groups_expire_month">ينتهي بعد شهر</string>
     <string name="groups_expire_never">لا ينتهي أبدًا</string>
     <string name="groups_expire_week">ينتهي بعد أسبوع</string>
-    <string name="groups_feed_empty">لم يُعثر على أي تغريدات من الأيام الـ7 الماضية!</string>
+    <string name="groups_feed_empty">لم يُعثر على أي منشورات من الأيام الـ7 الماضية!</string>
     <string name="groups_feed_issue">تم اكتشاف مشكلة في الخلاصة</string>
     <string name="groups_feed_unrelated">يبدو أن خلاصتك تحتوي على منشورات من أشخاص لا تتابعهم</string>
     <string name="groups_filter_fold">طيّ</string>
@@ -138,7 +138,7 @@
     <string name="groups_none_description">تجمع المجموعات الاشتراكات في خلاصات مخصصة. اضغط مطولًا لتعديل مجموعة.</string>
     <string name="groups_none_description_desktop">تجمع المجموعات الاشتراكات في خلاصات مخصصة. انقر بزر الفأرة الأيمن على مجموعة لتعديلها.</string>
     <string name="groups_none_yet">لا توجد مجموعات بعد</string>
-    <string name="groups_not_all_posts">ملاحظة: نظرًا لقيد من X، قد لا يتم تضمين جميع التغريدات</string>
+    <string name="groups_not_all_posts">ملاحظة: نظرًا لقيد من X، قد لا يتم تضمين جميع المنشورات</string>
     <string name="groups_ok">تمام</string>
     <string name="groups_open_profile">فتح الملف الشخصي</string>
     <string name="groups_pack_export">تصدير الحزمة</string>
@@ -157,7 +157,7 @@
     <string name="groups_pin">تثبيت</string>
     <string name="groups_please_enter_a_name">رجائاً اكتب اسماً</string>
     <string name="groups_popular">الشائعة</string>
-    <string name="groups_popular_description">عرض التغريدات الأكثر شيوعًا أولًا بدلًا من الأحدث</string>
+    <string name="groups_popular_description">عرض المنشورات الأكثر شيوعًا أولًا بدلًا من الأحدث</string>
     <string name="groups_quiet_account">أقصى عدد من المنشورات في كل تحميل للخلاصة</string>
     <string name="groups_quiet_account_description">يحدّ من عدد منشورات هذا الحساب التي تظهر في كل تحميل لخلاصة المجموعة. «إيقاف» يعني بلا حد.</string>
     <string name="groups_quiet_account_off">إيقاف</string>
@@ -253,7 +253,7 @@
 
     <string name="groups_discover">اكتشف</string>
     <string name="groups_media">الوسائط</string>
-    <string name="groups_media_empty">لم يُعثر على أي تغريدات تحتوي على وسائط من الأيام الـ7 الماضية!</string>
+    <string name="groups_media_empty">لم يُعثر على أي منشورات تحتوي على وسائط من الأيام الـ7 الماضية!</string>
     <string name="groups_discovery_scan_more">فحص المزيد</string>
     <string name="groups_discovery_empty">لم تُعثر على حسابات مشابهة لا تتابعها بعد. حاول مجددًا بعد أن يشارك أعضاء المجموعة المزيد من المنشورات.</string>
     <string name="groups_discovery_partial">تعذر تحميل بعض المصادر. اسحب لأسفل لإعادة المحاولة.</string>

@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Beğeniler: %1$s</string>
     <string name="reader_link_replies">Yanıtlar: %1$s</string>
     <string name="reader_link_reposts">Yeniden paylaşımlar: %1$s</string>
-    <string name="reader_link_share_post">Tweet bağlantısını paylaş</string>
+    <string name="reader_link_share_post">Gönderi bağlantısını paylaş</string>
     <string name="reader_link_unable">Bağlantı açılamıyor</string>
     <string name="reader_link_opened_outside">Bu sayfa tarayıcıda açıldı.</string>
     <string name="reader_links_open_in">Bağlantıları şurada aç</string>

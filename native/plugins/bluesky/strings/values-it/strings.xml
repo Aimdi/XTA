@@ -11,7 +11,7 @@
     <string name="add_account">Aggiungi account</string>
     <string name="settings">Impostazioni</string>
     <string name="saved">Salvati</string>
-    <string name="pinned_post">Tweet fissato</string>
+    <string name="pinned_post">Post fissato</string>
     <string name="handle_hint">Handle o DID, senza @</string>
     <string name="invalid_handle">Questo non è un handle Bluesky</string>
     <string name="cancel">Annulla</string>
@@ -81,7 +81,7 @@
     <string name="sort_recent">Recenti</string>
     <string name="sort_oldest">Meno recenti</string>
     <string name="sort_most_liked">Più apprezzati</string>
-    <string name="profile_posts">Tweet</string>
+    <string name="profile_posts">Post</string>
     <string name="profile_replies">Risposte</string>
     <string name="profile_media">Contenuti</string>
     <string name="profile_likes">Mi piace</string>

@@ -52,7 +52,7 @@
     <string name="groups_expire_month">1 ay sonra sona erer</string>
     <string name="groups_expire_never">Süresiz</string>
     <string name="groups_expire_week">1 hafta sonra sona erer</string>
-    <string name="groups_feed_empty">Son 7 güne ait herhangi bir tweet bulunamadı!</string>
+    <string name="groups_feed_empty">Son 7 güne ait herhangi bir gönderi bulunamadı!</string>
     <string name="groups_feed_issue">Akış sorunu tespit edildi</string>
     <string name="groups_feed_unrelated">Akışınız takip etmediğiniz kişilerin gönderilerini içeriyor gibi görünüyor</string>
     <string name="groups_filter_fold">Daralt</string>
@@ -88,7 +88,7 @@
     </plurals>
     <string name="groups_in_following">Takip edilenler ve Sana özel’e dahil et</string>
     <string name="groups_include_replies">Yanıtları dahil et</string>
-    <string name="groups_include_reposts">Retweet'leri dahil et</string>
+    <string name="groups_include_reposts">Yeniden paylaşımları dahil et</string>
     <string name="groups_invalid_list">Bu bir liste bağlantısına veya liste kimliğine benzemiyor</string>
     <string name="groups_language_action">Diğer dillerdeki gönderiler</string>
     <string name="groups_language_filter">Dil filtresi</string>
@@ -126,7 +126,7 @@
     <string name="groups_none_description">Gruplar abonelikleri özel akışlarda birleştirir. Düzenlemek için gruba uzun basın.</string>
     <string name="groups_none_description_desktop">Gruplar abonelikleri özel akışlarda birleştirir. Düzenlemek için gruba sağ tıklayın.</string>
     <string name="groups_none_yet">Henüz grup yok</string>
-    <string name="groups_not_all_posts">Not: X sınırlaması nedeniyle tüm tweet'ler dahil edilmeyebilir</string>
+    <string name="groups_not_all_posts">Not: X sınırlaması nedeniyle tüm gönderiler dahil edilmeyebilir</string>
     <string name="groups_ok">TAMAM</string>
     <string name="groups_open_profile">Profili aç</string>
     <string name="groups_pack_export">Paketi dışa aktar</string>
@@ -141,7 +141,7 @@
     <string name="groups_pin">Sabitle</string>
     <string name="groups_please_enter_a_name">Lütfen bir ad girin</string>
     <string name="groups_popular">Popüler</string>
-    <string name="groups_popular_description">En yeni tweetler yerine en popüler tweetleri önce göster</string>
+    <string name="groups_popular_description">En yeni gönderiler yerine en popüler gönderileri önce göster</string>
     <string name="groups_quiet_account">Yükleme başına en fazla gönderi</string>
     <string name="groups_quiet_account_description">Bu hesabın bir grup akışı yüklemesinde en fazla kaç gönderisinin görüneceğini sınırlar. Kapalı, sınır yok demektir.</string>
     <string name="groups_quiet_account_off">Kapalı</string>
@@ -221,7 +221,7 @@
 
     <string name="groups_discover">Keşfet</string>
     <string name="groups_media">Medya</string>
-    <string name="groups_media_empty">Son 7 güne ait medya içeren herhangi bir tweet bulunamadı!</string>
+    <string name="groups_media_empty">Son 7 güne ait medya içeren herhangi bir gönderi bulunamadı!</string>
     <string name="groups_discovery_scan_more">Daha fazla tara</string>
     <string name="groups_discovery_empty">Henüz takip etmediğiniz benzer hesaplar bulunamadı. Grup üyeleri daha fazla gönderi paylaştığında tekrar deneyin.</string>
     <string name="groups_discovery_partial">Bazı kaynaklar yüklenemedi. Tekrar denemek için aşağı çekin.</string>

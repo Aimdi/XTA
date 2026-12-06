@@ -68,7 +68,7 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Taldekatu mikroblog-zerbitzuak</string>
     <string name="home_alt_microblogging_group_detail">Erakutsi Mastodon, Bluesky eta Threads hasierako pantailako atal bakarrean. Desaktibatu bereizita erakusteko. Datuak eta ezarpenak bere horretan mantenduko dira.</string>
-    <string name="home_posts">Txioak</string>
+    <string name="home_posts">Argitalpenak</string>
     <string name="home_media">Multimedia</string>
     <string name="home_wall_at_start">Ireki Multimedia XTA abiaraztean</string>
     <string name="home_missing_page">Orria falta da</string>

@@ -47,7 +47,7 @@
     <string name="saved_write_note">Kirjuta märge</string>
     <string name="saved_note_delete_confirm">Kustuta see märge?</string>
     <string name="saved_likes_ungrouped">Rühmata</string>
-    <string name="saved_no_media">Viimase 7 päeva andmetest ei leidu ühtegi meediaga säutsu!</string>
+    <string name="saved_no_media">Viimase 7 päeva andmetest ei leidu ühtegi meediaga postitust!</string>
     <string name="saved_empty_search">Ükski postitus ei vasta otsingule</string>
     <string name="saved_empty_likes">Meeldinud postitusi veel pole — südamed jäävad sellesse seadmesse</string>
     <string name="saved_empty_saved">Salvestusi veel pole — järjehoidjad jäävad sellesse seadmesse</string>
@@ -57,7 +57,7 @@
     <string name="saved_add_note">Lisa sellele postitusele märge</string>
     <string name="saved_edit_note">Muuda märget</string>
     <string name="saved_new_note">Uus märge</string>
-    <string name="saved_too_large">Seda salvestatud säutsu ei saa kuvada, kuna see on laadimiseks liiga suur. Palun teata sellest veast arendajatele.</string>
+    <string name="saved_too_large">Seda salvestatud postitust ei saa kuvada, kuna see on laadimiseks liiga suur. Palun teata sellest veast arendajatele.</string>
     <string name="saved_hide">Peida</string>
     <string name="saved_show">Näita</string>
     <plurals name="saved_folder_count">

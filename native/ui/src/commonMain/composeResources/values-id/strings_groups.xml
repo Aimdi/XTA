@@ -51,7 +51,7 @@
     <string name="groups_expire_month">Berakhir dalam 1 bulan</string>
     <string name="groups_expire_never">Tidak pernah berakhir</string>
     <string name="groups_expire_week">Berakhir dalam 1 minggu</string>
-    <string name="groups_feed_empty">Tidak bisa menemukan cuitan apa pun dari 7 hari terakhir!</string>
+    <string name="groups_feed_empty">Tidak bisa menemukan postingan apa pun dari 7 hari terakhir!</string>
     <string name="groups_feed_issue">Masalah feed terdeteksi</string>
     <string name="groups_feed_unrelated">Feed Anda tampaknya berisi postingan dari orang yang tidak Anda ikuti</string>
     <string name="groups_filter_fold">Lipat</string>
@@ -85,7 +85,7 @@
     </plurals>
     <string name="groups_in_following">Sertakan di Mengikuti dan Untuk Anda</string>
     <string name="groups_include_replies">Sertakan balasan</string>
-    <string name="groups_include_reposts">Sertakan cuit ulang</string>
+    <string name="groups_include_reposts">Sertakan posting ulang</string>
     <string name="groups_invalid_list">Ini tidak tampak seperti tautan atau ID daftar</string>
     <string name="groups_language_action">Postingan dalam bahasa lain</string>
     <string name="groups_language_filter">Filter bahasa</string>
@@ -123,7 +123,7 @@
     <string name="groups_none_description">Grup menggabungkan langganan menjadi feed khusus. Tekan lama untuk mengedit grup.</string>
     <string name="groups_none_description_desktop">Grup menggabungkan langganan menjadi feed khusus. Klik kanan grup untuk mengeditnya.</string>
     <string name="groups_none_yet">Belum ada grup</string>
-    <string name="groups_not_all_posts">Catatan: Karena batasan X, tidak semua cuitan akan disertakan</string>
+    <string name="groups_not_all_posts">Catatan: Karena batasan X, mungkin tidak semua postingan disertakan</string>
     <string name="groups_ok">Oke</string>
     <string name="groups_open_profile">Buka profil</string>
     <string name="groups_pack_export">Ekspor paket</string>
@@ -137,7 +137,7 @@
     <string name="groups_pin">Sematkan</string>
     <string name="groups_please_enter_a_name">Mohon masukkan nama</string>
     <string name="groups_popular">Populer</string>
-    <string name="groups_popular_description">Tampilkan cuitan terpopuler lebih dulu, bukan yang terbaru</string>
+    <string name="groups_popular_description">Tampilkan postingan terpopuler lebih dulu, bukan yang terbaru</string>
     <string name="groups_quiet_account">Maks. postingan per muat feed</string>
     <string name="groups_quiet_account_description">Batasi berapa banyak postingan dari akun ini yang muncul dalam sekali muat feed grup. Nonaktif berarti tanpa batas.</string>
     <string name="groups_quiet_account_off">Nonaktif</string>
@@ -213,7 +213,7 @@
 
     <string name="groups_discover">Jelajahi</string>
     <string name="groups_media">Media</string>
-    <string name="groups_media_empty">Tidak bisa menemukan cuitan dengan media apa pun dari 7 hari terakhir!</string>
+    <string name="groups_media_empty">Tidak bisa menemukan postingan dengan media apa pun dari 7 hari terakhir!</string>
     <string name="groups_discovery_scan_more">Pindai lebih banyak</string>
     <string name="groups_discovery_empty">Belum ada akun serupa yang belum Anda ikuti. Coba lagi setelah anggota grup membagikan lebih banyak postingan.</string>
     <string name="groups_discovery_partial">Beberapa sumber tidak dapat dimuat. Tarik ke bawah untuk mencoba lagi.</string>

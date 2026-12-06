@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Saved, the archive, the offline collection and downloads: XTA's wording (lib/l10n). -->
 <resources>
-    <string name="saved_title">保存ツイート</string>
+    <string name="saved_title">保存済み</string>
     <string name="saved_tab_all">すべて</string>
     <string name="saved_tab_unfiled">未分類</string>
     <string name="saved_tab_likes">いいね</string>
@@ -9,7 +9,7 @@
     <string name="saved_notice_likes">いいねはこの端末内にのみ保存され、どこにも送信されません。</string>
     <string name="saved_notice_notes">メモはこの端末に残ります。X には見えません。バックアップと Nextcloud がコピーします。</string>
     <string name="saved_notice_saves">保存はこの端末内にのみ残り、どこにも送信されません。</string>
-    <string name="saved_search_hint">保存ツイートを検索</string>
+    <string name="saved_search_hint">保存済みを検索</string>
     <string name="saved_clear_search">検索をクリア</string>
     <string name="saved_filter_and_sort">絞り込みと並べ替え</string>
     <string name="saved_sort_newest">保存が新しい順</string>
@@ -45,7 +45,7 @@
     <string name="saved_write_note">メモを書く</string>
     <string name="saved_note_delete_confirm">このメモを削除しますか？</string>
     <string name="saved_likes_ungrouped">グループなし</string>
-    <string name="saved_no_media">過去7日間にメディア付きのツイートが見つかりませんでした！</string>
+    <string name="saved_no_media">過去7日間のメディア付きのポストが見つかりませんでした！</string>
     <string name="saved_empty_search">検索に一致する投稿はありません</string>
     <string name="saved_empty_likes">いいねした投稿はまだありません — ハートはこの端末にだけ保存されます</string>
     <string name="saved_empty_saved">まだ保存がありません — ブックマークはこの端末に残ります</string>

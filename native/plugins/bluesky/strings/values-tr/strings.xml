@@ -11,7 +11,7 @@
     <string name="add_account">Hesap ekle</string>
     <string name="settings">Ayarlar</string>
     <string name="saved">Kaydedilmiş</string>
-    <string name="pinned_post">Sabitlenmiş tweet</string>
+    <string name="pinned_post">Sabitlenmiş gönderi</string>
     <string name="handle_hint">Handle veya DID, @ olmadan</string>
     <string name="invalid_handle">Bu bir Bluesky handle’ı değil</string>
     <string name="cancel">İptal et</string>
@@ -81,7 +81,7 @@
     <string name="sort_recent">En yeni</string>
     <string name="sort_oldest">En eski</string>
     <string name="sort_most_liked">En çok beğenilen</string>
-    <string name="profile_posts">Tweet\'ler</string>
+    <string name="profile_posts">Gönderiler</string>
     <string name="profile_replies">Yanıtlar</string>
     <string name="profile_media">Medya</string>
     <string name="profile_likes">Beğeniler</string>

@@ -2,13 +2,13 @@
 <!-- An X post's footer, its share and ⋯ sheets and menus, its poll's line, and the contract addresses in its text (ui.post): XTA's words where XTA has them. -->
 <resources>
     <string name="posts_share">Condividi il post</string>
-    <string name="posts_share_content">Condividi il contenuto del tweet</string>
+    <string name="posts_share_content">Condividi il contenuto del post</string>
     <string name="posts_share_article_link">Condividi link articolo</string>
-    <string name="posts_share_content_and_link">Condividi il link e il contenuto del tweet</string>
+    <string name="posts_share_content_and_link">Condividi il link e il contenuto del post</string>
     <string name="posts_share_image">Condividi post come immagine</string>
     <string name="posts_share_article_image">Condividi articolo come immagine</string>
     <string name="posts_copied">Copiato negli appunti</string>
-    <string name="posts_reply_not_found">Spiacenti, il tweet a cui è riferita la risposta non è stato trovato!</string>
+    <string name="posts_reply_not_found">Spiacenti, il post a cui è riferita la risposta non è stato trovato!</string>
     <string name="posts_subscribe">Iscriviti</string>
     <string name="contract_address_copied">Indirizzo del contratto copiato</string>
     <string name="poll_no_votes">Nessun voto</string>

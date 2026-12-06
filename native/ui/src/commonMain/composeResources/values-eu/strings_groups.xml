@@ -52,7 +52,7 @@
     <string name="groups_expire_month">Hilabete 1 barru iraungiko da</string>
     <string name="groups_expire_never">Ez da inoiz iraungiko</string>
     <string name="groups_expire_week">Aste 1 barru iraungiko da</string>
-    <string name="groups_feed_empty">Ezin izan da azken 7 egunetako txiorik aurkitu!</string>
+    <string name="groups_feed_empty">Ezin izan da azken 7 egunetako argitalpenik aurkitu!</string>
     <string name="groups_feed_issue">Jarioko arazoa hauteman da</string>
     <string name="groups_feed_unrelated">Zure jarioak jarraitutako ez diren pertsonen argitalpenak ditu dirudienez</string>
     <string name="groups_filter_fold">Tolestu</string>
@@ -88,7 +88,7 @@
     </plurals>
     <string name="groups_in_following">Sartu Jarraitzen eta Zuretzat-en</string>
     <string name="groups_include_replies">Erantzunak sartu</string>
-    <string name="groups_include_reposts">Birtxioak sartu</string>
+    <string name="groups_include_reposts">Birbidalketak sartu</string>
     <string name="groups_invalid_list">Honek ez du zerrenda esteka edo ID baten itxurarik</string>
     <string name="groups_language_action">Beste hizkuntzetako argitalpenak</string>
     <string name="groups_language_filter">Hizkuntza-iragazkia</string>
@@ -126,7 +126,7 @@
     <string name="groups_none_description">Taldeek harpidetzak feed pertsonalizatuetan biltzen dituzte. Luze sakatu taldea editatzeko.</string>
     <string name="groups_none_description_desktop">Taldeek harpidetzak feed pertsonalizatuetan biltzen dituzte. Egin eskuineko klik taldean editatzeko.</string>
     <string name="groups_none_yet">Oraindik ez dago talderik</string>
-    <string name="groups_not_all_posts">Oharra: X-ren muga bat dela eta, litekeena da txio guztiak ez agertzea</string>
+    <string name="groups_not_all_posts">Oharra: X-ren muga bat dela eta, litekeena da argitalpen guztiak ez agertzea</string>
     <string name="groups_ok">Ados</string>
     <string name="groups_open_profile">Ireki profila</string>
     <string name="groups_pack_export">Esportatu paketea</string>
@@ -141,7 +141,7 @@
     <string name="groups_pin">Finkatu</string>
     <string name="groups_please_enter_a_name">Mesedez, idatzi izen bat</string>
     <string name="groups_popular">Ezagunak</string>
-    <string name="groups_popular_description">Erakutsi lehenik txio ezagunenak, berrienak beharrean</string>
+    <string name="groups_popular_description">Erakutsi lehenik argitalpen ezagunenak, berrienak beharrean</string>
     <string name="groups_quiet_account">Gehienezko argitalpenak karga bakoitzeko</string>
     <string name="groups_quiet_account_description">Kontu honen zenbat argitalpen agertzen diren mugatzen du talde-jarioaren karga bakoitzean. Desaktibatuta: mugarik gabe.</string>
     <string name="groups_quiet_account_off">Desaktibatuta</string>
@@ -221,7 +221,7 @@
 
     <string name="groups_discover">Ezagutu</string>
     <string name="groups_media">Multimedia</string>
-    <string name="groups_media_empty">Ezin izan da azken 7 egunetako multimedia duen txiorik aurkitu!</string>
+    <string name="groups_media_empty">Ezin izan da azken 7 egunetako multimedia duen argitalpenik aurkitu!</string>
     <string name="groups_discovery_scan_more">Gehiago aztertu</string>
     <string name="groups_discovery_empty">Oraindik ez da aurkitu jarraitzen ez duzun antzeko konturik. Saiatu berriro taldekideek argitalpen gehiago partekatzen dituztenean.</string>
     <string name="groups_discovery_partial">Ezin izan dira iturri batzuk kargatu. Tira beherantz berriro saiatzeko.</string>

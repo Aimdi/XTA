@@ -5,7 +5,7 @@
     <string name="settings_search">설정 검색</string>
     <string name="settings_general">일반</string>
     <string name="settings_general_hint">언어, 업데이트, 공유</string>
-    <string name="settings_posts">트윗</string>
+    <string name="settings_posts">게시물</string>
     <string name="settings_posts_hint">시간 표시, 민감한 게시물, 집중</string>
     <string name="settings_media">미디어</string>
     <string name="settings_media_hint">이미지 및 동영상 화질</string>
@@ -77,7 +77,7 @@
     <string name="settings_subscribe_badge">프로필 사진에 구독 버튼 표시</string>
     <string name="settings_subscribe_badge_description">구독하지 않은 작성자의 프로필 사진에 + 버튼을 표시합니다</string>
     <string name="settings_include_replies">답장 포함</string>
-    <string name="settings_include_reposts">리트윗 포함</string>
+    <string name="settings_include_reposts">재게시 포함</string>
     <string name="settings_feed_default_description">모든 피드에 적용됩니다. 변경하면 각 피드의 개별 선택이 초기화됩니다.</string>
     <string name="settings_apply_all">모든 피드에 기본값 적용</string>
     <string name="settings_apply_all_description">각 피드의 답글·리포스트 설정을 버리고 위의 기본값을 모든 피드에 적용합니다.</string>
@@ -224,7 +224,7 @@
     <string name="settings_export_subscriptions">구독 내보내기?</string>
     <string name="settings_export_groups">구독 그룹을 내보내겠습니까?</string>
     <string name="settings_export_group_members">구독 그룹 맴버를 내보내겠습니까?</string>
-    <string name="settings_export_posts">트윗 내보내기?</string>
+    <string name="settings_export_posts">게시물을 내보낼까요?</string>
     <string name="settings_export_annotations">기사 하이라이트, 태그 및 메모</string>
     <string name="settings_export_folders">저장된 폴더를 내보낼까요?</string>
     <string name="settings_export_likes">좋아요한 게시물을 내보낼까요?</string>

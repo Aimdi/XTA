@@ -51,7 +51,7 @@
     <string name="groups_expire_month">1 個月後到期</string>
     <string name="groups_expire_never">永不到期</string>
     <string name="groups_expire_week">1 週後到期</string>
-    <string name="groups_feed_empty">找不到最近 7 天內的任何推文！</string>
+    <string name="groups_feed_empty">找不到最近 7 天內的任何貼文！</string>
     <string name="groups_feed_issue">偵測到動態消息問題</string>
     <string name="groups_feed_unrelated">您的動態消息似乎包含您未追蹤的人的貼文</string>
     <string name="groups_filter_fold">摺疊</string>
@@ -85,7 +85,7 @@
     </plurals>
     <string name="groups_in_following">納入「追蹤中」與「為你推薦」</string>
     <string name="groups_include_replies">包含回覆</string>
-    <string name="groups_include_reposts">包含轉貼</string>
+    <string name="groups_include_reposts">包含轉發</string>
     <string name="groups_invalid_list">這看起來不像清單連結或清單 ID</string>
     <string name="groups_language_action">其他語言的貼文</string>
     <string name="groups_language_filter">語言篩選</string>
@@ -123,7 +123,7 @@
     <string name="groups_none_description">群組可把訂閱組成自訂時間軸。長按群組可編輯。</string>
     <string name="groups_none_description_desktop">群組可把訂閱組成自訂時間軸。在群組上按右鍵可編輯。</string>
     <string name="groups_none_yet">尚無群組</string>
-    <string name="groups_not_all_posts">注意：由於 X 的限制，可能不會包含所有推文</string>
+    <string name="groups_not_all_posts">注意：由於 X 的限制，可能不會包含所有貼文</string>
     <string name="groups_ok">確定</string>
     <string name="groups_open_profile">開啟個人檔案</string>
     <string name="groups_pack_export">匯出訂閱包</string>
@@ -137,7 +137,7 @@
     <string name="groups_pin">置頂</string>
     <string name="groups_please_enter_a_name">請輸入名稱</string>
     <string name="groups_popular">熱門</string>
-    <string name="groups_popular_description">優先顯示最熱門的推文而非最新的</string>
+    <string name="groups_popular_description">優先顯示最熱門的貼文而非最新的</string>
     <string name="groups_quiet_account">每次載入的貼文上限</string>
     <string name="groups_quiet_account_description">限制此帳號在每次載入群組動態時出現的貼文數。關閉表示不限制。</string>
     <string name="groups_quiet_account_off">關閉</string>
@@ -213,7 +213,7 @@
 
     <string name="groups_discover">探索</string>
     <string name="groups_media">媒體</string>
-    <string name="groups_media_empty">找不到最近 7 天內包含媒體的任何推文！</string>
+    <string name="groups_media_empty">找不到最近 7 天內包含媒體的任何貼文！</string>
     <string name="groups_discovery_scan_more">繼續掃描</string>
     <string name="groups_discovery_empty">尚未發現你未追蹤的相似帳號。請在群組成員分享更多貼文後重試。</string>
     <string name="groups_discovery_partial">部分來源無法載入。下拉重試。</string>

@@ -68,7 +68,7 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Agrupa els serveis de microblogs</string>
     <string name="home_alt_microblogging_group_detail">Mostra Mastodon, Bluesky i Threads en una sola secció a Inici. Desactiva-ho per separar-los. Les dades i la configuració es conserven.</string>
-    <string name="home_posts">Tuits</string>
+    <string name="home_posts">Publicacions</string>
     <string name="home_media">Mèdia</string>
     <string name="home_wall_at_start">Obre Mèdia quan s'inicia XTA</string>
     <string name="home_missing_page">Pàgina no trobada</string>

@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Liker: %1$s</string>
     <string name="reader_link_replies">Svar: %1$s</string>
     <string name="reader_link_reposts">Delinger: %1$s</string>
-    <string name="reader_link_share_post">Del tweet-lenke</string>
+    <string name="reader_link_share_post">Del lenke til innlegget</string>
     <string name="reader_link_unable">Kan ikke åpne lenken</string>
     <string name="reader_link_opened_outside">Denne siden ble åpnet i nettleseren.</string>
     <string name="reader_links_open_in">Åpne lenker i</string>

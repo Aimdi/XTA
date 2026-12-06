@@ -54,7 +54,7 @@
     <string name="groups_expire_month">На 1 місяць</string>
     <string name="groups_expire_never">Безстроково</string>
     <string name="groups_expire_week">На 1 тиждень</string>
-    <string name="groups_feed_empty">Не вдалося знайти жодного твіту за останні 7 днів!</string>
+    <string name="groups_feed_empty">Не вдалося знайти жодного допису за останні 7 днів!</string>
     <string name="groups_feed_issue">Виявлено проблему з стрічкою</string>
     <string name="groups_feed_unrelated">Ваша стрічка, схоже, містить публікації від людей, на яких ви не підписані</string>
     <string name="groups_filter_fold">Згорнути</string>
@@ -94,7 +94,7 @@
     </plurals>
     <string name="groups_in_following">Включати в «Стежу» та «Для вас»</string>
     <string name="groups_include_replies">Включити відповіді</string>
-    <string name="groups_include_reposts">Включити ретвіти</string>
+    <string name="groups_include_reposts">Включити репости</string>
     <string name="groups_invalid_list">Це не схоже на посилання на список або його ID</string>
     <string name="groups_language_action">Дописи іншими мовами</string>
     <string name="groups_language_filter">Фільтр мов</string>
@@ -132,7 +132,7 @@
     <string name="groups_none_description">Групи збирають підписки у власні стрічки. Утримуйте групу, щоб редагувати.</string>
     <string name="groups_none_description_desktop">Групи збирають підписки у власні стрічки. Клацніть групу правою кнопкою миші, щоб редагувати.</string>
     <string name="groups_none_yet">Поки немає груп</string>
-    <string name="groups_not_all_posts">Примітка: через обмеження X не всі твіти можуть бути включені</string>
+    <string name="groups_not_all_posts">Примітка: через обмеження X не всі дописи можуть бути включені</string>
     <string name="groups_ok">Добре</string>
     <string name="groups_open_profile">Відкрити профіль</string>
     <string name="groups_pack_export">Експортувати набір</string>
@@ -149,7 +149,7 @@
     <string name="groups_pin">Закріпити</string>
     <string name="groups_please_enter_a_name">Будь ласка, введіть ім'я</string>
     <string name="groups_popular">Популярні</string>
-    <string name="groups_popular_description">Показувати спочатку найпопулярніші твіти замість найновіших</string>
+    <string name="groups_popular_description">Показувати спочатку найпопулярніші дописи замість найновіших</string>
     <string name="groups_quiet_account">Максимум дописів за одне завантаження стрічки</string>
     <string name="groups_quiet_account_description">Обмежує, скільки дописів цього акаунта потрапляє в одне завантаження стрічки групи. «Вимк.» — без обмежень.</string>
     <string name="groups_quiet_account_off">Вимк.</string>
@@ -237,7 +237,7 @@
 
     <string name="groups_discover">Огляд</string>
     <string name="groups_media">Медіа</string>
-    <string name="groups_media_empty">Не вдалося знайти жодного твіту з медіа за останні 7 днів!</string>
+    <string name="groups_media_empty">Не вдалося знайти жодного допису з медіа за останні 7 днів!</string>
     <string name="groups_discovery_scan_more">Переглянути ще</string>
     <string name="groups_discovery_empty">Схожих облікових записів, на які ви не підписані, ще не знайдено. Спробуйте знову, коли учасники групи поділяться новими дописами.</string>
     <string name="groups_discovery_partial">Не вдалося завантажити деякі джерела. Потягніть униз, щоб повторити.</string>

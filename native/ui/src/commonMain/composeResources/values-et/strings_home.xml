@@ -68,7 +68,7 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Rühmita mikroblogiteenused</string>
     <string name="home_alt_microblogging_group_detail">Kuva Mastodon, Bluesky ja Threads avakuval ühes jaotises. Eraldi kuvamiseks lülita see välja. Andmed ja seaded jäävad alles.</string>
-    <string name="home_posts">Säutsud</string>
+    <string name="home_posts">Postitused</string>
     <string name="home_media">Meedia</string>
     <string name="home_wall_at_start">Ava Meedia XTA käivitamisel</string>
     <string name="home_missing_page">Puuduv lehekülg</string>

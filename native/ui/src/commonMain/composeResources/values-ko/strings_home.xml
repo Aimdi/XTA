@@ -67,7 +67,7 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">마이크로블로그 서비스 묶기</string>
     <string name="home_alt_microblogging_group_detail">홈에서 Mastodon, Bluesky, Threads를 하나의 섹션으로 표시합니다. 끄면 각각 표시됩니다. 데이터와 설정은 그대로 유지됩니다.</string>
-    <string name="home_posts">트윗</string>
+    <string name="home_posts">게시물</string>
     <string name="home_media">미디어</string>
     <string name="home_wall_at_start">XTA를 시작할 때 미디어 열기</string>
     <string name="home_missing_page">누락된 페이지</string>

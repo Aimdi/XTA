@@ -47,7 +47,7 @@
     <string name="saved_write_note">Not yaz</string>
     <string name="saved_note_delete_confirm">Bu not silinsin mi?</string>
     <string name="saved_likes_ungrouped">Grupsuz</string>
-    <string name="saved_no_media">Son 7 güne ait medya içeren herhangi bir tweet bulunamadı!</string>
+    <string name="saved_no_media">Son 7 güne ait medya içeren herhangi bir gönderi bulunamadı!</string>
     <string name="saved_empty_search">Aramanızla eşleşen gönderi yok</string>
     <string name="saved_empty_likes">Henüz beğenilen gönderi yok — kalpler bu cihazda kalır</string>
     <string name="saved_empty_saved">Henüz kayıt yok — yer işaretleri bu cihazda kalır</string>
@@ -57,7 +57,7 @@
     <string name="saved_add_note">Bu gönderiye not ekle</string>
     <string name="saved_edit_note">Notu düzenle</string>
     <string name="saved_new_note">Yeni not</string>
-    <string name="saved_too_large">Kaydedilen bu tweet, yüklenemeyecek kadar büyük olduğu için görüntülenemedi. Lütfen bunu geliştiricilere bildirin.</string>
+    <string name="saved_too_large">Kaydedilen bu gönderi, yüklenemeyecek kadar büyük olduğu için görüntülenemedi. Lütfen bunu geliştiricilere bildirin.</string>
     <string name="saved_hide">Gizle</string>
     <string name="saved_show">Göster</string>
     <plurals name="saved_folder_count">

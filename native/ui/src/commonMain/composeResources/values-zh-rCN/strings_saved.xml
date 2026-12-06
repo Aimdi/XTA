@@ -45,7 +45,7 @@
     <string name="saved_write_note">写笔记</string>
     <string name="saved_note_delete_confirm">删除这条笔记？</string>
     <string name="saved_likes_ungrouped">未分组</string>
-    <string name="saved_no_media">找不到过去 7 天内包含媒体的任何推文！</string>
+    <string name="saved_no_media">找不到过去 7 天内包含媒体的任何帖子！</string>
     <string name="saved_empty_search">没有与搜索匹配的帖子</string>
     <string name="saved_empty_likes">还没有喜欢的帖子 — 爱心会保留在此设备上</string>
     <string name="saved_empty_saved">还没有保存的文章——书签只保存在本机</string>
@@ -55,7 +55,7 @@
     <string name="saved_add_note">为这条帖子添加备注</string>
     <string name="saved_edit_note">编辑笔记</string>
     <string name="saved_new_note">新建笔记</string>
-    <string name="saved_too_large">无法显示这条已保存的推文，因其太大导致难以加载。请将它报告给开发者。</string>
+    <string name="saved_too_large">无法显示这条已保存的帖子，因其太大导致难以加载。请将它报告给开发者。</string>
     <string name="saved_hide">隐藏</string>
     <string name="saved_show">显示</string>
     <plurals name="saved_folder_count">

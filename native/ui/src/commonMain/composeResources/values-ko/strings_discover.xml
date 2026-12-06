@@ -38,19 +38,19 @@
     <string name="discover_all">전체</string>
     <string name="discover_photos">사진</string>
     <string name="discover_videos">동영상</string>
-    <string name="discover_only_media">미디어가 있는 트윗만 표시</string>
+    <string name="discover_only_media">미디어가 있는 게시물만 표시</string>
     <string name="discover_include_replies">답장 포함</string>
     <string name="discover_only_replies">답글만</string>
     <string name="discover_hide_replies">답글 숨기기</string>
     <string name="discover_include_links">링크 포함</string>
     <string name="discover_only_links">링크만</string>
     <string name="discover_hide_links">링크 숨기기</string>
-    <string name="discover_include_reposts">리트윗 포함</string>
-    <string name="discover_hide_retweets">리트윗 숨기기</string>
+    <string name="discover_include_reposts">재게시 포함</string>
+    <string name="discover_hide_retweets">재게시 숨기기</string>
     <string name="discover_filters">필터</string>
     <string name="discover_minimum_replies">최소 답글 수</string>
     <string name="discover_minimum_likes">최소 마음에 들어요 수</string>
-    <string name="discover_minimum_reposts">최소 리트윗 수</string>
+    <string name="discover_minimum_reposts">최소 재게시 수</string>
     <string name="discover_since">시작일</string>
     <string name="discover_until">종료일</string>
     <string name="discover_not_set">설정되지 않음</string>
@@ -62,7 +62,7 @@
     <string name="discover_trends_empty">이 지역의 트렌드가 아직 없습니다. 위에서 검색하거나 다른 위치를 추가하세요.</string>
     <string name="discover_plugin_empty">%1$s에서 게시물, 사람, 커뮤니티를 검색하세요.</string>
     <plurals name="discover_trend_posts">
-        <item quantity="other">트윗 %1$s개</item>
+        <item quantity="other">게시물 %1$s개</item>
     </plurals>
     <string name="discover_community_about">정보</string>
     <string name="discover_community_rules">규칙</string>

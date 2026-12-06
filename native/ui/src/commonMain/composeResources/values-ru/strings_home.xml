@@ -70,7 +70,7 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Объединить сервисы микроблогов</string>
     <string name="home_alt_microblogging_group_detail">Показывать Mastodon, Bluesky и Threads в одном разделе главного экрана. Выключите, чтобы снова показывать их отдельно. Данные и настройки сохранятся.</string>
-    <string name="home_posts">Твиты</string>
+    <string name="home_posts">Посты</string>
     <string name="home_media">Медиа</string>
     <string name="home_wall_at_start">Открывать Медиа при запуске XTA</string>
     <string name="home_missing_page">Страница отсутствует</string>

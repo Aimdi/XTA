@@ -70,7 +70,7 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Seskupit mikroblogovací služby</string>
     <string name="home_alt_microblogging_group_detail">Zobrazit Mastodon, Bluesky a Threads v jedné sekci na hlavní obrazovce. Vypnutím je znovu oddělíte. Data a nastavení zůstanou zachována.</string>
-    <string name="home_posts">Tweety</string>
+    <string name="home_posts">Příspěvky</string>
     <string name="home_media">Média</string>
     <string name="home_wall_at_start">Otevřít Média při spuštění XTA</string>
     <string name="home_missing_page">Chybějící stránka</string>

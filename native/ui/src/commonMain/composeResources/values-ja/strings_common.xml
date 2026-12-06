@@ -28,8 +28,8 @@
     <string name="problem_unable_to_load_the_members">メンバーを読み込めませんでした</string>
     <string name="problem_unable_to_load_the_list_of_follows">フォローリストを読み込めませんでした</string>
     <string name="problem_unable_to_load_the_next_page_of_follows">フォローの次のページを読み込めませんでした</string>
-    <string name="problem_unable_to_load_the_next_page_of_tweets">ツイートの次のページ読み込みに失敗しました</string>
-    <string name="problem_unable_to_load_the_tweets">ツイートを読み込めませんでした</string>
+    <string name="problem_unable_to_load_the_next_page_of_tweets">ポストの次のページを読み込めませんでした</string>
+    <string name="problem_unable_to_load_the_tweets">ポストを読み込めませんでした</string>
     <string name="problem_connection_failed">接続に失敗しました</string>
     <string name="problem_sign_in_needed">続けるには再ログインしてください</string>
     <string name="problem_rate_limit_hint">このソースではリクエストが制限されています。後でもう一度お試しください。</string>

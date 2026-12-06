@@ -11,7 +11,7 @@
     <string name="add_account">添加账号</string>
     <string name="settings">设置</string>
     <string name="saved">书签</string>
-    <string name="pinned_post">置顶推文</string>
+    <string name="pinned_post">置顶帖子</string>
     <string name="handle_hint">句柄或 DID，不含 @</string>
     <string name="invalid_handle">这不是 Bluesky 句柄</string>
     <string name="cancel">取消</string>
@@ -81,7 +81,7 @@
     <string name="sort_recent">最新</string>
     <string name="sort_oldest">最早</string>
     <string name="sort_most_liked">最多喜欢</string>
-    <string name="profile_posts">推文</string>
+    <string name="profile_posts">帖子</string>
     <string name="profile_replies">回复</string>
     <string name="profile_media">媒体</string>
     <string name="profile_likes">喜欢</string>

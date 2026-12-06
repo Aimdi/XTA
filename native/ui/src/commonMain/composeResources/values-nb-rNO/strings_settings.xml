@@ -5,7 +5,7 @@
     <string name="settings_search">Søk i innstillinger</string>
     <string name="settings_general">Generelt</string>
     <string name="settings_general_hint">Språk, oppdateringer og deling</string>
-    <string name="settings_posts">Tvitringer</string>
+    <string name="settings_posts">Innlegg</string>
     <string name="settings_posts_hint">Tidsstempler, sensitive innlegg og fokus</string>
     <string name="settings_media">Media</string>
     <string name="settings_media_hint">Bilde- og videokvalitet</string>
@@ -71,13 +71,13 @@
     <string name="settings_full_contents">Vis alltid fullt innleggsinnhold</string>
     <string name="settings_full_contents_description">Vis alltid fullt innhold for innlegg uten avkutting</string>
     <string name="settings_non_confirmation">Forhindre bekreftelsesbias</string>
-    <string name="settings_non_confirmation_description">Skjul forfattere av tvitringer. Unngå bekreftelsesbias basert på argumenter i form av autoriteter.</string>
+    <string name="settings_non_confirmation_description">Skjul forfattere av innlegg. Unngå bekreftelsesbias basert på argumenter i form av autoriteter.</string>
     <string name="settings_unrelated_warnings">Deaktiver advarsler for ikke-relaterte innlegg i feed</string>
     <string name="settings_unrelated_warnings_description">Deaktiverer XTA-advarselspopupen når ikke-relaterte innlegg vises i feeden</string>
     <string name="settings_subscribe_badge">Vis abonner-knapp på profilbilder</string>
     <string name="settings_subscribe_badge_description">Viser en +-knapp på profilbildene til forfattere du ikke abonnerer på</string>
     <string name="settings_include_replies">Ta med svar</string>
-    <string name="settings_include_reposts">Inkluder retweets</string>
+    <string name="settings_include_reposts">Inkluder reposter</string>
     <string name="settings_feed_default_description">Gjelder alle feeder. Endring tilbakestiller hver feeds eget valg.</string>
     <string name="settings_apply_all">Bruk standardene på alle strømmer</string>
     <string name="settings_apply_all_description">Forkaster hver strøms eget valg for svar og reposter, slik at standardene over gjelder overalt.</string>
@@ -224,7 +224,7 @@
     <string name="settings_export_subscriptions">Eksporter abonnementer?</string>
     <string name="settings_export_groups">Eksporter abonnementsgrupper?</string>
     <string name="settings_export_group_members">Eksporter abonnementsgruppemedlemmer?</string>
-    <string name="settings_export_posts">Eksporter tvitringer?</string>
+    <string name="settings_export_posts">Eksportere innlegg?</string>
     <string name="settings_export_annotations">Uthevinger, emneknagger og notater i artikler</string>
     <string name="settings_export_folders">Eksportere lagrede mapper?</string>
     <string name="settings_export_likes">Eksportere likte innlegg?</string>

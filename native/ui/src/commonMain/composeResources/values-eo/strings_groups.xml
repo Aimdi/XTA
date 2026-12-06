@@ -52,7 +52,7 @@
     <string name="groups_expire_month">Eksvalidiĝos post 1 monato</string>
     <string name="groups_expire_never">Neniam eksvalidiĝos</string>
     <string name="groups_expire_week">Eksvalidiĝos post 1 semajno</string>
-    <string name="groups_feed_empty">Ne eblas trovi iujn ajn pepojn de antaŭ 7 tagoj!</string>
+    <string name="groups_feed_empty">Ne eblas trovi iujn ajn afiŝojn de la lastaj 7 tagoj!</string>
     <string name="groups_feed_issue">Problemo en fluo detektita</string>
     <string name="groups_feed_unrelated">Via fluo ŝajnas enhavi afiŝojn de personoj kiujn vi ne sekvas</string>
     <string name="groups_filter_fold">Faldi</string>
@@ -88,7 +88,7 @@
     </plurals>
     <string name="groups_in_following">Inkluzivi en Abonoj kaj Por vi</string>
     <string name="groups_include_replies">Ampleksi respondojn</string>
-    <string name="groups_include_reposts">Ampleksi repepojn</string>
+    <string name="groups_include_reposts">Ampleksi reafiŝojn</string>
     <string name="groups_invalid_list">Ĉi tio ne aspektas kiel ligilo aŭ identigilo de listo</string>
     <string name="groups_language_action">Afiŝoj en aliaj lingvoj</string>
     <string name="groups_language_filter">Lingva filtrilo</string>
@@ -126,7 +126,7 @@
     <string name="groups_none_description">Grupoj miksas abonojn en proprajn fluojn. Longa tuŝo redaktas grupon.</string>
     <string name="groups_none_description_desktop">Grupoj miksas abonojn en proprajn fluojn. Dekstra alklako redaktas grupon.</string>
     <string name="groups_none_yet">Ankoraŭ neniuj grupoj</string>
-    <string name="groups_not_all_posts">Noto: pro limigo de X, eble ne ĉiuj pepoj estas inkluzivitaj</string>
+    <string name="groups_not_all_posts">Noto: pro limigo de X, eble ne ĉiuj afiŝoj estas inkluzivitaj</string>
     <string name="groups_ok">Bone</string>
     <string name="groups_open_profile">Malfermi profilon</string>
     <string name="groups_pack_export">Eksporti pakon</string>
@@ -141,7 +141,7 @@
     <string name="groups_pin">Alpingli</string>
     <string name="groups_please_enter_a_name">Bonvolu enigi nomon</string>
     <string name="groups_popular">Popularaj</string>
-    <string name="groups_popular_description">Montri unue la plej popularajn pepojn anstataŭ la plej novajn</string>
+    <string name="groups_popular_description">Montri unue la plej popularajn afiŝojn anstataŭ la plej novajn</string>
     <string name="groups_quiet_account">Maksimumo da afiŝoj por ŝargo</string>
     <string name="groups_quiet_account_description">Limigas, kiom da afiŝoj de ĉi tiu konto aperas en unu ŝargo de grupa fluo. Malŝaltita signifas sen limo.</string>
     <string name="groups_quiet_account_off">Malŝaltita</string>
@@ -221,7 +221,7 @@
 
     <string name="groups_discover">Malkovri</string>
     <string name="groups_media">Plurmedio</string>
-    <string name="groups_media_empty">Ne eblas trovi iujn ajn pepojn kun plurmedioj de antaŭ 7 tagoj!</string>
+    <string name="groups_media_empty">Ne eblas trovi iujn ajn afiŝojn kun plurmedioj de la lastaj 7 tagoj!</string>
     <string name="groups_discovery_scan_more">Skani pli</string>
     <string name="groups_discovery_empty">Ankoraŭ neniuj similaj nesekvataj kontoj troviĝis. Reprovu post kiam grupanoj diskonigos pliajn afiŝojn.</string>
     <string name="groups_discovery_partial">Kelkaj fontoj ne povis esti ŝargitaj. Tiru malsupren por reprovi.</string>

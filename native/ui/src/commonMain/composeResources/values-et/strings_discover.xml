@@ -38,14 +38,14 @@
     <string name="discover_all">Kõik</string>
     <string name="discover_photos">Fotod</string>
     <string name="discover_videos">Videod</string>
-    <string name="discover_only_media">Kuva ainult meediaga säutsud</string>
+    <string name="discover_only_media">Kuva ainult meediaga postitused</string>
     <string name="discover_include_replies">Sealhulgas vastused</string>
     <string name="discover_only_replies">Ainult vastused</string>
     <string name="discover_hide_replies">Peida vastused</string>
     <string name="discover_include_links">Sealhulgas lingid</string>
     <string name="discover_only_links">Ainult lingiga</string>
     <string name="discover_hide_links">Peida lingid</string>
-    <string name="discover_include_reposts">Sealhulgas kordussäutsud</string>
+    <string name="discover_include_reposts">Sealhulgas uuesti jagamised</string>
     <string name="discover_hide_retweets">Peida jagamised</string>
     <string name="discover_filters">Filtrid</string>
     <string name="discover_minimum_replies">Minimaalne vastuste arv</string>
@@ -62,8 +62,8 @@
     <string name="discover_trends_empty">Selle koha kohta pole veel trende. Otsi ülalt või lisa teine asukoht.</string>
     <string name="discover_plugin_empty">Otsi %1$s postitusi, inimesi ja kogukondi.</string>
     <plurals name="discover_trend_posts">
-        <item quantity="one">%1$s säuts</item>
-        <item quantity="other">%1$s säutsu</item>
+        <item quantity="one">%1$s postitus</item>
+        <item quantity="other">%1$s postitust</item>
     </plurals>
     <string name="discover_community_about">Teave</string>
     <string name="discover_community_rules">Reeglid</string>

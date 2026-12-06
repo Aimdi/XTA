@@ -53,7 +53,7 @@
     <string name="groups_expire_month">Expira em 1 mês</string>
     <string name="groups_expire_never">Nunca expira</string>
     <string name="groups_expire_week">Expira em 1 semana</string>
-    <string name="groups_feed_empty">Não foi possível encontrar nenhum tweet dos últimos 7 dias!</string>
+    <string name="groups_feed_empty">Não foi possível encontrar nenhuma publicação dos últimos 7 dias!</string>
     <string name="groups_feed_issue">Problema no feed detectado</string>
     <string name="groups_feed_unrelated">Seu feed parece conter publicações de pessoas que você não segue</string>
     <string name="groups_filter_fold">Recolher</string>
@@ -91,7 +91,7 @@
     </plurals>
     <string name="groups_in_following">Incluir em Seguindo e Para você</string>
     <string name="groups_include_replies">Incluir respostas</string>
-    <string name="groups_include_reposts">Incluir retweets</string>
+    <string name="groups_include_reposts">Incluir reposts</string>
     <string name="groups_invalid_list">Isso não parece um link nem um ID de lista</string>
     <string name="groups_language_action">Publicações em outros idiomas</string>
     <string name="groups_language_filter">Filtro de idiomas</string>
@@ -129,7 +129,7 @@
     <string name="groups_none_description">Grupos misturam assinaturas em feeds personalizados. Toque e segure um grupo para editar.</string>
     <string name="groups_none_description_desktop">Grupos misturam assinaturas em feeds personalizados. Clique com o botão direito em um grupo para editar.</string>
     <string name="groups_none_yet">Ainda não há grupos</string>
-    <string name="groups_not_all_posts">Observação: devido a uma limitação do X, nem todos os tweets podem ser incluídos</string>
+    <string name="groups_not_all_posts">Observação: devido a uma limitação do X, nem todas as publicações podem ser incluídas</string>
     <string name="groups_ok">OK</string>
     <string name="groups_open_profile">Abrir perfil</string>
     <string name="groups_pack_export">Exportar pacote</string>
@@ -145,7 +145,7 @@
     <string name="groups_pin">Fixar</string>
     <string name="groups_please_enter_a_name">Por favor, digite um nome</string>
     <string name="groups_popular">Populares</string>
-    <string name="groups_popular_description">Mostra primeiro os tweets mais populares em vez dos mais recentes</string>
+    <string name="groups_popular_description">Mostra primeiro as publicações mais populares em vez das mais recentes</string>
     <string name="groups_quiet_account">Máx. de publicações por carregamento</string>
     <string name="groups_quiet_account_description">Limita quantas publicações desta conta aparecem em cada carregamento do feed de um grupo. Desligado significa sem limite.</string>
     <string name="groups_quiet_account_off">Desligado</string>
@@ -225,7 +225,7 @@
 
     <string name="groups_discover">Descobrir</string>
     <string name="groups_media">Mídia</string>
-    <string name="groups_media_empty">Não foi possível encontrar nenhum tweet com mídia dos últimos 7 dias!</string>
+    <string name="groups_media_empty">Não foi possível encontrar nenhuma publicação com mídia dos últimos 7 dias!</string>
     <string name="groups_discovery_scan_more">Buscar mais</string>
     <string name="groups_discovery_empty">Ainda não foram encontradas contas semelhantes que você não segue. Tente novamente quando os membros compartilharem mais publicações.</string>
     <string name="groups_discovery_partial">Não foi possível carregar algumas fontes. Puxe para baixo para tentar novamente.</string>

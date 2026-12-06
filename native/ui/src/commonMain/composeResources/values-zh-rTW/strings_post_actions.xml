@@ -2,13 +2,13 @@
 <!-- An X post's footer, its share and ⋯ sheets and menus, its poll's line, and the contract addresses in its text (ui.post): XTA's words where XTA has them. -->
 <resources>
     <string name="posts_share">分享貼文</string>
-    <string name="posts_share_content">分享推文內容</string>
+    <string name="posts_share_content">分享貼文內容</string>
     <string name="posts_share_article_link">分享文章連結</string>
-    <string name="posts_share_content_and_link">分享推文內容與連結</string>
+    <string name="posts_share_content_and_link">分享貼文內容與連結</string>
     <string name="posts_share_image">以圖片分享貼文</string>
     <string name="posts_share_article_image">以圖片分享文章</string>
     <string name="posts_copied">已複製到剪貼簿</string>
-    <string name="posts_reply_not_found">抱歉，找不到回覆的推文！</string>
+    <string name="posts_reply_not_found">抱歉，找不到被回覆的貼文！</string>
     <string name="posts_subscribe">訂閱</string>
     <string name="contract_address_copied">已複製合約地址</string>
     <string name="poll_no_votes">無投票</string>

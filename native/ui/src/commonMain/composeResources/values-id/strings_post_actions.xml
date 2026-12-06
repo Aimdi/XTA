@@ -2,13 +2,13 @@
 <!-- An X post's footer, its share and ⋯ sheets and menus, its poll's line, and the contract addresses in its text (ui.post): XTA's words where XTA has them. -->
 <resources>
     <string name="posts_share">Bagikan postingan</string>
-    <string name="posts_share_content">Bagi konten cuitan</string>
+    <string name="posts_share_content">Bagi konten postingan</string>
     <string name="posts_share_article_link">Bagikan tautan artikel</string>
-    <string name="posts_share_content_and_link">Bagi konten dan tautan cuitan</string>
+    <string name="posts_share_content_and_link">Bagi konten dan tautan postingan</string>
     <string name="posts_share_image">Bagikan postingan sebagai gambar</string>
     <string name="posts_share_article_image">Bagikan artikel sebagai gambar</string>
     <string name="posts_copied">Disalin ke papan klip</string>
-    <string name="posts_reply_not_found">Maaf, cuitan yang dibalas tidak dapat ditemukan!</string>
+    <string name="posts_reply_not_found">Maaf, postingan yang dibalas tidak dapat ditemukan!</string>
     <string name="posts_subscribe">Langgan</string>
     <string name="contract_address_copied">Alamat kontrak disalin</string>
     <string name="poll_no_votes">Tidak ada suara</string>

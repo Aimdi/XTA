@@ -54,7 +54,7 @@
     <string name="groups_expire_month">На 1 месяц</string>
     <string name="groups_expire_never">Бессрочно</string>
     <string name="groups_expire_week">На 1 неделю</string>
-    <string name="groups_feed_empty">Не удаётся найти какие-либо твиты за последние 7 дней!</string>
+    <string name="groups_feed_empty">Не удаётся найти какие-либо посты за последние 7 дней!</string>
     <string name="groups_feed_issue">Обнаружена проблема с лентой</string>
     <string name="groups_feed_unrelated">Ваша лента, похоже, содержит публикации от людей, на которых вы не подписаны</string>
     <string name="groups_filter_fold">Свернуть</string>
@@ -94,7 +94,7 @@
     </plurals>
     <string name="groups_in_following">Включать в «Читаю» и «Для вас»</string>
     <string name="groups_include_replies">Включая ответы</string>
-    <string name="groups_include_reposts">Включая ретвиты</string>
+    <string name="groups_include_reposts">Включая репосты</string>
     <string name="groups_invalid_list">Это не похоже на ссылку на список или его ID</string>
     <string name="groups_language_action">Посты на других языках</string>
     <string name="groups_language_filter">Фильтр языков</string>
@@ -132,7 +132,7 @@
     <string name="groups_none_description">Группы собирают подписки в свои ленты. Долгое нажатие — редактирование.</string>
     <string name="groups_none_description_desktop">Группы собирают подписки в свои ленты. Щелчок правой кнопкой мыши — редактирование.</string>
     <string name="groups_none_yet">Пока нет групп</string>
-    <string name="groups_not_all_posts">Примечание: из-за ограничения X не все твиты могут быть включены</string>
+    <string name="groups_not_all_posts">Примечание: из-за ограничения X не все посты могут быть включены</string>
     <string name="groups_ok">Ок</string>
     <string name="groups_open_profile">Открыть профиль</string>
     <string name="groups_pack_export">Экспортировать набор</string>
@@ -149,7 +149,7 @@
     <string name="groups_pin">Закрепить</string>
     <string name="groups_please_enter_a_name">Пожалуйста, введите имя</string>
     <string name="groups_popular">Популярные</string>
-    <string name="groups_popular_description">Показывать сначала самые популярные твиты вместо самых новых</string>
+    <string name="groups_popular_description">Показывать сначала самые популярные посты вместо самых новых</string>
     <string name="groups_quiet_account">Максимум постов за одну загрузку ленты</string>
     <string name="groups_quiet_account_description">Ограничивает, сколько постов этого аккаунта попадает в одну загрузку ленты группы. «Выкл.» — без ограничений.</string>
     <string name="groups_quiet_account_off">Выкл.</string>
@@ -237,7 +237,7 @@
 
     <string name="groups_discover">Обзор</string>
     <string name="groups_media">Медиа</string>
-    <string name="groups_media_empty">Не удаётся найти какие-либо твиты с медиа за последние 7 дней!</string>
+    <string name="groups_media_empty">Не удаётся найти какие-либо посты с медиа за последние 7 дней!</string>
     <string name="groups_discovery_scan_more">Проверить ещё</string>
     <string name="groups_discovery_empty">Похожие аккаунты, на которые вы не подписаны, пока не найдены. Повторите попытку, когда участники группы поделятся новыми публикациями.</string>
     <string name="groups_discovery_partial">Не удалось загрузить некоторые источники. Потяните вниз, чтобы повторить.</string>

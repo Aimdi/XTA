@@ -51,7 +51,7 @@
     <string name="saved_write_note">Написать заметку</string>
     <string name="saved_note_delete_confirm">Удалить эту заметку?</string>
     <string name="saved_likes_ungrouped">Без группы</string>
-    <string name="saved_no_media">Не удаётся найти какие-либо твиты с медиа за последние 7 дней!</string>
+    <string name="saved_no_media">Не удаётся найти какие-либо посты с медиа за последние 7 дней!</string>
     <string name="saved_empty_search">Нет постов, соответствующих вашему запросу</string>
     <string name="saved_empty_likes">Понравившихся постов пока нет — сердечки остаются на этом устройстве</string>
     <string name="saved_empty_saved">Пока нет сохранённых — закладки остаются на этом устройстве</string>
@@ -61,7 +61,7 @@
     <string name="saved_add_note">Добавить заметку к этому посту</string>
     <string name="saved_edit_note">Изменить заметку</string>
     <string name="saved_new_note">Новая заметка</string>
-    <string name="saved_too_large">Сохранённый твит слишком большой</string>
+    <string name="saved_too_large">Сохранённый пост слишком большой</string>
     <string name="saved_hide">Скрыть</string>
     <string name="saved_show">Показать</string>
     <plurals name="saved_folder_count">

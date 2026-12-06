@@ -28,8 +28,8 @@
     <string name="problem_unable_to_load_the_members">Не вдалося завантажити учасників</string>
     <string name="problem_unable_to_load_the_list_of_follows">Не вдається завантажити список підписників</string>
     <string name="problem_unable_to_load_the_next_page_of_follows">Не вдається завантажити наступну сторінку з підписниками</string>
-    <string name="problem_unable_to_load_the_next_page_of_tweets">Не вдається завантажити наступну сторінку твітів</string>
-    <string name="problem_unable_to_load_the_tweets">Не вдається завантажити твіти</string>
+    <string name="problem_unable_to_load_the_next_page_of_tweets">Не вдається завантажити наступну сторінку дописів</string>
+    <string name="problem_unable_to_load_the_tweets">Не вдається завантажити дописи</string>
     <string name="problem_connection_failed">Помилка з’єднання</string>
     <string name="problem_sign_in_needed">Увійдіть знову, щоб продовжити</string>
     <string name="problem_rate_limit_hint">Це джерело обмежує запити. Спробуйте пізніше.</string>

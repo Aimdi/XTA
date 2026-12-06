@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Suka: %1$s</string>
     <string name="reader_link_replies">Balasan: %1$s</string>
     <string name="reader_link_reposts">Posting ulang: %1$s</string>
-    <string name="reader_link_share_post">Bagi tautan cuitan</string>
+    <string name="reader_link_share_post">Bagi tautan postingan</string>
     <string name="reader_link_unable">Tidak dapat membuka tautan</string>
     <string name="reader_link_opened_outside">Halaman ini dibuka di browser.</string>
     <string name="reader_links_open_in">Buka tautan di</string>

@@ -77,7 +77,7 @@
     <string name="settings_subscribe_badge">Mostrar botón de suscripción en las fotos de perfil</string>
     <string name="settings_subscribe_badge_description">Muestra un botón + en las fotos de perfil de los autores a los que no estás suscrito</string>
     <string name="settings_include_replies">Incluye las respuestas</string>
-    <string name="settings_include_reposts">Incluye los retweets</string>
+    <string name="settings_include_reposts">Incluye las republicaciones</string>
     <string name="settings_feed_default_description">Se aplica a todos los feeds. Cambiarlo restablece la elección propia de cada feed.</string>
     <string name="settings_apply_all">Aplicar los valores por defecto a todos los feeds</string>
     <string name="settings_apply_all_description">Descarta el ajuste propio de respuestas y reposts de cada feed para que los valores por defecto se apliquen en todas partes.</string>

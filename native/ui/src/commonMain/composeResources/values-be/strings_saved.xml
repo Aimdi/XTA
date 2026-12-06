@@ -51,7 +51,7 @@
     <string name="saved_write_note">Напісаць нататку</string>
     <string name="saved_note_delete_confirm">Выдаліць гэтую нататку?</string>
     <string name="saved_likes_ungrouped">Без групы</string>
-    <string name="saved_no_media">Не атрымліваецца знайсці якія-небудзь твіты з медыя за апошнія 7 дзён!</string>
+    <string name="saved_no_media">Не атрымліваецца знайсці якія-небудзь допісы з медыя за апошнія 7 дзён!</string>
     <string name="saved_empty_search">Няма пастоў, якія адпавядаюць вашаму запыту</string>
     <string name="saved_empty_likes">Пакуль няма ўпадабаных допісаў — сэрцайкі застаюцца на гэтай прыладзе</string>
     <string name="saved_empty_saved">Пакуль няма захаваных пастоў — закладкі на гэтай прыладзе</string>
@@ -61,7 +61,7 @@
     <string name="saved_add_note">Дадаць нататку да гэтага допісу</string>
     <string name="saved_edit_note">Рэдагаваць нататку</string>
     <string name="saved_new_note">Новая нататка</string>
-    <string name="saved_too_large">Захаваны твіт занадта вялікі</string>
+    <string name="saved_too_large">Захаваны допіс занадта вялікі</string>
     <string name="saved_hide">Схаваць</string>
     <string name="saved_show">Паказаць</string>
     <plurals name="saved_folder_count">

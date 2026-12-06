@@ -45,7 +45,7 @@
     <string name="saved_write_note">Tulis catatan</string>
     <string name="saved_note_delete_confirm">Hapus catatan ini?</string>
     <string name="saved_likes_ungrouped">Tanpa grup</string>
-    <string name="saved_no_media">Tidak bisa menemukan cuitan dengan media apa pun dari 7 hari terakhir!</string>
+    <string name="saved_no_media">Tidak bisa menemukan postingan dengan media apa pun dari 7 hari terakhir!</string>
     <string name="saved_empty_search">Tidak ada postingan yang cocok dengan pencarian Anda</string>
     <string name="saved_empty_likes">Belum ada postingan yang disukai — hati tetap di perangkat ini</string>
     <string name="saved_empty_saved">Belum ada yang disimpan — markah tetap di perangkat ini</string>
@@ -55,7 +55,7 @@
     <string name="saved_add_note">Tambahkan catatan ke postingan ini</string>
     <string name="saved_edit_note">Sunting catatan</string>
     <string name="saved_new_note">Catatan baru</string>
-    <string name="saved_too_large">Tweet yang disimpan ini tidak bisa ditampilkan, karna terlalu besar. Silahkan laporkan ke developer.</string>
+    <string name="saved_too_large">Postingan tersimpan ini tidak bisa ditampilkan karena terlalu besar. Silakan laporkan ke pengembang.</string>
     <string name="saved_hide">Sembunyikan</string>
     <string name="saved_show">Tampilkan</string>
     <plurals name="saved_folder_count">

@@ -54,7 +54,7 @@
     <string name="groups_expire_month">Wygasa za 1 miesiąc</string>
     <string name="groups_expire_never">Nigdy nie wygasa</string>
     <string name="groups_expire_week">Wygasa za 1 tydzień</string>
-    <string name="groups_feed_empty">Nie udało się znaleźć żadnych tweetów z ostatnich 7 dni!</string>
+    <string name="groups_feed_empty">Nie udało się znaleźć żadnych wpisów z ostatnich 7 dni!</string>
     <string name="groups_feed_issue">Wykryto problem z kanałem</string>
     <string name="groups_feed_unrelated">Twój kanał wydaje się zawierać posty od osób, których nie obserwujesz</string>
     <string name="groups_filter_fold">Zwiń</string>
@@ -94,7 +94,7 @@
     </plurals>
     <string name="groups_in_following">Uwzględnij w Obserwowani i Dla Ciebie</string>
     <string name="groups_include_replies">Uwzględniaj odpowiedzi</string>
-    <string name="groups_include_reposts">Uwzględniaj tweety podane dalej</string>
+    <string name="groups_include_reposts">Uwzględniaj reposty</string>
     <string name="groups_invalid_list">To nie wygląda na link do listy ani ID listy</string>
     <string name="groups_language_action">Wpisy w innych językach</string>
     <string name="groups_language_filter">Filtr języków</string>
@@ -132,7 +132,7 @@
     <string name="groups_none_description">Grupy łączą subskrypcje w własne kanały. Przytrzymaj grupę, aby ją edytować.</string>
     <string name="groups_none_description_desktop">Grupy łączą subskrypcje w własne kanały. Kliknij grupę prawym przyciskiem, aby ją edytować.</string>
     <string name="groups_none_yet">Brak grup</string>
-    <string name="groups_not_all_posts">Uwaga: ze względu na ograniczenia X nie wszystkie tweety mogą zostać uwzględnione</string>
+    <string name="groups_not_all_posts">Uwaga: ze względu na ograniczenia X nie wszystkie wpisy mogą zostać uwzględnione</string>
     <string name="groups_ok">OK</string>
     <string name="groups_open_profile">Otwórz profil</string>
     <string name="groups_pack_export">Eksportuj pakiet</string>
@@ -149,7 +149,7 @@
     <string name="groups_pin">Przypnij</string>
     <string name="groups_please_enter_a_name">Wprowadź nazwę</string>
     <string name="groups_popular">Popularne</string>
-    <string name="groups_popular_description">Pokazuj najpierw najpopularniejsze tweety zamiast najnowszych</string>
+    <string name="groups_popular_description">Pokazuj najpierw najpopularniejsze wpisy zamiast najnowszych</string>
     <string name="groups_quiet_account">Maks. wpisów na jedno wczytanie</string>
     <string name="groups_quiet_account_description">Ogranicza, ile wpisów z tego konta pojawia się w jednym wczytaniu kanału grupy. Wyłączone oznacza brak limitu.</string>
     <string name="groups_quiet_account_off">Wyłączone</string>
@@ -237,7 +237,7 @@
 
     <string name="groups_discover">Odkrywaj</string>
     <string name="groups_media">Multimedia</string>
-    <string name="groups_media_empty">Nie udało się znaleźć żadnych tweetów z multimediami z ostatnich 7 dni!</string>
+    <string name="groups_media_empty">Nie udało się znaleźć żadnych wpisów z multimediami z ostatnich 7 dni!</string>
     <string name="groups_discovery_scan_more">Przeszukaj więcej</string>
     <string name="groups_discovery_empty">Nie znaleziono jeszcze podobnych nieobserwowanych kont. Spróbuj ponownie, gdy członkowie grupy udostępnią więcej wpisów.</string>
     <string name="groups_discovery_partial">Nie udało się wczytać części źródeł. Pociągnij w dół, aby ponowić.</string>

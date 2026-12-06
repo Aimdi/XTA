@@ -28,8 +28,8 @@
     <string name="problem_unable_to_load_the_members">Kunne ikke laste inn medlemmene</string>
     <string name="problem_unable_to_load_the_list_of_follows">Kan ikke laste inn listen over følger</string>
     <string name="problem_unable_to_load_the_next_page_of_follows">Kunne ikke laste inn neste side med følgere</string>
-    <string name="problem_unable_to_load_the_next_page_of_tweets">Kan ikke laste inn neste side med tweets</string>
-    <string name="problem_unable_to_load_the_tweets">Kunne ikke laste inn tvitringene</string>
+    <string name="problem_unable_to_load_the_next_page_of_tweets">Kan ikke laste inn neste side med innlegg</string>
+    <string name="problem_unable_to_load_the_tweets">Kunne ikke laste inn innleggene</string>
     <string name="problem_connection_failed">Tilkoblingen mislyktes</string>
     <string name="problem_sign_in_needed">Logg inn på nytt for å fortsette</string>
     <string name="problem_rate_limit_hint">Denne kilden begrenser forespørsler. Prøv igjen senere.</string>

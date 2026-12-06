@@ -28,8 +28,8 @@
     <string name="problem_unable_to_load_the_members">تعذّر تحميل الأعضاء</string>
     <string name="problem_unable_to_load_the_list_of_follows">غير قادر على تحميل قائمة المتابَعون</string>
     <string name="problem_unable_to_load_the_next_page_of_follows">غير قادر على تحميل الصفحة المتابَعون التالية</string>
-    <string name="problem_unable_to_load_the_next_page_of_tweets">غير قادر على تحميل الصفحة التالية من التغريدات</string>
-    <string name="problem_unable_to_load_the_tweets">غير قادر على تحميل التغريدات</string>
+    <string name="problem_unable_to_load_the_next_page_of_tweets">غير قادر على تحميل الصفحة التالية من المنشورات</string>
+    <string name="problem_unable_to_load_the_tweets">غير قادر على تحميل المنشورات</string>
     <string name="problem_connection_failed">فشل الاتصال</string>
     <string name="problem_sign_in_needed">سجّل الدخول مجددًا للمتابعة</string>
     <string name="problem_rate_limit_hint">يحد هذا المصدر من الطلبات. حاول لاحقًا.</string>

@@ -2,13 +2,13 @@
 <!-- An X post's footer, its share and ⋯ sheets and menus, its poll's line, and the contract addresses in its text (ui.post): XTA's words where XTA has them. -->
 <resources>
     <string name="posts_share">Del innlegget</string>
-    <string name="posts_share_content">Del tvitringsinnhold</string>
+    <string name="posts_share_content">Del innleggets innhold</string>
     <string name="posts_share_article_link">Del artikkellenke</string>
-    <string name="posts_share_content_and_link">Del tvitringsinnhold og lenk</string>
+    <string name="posts_share_content_and_link">Del innleggets innhold og lenke</string>
     <string name="posts_share_image">Del innlegg som bilde</string>
     <string name="posts_share_article_image">Del artikkel som bilde</string>
     <string name="posts_copied">Kopiert til utklippstavlen</string>
-    <string name="posts_reply_not_found">Fant ikke svar-tvitringen.</string>
+    <string name="posts_reply_not_found">Fant ikke innlegget det ble svart på.</string>
     <string name="posts_subscribe">Abonnere</string>
     <string name="contract_address_copied">Kontraktadressen er kopiert</string>
     <string name="poll_no_votes">Ingen stemmer</string>

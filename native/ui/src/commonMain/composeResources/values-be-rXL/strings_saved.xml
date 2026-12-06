@@ -51,7 +51,7 @@
     <string name="saved_write_note">Napisać natatku</string>
     <string name="saved_note_delete_confirm">Vydalić hetuju natatku?</string>
     <string name="saved_likes_ungrouped">Biez hrupy</string>
-    <string name="saved_no_media">Nie atrymlivajecca znajści jakija-niebudź tvity z medyja za apošnija 7 dzion!</string>
+    <string name="saved_no_media">Nie atrymlivajecca znajści jakija-niebudź dopisy z medyja za apošnija 7 dzion!</string>
     <string name="saved_empty_search">Niama pastoŭ, jakija adpaviadajuć vašamu zapytu</string>
     <string name="saved_empty_likes">Pakul niama ŭpadabanych dopisaŭ — sercajki zastajucca na hetaj pryladzie</string>
     <string name="saved_empty_saved">Pakul niama zachavanych pastoŭ — zakladki na hetaj pryladzie</string>
@@ -61,7 +61,7 @@
     <string name="saved_add_note">Dadać natatku da hetaha dopisu</string>
     <string name="saved_edit_note">Redahavać natatku</string>
     <string name="saved_new_note">Novaja natatka</string>
-    <string name="saved_too_large">Zachavany tvit zanadta vialiki</string>
+    <string name="saved_too_large">Zachavany dopis zanadta vialiki</string>
     <string name="saved_hide">Schavać</string>
     <string name="saved_show">Pakazać</string>
     <plurals name="saved_folder_count">

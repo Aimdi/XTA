@@ -53,7 +53,7 @@
     <string name="groups_expire_month">Expiră peste 1 lună</string>
     <string name="groups_expire_never">Nu expiră niciodată</string>
     <string name="groups_expire_week">Expiră peste 1 săptămână</string>
-    <string name="groups_feed_empty">Nu am putut găsi niciun tweet din ultimele 7 zile!</string>
+    <string name="groups_feed_empty">Nu am putut găsi nicio postare din ultimele 7 zile!</string>
     <string name="groups_feed_issue">Problemă detectată în flux</string>
     <string name="groups_feed_unrelated">Fluxul dvs. pare să conțină postări de la persoane pe care nu le urmăriți</string>
     <string name="groups_filter_fold">Restrânge</string>
@@ -145,7 +145,7 @@
     <string name="groups_pin">Fixează</string>
     <string name="groups_please_enter_a_name">Introduceți un nume</string>
     <string name="groups_popular">Populare</string>
-    <string name="groups_popular_description">Afișează mai întâi cele mai populare tweeturi în locul celor mai recente</string>
+    <string name="groups_popular_description">Afișează mai întâi cele mai populare postări în locul celor mai recente</string>
     <string name="groups_quiet_account">Max. postări per încărcare</string>
     <string name="groups_quiet_account_description">Limitează câte postări ale acestui cont apar la o încărcare a fluxului de grup. Oprit înseamnă fără limită.</string>
     <string name="groups_quiet_account_off">Oprit</string>
@@ -229,7 +229,7 @@
 
     <string name="groups_discover">Descoperă</string>
     <string name="groups_media">Media</string>
-    <string name="groups_media_empty">Nu am putut găsi niciun tweet cu conținut media din ultimele 7 zile!</string>
+    <string name="groups_media_empty">Nu am putut găsi nicio postare cu conținut media din ultimele 7 zile!</string>
     <string name="groups_discovery_scan_more">Scanează mai mult</string>
     <string name="groups_discovery_empty">Nu s-au găsit încă conturi similare pe care nu le urmărești. Încearcă din nou când membrii grupului distribuie mai multe postări.</string>
     <string name="groups_discovery_partial">Unele surse nu au putut fi încărcate. Trage în jos pentru a reîncerca.</string>

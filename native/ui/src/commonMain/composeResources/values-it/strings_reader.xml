@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Mi piace: %1$s</string>
     <string name="reader_link_replies">Risposte: %1$s</string>
     <string name="reader_link_reposts">Repost: %1$s</string>
-    <string name="reader_link_share_post">Condividi il link al tweet</string>
+    <string name="reader_link_share_post">Condividi il link al post</string>
     <string name="reader_link_unable">Impossibile aprire il link</string>
     <string name="reader_link_opened_outside">Questa pagina è stata aperta nel browser.</string>
     <string name="reader_links_open_in">Apri i link in</string>

@@ -51,7 +51,7 @@
     <string name="groups_expire_month">1か月で期限切れ</string>
     <string name="groups_expire_never">期限なし</string>
     <string name="groups_expire_week">1週間で期限切れ</string>
-    <string name="groups_feed_empty">過去7日間にツイートが見つかりませんでした！</string>
+    <string name="groups_feed_empty">過去7日間のポストが見つかりませんでした！</string>
     <string name="groups_feed_issue">フィードの問題を検出しました</string>
     <string name="groups_feed_unrelated">フォローしていない人の投稿がフィードに含まれているようです。\n\nこれは X 側の既知の不具合です。\n\n直すには、現在のアカウントからログアウトし、別のアカウントでログインしてみてください。</string>
     <string name="groups_filter_fold">折りたたむ</string>
@@ -85,7 +85,7 @@
     </plurals>
     <string name="groups_in_following">フォロー中とおすすめに含める</string>
     <string name="groups_include_replies">返信を含める</string>
-    <string name="groups_include_reposts">リツイートを含める</string>
+    <string name="groups_include_reposts">リポストを含める</string>
     <string name="groups_invalid_list">リストのリンクまたはIDのようには見えません</string>
     <string name="groups_language_action">他の言語の投稿</string>
     <string name="groups_language_filter">言語フィルター</string>
@@ -123,7 +123,7 @@
     <string name="groups_none_description">グループで購読をまとめたカスタムフィードを作れます。長押しで編集します。</string>
     <string name="groups_none_description_desktop">グループで購読をまとめたカスタムフィードを作れます。右クリックで編集します。</string>
     <string name="groups_none_yet">グループはまだありません</string>
-    <string name="groups_not_all_posts">注意：X の制限により全てのツイートが含まれない可能性があります</string>
+    <string name="groups_not_all_posts">注意：X の制限により、すべてのポストが含まれない可能性があります</string>
     <string name="groups_ok">OK</string>
     <string name="groups_open_profile">プロフィールを開く</string>
     <string name="groups_pack_export">パックを書き出す</string>
@@ -137,7 +137,7 @@
     <string name="groups_pin">ピン留め</string>
     <string name="groups_please_enter_a_name">グループ名を入力してください</string>
     <string name="groups_popular">人気</string>
-    <string name="groups_popular_description">最新のツイートではなく人気のツイートを先に表示します</string>
+    <string name="groups_popular_description">最新のポストではなく人気のポストを先に表示します</string>
     <string name="groups_quiet_account">1回の読み込みあたりの上限</string>
     <string name="groups_quiet_account_description">グループのフィードでこのアカウントの投稿数を制限します。オフは無制限です。</string>
     <string name="groups_quiet_account_off">オフ</string>
@@ -213,7 +213,7 @@
 
     <string name="groups_discover">見つける</string>
     <string name="groups_media">メディア</string>
-    <string name="groups_media_empty">過去7日間にメディア付きのツイートが見つかりませんでした！</string>
+    <string name="groups_media_empty">過去7日間のメディア付きのポストが見つかりませんでした！</string>
     <string name="groups_discovery_scan_more">さらにスキャン</string>
     <string name="groups_discovery_empty">まだフォローしていない類似アカウントは見つかりませんでした。グループのメンバーがさらに投稿を共有してから、もう一度お試しください。</string>
     <string name="groups_discovery_partial">一部のソースを読み込めませんでした。下に引いて再試行してください。</string>

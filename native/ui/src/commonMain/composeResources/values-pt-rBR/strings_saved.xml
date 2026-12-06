@@ -47,7 +47,7 @@
     <string name="saved_write_note">Escrever uma nota</string>
     <string name="saved_note_delete_confirm">Excluir esta nota?</string>
     <string name="saved_likes_ungrouped">Sem grupo</string>
-    <string name="saved_no_media">Não foi possível encontrar nenhum tweet com mídia dos últimos 7 dias!</string>
+    <string name="saved_no_media">Não foi possível encontrar nenhuma publicação com mídia dos últimos 7 dias!</string>
     <string name="saved_empty_search">Nenhuma publicação corresponde à sua pesquisa</string>
     <string name="saved_empty_likes">Ainda não há publicações curtidas — os corações ficam neste dispositivo</string>
     <string name="saved_empty_saved">Nenhum salvo ainda — os favoritos ficam neste dispositivo</string>
@@ -57,7 +57,7 @@
     <string name="saved_add_note">Adicionar uma nota a esta publicação</string>
     <string name="saved_edit_note">Editar nota</string>
     <string name="saved_new_note">Nova nota</string>
-    <string name="saved_too_large">Este tweet salvo não pôde ser exibido porque é muito grande para carregar. Por favor, denuncie aos desenvolvedores.</string>
+    <string name="saved_too_large">Esta publicação salva não pôde ser exibida porque é muito grande para carregar. Por favor, informe aos desenvolvedores.</string>
     <string name="saved_hide">Ocultar</string>
     <string name="saved_show">Mostrar</string>
     <plurals name="saved_folder_count">

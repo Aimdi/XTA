@@ -51,7 +51,7 @@
     <string name="groups_expire_month">1개월 후 만료</string>
     <string name="groups_expire_never">만료 없음</string>
     <string name="groups_expire_week">1주 후 만료</string>
-    <string name="groups_feed_empty">7일 이상의 트윗을 찾을 수 없습니다!</string>
+    <string name="groups_feed_empty">지난 7일간의 게시물을 찾을 수 없습니다!</string>
     <string name="groups_feed_issue">피드 문제 감지됨</string>
     <string name="groups_feed_unrelated">피드에 팔로우하지 않는 사람들의 게시물이 포함되어 있는 것 같습니다</string>
     <string name="groups_filter_fold">접기</string>
@@ -85,7 +85,7 @@
     </plurals>
     <string name="groups_in_following">팔로잉과 추천에 포함</string>
     <string name="groups_include_replies">답장 포함</string>
-    <string name="groups_include_reposts">리트윗 포함</string>
+    <string name="groups_include_reposts">재게시 포함</string>
     <string name="groups_invalid_list">리스트 링크나 ID로 보이지 않습니다</string>
     <string name="groups_language_action">다른 언어로 된 게시물</string>
     <string name="groups_language_filter">언어 필터</string>
@@ -123,7 +123,7 @@
     <string name="groups_none_description">그룹으로 구독을 묶어 맞춤 피드를 만들 수 있습니다. 길게 눌러 편집하세요.</string>
     <string name="groups_none_description_desktop">그룹으로 구독을 묶어 맞춤 피드를 만들 수 있습니다. 마우스 오른쪽 버튼으로 클릭해 편집하세요.</string>
     <string name="groups_none_yet">아직 그룹이 없습니다</string>
-    <string name="groups_not_all_posts">참고: X의 제한으로 인해 모든 트윗이 포함되지 않을 수 있습니다</string>
+    <string name="groups_not_all_posts">참고: X의 제한으로 인해 모든 게시물이 포함되지 않을 수 있습니다</string>
     <string name="groups_ok">확인</string>
     <string name="groups_open_profile">프로필 열기</string>
     <string name="groups_pack_export">팩 내보내기</string>
@@ -137,7 +137,7 @@
     <string name="groups_pin">고정</string>
     <string name="groups_please_enter_a_name">이름을 입력하세요</string>
     <string name="groups_popular">인기</string>
-    <string name="groups_popular_description">최신 트윗 대신 인기 트윗을 먼저 표시합니다</string>
+    <string name="groups_popular_description">최신 게시물 대신 인기 게시물을 먼저 표시합니다</string>
     <string name="groups_quiet_account">한 번 불러올 때 최대 게시물 수</string>
     <string name="groups_quiet_account_description">그룹 피드를 한 번 불러올 때 이 계정의 게시물이 몇 개까지 나올지 제한합니다. 끔은 제한이 없다는 뜻입니다.</string>
     <string name="groups_quiet_account_off">끔</string>
@@ -213,7 +213,7 @@
 
     <string name="groups_discover">탐색</string>
     <string name="groups_media">미디어</string>
-    <string name="groups_media_empty">지난 7일간 미디어가 있는 트윗을 찾을 수 없습니다!</string>
+    <string name="groups_media_empty">지난 7일간 미디어가 있는 게시물을 찾을 수 없습니다!</string>
     <string name="groups_discovery_scan_more">더 스캔</string>
     <string name="groups_discovery_empty">아직 팔로우하지 않은 비슷한 계정을 찾지 못했습니다. 그룹 멤버가 게시물을 더 공유한 후 다시 시도하세요.</string>
     <string name="groups_discovery_partial">일부 소스를 불러오지 못했습니다. 아래로 당겨 다시 시도하세요.</string>

@@ -72,7 +72,7 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">تجميع خدمات التدوين المصغّر</string>
     <string name="home_alt_microblogging_group_detail">اعرض Mastodon وBluesky وThreads في قسم واحد على الصفحة الرئيسية. أوقف هذا الخيار لفصلها. تبقى بياناتك وإعداداتك كما هي.</string>
-    <string name="home_posts">التغريدات</string>
+    <string name="home_posts">المنشورات</string>
     <string name="home_media">الوسائط</string>
     <string name="home_wall_at_start">افتح الوسائط عند بدء XTA</string>
     <string name="home_missing_page">صفحة مفقودة</string>

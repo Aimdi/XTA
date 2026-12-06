@@ -28,7 +28,7 @@
     <string name="problem_unable_to_load_the_members">Kan de leden niet laden</string>
     <string name="problem_unable_to_load_the_list_of_follows">Kan de lijst van gevolgde gebruikers niet laden</string>
     <string name="problem_unable_to_load_the_next_page_of_follows">Kan de volgende pagina van gevolgde gebruikers niet laden</string>
-    <string name="problem_unable_to_load_the_next_page_of_tweets">Meer tweets laden is mislukt</string>
+    <string name="problem_unable_to_load_the_next_page_of_tweets">Meer berichten laden is mislukt</string>
     <string name="problem_unable_to_load_the_tweets">Kan de berichten niet laden</string>
     <string name="problem_connection_failed">Verbinding mislukt</string>
     <string name="problem_sign_in_needed">Log opnieuw in om door te gaan</string>

@@ -38,19 +38,19 @@
     <string name="discover_all">Hepsi</string>
     <string name="discover_photos">Fotoğraflar</string>
     <string name="discover_videos">Videolar</string>
-    <string name="discover_only_media">Yalnızca medya içeren tweetleri göster</string>
+    <string name="discover_only_media">Yalnızca medya içeren gönderileri göster</string>
     <string name="discover_include_replies">Yanıtları dahil et</string>
     <string name="discover_only_replies">Yalnızca yanıtlar</string>
     <string name="discover_hide_replies">Yanıtları gizle</string>
     <string name="discover_include_links">Bağlantıları dahil et</string>
     <string name="discover_only_links">Yalnızca bağlantılı</string>
     <string name="discover_hide_links">Bağlantıları gizle</string>
-    <string name="discover_include_reposts">Retweet'leri dahil et</string>
-    <string name="discover_hide_retweets">Retweetleri gizle</string>
+    <string name="discover_include_reposts">Yeniden paylaşımları dahil et</string>
+    <string name="discover_hide_retweets">Yeniden paylaşımları gizle</string>
     <string name="discover_filters">Filtreler</string>
     <string name="discover_minimum_replies">En az yanıt sayısı</string>
     <string name="discover_minimum_likes">En az beğeni sayısı</string>
-    <string name="discover_minimum_reposts">En az retweet sayısı</string>
+    <string name="discover_minimum_reposts">En az yeniden paylaşım sayısı</string>
     <string name="discover_since">Şu tarihten itibaren</string>
     <string name="discover_until">Şu tarihe kadar</string>
     <string name="discover_not_set">Ayarlanmadı</string>
@@ -62,8 +62,8 @@
     <string name="discover_trends_empty">Bu yer için henüz bir gündem yok. Yukarıdan arayın veya başka bir konum ekleyin.</string>
     <string name="discover_plugin_empty">%1$s içinde gönderi, kişi ve topluluk ara.</string>
     <plurals name="discover_trend_posts">
-        <item quantity="one">%1$s tweet</item>
-        <item quantity="other">%1$s tweet</item>
+        <item quantity="one">%1$s gönderi</item>
+        <item quantity="other">%1$s gönderi</item>
     </plurals>
     <string name="discover_community_about">Hakkında</string>
     <string name="discover_community_rules">Kurallar</string>

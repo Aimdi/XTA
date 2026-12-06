@@ -68,7 +68,7 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Grupigi mikroblogajn servojn</string>
     <string name="home_alt_microblogging_group_detail">Montri Mastodon, Bluesky kaj Threads en unu sekcio de la hejma ekrano. Malŝaltu por apartigi ilin. Viaj datumoj kaj agordoj restas senŝanĝaj.</string>
-    <string name="home_posts">Pepoj</string>
+    <string name="home_posts">Afiŝoj</string>
     <string name="home_media">Plurmedio</string>
     <string name="home_wall_at_start">Malfermi Plurmedion kiam XTA startas</string>
     <string name="home_missing_page">Paĝo manka</string>

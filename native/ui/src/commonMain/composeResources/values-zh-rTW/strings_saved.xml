@@ -45,7 +45,7 @@
     <string name="saved_write_note">寫筆記</string>
     <string name="saved_note_delete_confirm">刪除這則筆記？</string>
     <string name="saved_likes_ungrouped">未分組</string>
-    <string name="saved_no_media">找不到最近 7 天內包含媒體的任何推文！</string>
+    <string name="saved_no_media">找不到最近 7 天內包含媒體的任何貼文！</string>
     <string name="saved_empty_search">沒有符合搜尋的貼文</string>
     <string name="saved_empty_likes">還沒有喜歡的貼文 — 愛心會留在這台裝置上</string>
     <string name="saved_empty_saved">還沒有儲存的文章——書籤只保存在本機</string>
@@ -55,7 +55,7 @@
     <string name="saved_add_note">為這則貼文新增筆記</string>
     <string name="saved_edit_note">編輯筆記</string>
     <string name="saved_new_note">新增筆記</string>
-    <string name="saved_too_large">此已儲存的推文因過大無法載入而無法顯示。請向開發人員回報。</string>
+    <string name="saved_too_large">此已儲存的貼文因過大無法載入而無法顯示。請向開發人員回報。</string>
     <string name="saved_hide">隱藏</string>
     <string name="saved_show">顯示</string>
     <plurals name="saved_folder_count">

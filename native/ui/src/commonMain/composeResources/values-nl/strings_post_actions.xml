@@ -2,13 +2,13 @@
 <!-- An X post's footer, its share and ⋯ sheets and menus, its poll's line, and the contract addresses in its text (ui.post): XTA's words where XTA has them. -->
 <resources>
     <string name="posts_share">Bericht delen</string>
-    <string name="posts_share_content">Deel inhoud van de tweet</string>
+    <string name="posts_share_content">Deel inhoud van het bericht</string>
     <string name="posts_share_article_link">Artikellink delen</string>
-    <string name="posts_share_content_and_link">Deel inhoud en link naar tweet</string>
+    <string name="posts_share_content_and_link">Deel inhoud en link van het bericht</string>
     <string name="posts_share_image">Bericht delen als afbeelding</string>
     <string name="posts_share_article_image">Artikel delen als afbeelding</string>
     <string name="posts_copied">Gekopieerd naar klembord</string>
-    <string name="posts_reply_not_found">Sorry, kon de beantwoorde tweet niet vinden!</string>
+    <string name="posts_reply_not_found">Sorry, kon het beantwoorde bericht niet vinden!</string>
     <string name="posts_subscribe">Abonneer</string>
     <string name="contract_address_copied">Contractadres gekopieerd</string>
     <string name="poll_no_votes">Geen stemmen</string>

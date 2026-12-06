@@ -5,7 +5,7 @@
     <string name="settings_search">البحث في الإعدادات</string>
     <string name="settings_general">العامة</string>
     <string name="settings_general_hint">اللغة والتحديثات والمشاركة</string>
-    <string name="settings_posts">التغريدات</string>
+    <string name="settings_posts">المنشورات</string>
     <string name="settings_posts_hint">الطوابع الزمنية والمنشورات الحساسة والتركيز</string>
     <string name="settings_media">الوسائط</string>
     <string name="settings_media_hint">جودة الصور والفيديو</string>
@@ -64,14 +64,14 @@
     <string name="settings_page_discover">اكتشف</string>
     <string name="settings_profile_replies">الردود</string>
     <string name="settings_absolute_timestamp">استخدام طابع زمني مطلق</string>
-    <string name="settings_absolute_timestamp_description">عرض الطابع الزمني المطلق على التغريدة</string>
-    <string name="settings_hide_sensitive">إخفاء التغريدات الحساسة</string>
-    <string name="settings_hide_sensitive_description">ما إذا كنت تريد إخفاء التغريدات التي تم وضع علامة عليها على أنها حساسة</string>
+    <string name="settings_absolute_timestamp_description">عرض الطابع الزمني المطلق على المنشورات</string>
+    <string name="settings_hide_sensitive">إخفاء المنشورات الحساسة</string>
+    <string name="settings_hide_sensitive_description">ما إذا كنت تريد إخفاء المنشورات التي تم وضع علامة عليها على أنها حساسة</string>
     <string name="settings_always_show_sensitive">إظهار الوسائط الحساسة دائمًا</string>
     <string name="settings_full_contents">إظهار المحتوى الكامل للمنشور دائماً</string>
     <string name="settings_full_contents_description">إظهار المحتوى الكامل للمنشورات دائماً دون اقتطاع</string>
     <string name="settings_non_confirmation">تفعيل نمط التحيز غير المؤكد</string>
-    <string name="settings_non_confirmation_description">إخفاء مؤلفي التغريدات. تجنب التحيز التأكيدي بناء على الحجج الموثوقة.</string>
+    <string name="settings_non_confirmation_description">إخفاء مؤلفي المنشورات. تجنب التحيز التأكيدي بناءً على حجج السلطة.</string>
     <string name="settings_unrelated_warnings">تعطيل التحذيرات للمنشورات غير ذات الصلة في الخلاصة</string>
     <string name="settings_unrelated_warnings_description">يعطل نافذة تحذير XTA المنبثقة عند ظهور منشورات غير ذات صلة في الخلاصة</string>
     <string name="settings_subscribe_badge">إظهار زر الاشتراك على صور الملف الشخصي</string>
@@ -224,7 +224,7 @@
     <string name="settings_export_subscriptions">تصدير الاشتراكات؟</string>
     <string name="settings_export_groups">تصدير مجموعات الاشتراكات؟</string>
     <string name="settings_export_group_members">تصدير أفراد مجموعات الاشتراكات؟</string>
-    <string name="settings_export_posts">تصدير التغريدات؟</string>
+    <string name="settings_export_posts">تصدير المنشورات؟</string>
     <string name="settings_export_annotations">تمييزات المقالات ووسومها وملاحظاتها</string>
     <string name="settings_export_folders">تصدير المجلدات المحفوظة؟</string>
     <string name="settings_export_likes">تصدير المنشورات المُعجب بها؟</string>

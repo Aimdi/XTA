@@ -5,7 +5,7 @@
     <string name="settings_search">Пошук налаштувань</string>
     <string name="settings_general">Головне</string>
     <string name="settings_general_hint">Мова, оновлення та поширення</string>
-    <string name="settings_posts">Твіти</string>
+    <string name="settings_posts">Дописи</string>
     <string name="settings_posts_hint">Час, чутливі дописи та фокус</string>
     <string name="settings_media">Медіа</string>
     <string name="settings_media_hint">Якість зображень і відео</string>
@@ -71,13 +71,13 @@
     <string name="settings_full_contents">Завжди показувати повний вміст публікації</string>
     <string name="settings_full_contents_description">Завжди показувати повний вміст публікацій без обрізання</string>
     <string name="settings_non_confirmation">Активувати режим зсуву без підтвердження</string>
-    <string name="settings_non_confirmation_description">Приховати авторів твітів. Уникайте підтвердження, заснованого на авторитетних аргументах.</string>
+    <string name="settings_non_confirmation_description">Приховати авторів дописів. Уникайте підтвердження, заснованого на авторитетних аргументах.</string>
     <string name="settings_unrelated_warnings">Вимкнути попередження про непов'язані публікації в стрічці</string>
     <string name="settings_unrelated_warnings_description">Вимикає спливаюче попередження XTA при появі непов'язаних публікацій у стрічці</string>
     <string name="settings_subscribe_badge">Показувати кнопку підписки на аватарах</string>
     <string name="settings_subscribe_badge_description">Показує кнопку + на аватарах авторів, на яких ви не підписані</string>
     <string name="settings_include_replies">Включити відповіді</string>
-    <string name="settings_include_reposts">Включити ретвіти</string>
+    <string name="settings_include_reposts">Включити репости</string>
     <string name="settings_feed_default_description">Діє для всіх стрічок. Зміна скидає власний вибір кожної стрічки.</string>
     <string name="settings_apply_all">Застосувати типові налаштування до всіх лент</string>
     <string name="settings_apply_all_description">Скидає власні налаштування відповідей і репостів у кожній ленті, щоб типові діяли всюди.</string>
@@ -224,7 +224,7 @@
     <string name="settings_export_subscriptions">Експортувати підписки?</string>
     <string name="settings_export_groups">Експортувати групи підписників?</string>
     <string name="settings_export_group_members">Експортувати членів групи підписників?</string>
-    <string name="settings_export_posts">Експортувати твіти?</string>
+    <string name="settings_export_posts">Експортувати дописи?</string>
     <string name="settings_export_annotations">Виділення, теги й нотатки до статей</string>
     <string name="settings_export_folders">Експортувати збережені теки?</string>
     <string name="settings_export_likes">Експортувати вподобані дописи?</string>

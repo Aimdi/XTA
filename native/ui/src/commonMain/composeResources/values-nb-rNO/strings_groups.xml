@@ -52,7 +52,7 @@
     <string name="groups_expire_month">Utløper om 1 måned</string>
     <string name="groups_expire_never">Utløper aldri</string>
     <string name="groups_expire_week">Utløper om 1 uke</string>
-    <string name="groups_feed_empty">Kunne ikke finne noen tweets fra de siste 7 dagene!</string>
+    <string name="groups_feed_empty">Kunne ikke finne noen innlegg fra de siste 7 dagene!</string>
     <string name="groups_feed_issue">Feedproblem oppdaget</string>
     <string name="groups_feed_unrelated">Feeden din ser ut til å inneholde innlegg fra folk du ikke følger</string>
     <string name="groups_filter_fold">Fold sammen</string>
@@ -88,7 +88,7 @@
     </plurals>
     <string name="groups_in_following">Ta med i Følger og For deg</string>
     <string name="groups_include_replies">Ta med svar</string>
-    <string name="groups_include_reposts">Inkluder retweets</string>
+    <string name="groups_include_reposts">Inkluder reposter</string>
     <string name="groups_invalid_list">Dette ser ikke ut som en listelenke eller liste-ID</string>
     <string name="groups_language_action">Innlegg på andre språk</string>
     <string name="groups_language_filter">Språkfilter</string>
@@ -126,7 +126,7 @@
     <string name="groups_none_description">Grupper blander abonnementer til egne feeds. Trykk lenge for å redigere en gruppe.</string>
     <string name="groups_none_description_desktop">Grupper blander abonnementer til egne feeds. Høyreklikk på en gruppe for å redigere den.</string>
     <string name="groups_none_yet">Ingen grupper ennå</string>
-    <string name="groups_not_all_posts">Merk: På grunn av en begrensning hos X kan det hende at ikke alle tweets er inkludert</string>
+    <string name="groups_not_all_posts">Merk: På grunn av en begrensning hos X kan det hende at ikke alle innlegg er inkludert</string>
     <string name="groups_ok">OK</string>
     <string name="groups_open_profile">Åpne profil</string>
     <string name="groups_pack_export">Eksporter pakke</string>
@@ -141,7 +141,7 @@
     <string name="groups_pin">Fest</string>
     <string name="groups_please_enter_a_name">Vennligst skriv inn et navn</string>
     <string name="groups_popular">Populære</string>
-    <string name="groups_popular_description">Vis de mest populære tweetene først i stedet for de nyeste</string>
+    <string name="groups_popular_description">Vis de mest populære innleggene først i stedet for de nyeste</string>
     <string name="groups_quiet_account">Maks. innlegg per lasting</string>
     <string name="groups_quiet_account_description">Begrens hvor mange innlegg fra denne kontoen som vises hver gang en gruppefeed lastes. Av betyr ingen grense.</string>
     <string name="groups_quiet_account_off">Av</string>
@@ -221,7 +221,7 @@
 
     <string name="groups_discover">Oppdag</string>
     <string name="groups_media">Media</string>
-    <string name="groups_media_empty">Kunne ikke finne noen tweets med media fra de siste 7 dagene!</string>
+    <string name="groups_media_empty">Kunne ikke finne noen innlegg med media fra de siste 7 dagene!</string>
     <string name="groups_discovery_scan_more">Søk gjennom flere</string>
     <string name="groups_discovery_empty">Ingen lignende kontoer du ikke følger er funnet ennå. Prøv igjen når gruppemedlemmene har delt flere innlegg.</string>
     <string name="groups_discovery_partial">Noen kilder kunne ikke lastes. Dra ned for å prøve igjen.</string>

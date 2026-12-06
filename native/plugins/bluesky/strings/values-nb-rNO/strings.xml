@@ -11,7 +11,7 @@
     <string name="add_account">Legg til konto</string>
     <string name="settings">Innstillinger</string>
     <string name="saved">Lagret</string>
-    <string name="pinned_post">Festet tvitring</string>
+    <string name="pinned_post">Festet innlegg</string>
     <string name="handle_hint">Handle eller DID, uten @</string>
     <string name="invalid_handle">Det er ikke et Bluesky-handle</string>
     <string name="cancel">Avbryt</string>
@@ -81,7 +81,7 @@
     <string name="sort_recent">Nylige</string>
     <string name="sort_oldest">Eldste</string>
     <string name="sort_most_liked">Flest liker-klikk</string>
-    <string name="profile_posts">Tvitringer</string>
+    <string name="profile_posts">Innlegg</string>
     <string name="profile_replies">Svar</string>
     <string name="profile_media">Media</string>
     <string name="profile_likes">Liker</string>

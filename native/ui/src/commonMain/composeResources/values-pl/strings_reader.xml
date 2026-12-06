@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Polubienia: %1$s</string>
     <string name="reader_link_replies">Odpowiedzi: %1$s</string>
     <string name="reader_link_reposts">Udostępnienia: %1$s</string>
-    <string name="reader_link_share_post">Udostępnij link do tweeta</string>
+    <string name="reader_link_share_post">Udostępnij link do wpisu</string>
     <string name="reader_link_unable">Nie można otworzyć linku</string>
     <string name="reader_link_opened_outside">Ta strona otworzyła się w przeglądarce.</string>
     <string name="reader_links_open_in">Otwieraj linki w</string>

@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Нравится: %1$s</string>
     <string name="reader_link_replies">Ответы: %1$s</string>
     <string name="reader_link_reposts">Репосты: %1$s</string>
-    <string name="reader_link_share_post">Поделиться ссылкой на твит</string>
+    <string name="reader_link_share_post">Поделиться ссылкой на пост</string>
     <string name="reader_link_unable">Не удаётся открыть ссылку</string>
     <string name="reader_link_opened_outside">Эта страница открылась в браузере.</string>
     <string name="reader_links_open_in">Открывать ссылки в</string>

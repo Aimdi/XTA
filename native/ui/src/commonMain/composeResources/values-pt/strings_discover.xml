@@ -38,19 +38,19 @@
     <string name="discover_all">Tudo</string>
     <string name="discover_photos">Fotos</string>
     <string name="discover_videos">Vídeos</string>
-    <string name="discover_only_media">Mostrar apenas tweets com multimédia</string>
+    <string name="discover_only_media">Mostrar apenas publicações com multimédia</string>
     <string name="discover_include_replies">Incluir respostas</string>
     <string name="discover_only_replies">Apenas respostas</string>
     <string name="discover_hide_replies">Ocultar respostas</string>
     <string name="discover_include_links">Incluir ligações</string>
     <string name="discover_only_links">Apenas com ligações</string>
     <string name="discover_hide_links">Ocultar ligações</string>
-    <string name="discover_include_reposts">Incluir retweets</string>
-    <string name="discover_hide_retweets">Ocultar retweets</string>
+    <string name="discover_include_reposts">Incluir republicações</string>
+    <string name="discover_hide_retweets">Ocultar republicações</string>
     <string name="discover_filters">Filtros</string>
     <string name="discover_minimum_replies">Mínimo de respostas</string>
     <string name="discover_minimum_likes">Mínimo de gostos</string>
-    <string name="discover_minimum_reposts">Mínimo de retweets</string>
+    <string name="discover_minimum_reposts">Mínimo de republicações</string>
     <string name="discover_since">Desde</string>
     <string name="discover_until">Até</string>
     <string name="discover_not_set">Não configurado</string>
@@ -62,8 +62,8 @@
     <string name="discover_trends_empty">Ainda não há tendências neste lugar. Pesquise acima ou adicione outro local.</string>
     <string name="discover_plugin_empty">Pesquise no %1$s publicações, pessoas e comunidades.</string>
     <plurals name="discover_trend_posts">
-        <item quantity="one">%1$s tweet</item>
-        <item quantity="other">%1$s tweets</item>
+        <item quantity="one">%1$s publicação</item>
+        <item quantity="other">%1$s publicações</item>
     </plurals>
     <string name="discover_community_about">Sobre</string>
     <string name="discover_community_rules">Regras</string>

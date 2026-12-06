@@ -21,7 +21,7 @@
     <string name="reader_link_likes">To se mi líbí: %1$s</string>
     <string name="reader_link_replies">Odpovědi: %1$s</string>
     <string name="reader_link_reposts">Sdílení: %1$s</string>
-    <string name="reader_link_share_post">Sdílet odkaz na tweet</string>
+    <string name="reader_link_share_post">Sdílet odkaz na příspěvek</string>
     <string name="reader_link_unable">Nelze otevřít odkaz</string>
     <string name="reader_link_opened_outside">Tato stránka se otevřela v prohlížeči.</string>
     <string name="reader_links_open_in">Otevírat odkazy v</string>

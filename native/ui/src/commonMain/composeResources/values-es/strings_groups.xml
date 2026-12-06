@@ -53,7 +53,7 @@
     <string name="groups_expire_month">Caduca en 1 mes</string>
     <string name="groups_expire_never">No caduca</string>
     <string name="groups_expire_week">Caduca en 1 semana</string>
-    <string name="groups_feed_empty">No pude encontrar ningún tweet de los últimos 7 días!</string>
+    <string name="groups_feed_empty">¡No pude encontrar ninguna publicación de los últimos 7 días!</string>
     <string name="groups_feed_issue">Se detectó un problema en el feed</string>
     <string name="groups_feed_unrelated">Tu feed parece contener publicaciones de personas que no sigues</string>
     <string name="groups_filter_fold">Plegar</string>
@@ -91,7 +91,7 @@
     </plurals>
     <string name="groups_in_following">Incluir en Siguiendo y Para ti</string>
     <string name="groups_include_replies">Incluye las respuestas</string>
-    <string name="groups_include_reposts">Incluye los retweets</string>
+    <string name="groups_include_reposts">Incluye las republicaciones</string>
     <string name="groups_invalid_list">Esto no parece un enlace ni un ID de lista</string>
     <string name="groups_language_action">Publicaciones en otros idiomas</string>
     <string name="groups_language_filter">Filtro de idioma</string>
@@ -145,7 +145,7 @@
     <string name="groups_pin">Fijar</string>
     <string name="groups_please_enter_a_name">Por favor, introduce un nombre</string>
     <string name="groups_popular">Popular</string>
-    <string name="groups_popular_description">Muestra primero los tweets más populares en lugar de los más recientes</string>
+    <string name="groups_popular_description">Muestra primero las publicaciones más populares en lugar de las más recientes</string>
     <string name="groups_quiet_account">Máx. de publicaciones por carga</string>
     <string name="groups_quiet_account_description">Limita cuántas publicaciones de esta cuenta aparecen en un grupo. Desactivado = sin límite.</string>
     <string name="groups_quiet_account_off">Desactivado</string>
@@ -225,7 +225,7 @@
 
     <string name="groups_discover">Descubrir</string>
     <string name="groups_media">Multimedia</string>
-    <string name="groups_media_empty">No pude encontrar ningún tweet con multimedia de los últimos 7 días!</string>
+    <string name="groups_media_empty">¡No pude encontrar ninguna publicación con multimedia de los últimos 7 días!</string>
     <string name="groups_discovery_scan_more">Explorar más</string>
     <string name="groups_discovery_empty">Aún no se encontraron cuentas similares que no sigas. Inténtalo de nuevo cuando los miembros compartan más publicaciones.</string>
     <string name="groups_discovery_partial">No se pudieron cargar algunas fuentes. Desliza hacia abajo para reintentar.</string>

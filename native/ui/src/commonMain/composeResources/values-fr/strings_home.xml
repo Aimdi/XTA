@@ -68,7 +68,7 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Regrouper les services de microblogging</string>
     <string name="home_alt_microblogging_group_detail">Afficher Mastodon, Bluesky et Threads dans une seule section de l’accueil. Désactivez cette option pour les séparer. Vos données et réglages sont conservés.</string>
-    <string name="home_posts">Tweets</string>
+    <string name="home_posts">Publications</string>
     <string name="home_media">Médias</string>
     <string name="home_wall_at_start">Ouvrir Médias au démarrage de XTA</string>
     <string name="home_missing_page">Page manquante</string>

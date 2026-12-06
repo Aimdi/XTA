@@ -28,8 +28,8 @@
     <string name="problem_unable_to_load_the_members">Nie udało się wczytać członków</string>
     <string name="problem_unable_to_load_the_list_of_follows">Nie można załadować listy obserwowanych</string>
     <string name="problem_unable_to_load_the_next_page_of_follows">Nie można załadować następnej strony z obserwowanymi</string>
-    <string name="problem_unable_to_load_the_next_page_of_tweets">Nie można załadować następnej strony z tweetami</string>
-    <string name="problem_unable_to_load_the_tweets">Nie można załadować tweetów</string>
+    <string name="problem_unable_to_load_the_next_page_of_tweets">Nie można załadować następnej strony z wpisami</string>
+    <string name="problem_unable_to_load_the_tweets">Nie można załadować wpisów</string>
     <string name="problem_connection_failed">Błąd połączenia</string>
     <string name="problem_sign_in_needed">Zaloguj się ponownie, aby kontynuować</string>
     <string name="problem_rate_limit_hint">To źródło ogranicza żądania. Spróbuj ponownie później.</string>

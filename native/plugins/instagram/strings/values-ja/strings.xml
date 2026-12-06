@@ -47,7 +47,7 @@
     <string name="section_session">セッション</string>
     <string name="session_cleared">InstagramのCookieを消去しました</string>
     <string name="settings">設定</string>
-    <string name="share_link">ツイートリンクを共有</string>
+    <string name="share_link">投稿のリンクを共有</string>
     <string name="show">表示</string>
     <string name="stat_followers">フォロワー</string>
     <string name="stat_following">フォロー中</string>

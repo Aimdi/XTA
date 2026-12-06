@@ -2,13 +2,13 @@
 <!-- An X post's footer, its share and ⋯ sheets and menus, its poll's line, and the contract addresses in its text (ui.post): XTA's words where XTA has them. -->
 <resources>
     <string name="posts_share">Padzialicca dopisam</string>
-    <string name="posts_share_content">Padzialicca zmiescivam tvitu</string>
+    <string name="posts_share_content">Padzialicca zmiescivam dopisu</string>
     <string name="posts_share_article_link">Padzialicca spasyłkaj na artykuł</string>
     <string name="posts_share_content_and_link">Adpravić zmiesciva i spasyłku</string>
     <string name="posts_share_image">Padzialicca publikacyjaj jak vidarysam</string>
     <string name="posts_share_article_image">Padzialicca artykułam jak vidarysam</string>
     <string name="posts_copied">Skapijavana ŭ bufier abmienu</string>
-    <string name="posts_reply_not_found">Na žal, tvit z adkazam nie znojdzieny!</string>
+    <string name="posts_reply_not_found">Na žal, dopis, na jaki adkazali, nie znojdzieny!</string>
     <string name="posts_subscribe">Padpisacca</string>
     <string name="contract_address_copied">Adras kantrakta skapijavany</string>
     <string name="poll_no_votes">Niama hałasoŭ</string>

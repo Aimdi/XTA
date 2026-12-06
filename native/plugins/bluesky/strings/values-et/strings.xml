@@ -11,7 +11,7 @@
     <string name="add_account">Lisa konto</string>
     <string name="settings">Seaded</string>
     <string name="saved">Salvestatud</string>
-    <string name="pinned_post">Klammerdatud säuts</string>
+    <string name="pinned_post">Klammerdatud postitus</string>
     <string name="handle_hint">Kasutajanimi või DID, ilma @-märgita</string>
     <string name="invalid_handle">See ei ole Bluesky kasutajanimi</string>
     <string name="cancel">Katkesta</string>
@@ -81,7 +81,7 @@
     <string name="sort_recent">Hiljutised</string>
     <string name="sort_oldest">Vanimad</string>
     <string name="sort_most_liked">Enim meeldimisi</string>
-    <string name="profile_posts">Säutsud</string>
+    <string name="profile_posts">Postitused</string>
     <string name="profile_replies">Vastused</string>
     <string name="profile_media">Meedia</string>
     <string name="profile_likes">Meeldimised</string>

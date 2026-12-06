@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Ŝatoj: %1$s</string>
     <string name="reader_link_replies">Respondoj: %1$s</string>
     <string name="reader_link_reposts">Diskonigoj: %1$s</string>
-    <string name="reader_link_share_post">Kunhavigi la ligilon de la pepo</string>
+    <string name="reader_link_share_post">Kunhavigi la ligilon de la afiŝo</string>
     <string name="reader_link_unable">Ne eblas malfermi ligilon</string>
     <string name="reader_link_opened_outside">Ĉi tiu paĝo malfermiĝis en la retumilo.</string>
     <string name="reader_links_open_in">Malfermi ligilojn en</string>

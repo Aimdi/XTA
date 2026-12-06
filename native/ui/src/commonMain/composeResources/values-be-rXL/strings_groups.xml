@@ -54,7 +54,7 @@
     <string name="groups_expire_month">Na 1 miesiac</string>
     <string name="groups_expire_never">Biez terminu</string>
     <string name="groups_expire_week">Na 1 tydzień</string>
-    <string name="groups_feed_empty">Nie atrymlivajecca znajści jakija-niebudź tvity za apošnija 7 dzion!</string>
+    <string name="groups_feed_empty">Nie atrymlivajecca znajści jakija-niebudź dopisy za apošnija 7 dzion!</string>
     <string name="groups_feed_issue">Vyjaŭlena prablema sa stužkaj</string>
     <string name="groups_feed_unrelated">Vaša stužka, zdajecca, źmiaščaje publikacyi liudziej, na jakich vy nie padpisalisia</string>
     <string name="groups_filter_fold">Zharnuć</string>
@@ -94,7 +94,7 @@
     </plurals>
     <string name="groups_in_following">Uklučać u «Čytaju» i «Dla vas»</string>
     <string name="groups_include_replies">Uklučajučy adkazy</string>
-    <string name="groups_include_reposts">Uklučajučy retvity</string>
+    <string name="groups_include_reposts">Uklučajučy reposty</string>
     <string name="groups_invalid_list">Heta nie padobna na spasyłku na spis abo identyfikatar spisa</string>
     <string name="groups_language_action">Dopisy na inšych movach</string>
     <string name="groups_language_filter">Filtr moŭ</string>
@@ -132,7 +132,7 @@
     <string name="groups_none_description">Hrupy zbirajuć padpiski ŭ svaje stužki. Doŭhaje naciskannie — redahavannie.</string>
     <string name="groups_none_description_desktop">Hrupy zbirajuć padpiski ŭ svaje stužki. Pravaja knopka myšy na hrupie — redahavannie.</string>
     <string name="groups_none_yet">Pakul niama hrup</string>
-    <string name="groups_not_all_posts">Zaŭvaha: praz abmiežavannie X nie ŭsie tvity mohuć być uklučany</string>
+    <string name="groups_not_all_posts">Zaŭvaha: praz abmiežavannie X nie ŭsie dopisy mohuć być uklučany</string>
     <string name="groups_ok">Dobra</string>
     <string name="groups_open_profile">Adkryć profil</string>
     <string name="groups_pack_export">Ekspartavać nabor</string>
@@ -149,7 +149,7 @@
     <string name="groups_pin">Zamacavać</string>
     <string name="groups_please_enter_a_name">Kali łaska, uviadzicie imia</string>
     <string name="groups_popular">Papuliarnyja</string>
-    <string name="groups_popular_description">Pakazvać spačatku samyja papuliarnyja tvity zamiest samych novych</string>
+    <string name="groups_popular_description">Pakazvać spačatku samyja papuliarnyja dopisy zamiest samych novych</string>
     <string name="groups_quiet_account">Maksimum dopisaŭ za adnu zahruzku stužki</string>
     <string name="groups_quiet_account_description">Abmiažoŭvaje, kolki dopisaŭ hetaha akaŭnta traplaje ŭ adnu zahruzku stužki hrupy. «Vykl» — biez abmiežavanniaŭ.</string>
     <string name="groups_quiet_account_off">Vykl</string>
@@ -237,7 +237,7 @@
 
     <string name="groups_discover">Ahlad</string>
     <string name="groups_media">Medyja</string>
-    <string name="groups_media_empty">Nie atrymlivajecca znajści jakija-niebudź tvity z medyja za apošnija 7 dzion!</string>
+    <string name="groups_media_empty">Nie atrymlivajecca znajści jakija-niebudź dopisy z medyja za apošnija 7 dzion!</string>
     <string name="groups_discovery_scan_more">Pravieryć jašče</string>
     <string name="groups_discovery_empty">Padobnyja akaŭnty, na jakija vy nie padpisany, pakul nie znojdzieny. Pasprabujcie znoŭ, kali ŭdzielniki hrupy padzieliacca novymi dopisami.</string>
     <string name="groups_discovery_partial">Nie atrymałasia zahruzić niekatoryja krynicy. Paciahnicie ŭniz, kab paŭtaryć.</string>

@@ -53,7 +53,7 @@
     <string name="groups_expire_month">Expire dans 1 mois</string>
     <string name="groups_expire_never">N’expire jamais</string>
     <string name="groups_expire_week">Expire dans 1 semaine</string>
-    <string name="groups_feed_empty">Impossible de trouver des tweets des 7 derniers jours !</string>
+    <string name="groups_feed_empty">Impossible de trouver des publications des 7 derniers jours !</string>
     <string name="groups_feed_issue">Problème détecté avec votre fil</string>
     <string name="groups_feed_unrelated">Votre fil semble contenir des posts d'utilisateurs que vous ne suivez pas.\n\nIl s'agit d'un problème connu provenant de X directement.\n\nPour résoudre ce problème, essayez de vous déconnecter de votre compte X et de vous reconnecter avec un autre compte.</string>
     <string name="groups_filter_fold">Replier</string>
@@ -91,7 +91,7 @@
     </plurals>
     <string name="groups_in_following">Inclure dans Abonnements et Pour vous</string>
     <string name="groups_include_replies">Inclure les réponses</string>
-    <string name="groups_include_reposts">Inclure les retweets</string>
+    <string name="groups_include_reposts">Inclure les republications</string>
     <string name="groups_invalid_list">Ceci ne ressemble pas à un lien ou à un identifiant de liste</string>
     <string name="groups_language_action">Posts dans d’autres langues</string>
     <string name="groups_language_filter">Filtre de langue</string>
@@ -129,7 +129,7 @@
     <string name="groups_none_description">Les groupes mélangent des abonnements en fils personnalisés. Appui long pour modifier un groupe.</string>
     <string name="groups_none_description_desktop">Les groupes mélangent des abonnements en fils personnalisés. Clic droit sur un groupe pour le modifier.</string>
     <string name="groups_none_yet">Aucun groupe pour l’instant</string>
-    <string name="groups_not_all_posts">Remarque : en raison d'une limitation de X, tous les tweets peuvent ne pas être inclus</string>
+    <string name="groups_not_all_posts">Remarque : en raison d'une limitation de X, toutes les publications peuvent ne pas être incluses</string>
     <string name="groups_ok">OK</string>
     <string name="groups_open_profile">Ouvrir le profil</string>
     <string name="groups_pack_export">Exporter le pack</string>
@@ -145,7 +145,7 @@
     <string name="groups_pin">Épingler</string>
     <string name="groups_please_enter_a_name">Veuillez saisir un nom</string>
     <string name="groups_popular">Populaire</string>
-    <string name="groups_popular_description">Affiche les tweets les plus populaires en premier plutôt que les plus récents</string>
+    <string name="groups_popular_description">Affiche les publications les plus populaires en premier plutôt que les plus récentes</string>
     <string name="groups_quiet_account">Max. de posts par chargement</string>
     <string name="groups_quiet_account_description">Limite le nombre de posts de ce compte dans un fil de groupe. Désactivé = pas de limite.</string>
     <string name="groups_quiet_account_off">Désactivé</string>
@@ -225,7 +225,7 @@
 
     <string name="groups_discover">Découvrir</string>
     <string name="groups_media">Médias</string>
-    <string name="groups_media_empty">Impossible de trouver des tweets avec médias des 7 derniers jours !</string>
+    <string name="groups_media_empty">Impossible de trouver des publications avec médias des 7 derniers jours !</string>
     <string name="groups_discovery_scan_more">Analyser plus</string>
     <string name="groups_discovery_empty">Aucun compte similaire que vous ne suivez pas n’a encore été trouvé. Réessayez lorsque les membres auront partagé d’autres publications.</string>
     <string name="groups_discovery_partial">Certaines sources n’ont pas pu être chargées. Tirez vers le bas pour réessayer.</string>

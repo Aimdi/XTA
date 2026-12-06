@@ -11,7 +11,7 @@
     <string name="add_account">Ajouter un compte</string>
     <string name="settings">Paramètres</string>
     <string name="saved">Enregistré</string>
-    <string name="pinned_post">Tweet épinglé</string>
+    <string name="pinned_post">Publication épinglée</string>
     <string name="handle_hint">Identifiant ou DID, sans le @</string>
     <string name="invalid_handle">Ce n’est pas un identifiant Bluesky</string>
     <string name="cancel">Annuler</string>
@@ -81,7 +81,7 @@
     <string name="sort_recent">Récents</string>
     <string name="sort_oldest">Les plus anciens</string>
     <string name="sort_most_liked">Les plus aimés</string>
-    <string name="profile_posts">Tweets</string>
+    <string name="profile_posts">Publications</string>
     <string name="profile_replies">Réponses</string>
     <string name="profile_media">Médias</string>
     <string name="profile_likes">J\'aime</string>

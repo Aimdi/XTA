@@ -45,7 +45,7 @@
     <string name="saved_write_note">메모 쓰기</string>
     <string name="saved_note_delete_confirm">이 메모를 삭제할까요?</string>
     <string name="saved_likes_ungrouped">그룹 없음</string>
-    <string name="saved_no_media">지난 7일간 미디어가 있는 트윗을 찾을 수 없습니다!</string>
+    <string name="saved_no_media">지난 7일간 미디어가 있는 게시물을 찾을 수 없습니다!</string>
     <string name="saved_empty_search">검색과 일치하는 게시물이 없습니다</string>
     <string name="saved_empty_likes">아직 좋아요한 게시물이 없습니다 — 하트는 이 기기에만 저장됩니다</string>
     <string name="saved_empty_saved">아직 저장된 글이 없습니다 — 북마크는 이 기기에 남습니다</string>

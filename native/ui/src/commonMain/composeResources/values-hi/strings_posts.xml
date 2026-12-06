@@ -18,7 +18,7 @@
     <string name="posts_filter_likes">पसंद</string>
     <string name="posts_filter_own_posts">अपनी पोस्ट</string>
     <string name="posts_filter_photos">फ़ोटो</string>
-    <string name="posts_filter_reposts">रीट्वीट</string>
+    <string name="posts_filter_reposts">रीपोस्ट</string>
     <string name="posts_filter_videos">वीडियो</string>
     <string name="posts_filters">फ़िल्टर</string>
     <string name="posts_follow">सदस्यता लें</string>
@@ -33,8 +33,8 @@
     <string name="posts_following">अनुसरण कर रहे हैं</string>
     <string name="posts_hide_replies">उत्तर छिपाएँ</string>
     <string name="posts_hide_replies_description">इस उपयोगकर्ता के दूसरों को दिए उत्तर आपकी फ़ीड में न दिखाएँ। उनके अपने थ्रेड बने रहेंगे।</string>
-    <string name="posts_hide_retweets">रीट्वीट छिपाएँ</string>
-    <string name="posts_hide_retweets_description">इस उपयोगकर्ता के रीट्वीट आपकी फ़ीड में न दिखाएँ</string>
+    <string name="posts_hide_retweets">रीपोस्ट छिपाएँ</string>
+    <string name="posts_hide_retweets_description">इस उपयोगकर्ता के रीपोस्ट आपकी फ़ीड में न दिखाएँ</string>
     <string name="posts_joined">%1$s में शामिल हुए</string>
     <string name="posts_more">अधिक जानकारी</string>
     <string name="posts_no_followers">इस उपयोगकर्ता का कोई अनुसरणकर्ता नहीं है!</string>
@@ -42,7 +42,7 @@
     <string name="posts_no_likes">अभी तक कोई पसंद की गई पोस्ट नहीं — हार्ट इसी डिवाइस पर रहते हैं</string>
     <string name="posts_no_posts">इस उपयोगकर्ता की कोई पोस्ट नहीं मिली!</string>
     <string name="posts_no_quotes">इस पोस्ट का कोई उद्धरण नहीं मिला!</string>
-    <string name="posts_no_retweets">इस पोस्ट को रीट्वीट करने वाला कोई नहीं मिला!</string>
+    <string name="posts_no_retweets">इस पोस्ट को रीपोस्ट करने वाला कोई नहीं मिला!</string>
     <string name="posts_no_saves">अभी कुछ सहेजा नहीं — बुकमार्क इस डिवाइस पर रहते हैं</string>
     <string name="posts_open_in_browser">ब्राउज़र में खोलें</string>
     <string name="posts_open_in_new_window">नई विंडो में खोलें</string>
@@ -122,8 +122,8 @@
     <string name="posts_no_text">पोस्ट में कोई टेक्स्ट नहीं था। यह अप्रत्याशित है</string>
     <string name="posts_unable_to_load_the_tweet">पोस्ट लोड नहीं की जा सकी</string>
     <string name="posts_unable_to_load_the_next_page_of_replies">उत्तरों का अगला पृष्ठ लोड नहीं किया जा सका</string>
-    <string name="posts_unable_to_load_who_retweeted">इस पोस्ट को रीट्वीट करने वालों को लोड नहीं किया जा सका</string>
-    <string name="posts_unable_to_load_more_retweets">इस पोस्ट को रीट्वीट करने वाले और लोगों को लोड नहीं किया जा सका</string>
+    <string name="posts_unable_to_load_who_retweeted">इस पोस्ट को रीपोस्ट करने वालों को लोड नहीं किया जा सका</string>
+    <string name="posts_unable_to_load_more_retweets">इस पोस्ट को रीपोस्ट करने वाले और लोगों को लोड नहीं किया जा सका</string>
     <string name="posts_muted_reason">म्यूट: %1$s</string>
     <string name="posts_muted_show">दिखाएँ</string>
     <string name="posts_mute_account">@%1$s को म्यूट करें</string>

@@ -21,7 +21,7 @@
     <string name="reader_link_likes">الإعجابات: %1$s</string>
     <string name="reader_link_replies">الردود: %1$s</string>
     <string name="reader_link_reposts">إعادات النشر: %1$s</string>
-    <string name="reader_link_share_post">مشاركة رابط التغريدة</string>
+    <string name="reader_link_share_post">مشاركة رابط المنشور</string>
     <string name="reader_link_unable">تعذر فتح الرابط</string>
     <string name="reader_link_opened_outside">فُتحت هذه الصفحة في المتصفح.</string>
     <string name="reader_links_open_in">فتح الروابط في</string>

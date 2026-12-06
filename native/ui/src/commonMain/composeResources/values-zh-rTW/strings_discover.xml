@@ -38,19 +38,19 @@
     <string name="discover_all">全部</string>
     <string name="discover_photos">照片</string>
     <string name="discover_videos">影片</string>
-    <string name="discover_only_media">僅顯示包含媒體的推文</string>
+    <string name="discover_only_media">僅顯示包含媒體的貼文</string>
     <string name="discover_include_replies">包含回覆</string>
     <string name="discover_only_replies">僅顯示回覆</string>
     <string name="discover_hide_replies">隱藏回覆</string>
     <string name="discover_include_links">顯示含連結的貼文</string>
     <string name="discover_only_links">僅顯示含連結的貼文</string>
     <string name="discover_hide_links">隱藏含連結的貼文</string>
-    <string name="discover_include_reposts">包含轉貼</string>
-    <string name="discover_hide_retweets">隱藏轉推</string>
+    <string name="discover_include_reposts">包含轉發</string>
+    <string name="discover_hide_retweets">隱藏轉發</string>
     <string name="discover_filters">篩選器</string>
     <string name="discover_minimum_replies">最少回覆數</string>
     <string name="discover_minimum_likes">最少喜歡數</string>
-    <string name="discover_minimum_reposts">最少轉推數</string>
+    <string name="discover_minimum_reposts">最少轉發數</string>
     <string name="discover_since">開始日期</string>
     <string name="discover_until">結束日期</string>
     <string name="discover_not_set">未設定</string>
@@ -62,7 +62,7 @@
     <string name="discover_trends_empty">此地尚無熱門話題。請在上方搜尋，或新增其他地點。</string>
     <string name="discover_plugin_empty">在 %1$s 搜尋貼文、用戶和社群。</string>
     <plurals name="discover_trend_posts">
-        <item quantity="other">%1$s 則推文</item>
+        <item quantity="other">%1$s 則貼文</item>
     </plurals>
     <string name="discover_community_about">關於</string>
     <string name="discover_community_rules">規則</string>

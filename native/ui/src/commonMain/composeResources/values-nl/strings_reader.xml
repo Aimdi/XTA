@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Likes: %1$s</string>
     <string name="reader_link_replies">Reacties: %1$s</string>
     <string name="reader_link_reposts">Reposts: %1$s</string>
-    <string name="reader_link_share_post">Deel link naar tweet</string>
+    <string name="reader_link_share_post">Deel link naar bericht</string>
     <string name="reader_link_unable">Kan de link niet openen</string>
     <string name="reader_link_opened_outside">Deze pagina is in de browser geopend.</string>
     <string name="reader_links_open_in">Links openen in</string>

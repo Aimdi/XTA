@@ -67,7 +67,7 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">マイクロブログサービスをまとめる</string>
     <string name="home_alt_microblogging_group_detail">ホームでMastodon、Bluesky、Threadsを1つのセクションにまとめます。オフにすると個別に表示されます。データや設定はそのまま保持されます。</string>
-    <string name="home_posts">ツイート</string>
+    <string name="home_posts">ポスト</string>
     <string name="home_media">メディア</string>
     <string name="home_wall_at_start">XTA の起動時にメディアを開く</string>
     <string name="home_missing_page">ページが見つかりません</string>

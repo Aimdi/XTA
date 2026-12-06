@@ -52,7 +52,7 @@
     <string name="groups_expire_month">Verloopt over 1 maand</string>
     <string name="groups_expire_never">Verloopt nooit</string>
     <string name="groups_expire_week">Verloopt over 1 week</string>
-    <string name="groups_feed_empty">Kon geen tweets van de laatste 7 dagen vinden!</string>
+    <string name="groups_feed_empty">Kon geen berichten van de laatste 7 dagen vinden!</string>
     <string name="groups_feed_issue">Feed-probleem gedetecteerd</string>
     <string name="groups_feed_unrelated">Uw feed lijkt berichten te bevatten van mensen die u niet volgt</string>
     <string name="groups_filter_fold">Invouwen</string>
@@ -141,7 +141,7 @@
     <string name="groups_pin">Vastzetten</string>
     <string name="groups_please_enter_a_name">Voer een naam in</string>
     <string name="groups_popular">Populair</string>
-    <string name="groups_popular_description">Toon eerst de populairste tweets in plaats van de nieuwste</string>
+    <string name="groups_popular_description">Toon eerst de populairste berichten in plaats van de nieuwste</string>
     <string name="groups_quiet_account">Max. berichten per keer laden</string>
     <string name="groups_quiet_account_description">Beperk hoeveel berichten van dit account per keer laden in een groepsfeed verschijnen. Uit betekent geen limiet.</string>
     <string name="groups_quiet_account_off">Uit</string>
@@ -221,7 +221,7 @@
 
     <string name="groups_discover">Ontdekken</string>
     <string name="groups_media">Media</string>
-    <string name="groups_media_empty">Kon geen tweets met media van de laatste 7 dagen vinden!</string>
+    <string name="groups_media_empty">Kon geen berichten met media van de laatste 7 dagen vinden!</string>
     <string name="groups_discovery_scan_more">Meer scannen</string>
     <string name="groups_discovery_empty">Nog geen vergelijkbare accounts gevonden die je niet volgt. Probeer het opnieuw wanneer groepsleden meer berichten hebben gedeeld.</string>
     <string name="groups_discovery_partial">Sommige bronnen konden niet worden geladen. Trek omlaag om opnieuw te proberen.</string>

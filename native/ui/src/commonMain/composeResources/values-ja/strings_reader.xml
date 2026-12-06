@@ -21,7 +21,7 @@
     <string name="reader_link_likes">いいね: %1$s</string>
     <string name="reader_link_replies">返信: %1$s</string>
     <string name="reader_link_reposts">リポスト: %1$s</string>
-    <string name="reader_link_share_post">ツイートリンクを共有</string>
+    <string name="reader_link_share_post">ポストのリンクを共有</string>
     <string name="reader_link_unable">リンクを開けません</string>
     <string name="reader_link_opened_outside">このページはブラウザで開きました。</string>
     <string name="reader_links_open_in">リンクの開き方</string>

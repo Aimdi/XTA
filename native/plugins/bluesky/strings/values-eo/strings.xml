@@ -11,7 +11,7 @@
     <string name="add_account">Aldoni konton</string>
     <string name="settings">Agordoj</string>
     <string name="saved">Konservitaĵoj</string>
-    <string name="pinned_post">Alpinglita pepo</string>
+    <string name="pinned_post">Alpinglita afiŝo</string>
     <string name="handle_hint">Uzulnomo aŭ DID, sen @</string>
     <string name="invalid_handle">Tio ne estas Bluesky-uzulnomo</string>
     <string name="cancel">Rezigni</string>
@@ -81,7 +81,7 @@
     <string name="sort_recent">Lastatempaj</string>
     <string name="sort_oldest">Plej malnovaj</string>
     <string name="sort_most_liked">Plej ŝatataj</string>
-    <string name="profile_posts">Pepoj</string>
+    <string name="profile_posts">Afiŝoj</string>
     <string name="profile_replies">Respondoj</string>
     <string name="profile_media">Plurmedio</string>
     <string name="profile_likes">Ŝatoj</string>

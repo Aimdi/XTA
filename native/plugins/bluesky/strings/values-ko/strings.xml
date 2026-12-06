@@ -81,7 +81,7 @@
     <string name="sort_recent">최신</string>
     <string name="sort_oldest">오래된 순</string>
     <string name="sort_most_liked">좋아요 많은 순</string>
-    <string name="profile_posts">트윗</string>
+    <string name="profile_posts">게시물</string>
     <string name="profile_replies">답글</string>
     <string name="profile_media">미디어</string>
     <string name="profile_likes">좋아요</string>

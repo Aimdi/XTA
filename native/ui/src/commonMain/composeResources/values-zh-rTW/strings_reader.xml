@@ -21,7 +21,7 @@
     <string name="reader_link_likes">喜歡：%1$s</string>
     <string name="reader_link_replies">回覆：%1$s</string>
     <string name="reader_link_reposts">轉發：%1$s</string>
-    <string name="reader_link_share_post">分享推文連結</string>
+    <string name="reader_link_share_post">分享貼文連結</string>
     <string name="reader_link_unable">無法開啟連結</string>
     <string name="reader_link_opened_outside">此頁面已在瀏覽器中開啟。</string>
     <string name="reader_links_open_in">開啟連結的位置</string>

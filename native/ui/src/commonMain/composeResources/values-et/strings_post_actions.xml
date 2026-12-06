@@ -2,13 +2,13 @@
 <!-- An X post's footer, its share and ⋯ sheets and menus, its poll's line, and the contract addresses in its text (ui.post): XTA's words where XTA has them. -->
 <resources>
     <string name="posts_share">Jaga postitust</string>
-    <string name="posts_share_content">Jaga säutsu sisu</string>
+    <string name="posts_share_content">Jaga postituse sisu</string>
     <string name="posts_share_article_link">Jaga artikli linki</string>
-    <string name="posts_share_content_and_link">Jaga säutsu sisu ja linki</string>
+    <string name="posts_share_content_and_link">Jaga postituse sisu ja linki</string>
     <string name="posts_share_image">Jaga postitust pildina</string>
     <string name="posts_share_article_image">Jaga artiklit pildina</string>
     <string name="posts_copied">Kopeeritud lõikelauale</string>
-    <string name="posts_reply_not_found">Vabandust, aga vastatud säutsu enam ei leidu!</string>
+    <string name="posts_reply_not_found">Vabandust, aga vastatud postitust enam ei leidu!</string>
     <string name="posts_subscribe">Telli</string>
     <string name="contract_address_copied">Lepingu aadress kopeeritud</string>
     <string name="poll_no_votes">Hääli pole</string>

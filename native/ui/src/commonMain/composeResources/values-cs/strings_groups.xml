@@ -54,7 +54,7 @@
     <string name="groups_expire_month">Vyprší za 1 měsíc</string>
     <string name="groups_expire_never">Nikdy nevyprší</string>
     <string name="groups_expire_week">Vyprší za 1 týden</string>
-    <string name="groups_feed_empty">Nepodařilo se nalézt žádné tweety z posledních 7 dnů!</string>
+    <string name="groups_feed_empty">Nepodařilo se nalézt žádné příspěvky z posledních 7 dnů!</string>
     <string name="groups_feed_issue">Zjištěn problém s kanálem</string>
     <string name="groups_feed_unrelated">Váš kanál zřejmě obsahuje příspěvky od lidí, které nesledujete</string>
     <string name="groups_filter_fold">Sbalit</string>
@@ -94,7 +94,7 @@
     </plurals>
     <string name="groups_in_following">Zahrnout do Sledování a Pro vás</string>
     <string name="groups_include_replies">Zahrnout odpovědi</string>
-    <string name="groups_include_reposts">Zahrnout retweety</string>
+    <string name="groups_include_reposts">Zahrnout reposty</string>
     <string name="groups_invalid_list">Toto nevypadá jako odkaz na seznam ani ID seznamu</string>
     <string name="groups_language_action">Příspěvky v jiných jazycích</string>
     <string name="groups_language_filter">Filtr jazyků</string>
@@ -132,7 +132,7 @@
     <string name="groups_none_description">Skupiny míchají odběry do vlastních feedů. Dlouhým stiskem skupinu upravíte.</string>
     <string name="groups_none_description_desktop">Skupiny míchají odběry do vlastních feedů. Kliknutím pravým tlačítkem skupinu upravíte.</string>
     <string name="groups_none_yet">Zatím žádné skupiny</string>
-    <string name="groups_not_all_posts">Poznámka: kvůli omezení na straně X nemusí být zahrnuty všechny tweety</string>
+    <string name="groups_not_all_posts">Poznámka: kvůli omezení na straně X nemusí být zahrnuty všechny příspěvky</string>
     <string name="groups_ok">OK</string>
     <string name="groups_open_profile">Otevřít profil</string>
     <string name="groups_pack_export">Exportovat balíček</string>
@@ -149,7 +149,7 @@
     <string name="groups_pin">Připnout</string>
     <string name="groups_please_enter_a_name">Zadejte prosím název</string>
     <string name="groups_popular">Populární</string>
-    <string name="groups_popular_description">Zobrazit nejdříve nejpopulárnější tweety místo nejnovějších</string>
+    <string name="groups_popular_description">Zobrazit nejdříve nejpopulárnější příspěvky místo nejnovějších</string>
     <string name="groups_quiet_account">Max. příspěvků na jedno načtení</string>
     <string name="groups_quiet_account_description">Omezí, kolik příspěvků tohoto účtu se objeví v jednom načtení kanálu skupiny. Vypnuto znamená bez omezení.</string>
     <string name="groups_quiet_account_off">Vypnuto</string>
@@ -237,7 +237,7 @@
 
     <string name="groups_discover">Objevovat</string>
     <string name="groups_media">Média</string>
-    <string name="groups_media_empty">Nepodařilo se nalézt žádné tweety s médii z posledních 7 dnů!</string>
+    <string name="groups_media_empty">Nepodařilo se nalézt žádné příspěvky s médii z posledních 7 dnů!</string>
     <string name="groups_discovery_scan_more">Prohledat další</string>
     <string name="groups_discovery_empty">Zatím nebyly nalezeny podobné účty, které nesledujete. Zkuste to znovu, až členové skupiny nasdílí další příspěvky.</string>
     <string name="groups_discovery_partial">Některé zdroje se nepodařilo načíst. Tažením dolů to zkuste znovu.</string>

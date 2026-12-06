@@ -2,13 +2,13 @@
 <!-- An X post's footer, its share and ⋯ sheets and menus, its poll's line, and the contract addresses in its text (ui.post): XTA's words where XTA has them. -->
 <resources>
     <string name="posts_share">Partekatu argitalpena</string>
-    <string name="posts_share_content">Partekatu txioaren edukia</string>
+    <string name="posts_share_content">Partekatu argitalpenaren edukia</string>
     <string name="posts_share_article_link">Partekatu artikuluaren esteka</string>
-    <string name="posts_share_content_and_link">Partekatu txioaren edukia eta esteka</string>
+    <string name="posts_share_content_and_link">Partekatu argitalpenaren edukia eta esteka</string>
     <string name="posts_share_image">Partekatu argitalpena irudi gisa</string>
     <string name="posts_share_article_image">Partekatu artikulua irudi gisa</string>
     <string name="posts_copied">Arbelera kopiatu da</string>
-    <string name="posts_reply_not_found">Sentitzen dugu, ezin izan zen txioa aurkitu!</string>
+    <string name="posts_reply_not_found">Sentitzen dugu, ezin izan da erantzundako argitalpena aurkitu!</string>
     <string name="posts_subscribe">Harpidetu</string>
     <string name="contract_address_copied">Kontratuaren helbidea kopiatu da</string>
     <string name="poll_no_votes">Botorik ez</string>

@@ -2,13 +2,13 @@
 <!-- An X post's footer, its share and ⋯ sheets and menus, its poll's line, and the contract addresses in its text (ui.post): XTA's words where XTA has them. -->
 <resources>
     <string name="posts_share">Comparteix la publicació</string>
-    <string name="posts_share_content">Compartir el contingut del tuit</string>
+    <string name="posts_share_content">Compartir el contingut de la publicació</string>
     <string name="posts_share_article_link">Comparteix l'enllaç de l'article</string>
-    <string name="posts_share_content_and_link">Comparteix contingut i enllaç del tuit</string>
+    <string name="posts_share_content_and_link">Comparteix el contingut i l'enllaç de la publicació</string>
     <string name="posts_share_image">Comparteix la publicació com a imatge</string>
     <string name="posts_share_article_image">Comparteix l'article com a imatge</string>
     <string name="posts_copied">Copiat al porta-retalls</string>
-    <string name="posts_reply_not_found">Disculpa, el tuit contestat no s'ha pogut trobar!</string>
+    <string name="posts_reply_not_found">Disculpa, no s'ha pogut trobar la publicació a què es responia!</string>
     <string name="posts_subscribe">Subscriure</string>
     <string name="contract_address_copied">S’ha copiat l’adreça del contracte</string>
     <string name="poll_no_votes">Cap vot</string>

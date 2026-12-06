@@ -46,11 +46,11 @@
     <string name="discover_only_links">केवल लिंक वाले</string>
     <string name="discover_hide_links">लिंक छिपाएँ</string>
     <string name="discover_include_reposts">रिपोस्ट शामिल करें</string>
-    <string name="discover_hide_retweets">रीट्वीट छिपाएँ</string>
+    <string name="discover_hide_retweets">रीपोस्ट छिपाएँ</string>
     <string name="discover_filters">फ़िल्टर</string>
     <string name="discover_minimum_replies">न्यूनतम जवाब</string>
     <string name="discover_minimum_likes">न्यूनतम लाइक</string>
-    <string name="discover_minimum_reposts">न्यूनतम रीट्वीट</string>
+    <string name="discover_minimum_reposts">न्यूनतम रीपोस्ट</string>
     <string name="discover_since">इस तारीख़ से</string>
     <string name="discover_until">इस तारीख़ तक</string>
     <string name="discover_not_set">सेट नहीं</string>

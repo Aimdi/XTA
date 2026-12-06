@@ -51,7 +51,7 @@
     <string name="saved_write_note">Napisz notatkę</string>
     <string name="saved_note_delete_confirm">Usunąć tę notatkę?</string>
     <string name="saved_likes_ungrouped">Bez grupy</string>
-    <string name="saved_no_media">Nie udało się znaleźć żadnych tweetów z multimediami z ostatnich 7 dni!</string>
+    <string name="saved_no_media">Nie udało się znaleźć żadnych wpisów z multimediami z ostatnich 7 dni!</string>
     <string name="saved_empty_search">Żadne wpisy nie pasują do wyszukiwania</string>
     <string name="saved_empty_likes">Nie ma jeszcze polubionych postów — serduszka zostają na tym urządzeniu</string>
     <string name="saved_empty_saved">Brak zapisanych — zakładki zostają na tym urządzeniu</string>
@@ -61,7 +61,7 @@
     <string name="saved_add_note">Dodaj notatkę do tego wpisu</string>
     <string name="saved_edit_note">Edytuj notatkę</string>
     <string name="saved_new_note">Nowa notatka</string>
-    <string name="saved_too_large">Ten zapisany tweet nie mógł zostać wyświetlony, ponieważ jest zbyt duży, aby go załadować. Zgłoś to programistom.</string>
+    <string name="saved_too_large">Ten zapisany wpis nie mógł zostać wyświetlony, ponieważ jest zbyt duży, aby go załadować. Zgłoś to programistom.</string>
     <string name="saved_hide">Ukryj</string>
     <string name="saved_show">Pokaż</string>
     <plurals name="saved_folder_count">

@@ -54,7 +54,7 @@
     <string name="groups_expire_month">На 1 месяц</string>
     <string name="groups_expire_never">Без тэрміну</string>
     <string name="groups_expire_week">На 1 тыдзень</string>
-    <string name="groups_feed_empty">Не атрымліваецца знайсці якія-небудзь твіты за апошнія 7 дзён!</string>
+    <string name="groups_feed_empty">Не атрымліваецца знайсці якія-небудзь допісы за апошнія 7 дзён!</string>
     <string name="groups_feed_issue">Выяўлена праблема са стужкай</string>
     <string name="groups_feed_unrelated">Ваша стужка, здаецца, змяшчае публікацыі людзей, на якіх вы не падпісаліся</string>
     <string name="groups_filter_fold">Згарнуць</string>
@@ -94,7 +94,7 @@
     </plurals>
     <string name="groups_in_following">Уключаць у «Чытаю» і «Для вас»</string>
     <string name="groups_include_replies">Уключаючы адказы</string>
-    <string name="groups_include_reposts">Уключаючы рэтвіты</string>
+    <string name="groups_include_reposts">Уключаючы рэпосты</string>
     <string name="groups_invalid_list">Гэта не падобна на спасылку на спіс або ідэнтыфікатар спіса</string>
     <string name="groups_language_action">Допісы на іншых мовах</string>
     <string name="groups_language_filter">Фільтр моў</string>
@@ -132,7 +132,7 @@
     <string name="groups_none_description">Групы збіраюць падпіскі ў свае стужкі. Доўгае націсканне — рэдагаванне.</string>
     <string name="groups_none_description_desktop">Групы збіраюць падпіскі ў свае стужкі. Правая кнопка мышы на групе — рэдагаванне.</string>
     <string name="groups_none_yet">Пакуль няма груп</string>
-    <string name="groups_not_all_posts">Заўвага: праз абмежаванне X не ўсе твіты могуць быць уключаны</string>
+    <string name="groups_not_all_posts">Заўвага: праз абмежаванне X не ўсе допісы могуць быць уключаны</string>
     <string name="groups_ok">Добра</string>
     <string name="groups_open_profile">Адкрыць профіль</string>
     <string name="groups_pack_export">Экспартаваць набор</string>
@@ -149,7 +149,7 @@
     <string name="groups_pin">Замацаваць</string>
     <string name="groups_please_enter_a_name">Калі ласка, увядзіце імя</string>
     <string name="groups_popular">Папулярныя</string>
-    <string name="groups_popular_description">Паказваць спачатку самыя папулярныя твіты замест самых новых</string>
+    <string name="groups_popular_description">Паказваць спачатку самыя папулярныя допісы замест самых новых</string>
     <string name="groups_quiet_account">Максімум допісаў за адну загрузку стужкі</string>
     <string name="groups_quiet_account_description">Абмяжоўвае, колькі допісаў гэтага акаўнта трапляе ў адну загрузку стужкі групы. «Выкл.» — без абмежаванняў.</string>
     <string name="groups_quiet_account_off">Выкл.</string>
@@ -237,7 +237,7 @@
 
     <string name="groups_discover">Агляд</string>
     <string name="groups_media">Медыя</string>
-    <string name="groups_media_empty">Не атрымліваецца знайсці якія-небудзь твіты з медыя за апошнія 7 дзён!</string>
+    <string name="groups_media_empty">Не атрымліваецца знайсці якія-небудзь допісы з медыя за апошнія 7 дзён!</string>
     <string name="groups_discovery_scan_more">Праверыць яшчэ</string>
     <string name="groups_discovery_empty">Падобныя акаўнты, на якія вы не падпісаны, пакуль не знойдзены. Паспрабуйце зноў, калі ўдзельнікі групы падзеляцца новымі допісамі.</string>
     <string name="groups_discovery_partial">Не атрымалася загрузіць некаторыя крыніцы. Пацягніце ўніз, каб паўтарыць.</string>

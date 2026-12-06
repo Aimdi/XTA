@@ -28,7 +28,7 @@
     <string name="problem_unable_to_load_the_members">Membrii nu au putut fi încărcați</string>
     <string name="problem_unable_to_load_the_list_of_follows">Nu se poate încărca lista urmăriților</string>
     <string name="problem_unable_to_load_the_next_page_of_follows">Nu se poate încărca pagina următoare de urmăriți</string>
-    <string name="problem_unable_to_load_the_next_page_of_tweets">Nu se poate încărca următoarea pagină de tweet-uri</string>
+    <string name="problem_unable_to_load_the_next_page_of_tweets">Nu se poate încărca următoarea pagină de postări</string>
     <string name="problem_unable_to_load_the_tweets">Nu se pot încărca postările</string>
     <string name="problem_connection_failed">Conexiune eșuată</string>
     <string name="problem_sign_in_needed">Autentifică-te din nou pentru a continua</string>

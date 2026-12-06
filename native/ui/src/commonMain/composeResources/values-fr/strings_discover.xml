@@ -38,19 +38,19 @@
     <string name="discover_all">Tout</string>
     <string name="discover_photos">Photos</string>
     <string name="discover_videos">Vidéos</string>
-    <string name="discover_only_media">N'afficher que les tweets avec médias</string>
+    <string name="discover_only_media">N'afficher que les publications avec médias</string>
     <string name="discover_include_replies">Inclure les réponses</string>
     <string name="discover_only_replies">Réponses uniquement</string>
     <string name="discover_hide_replies">Masquer les réponses</string>
     <string name="discover_include_links">Inclure les liens</string>
     <string name="discover_only_links">Liens uniquement</string>
     <string name="discover_hide_links">Masquer les liens</string>
-    <string name="discover_include_reposts">Inclure les retweets</string>
-    <string name="discover_hide_retweets">Masquer les retweets</string>
+    <string name="discover_include_reposts">Inclure les republications</string>
+    <string name="discover_hide_retweets">Masquer les republications</string>
     <string name="discover_filters">Filtres</string>
     <string name="discover_minimum_replies">Nombre minimum de réponses</string>
     <string name="discover_minimum_likes">Nombre minimum de J'aime</string>
-    <string name="discover_minimum_reposts">Nombre minimum de retweets</string>
+    <string name="discover_minimum_reposts">Nombre minimum de republications</string>
     <string name="discover_since">Depuis</string>
     <string name="discover_until">Jusqu'au</string>
     <string name="discover_not_set">Non défini</string>
@@ -62,8 +62,8 @@
     <string name="discover_trends_empty">Rien n’est en tendance ici pour l’instant. Cherchez plus haut, ou ajoutez un autre lieu.</string>
     <string name="discover_plugin_empty">Cherchez sur %1$s des posts, des personnes et des communautés.</string>
     <plurals name="discover_trend_posts">
-        <item quantity="one">%1$s tweet</item>
-        <item quantity="other">%1$s tweets</item>
+        <item quantity="one">%1$s publication</item>
+        <item quantity="other">%1$s publications</item>
     </plurals>
     <string name="discover_community_about">À propos</string>
     <string name="discover_community_rules">Règles</string>

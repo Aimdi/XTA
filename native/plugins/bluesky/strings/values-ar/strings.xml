@@ -11,7 +11,7 @@
     <string name="add_account">إضافة حساب</string>
     <string name="settings">الإعدادات</string>
     <string name="saved">المحفوظ</string>
-    <string name="pinned_post">التغريدة المثبتة</string>
+    <string name="pinned_post">المنشور المثبت</string>
     <string name="handle_hint">المعرّف أو DID، بدون @</string>
     <string name="invalid_handle">هذا ليس معرّف Bluesky صالحًا</string>
     <string name="cancel">الغاء</string>
@@ -81,7 +81,7 @@
     <string name="sort_recent">الأحدث</string>
     <string name="sort_oldest">الأقدم</string>
     <string name="sort_most_liked">الأكثر إعجابًا</string>
-    <string name="profile_posts">التغريدات</string>
+    <string name="profile_posts">المنشورات</string>
     <string name="profile_replies">الردود</string>
     <string name="profile_media">الوسائط</string>
     <string name="profile_likes">الإعجابات</string>

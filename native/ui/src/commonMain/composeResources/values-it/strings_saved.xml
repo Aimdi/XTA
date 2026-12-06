@@ -47,7 +47,7 @@
     <string name="saved_write_note">Scrivi una nota</string>
     <string name="saved_note_delete_confirm">Eliminare questa nota?</string>
     <string name="saved_likes_ungrouped">Senza gruppo</string>
-    <string name="saved_no_media">Impossibile trovare tweet con contenuti multimediali negli ultimi 7 giorni!</string>
+    <string name="saved_no_media">Impossibile trovare post con contenuti multimediali negli ultimi 7 giorni!</string>
     <string name="saved_empty_search">Nessun post corrisponde alla tua ricerca</string>
     <string name="saved_empty_likes">Nessun post piaciuto per ora — i cuori restano su questo dispositivo</string>
     <string name="saved_empty_saved">Nessun post salvato — i segnalibri restano su questo dispositivo</string>
@@ -57,7 +57,7 @@
     <string name="saved_add_note">Aggiungi una nota a questo post</string>
     <string name="saved_edit_note">Modifica nota</string>
     <string name="saved_new_note">Nuova nota</string>
-    <string name="saved_too_large">Non è stato possibile visualizzare questo tweet salvato, poiché è troppo grande per essere caricato. Si prega di segnalarlo agli sviluppatori.</string>
+    <string name="saved_too_large">Non è stato possibile visualizzare questo post salvato, poiché è troppo grande per essere caricato. Si prega di segnalarlo agli sviluppatori.</string>
     <string name="saved_hide">Nascondi</string>
     <string name="saved_show">Mostra</string>
     <plurals name="saved_folder_count">

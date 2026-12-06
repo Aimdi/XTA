@@ -38,19 +38,19 @@
     <string name="discover_all">Alle</string>
     <string name="discover_photos">Bilder</string>
     <string name="discover_videos">Videoer</string>
-    <string name="discover_only_media">Vis kun tweets med media</string>
+    <string name="discover_only_media">Vis kun innlegg med media</string>
     <string name="discover_include_replies">Ta med svar</string>
     <string name="discover_only_replies">Bare svar</string>
     <string name="discover_hide_replies">Skjul svar</string>
     <string name="discover_include_links">Ta med lenker</string>
     <string name="discover_only_links">Bare med lenker</string>
     <string name="discover_hide_links">Skjul lenker</string>
-    <string name="discover_include_reposts">Inkluder retweets</string>
-    <string name="discover_hide_retweets">Skjul retweets</string>
+    <string name="discover_include_reposts">Inkluder reposter</string>
+    <string name="discover_hide_retweets">Skjul reposter</string>
     <string name="discover_filters">Filtre</string>
     <string name="discover_minimum_replies">Minimum antall svar</string>
     <string name="discover_minimum_likes">Minimum antall likerklikk</string>
-    <string name="discover_minimum_reposts">Minimum antall retweets</string>
+    <string name="discover_minimum_reposts">Minimum antall reposter</string>
     <string name="discover_since">Fra</string>
     <string name="discover_until">Til</string>
     <string name="discover_not_set">Ikke satt</string>
@@ -62,8 +62,8 @@
     <string name="discover_trends_empty">Ingen trender for dette stedet ennå. Søk ovenfor, eller legg til et annet sted.</string>
     <string name="discover_plugin_empty">Søk i %1$s etter innlegg, personer og fellesskap.</string>
     <plurals name="discover_trend_posts">
-        <item quantity="one">%1$s tvitring</item>
-        <item quantity="other">%1$s tvitringer</item>
+        <item quantity="one">%1$s innlegg</item>
+        <item quantity="other">%1$s innlegg</item>
     </plurals>
     <string name="discover_community_about">Om</string>
     <string name="discover_community_rules">Regler</string>
