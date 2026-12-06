@@ -1,24 +1,16 @@
 package com.aimdi.xtanative.ui.common
 
 import androidx.compose.foundation.IndicationNodeFactory
-import androidx.compose.foundation.interaction.FocusInteraction
-import androidx.compose.foundation.interaction.HoverInteraction
-import androidx.compose.foundation.interaction.Interaction
 import androidx.compose.foundation.interaction.InteractionSource
-import androidx.compose.foundation.interaction.PressInteraction
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.node.DelegatableNode
-import androidx.compose.ui.node.DrawModifierNode
-import androidx.compose.ui.node.invalidateDraw
 import com.aimdi.xtanative.ui.theme.keyboardFocusShown
-import kotlinx.coroutines.launch
 
 /**
  * How strongly a whole-row button is washed behind what it holds (the
@@ -78,51 +70,14 @@ internal class BehindIndication(
 }
 
 private class WashNode(
-    private val interactions: InteractionSource,
+    interactions: InteractionSource,
     private val color: Color,
     private val ring: Color,
     private val keyboard: State<Boolean>,
     private val picture: Boolean,
-) : Modifier.Node(), DrawModifierNode {
-    private val hovers = mutableSetOf<HoverInteraction.Enter>()
-    private val focuses = mutableSetOf<FocusInteraction.Focus>()
-    private val presses = mutableSetOf<PressInteraction.Press>()
-
-    override fun onAttach() {
-        coroutineScope.launch {
-            interactions.interactions.collect { interaction ->
-                track(interaction)
-                invalidateDraw()
-            }
-        }
-    }
-
-    // A node detached (scrolled out of a list) or reused for another row starts unlit: no hover, focus or press
-    // whose end it will never hear of stays drawn.
-    override fun onDetach() = forget()
-
-    override fun onReset() = forget()
-
-    private fun forget() {
-        hovers.clear()
-        focuses.clear()
-        presses.clear()
-    }
-
-    private fun track(interaction: Interaction) {
-        when (interaction) {
-            is HoverInteraction.Enter -> hovers += interaction
-            is HoverInteraction.Exit -> hovers -= interaction.enter
-            is FocusInteraction.Focus -> focuses += interaction
-            is FocusInteraction.Unfocus -> focuses -= interaction.focus
-            is PressInteraction.Press -> presses += interaction
-            is PressInteraction.Release -> presses -= interaction.press
-            is PressInteraction.Cancel -> presses -= interaction.press
-        }
-    }
-
+) : LitNode(interactions) {
     override fun ContentDrawScope.draw() {
-        val alpha = BehindWash.alpha(hovers.isNotEmpty(), presses.isNotEmpty(), picture)
+        val alpha = BehindWash.alpha(lit.hovered, lit.pressed, picture)
         if (picture) {
             drawContent()
             if (alpha > 0f) drawRect(color.copy(alpha = alpha))
@@ -130,7 +85,7 @@ private class WashNode(
             if (alpha > 0f) drawRect(color.copy(alpha = alpha))
             drawContent()
         }
-        if (focuses.isNotEmpty() && keyboard.value) focusRing(ring, BehindWash.ring(size.width / density, size.height / density, picture))
+        if (lit.focused && keyboard.value) focusRing(ring, BehindWash.ring(size.width / density, size.height / density, picture))
     }
 }
 
