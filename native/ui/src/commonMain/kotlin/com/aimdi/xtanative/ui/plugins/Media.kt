@@ -86,6 +86,7 @@ import com.aimdi.xtanative.ui.common.AltTextDialog
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.ShowMediaTile
 import com.aimdi.xtanative.ui.common.mediaShown
 import com.aimdi.xtanative.ui.common.onSecondaryClick
@@ -125,7 +126,6 @@ import com.aimdi.xtanative.ui.media.ViewerZoom
 import com.aimdi.xtanative.ui.media.pageKeyOf
 import com.aimdi.xtanative.ui.media.rememberVideoPlayers
 import com.aimdi.xtanative.ui.media.rememberViewerFileMenu
-import com.aimdi.xtanative.ui.post.PostIcons
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -375,7 +375,7 @@ private fun PagerBar(items: List<MediaItem>, pager: PagerState, onDownload: ((Me
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         if (items.size > 1) Text("${pager.currentPage + 1} / ${items.size}", color = Color.White, modifier = Modifier.padding(horizontal = 12.dp))
         if (onOpenPost != null) {
-            IconTip(stringResource(Res.string.posts_open_post)) { IconButton(onClick = onOpenPost) { Icon(PostIcons.OpenInNew, stringResource(Res.string.posts_open_post), tint = Color.White) } }
+            IconTip(stringResource(Res.string.posts_open_post)) { IconButton(onClick = onOpenPost) { Icon(MirroredIcons.OpenInNew, stringResource(Res.string.posts_open_post), tint = Color.White) } }
         }
         shown.description?.let { description ->
             IconTip(stringResource(Res.string.media_alt_title)) { IconButton(onClick = { describing = description }) { Icon(ReaderIcons.ClosedCaption, stringResource(Res.string.media_alt_title), tint = Color.White) } }

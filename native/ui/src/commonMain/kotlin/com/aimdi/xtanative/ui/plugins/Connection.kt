@@ -31,7 +31,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import com.aimdi.xtanative.ui.post.PostIcons
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.saved.SavedIcons
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.launch
@@ -89,7 +89,7 @@ private suspend fun kept(keep: suspend () -> Unit) {
 @Composable
 fun PluginLinkButton(label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
     TextButton(onClick = onClick, modifier = modifier) {
-        Icon(PostIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+        Icon(MirroredIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(8.dp))
         Text(label)
     }
