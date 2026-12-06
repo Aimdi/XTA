@@ -74,6 +74,20 @@ internal class WebLink private constructor(private val uri: URI, val text: Strin
             return parse("https://$text")?.takeIf { it.host.isNotEmpty() }
         }
 
+        /**
+         * The scheme [text] starts with, in lower case, as RFC 3986 writes
+         * one (`https`, `javascript`, `x-app`); empty when it names none. A
+         * browser skips the space and control characters before a link and
+         * the tabs and line breaks inside it, so this does too: a
+         * `javascript:` with a tab inside still names `javascript`.
+         */
+        fun schemeOf(text: String): String {
+            val name = text.trimStart { it <= ' ' }.substringBefore(':', "").filterNot { it == '\t' || it == '\n' || it == '\r' }
+            fun letter(c: Char) = c in 'a'..'z' || c in 'A'..'Z'
+            val named = name.isNotEmpty() && letter(name[0]) && name.all { letter(it) || it in '0'..'9' || it in "+-." }
+            return if (named) name.lowercase() else ""
+        }
+
         private fun authorityHost(authority: String?): String? =
             authority?.substringAfterLast('@')?.let { if (it.startsWith('[')) it.substringBefore(']') + "]" else it.substringBefore(':') }
 

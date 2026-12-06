@@ -100,6 +100,14 @@ class SharedLinksTest {
     }
 
     @Test
+    fun aLinkOfAnotherSchemeIsNeverReadAsAnXLink() {
+        listOf("javascript://x.com/jack", "file://x.com/jack", "intent://x.com/jack#Intent;end", " JavaScript://t.co/abc", "java\tscript://x.com/a").forEach {
+            assertFalse(SharedLinks.readsAsXLink(it), it)
+        }
+        assertTrue(SharedLinks.readsAsXLink("http://x.com/jack"))
+    }
+
+    @Test
     fun aLinkEndingInThousandsOfPunctuationMarksIsTrimmedInAMoment() {
         val survival = Survival("a long tail of punctuation", millis = 3_000)
         survival.case("a link then commas") { assertEquals(listOf("https://x.com/a"), SharedLinks.urls("https://x.com/a" + ",".repeat(200_000))) }

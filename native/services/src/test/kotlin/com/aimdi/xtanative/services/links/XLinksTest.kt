@@ -213,6 +213,17 @@ class XLinksTest {
     }
 
     @Test
+    fun aLinkOfAnotherSchemePointsAtNothingOnXWhateverItsHost() {
+        listOf("javascript://x.com/jack", "file://x.com/jack/status/1", "intent://x.com/i/spaces/1room", "JavaScript://pscp.tv/w/1v").forEach { url ->
+            assertEquals(XLink.Unknown, XLinks.parse(url), url)
+            assertFalse(XLinks.isLiveWatchUrl(url), url)
+        }
+        assertNull(XLinks.articleId("javascript://x.com/i/article/1"))
+        assertEquals(XLink.Post("jack", "1"), XLinks.parse("x.com/jack/status/1".let { "https://$it" }))
+        assertEquals("1room", XLinks.spaceId("x.com/i/spaces/1room"), "a link written without a scheme is still the web's")
+    }
+
+    @Test
     fun aLiveLinkEndingInThousandsOfPunctuationMarksIsReadInAMoment() {
         val survival = Survival("a long tail of punctuation", millis = 3_000)
         survival.case("a Space then commas") { assertEquals("1room", XLinks.spaceId("https://x.com/i/spaces/1room" + ",".repeat(200_000))) }

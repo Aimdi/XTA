@@ -134,6 +134,16 @@ class LinkOpeningTest {
     }
 
     @Test
+    fun aLinkThatRunsCodeIsNeverRoutedIntoTheAppWhateverItClaims() {
+        val everything = router(setOf("bluesky", "substack", "pixiv"), substack = { true })
+        listOf(
+            "javascript://x.com/jack", "file://x.com/jack/status/1", "intent://x.com/i/spaces/1room", " javascript://x.com/a/status/1",
+            "JAVASCRIPT://bsky.app/profile/a", "java\tscript://x.com/jack", "data:text/html,x", "vbscript:x",
+        ).forEach { assertNull(everything.route(it), it) }
+        assertEquals(NativeRoute.Network(NetworkLink.Claimed("substack", "https://news.example/p/a")), everything.route("https://news.example/p/a"))
+    }
+
+    @Test
     fun thePageMayFollowWebLinksAndItsOwnFramesButNoOtherScheme() {
         assertEquals(LinkNavigation.ASK_APP, linkNavigation("https://bsky.app/profile/a"))
         listOf("about:blank", "data:text/html,x", "blob:https://a/b").forEach { assertEquals(LinkNavigation.ALLOW, linkNavigation(it), it) }

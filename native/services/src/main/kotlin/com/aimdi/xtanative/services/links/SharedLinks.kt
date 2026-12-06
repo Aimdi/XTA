@@ -78,9 +78,14 @@ object SharedLinks {
      * only a link on X's hosts (or a mirror's, a short link's, Periscope's)
      * should, as X's reader looks at the path alone and would take
      * `pixiv.net/en/` for the profile `@en`, or any page dropped on the
-     * desktop window for a profile; those go to the browser instead.
+     * desktop window for a profile; those go to the browser instead. A link
+     * of another scheme (Pixiv's app links, `javascript:`, `file:`) is never
+     * X's, whatever its host.
      */
-    fun readsAsXLink(url: String): Boolean = WebLink.parse(url)?.let { link -> link.scheme != "pixiv" && readsAsX(link.host) } ?: true
+    fun readsAsXLink(url: String): Boolean {
+        if (WebLink.schemeOf(url) !in setOf("", "http", "https")) return false
+        return WebLink.parse(url)?.let { link -> readsAsX(link.host) } ?: true
+    }
 
     /** X's own hosts, its short links', Periscope's, and those of the mirrors (fxtwitter, vxtwitter, fixupx) with their subdomains. */
     private fun readsAsX(host: String): Boolean =

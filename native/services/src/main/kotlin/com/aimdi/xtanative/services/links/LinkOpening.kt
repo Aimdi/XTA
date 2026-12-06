@@ -72,7 +72,13 @@ class LinkRouter(
     private val substack: (String) -> Boolean = { false },
     private val desktop: Boolean = false,
 ) {
+    /**
+     * Where [url] opens in the app; null for the web. A link of a scheme no
+     * screen reads (`javascript:`, `file:`, `intent:`, …) is never asked of
+     * a network, Substack's reader included: it stays out of the app.
+     */
     fun route(url: String): NativeRoute? {
+        if (WebLink.schemeOf(url) !in ROUTED_SCHEMES) return null
         if (!desktop && enabled(NetworkLink.SUBSTACK) && substack(url)) {
             return NativeRoute.Network(NetworkLink.Claimed(NetworkLink.SUBSTACK, url))
         }
@@ -91,6 +97,11 @@ class LinkRouter(
             is XLink.Live -> NativeRoute.Live(link)
             else -> null
         }
+    }
+
+    private companion object {
+        /** No scheme (`x.com/…`), the web's, and Pixiv's app links, which its reader opens. */
+        val ROUTED_SCHEMES = setOf("", "http", "https", "pixiv")
     }
 }
 
