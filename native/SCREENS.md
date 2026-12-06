@@ -61,6 +61,16 @@ APK); if `native/tool/uicheck.sh` exists on your base, it compiles all of
 `:ui` here, so use it. Without it, keep to the Compose APIs the existing
 screens already use.
 
+A test returns `Unit`: write `fun x() = runBlocking<Unit> { … }`, never
+`= runBlocking { … }` ending in a value (`assertFailsWith`, `assertNotNull`).
+`:ui`'s desktop tests run on JUnit 4, which fails such a test; the plain
+modules' and the plugins' run on JUnit 5, which skips it without a word.
+`tool/test_returns.py` catches both in CI (`tool/README.md`). A test that
+waits for work on another thread waits for what it checks (the state
+reached, the engine handed its text), not for a state that may hold
+already (`AppSpeechTest`); a fake that a background read writes to while
+the test reads it keeps a copy-on-write list, not a synchronized one.
+
 ## What every screen shares
 
 Conventions the screens follow so that one behaves as the others do. Use
@@ -154,6 +164,97 @@ rather than sets a choice. A row that switches something on or off takes
 `Modifier.menuToggle(on)`, a check box's state. Draw the check itself with
 no description, since the row says it.
 
+### What a screen reader hears
+
+Give each part the role it has, so TalkBack says what a tap does:
+
+- A switch or check-box row is `toggleable(value, role = Role.Switch)` (or
+  `Role.Checkbox`), never `selectable`, which reads as "selected". A row that
+  opens something is `clickable(role = Role.Button)`; one that opens a
+  choice, `Role.DropdownList` (`settings/SettingsWidgets.kt`).
+- A fold (a muted post, a folded thread, an Advanced part) takes
+  `Modifier.foldToggle(open) { … }` (`ui/common/FoldToggle.kt`): a button that
+  offers expand or collapse, so the reader hears whether it is open.
+- Titles of a screen, a section or an empty or failed page are headings
+  (`semantics { heading() }`). A failure that appears under a list is a
+  polite live region (`liveRegion = LiveRegionMode.Polite`); its emoji or
+  mark is left out (`clearAndSetSemantics {}`), the title saying what went
+  wrong.
+- A list reordered by dragging is reordered without one too. Each row takes
+  `Modifier.rowMovedByKeys(moves, key)` (Alt+↑ and Alt+↓) and, on the row's
+  own spoken node, `Modifier.rowMovedBySpokenActions(moves, key, ways)`: Move
+  up and Move down among its actions, with the existing `settings_move_up`
+  and `settings_move_down` (`ui/home/RowKeyMoves.kt`). `ways` comes from
+  `RowSteps.ways(keys, key)` (only the way a row can go at an end, none when
+  the list cannot be reordered then); a list with parts of its own works its
+  ways out itself, as `GroupBoardModel.keyWays` does. Test them.
+
+### Large text sizes
+
+The reader's text can be three times the normal size (the system's font
+size times Settings › Accessibility's), so a fixed height clips it. Use
+`heightIn(min = …)` where a place may grow. Where a set height is
+load-bearing (a bar whose parts fill it, a row a list counts on), take
+`56.dp.holdingText(text, around)` (`ui/common/TextRoom.kt`): the same height
+at the normal size, growing only once its lines (`text`, at the normal size)
+and what is beside them (`around`) no longer fit; `TextRoom.height` is the
+rule, tested. A letter or emoji on a mark that does not grow (a group's
+mark, an avatar's initial) keeps its size with `size.unscaledSp()` or
+`style.unscaled()`. Single-line names ellipsize; numbers widen rather than
+wrap.
+
+### Right to left
+
+Arabic runs right to left, and Compose mirrors most of a layout itself.
+What it does not:
+
+- An icon that points along the line (a row's chevron, Undo, Open in
+  browser, Sort, Continue thread, Trending) is taken from `MirroredIcons`
+  (`ui/common/MirroredIcons.kt`); an icon of the app's own mirrors with
+  `ImageVector.autoMirrored()` (`ReaderIcons`' share arrow), and Material's with
+  `Icons.AutoMirrored`. Do not change `PostIcons` or `GroupIcons`
+  themselves: plugins draw them as they are.
+- A drag along a row follows the items' order, drawn the other way:
+  `rememberSlotDrag` makes the `SlotDrag` `reversed` in a right-to-left row
+  (`ui/home/MouseReorder.kt`); drops pass `rtl` (`DeckAdds.before`,
+  `lineAt`), and Move left and Move right go the way they say
+  (`ColumnMoves.step`).
+- ← and → turn pages as the pages run: `ViewerKeys.turnBy(key, rtl)`
+  (`ui/media/MediaRules.kt`), in the app's viewer and `MediaPager`.
+- Something placed at a pointer or along a bar, both measured from the
+  left, uses `AbsoluteAlignment` and `absoluteOffset`.
+- A video's time readout reads left to right, as its seek bar runs
+  (`TextDirection.Ltr`, `VideoControls.kt`).
+
+Put the choice in a plain function that takes `rtl` and test both ways
+(`DragSlotsTest`, `DeckAddsTest`, `MediaRulesTest`).
+
+### Keys on the desktop
+
+Every key the window takes is in the F1 list (`ShortcutsDialog`, in
+`desktopMain`'s `ui/home`), in all 29 languages: `ShortcutsListTest` holds
+the list to `DesktopKeys` both ways, so a new key fails it until its row is
+there. A field that is being typed in keeps its own arrows, Home, End and
+Enter.
+
+### Cards that redraw little
+
+A feed draws many cards and some of what they show changes often. Keep
+each change to the smallest part:
+
+- What ticks (a post's "5m") is read in a small composable of its own
+  (`TimedAuthorLine` in `ui/plugins/Posts.kt`, `WallAge`), not in the card's
+  scope.
+- What moves every frame (a poll's fill) or with the window (its height) is
+  read as the part is measured, in a `layout` modifier
+  (`fillWidthBy` in `ui/post/CardView.kt`, `videoHeight` in `MediaGrid.kt`).
+- A setting is observed alone (`settings.observe(pref)`), not by reading the
+  whole settings, which every write changes.
+- Formatters are made once per language (`PollWords`), and text made from a
+  post is kept by the post (`remember(post) { … }`).
+- A class from a plain module that is immutable, with all it holds, is
+  named in `ui/compose-stability.conf`, so a card handed an equal one skips.
+
 ### A top bar that hides on scroll
 
 A reading screen's bar leaves as the page is read down and comes back as it
@@ -220,6 +321,54 @@ all of them go when the detail does. A screen shown there needs nothing
 special. Another pane that shows whole screens in place, rather than through
 the navigation, needs owners the same way.
 
+The pieces are in `ui/common/ModelOwners.kt`. `ModelOwner` is one page's
+store. For the parts of a screen that lives long (Home, the Deck), take
+`viewModel { KeptModelOwners(max) }.owners` and provide `owners.of(key)` as
+`LocalViewModelStoreOwner` around each part: a part left out of
+`retain(keys)` (the Deck's search, profile, antenna and saved-folder
+columns, once taken off) or asked for longer ago than the last `max` (the
+last six plugin searches Discover keeps, `PluginPanes`) has its view models
+cleared, and their work stops, while the screen stays. Without it, every
+search made in a long session would stay in Home's store until the app
+quits.
+
+### Something kept on the device
+
+A screen's store is in `:store`, given to the screens by `data/AppGraph.kt`.
+Its files come from the `StoreDir`: ask `dir.file(name)` each time rather
+than keeping a map of your own by key. It holds its files weakly, so one
+that something still holds is the same file (its reads and writes take
+turns) and one nobody holds is let go; a per-key store does not grow for the
+whole run. A list kept per key forgets a key that is gone for good
+(`FollowsCache.forget`, from `FollowsUpkeep` when an account is unfollowed).
+
+A file that cannot be read (damaged, from a newer build, not ours to open)
+is never written over:
+
+- A value kept whole goes through `StoredJson`: it shows as empty, refuses
+  every change until the file reads again, and `StoreDir.unreadable` names
+  it (Settings › Data).
+- A store that reads its own way copies the file aside with
+  `keepUnreadable()` before anything may replace it: `<name>.unreadable-<millis>`,
+  a name of its own each time, never one fixed name that the next damaged
+  file would replace. A file that could not be opened at all is not
+  written.
+- A write the disk refused is said: the screen stays as it was and tells
+  the reader (the antenna editor stays open), rather than closing as if it
+  were saved.
+
+Test truncated, empty, garbage, wrong-type and unopenable files, as the
+store's own tests do.
+
+### A newer request replaces an older one
+
+Where a counter says which reading, scan or request is the current one
+(`generation`), take the new one's number in the same step that ends the
+old one: `speak()` in `:services`' `SpeechReader` increments the
+generation, then silences what was being said. Stopping first and reading
+the counter after loses a stop that lands between the two, and the new
+reading goes on.
+
 ## Text
 
 No text the reader sees is written in Kotlin. Each area keeps its own
@@ -234,6 +383,17 @@ Translate every string into all of them. Where XTA already has the text
 language's wording from its `intl_<lang>.arb`; otherwise translate so it
 sounds natural in that language, as `.claude/skills/translate/SKILL.md`
 asks. Plurals use `<plurals>`, with each language's categories.
+
+Never join translated pieces in Kotlin (`label + ": " + value`,
+`text + " " + handle`): each language orders and punctuates them its own
+way. A sentence with something in it is one string with a placeholder
+(`posts_replying_to_handle`, "Replying to %1$s", which Korean and Turkish
+start with the handle); to colour that part, find it in the formatted text
+and style it (`buildAnnotatedString` with `addStyle`, as `PostCard.kt`
+does). A label and its value use the shared shapes in `strings.xml`:
+`pattern_label_value` ("%1$s: %2$s"), `pattern_label_count` ("%1$s (%2$s)")
+and `pattern_label_comma_value` ("%1$s, %2$s"), which French, Chinese,
+Japanese and Arabic punctuate their own way.
 
 | XTA | Folder |
 |---|---|

@@ -57,15 +57,17 @@ The app id is `com.aimdi.xtanative`; JDK 17.
 ## Guides
 
 - `native/SCREENS.md`: how a screen is built (a `ViewModel` with one immutable
-  state; decisions in plain Kotlin, tested in `ui/src/desktopTest`), text and
-  languages.
-- `native/PLUGINS.md`: the plugin API, a plugin module, the catalogue, CI.
+  state; decisions in plain Kotlin, tested in `ui/src/desktopTest`), what
+  every screen shares (screen readers, large text, right to left, the
+  device's files), text and languages.
+- `native/PLUGINS.md`: the plugin API, how a failed read is told, a plugin
+  module, the catalogue, CI.
 - `native/PORTING.md`: how a network's reading layer is written (`XHttp`,
   `J`, typed failures, fixtures, live tests).
 - `native/tool/README.md`: checking without Gradle, where Gradle cannot reach
   Maven (`jvmcheck.sh`, `uilogic.sh`, `uicheck.sh`, `plugincheck.sh`,
-  `plugin_abi.py`, `plugin_api_reach.py`, `belarusian_latin.py`,
-  `voice_engine.py`).
+  `plugin_abi.py`, `plugin_api_reach.py`, `test_returns.py`,
+  `belarusian_latin.py`, `voice_engine.py`).
 - `native/RELEASE.md` / `native/PRERELEASE.md`: the notes a release and a
   prerelease publish.
 - `native/PARITY/`: the record of the port from the Flutter app.
@@ -109,7 +111,10 @@ Strings live in `ui/src/commonMain/composeResources/values*/strings_<area>.xml`
 and each plugin's `strings/values*/strings.xml`, in 29 languages. Add the
 English first, then every other language, naturally worded; run
 `python3 -I native/tool/belarusian_latin.py` for Latin Belarusian
-(`values-be-rXL`). The `/translate` skill has the details.
+(`values-be-rXL`). Never join translated pieces in Kotlin: a sentence is one
+string with placeholders, a label and its value the shared
+`pattern_label_*` strings (`SCREENS.md`, Text). The `/translate` skill has
+the details.
 
 ## Verifying Changes
 

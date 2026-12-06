@@ -89,7 +89,13 @@ such as `assertFailsWith { ... }`. Write it `= runBlocking<Unit> { ... }`.
 python3 -I native/tool/test_returns.py native/core/build/classes/kotlin/test
 ```
 
-It exits 1 on such a test, and 2 when a folder holds no test at all.
+It exits 1 on such a test, and 2 when a folder holds no test at all, so a
+moved build folder is not a quiet pass. It reads the class files alone, with
+no classpath, and counts JUnit 4's `@Test` too: `:ui`'s desktop tests take
+`kotlin("test")` on a multiplatform JVM target, which is JUnit 4 (it fails
+such a test out loud, but the folder must still hold tests). The build job
+runs it on every plain module's, `mock-x`'s and the plugins' test classes,
+the desktop job on `:ui`'s (`ui/build/classes/kotlin/desktop/test`).
 
 ## Latin Belarusian: `belarusian_latin.py`
 

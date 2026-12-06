@@ -177,6 +177,23 @@ What the API does give it: going back to the top and reading again through
 its `PluginFrame` (`toTop` with `ScrollsToTop`, `refresh` with
 `RefreshesOn`), and `LocalReducedMotion`.
 
+The same holds for the newer ones (`SCREENS.md`): `foldToggle`,
+`rowMovedBySpokenActions` with `RowSteps`, `TextRoom` and `holdingText`,
+`MirroredIcons`, `ModelOwners` and the shared `pattern_label_*` strings are
+the app's own. A plugin keeps the same rules its own way:
+
+- A list it reorders by dragging gives each row Move up and Move down as a
+  screen reader's actions (`semantics { customActions = … }`), the step a
+  pure function tested in `desktopTest` (`BooruPrompt.stepped`,
+  `WatchlistRows.step`), the words `move_up` and `move_down` in its own
+  strings, worded as the app's; buttons that move a row are named with them
+  (Pixiv's favourite tags).
+- Its sentences are whole strings with placeholders, never pieces joined in
+  Kotlin (Threads' `replying_to_handle`, "Replying to %1$s").
+- A height that must hold text grows with it (`heightIn(min = …)`), and an
+  icon that points along the line is Material's `Icons.AutoMirrored`; the
+  shared viewer (`MediaPager`) already turns pages the way they run.
+
 The app loads the versions from `OLDEST_PLUGIN_API` (2) to its own, so a
 plugin built before keeps working until its update comes, for as long as what
 it uses is still here: CI's desktop job checks the plugins published in
@@ -223,7 +240,7 @@ its plugins have to link against that prerelease's app.
 | `routeForCashtag(symbol)` | its own screen for a cashtag tapped in an X post (Stocks' ticker), or null: the tap searches X |
 | `cashtagActions(symbol)` | its entries (`PluginCashtagAction`s) in the sheet a long press on a cashtag opens, below the cashtag itself (Stocks' Add to watchlist), or none |
 | `contractNetworks` | the networks of the tokens it watches by their contract addresses, as they change: an X post's text cuts a contract address in the middle and writes a watched token's network before it (Stocks' "Base · 0x23a2…fe51"), the app matching addresses as `:networks`' `CryptoAddresses` compares them; or none |
-| `routeForAccount(account)` | its own screen for one of its accounts as a group holds it (`<id>:<account>`), XTA's destinationFor: the app opens one of its accounts there (`AppPlugins.openMember`) where the Subscriptions row (`PluginSubscription.route`) or Discover's (`PluginDiscovered.route`) names no screen of its own, or null |
+| `routeForAccount(account)` | its own screen for one of its accounts as a group holds it (`<id>:<account>`), XTA's destinationFor: the app opens one of its accounts there (`AppPlugins.openMember`) where the Subscriptions row (`PluginSubscription.route`) or Discover's (`PluginDiscovered.route`) names no screen of its own (the choice is `PluginMembers.destination`, tested), or null |
 | `routeForOffline(article)` | its own screen for an article the app's offline collection keeps (an `OfflineArticle`, whose `kind` says whose), as XTA's offline library opens a kept RSS item or Substack post in its reader: the app opens it there (`AppPlugins.openOffline`), or shows the copy itself when no plugin answers |
 | `postSheetActions(post)` | its entries in the post sheets for a `PluginSharedPost` ([below](#sending-a-post-to-the-readers-own-server)), or none |
 | `folderOption`, `filed(post)` | its switch in Saved's folder dialog, and a post filed in a folder with it on, as a `PluginFiledPost` ([below](#sending-a-post-to-the-readers-own-server)) |
@@ -237,7 +254,7 @@ read again, the desktop's F5: `RefreshesOn`).
 
 | Member | What it is |
 |---|---|
-| `http` | HTTP through the app's client and connection pool, at most 4 requests to one host at a time; a host that answered 429 (or 503 with Retry-After) rests until it said, and meanwhile the app answers a 429 of its own with `Retry-After` (and `X-XTA-Resting: 1`) without sending |
+| `http` | HTTP through the app's client and connection pool, at most 4 requests to one host at a time; a host that answered 429 (or 503 with Retry-After) rests until it said, and meanwhile the app answers a 429 of its own with `Retry-After` (and `X-XTA-Resting: 1`) and an empty body, without sending; past 256 hosts, the idle ones are forgotten |
 | `store` | its own `StoreDir` (`plugin-data/<id>/`), erased on uninstall |
 | `language` | the reader's language, a BCP 47 tag |
 | `online` | whether there is a connection |
@@ -385,6 +402,44 @@ as Threads' card does. Whatever a plugin
 uses is part of the plugin API: `tool/plugin_abi.py` checks that plugins
 built before still find it. The pieces' words are the app's, in all its
 languages: a plugin draws them without strings of its own.
+
+### When a read fails
+
+A reader must never take a failure for "nothing new". The plugins agree on
+how one is told:
+
+- **An answer that could not be used is a failure, not an empty list.** A
+  maintenance page, a sign-in or challenge page, a web page where a feed
+  was, or a reshaped API parses as a list with nothing in it. Check the
+  shape the address answers with before parsing (Hacker News' `answer`:
+  Algolia's `hits`, Firebase's id list or its object or `null`; RSS's
+  `Rss.unreadable`, where an empty feed still has its title) and throw a
+  `NetworkRequestException(network, 200, …)` otherwise. `problemOf` reads
+  that 200 as `Problem.Other`: "something went wrong reading <network>",
+  with Retry. A network that answers a reader it does not let in with an
+  empty page says so as a refusal, which the settings can mend (EhViewer's
+  `UNAUTHORIZED` on ExHentai).
+- **A 429 is a limit, whatever its body.** A proxy's limit page is HTML and
+  the app's own rest (`http` above) has no body at all, so look at the
+  status before the body: a 429 is never "not a Karakeep at this address"
+  or "could not reach". Keep its code (Karakeep, Immich, the web sources),
+  so `problemOf` gives `Problem.RateLimited`, the shared words for a
+  network limiting reads.
+- **Say it as the failure is.** A plugin with failure words of its own
+  says a limit and an unusable answer as such, never "error 429" or "could
+  not reach": in the shared words (`networkProblemText(problem, name)`, as
+  the web sources' `failureText` does), or in its own for the same thing
+  (Mastodon's `problemText`, where `Problem.Other` is "The instance returned
+  something unexpected" in its lists as on its own screens).
+- **A read of many that none answered says why.** Where every followed
+  account or feed failed and nothing is shown, show the first failure with
+  Retry instead of an empty list, and read again on the next look (RSS's
+  `RssTimeline.problem`); where some answered, the failed ones go in a
+  pill or chip beside what came.
+
+Test each: a fixture of the page that is not the answer, and a 429 with an
+empty body and `X-XTA-Resting: 1`.
+
 ### Posts in Home's timelines
 
 XTA mixes the posts of what a network follows into Following when the

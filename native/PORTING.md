@@ -40,6 +40,16 @@ settings): that becomes shared later.
 - **Failures are typed.** A non-success answer is a
   `NetworkRequestException(network, code, message)`; no connection stays the
   `IOException` OkHttp throws. A list read returns `Page<T>(items, next)`.
+- **An answer you cannot use is a failure, not an empty page.** A sign-in,
+  challenge or maintenance page, a web page where a feed was, or a reshaped
+  answer would parse as a list with nothing in it, which the reader takes
+  for nothing new. Check the shape the address answers with (an object, an
+  array, the list's key) and throw `NetworkRequestException(network, 200, …)`
+  otherwise; an empty page or feed that still reads as one stays empty. A
+  429 is a limit whatever its body (a proxy's page is HTML, the app's own
+  rest has none): check the status before deciding from the body that the
+  address is wrong. `PLUGINS.md` ("When a read fails") has how the screens
+  then say it.
 - **Faithful to XTA.** Same endpoints, headers, query parameters, fallbacks and
   quirks as the Dart code, unless the Dart code is clearly wrong; then fix it
   and say so in a test name and your report.
@@ -52,9 +62,13 @@ what they are and why, in plain words; no comments that repeat the code.
 
 ## Tests
 
-`kotlin.test` on JUnit 5. For each response shape, a test that parses a fixture
-and checks the fields that matter. For each client call, a test with a fake
-`XHttp` that checks the URL, parameters and headers sent, and the pagination.
+`kotlin.test` on JUnit 5, which skips a `@Test` that returns a value without
+a word: write `fun x() = runBlocking<Unit> { … }`, never `= runBlocking { … }`
+ending in `assertFailsWith` (`tool/test_returns.py`, `jvmcheck.sh`). For each
+response shape, a test that parses a fixture and checks the fields that
+matter, and one that a page which is not that shape fails. For each client
+call, a test with a fake `XHttp` that checks the URL, parameters and headers
+sent, and the pagination.
 Port the rules XTA's own tests encode (`test/` in the Flutter app at `fab7619b`; grep for the
 plugin's name). Fixtures come from XTA's `test/fixtures/` where they exist;
 copy only what you use and keep them small.

@@ -298,6 +298,33 @@ Left, and why:
   run on the main thread just after the first frame: a candidate for a
   background thread if the frames after the first show it.
 
+## After the start: redrawing and long sessions (audits, not measured)
+
+Two readings of what the app does once it is up, rather than at its start.
+Neither is in CI's numbers, which stop at the first screen; a round that
+measures scrolling or an hour's memory writes its row here.
+
+**Redrawing feed cards** (`6e745920c`). Each minute's tick recomposed every
+plugin card and wall card whole, a poll's fill recomposed its bars every
+frame of 840 ms, polls made a `NumberFormat` per bar, a desktop resize
+recomposed every single picture, and any setting's write redrew every tile.
+The time is now read in a line of its own, the fill and the window's height
+as the part is measured, formatters once per language, each setting on its
+own, and `java.time.Instant` is named stable (`ui/compose-stability.conf`).
+`SCREENS.md` ("Cards that redraw little") has the rules for new cards.
+
+**Long sessions letting go** (`098a62bac`, `9a3c68559`, `7f633da71`). What a
+session only ever added to: every plugin search made in Discover (its
+results, readers and coroutines, in Home's view model store), the Deck's
+removed search, profile, antenna and saved-folder columns (each a whole
+feed), the plugins' HTTP guard's gate and rest per host, the store's
+`StoreFile` per name ever asked and the staging sweep's paths, and an
+unfollowed account's Following list (in memory and on disk for 30 days).
+Now: `KeptModelOwners` keeps Discover's last six searches and each Deck
+column's own store until it leaves (`SCREENS.md`, "Screens inside the Deck's
+detail"), the guard forgets idle hosts past 256, `StoreDir` holds its files
+weakly, and `FollowsUpkeep` forgets an unfollowed account's lists.
+
 ## Not done, and why
 
 - Narrowing the plugin contract's kept list: see above.
