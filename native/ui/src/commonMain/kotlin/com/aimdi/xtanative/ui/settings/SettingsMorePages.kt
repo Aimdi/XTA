@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.ui.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -101,6 +102,7 @@ import com.aimdi.xtanative.ui.home.slotDragHandle
 import com.aimdi.xtanative.ui.home.slotViewport
 import com.aimdi.xtanative.ui.saved.KeepNotices
 import com.aimdi.xtanative.ui.signin.forgetWebSessions
+import com.aimdi.xtanative.ui.theme.edgeColor
 import java.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -374,9 +376,12 @@ private fun AvatarRow(account: XAccount?, revision: Int, onClick: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AccountHealthCard(summary: AccountHealthSummary, onRetryAll: (() -> Unit)?, onDiagnostics: () -> Unit) {
+    // A card with the hairline round it, as a quoted post: Light and Lights out draw cards in the page's own colour,
+    // where a fill alone would leave its rows indented under nothing.
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, edgeColor()),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {

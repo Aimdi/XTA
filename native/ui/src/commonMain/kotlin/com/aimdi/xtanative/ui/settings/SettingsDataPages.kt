@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.ui.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -99,6 +100,7 @@ import com.aimdi.xtanative.ui.importer.takesDroppedBackup
 import com.aimdi.xtanative.ui.media.VideoCaching
 import com.aimdi.xtanative.ui.media.rememberVideoCache
 import com.aimdi.xtanative.ui.post.PostIcons
+import com.aimdi.xtanative.ui.theme.edgeColor
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -898,9 +900,10 @@ private fun SyncStatusCard(
     locale: Locale,
 ) {
     val failed = !busy && state.lastAction == WebDavSyncAction.FAILED && state.lastError != null
+    // The hairline makes it a card in every theme, as the account health card: Light and Lights out have no tonal lift.
     Surface(
-        tonalElevation = 1.dp,
         shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, edgeColor()),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Row(
