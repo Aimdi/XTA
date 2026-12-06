@@ -3,6 +3,7 @@ package com.aimdi.xtanative.networks.substack
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
+import org.jsoup.select.NodeFilter
 
 /** A stretch of text with one style, inside a text block. */
 data class SubstackRun(
@@ -74,6 +75,13 @@ object SubstackBlocks {
         "header", "footer", "aside", "main",
     )
 
+    /**
+     * How deep blocks (sections, lists in lists) are followed. Deeper, a
+     * block is read as a paragraph of its text: a body nested thousands deep
+     * (broken or hostile) would otherwise overflow the stack.
+     */
+    private const val MAX_DEPTH = 128
+
     /** The blocks of an article's [SubstackArticle.body]: sanitized, its passages marked and its embeds held. */
     fun ofBody(body: String): List<SubstackBlock> = of(SubstackHtml.fragment(body))
 
@@ -92,27 +100,66 @@ object SubstackBlocks {
     }
 
     /** The styled runs of a node's inline content. */
-    fun runsOf(node: Node): List<SubstackRun> {
-        if (node is TextNode) return listOf(SubstackRun(SubstackText.collapse(node.wholeText)))
-        if (node !is Element) return emptyList()
-        if (node.normalName() == "br") return listOf(SubstackRun("\n"))
-        if (node.hasClass("footnote-anchor")) {
-            val number = SubstackHtml.textOf(node).trim()
-            return listOf(SubstackRun(number, footnote = number.toIntOrNull(), href = attrOrNull(node, "href")))
+    fun runsOf(node: Node): List<SubstackRun> = Runs().also { node.filter(it) }.runs
+
+    /**
+     * The runs of the nodes jsoup's walk hands it, a node at a time rather
+     * than by recursion, so inline markup nested thousands deep reads as flat
+     * markup does instead of overflowing the stack. A run takes the style of
+     * every element it is in; of links, the outermost one's address.
+     */
+    private class Runs : NodeFilter {
+        val runs = ArrayList<SubstackRun>()
+
+        /** The style of each element still open, as an empty run, the innermost last. */
+        private val styles = ArrayDeque(listOf(SubstackRun("")))
+
+        override fun head(node: Node, depth: Int): NodeFilter.FilterResult {
+            val style = styles.last()
+            if (node is TextNode) runs += style.copy(text = SubstackText.collapse(node.wholeText))
+            if (node !is Element) return NodeFilter.FilterResult.CONTINUE
+            when {
+                node.normalName() == "br" -> runs += style.copy(text = "\n")
+                node.hasClass("footnote-anchor") -> {
+                    val number = SubstackHtml.textOf(node).trim()
+                    runs += style.copy(text = number, footnote = number.toIntOrNull(), href = style.href ?: attrOrNull(node, "href"))
+                }
+                else -> {
+                    styles.addLast(styleOf(node, style))
+                    return NodeFilter.FilterResult.CONTINUE
+                }
+            }
+            return NodeFilter.FilterResult.SKIP_ENTIRELY
         }
-        val inner = node.childNodes().flatMap(::runsOf)
-        return when (node.normalName()) {
-            "strong", "b" -> inner.map { it.copy(bold = true) }
-            "em", "i" -> inner.map { it.copy(italic = true) }
-            "code" -> inner.map { it.copy(code = true) }
-            "a" -> inner.map { it.copy(href = attrOrNull(node, "href") ?: it.href) }
-            else -> inner
+
+        override fun tail(node: Node, depth: Int): NodeFilter.FilterResult {
+            if (node is Element) styles.removeLast()
+            return NodeFilter.FilterResult.CONTINUE
+        }
+
+        private fun styleOf(element: Element, outer: SubstackRun): SubstackRun = when (element.normalName()) {
+            "strong", "b" -> outer.copy(bold = true)
+            "em", "i" -> outer.copy(italic = true)
+            "code" -> outer.copy(code = true)
+            "a" -> outer.copy(href = outer.href ?: attrOrNull(element, "href"))
+            else -> outer
         }
     }
 
     private class Walker {
         val out = ArrayList<SubstackBlock>()
         private val loose = ArrayList<SubstackRun>()
+
+        /** How many blocks the one being read is in. */
+        private var nesting = 0
+
+        /** Reads [node] with [read] one block deeper; past [MAX_DEPTH], as a paragraph of its text. */
+        private inline fun deeper(node: Element, read: () -> Unit) {
+            if (nesting >= MAX_DEPTH) return text(node, SubstackTextBlock.Kind.PARAGRAPH)
+            nesting++
+            read()
+            nesting--
+        }
 
         fun children(parent: Element, listDepth: Int) {
             for (node in parent.childNodes()) {
@@ -147,7 +194,7 @@ object SubstackBlocks {
                 tag == "figure" || tag == "img" || tag == "picture" -> image(node)
                 tag == "hr" -> out += SubstackDividerBlock
                 tag == "table" -> table(node)
-                else -> children(node, listDepth)
+                else -> deeper(node) { children(node, listDepth) }
             }
         }
 
@@ -175,7 +222,7 @@ object SubstackBlocks {
                         anchors = listOfNotNull(anchorOf(item)) + anchorsIn(own.filterIsInstance<Element>()),
                     ),
                 )
-                nested.forEach { list(it, ordered = it.normalName() == "ol", depth = depth + 1) }
+                nested.forEach { deeper(it) { list(it, ordered = it.normalName() == "ol", depth = depth + 1) } }
             }
         }
 
