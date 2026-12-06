@@ -156,6 +156,13 @@ class ImmichClientTest {
     }
 
     @Test
+    fun anErrorWhereTheAlbumListWasGivesUpRatherThanMakingASecondAlbum() = runBlocking {
+        val http = FakeImmich { if (it.method == "GET") json(fixture("error.json")) else json(fixture("album_created.json"), 201) }
+        assertNull(ImmichClient(http).ensureAlbum(server(), "Art"), "an error says nothing of which albums there are")
+        assertEquals(listOf("GET"), http.sent.map { it.method })
+    }
+
+    @Test
     fun filingNothingDoesNotCallTheServer() = runBlocking {
         val http = FakeImmich()
         assertTrue(ImmichClient(http).addToAlbum(server(), "a", emptyList()))

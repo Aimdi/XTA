@@ -118,8 +118,9 @@ class ImmichClient(private val http: ImmichHttp) {
     private suspend fun findAlbum(server: ImmichServer, name: String): String? {
         val response = http.get(server.endpoint("albums"), headers(server), followRedirects = true)
         if (response.code != 200 || !looksLikeJson(response)) return null
-        // A list that claims to be JSON and is not: XTA gives up on the album rather than make a second one.
-        val albums = J.parse(response.body).takeIf { it.raw != null } ?: throw NotImmichException(response.code)
+        // A list that claims to be JSON and is not, or an object (Immich's {"message", "statusCode"}) where the list was:
+        // XTA gives up on the album rather than make a second one.
+        val albums = J.parse(response.body).takeIf { it.raw is JsonArray } ?: throw NotImmichException(response.code)
         return albums.list.firstOrNull { it["albumName"].string == name && it["id"].string != null }?.get("id")?.string
     }
 
