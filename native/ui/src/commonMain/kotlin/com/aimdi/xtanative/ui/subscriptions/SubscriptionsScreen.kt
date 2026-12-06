@@ -30,8 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -46,7 +44,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -96,6 +93,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import com.aimdi.xtanative.ui.common.ConfirmDialog
+import com.aimdi.xtanative.ui.common.PillSearchField
 
 /** Where the Subscriptions tab leads; a destination this build has no screen for yet is null. */
 class SubscriptionsNavigation(
@@ -353,22 +351,13 @@ private fun SearchBar(state: SubscriptionsUi, vm: SubscriptionsViewModel) {
     ColumnTopAppBar(
         navigationIcon = { IconTip(stringResource(Res.string.back)) { IconButton(onClick = vm::closeSearch) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } } },
         title = {
-            TextField(
-                value = state.query,
+            PillSearchField(
+                state.query,
                 onValueChange = vm::search,
-                singleLine = true,
+                stringResource(if (state.tab == SubscriptionsTab.GROUPS) Res.string.groups_search else Res.string.groups_search_subscriptions),
+                Modifier.fillMaxWidth().padding(end = 12.dp).focusRequester(focus).foundWithKeys(),
                 keyboardOptions = FilterKeys.options,
                 keyboardActions = FilterKeys.actions(),
-                placeholder = { Text(stringResource(if (state.tab == SubscriptionsTab.GROUPS) Res.string.groups_search else Res.string.groups_search_subscriptions)) },
-                leadingIcon = { Icon(Icons.Filled.Search, null) },
-                shape = RoundedCornerShape(24.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                ),
-                modifier = Modifier.fillMaxWidth().padding(end = 12.dp).focusRequester(focus).foundWithKeys(),
             )
         },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),

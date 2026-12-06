@@ -12,20 +12,16 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
-import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FilterChipDefaults
@@ -34,8 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -61,8 +55,10 @@ import com.aimdi.xtanative.store.saved.QuickPick
 import com.aimdi.xtanative.store.saved.SavedFolder
 import com.aimdi.xtanative.store.saved.SavedLibrary
 import com.aimdi.xtanative.store.settings.SavedPrefs
+import com.aimdi.xtanative.ui.common.CreateRow
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.KeyedSheet
+import com.aimdi.xtanative.ui.common.PillSearchField
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.rememberSheetState
@@ -133,11 +129,16 @@ private fun SheetBody(item: Keepable, library: SavedLibrary, remembering: Boolea
                 }
             }
         }
-        SheetSearch(view.query, onChange = { view = view.search(it) }, Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 6.dp))
+        PillSearchField(
+            view.query,
+            onValueChange = { view = view.search(it) },
+            stringResource(Res.string.saved_search_or_create),
+            Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 6.dp).fillMaxWidth(),
+        )
         Column(Modifier.weight(1f, fill = false).verticalScrollByKeys(rememberScrollState()).padding(horizontal = 16.dp)) {
             if (SaveSheetView.labelShown(chips)) SectionLabel(sectionText(chips.section))
             if (chips.canCreate) {
-                CreateRow(stringResource(Res.string.saved_sheet_create, view.query.trim())) {
+                CreateRow(stringResource(Res.string.saved_sheet_create, view.query.trim()), fontSize = 15.sp) {
                     val name = view.query.trim()
                     scope.launch {
                         val folder = keeper.saved.createFolder(name) ?: return@launch
@@ -167,25 +168,6 @@ private fun sectionText(section: QuickPick.Section): String = when (section) {
 }
 
 @Composable
-private fun SheetSearch(query: String, onChange: (String) -> Unit, modifier: Modifier) {
-    TextField(
-        value = query,
-        onValueChange = onChange,
-        singleLine = true,
-        placeholder = { Text(stringResource(Res.string.saved_search_or_create)) },
-        leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
-        shape = RoundedCornerShape(24.dp),
-        colors = TextFieldDefaults.colors(
-            focusedIndicatorColor = Color.Transparent,
-            unfocusedIndicatorColor = Color.Transparent,
-            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        ),
-        modifier = modifier.fillMaxWidth(),
-    )
-}
-
-@Composable
 private fun SectionLabel(text: String) {
     Text(
         text,
@@ -194,27 +176,6 @@ private fun SectionLabel(text: String) {
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 10.dp, bottom = 8.dp),
     )
-}
-
-/** "Create “Japan” and save", for a typed name no folder has yet. */
-@Composable
-private fun CreateRow(label: String, onClick: () -> Unit) {
-    Row(
-        Modifier
-            .fillMaxWidth()
-            .padding(bottom = 8.dp)
-            .heightIn(min = 56.dp)
-            .clip(RoundedCornerShape(14.dp))
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Box(Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-            Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
-        }
-        Spacer(Modifier.width(12.dp))
-        TipText(label, color = MaterialTheme.colorScheme.primary, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, maxLines = 3, overflow = TextOverflow.Ellipsis)
-    }
 }
 
 /** A folder as an outlined pill on the sheet with its round mark, outlined in the accent with a check while the post is in it. */
