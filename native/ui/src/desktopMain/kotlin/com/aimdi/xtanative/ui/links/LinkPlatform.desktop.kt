@@ -29,8 +29,8 @@ internal object DesktopLinks : LinkPlatform {
     override val desktop: Boolean = true
 
     override fun launch(launch: LinkLaunch) {
-        val url = launch.url.trim()
-        if (!BrowserHandoff.isWeb(url)) return
+        // Kept as the browser is handed it, which is what a link router hands back.
+        val url = BrowserHandoff.webAddress(launch.url) ?: return
         SentOutside.sent(url)
         BrowserHandoff.desktop.send(url)
     }
