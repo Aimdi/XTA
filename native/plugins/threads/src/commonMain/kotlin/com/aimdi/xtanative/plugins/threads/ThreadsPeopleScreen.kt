@@ -277,7 +277,7 @@ internal fun ThreadsPersonRow(app: ThreadsApp, user: ThreadsProfile, onOpen: (St
         headlineContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(user.username, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                if (user.isVerified) Icon(XIcons.Verified, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.padding(start = 4.dp).size(16.dp))
+                if (user.isVerified) Icon(XIcons.Verified, contentDescription = pluginString(Strings.verified_account), tint = Color.Unspecified, modifier = Modifier.padding(start = 4.dp).size(16.dp))
             }
         },
         supportingContent = user.fullName.trim().takeIf { it.isNotEmpty() }?.let { name -> { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) } },

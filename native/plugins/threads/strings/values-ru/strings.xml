@@ -83,6 +83,7 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Посты</string>
     <string name="profile_private">Этот профиль закрыт: публично только то, что он сообщает о себе.</string>
+    <string name="verified_account">Подтверждённый аккаунт</string>
     <string name="profile_replies">Ответы</string>
     <string name="recent">Недавние</string>
     <string name="recent_searches">Недавние поиски</string>

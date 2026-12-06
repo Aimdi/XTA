@@ -79,6 +79,7 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Gönderiler</string>
     <string name="profile_private">Bu profil gizli; yalnızca kendisi hakkında söyledikleri herkese açık.</string>
+    <string name="verified_account">Doğrulanmış hesap</string>
     <string name="profile_replies">Yanıtlar</string>
     <string name="recent">En yeni</string>
     <string name="recent_searches">Son aramalar</string>

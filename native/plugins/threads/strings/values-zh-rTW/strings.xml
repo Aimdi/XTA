@@ -77,6 +77,7 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">貼文</string>
     <string name="profile_private">此個人檔案為私密，公開的只有其自我介紹。</string>
+    <string name="verified_account">已認證帳號</string>
     <string name="profile_replies">回覆</string>
     <string name="recent">最新</string>
     <string name="recent_searches">最近搜尋</string>

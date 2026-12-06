@@ -77,6 +77,7 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Postingan</string>
     <string name="profile_private">Profil ini privat; yang publik hanya apa yang dikatakannya tentang dirinya.</string>
+    <string name="verified_account">Akun terverifikasi</string>
     <string name="profile_replies">Balasan</string>
     <string name="recent">Terbaru</string>
     <string name="recent_searches">Pencarian terbaru</string>

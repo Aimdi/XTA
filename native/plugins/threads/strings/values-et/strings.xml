@@ -79,6 +79,7 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Postitused</string>
     <string name="profile_private">See profiil on privaatne; avalik on vaid see, mida ta enda kohta ütleb.</string>
+    <string name="verified_account">Kinnitatud konto</string>
     <string name="profile_replies">Vastused</string>
     <string name="recent">Hiljutised</string>
     <string name="recent_searches">Hiljutised otsingud</string>

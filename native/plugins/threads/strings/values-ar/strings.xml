@@ -87,6 +87,7 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">المنشورات</string>
     <string name="profile_private">هذا الملف خاص، والعلني منه ما يقوله عن نفسه فقط.</string>
+    <string name="verified_account">حساب موثّق</string>
     <string name="profile_replies">الردود</string>
     <string name="recent">الأحدث</string>
     <string name="recent_searches">عمليات البحث الأخيرة</string>

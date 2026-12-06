@@ -77,6 +77,7 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">投稿</string>
     <string name="profile_private">このプロフィールは非公開です。公開されているのは自己紹介だけです。</string>
+    <string name="verified_account">認証済みアカウント</string>
     <string name="profile_replies">返信</string>
     <string name="recent">最新</string>
     <string name="recent_searches">最近の検索</string>

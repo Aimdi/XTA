@@ -77,6 +77,7 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Bài viết</string>
     <string name="profile_private">Hồ sơ này ở chế độ riêng tư; chỉ phần tự giới thiệu là công khai.</string>
+    <string name="verified_account">Tài khoản đã xác minh</string>
     <string name="profile_replies">Trả lời</string>
     <string name="recent">Gần đây</string>
     <string name="recent_searches">Tìm kiếm gần đây</string>

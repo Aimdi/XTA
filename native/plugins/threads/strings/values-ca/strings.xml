@@ -81,6 +81,7 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Publicacions</string>
     <string name="profile_private">Aquest perfil és privat; només és públic el que diu de si mateix.</string>
+    <string name="verified_account">Compte verificat</string>
     <string name="profile_replies">Respostes</string>
     <string name="recent">Recents</string>
     <string name="recent_searches">Cerques recents</string>

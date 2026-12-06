@@ -79,6 +79,7 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Innlegg</string>
     <string name="profile_private">Denne profilen er privat; bare det den sier om seg selv er offentlig.</string>
+    <string name="verified_account">Verifisert konto</string>
     <string name="profile_replies">Svar</string>
     <string name="recent">Nylige</string>
     <string name="recent_searches">Nylige søk</string>
