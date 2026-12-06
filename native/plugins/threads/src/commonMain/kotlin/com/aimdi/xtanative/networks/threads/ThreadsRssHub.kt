@@ -14,6 +14,7 @@ import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneId
 import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.serialization.json.JsonArray
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import org.jsoup.Jsoup
@@ -39,6 +40,8 @@ class ThreadsRssHub(private val http: XHttp) {
         }
         // An instance that answers 200 with an error page is unreachable as far as anyone reading is concerned.
         val feed = ThreadsJson.decode(response.body)?.let { J(it) } ?: throw ThreadsException(UNREACHABLE, "$url: not JSON", response.code)
+        // A JSON Feed always has its items, none or some: JSON without them (an instance's error object) is no feed.
+        if (feed["items"].raw !is JsonArray) throw ThreadsException(UNREACHABLE, "$url: no items", response.code)
         return Page(parseFeed(feed, handle), null)
     }
 

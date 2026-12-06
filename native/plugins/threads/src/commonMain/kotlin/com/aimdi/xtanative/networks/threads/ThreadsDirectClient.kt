@@ -154,7 +154,11 @@ class ThreadsDirectClient(
         val words = query.trim().removePrefix("@")
         if (words.isEmpty()) return Page(emptyList(), null)
         val url = ThreadsLinks.web("/api/v1/users/search/", listOf("q" to words, "count" to "$count"))
-        val body = remembered("search|${words.lowercase()}|$count", fresh = false) { sessionRead(url, cookieHeaders(current)) }
+        val body = remembered("search|${words.lowercase()}|$count", fresh = false) {
+            sessionRead(url, cookieHeaders(current)).also { answer ->
+                if (answer["users"].raw !is JsonArray) throw ThreadsException(UNREACHABLE, "$url: no users", manual = true)
+            }
+        }
         val users = body["users"].list.mapNotNull(ThreadsParser::profile)
         users.filter { it.pk.isNotEmpty() }.forEach { rememberUserId(it.username.lowercase(), it.pk) }
         return Page(users, null)
@@ -400,7 +404,12 @@ class ThreadsDirectClient(
             }
         }
         checkSession(response, url)
-        return decodeJson(response, url, manual = true)
+        val answer = decodeJson(response, url, manual = true)
+        // GraphQL's `errors` with no `data` beside them: the query was refused, not answered with nothing.
+        if (answer["errors"].raw is JsonArray && answer["data"].raw !is JsonObject) {
+            throw ThreadsException(UNREACHABLE, "$url: $name answered errors only", response.code, manual = true)
+        }
+        return answer
     }
 
     /**
@@ -1186,7 +1195,12 @@ class ThreadsDirectClient(
     private suspend fun sessionRead(url: HttpUrl, headers: Map<String, String>, paging: Boolean = false): J {
         val response = sendSession(url, paging) { sessionFollowed(url, headers) }
         checkSession(response, url)
-        return decodeJson(response, url, manual = true)
+        val body = decodeJson(response, url, manual = true)
+        // Meta's `{"status": "fail", "message": …}` that is no warning ([checkSession]) is still no answer: read on, an empty list.
+        if (body["status"].string == "fail") {
+            throw ThreadsException(UNREACHABLE, "$url: fail: ${body["message"].string.orEmpty()}", response.code, manual = true)
+        }
+        return body
     }
 
     /** [url]'s answer with its redirects followed; one to a challenge parks the session, one to the sign-in page signs it out. */
