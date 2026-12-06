@@ -119,8 +119,11 @@ sealed interface InstanceMessage {
  * where its path is short enough); a later start finds the lock taken, asks the first to raise its
  * window and ends once it answers, rather than opening a second window over
  * the same settings and database. A copy that is ending stops answering, and
- * a start that no copy answers waits for its lock and runs. Where the folder cannot be locked, each start runs
- * alone, as XTA does without a session bus.
+ * a start that no copy answers waits for its lock and runs. Where the folder
+ * cannot be locked (it cannot be written, its lock file is not the reader's,
+ * or its file system keeps no locks), a start still hands over to a copy that
+ * answers on the socket, and else runs and listens itself; only two starts
+ * at the same moment may then both run.
  */
 class SingleInstance private constructor(
     private val lockChannel: FileChannel?,
@@ -171,7 +174,7 @@ class SingleInstance private constructor(
         if (!closed) stopServing()
     }
 
-    /** Closes the sockets and deletes their files, once, only ever with the lock held. */
+    /** Closes the sockets and deletes their files, once, only ever with the lock held where there is one. */
     private fun stopServing() {
         if (!serving) return
         serving = false
@@ -213,6 +216,18 @@ class SingleInstance private constructor(
 
         /** The running copy's answer once it has done what it was asked (raised its window). */
         private const val HEARD = "raised"
+
+        /** What a try at the lock on the data folder found. */
+        private sealed interface Tried {
+            /** This start took it: it is the running copy. */
+            class Taken(val instance: SingleInstance) : Tried
+
+            /** Another copy holds it. */
+            data object Held : Tried
+
+            /** The folder cannot be locked at all. */
+            data object Unlockable : Tried
+        }
 
         /** How a running copy took a message. */
         private enum class Reply {
@@ -258,30 +273,33 @@ class SingleInstance private constructor(
         fun claim(folder: File, message: InstanceMessage = InstanceMessage.Raise, runtime: File? = runtimeFolder()): SingleInstance? {
             val sockets = socketsFor(folder, runtime)
             if (sockets.isEmpty()) System.err.println("XTA Native: no socket path is short enough under ${runtime ?: folder}; a later start cannot reach this copy.")
-            val first = take(folder, sockets)
-            if (first != null) return first
-            when (tell(sockets, message)) {
-                Reply.HEARD -> return null
-                // A copy too old to open links raises its window instead; one too old for a hello is left alone.
-                Reply.IGNORED -> if (!message.raisesWhenUnknown || tell(sockets, InstanceMessage.Raise) != Reply.NONE) return null
-                Reply.NONE -> Unit
+            when (val tried = take(folder, sockets)) {
+                is Tried.Taken -> return tried.instance
+                // No lock to go by: a copy already running that answers at once is handed the start, else this one runs.
+                Tried.Unlockable -> return if (handedOver(sockets, message, reachMillis = 0)) null else alone(sockets)
+                Tried.Held -> Unit
             }
+            if (handedOver(sockets, message, REACH_MILLIS)) return null
             // Nobody answered: the copy holding the lock is ending. This start runs once it has.
             val until = System.currentTimeMillis() + TAKE_OVER_MILLIS
             while (System.currentTimeMillis() < until) {
                 Thread.sleep(100)
-                take(folder, sockets)?.let { return it }
+                when (val tried = take(folder, sockets)) {
+                    is Tried.Taken -> return tried.instance
+                    Tried.Unlockable -> return alone(sockets)
+                    Tried.Held -> Unit
+                }
             }
             System.err.println("XTA Native: another copy holds ${File(folder, LOCK_FILE)} but does not answer; this start ends.")
             return null
         }
 
-        /** The lock on [folder] taken, and this copy listening; a copy without the lock where the folder cannot be locked at all; null while another copy holds it. */
-        private fun take(folder: File, sockets: List<File>): SingleInstance? {
+        /** The lock on [folder] taken, and this copy listening; or why not. */
+        private fun take(folder: File, sockets: List<File>): Tried {
             val channel = try {
                 FileChannel.open(File(folder, LOCK_FILE).toPath(), StandardOpenOption.CREATE, StandardOpenOption.WRITE)
             } catch (_: IOException) {
-                return SingleInstance(null, null, emptyList())
+                return Tried.Unlockable
             }
             val lock = try {
                 channel.tryLock()
@@ -289,16 +307,37 @@ class SingleInstance private constructor(
                 // Held in this very process (a test's second start).
                 null
             } catch (_: IOException) {
-                return SingleInstance(channel, null, emptyList())
+                channel.close()
+                return Tried.Unlockable
             }
             if (lock == null) {
                 channel.close()
-                return null
+                return Tried.Held
             }
             // With the lock held no copy listens on these: an old one left behind by a copy that crashed goes.
             sockets.forEach { runCatching { Files.deleteIfExists(it.toPath()) } }
-            val served = sockets.mapNotNull { socket -> serve(socket)?.let { it to socket } }
-            return SingleInstance(channel, lock, served).also { it.closeOnExit() }
+            return Tried.Taken(SingleInstance(channel, lock, served(sockets)).also { it.closeOnExit() })
+        }
+
+        /**
+         * This start, where the folder cannot be locked and no copy answered:
+         * it runs, listening as a copy with the lock does, so that a later start
+         * hands over to it.
+         */
+        private fun alone(sockets: List<File>): SingleInstance = SingleInstance(null, null, served(sockets)).also { it.closeOnExit() }
+
+        private fun served(sockets: List<File>): List<Pair<ServerSocketChannel, File>> = sockets.mapNotNull { socket -> serve(socket)?.let { it to socket } }
+
+        /**
+         * Whether a copy listening on [sockets] took [message], trying for
+         * [reachMillis] while none answers: this start then ends. A copy too
+         * old to open links is asked to raise its window instead; one too old
+         * for a hello is left alone.
+         */
+        private fun handedOver(sockets: List<File>, message: InstanceMessage, reachMillis: Long): Boolean = when (tell(sockets, message, reachMillis)) {
+            Reply.HEARD -> true
+            Reply.IGNORED -> !message.raisesWhenUnknown || tell(sockets, InstanceMessage.Raise, reachMillis) != Reply.NONE
+            Reply.NONE -> false
         }
 
         /** A socket a later start reaches this copy on; null where it cannot be made (its folder not made the reader's own). */
@@ -316,10 +355,10 @@ class SingleInstance private constructor(
             Files.setPosixFilePermissions(folder.toPath(), owner)
         }
 
-        /** Sends [message] to a copy listening on one of [sockets], trying for a while in case it is still starting, until one answered or read it. */
-        private fun tell(sockets: List<File>, message: InstanceMessage): Reply {
+        /** Sends [message] to a copy listening on one of [sockets], trying for [reachMillis] in case it is still starting, until one answered or read it. */
+        private fun tell(sockets: List<File>, message: InstanceMessage, reachMillis: Long): Reply {
             if (sockets.isEmpty()) return Reply.NONE
-            val until = System.currentTimeMillis() + REACH_MILLIS
+            val until = System.currentTimeMillis() + reachMillis
             while (true) {
                 var reply = Reply.NONE
                 for (socket in sockets) {
