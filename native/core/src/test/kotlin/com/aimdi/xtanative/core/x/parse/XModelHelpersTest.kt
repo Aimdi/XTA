@@ -112,6 +112,16 @@ class XModelHelpersTest {
         assertTrue(XCodec.decode("""{"v": 99, "threads": []}""").isEmpty())
         assertTrue(XCodec.decode("garbage").isEmpty())
     }
+
+    @Test
+    fun aKeptLiveVideoWhoseShapeIsNoPositiveNumberIsDrawnSixteenByNine() {
+        fun shape(aspect: String) = XCodec.decode(
+            """{"v":1,"threads":[{"id":"1","posts":[{"id":"1","author":{"id":"2","sn":"a"},"live":{"broadcast":"1a","aspect":$aspect}}]}]}""",
+        ).single().posts.single().live!!.aspectRatio
+
+        assertEquals(listOf(16f / 9f, 16f / 9f, 16f / 9f, 16f / 9f, 16f / 9f), listOf("-1", "0", "\"NaN\"", "\"-1\"", "1e999").map(::shape))
+        assertEquals(2f, shape("2"))
+    }
 }
 
 class XCardTest {
