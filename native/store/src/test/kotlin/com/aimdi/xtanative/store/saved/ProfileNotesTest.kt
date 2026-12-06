@@ -2,6 +2,8 @@ package com.aimdi.xtanative.store.saved
 
 import com.aimdi.xtanative.store.backup.FeedFilterRow
 import com.aimdi.xtanative.store.backup.ProfileNoteRow
+import com.aimdi.xtanative.store.StepIo
+import com.aimdi.xtanative.store.StoreDir
 import com.aimdi.xtanative.store.cancelWhileWriting
 import java.io.File
 import kotlin.test.Test
@@ -74,10 +76,11 @@ class ProfileNotesTest {
 
     @Test
     fun aNoteSavedAsItsScreenClosesIsShownAsWrittenAndNotWrittenOverByTheNext(): Unit = runBlocking {
-        val notes = ProfileNotesStore(dir) { time++ }
+        val io = StepIo()
+        val notes = ProfileNotesStore(StoreDir(dir.root, io)) { time++ }
         notes.set("1", "first")
         val file = File(dir.root, "saved/profile-notes.json")
-        cancelWhileWriting({ "second" in file.readText() }) { notes.set("2", "second") }
+        cancelWhileWriting(io, { "second" in file.readText() }) { notes.set("2", "second") }
         assertEquals("second", notes.of("2")?.note, "shown as the disk holds it")
         notes.set("3", "third")
         val kept = ProfileNotesStore(dir)

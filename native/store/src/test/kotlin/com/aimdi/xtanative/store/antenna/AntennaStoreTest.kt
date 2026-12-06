@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.store.antenna
 
 import com.aimdi.xtanative.store.StoreDir
+import com.aimdi.xtanative.store.StepIo
 import com.aimdi.xtanative.store.cancelWhileWriting
 import java.io.File
 import java.nio.file.Files
@@ -133,11 +134,12 @@ class AntennaStoreTest {
 
     @Test
     fun anAntennaSavedAsItsEditorClosesIsListedAndNotWrittenOverByTheNext() = runBlocking {
-        val store = store()
+        val io = StepIo()
+        val store = AntennaStore(StoreDir(root, io), clock = { now }, newId = { "id${++ids}" })
         store.save("Tech", listOf("dart"))
         val file = File(root, AntennaStore.FILE)
         now = 2_000
-        cancelWhileWriting({ "News" in file.readText() }) { store.save("News", listOf("news")) }
+        cancelWhileWriting(io, { "News" in file.readText() }) { store.save("News", listOf("news")) }
         assertEquals(listOf("News", "Tech"), store.load().map { it.name }, "listed as the disk holds it")
         now = 3_000
         store.save("Sport", listOf("goal"))

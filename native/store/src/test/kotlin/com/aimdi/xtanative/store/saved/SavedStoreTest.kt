@@ -1,5 +1,7 @@
 package com.aimdi.xtanative.store.saved
 
+import com.aimdi.xtanative.store.StepIo
+import com.aimdi.xtanative.store.StoreDir
 import com.aimdi.xtanative.store.cancelWhileWriting
 import java.io.File
 import kotlin.test.Test
@@ -110,10 +112,11 @@ class SavedStoreTest {
 
     @Test
     fun aPostSavedAsItsScreenClosesIsShownAsWrittenAndKeptByTheNextChange() = runBlocking {
-        val saved = store()
+        val io = StepIo()
+        val saved = SavedStore(StoreDir(dir.root, io), clock = { time++ }, newId = { "folder-${ids++}" })
         saved.file("1", "u1", post)
         val log = File(dir.root, "saved/library.log")
-        cancelWhileWriting({ log.isFile && "\"2\"" in log.readText() }) { saved.file("2", null, null) }
+        cancelWhileWriting(io, { log.isFile && "\"2\"" in log.readText() }) { saved.file("2", null, null) }
         assertEquals(listOf("2", "1"), saved.index().posts.map { it.id }, "shown as the disk holds it")
         saved.file("3", null, null)
         assertEquals(listOf("3", "2", "1"), store().index().posts.map { it.id })

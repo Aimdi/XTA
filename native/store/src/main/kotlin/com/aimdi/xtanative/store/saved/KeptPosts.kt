@@ -15,7 +15,6 @@ import java.nio.file.StandardCopyOption
 import java.nio.file.StandardOpenOption
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -228,7 +227,7 @@ internal class KeptPosts<T : Any, P : Any, X>(
         }
     }
 
-    private suspend fun <R> locked(block: () -> R): R = lock.withLock { withContext(Dispatchers.IO) { block() } }
+    private suspend fun <R> locked(block: () -> R): R = lock.withLock { withContext(dir.io) { block() } }
 
     private fun <R> commit(old: Kept<P, X>, edit: Edit<T, R>) {
         val given = shape.posts(edit.next)

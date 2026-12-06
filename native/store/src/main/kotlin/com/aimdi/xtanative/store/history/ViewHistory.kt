@@ -4,7 +4,6 @@ import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.store.StoreDir
 import com.aimdi.xtanative.store.settings.PrefSection
 import java.io.IOException
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -109,7 +108,7 @@ class ViewHistory(private val dir: StoreDir) {
         withContext(NonCancellable) {
             file.delete()
             current.value = emptyList()
-            withContext(Dispatchers.IO) { dir.root.listFiles { f -> f.name.startsWith("$FILE.unreadable") }?.forEach { it.delete() } }
+            withContext(dir.io) { dir.root.listFiles { f -> f.name.startsWith("$FILE.unreadable") }?.forEach { it.delete() } }
         }
     }
 

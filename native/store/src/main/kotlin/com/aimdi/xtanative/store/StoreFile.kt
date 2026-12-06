@@ -10,6 +10,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,28 +31,30 @@ import kotlinx.coroutines.withContext
  * a store that shows what it wrote right after this returns then never shows
  * less than the disk holds, nor writes over it later with what it held before.
  */
-class StoreFile(private val file: File) {
+class StoreFile internal constructor(private val file: File, private val io: CoroutineDispatcher) {
+    constructor(file: File) : this(file, Dispatchers.IO)
+
     private val mutex = Mutex()
 
     /** The text, or null when nothing was written yet. */
     suspend fun read(): String? = mutex.withLock {
-        withContext(Dispatchers.IO) {
+        withContext(io) {
             file.sweepStagedOnce()
             file.takeIf { it.isFile }?.readText()
         }
     }
 
     suspend fun write(text: String): Unit = withContext(NonCancellable) {
-        mutex.withLock { withContext(Dispatchers.IO) { file.replaceWith(text) } }
+        mutex.withLock { withContext(io) { file.replaceWith(text) } }
     }
 
     suspend fun delete(): Boolean = withContext(NonCancellable) {
-        mutex.withLock { withContext(Dispatchers.IO) { file.delete() } }
+        mutex.withLock { withContext(io) { file.delete() } }
     }
 
     /** [File.keepUnreadable] between this file's reads and writes. */
     suspend fun keepUnreadable(): File = mutex.withLock {
-        withContext(Dispatchers.IO) { file.keepUnreadable() }
+        withContext(io) { file.keepUnreadable() }
     }
 }
 
@@ -62,6 +65,14 @@ class StoreFile(private val file: File) {
  * would otherwise keep one for every key this run touched.
  */
 class StoreDir(val root: File) {
+    /** Where the files are read and written: the IO threads, or the steps a test takes one at a time. */
+    internal var io: CoroutineDispatcher = Dispatchers.IO
+        private set
+
+    internal constructor(root: File, io: CoroutineDispatcher) : this(root) {
+        this.io = io
+    }
+
     private val files = HashMap<String, WeakReference<StoreFile>>()
     private var sweepAt = SWEEP_FROM
     private val unreadableNames = MutableStateFlow<Set<String>>(emptySet())
@@ -84,7 +95,7 @@ class StoreDir(val root: File) {
             files.values.removeAll { it.get() == null }
             sweepAt = maxOf(SWEEP_FROM, files.size * 2)
         }
-        return StoreFile(File(root, name)).also { files[name] = WeakReference(it) }
+        return StoreFile(File(root, name), io).also { files[name] = WeakReference(it) }
     }
 
     /** How many names are remembered, let go or not (tests). */

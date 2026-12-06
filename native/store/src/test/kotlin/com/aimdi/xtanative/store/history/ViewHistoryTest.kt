@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.store.history
 
 import com.aimdi.xtanative.store.StoreDir
+import com.aimdi.xtanative.store.StepIo
 import com.aimdi.xtanative.store.cancelWhileWriting
 import java.io.File
 import java.nio.file.Files
@@ -124,10 +125,11 @@ class ViewHistoryTest {
 
     @Test
     fun aClearWhoseScreenClosesOnTheWayStaysClearedAndTheNextOpenDoesNotBringItBack(): Unit = runBlocking {
-        val history = ViewHistory(StoreDir(root))
+        val io = StepIo()
+        val history = ViewHistory(StoreDir(root, io))
         history.record(post("1", 1))
         val file = File(root, ViewHistory.FILE)
-        cancelWhileWriting({ !file.exists() }) { history.clear() }
+        cancelWhileWriting(io, { !file.exists() }) { history.clear() }
         assertEquals(emptyList(), history.load())
         history.record(post("2", 2))
         assertEquals(listOf("post:2"), ViewHistory(StoreDir(root)).load().map { it.key })
