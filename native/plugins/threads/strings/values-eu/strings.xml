@@ -84,7 +84,6 @@
     <string name="recent_searches">Azken bilaketak</string>
     <string name="replies">Erantzunak</string>
     <string name="replies_empty">Ez dago erantzunik orri publikoan</string>
-    <string name="replying_to">Erantzun</string>
     <string name="reposted">%1$s(e)k birbidali du</string>
     <string name="reset_filters">Berrezarri iragazkiak</string>
     <string name="saved">Gordeak</string>
@@ -334,4 +333,5 @@
     <string name="clear_cache_description">Cachean gordetako Threads jarioak garbitzen ditu hurrengo freskatzean argitalpen berriak kargatzeko. Jarraitutakoak, atseginak, gaiak, oharrak eta saioa ukitu gabe geratzen dira.</string>
     <string name="cache_cleared">Threads cachea garbituta</string>
     <string name="not_followed_only">Jarraitu gabe</string>
+    <string name="replying_to_handle">%1$s erabiltzaileari erantzunez</string>
 </resources>

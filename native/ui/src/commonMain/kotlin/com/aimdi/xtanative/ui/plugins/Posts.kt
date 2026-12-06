@@ -1,18 +1,19 @@
 package com.aimdi.xtanative.ui.plugins
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -59,7 +60,6 @@ import androidx.compose.ui.unit.sp
 import com.aimdi.xtanative.core.x.model.XCard
 import com.aimdi.xtanative.data.plugins.keepable
 import com.aimdi.xtanative.ui.common.Avatar
-import com.aimdi.xtanative.ui.common.framedClickable
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.HitArea
 import com.aimdi.xtanative.ui.common.RingedFocus
@@ -68,6 +68,7 @@ import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.agoText
 import com.aimdi.xtanative.ui.common.countText
+import com.aimdi.xtanative.ui.common.framedClickable
 import com.aimdi.xtanative.ui.common.fullTimeText
 import com.aimdi.xtanative.ui.common.keyboardFocusRing
 import com.aimdi.xtanative.ui.common.onSecondaryClick
@@ -81,7 +82,7 @@ import com.aimdi.xtanative.ui.generated.resources.plugin_more_options
 import com.aimdi.xtanative.ui.generated.resources.plugin_post_hide
 import com.aimdi.xtanative.ui.generated.resources.plugin_post_show
 import com.aimdi.xtanative.ui.generated.resources.plugin_stat_replies
-import com.aimdi.xtanative.ui.generated.resources.replying_to
+import com.aimdi.xtanative.ui.generated.resources.posts_replying_to_handle
 import com.aimdi.xtanative.ui.generated.resources.reposted_by
 import com.aimdi.xtanative.ui.generated.resources.saved_save_here
 import com.aimdi.xtanative.ui.generated.resources.saved_unsave
@@ -93,12 +94,11 @@ import com.aimdi.xtanative.ui.post.AuthorLine
 import com.aimdi.xtanative.ui.post.CardView
 import com.aimdi.xtanative.ui.post.linkStyles
 import com.aimdi.xtanative.ui.saved.KeepableSaveButton
-import com.aimdi.xtanative.ui.theme.edgeColor
 import com.aimdi.xtanative.ui.saved.Keeping
 import com.aimdi.xtanative.ui.saved.LocalKeeper
 import com.aimdi.xtanative.ui.saved.savedHere
+import com.aimdi.xtanative.ui.theme.edgeColor
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.layout.heightIn
 
 /**
  * The network whose posts are drawn below it, by its plugin's id: the app
@@ -565,20 +565,26 @@ private fun ContextLine(icon: ImageVector, text: String, onClick: (() -> Unit)? 
     }
 }
 
-/** "Replying to @handle", the handle leading to its profile. */
+/** "Replying to @handle" in the reader's language's own order, the handle coloured and the line leading to its profile. */
 @Composable
 private fun ReplyLine(handle: String, onClick: () -> Unit) {
-    Row(Modifier.padding(top = 2.dp)) {
-        Text(stringResource(Res.string.replying_to) + " ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        TipText(
-            "@$handle",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.clickable(onClick = onClick),
-        )
+    val at = "@$handle"
+    val line = stringResource(Res.string.posts_replying_to_handle, at)
+    val accent = MaterialTheme.colorScheme.primary
+    val text = remember(line, at, accent) {
+        buildAnnotatedString {
+            append(line)
+            line.indexOf(at).takeIf { it >= 0 }?.let { start -> addStyle(SpanStyle(color = accent), start, start + at.length) }
+        }
     }
+    TipText(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = 2.dp).clickable(role = Role.Button, onClick = onClick),
+    )
 }
 
 /**

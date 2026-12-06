@@ -82,7 +82,6 @@
     <string name="recent_searches">最近の検索</string>
     <string name="replies">返信</string>
     <string name="replies_empty">公開ページに返信はありません</string>
-    <string name="replying_to">返信：</string>
     <string name="reposted">%1$sさんが再投稿しました</string>
     <string name="reset_filters">フィルターをリセット</string>
     <string name="saved">保存済み</string>
@@ -327,4 +326,5 @@
     <string name="clear_cache_description">キャッシュ済みのThreadsフィードを消去し、次回の更新で最新の投稿を読み込みます。フォロー、いいね、トピック、メモ、セッションは保持されます。</string>
     <string name="cache_cleared">Threadsのキャッシュをクリアしました</string>
     <string name="not_followed_only">未フォロー</string>
+    <string name="replying_to_handle">返信先：%1$s</string>
 </resources>

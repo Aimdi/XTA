@@ -84,7 +84,6 @@
     <string name="recent_searches">Letzte Suchen</string>
     <string name="replies">Antworten</string>
     <string name="replies_empty">Keine Antworten auf der öffentlichen Seite</string>
-    <string name="replying_to">Antwort auf</string>
     <string name="reposted">%1$s hat erneut gepostet</string>
     <string name="reset_filters">Filter zurücksetzen</string>
     <string name="saved">Archiv</string>
@@ -334,4 +333,5 @@
     <string name="clear_cache_description">Löscht zwischengespeicherte Threads-Feeds, damit die nächste Aktualisierung frische Beiträge lädt. Gefolgte Konten, Likes, Themen, Notizen und deine Sitzung bleiben erhalten.</string>
     <string name="cache_cleared">Threads-Cache geleert</string>
     <string name="not_followed_only">Nicht gefolgt</string>
+    <string name="replying_to_handle">Antwort an %1$s</string>
 </resources>

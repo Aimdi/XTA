@@ -47,7 +47,9 @@ import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -339,19 +341,26 @@ private fun Body(app: ThreadsApp, post: ThreadsPost, translation: ThreadsTransla
 
 private val FocalStyle = TextStyle(fontSize = 17.sp, lineHeight = 24.sp)
 
+/** "Replying to @handle" in the reader's language's own order, the handle coloured and the line opening its profile. */
 @Composable
 private fun ReplyingTo(app: ThreadsApp, handle: String) {
-    Row(Modifier.padding(top = 2.dp)) {
-        Text(pluginString(Strings.replying_to) + " ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            "@$handle",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.clickable(role = Role.Button) { app.openProfile(handle) },
-        )
+    val at = "@$handle"
+    val line = pluginString(Strings.replying_to_handle, at)
+    val accent = MaterialTheme.colorScheme.primary
+    val text = remember(line, at, accent) {
+        buildAnnotatedString {
+            append(line)
+            line.indexOf(at).takeIf { it >= 0 }?.let { start -> addStyle(SpanStyle(color = accent), start, start + at.length) }
+        }
     }
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = 2.dp).clickable(role = Role.Button) { app.openProfile(handle) },
+    )
 }
 
 /**

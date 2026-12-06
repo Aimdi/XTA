@@ -88,7 +88,6 @@
     <string name="recent_searches">Недавні пошуки</string>
     <string name="replies">Відповіді</string>
     <string name="replies_empty">На публічній сторінці немає відповідей</string>
-    <string name="replying_to">Відповідаючи на</string>
     <string name="reposted">%1$s зробив(ла) репост</string>
     <string name="reset_filters">Скинути фільтри</string>
     <string name="saved">Збережено</string>
@@ -350,4 +349,5 @@
     <string name="clear_cache_description">Очищує кешовані стрічки Threads, щоб наступне оновлення завантажило свіжі дописи. Підписки, вподобання, теми, нотатки та сесія залишаться недоторканими.</string>
     <string name="cache_cleared">Кеш Threads очищено</string>
     <string name="not_followed_only">Не відстежувані</string>
+    <string name="replying_to_handle">У відповідь %1$s</string>
 </resources>

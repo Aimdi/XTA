@@ -88,7 +88,6 @@
     <string name="recent_searches">Недавние поиски</string>
     <string name="replies">Ответы</string>
     <string name="replies_empty">На публичной странице нет ответов</string>
-    <string name="replying_to">Ответить</string>
     <string name="reposted">%1$s сделал(а) репост</string>
     <string name="reset_filters">Сбросить фильтры</string>
     <string name="saved">Избранное</string>
@@ -350,4 +349,5 @@
     <string name="clear_cache_description">Очищает кэшированные ленты Threads, чтобы следующее обновление загрузило свежие посты. Подписки, лайки, темы, заметки и сессия останутся на месте.</string>
     <string name="cache_cleared">Кэш Threads очищен</string>
     <string name="not_followed_only">Не в подписках</string>
+    <string name="replying_to_handle">В ответ %1$s</string>
 </resources>

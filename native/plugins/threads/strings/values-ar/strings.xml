@@ -92,7 +92,6 @@
     <string name="recent_searches">عمليات البحث الأخيرة</string>
     <string name="replies">الردود</string>
     <string name="replies_empty">لا ردود في الصفحة العامة</string>
-    <string name="replying_to">يرد على</string>
     <string name="reposted">أعاد %1$s النشر</string>
     <string name="reset_filters">إعادة ضبط الفلاتر</string>
     <string name="saved">المحفوظ</string>
@@ -366,4 +365,5 @@
     <string name="clear_cache_description">يمسح خلاصات Threads المخزنة مؤقتًا لتحميل منشورات جديدة عند التحديث التالي. تبقى المتابعات والإعجابات والمواضيع والملاحظات والجلسة دون تغيير.</string>
     <string name="cache_cleared">تم مسح ذاكرة التخزين المؤقت لـ Threads</string>
     <string name="not_followed_only">غير متابَع</string>
+    <string name="replying_to_handle">ردًا على %1$s</string>
 </resources>

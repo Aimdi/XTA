@@ -14,7 +14,6 @@
 
     <string name="pinned">고정됨</string>
     <string name="reposted_by">%1$s님이 재게시함</string>
-    <string name="replying_to">답글 대상:</string>
     <string name="stat_reposts">재게시</string>
     <string name="stat_quotes">인용</string>
     <string name="stat_likes">좋아요</string>

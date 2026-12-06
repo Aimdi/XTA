@@ -86,7 +86,6 @@
     <string name="recent_searches">Recherches récentes</string>
     <string name="replies">Réponses</string>
     <string name="replies_empty">Aucune réponse sur la page publique</string>
-    <string name="replying_to">En réponse à</string>
     <string name="reposted">%1$s a republicé</string>
     <string name="reset_filters">Réinitialiser les filtres</string>
     <string name="saved">Enregistré</string>
@@ -340,4 +339,5 @@
     <string name="clear_cache_description">Efface les fils Threads en cache afin que la prochaine actualisation charge des publications fraîches. Vos abonnements, mentions J’aime, sujets, notes et session restent intacts.</string>
     <string name="cache_cleared">Cache Threads vidé</string>
     <string name="not_followed_only">Non suivis</string>
+    <string name="replying_to_handle">En réponse à %1$s</string>
 </resources>

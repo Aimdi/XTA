@@ -82,7 +82,6 @@
     <string name="recent_searches">最近搜尋</string>
     <string name="replies">回覆</string>
     <string name="replies_empty">公開頁面上沒有回覆</string>
-    <string name="replying_to">正在回覆</string>
     <string name="reposted">%1$s 轉發了</string>
     <string name="reset_filters">重設篩選</string>
     <string name="saved">已儲存</string>
@@ -327,4 +326,5 @@
     <string name="clear_cache_description">清除已快取的 Threads 動態，讓下次重新整理載入最新貼文。追蹤、按讚、主題、備註和登入階段都不受影響。</string>
     <string name="cache_cleared">已清除 Threads 快取</string>
     <string name="not_followed_only">未追蹤</string>
+    <string name="replying_to_handle">回覆 %1$s</string>
 </resources>

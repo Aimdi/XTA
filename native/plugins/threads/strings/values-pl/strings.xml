@@ -88,7 +88,6 @@
     <string name="recent_searches">Ostatnie wyszukiwania</string>
     <string name="replies">Odpowiedzi</string>
     <string name="replies_empty">Brak odpowiedzi na publicznej stronie</string>
-    <string name="replying_to">W odpowiedzi do</string>
     <string name="reposted">%1$s podał(a) dalej</string>
     <string name="reset_filters">Wyczyść filtry</string>
     <string name="saved">Zapisane</string>
@@ -350,4 +349,5 @@
     <string name="clear_cache_description">Czyści zapisane kanały Threads, aby następne odświeżenie pobrało świeże wpisy. Obserwowani, polubienia, tematy, notatki i sesja pozostają nienaruszone.</string>
     <string name="cache_cleared">Wyczyszczono pamięć podręczną Threads</string>
     <string name="not_followed_only">Nieobserwowani</string>
+    <string name="replying_to_handle">W odpowiedzi do %1$s</string>
 </resources>

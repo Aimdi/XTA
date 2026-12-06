@@ -14,7 +14,6 @@
 
     <string name="pinned">Vastgezet</string>
     <string name="reposted_by">%1$s heeft gerepost</string>
-    <string name="replying_to">Antwoord aan</string>
     <string name="stat_reposts">Reposts</string>
     <string name="stat_quotes">Citaten</string>
     <string name="stat_likes">Likes</string>

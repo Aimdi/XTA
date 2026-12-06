@@ -88,7 +88,6 @@
     <string name="recent_searches">Nedávná hledání</string>
     <string name="replies">Odpovědi</string>
     <string name="replies_empty">Na veřejné stránce nejsou žádné odpovědi</string>
-    <string name="replying_to">Odpověď uživateli</string>
     <string name="reposted">%1$s přeposlal(a)</string>
     <string name="reset_filters">Obnovit filtry</string>
     <string name="saved">Uloženo</string>
@@ -349,4 +348,5 @@
     <string name="clear_cache_description">Vymaže uložené přehledy Threads, aby příští obnovení načetlo čerstvé příspěvky. Sledované účty, lajky, témata, poznámky ani relace se neztratí.</string>
     <string name="cache_cleared">Mezipaměť Threads vymazána</string>
     <string name="not_followed_only">Nesledované</string>
+    <string name="replying_to_handle">Odpověď uživateli %1$s</string>
 </resources>

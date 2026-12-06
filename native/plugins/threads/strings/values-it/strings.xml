@@ -86,7 +86,6 @@
     <string name="recent_searches">Ricerche recenti</string>
     <string name="replies">Risposte</string>
     <string name="replies_empty">Nessuna risposta sulla pagina pubblica</string>
-    <string name="replying_to">In risposta a</string>
     <string name="reposted">%1$s ha ripubblicato</string>
     <string name="reset_filters">Reimposta filtri</string>
     <string name="saved">Salvati</string>
@@ -340,4 +339,5 @@
     <string name="clear_cache_description">Elimina i feed di Threads nella cache così il prossimo aggiornamento carica post recenti. Seguiti, Mi piace, argomenti, note e sessione restano intatti.</string>
     <string name="cache_cleared">Cache di Threads svuotata</string>
     <string name="not_followed_only">Non seguiti</string>
+    <string name="replying_to_handle">In risposta a %1$s</string>
 </resources>

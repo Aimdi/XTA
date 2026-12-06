@@ -84,7 +84,6 @@
     <string name="recent_searches">Nylige søk</string>
     <string name="replies">Svar</string>
     <string name="replies_empty">Ingen svar på den offentlige siden</string>
-    <string name="replying_to">Svarer til</string>
     <string name="reposted">%1$s republiserte</string>
     <string name="reset_filters">Nullstill filtre</string>
     <string name="saved">Lagret</string>
@@ -334,4 +333,5 @@
     <string name="clear_cache_description">Tømmer hurtigbufrede Threads-strømmer slik at neste oppdatering henter ferske innlegg. Fulgte, likerklikk, emner, notater og økten beholdes.</string>
     <string name="cache_cleared">Threads-hurtigbuffer tømt</string>
     <string name="not_followed_only">Ikke fulgt</string>
+    <string name="replying_to_handle">Svar til %1$s</string>
 </resources>

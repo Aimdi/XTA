@@ -82,7 +82,6 @@
     <string name="recent_searches">Tìm kiếm gần đây</string>
     <string name="replies">Trả lời</string>
     <string name="replies_empty">Không có trả lời trên trang công khai</string>
-    <string name="replying_to">Đang trả lời</string>
     <string name="reposted">%1$s đã đăng lại</string>
     <string name="reset_filters">Đặt lại bộ lọc</string>
     <string name="saved">Đã lưu</string>
@@ -327,4 +326,5 @@
     <string name="clear_cache_description">Xóa bảng tin Threads đã lưu đệm để lần làm mới tiếp theo tải bài viết mới. Danh sách theo dõi, lượt thích, chủ đề, ghi chú và phiên đăng nhập vẫn được giữ nguyên.</string>
     <string name="cache_cleared">Đã xóa bộ nhớ đệm Threads</string>
     <string name="not_followed_only">Chưa theo dõi</string>
+    <string name="replying_to_handle">Đang trả lời %1$s</string>
 </resources>

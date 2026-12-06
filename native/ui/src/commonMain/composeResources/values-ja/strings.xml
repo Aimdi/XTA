@@ -14,7 +14,6 @@
 
     <string name="pinned">固定</string>
     <string name="reposted_by">%1$sさんがリポスト</string>
-    <string name="replying_to">返信先:</string>
     <string name="stat_reposts">リポスト</string>
     <string name="stat_quotes">引用</string>
     <string name="stat_likes">いいね</string>

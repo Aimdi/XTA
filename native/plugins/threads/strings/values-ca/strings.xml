@@ -86,7 +86,6 @@
     <string name="recent_searches">Cerques recents</string>
     <string name="replies">Respostes</string>
     <string name="replies_empty">No hi ha respostes a la pàgina pública</string>
-    <string name="replying_to">Responent a</string>
     <string name="reposted">%1$s ha republicat</string>
     <string name="reset_filters">Restableix els filtres</string>
     <string name="saved">Desat</string>
@@ -340,4 +339,5 @@
     <string name="clear_cache_description">Esborra els canals de Threads a la memòria cau perquè la propera actualització carregui publicacions noves. Els seguits, m’agrada, temes, notes i la sessió es mantenen intactes.</string>
     <string name="cache_cleared">Memòria cau de Threads esborrada</string>
     <string name="not_followed_only">No seguits</string>
+    <string name="replying_to_handle">En resposta a %1$s</string>
 </resources>

@@ -82,7 +82,6 @@
     <string name="recent_searches">最近搜索</string>
     <string name="replies">回复</string>
     <string name="replies_empty">公开页面上没有回复</string>
-    <string name="replying_to">回复</string>
     <string name="reposted">%1$s 转发了</string>
     <string name="reset_filters">重置筛选</string>
     <string name="saved">书签</string>
@@ -327,4 +326,5 @@
     <string name="clear_cache_description">清除已缓存的 Threads 信息流，以便下次刷新加载最新帖子。关注、点赞、话题、备注和登录会话均不受影响。</string>
     <string name="cache_cleared">已清除 Threads 缓存</string>
     <string name="not_followed_only">未关注</string>
+    <string name="replying_to_handle">回复 %1$s</string>
 </resources>

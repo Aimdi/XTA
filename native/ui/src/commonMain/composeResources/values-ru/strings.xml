@@ -14,7 +14,6 @@
 
     <string name="pinned">Закреплено</string>
     <string name="reposted_by">%1$s сделал(а) репост</string>
-    <string name="replying_to">В ответ</string>
     <string name="stat_reposts">Репосты</string>
     <string name="stat_quotes">Цитаты</string>
     <string name="stat_likes">Нравится</string>

@@ -84,7 +84,6 @@
     <string name="recent_searches">Hiljutised otsingud</string>
     <string name="replies">Vastused</string>
     <string name="replies_empty">Avalikul lehel pole vastuseid</string>
-    <string name="replying_to">Vastusena</string>
     <string name="reposted">%1$s postitas uuesti</string>
     <string name="reset_filters">Lähtesta filtrid</string>
     <string name="saved">Salvestatud</string>
@@ -334,4 +333,5 @@
     <string name="clear_cache_description">Kustutab vahemällu salvestatud Threadsi vood, et järgmine värskendus laeks uued postitused. Jälgitavad, meeldimised, teemad, märkmed ja seanss jäävad alles.</string>
     <string name="cache_cleared">Threadsi vahemälu tühjendatud</string>
     <string name="not_followed_only">Ei jälgi</string>
+    <string name="replying_to_handle">Vastus kasutajale %1$s</string>
 </resources>

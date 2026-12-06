@@ -14,7 +14,6 @@
 
     <string name="pinned">مثبَّت</string>
     <string name="reposted_by">أعاد %1$s النشر</string>
-    <string name="replying_to">ردًا على</string>
     <string name="stat_reposts">إعادات النشر</string>
     <string name="stat_quotes">الاقتباسات</string>
     <string name="stat_likes">الإعجابات</string>

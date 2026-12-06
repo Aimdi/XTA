@@ -16,7 +16,6 @@
 
     <string name="pinned">Pinned</string>
     <string name="reposted_by">%1$s reposted</string>
-    <string name="replying_to">Replying to</string>
     <string name="stat_reposts">Reposts</string>
     <string name="stat_quotes">Quotes</string>
     <string name="stat_likes">Likes</string>

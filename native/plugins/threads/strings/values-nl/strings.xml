@@ -84,7 +84,6 @@
     <string name="recent_searches">Recente zoekopdrachten</string>
     <string name="replies">Reacties</string>
     <string name="replies_empty">Geen reacties op de openbare pagina</string>
-    <string name="replying_to">Reagerend op</string>
     <string name="reposted">%1$s heeft opnieuw geplaatst</string>
     <string name="reset_filters">Filters herstellen</string>
     <string name="saved">Opgeslagen</string>
@@ -334,4 +333,5 @@
     <string name="clear_cache_description">Wist gecachete Threads-feeds zodat de volgende vernieuwing nieuwe berichten laadt. Gevolgde accounts, likes, onderwerpen, notities en je sessie blijven behouden.</string>
     <string name="cache_cleared">Threads-cache gewist</string>
     <string name="not_followed_only">Niet gevolgd</string>
+    <string name="replying_to_handle">Antwoord aan %1$s</string>
 </resources>

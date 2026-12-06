@@ -84,7 +84,6 @@
     <string name="recent_searches">Son aramalar</string>
     <string name="replies">Yanıtlar</string>
     <string name="replies_empty">Herkese açık sayfada yanıt yok</string>
-    <string name="replying_to">Yanıtlıyor</string>
     <string name="reposted">%1$s yeniden paylaştı</string>
     <string name="reset_filters">Filtreleri sıfırla</string>
     <string name="saved">Kaydedilmiş</string>
@@ -334,4 +333,5 @@
     <string name="clear_cache_description">Bir sonraki yenilemede taze gönderilerin yüklenmesi için önbellekteki Threads akışlarını temizler. Takipler, beğeniler, konular, notlar ve oturumunuz korunur.</string>
     <string name="cache_cleared">Threads önbelleği temizlendi</string>
     <string name="not_followed_only">Takip edilmeyenler</string>
+    <string name="replying_to_handle">%1$s adlı kullanıcıya yanıt olarak</string>
 </resources>

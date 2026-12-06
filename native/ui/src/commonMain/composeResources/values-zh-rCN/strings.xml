@@ -14,7 +14,6 @@
 
     <string name="pinned">已置顶</string>
     <string name="reposted_by">%1$s 转帖了</string>
-    <string name="replying_to">回复给</string>
     <string name="stat_reposts">转帖</string>
     <string name="stat_quotes">引用</string>
     <string name="stat_likes">喜欢</string>

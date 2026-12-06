@@ -86,7 +86,6 @@
     <string name="recent_searches">Căutări recente</string>
     <string name="replies">Răspunsuri</string>
     <string name="replies_empty">Niciun răspuns pe pagina publică</string>
-    <string name="replying_to">Răspuns la</string>
     <string name="reposted">%1$s a redistribuit</string>
     <string name="reset_filters">Resetează filtrele</string>
     <string name="saved">Salvat</string>
@@ -342,4 +341,5 @@
     <string name="clear_cache_description">Șterge fluxurile Threads din cache pentru ca următoarea reîmprospătare să încarce postări noi. Conturile urmărite, aprecierile, subiectele, notele și sesiunea rămân neschimbate.</string>
     <string name="cache_cleared">Memoria cache Threads a fost golită</string>
     <string name="not_followed_only">Neurmarit</string>
+    <string name="replying_to_handle">Răspuns pentru %1$s</string>
 </resources>

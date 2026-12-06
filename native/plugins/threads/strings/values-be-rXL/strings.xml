@@ -88,7 +88,6 @@
     <string name="recent_searches">Niadaŭnija pošuki</string>
     <string name="replies">Adkazy</string>
     <string name="replies_empty">Na publičnaj staroncy niama adkazaŭ</string>
-    <string name="replying_to">Adkazać</string>
     <string name="reposted">%1$s zrabiŭ(ła) repost</string>
     <string name="reset_filters">Skinuć filtry</string>
     <string name="saved">Zachavanaje</string>
@@ -350,4 +349,5 @@
     <string name="clear_cache_description">Ačyščaje zakešavanyja stužki Threads, kab nastupnaje abnaŭliennie zahruzila śviežyja dopisy. Padpiski, uppadabanni, temy, natatki i siesija zastanucca niekrnutymi.</string>
     <string name="cache_cleared">Keš Threads ačyščany</string>
     <string name="not_followed_only">Nie padpisany</string>
+    <string name="replying_to_handle">U adkaz %1$s</string>
 </resources>

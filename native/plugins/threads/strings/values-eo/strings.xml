@@ -84,7 +84,6 @@
     <string name="recent_searches">Lastatempaj serĉoj</string>
     <string name="replies">Respondoj</string>
     <string name="replies_empty">Neniuj respondoj sur la publika paĝo</string>
-    <string name="replying_to">Respondas al</string>
     <string name="reposted">%1$s reafiŝis</string>
     <string name="reset_filters">Restarigi filtrilojn</string>
     <string name="saved">Konservitaĵoj</string>
@@ -334,4 +333,5 @@
     <string name="clear_cache_description">Forigas kaŝmemoritajn fluojn de Threads por ke la sekva refreŝigo ŝargu freŝajn afiŝojn. Sekvatoj, ŝatoj, temoj, notoj kaj via seanco restas netuŝitaj.</string>
     <string name="cache_cleared">Kaŝmemoro de Threads malplenigita</string>
     <string name="not_followed_only">Ne sekvataj</string>
+    <string name="replying_to_handle">Respondo al %1$s</string>
 </resources>

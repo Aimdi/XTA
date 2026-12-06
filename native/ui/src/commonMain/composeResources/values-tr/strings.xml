@@ -14,7 +14,6 @@
 
     <string name="pinned">Sabitlenmiş</string>
     <string name="reposted_by">%1$s yeniden paylaştı</string>
-    <string name="replying_to">Yanıt verilen</string>
     <string name="stat_reposts">Yeniden paylaşımlar</string>
     <string name="stat_quotes">Alıntılar</string>
     <string name="stat_likes">Beğeniler</string>
