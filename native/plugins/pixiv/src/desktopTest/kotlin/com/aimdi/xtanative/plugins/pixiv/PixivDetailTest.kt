@@ -63,6 +63,13 @@ class PixivDetailTest {
     }
 
     @Test
+    fun aCaptionNestedThousandsDeepReadsAsAFlatOne() {
+        val parts = PixivHtml.parts("<div>".repeat(100_000) + """<strong>bold <a href="/artworks/5">work</a></strong><br>next""")
+        assertEquals("bold work\nnext" + "\n".repeat(100_000), parts.joinToString("") { it.text })
+        assertEquals(PixivTextPart("work", bold = true, href = "https://www.pixiv.net/artworks/5"), parts[1])
+    }
+
+    @Test
     fun pixivPathsAreMadeAbsoluteAndJumpPhpUnwrapped() {
         assertEquals("https://www.pixiv.net/artworks/5", PixivHtml.href("/artworks/5"))
         assertEquals("https://example.com/a", PixivHtml.href("/jump.php?https%3A%2F%2Fexample.com%2Fa"))
