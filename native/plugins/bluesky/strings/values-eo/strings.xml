@@ -12,6 +12,7 @@
     <string name="settings">Agordoj</string>
     <string name="saved">Konservitaĵoj</string>
     <string name="pinned_post">Alpinglita afiŝo</string>
+    <string name="pinned_post_problem">Alpinglita afiŝo: %1$s</string>
     <string name="handle_hint">Uzulnomo aŭ DID, sen @</string>
     <string name="invalid_handle">Tio ne estas Bluesky-uzulnomo</string>
     <string name="cancel">Rezigni</string>
@@ -128,6 +129,7 @@
         <item quantity="other">Finiĝis kun %1$d uzantoj</item>
     </plurals>
     <string name="unable_to_import">Ne eblas importi</string>
+    <string name="unable_to_import_reason">Ne eblas importi: %1$s</string>
     <string name="settings_intro">Legado funkcias sen agordo — la publika AppView jam estas plenigita. Ŝanĝu nur se vi havas propran. Bluesky-ensaluto ne necesas.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Ekzemple https://public.api.bsky.app</string>

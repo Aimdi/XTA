@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Закривати медіа NSFW, доки ви не клацнете</string>
     <string name="nsfw_show">Завжди показувати</string>
     <string name="nsfw_show_description">Показувати медіа NSFW без заглушки</string>
-    <string name="online_now">зараз онлайн</string>
+    <string name="online_count">%1$s зараз онлайн</string>
     <string name="saved_empty">Збережених дописів Reddit ще немає</string>
     <string name="search_hint">Пошук у Reddit</string>
     <string name="search_subreddits">Сабредити</string>

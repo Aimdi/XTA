@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Acoperă conținutul media NSFW până dai clic pe el</string>
     <string name="nsfw_show">Afișează mereu</string>
     <string name="nsfw_show_description">Afișează conținutul media NSFW fără acoperire</string>
-    <string name="online_now">online acum</string>
+    <string name="online_count">%1$s online acum</string>
     <string name="saved_empty">Încă nu ai postări Reddit salvate</string>
     <string name="search_hint">Caută pe Reddit</string>
     <string name="search_subreddits">Subreddituri</string>

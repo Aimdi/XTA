@@ -145,6 +145,7 @@
     <string name="unknown">Tidak diketahui</string>
     <string name="unlike">Batal suka</string>
     <string name="favorites">Suka</string>
+    <string name="favorites_count">Suka: %1$d</string>
     <string name="unpin">Lepas sematan</string>
     <string name="unsave">Hapus dari tersimpan</string>
     <string name="videos">Video</string>

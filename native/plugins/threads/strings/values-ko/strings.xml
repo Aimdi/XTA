@@ -20,6 +20,7 @@
     <string name="cancel">취소</string>
     <string name="clear">검색 지우기</string>
     <string name="delete">삭제</string>
+    <string name="delete_search">%1$s 삭제</string>
     <string name="direct_bearer">Bearer 토큰(선택)</string>
     <string name="direct_bearer_hint">Instagram/Threads 앱 세션의 IGT:2:…</string>
     <string name="direct_clear">세션 지우기</string>
@@ -44,6 +45,7 @@
     <string name="follow">팔로우</string>
     <string name="followers">팔로워</string>
     <string name="following">팔로잉</string>
+    <string name="following_count">팔로잉 (%1$d)</string>
     <string name="from_feed">이 피드의 사람들</string>
     <string name="guest_card">공개 읽기 — 로그인 없음</string>
     <string name="guest_card_body">\@핸들을 팔로우해 공개 게시물을 읽습니다. Meta는 당신의 계정을 보지 않습니다.</string>
@@ -131,11 +133,13 @@
     <string name="author">작성자</string>
     <string name="search_people">사람</string>
     <string name="search_topics">주제</string>
+    <string name="search_topics_count">주제 (%1$d)</string>
     <string name="people_in_results">이 결과의 사람들</string>
     <string name="topics_in_results">이 결과의 주제</string>
     <string name="topic_posts">이 주제로 분류된 게시물</string>
     <string name="profile_note_add">비공개 메모 추가</string>
     <string name="profile_note_title">비공개 메모</string>
+    <string name="profile_note_value">비공개 메모: %1$s</string>
     <string name="profile_note_hint">이 기기에만 저장 — 동기화되지 않음</string>
     <string name="profile_note_save">메모 저장</string>
     <string name="profile_guest_end">Threads는 게스트에게 계정의 최신 게시물만 보여 줍니다</string>
@@ -215,6 +219,7 @@
     <string name="edited">수정됨</string>
     <string name="continue_thread">이 스레드 이어 보기</string>
     <string name="music">음악</string>
+    <string name="music_value">음악: %1$s</string>
     <string name="replies_limited_followed">작성자가 팔로우하는 계정만 답글을 달 수 있습니다</string>
     <string name="replies_limited_followers">작성자의 팔로워만 답글을 달 수 있습니다</string>
     <string name="replies_limited_mentioned">게시물에서 언급된 계정만 답글을 달 수 있습니다</string>
@@ -228,6 +233,7 @@
     <string name="translating">번역 중…</string>
     <string name="translation_failed">Threads에서 이 게시물을 번역하지 못했습니다</string>
     <string name="attached_text">첨부된 텍스트</string>
+    <string name="attached_text_value">첨부된 텍스트: %1$s</string>
     <string name="views">조회수</string>
     <string name="ghost_post">고스트 게시물</string>
     <plurals name="ghost_post_hours">

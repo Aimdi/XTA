@@ -324,7 +324,7 @@ private fun Tabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {
  */
 private fun LazyListScope.postRows(app: BlueskyApp, profile: ProfileState, state: ProfileState.State, paged: PagedState<BlueskyPost>, pages: PagedItems<BlueskyPost>, empty: String) {
     state.pinFailure?.let { failure ->
-        item(key = "pin-problem") { RetryRow(pluginString(Strings.pinned_post) + ": " + pluginString(errorText(failure)), profile::retryPin) }
+        item(key = "pin-problem") { RetryRow(pluginString(Strings.pinned_post_problem, pluginString(errorText(failure))), profile::retryPin) }
     }
     val listed = if (paged.loaded) paged.copy(items = BlueskyProfileTab.POSTS.withPin(paged.items, state.pinned)) else paged
     pagedRows(listed, pages, key = { it.uri }, problemText = { pluginString(errorText(it)) }, empty = empty) { post -> PostRow(app, post, pinned = post.uri == state.pinned?.uri) }

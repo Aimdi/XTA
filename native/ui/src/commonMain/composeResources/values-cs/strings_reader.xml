@@ -90,6 +90,7 @@
     <string name="reader_voice_engine_delete_description">Stažené hlasy nebudou moci předčítat, dokud ho znovu nestáhnete.</string>
     <string name="reader_voice_engine_note">Hlasový modul se stáhne s prvním hlasem, z vydání XTA na GitHubu.</string>
     <string name="reader_media">Média</string>
+    <string name="reader_media_numbered">Média %1$d/%2$d</string>
     <string name="reader_media_unknown">Neznámé</string>
     <string name="reader_media_previous">Předchozí stránka</string>
     <string name="reader_media_next">Další stránka</string>

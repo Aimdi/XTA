@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Copri i media NSFW finché non ci fai clic</string>
     <string name="nsfw_show">Mostra sempre</string>
     <string name="nsfw_show_description">Mostra i media NSFW senza copertura</string>
-    <string name="online_now">online ora</string>
+    <string name="online_count">%1$s online ora</string>
     <string name="saved_empty">Nessun post Reddit salvato</string>
     <string name="search_hint">Cerca su Reddit</string>
     <string name="search_subreddits">Subreddit</string>

@@ -1049,7 +1049,7 @@ internal val WebDavOutcome.said: StringResource
 private fun webDavMessage(result: WebDavResult): String {
     val text = stringResource(result.outcome.said)
     val detail = result.detail?.takeIf { !result.isSuccess && it.isNotEmpty() }
-    return if (detail == null) text else "$text ($detail)"
+    return if (detail == null) text else stringResource(Res.string.pattern_label_count, text, detail)
 }
 
 // ---- Diagnostics (diagnostics_screen.dart) ----

@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">La page de connexion de Pixiv s'ouvre dans votre navigateur. Une fois connecté, le navigateur demande à ouvrir XTA : acceptez, et vous serez connecté ici.</string>
     <string name="sign_in_expired">Cette connexion a expiré. Rouvrez la page de connexion de Pixiv.</string>
     <string name="sign_in_failed">Impossible de se connecter à Pixiv</string>
+    <string name="sign_in_failed_reason">Impossible de se connecter à Pixiv : %1$s</string>
     <string name="sign_in_no_code">Aucun code de connexion là-dedans</string>
     <string name="sign_in_open_browser">Ouvrir la page de connexion de Pixiv</string>
     <string name="sign_in_paste_hint">Collez l'adresse pixiv://… ou le code</string>

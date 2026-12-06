@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Zakryje média NSFW, dokud na ně nekliknete</string>
     <string name="nsfw_show">Vždy zobrazit</string>
     <string name="nsfw_show_description">Zobrazit média NSFW bez zakrytí</string>
-    <string name="online_now">právě online</string>
+    <string name="online_count">%1$s právě online</string>
     <string name="saved_empty">Zatím žádné uložené příspěvky Redditu</string>
     <string name="search_hint">Hledat na Redditu</string>
     <string name="search_subreddits">Subreddity</string>

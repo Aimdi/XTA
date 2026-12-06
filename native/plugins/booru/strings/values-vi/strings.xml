@@ -163,6 +163,7 @@
     <plurals name="tag_count">
         <item quantity="other">%1$d bài đăng</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">hiện thao tác với thẻ</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Sắp xếp thẻ</string>

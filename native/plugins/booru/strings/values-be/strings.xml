@@ -169,6 +169,7 @@
         <item quantity="many">%1$d допісаў</item>
         <item quantity="other">%1$d допісу</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">паказаць дзеянні з тэгам</string>
     <string name="tag_meta">Метаданыя</string>
     <string name="tag_sort">Сартаваць тэгі</string>

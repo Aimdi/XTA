@@ -21,6 +21,7 @@
     <string name="cancel">रद्द करें</string>
     <string name="clear">खोज मिटाएँ</string>
     <string name="delete">हटाएं</string>
+    <string name="delete_search">%1$s हटाएं</string>
     <string name="direct_bearer">Bearer टोकन (वैकल्पिक)</string>
     <string name="direct_bearer_hint">Instagram/Threads ऐप सेशन से IGT:2:…</string>
     <string name="direct_clear">सेशन साफ़ करें</string>
@@ -45,6 +46,7 @@
     <string name="follow">फ़ॉलो करें</string>
     <string name="followers">अनुसरणकर्ता</string>
     <string name="following">अनुसरण कर रहे हैं</string>
+    <string name="following_count">अनुसरण कर रहे हैं (%1$d)</string>
     <string name="from_feed">इस फ़ीड के लोग</string>
     <string name="guest_card">सार्वजनिक पढ़ना — लॉगिन नहीं</string>
     <string name="guest_card_body">\@हैंडल फ़ॉलो करें और उनकी सार्वजनिक पोस्ट पढ़ें। मेटा आपका कोई खाता नहीं देखती।</string>
@@ -135,11 +137,13 @@
     <string name="author">लेखक</string>
     <string name="search_people">लोग</string>
     <string name="search_topics">विषय</string>
+    <string name="search_topics_count">विषय (%1$d)</string>
     <string name="people_in_results">इन परिणामों के लोग</string>
     <string name="topics_in_results">इन परिणामों के विषय</string>
     <string name="topic_posts">इस विषय के अंतर्गत पोस्ट</string>
     <string name="profile_note_add">निजी नोट जोड़ें</string>
     <string name="profile_note_title">निजी नोट</string>
+    <string name="profile_note_value">निजी नोट: %1$s</string>
     <string name="profile_note_hint">सिर्फ़ इस डिवाइस पर — कभी सिंक नहीं होता</string>
     <string name="profile_note_save">नोट सहेजें</string>
     <string name="profile_guest_end">Threads मेहमान को किसी खाते की सिर्फ़ सबसे नई पोस्ट दिखाता है</string>
@@ -220,6 +224,7 @@
     <string name="edited">संपादित</string>
     <string name="continue_thread">यह थ्रेड जारी रखें</string>
     <string name="music">संगीत</string>
+    <string name="music_value">संगीत: %1$s</string>
     <string name="replies_limited_followed">केवल वे खाते जवाब दे सकते हैं जिन्हें लेखक फ़ॉलो करता है</string>
     <string name="replies_limited_followers">केवल लेखक के फ़ॉलोअर जवाब दे सकते हैं</string>
     <string name="replies_limited_mentioned">केवल पोस्ट में उल्लिखित खाते जवाब दे सकते हैं</string>
@@ -233,6 +238,7 @@
     <string name="translating">अनुवाद हो रहा है…</string>
     <string name="translation_failed">Threads इस पोस्ट का अनुवाद नहीं कर सका</string>
     <string name="attached_text">संलग्न टेक्स्ट</string>
+    <string name="attached_text_value">संलग्न टेक्स्ट: %1$s</string>
     <string name="views">व्यू</string>
     <string name="ghost_post">घोस्ट पोस्ट</string>
     <plurals name="ghost_post_hours">

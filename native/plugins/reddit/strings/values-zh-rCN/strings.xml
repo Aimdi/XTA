@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">点击前遮盖 NSFW 媒体</string>
     <string name="nsfw_show">始终显示</string>
     <string name="nsfw_show_description">不遮盖地显示 NSFW 媒体</string>
-    <string name="online_now">当前在线</string>
+    <string name="online_count">当前在线 %1$s 人</string>
     <string name="saved_empty">还没有保存的 Reddit 帖子</string>
     <string name="search_hint">搜索 Reddit</string>
     <string name="search_subreddits">子版块</string>

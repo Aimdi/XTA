@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Trang đăng nhập của Pixiv sẽ mở trong trình duyệt. Sau khi đăng nhập, trình duyệt sẽ hỏi có mở XTA không: hãy cho phép, và bạn sẽ được đăng nhập tại đây.</string>
     <string name="sign_in_expired">Lần đăng nhập này đã hết hạn. Hãy mở lại trang đăng nhập của Pixiv.</string>
     <string name="sign_in_failed">Không thể đăng nhập Pixiv</string>
+    <string name="sign_in_failed_reason">Không thể đăng nhập Pixiv: %1$s</string>
     <string name="sign_in_no_code">Trong đó không có mã đăng nhập</string>
     <string name="sign_in_open_browser">Mở trang đăng nhập của Pixiv</string>
     <string name="sign_in_paste_hint">Dán địa chỉ pixiv://… hoặc mã</string>

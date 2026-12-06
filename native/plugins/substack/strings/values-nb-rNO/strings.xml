@@ -148,6 +148,7 @@
     <string name="unknown">Ukjent</string>
     <string name="unlike">Fjern lik</string>
     <string name="favorites">Liker</string>
+    <string name="favorites_count">Liker: %1$d</string>
     <string name="unpin">Løsne</string>
     <string name="unsave">Fjern fra lagrede</string>
     <string name="videos">Videoer</string>

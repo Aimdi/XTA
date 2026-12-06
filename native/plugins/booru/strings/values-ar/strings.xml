@@ -173,6 +173,7 @@
         <item quantity="many">%1$d منشورًا</item>
         <item quantity="other">%1$d منشور</item>
     </plurals>
+    <string name="tag_description">%1$s، %2$s</string>
     <string name="tag_long_press_hint">إظهار إجراءات الوسم</string>
     <string name="tag_meta">ميتا</string>
     <string name="tag_sort">ترتيب الوسوم</string>

@@ -266,7 +266,7 @@ internal fun ProfileHandleLine(app: ThreadsApp, handle: String) {
     val style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp)
     val empty = note.isNullOrEmpty()
     val color = if (empty) muted else MaterialTheme.colorScheme.primary
-    val label = if (empty) pluginString(Strings.profile_note_add) else pluginString(Strings.profile_note_title) + ": " + note
+    val label = if (empty) pluginString(Strings.profile_note_add) else pluginString(Strings.profile_note_value, note.orEmpty())
     Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             "@$handle",

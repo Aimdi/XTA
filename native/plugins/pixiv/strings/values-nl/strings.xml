@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">De aanmeldpagina van Pixiv opent in je browser. Na het aanmelden vraagt de browser om XTA te openen: sta dat toe, dan ben je hier aangemeld.</string>
     <string name="sign_in_expired">Deze aanmelding is verlopen. Open de aanmeldpagina van Pixiv opnieuw.</string>
     <string name="sign_in_failed">Aanmelden bij Pixiv mislukt</string>
+    <string name="sign_in_failed_reason">Aanmelden bij Pixiv mislukt: %1$s</string>
     <string name="sign_in_no_code">Daar staat geen aanmeldcode in</string>
     <string name="sign_in_open_browser">Aanmeldpagina van Pixiv openen</string>
     <string name="sign_in_paste_hint">Plak het pixiv://…-adres of de code</string>

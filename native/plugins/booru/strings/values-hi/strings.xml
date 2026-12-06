@@ -165,6 +165,7 @@
         <item quantity="one">%1$d पोस्ट</item>
         <item quantity="other">%1$d पोस्ट</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">टैग की कार्रवाइयाँ दिखाएँ</string>
     <string name="tag_meta">मेटा</string>
     <string name="tag_sort">टैग का क्रम बदलें</string>

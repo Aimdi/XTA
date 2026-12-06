@@ -88,6 +88,7 @@
     <string name="reader_voice_engine_delete_description">Las voces descargadas no podrán leer en voz alta hasta que vuelvas a descargarlo.</string>
     <string name="reader_voice_engine_note">El motor de voz se descarga con tu primera voz, desde las versiones de XTA en GitHub.</string>
     <string name="reader_media">Multimedia</string>
+    <string name="reader_media_numbered">Multimedia %1$d/%2$d</string>
     <string name="reader_media_unknown">Desconocido</string>
     <string name="reader_media_previous">Página anterior</string>
     <string name="reader_media_next">Página siguiente</string>

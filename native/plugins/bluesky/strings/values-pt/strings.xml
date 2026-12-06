@@ -12,6 +12,7 @@
     <string name="settings">Definições</string>
     <string name="saved">Salvo</string>
     <string name="pinned_post">Publicação fixada</string>
+    <string name="pinned_post_problem">Publicação fixada: %1$s</string>
     <string name="handle_hint">Identificador ou DID, sem o @</string>
     <string name="invalid_handle">Isso não é um identificador do Bluesky</string>
     <string name="cancel">Cancelar</string>
@@ -130,6 +131,7 @@
         <item quantity="other">Terminou com %1$d utilizadores</item>
     </plurals>
     <string name="unable_to_import">Não foi possível importar</string>
+    <string name="unable_to_import_reason">Não foi possível importar: %1$s</string>
     <string name="settings_intro">A leitura funciona sem configuração — o AppView público já está preenchido. Altere só se tiver o seu. Não é preciso conta Bluesky.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Por exemplo https://public.api.bsky.app</string>

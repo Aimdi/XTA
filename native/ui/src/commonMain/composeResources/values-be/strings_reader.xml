@@ -90,6 +90,7 @@
     <string name="reader_voice_engine_delete_description">Спампаваныя галасы не змогуць чытаць уголас, пакуль вы не спампуеце яго зноў.</string>
     <string name="reader_voice_engine_note">Галасавы рухавік спампоўваецца разам з першым голасам, з рэлізаў XTA на GitHub.</string>
     <string name="reader_media">Медыя</string>
+    <string name="reader_media_numbered">Медыя %1$d/%2$d</string>
     <string name="reader_media_unknown">Невядомы</string>
     <string name="reader_media_previous">Папярэдняя старонка</string>
     <string name="reader_media_next">Наступная старонка</string>

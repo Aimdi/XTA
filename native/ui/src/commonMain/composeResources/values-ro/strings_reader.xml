@@ -89,6 +89,7 @@
     <string name="reader_voice_engine_delete_description">Vocile descărcate nu vor putea citi cu voce tare până nu îl descarci din nou.</string>
     <string name="reader_voice_engine_note">Motorul vocal se descarcă odată cu prima ta voce, din versiunile XTA de pe GitHub.</string>
     <string name="reader_media">Media</string>
+    <string name="reader_media_numbered">Media %1$d/%2$d</string>
     <string name="reader_media_unknown">Necunoscut</string>
     <string name="reader_media_previous">Pagina anterioară</string>
     <string name="reader_media_next">Pagina următoare</string>

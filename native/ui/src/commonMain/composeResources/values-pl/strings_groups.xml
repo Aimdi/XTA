@@ -236,6 +236,7 @@
     </plurals>
 
     <string name="groups_discover">Odkrywaj</string>
+    <string name="groups_discover_title">Odkrywaj · %1$s</string>
     <string name="groups_media">Multimedia</string>
     <string name="groups_media_empty">Nie udało się znaleźć żadnych wpisów z multimediami z ostatnich 7 dni!</string>
     <string name="groups_discovery_scan_more">Przeszukaj więcej</string>
@@ -272,11 +273,11 @@
     <string name="groups_discovery_mentioned_by">Wspomniane przez %1$s</string>
     <string name="groups_discovery_suggested_for">%1$s proponuje to dla %2$s</string>
     <string name="groups_discovery_related_to">Podobne do prac %1$s</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="one">i 1 więcej</item>
-        <item quantity="few">i %1$d więcej</item>
-        <item quantity="many">i %1$d więcej</item>
-        <item quantity="other">i %1$d więcej</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="one">%2$s i 1 więcej</item>
+        <item quantity="few">%2$s i %1$d więcej</item>
+        <item quantity="many">%2$s i %1$d więcej</item>
+        <item quantity="other">%2$s i %1$d więcej</item>
     </plurals>
     <string name="groups_changes_saved">Zapisano zmiany</string>
     <string name="groups_undo_failed">Nie udało się cofnąć. Dane mogły się zmienić.</string>

@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">La pàgina d'inici de sessió de Pixiv s'obre al navegador. Quan hagis iniciat la sessió, el navegador demanarà obrir XTA: permet-ho i hi quedaràs connectat aquí.</string>
     <string name="sign_in_expired">Aquest inici de sessió ha caducat. Torna a obrir la pàgina d'inici de sessió de Pixiv.</string>
     <string name="sign_in_failed">No s’ha pogut iniciar sessió a Pixiv</string>
+    <string name="sign_in_failed_reason">No s’ha pogut iniciar sessió a Pixiv: %1$s</string>
     <string name="sign_in_no_code">Això no conté cap codi d'inici de sessió</string>
     <string name="sign_in_open_browser">Obre la pàgina d'inici de sessió de Pixiv</string>
     <string name="sign_in_paste_hint">Enganxa l'adreça pixiv://… o el codi</string>

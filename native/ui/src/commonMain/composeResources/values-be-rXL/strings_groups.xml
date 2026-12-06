@@ -236,6 +236,7 @@
     </plurals>
 
     <string name="groups_discover">Ahlad</string>
+    <string name="groups_discover_title">Ahlad · %1$s</string>
     <string name="groups_media">Medyja</string>
     <string name="groups_media_empty">Nie atrymlivajecca znajści jakija-niebudź dopisy z medyja za apošnija 7 dzion!</string>
     <string name="groups_discovery_scan_more">Pravieryć jašče</string>
@@ -272,11 +273,11 @@
     <string name="groups_discovery_mentioned_by">Zhadvaje %1$s</string>
     <string name="groups_discovery_suggested_for">%1$s prapanuje dla %2$s</string>
     <string name="groups_discovery_related_to">Padobna na pracy %1$s</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="one">i jašče %1$d</item>
-        <item quantity="few">i jašče %1$d</item>
-        <item quantity="many">i jašče %1$d</item>
-        <item quantity="other">i jašče %1$d</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="one">%2$s i jašče %1$d</item>
+        <item quantity="few">%2$s i jašče %1$d</item>
+        <item quantity="many">%2$s i jašče %1$d</item>
+        <item quantity="other">%2$s i jašče %1$d</item>
     </plurals>
     <string name="groups_changes_saved">Zmieny zachavany</string>
     <string name="groups_undo_failed">Nie ŭdałosia admianić. Mahčyma, danyja źmianilisia.</string>

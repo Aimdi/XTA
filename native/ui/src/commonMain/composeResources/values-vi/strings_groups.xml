@@ -212,6 +212,7 @@
     </plurals>
 
     <string name="groups_discover">Khám phá</string>
+    <string name="groups_discover_title">Khám phá · %1$s</string>
     <string name="groups_media">Đa phương tiện</string>
     <string name="groups_media_empty">Không thể tìm bài viết nào có nội dung đa phương tiện trong 7 ngày vừa qua!</string>
     <string name="groups_discovery_scan_more">Quét thêm</string>
@@ -242,8 +243,8 @@
     <string name="groups_discovery_mentioned_by">Được nhắc đến bởi %1$s</string>
     <string name="groups_discovery_suggested_for">%1$s gợi ý cho %2$s</string>
     <string name="groups_discovery_related_to">Tương tự tác phẩm của %1$s</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="other">và %1$d người khác</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="other">%2$s và %1$d người khác</item>
     </plurals>
     <string name="groups_changes_saved">Đã lưu thay đổi</string>
     <string name="groups_undo_failed">Không thể hoàn tác. Dữ liệu có thể đã thay đổi.</string>

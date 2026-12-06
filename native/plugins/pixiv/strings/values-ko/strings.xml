@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Pixiv 로그인 페이지가 브라우저에서 열립니다. 로그인하면 브라우저가 XTA를 열지 묻습니다. 허용하면 여기서도 로그인됩니다.</string>
     <string name="sign_in_expired">이 로그인은 만료되었습니다. Pixiv 로그인 페이지를 다시 여세요.</string>
     <string name="sign_in_failed">Pixiv에 로그인할 수 없습니다</string>
+    <string name="sign_in_failed_reason">Pixiv에 로그인할 수 없습니다: %1$s</string>
     <string name="sign_in_no_code">로그인 코드가 들어 있지 않습니다</string>
     <string name="sign_in_open_browser">Pixiv 로그인 페이지 열기</string>
     <string name="sign_in_paste_hint">pixiv://… 주소나 코드 붙여넣기</string>

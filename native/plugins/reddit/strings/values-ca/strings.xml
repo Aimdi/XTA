@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Cobreix el contingut NSFW fins que hi facis clic</string>
     <string name="nsfw_show">Mostra sempre</string>
     <string name="nsfw_show_description">Mostra el contingut NSFW sense coberta</string>
-    <string name="online_now">en línia ara</string>
+    <string name="online_count">%1$s en línia ara</string>
     <string name="saved_empty">Encara no has desat cap publicació de Reddit</string>
     <string name="search_hint">Cerca a Reddit</string>
     <string name="search_subreddits">Subreddits</string>

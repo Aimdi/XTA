@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Bedek NSFW-media tot je erop klikt</string>
     <string name="nsfw_show">Altijd tonen</string>
     <string name="nsfw_show_description">Toon NSFW-media zonder afdekking</string>
-    <string name="online_now">nu online</string>
+    <string name="online_count">%1$s nu online</string>
     <string name="saved_empty">Nog geen opgeslagen Reddit-posts</string>
     <string name="search_hint">Zoeken op Reddit</string>
     <string name="search_subreddits">Subreddits</string>

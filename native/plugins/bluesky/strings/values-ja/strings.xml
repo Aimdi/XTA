@@ -12,6 +12,7 @@
     <string name="settings">設定</string>
     <string name="saved">保存済み</string>
     <string name="pinned_post">固定された投稿</string>
+    <string name="pinned_post_problem">固定された投稿：%1$s</string>
     <string name="handle_hint">ハンドルまたは DID（@ なし）</string>
     <string name="invalid_handle">Bluesky のハンドルではありません</string>
     <string name="cancel">キャンセル</string>
@@ -126,6 +127,7 @@
         <item quantity="other">%1$dユーザーのインポートが完了しました</item>
     </plurals>
     <string name="unable_to_import">インポートできませんでした</string>
+    <string name="unable_to_import_reason">インポートできませんでした：%1$s</string>
     <string name="settings_intro">設定なしで読めます — 公開 AppView が最初から入っています。自前のときだけ変えてください。Bluesky ログインは不要です。</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">例: https://public.api.bsky.app</string>

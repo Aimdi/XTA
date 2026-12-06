@@ -87,6 +87,7 @@
     <string name="reader_voice_engine_delete_description">Các giọng đã tải xuống sẽ không đọc to được cho đến khi bạn tải lại công cụ này.</string>
     <string name="reader_voice_engine_note">Công cụ giọng nói được tải xuống cùng giọng đầu tiên của bạn, từ các bản phát hành XTA trên GitHub.</string>
     <string name="reader_media">Đa phương tiện</string>
+    <string name="reader_media_numbered">Đa phương tiện %1$d/%2$d</string>
     <string name="reader_media_unknown">Không xác định</string>
     <string name="reader_media_previous">Trang trước</string>
     <string name="reader_media_next">Trang sau</string>

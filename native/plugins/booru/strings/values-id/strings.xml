@@ -163,6 +163,7 @@
     <plurals name="tag_count">
         <item quantity="other">%1$d postingan</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">tampilkan tindakan tag</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Urutkan tag</string>

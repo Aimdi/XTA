@@ -118,7 +118,7 @@ private fun PostTagChip(tag: String, category: BooruTagCategory?, count: Int?, f
             muted -> GroupIcons.VisibilityOffOutlined
             else -> null
         },
-        description = count?.let { "$name, " + pluginPlural(Strings.tag_count, it, it) } ?: name,
+        description = count?.let { pluginString(Strings.tag_description, name, pluginPlural(Strings.tag_count, it, it)) } ?: name,
         onLongClick = { onHold(tag) },
         longClickLabel = pluginString(Strings.tag_long_press_hint),
     )

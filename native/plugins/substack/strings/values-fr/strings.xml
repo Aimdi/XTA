@@ -148,6 +148,7 @@
     <string name="unknown">Inconnu</string>
     <string name="unlike">Je n’aime plus</string>
     <string name="favorites">J\'aime</string>
+    <string name="favorites_count">J\'aime : %1$d</string>
     <string name="unpin">Désépingler</string>
     <string name="unsave">Retirer des enregistrés</string>
     <string name="videos">Vidéos</string>

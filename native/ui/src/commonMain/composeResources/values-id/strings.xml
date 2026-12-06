@@ -59,4 +59,5 @@
     <string name="pattern_label_value">%1$s: %2$s</string>
     <string name="pattern_label_count">%1$s (%2$s)</string>
     <string name="pattern_label_comma_value">%1$s, %2$s</string>
+    <string name="pattern_sentences">%1$s %2$s</string>
 </resources>

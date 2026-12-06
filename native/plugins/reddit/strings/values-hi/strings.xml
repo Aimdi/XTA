@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">क्लिक करने तक NSFW मीडिया ढका रहे</string>
     <string name="nsfw_show">हमेशा दिखाएँ</string>
     <string name="nsfw_show_description">NSFW मीडिया बिना ढके दिखाएँ</string>
-    <string name="online_now">अभी ऑनलाइन</string>
+    <string name="online_count">%1$s अभी ऑनलाइन</string>
     <string name="saved_empty">अभी तक कोई सहेजी गई Reddit पोस्ट नहीं</string>
     <string name="search_hint">Reddit पर खोजें</string>
     <string name="search_subreddits">सबरेडिट</string>

@@ -220,6 +220,7 @@
     </plurals>
 
     <string name="groups_discover">Entdecken</string>
+    <string name="groups_discover_title">Entdecken · %1$s</string>
     <string name="groups_media">Medien</string>
     <string name="groups_media_empty">Keine Beiträge mit Medien aus den letzten 7 Tagen gefunden!</string>
     <string name="groups_discovery_scan_more">Mehr scannen</string>
@@ -252,9 +253,9 @@
     <string name="groups_discovery_mentioned_by">Erwähnt von %1$s</string>
     <string name="groups_discovery_suggested_for">%1$s schlägt dies für %2$s vor</string>
     <string name="groups_discovery_related_to">Ähnlich zu Werken von %1$s</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="one">und 1 weiteren</item>
-        <item quantity="other">und %1$d weiteren</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="one">%2$s und 1 weiteren</item>
+        <item quantity="other">%2$s und %1$d weiteren</item>
     </plurals>
     <string name="groups_changes_saved">Änderungen gespeichert</string>
     <string name="groups_undo_failed">Rückgängig machen nicht möglich. Die Daten wurden möglicherweise geändert.</string>

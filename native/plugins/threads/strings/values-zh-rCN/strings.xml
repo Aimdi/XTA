@@ -20,6 +20,7 @@
     <string name="cancel">取消</string>
     <string name="clear">清除搜索</string>
     <string name="delete">删除</string>
+    <string name="delete_search">删除 %1$s</string>
     <string name="direct_bearer">Bearer 令牌（可选）</string>
     <string name="direct_bearer_hint">来自 Instagram/Threads 应用会话的 IGT:2:…</string>
     <string name="direct_clear">清除会话</string>
@@ -44,6 +45,7 @@
     <string name="follow">关注</string>
     <string name="followers">关注者</string>
     <string name="following">正在关注</string>
+    <string name="following_count">正在关注（%1$d）</string>
     <string name="from_feed">这条时间线里的人</string>
     <string name="guest_card">公开阅读 — 无需登录</string>
     <string name="guest_card_body">关注 @用户名即可阅读其公开帖子。Meta 看不到你的任何账号。</string>
@@ -131,11 +133,13 @@
     <string name="author">作者</string>
     <string name="search_people">用户</string>
     <string name="search_topics">话题</string>
+    <string name="search_topics_count">话题（%1$d）</string>
     <string name="people_in_results">这些结果里的人</string>
     <string name="topics_in_results">这些结果里的话题</string>
     <string name="topic_posts">归入此话题的帖子</string>
     <string name="profile_note_add">添加私人备注</string>
     <string name="profile_note_title">私人备注</string>
+    <string name="profile_note_value">私人备注：%1$s</string>
     <string name="profile_note_hint">仅保存在本机 — 永不同步</string>
     <string name="profile_note_save">保存备注</string>
     <string name="profile_guest_end">Threads 只向访客显示账号最新的帖子</string>
@@ -215,6 +219,7 @@
     <string name="edited">已编辑</string>
     <string name="continue_thread">继续查看此串文</string>
     <string name="music">音乐</string>
+    <string name="music_value">音乐：%1$s</string>
     <string name="replies_limited_followed">仅作者关注的账号可以回复</string>
     <string name="replies_limited_followers">仅作者的粉丝可以回复</string>
     <string name="replies_limited_mentioned">仅帖子中提及的账号可以回复</string>
@@ -228,6 +233,7 @@
     <string name="translating">正在翻译…</string>
     <string name="translation_failed">Threads 无法翻译此帖子</string>
     <string name="attached_text">附加文字</string>
+    <string name="attached_text_value">附加文字：%1$s</string>
     <string name="views">浏览量</string>
     <string name="ghost_post">幽灵帖子</string>
     <plurals name="ghost_post_hours">

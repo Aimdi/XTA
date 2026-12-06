@@ -12,6 +12,7 @@
     <string name="settings">الإعدادات</string>
     <string name="saved">المحفوظ</string>
     <string name="pinned_post">المنشور المثبت</string>
+    <string name="pinned_post_problem">المنشور المثبت: %1$s</string>
     <string name="handle_hint">المعرّف أو DID، بدون @</string>
     <string name="invalid_handle">هذا ليس معرّف Bluesky صالحًا</string>
     <string name="cancel">الغاء</string>
@@ -136,6 +137,7 @@
         <item quantity="other">تم الانتهاء بـ%1$d مستخدم</item>
     </plurals>
     <string name="unable_to_import">غير قادر على الاستيراد</string>
+    <string name="unable_to_import_reason">غير قادر على الاستيراد: %1$s</string>
     <string name="settings_intro">القراءة تعمل بلا إعداد — AppView العام مُعبَّأ مسبقًا. غيّره فقط إن كنت تشغّل خادمك. لا يلزم تسجيل دخول إلى Bluesky.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">مثلًا https://public.api.bsky.app</string>

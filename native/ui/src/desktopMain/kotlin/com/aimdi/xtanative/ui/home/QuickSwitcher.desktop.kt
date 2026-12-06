@@ -116,6 +116,7 @@ import com.aimdi.xtanative.ui.generated.resources.palette_state_off
 import com.aimdi.xtanative.ui.generated.resources.palette_state_on
 import com.aimdi.xtanative.ui.generated.resources.palette_theme_set
 import com.aimdi.xtanative.ui.generated.resources.palette_toggle_state
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_count
 import com.aimdi.xtanative.ui.generated.resources.settings
 import com.aimdi.xtanative.ui.generated.resources.settings_design_high_contrast
 import com.aimdi.xtanative.ui.generated.resources.settings_dim
@@ -702,7 +703,7 @@ internal fun syncFailureDetail(failed: SmartSyncResult.Failed): String? {
 private suspend fun syncFailureReason(failed: SmartSyncResult.Failed): String {
     val text = getString(syncFailureResource(failed))
     val detail = syncFailureDetail(failed)
-    return if (detail == null) text else "$text ($detail)"
+    return if (detail == null) text else getString(Res.string.pattern_label_count, text, detail)
 }
 
 private fun setTheme(graph: AppGraph, scope: CoroutineScope, background: ThemeBackground) {

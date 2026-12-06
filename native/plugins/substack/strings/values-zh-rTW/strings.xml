@@ -145,6 +145,7 @@
     <string name="unknown">未知</string>
     <string name="unlike">取消喜歡</string>
     <string name="favorites">喜歡</string>
+    <string name="favorites_count">喜歡：%1$d</string>
     <string name="unpin">取消置頂</string>
     <string name="unsave">取消儲存</string>
     <string name="videos">影片</string>

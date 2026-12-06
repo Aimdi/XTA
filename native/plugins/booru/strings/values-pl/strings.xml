@@ -169,6 +169,7 @@
         <item quantity="many">%1$d wpisów</item>
         <item quantity="other">%1$d wpisu</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">pokaż działania tagu</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Sortuj tagi</string>

@@ -20,6 +20,7 @@
     <string name="cancel">Batal</string>
     <string name="clear">Hapus pencarian</string>
     <string name="delete">Hapus</string>
+    <string name="delete_search">Hapus %1$s</string>
     <string name="direct_bearer">Token Bearer (opsional)</string>
     <string name="direct_bearer_hint">IGT:2:… dari sesi aplikasi Instagram/Threads</string>
     <string name="direct_clear">Hapus sesi</string>
@@ -44,6 +45,7 @@
     <string name="follow">Ikuti</string>
     <string name="followers">Pengikut</string>
     <string name="following">Mengikuti</string>
+    <string name="following_count">Mengikuti (%1$d)</string>
     <string name="from_feed">Orang di umpan ini</string>
     <string name="guest_card">Bacaan publik — tanpa masuk</string>
     <string name="guest_card_body">Ikuti @handle untuk membaca pos publik mereka. Meta tidak melihat akun Anda.</string>
@@ -131,11 +133,13 @@
     <string name="author">Penulis</string>
     <string name="search_people">Orang</string>
     <string name="search_topics">Topik</string>
+    <string name="search_topics_count">Topik (%1$d)</string>
     <string name="people_in_results">Orang di hasil ini</string>
     <string name="topics_in_results">Topik di hasil ini</string>
     <string name="topic_posts">Postingan dalam topik ini</string>
     <string name="profile_note_add">Tambah catatan pribadi</string>
     <string name="profile_note_title">Catatan pribadi</string>
+    <string name="profile_note_value">Catatan pribadi: %1$s</string>
     <string name="profile_note_hint">Hanya di perangkat ini — tidak pernah disinkronkan</string>
     <string name="profile_note_save">Simpan catatan</string>
     <string name="profile_guest_end">Threads hanya menampilkan postingan terbaru sebuah akun kepada tamu</string>
@@ -215,6 +219,7 @@
     <string name="edited">Diedit</string>
     <string name="continue_thread">Lanjutkan utas ini</string>
     <string name="music">Musik</string>
+    <string name="music_value">Musik: %1$s</string>
     <string name="replies_limited_followed">Hanya akun yang diikuti penulis yang dapat membalas</string>
     <string name="replies_limited_followers">Hanya pengikut penulis yang dapat membalas</string>
     <string name="replies_limited_mentioned">Hanya akun yang disebut dalam postingan yang dapat membalas</string>
@@ -228,6 +233,7 @@
     <string name="translating">Menerjemahkan…</string>
     <string name="translation_failed">Threads tidak dapat menerjemahkan postingan ini</string>
     <string name="attached_text">Teks terlampir</string>
+    <string name="attached_text_value">Teks terlampir: %1$s</string>
     <string name="views">Tayangan</string>
     <string name="ghost_post">Postingan hantu</string>
     <plurals name="ghost_post_hours">

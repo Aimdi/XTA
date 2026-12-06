@@ -167,6 +167,7 @@
         <item quantity="many">%1$d de publicações</item>
         <item quantity="other">%1$d publicações</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">mostrar ações da tag</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Ordenar tags</string>

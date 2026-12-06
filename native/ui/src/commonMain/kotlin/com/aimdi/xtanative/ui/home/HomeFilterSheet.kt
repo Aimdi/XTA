@@ -72,6 +72,7 @@ import com.aimdi.xtanative.ui.generated.resources.home_filter_reset
 import com.aimdi.xtanative.ui.generated.resources.home_group_members
 import com.aimdi.xtanative.ui.generated.resources.home_groups
 import com.aimdi.xtanative.ui.generated.resources.home_no_results
+import com.aimdi.xtanative.ui.generated.resources.pattern_sentences
 import com.aimdi.xtanative.ui.generated.resources.search
 import com.aimdi.xtanative.ui.generated.resources.signin_add_account
 import com.aimdi.xtanative.ui.settings.isDesktop
@@ -120,8 +121,11 @@ internal fun HomeFilterSheet(ui: HomeUi, onApply: (HomeFilterDraft) -> Unit, onD
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
             )
             Text(
-                stringResource(if (groupsShown) Res.string.home_filter_groups_explained else Res.string.home_filter_accounts_explained) +
-                    " " + stringResource(if (isDesktop) Res.string.home_filter_only_hint_desktop else Res.string.home_filter_only_hint),
+                stringResource(
+                    Res.string.pattern_sentences,
+                    stringResource(if (groupsShown) Res.string.home_filter_groups_explained else Res.string.home_filter_accounts_explained),
+                    stringResource(if (isDesktop) Res.string.home_filter_only_hint_desktop else Res.string.home_filter_only_hint),
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp),

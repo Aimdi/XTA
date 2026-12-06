@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">按一下前遮蓋 NSFW 媒體</string>
     <string name="nsfw_show">一律顯示</string>
     <string name="nsfw_show_description">不遮蓋地顯示 NSFW 媒體</string>
-    <string name="online_now">目前在線</string>
+    <string name="online_count">目前在線 %1$s 人</string>
     <string name="saved_empty">尚無已儲存的 Reddit 貼文</string>
     <string name="search_hint">搜尋 Reddit</string>
     <string name="search_subreddits">子版塊</string>

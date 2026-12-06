@@ -12,6 +12,7 @@
     <string name="settings">Cài đặt</string>
     <string name="saved">Đã lưu</string>
     <string name="pinned_post">Bài viết đã được ghim</string>
+    <string name="pinned_post_problem">Bài viết đã được ghim: %1$s</string>
     <string name="handle_hint">Handle hoặc DID, không có @</string>
     <string name="invalid_handle">Đó không phải handle Bluesky</string>
     <string name="cancel">Hủy</string>
@@ -126,6 +127,7 @@
         <item quantity="other">Thành công với %1$d người dùng</item>
     </plurals>
     <string name="unable_to_import">Không thể nhập</string>
+    <string name="unable_to_import_reason">Không thể nhập: %1$s</string>
     <string name="settings_intro">Đọc được ngay không cần cấu hình — AppView công khai đã điền sẵn. Chỉ đổi khi bạn tự chạy. Không cần đăng nhập Bluesky.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Ví dụ https://public.api.bsky.app</string>

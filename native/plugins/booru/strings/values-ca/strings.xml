@@ -167,6 +167,7 @@
         <item quantity="many">%1$d de publicacions</item>
         <item quantity="other">%1$d publicacions</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">mostra les accions de l\'etiqueta</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Ordena les etiquetes</string>

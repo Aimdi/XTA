@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Couvre les médias NSFW jusqu\'à ce que vous cliquiez dessus</string>
     <string name="nsfw_show">Toujours afficher</string>
     <string name="nsfw_show_description">Affiche les médias NSFW sans cache</string>
-    <string name="online_now">en ligne</string>
+    <string name="online_count">%1$s en ligne</string>
     <string name="saved_empty">Aucune publication Reddit enregistrée pour le moment</string>
     <string name="search_hint">Rechercher sur Reddit</string>
     <string name="search_subreddits">Subreddits</string>

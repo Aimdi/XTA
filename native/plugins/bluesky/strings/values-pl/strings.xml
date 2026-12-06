@@ -12,6 +12,7 @@
     <string name="settings">Ustawienia</string>
     <string name="saved">Zapisane</string>
     <string name="pinned_post">Przypięty wpis</string>
+    <string name="pinned_post_problem">Przypięty wpis: %1$s</string>
     <string name="handle_hint">Handle lub DID, bez @</string>
     <string name="invalid_handle">To nie jest handle Bluesky</string>
     <string name="cancel">Anuluj</string>
@@ -132,6 +133,7 @@
         <item quantity="other">Ukończono z %1$d użytkownika</item>
     </plurals>
     <string name="unable_to_import">Nie można zaimportować</string>
+    <string name="unable_to_import_reason">Nie można zaimportować: %1$s</string>
     <string name="settings_intro">Czytanie działa bez konfiguracji — publiczny AppView jest już wpisany. Zmień tylko przy własnym. Logowanie do Bluesky nie jest potrzebne.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Na przykład https://public.api.bsky.app</string>

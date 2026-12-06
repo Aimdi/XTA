@@ -22,6 +22,7 @@
     <string name="cancel">Annuler</string>
     <string name="clear">Effacer la recherche</string>
     <string name="delete">Supprimer</string>
+    <string name="delete_search">Supprimer %1$s</string>
     <string name="direct_bearer">Jeton Bearer (facultatif)</string>
     <string name="direct_bearer_hint">IGT:2:… issu de la session de l’app Instagram/Threads</string>
     <string name="direct_clear">Effacer la session</string>
@@ -46,6 +47,7 @@
     <string name="follow">Suivre</string>
     <string name="followers">Abonnés</string>
     <string name="following">Abonnements</string>
+    <string name="following_count">Abonnements (%1$d)</string>
     <string name="from_feed">Personnes dans ce fil</string>
     <string name="guest_card">Lecture publique — sans connexion</string>
     <string name="guest_card_body">Suivez des @identifiants pour lire leurs publications publiques. Meta ne voit aucun compte à vous.</string>
@@ -138,11 +140,13 @@
     <string name="author">Auteur</string>
     <string name="search_people">Personnes</string>
     <string name="search_topics">Sujets</string>
+    <string name="search_topics_count">Sujets (%1$d)</string>
     <string name="people_in_results">Personnes dans ces résultats</string>
     <string name="topics_in_results">Sujets dans ces résultats</string>
     <string name="topic_posts">Publications classées sous ce sujet</string>
     <string name="profile_note_add">Ajouter une note privée</string>
     <string name="profile_note_title">Note privée</string>
+    <string name="profile_note_value">Note privée : %1$s</string>
     <string name="profile_note_hint">Uniquement sur cet appareil — jamais synchronisée</string>
     <string name="profile_note_save">Enregistrer la note</string>
     <string name="profile_guest_end">Threads ne montre à un invité que les publications les plus récentes d’un compte</string>
@@ -224,6 +228,7 @@
     <string name="edited">Modifié</string>
     <string name="continue_thread">Continuer ce fil</string>
     <string name="music">Musique</string>
+    <string name="music_value">Musique : %1$s</string>
     <string name="replies_limited_followed">Seuls les comptes suivis par l\'auteur peuvent répondre</string>
     <string name="replies_limited_followers">Seuls les abonnés de l\'auteur peuvent répondre</string>
     <string name="replies_limited_mentioned">Seuls les comptes mentionnés dans la publication peuvent répondre</string>
@@ -237,6 +242,7 @@
     <string name="translating">Traduction…</string>
     <string name="translation_failed">Threads n’a pas pu traduire cette publication</string>
     <string name="attached_text">Texte joint</string>
+    <string name="attached_text_value">Texte joint : %1$s</string>
     <string name="views">Vues</string>
     <string name="ghost_post">Publication fantôme</string>
     <plurals name="ghost_post_hours">

@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Cubre los medios NSFW hasta que hagas clic en ellos</string>
     <string name="nsfw_show">Mostrar siempre</string>
     <string name="nsfw_show_description">Muestra los medios NSFW sin cubierta</string>
-    <string name="online_now">en línea ahora</string>
+    <string name="online_count">%1$s en línea ahora</string>
     <string name="saved_empty">Aún no hay publicaciones de Reddit guardadas</string>
     <string name="search_hint">Buscar en Reddit</string>
     <string name="search_subreddits">Subreddits</string>

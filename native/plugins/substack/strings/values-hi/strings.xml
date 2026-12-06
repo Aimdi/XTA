@@ -148,6 +148,7 @@
     <string name="unknown">अज्ञात</string>
     <string name="unlike">नापसंद</string>
     <string name="favorites">पसंद</string>
+    <string name="favorites_count">पसंद: %1$d</string>
     <string name="unpin">अनपिन करें</string>
     <string name="unsave">सहेजी गई से हटाएँ</string>
     <string name="videos">वीडियो</string>

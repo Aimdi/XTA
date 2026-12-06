@@ -88,6 +88,7 @@
     <string name="reader_voice_engine_delete_description">Elŝutitaj voĉoj ne povos laŭtlegi ĝis vi reelŝutos ĝin.</string>
     <string name="reader_voice_engine_note">La voĉa motoro elŝutiĝas kun via unua voĉo, el la eldonoj de XTA en GitHub.</string>
     <string name="reader_media">Plurmedio</string>
+    <string name="reader_media_numbered">Plurmedio %1$d/%2$d</string>
     <string name="reader_media_unknown">Nekonata</string>
     <string name="reader_media_previous">Antaŭa paĝo</string>
     <string name="reader_media_next">Sekva paĝo</string>

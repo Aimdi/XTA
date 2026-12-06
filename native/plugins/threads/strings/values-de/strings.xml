@@ -21,6 +21,7 @@
     <string name="cancel">Abbrechen</string>
     <string name="clear">Suche löschen</string>
     <string name="delete">Löschen</string>
+    <string name="delete_search">%1$s löschen</string>
     <string name="direct_bearer">Bearer-Token (optional)</string>
     <string name="direct_bearer_hint">IGT:2:… aus der Instagram/Threads-App-Sitzung</string>
     <string name="direct_clear">Sitzung löschen</string>
@@ -45,6 +46,7 @@
     <string name="follow">Folgen</string>
     <string name="followers">Follower</string>
     <string name="following">Folgt</string>
+    <string name="following_count">Folgt (%1$d)</string>
     <string name="from_feed">Leute in diesem Feed</string>
     <string name="guest_card">Öffentliches Lesen — ohne Anmeldung</string>
     <string name="guest_card_body">Folgen Sie @Handles, um öffentliche Beiträge zu lesen. Meta sieht kein Konto von Ihnen.</string>
@@ -135,11 +137,13 @@
     <string name="author">Autor</string>
     <string name="search_people">Personen</string>
     <string name="search_topics">Themen</string>
+    <string name="search_topics_count">Themen (%1$d)</string>
     <string name="people_in_results">Personen in diesen Ergebnissen</string>
     <string name="topics_in_results">Themen in diesen Ergebnissen</string>
     <string name="topic_posts">Beiträge unter diesem Thema</string>
     <string name="profile_note_add">Private Notiz hinzufügen</string>
     <string name="profile_note_title">Private Notiz</string>
+    <string name="profile_note_value">Private Notiz: %1$s</string>
     <string name="profile_note_hint">Nur auf diesem Gerät — wird nie synchronisiert</string>
     <string name="profile_note_save">Notiz speichern</string>
     <string name="profile_guest_end">Threads zeigt Gästen nur die neuesten Beiträge eines Kontos</string>
@@ -220,6 +224,7 @@
     <string name="edited">Bearbeitet</string>
     <string name="continue_thread">Diesen Thread fortsetzen</string>
     <string name="music">Musik</string>
+    <string name="music_value">Musik: %1$s</string>
     <string name="replies_limited_followed">Nur Konten, denen der Autor folgt, können antworten</string>
     <string name="replies_limited_followers">Nur Follower des Autors können antworten</string>
     <string name="replies_limited_mentioned">Nur im Beitrag erwähnte Konten können antworten</string>
@@ -233,6 +238,7 @@
     <string name="translating">Wird übersetzt…</string>
     <string name="translation_failed">Threads konnte diesen Beitrag nicht übersetzen</string>
     <string name="attached_text">Angehängter Text</string>
+    <string name="attached_text_value">Angehängter Text: %1$s</string>
     <string name="views">Aufrufe</string>
     <string name="ghost_post">Ghost-Beitrag</string>
     <plurals name="ghost_post_hours">

@@ -20,6 +20,7 @@
     <string name="cancel">Hủy</string>
     <string name="clear">Xóa tìm kiếm</string>
     <string name="delete">Xóa</string>
+    <string name="delete_search">Xóa %1$s</string>
     <string name="direct_bearer">Bearer token (tuỳ chọn)</string>
     <string name="direct_bearer_hint">IGT:2:… từ phiên ứng dụng Instagram/Threads</string>
     <string name="direct_clear">Xoá phiên</string>
@@ -44,6 +45,7 @@
     <string name="follow">Theo dõi</string>
     <string name="followers">Người theo dõi</string>
     <string name="following">Đang theo dõi</string>
+    <string name="following_count">Đang theo dõi (%1$d)</string>
     <string name="from_feed">Người trong bảng tin này</string>
     <string name="guest_card">Đọc công khai — không đăng nhập</string>
     <string name="guest_card_body">Theo dõi @handle để đọc bài công khai. Meta không thấy tài khoản nào của bạn.</string>
@@ -131,11 +133,13 @@
     <string name="author">Tác giả</string>
     <string name="search_people">Mọi người</string>
     <string name="search_topics">Chủ đề</string>
+    <string name="search_topics_count">Chủ đề (%1$d)</string>
     <string name="people_in_results">Người trong các kết quả này</string>
     <string name="topics_in_results">Chủ đề trong các kết quả này</string>
     <string name="topic_posts">Bài đăng thuộc chủ đề này</string>
     <string name="profile_note_add">Thêm ghi chú riêng tư</string>
     <string name="profile_note_title">Ghi chú riêng tư</string>
+    <string name="profile_note_value">Ghi chú riêng tư: %1$s</string>
     <string name="profile_note_hint">Chỉ trên thiết bị này — không bao giờ đồng bộ</string>
     <string name="profile_note_save">Lưu ghi chú</string>
     <string name="profile_guest_end">Threads chỉ cho khách xem các bài đăng mới nhất của một tài khoản</string>
@@ -215,6 +219,7 @@
     <string name="edited">Đã chỉnh sửa</string>
     <string name="continue_thread">Tiếp tục chủ đề này</string>
     <string name="music">Âm nhạc</string>
+    <string name="music_value">Âm nhạc: %1$s</string>
     <string name="replies_limited_followed">Chỉ những tài khoản tác giả theo dõi mới có thể trả lời</string>
     <string name="replies_limited_followers">Chỉ người theo dõi tác giả mới có thể trả lời</string>
     <string name="replies_limited_mentioned">Chỉ những tài khoản được nhắc đến trong bài đăng mới có thể trả lời</string>
@@ -228,6 +233,7 @@
     <string name="translating">Đang dịch…</string>
     <string name="translation_failed">Threads không dịch được bài viết này</string>
     <string name="attached_text">Văn bản đính kèm</string>
+    <string name="attached_text_value">Văn bản đính kèm: %1$s</string>
     <string name="views">Lượt xem</string>
     <string name="ghost_post">Bài viết tự biến mất</string>
     <plurals name="ghost_post_hours">

@@ -163,6 +163,7 @@
     <plurals name="tag_count">
         <item quantity="other">게시물 %1$d개</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">태그 작업 보기</string>
     <string name="tag_meta">메타</string>
     <string name="tag_sort">태그 정렬</string>

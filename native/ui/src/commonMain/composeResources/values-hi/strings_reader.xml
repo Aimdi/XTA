@@ -88,6 +88,7 @@
     <string name="reader_voice_engine_delete_description">जब तक आप इसे फिर से डाउनलोड नहीं करते, डाउनलोड की गई आवाज़ें पढ़कर नहीं सुना पाएँगी।</string>
     <string name="reader_voice_engine_note">वॉइस इंजन आपकी पहली आवाज़ के साथ GitHub पर XTA के रिलीज़ से डाउनलोड होता है।</string>
     <string name="reader_media">मीडिया</string>
+    <string name="reader_media_numbered">मीडिया %1$d/%2$d</string>
     <string name="reader_media_unknown">अज्ञात</string>
     <string name="reader_media_previous">पिछला पेज</string>
     <string name="reader_media_next">अगला पेज</string>

@@ -90,6 +90,7 @@
     <string name="reader_voice_engine_delete_description">Завантажені голоси не зможуть читати вголос, доки ви не завантажите його знову.</string>
     <string name="reader_voice_engine_note">Голосовий рушій завантажується разом із першим голосом з релізів XTA на GitHub.</string>
     <string name="reader_media">Медіа</string>
+    <string name="reader_media_numbered">Медіа %1$d/%2$d</string>
     <string name="reader_media_unknown">Невідомо</string>
     <string name="reader_media_previous">Попередня сторінка</string>
     <string name="reader_media_next">Наступна сторінка</string>

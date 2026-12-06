@@ -224,6 +224,7 @@
     </plurals>
 
     <string name="groups_discover">Descobreix</string>
+    <string name="groups_discover_title">Descobreix · %1$s</string>
     <string name="groups_media">Mèdia</string>
     <string name="groups_media_empty">No s'han trobat publicacions amb multimèdia dels últims 7 dies!</string>
     <string name="groups_discovery_scan_more">Explora’n més</string>
@@ -256,9 +257,9 @@
     <string name="groups_discovery_mentioned_by">Mencionat per %1$s</string>
     <string name="groups_discovery_suggested_for">%1$s ho suggereix per a %2$s</string>
     <string name="groups_discovery_related_to">Semblant a les obres de %1$s</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="one">i 1 més</item>
-        <item quantity="other">i %1$d més</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="one">%2$s i 1 més</item>
+        <item quantity="other">%2$s i %1$d més</item>
     </plurals>
     <string name="groups_changes_saved">Canvis desats</string>
     <string name="groups_undo_failed">No s’ha pogut desfer. Pot ser que les dades hagin canviat.</string>

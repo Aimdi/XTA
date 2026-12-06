@@ -93,8 +93,8 @@ import com.aimdi.xtanative.ui.generated.resources.reader_close
 import com.aimdi.xtanative.ui.generated.resources.reader_download
 import com.aimdi.xtanative.ui.generated.resources.reader_link_copied
 import com.aimdi.xtanative.ui.generated.resources.reader_link_share
-import com.aimdi.xtanative.ui.generated.resources.reader_media
 import com.aimdi.xtanative.ui.generated.resources.reader_media_next
+import com.aimdi.xtanative.ui.generated.resources.reader_media_numbered
 import com.aimdi.xtanative.ui.generated.resources.reader_media_previous
 import com.aimdi.xtanative.ui.generated.resources.reader_media_unknown
 import com.aimdi.xtanative.ui.generated.resources.reader_share_image
@@ -336,7 +336,6 @@ private const val ALT_LINES = 4
 /** The black bar over the pages: back, "2 / 4" rolling with the page, on the desktop how far the photo is zoomed while it is ([zoom]), and [actions] for the page shown. */
 @Composable
 private fun ViewerBar(pager: PagerState, count: Int, backdrop: Float, onClose: () -> Unit, zoom: () -> Int?, modifier: Modifier = Modifier, actions: @Composable () -> Unit) {
-    val media = stringResource(Res.string.reader_media)
     Row(
         modifier.fillMaxWidth().background(Color.Black.copy(alpha = backdrop)).statusBarsPadding().heightIn(min = 56.dp).padding(end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -345,7 +344,8 @@ private fun ViewerBar(pager: PagerState, count: Int, backdrop: Float, onClose: (
         if (isDesktop) Spacer(Modifier.width(12.dp)) else IconTip(stringResource(Res.string.reader_back)) { IconButton(onClick = onClose) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.reader_back), tint = Color.White) } }
         if (count > 1) {
             val page = pager.currentPage + 1
-            Row(Modifier.padding(start = 8.dp).semantics { contentDescription = "$media $page/$count" }) {
+            val said = stringResource(Res.string.reader_media_numbered, page, count)
+            Row(Modifier.padding(start = 8.dp).semantics { contentDescription = said }) {
                 AnimatedContent(
                     targetState = page,
                     transitionSpec = {

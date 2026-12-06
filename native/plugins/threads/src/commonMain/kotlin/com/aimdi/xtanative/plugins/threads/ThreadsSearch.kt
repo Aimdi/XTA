@@ -330,7 +330,7 @@ private fun rememberRecommended(app: ThreadsApp): List<String> {
 /** A recent search, and (more than XTA's Threads sheet, as its other plugins do) a cross that forgets it. */
 @Composable
 private fun RecentChip(query: String, onClick: () -> Unit, onForget: () -> Unit) {
-    val forget = pluginString(Strings.delete) + " " + query
+    val forget = pluginString(Strings.delete_search, query)
     InputChip(
         selected = false,
         onClick = onClick,

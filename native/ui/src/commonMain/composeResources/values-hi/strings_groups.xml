@@ -220,6 +220,7 @@
     </plurals>
 
     <string name="groups_discover">खोजें</string>
+    <string name="groups_discover_title">खोजें · %1$s</string>
     <string name="groups_media">मीडिया</string>
     <string name="groups_media_empty">पिछले 7 दिनों की मीडिया वाली कोई पोस्ट नहीं मिली!</string>
     <string name="groups_discovery_scan_more">और खोजें</string>
@@ -252,9 +253,9 @@
     <string name="groups_discovery_mentioned_by">%1$s द्वारा उल्लेखित</string>
     <string name="groups_discovery_suggested_for">%1$s इसे %2$s के लिए सुझाता है</string>
     <string name="groups_discovery_related_to">%1$s के कामों जैसा</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="one">और %1$d अन्य</item>
-        <item quantity="other">और %1$d अन्य</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="one">%2$s और %1$d अन्य</item>
+        <item quantity="other">%2$s और %1$d अन्य</item>
     </plurals>
     <string name="groups_changes_saved">बदलाव सहेजे गए</string>
     <string name="groups_undo_failed">पूर्ववत नहीं किया जा सका। डेटा बदल गया हो सकता है।</string>

@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Pixiv 的登入頁面會在瀏覽器中開啟。登入後，瀏覽器會詢問是否開啟 XTA：允許即可在這裡登入。</string>
     <string name="sign_in_expired">此次登入已過期。請重新開啟 Pixiv 登入頁面。</string>
     <string name="sign_in_failed">無法登入 Pixiv</string>
+    <string name="sign_in_failed_reason">無法登入 Pixiv：%1$s</string>
     <string name="sign_in_no_code">其中沒有登入代碼</string>
     <string name="sign_in_open_browser">開啟 Pixiv 登入頁面</string>
     <string name="sign_in_paste_hint">貼上 pixiv://… 網址或代碼</string>

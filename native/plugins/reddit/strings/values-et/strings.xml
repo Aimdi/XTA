@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Kata NSFW-meedia, kuni sellel klõpsad</string>
     <string name="nsfw_show">Näita alati</string>
     <string name="nsfw_show_description">Näita NSFW-meediat ilma katteta</string>
-    <string name="online_now">praegu võrgus</string>
+    <string name="online_count">%1$s praegu võrgus</string>
     <string name="saved_empty">Salvestatud Redditi postitusi veel pole</string>
     <string name="search_hint">Otsi Redditist</string>
     <string name="search_subreddits">Subredditid</string>

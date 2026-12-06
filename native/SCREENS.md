@@ -404,7 +404,9 @@ and style it (`buildAnnotatedString` with `addStyle`, as `PostCard.kt`
 does). A label and its value use the shared shapes in `strings.xml`:
 `pattern_label_value` ("%1$s: %2$s"), `pattern_label_count` ("%1$s (%2$s)")
 and `pattern_label_comma_value` ("%1$s, %2$s"), which French, Chinese,
-Japanese and Arabic punctuate their own way.
+Japanese and Arabic punctuate their own way. Two sentences shown as one
+paragraph use `pattern_sentences` ("%1$s %2$s"), which Chinese and Japanese
+write without the space.
 
 | XTA | Folder |
 |---|---|

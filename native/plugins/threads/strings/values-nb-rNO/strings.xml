@@ -21,6 +21,7 @@
     <string name="cancel">Avbryt</string>
     <string name="clear">Tøm søk</string>
     <string name="delete">Slett</string>
+    <string name="delete_search">Slett %1$s</string>
     <string name="direct_bearer">Bearer-token (valgfritt)</string>
     <string name="direct_bearer_hint">IGT:2:… fra Instagram/Threads-appøkten</string>
     <string name="direct_clear">Tøm økt</string>
@@ -45,6 +46,7 @@
     <string name="follow">Følg</string>
     <string name="followers">Følgere</string>
     <string name="following">Følger</string>
+    <string name="following_count">Følger (%1$d)</string>
     <string name="from_feed">Folk i denne feeden</string>
     <string name="guest_card">Offentlig lesing — uten innlogging</string>
     <string name="guest_card_body">Følg @brukernavn for å lese offentlige innlegg. Meta ser ingen konto av deg.</string>
@@ -135,11 +137,13 @@
     <string name="author">Forfatter</string>
     <string name="search_people">Personer</string>
     <string name="search_topics">Emner</string>
+    <string name="search_topics_count">Emner (%1$d)</string>
     <string name="people_in_results">Folk i disse resultatene</string>
     <string name="topics_in_results">Emner i disse resultatene</string>
     <string name="topic_posts">Innlegg arkivert under dette emnet</string>
     <string name="profile_note_add">Legg til privat notat</string>
     <string name="profile_note_title">Privat notat</string>
+    <string name="profile_note_value">Privat notat: %1$s</string>
     <string name="profile_note_hint">Bare på denne enheten — synkroniseres aldri</string>
     <string name="profile_note_save">Lagre notat</string>
     <string name="profile_guest_end">Threads viser en gjest bare de nyeste innleggene til en konto</string>
@@ -220,6 +224,7 @@
     <string name="edited">Redigert</string>
     <string name="continue_thread">Fortsett denne tråden</string>
     <string name="music">Musikk</string>
+    <string name="music_value">Musikk: %1$s</string>
     <string name="replies_limited_followed">Bare kontoer forfatteren følger, kan svare</string>
     <string name="replies_limited_followers">Bare forfatterens følgere kan svare</string>
     <string name="replies_limited_mentioned">Bare kontoer som nevnes i innlegget, kan svare</string>
@@ -233,6 +238,7 @@
     <string name="translating">Oversetter…</string>
     <string name="translation_failed">Threads kunne ikke oversette dette innlegget</string>
     <string name="attached_text">Vedlagt tekst</string>
+    <string name="attached_text_value">Vedlagt tekst: %1$s</string>
     <string name="views">Visninger</string>
     <string name="ghost_post">Spøkelsesinnlegg</string>
     <plurals name="ghost_post_hours">

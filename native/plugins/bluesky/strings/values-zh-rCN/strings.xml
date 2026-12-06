@@ -12,6 +12,7 @@
     <string name="settings">设置</string>
     <string name="saved">书签</string>
     <string name="pinned_post">置顶帖子</string>
+    <string name="pinned_post_problem">置顶帖子：%1$s</string>
     <string name="handle_hint">句柄或 DID，不含 @</string>
     <string name="invalid_handle">这不是 Bluesky 句柄</string>
     <string name="cancel">取消</string>
@@ -126,6 +127,7 @@
         <item quantity="other">%1$d 个用户已导入完成</item>
     </plurals>
     <string name="unable_to_import">无法导入</string>
+    <string name="unable_to_import_reason">无法导入：%1$s</string>
     <string name="settings_intro">无需配置即可阅读 — 公共 AppView 已填好。只有自建时才改。不需要登录 Bluesky。</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">例如 https://public.api.bsky.app</string>

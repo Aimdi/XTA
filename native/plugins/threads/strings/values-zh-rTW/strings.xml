@@ -20,6 +20,7 @@
     <string name="cancel">取消</string>
     <string name="clear">清除搜尋</string>
     <string name="delete">刪除</string>
+    <string name="delete_search">刪除 %1$s</string>
     <string name="direct_bearer">Bearer 權杖（選用）</string>
     <string name="direct_bearer_hint">來自 Instagram/Threads 應用程式工作階段的 IGT:2:…</string>
     <string name="direct_clear">清除工作階段</string>
@@ -44,6 +45,7 @@
     <string name="follow">追蹤</string>
     <string name="followers">追蹤者</string>
     <string name="following">追蹤中</string>
+    <string name="following_count">追蹤中（%1$d）</string>
     <string name="from_feed">這條時間軸裡的人</string>
     <string name="guest_card">公開閱讀 — 無需登入</string>
     <string name="guest_card_body">追蹤 @使用者名稱即可閱讀其公開貼文。Meta 看不到你的任何帳號。</string>
@@ -131,11 +133,13 @@
     <string name="author">作者</string>
     <string name="search_people">使用者</string>
     <string name="search_topics">話題</string>
+    <string name="search_topics_count">話題（%1$d）</string>
     <string name="people_in_results">這些結果裡的人</string>
     <string name="topics_in_results">這些結果裡的話題</string>
     <string name="topic_posts">歸入此話題的貼文</string>
     <string name="profile_note_add">新增私人備註</string>
     <string name="profile_note_title">私人備註</string>
+    <string name="profile_note_value">私人備註：%1$s</string>
     <string name="profile_note_hint">僅儲存在本機 — 永不同步</string>
     <string name="profile_note_save">儲存備註</string>
     <string name="profile_guest_end">Threads 只向訪客顯示帳號最新的貼文</string>
@@ -215,6 +219,7 @@
     <string name="edited">已編輯</string>
     <string name="continue_thread">繼續查看此串文</string>
     <string name="music">音樂</string>
+    <string name="music_value">音樂：%1$s</string>
     <string name="replies_limited_followed">僅作者追蹤的帳號可以回覆</string>
     <string name="replies_limited_followers">僅作者的粉絲可以回覆</string>
     <string name="replies_limited_mentioned">僅貼文中提及的帳號可以回覆</string>
@@ -228,6 +233,7 @@
     <string name="translating">正在翻譯…</string>
     <string name="translation_failed">Threads 無法翻譯這則貼文</string>
     <string name="attached_text">附加文字</string>
+    <string name="attached_text_value">附加文字：%1$s</string>
     <string name="views">瀏覽次數</string>
     <string name="ghost_post">幽靈貼文</string>
     <plurals name="ghost_post_hours">

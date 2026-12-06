@@ -12,6 +12,7 @@
     <string name="settings">Instellingen</string>
     <string name="saved">Opgeslagen</string>
     <string name="pinned_post">Vastgezet bericht</string>
+    <string name="pinned_post_problem">Vastgezet bericht: %1$s</string>
     <string name="handle_hint">Handle of DID, zonder @</string>
     <string name="invalid_handle">Dat is geen Bluesky-handle</string>
     <string name="cancel">Annuleren</string>
@@ -128,6 +129,7 @@
         <item quantity="other">Klaar met %1$d gebruikers</item>
     </plurals>
     <string name="unable_to_import">Kan niet importeren</string>
+    <string name="unable_to_import_reason">Kan niet importeren: %1$s</string>
     <string name="settings_intro">Lezen werkt zonder instellingen — de openbare AppView staat al ingevuld. Wijzig alleen als je er zelf een hebt. Geen Bluesky-login nodig.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Bijvoorbeeld https://public.api.bsky.app</string>

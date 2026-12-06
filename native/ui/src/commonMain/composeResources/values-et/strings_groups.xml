@@ -220,6 +220,7 @@
     </plurals>
 
     <string name="groups_discover">Avasta</string>
+    <string name="groups_discover_title">Avasta · %1$s</string>
     <string name="groups_media">Meedia</string>
     <string name="groups_media_empty">Viimase 7 päeva andmetest ei leidu ühtegi meediaga postitust!</string>
     <string name="groups_discovery_scan_more">Otsi veel</string>
@@ -252,9 +253,9 @@
     <string name="groups_discovery_mentioned_by">Mainis: %1$s</string>
     <string name="groups_discovery_suggested_for">%1$s soovitab seda kasutajale %2$s</string>
     <string name="groups_discovery_related_to">Sarnane kasutaja %1$s töödega</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="one">ja veel 1</item>
-        <item quantity="other">ja veel %1$d</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="one">%2$s ja veel 1</item>
+        <item quantity="other">%2$s ja veel %1$d</item>
     </plurals>
     <string name="groups_changes_saved">Muudatused salvestatud</string>
     <string name="groups_undo_failed">Tagasivõtmine ebaõnnestus. Andmed võivad olla muutunud.</string>

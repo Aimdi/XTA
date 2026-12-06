@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Закрывать медиа NSFW, пока вы не щёлкнете</string>
     <string name="nsfw_show">Всегда показывать</string>
     <string name="nsfw_show_description">Показывать медиа NSFW без заглушки</string>
-    <string name="online_now">сейчас онлайн</string>
+    <string name="online_count">%1$s сейчас онлайн</string>
     <string name="saved_empty">Сохранённых постов Reddit пока нет</string>
     <string name="search_hint">Поиск в Reddit</string>
     <string name="search_subreddits">Сабреддиты</string>

@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Pixiv-en saio-hasierako orria nabigatzailean irekiko da. Saioa hasi ondoren, nabigatzaileak XTA irekitzeko baimena eskatuko du: eman, eta hemen saioa hasita izango duzu.</string>
     <string name="sign_in_expired">Saio-hasiera hau iraungi da. Ireki berriro Pixiv-en saio-hasierako orria.</string>
     <string name="sign_in_failed">Ezin izan da Pixiven saioa hasi</string>
+    <string name="sign_in_failed_reason">Ezin izan da Pixiven saioa hasi: %1$s</string>
     <string name="sign_in_no_code">Horrek ez du saio-hasierako koderik</string>
     <string name="sign_in_open_browser">Ireki Pixiv-en saio-hasierako orria</string>
     <string name="sign_in_paste_hint">Itsatsi pixiv://… helbidea edo kodea</string>

@@ -148,6 +148,7 @@
     <string name="unknown">Nekonata</string>
     <string name="unlike">Malŝati</string>
     <string name="favorites">Ŝatoj</string>
+    <string name="favorites_count">Ŝatoj: %1$d</string>
     <string name="unpin">Malalpingli</string>
     <string name="unsave">Forigi el konservitaj</string>
     <string name="videos">Videoj</string>

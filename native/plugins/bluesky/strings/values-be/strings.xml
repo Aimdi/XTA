@@ -12,6 +12,7 @@
     <string name="settings">Налады</string>
     <string name="saved">Захаванае</string>
     <string name="pinned_post">Замацаваны допіс</string>
+    <string name="pinned_post_problem">Замацаваны допіс: %1$s</string>
     <string name="handle_hint">Хэндл або DID, без @</string>
     <string name="invalid_handle">Гэта не хэндл Bluesky</string>
     <string name="cancel">Скасаваць</string>
@@ -132,6 +133,7 @@
         <item quantity="other">Гатова, імпартавана %1$d акаўнта</item>
     </plurals>
     <string name="unable_to_import">Не атрымоўваецца імпартаваць</string>
+    <string name="unable_to_import_reason">Не атрымоўваецца імпартаваць: %1$s</string>
     <string name="settings_intro">Чытанне працуе без налады — публічны AppView ужо запоўнены. Змяняйце толькі калі маеце ўласны. Уваход у Bluesky не патрэбны.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Напрыклад https://public.api.bsky.app</string>

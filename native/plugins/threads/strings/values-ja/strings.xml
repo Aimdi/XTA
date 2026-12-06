@@ -20,6 +20,7 @@
     <string name="cancel">キャンセル</string>
     <string name="clear">検索をクリア</string>
     <string name="delete">削除</string>
+    <string name="delete_search">%1$s を削除</string>
     <string name="direct_bearer">Bearer トークン（任意）</string>
     <string name="direct_bearer_hint">Instagram/Threads アプリのセッション由来の IGT:2:…</string>
     <string name="direct_clear">セッションを消去</string>
@@ -44,6 +45,7 @@
     <string name="follow">フォロー</string>
     <string name="followers">フォロワー</string>
     <string name="following">フォロー</string>
+    <string name="following_count">フォロー（%1$d）</string>
     <string name="from_feed">このフィードの人</string>
     <string name="guest_card">公開の閲覧 — ログイン不要</string>
     <string name="guest_card_body">\@ハンドルをフォローして公開投稿を読みます。Meta にあなたのアカウントは見えません。</string>
@@ -131,11 +133,13 @@
     <string name="author">投稿者</string>
     <string name="search_people">ユーザー</string>
     <string name="search_topics">トピック</string>
+    <string name="search_topics_count">トピック（%1$d）</string>
     <string name="people_in_results">この結果のユーザー</string>
     <string name="topics_in_results">この結果のトピック</string>
     <string name="topic_posts">このトピックの投稿</string>
     <string name="profile_note_add">非公開メモを追加</string>
     <string name="profile_note_title">非公開メモ</string>
+    <string name="profile_note_value">非公開メモ：%1$s</string>
     <string name="profile_note_hint">この端末のみ — 同期しません</string>
     <string name="profile_note_save">メモを保存</string>
     <string name="profile_guest_end">Threads はゲストにアカウントの最新の投稿しか表示しません</string>
@@ -215,6 +219,7 @@
     <string name="edited">編集済み</string>
     <string name="continue_thread">このスレッドの続きを見る</string>
     <string name="music">音楽</string>
+    <string name="music_value">音楽：%1$s</string>
     <string name="replies_limited_followed">投稿者がフォローしているアカウントのみ返信できます</string>
     <string name="replies_limited_followers">投稿者のフォロワーのみ返信できます</string>
     <string name="replies_limited_mentioned">投稿でメンションされたアカウントのみ返信できます</string>
@@ -228,6 +233,7 @@
     <string name="translating">翻訳中…</string>
     <string name="translation_failed">Threadsはこの投稿を翻訳できませんでした</string>
     <string name="attached_text">添付テキスト</string>
+    <string name="attached_text_value">添付テキスト：%1$s</string>
     <string name="views">表示回数</string>
     <string name="ghost_post">ゴースト投稿</string>
     <plurals name="ghost_post_hours">

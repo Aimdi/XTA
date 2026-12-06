@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Kovri NSFW-aŭdvidaĵojn ĝis vi alklakas ilin</string>
     <string name="nsfw_show">Ĉiam montri</string>
     <string name="nsfw_show_description">Montri NSFW-aŭdvidaĵojn sen kovrilo</string>
-    <string name="online_now">nun konektitaj</string>
+    <string name="online_count">%1$s nun konektitaj</string>
     <string name="saved_empty">Ankoraŭ neniuj konservitaj Reddit-afiŝoj</string>
     <string name="search_hint">Serĉi en Reddit</string>
     <string name="search_subreddits">Subredditoj</string>

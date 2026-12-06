@@ -415,7 +415,7 @@ private fun AboutContent(app: RedditApp, about: RedditSubredditAbout) {
                 Spacer(Modifier.size(8.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    countText(active.toLong()) + " " + pluginString(Strings.online_now),
+                    pluginString(Strings.online_count, countText(active.toLong())),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

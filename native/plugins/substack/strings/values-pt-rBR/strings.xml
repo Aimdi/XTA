@@ -148,6 +148,7 @@
     <string name="unknown">Desconhecido</string>
     <string name="unlike">Descurtir</string>
     <string name="favorites">Curtidas</string>
+    <string name="favorites_count">Curtidas: %1$d</string>
     <string name="unpin">Desafixar</string>
     <string name="unsave">Remover dos salvos</string>
     <string name="videos">Vídeos</string>

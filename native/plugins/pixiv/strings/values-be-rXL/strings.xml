@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Staronka ŭvachodu Pixiv adkryjecca ŭ braŭzery. Pasla ŭvachodu braŭzer spytaje, ci adkryć XTA: dazvolcie, i vy ŭvojdziecie tut.</string>
     <string name="sign_in_expired">Termin hetaha ŭvachodu skončyŭsia. Adkryjcie staronku ŭvachodu Pixiv jašče raz.</string>
     <string name="sign_in_failed">Nie ŭdałosia ŭvajsci ŭ Pixiv</string>
+    <string name="sign_in_failed_reason">Nie ŭdałosia ŭvajsci ŭ Pixiv: %1$s</string>
     <string name="sign_in_no_code">Tut niama koda ŭvachodu</string>
     <string name="sign_in_open_browser">Adkryć staronku ŭvachodu Pixiv</string>
     <string name="sign_in_paste_hint">Ustaŭcie adras pixiv://… abo kod</string>

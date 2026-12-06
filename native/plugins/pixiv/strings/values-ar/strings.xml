@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">تُفتح صفحة تسجيل الدخول إلى Pixiv في متصفحك. بعد تسجيل الدخول يطلب المتصفح فتح XTA: اسمح بذلك وستكون مسجَّل الدخول هنا.</string>
     <string name="sign_in_expired">انتهت صلاحية تسجيل الدخول هذا. افتح صفحة تسجيل الدخول إلى Pixiv مرة أخرى.</string>
     <string name="sign_in_failed">تعذّر تسجيل الدخول إلى Pixiv</string>
+    <string name="sign_in_failed_reason">تعذّر تسجيل الدخول إلى Pixiv: %1$s</string>
     <string name="sign_in_no_code">لا يحتوي هذا على رمز تسجيل دخول</string>
     <string name="sign_in_open_browser">فتح صفحة تسجيل الدخول إلى Pixiv</string>
     <string name="sign_in_paste_hint">الصق عنوان pixiv://… أو الرمز</string>

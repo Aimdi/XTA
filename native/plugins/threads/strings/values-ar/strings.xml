@@ -25,6 +25,7 @@
     <string name="cancel">الغاء</string>
     <string name="clear">مسح البحث</string>
     <string name="delete">حذف</string>
+    <string name="delete_search">حذف %1$s</string>
     <string name="direct_bearer">رمز Bearer (اختياري)</string>
     <string name="direct_bearer_hint">IGT:2:… من جلسة تطبيق Instagram/Threads</string>
     <string name="direct_clear">مسح الجلسة</string>
@@ -49,6 +50,7 @@
     <string name="follow">متابعة</string>
     <string name="followers">المتابِعون</string>
     <string name="following">المتابَعون</string>
+    <string name="following_count">المتابَعون (%1$d)</string>
     <string name="from_feed">أشخاص في هذا الخط</string>
     <string name="guest_card">قراءة عامة — بلا تسجيل دخول</string>
     <string name="guest_card_body">تابع معرّفات @ لقراءة منشوراتهم العامة. ميتا لا ترى أي حساب لك.</string>
@@ -151,11 +153,13 @@
     <string name="author">الكاتب</string>
     <string name="search_people">أشخاص</string>
     <string name="search_topics">مواضيع</string>
+    <string name="search_topics_count">مواضيع (%1$d)</string>
     <string name="people_in_results">أشخاص في هذه النتائج</string>
     <string name="topics_in_results">مواضيع في هذه النتائج</string>
     <string name="topic_posts">منشورات مصنّفة تحت هذا الموضوع</string>
     <string name="profile_note_add">أضف ملاحظة خاصة</string>
     <string name="profile_note_title">ملاحظة خاصة</string>
+    <string name="profile_note_value">ملاحظة خاصة: %1$s</string>
     <string name="profile_note_hint">على هذا الجهاز فقط — لا تُزامَن أبدًا</string>
     <string name="profile_note_save">احفظ الملاحظة</string>
     <string name="profile_guest_end">لا يعرض Threads للزائر إلا أحدث منشورات الحساب</string>
@@ -240,6 +244,7 @@
     <string name="edited">معدَّل</string>
     <string name="continue_thread">متابعة هذا الخيط</string>
     <string name="music">موسيقى</string>
+    <string name="music_value">موسيقى: %1$s</string>
     <string name="replies_limited_followed">يمكن الرد للحسابات التي يتابعها الكاتب فقط</string>
     <string name="replies_limited_followers">يمكن الرد لمتابعي الكاتب فقط</string>
     <string name="replies_limited_mentioned">يمكن الرد للحسابات المذكورة في المنشور فقط</string>
@@ -253,6 +258,7 @@
     <string name="translating">جارٍ الترجمة…</string>
     <string name="translation_failed">تعذّر على Threads ترجمة هذا المنشور</string>
     <string name="attached_text">نص مرفق</string>
+    <string name="attached_text_value">نص مرفق: %1$s</string>
     <string name="views">المشاهدات</string>
     <string name="ghost_post">منشور شبح</string>
     <plurals name="ghost_post_hours">

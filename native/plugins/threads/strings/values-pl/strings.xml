@@ -23,6 +23,7 @@
     <string name="cancel">Anuluj</string>
     <string name="clear">Wyczyść wyszukiwanie</string>
     <string name="delete">Usuń</string>
+    <string name="delete_search">Usuń %1$s</string>
     <string name="direct_bearer">Token Bearer (opcjonalnie)</string>
     <string name="direct_bearer_hint">IGT:2:… z sesji aplikacji Instagram/Threads</string>
     <string name="direct_clear">Wyczyść sesję</string>
@@ -47,6 +48,7 @@
     <string name="follow">Obserwuj</string>
     <string name="followers">Obserwujący</string>
     <string name="following">Obserwowani</string>
+    <string name="following_count">Obserwowani (%1$d)</string>
     <string name="from_feed">Osoby w tym kanale</string>
     <string name="guest_card">Czytanie publiczne — bez logowania</string>
     <string name="guest_card_body">Obserwuj @handlę, by czytać publiczne posty. Meta nie widzi twojego konta.</string>
@@ -143,11 +145,13 @@
     <string name="author">Autor</string>
     <string name="search_people">Osoby</string>
     <string name="search_topics">Tematy</string>
+    <string name="search_topics_count">Tematy (%1$d)</string>
     <string name="people_in_results">Osoby w tych wynikach</string>
     <string name="topics_in_results">Tematy w tych wynikach</string>
     <string name="topic_posts">Posty przypisane do tego tematu</string>
     <string name="profile_note_add">Dodaj prywatną notatkę</string>
     <string name="profile_note_title">Prywatna notatka</string>
+    <string name="profile_note_value">Prywatna notatka: %1$s</string>
     <string name="profile_note_hint">Tylko na tym urządzeniu — nigdy nie jest synchronizowana</string>
     <string name="profile_note_save">Zapisz notatkę</string>
     <string name="profile_guest_end">Threads pokazuje gościom tylko najnowsze posty konta</string>
@@ -230,6 +234,7 @@
     <string name="edited">Edytowano</string>
     <string name="continue_thread">Kontynuuj ten wątek</string>
     <string name="music">Muzyka</string>
+    <string name="music_value">Muzyka: %1$s</string>
     <string name="replies_limited_followed">Odpowiadać mogą tylko konta obserwowane przez autora</string>
     <string name="replies_limited_followers">Odpowiadać mogą tylko obserwujący autora</string>
     <string name="replies_limited_mentioned">Odpowiadać mogą tylko konta wspomniane we wpisie</string>
@@ -243,6 +248,7 @@
     <string name="translating">Tłumaczenie…</string>
     <string name="translation_failed">Threads nie udało się przetłumaczyć tego wpisu</string>
     <string name="attached_text">Załączony tekst</string>
+    <string name="attached_text_value">Załączony tekst: %1$s</string>
     <string name="views">Wyświetlenia</string>
     <string name="ghost_post">Wpis-widmo</string>
     <plurals name="ghost_post_hours">

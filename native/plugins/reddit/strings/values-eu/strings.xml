@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Estali NSFW multimedia klik egin arte</string>
     <string name="nsfw_show">Erakutsi beti</string>
     <string name="nsfw_show_description">Erakutsi NSFW multimedia estalkirik gabe</string>
-    <string name="online_now">orain linean</string>
+    <string name="online_count">%1$s orain linean</string>
     <string name="saved_empty">Oraindik ez dago gordetako Reddit argitalpenik</string>
     <string name="search_hint">Bilatu Redditen</string>
     <string name="search_subreddits">Subredditak</string>

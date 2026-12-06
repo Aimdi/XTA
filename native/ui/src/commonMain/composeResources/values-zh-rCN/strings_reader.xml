@@ -87,6 +87,7 @@
     <string name="reader_voice_engine_delete_description">在你重新下载之前，已下载的语音无法朗读。</string>
     <string name="reader_voice_engine_note">语音引擎会随你的第一个语音一起，从 GitHub 上 XTA 的发布版本下载。</string>
     <string name="reader_media">媒体</string>
+    <string name="reader_media_numbered">媒体 %1$d/%2$d</string>
     <string name="reader_media_unknown">未知</string>
     <string name="reader_media_previous">上一页</string>
     <string name="reader_media_next">下一页</string>

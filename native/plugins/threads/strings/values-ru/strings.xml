@@ -23,6 +23,7 @@
     <string name="cancel">Отмена</string>
     <string name="clear">Очистить поиск</string>
     <string name="delete">Удалить</string>
+    <string name="delete_search">Удалить %1$s</string>
     <string name="direct_bearer">Bearer-токен (необязательно)</string>
     <string name="direct_bearer_hint">IGT:2:… из сессии приложения Instagram/Threads</string>
     <string name="direct_clear">Очистить сессию</string>
@@ -47,6 +48,7 @@
     <string name="follow">Подписаться</string>
     <string name="followers">Читатели</string>
     <string name="following">Читает</string>
+    <string name="following_count">Читает (%1$d)</string>
     <string name="from_feed">Люди в этой ленте</string>
     <string name="guest_card">Публичное чтение — без входа</string>
     <string name="guest_card_body">Подпишитесь на @ники, чтобы читать публичные посты. Meta не видит ваш аккаунт.</string>
@@ -143,11 +145,13 @@
     <string name="author">Автор</string>
     <string name="search_people">Люди</string>
     <string name="search_topics">Темы</string>
+    <string name="search_topics_count">Темы (%1$d)</string>
     <string name="people_in_results">Люди в этих результатах</string>
     <string name="topics_in_results">Темы в этих результатах</string>
     <string name="topic_posts">Посты с этой темой</string>
     <string name="profile_note_add">Добавить личную заметку</string>
     <string name="profile_note_title">Личная заметка</string>
+    <string name="profile_note_value">Личная заметка: %1$s</string>
     <string name="profile_note_hint">Только на этом устройстве — никогда не синхронизируется</string>
     <string name="profile_note_save">Сохранить заметку</string>
     <string name="profile_guest_end">Threads показывает гостю только самые новые посты аккаунта</string>
@@ -230,6 +234,7 @@
     <string name="edited">Изменено</string>
     <string name="continue_thread">Продолжить эту ветку</string>
     <string name="music">Музыка</string>
+    <string name="music_value">Музыка: %1$s</string>
     <string name="replies_limited_followed">Отвечать могут только те, на кого подписан автор</string>
     <string name="replies_limited_followers">Отвечать могут только подписчики автора</string>
     <string name="replies_limited_mentioned">Отвечать могут только упомянутые в посте</string>
@@ -243,6 +248,7 @@
     <string name="translating">Перевод…</string>
     <string name="translation_failed">Threads не удалось перевести этот пост</string>
     <string name="attached_text">Прикреплённый текст</string>
+    <string name="attached_text_value">Прикреплённый текст: %1$s</string>
     <string name="views">Просмотры</string>
     <string name="ghost_post">Пост-призрак</string>
     <plurals name="ghost_post_hours">

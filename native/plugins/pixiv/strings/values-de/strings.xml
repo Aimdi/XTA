@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Die Anmeldeseite von Pixiv öffnet sich in deinem Browser. Nach der Anmeldung fragt der Browser, ob er XTA öffnen darf: Erlaube es, dann bist du hier angemeldet.</string>
     <string name="sign_in_expired">Diese Anmeldung ist abgelaufen. Öffne die Anmeldeseite von Pixiv erneut.</string>
     <string name="sign_in_failed">Anmeldung bei Pixiv fehlgeschlagen</string>
+    <string name="sign_in_failed_reason">Anmeldung bei Pixiv fehlgeschlagen: %1$s</string>
     <string name="sign_in_no_code">Darin ist kein Anmeldecode</string>
     <string name="sign_in_open_browser">Anmeldeseite von Pixiv öffnen</string>
     <string name="sign_in_paste_hint">pixiv://…-Adresse oder Code einfügen</string>

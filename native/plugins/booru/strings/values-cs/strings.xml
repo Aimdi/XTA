@@ -169,6 +169,7 @@
         <item quantity="many">%1$d příspěvku</item>
         <item quantity="other">%1$d příspěvků</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">zobrazit akce štítku</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Seřadit štítky</string>

@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Pixivi sisselogimisleht avaneb sinu brauseris. Kui oled sisse loginud, küsib brauser luba XTA avamiseks: luba see ja oled siin sisse logitud.</string>
     <string name="sign_in_expired">See sisselogimine on aegunud. Ava Pixivi sisselogimisleht uuesti.</string>
     <string name="sign_in_failed">Pixivisse sisselogimine ebaõnnestus</string>
+    <string name="sign_in_failed_reason">Pixivisse sisselogimine ebaõnnestus: %1$s</string>
     <string name="sign_in_no_code">Selles pole sisselogimiskoodi</string>
     <string name="sign_in_open_browser">Ava Pixivi sisselogimisleht</string>
     <string name="sign_in_paste_hint">Kleebi pixiv://… aadress või kood</string>

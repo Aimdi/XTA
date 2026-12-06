@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Pixiv'in giriş sayfası tarayıcında açılır. Giriş yaptıktan sonra tarayıcı XTA'yı açmak için izin ister: izin ver, burada da giriş yapmış olursun.</string>
     <string name="sign_in_expired">Bu girişin süresi doldu. Pixiv'in giriş sayfasını yeniden aç.</string>
     <string name="sign_in_failed">Pixiv’de oturum açılamadı</string>
+    <string name="sign_in_failed_reason">Pixiv’de oturum açılamadı: %1$s</string>
     <string name="sign_in_no_code">Bunda giriş kodu yok</string>
     <string name="sign_in_open_browser">Pixiv'in giriş sayfasını aç</string>
     <string name="sign_in_paste_hint">pixiv://… adresini veya kodu yapıştır</string>

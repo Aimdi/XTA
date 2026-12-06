@@ -23,6 +23,7 @@
     <string name="cancel">Cancel</string>
     <string name="clear">Clear search</string>
     <string name="delete">Delete</string>
+    <string name="delete_search">Delete %1$s</string>
     <string name="direct_bearer">Bearer token (optional)</string>
     <string name="direct_bearer_hint">IGT:2:… from the Instagram/Threads app session</string>
     <string name="direct_clear">Clear session</string>
@@ -47,6 +48,7 @@
     <string name="follow">Follow</string>
     <string name="followers">Followers</string>
     <string name="following">Following</string>
+    <string name="following_count">Following (%1$d)</string>
     <string name="from_feed">People in this feed</string>
     <string name="guest_card">Public reading — no login</string>
     <string name="guest_card_body">Follow @handles to read their public posts. Meta never sees an account of yours.</string>
@@ -137,11 +139,13 @@
     <string name="author">Author</string>
     <string name="search_people">People</string>
     <string name="search_topics">Topics</string>
+    <string name="search_topics_count">Topics (%1$d)</string>
     <string name="people_in_results">People in these results</string>
     <string name="topics_in_results">Topics in these results</string>
     <string name="topic_posts">Posts filed under this topic</string>
     <string name="profile_note_add">Add private note</string>
     <string name="profile_note_title">Private note</string>
+    <string name="profile_note_value">Private note: %1$s</string>
     <string name="profile_note_hint">Only on this device — never synced</string>
     <string name="profile_note_save">Save note</string>
     <string name="profile_guest_end">Threads shows a guest only an account’s newest posts</string>
@@ -222,6 +226,7 @@
     <string name="edited">Edited</string>
     <string name="continue_thread">Continue this thread</string>
     <string name="music">Music</string>
+    <string name="music_value">Music: %1$s</string>
     <string name="replies_limited_followed">Only accounts the author follows can reply</string>
     <string name="replies_limited_followers">Only the author\'s followers can reply</string>
     <string name="replies_limited_mentioned">Only accounts mentioned in the post can reply</string>
@@ -235,6 +240,7 @@
     <string name="translating">Translating…</string>
     <string name="translation_failed">Threads could not translate this post</string>
     <string name="attached_text">Attached text</string>
+    <string name="attached_text_value">Attached text: %1$s</string>
     <string name="views">Views</string>
     <string name="ghost_post">Ghost post</string>
     <plurals name="ghost_post_hours">

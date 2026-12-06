@@ -154,6 +154,7 @@
     <string name="unknown">Невідомо</string>
     <string name="unlike">Прибрати вподобання</string>
     <string name="favorites">Вподобання</string>
+    <string name="favorites_count">Вподобання: %1$d</string>
     <string name="unpin">Відкріпити</string>
     <string name="unsave">Прибрати зі збережених</string>
     <string name="videos">Відео</string>

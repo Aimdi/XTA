@@ -165,6 +165,7 @@
         <item quantity="one">%1$d bericht</item>
         <item quantity="other">%1$d berichten</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">tagacties tonen</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Tags sorteren</string>

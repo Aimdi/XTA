@@ -220,6 +220,7 @@
     </plurals>
 
     <string name="groups_discover">Keşfet</string>
+    <string name="groups_discover_title">Keşfet · %1$s</string>
     <string name="groups_media">Medya</string>
     <string name="groups_media_empty">Son 7 güne ait medya içeren herhangi bir gönderi bulunamadı!</string>
     <string name="groups_discovery_scan_more">Daha fazla tara</string>
@@ -252,9 +253,9 @@
     <string name="groups_discovery_mentioned_by">%1$s tarafından bahsedildi</string>
     <string name="groups_discovery_suggested_for">%1$s bunu %2$s için öneriyor</string>
     <string name="groups_discovery_related_to">%1$s eserlerine benzer</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="one">ve 1 kişi daha</item>
-        <item quantity="other">ve %1$d kişi daha</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="one">%2$s ve 1 kişi daha</item>
+        <item quantity="other">%2$s ve %1$d kişi daha</item>
     </plurals>
     <string name="groups_changes_saved">Değişiklikler kaydedildi</string>
     <string name="groups_undo_failed">Geri alınamadı. Veriler değişmiş olabilir.</string>

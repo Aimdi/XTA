@@ -88,6 +88,7 @@
     <string name="reader_voice_engine_delete_description">Gedownloade stemmen kunnen pas weer voorlezen als je hem opnieuw downloadt.</string>
     <string name="reader_voice_engine_note">De spraakengine wordt met je eerste stem gedownload, uit de releases van XTA op GitHub.</string>
     <string name="reader_media">Media</string>
+    <string name="reader_media_numbered">Media %1$d/%2$d</string>
     <string name="reader_media_unknown">Onbekend</string>
     <string name="reader_media_previous">Vorige pagina</string>
     <string name="reader_media_next">Volgende pagina</string>

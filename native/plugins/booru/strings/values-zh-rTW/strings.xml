@@ -163,6 +163,7 @@
     <plurals name="tag_count">
         <item quantity="other">%1$d 則貼文</item>
     </plurals>
+    <string name="tag_description">%1$s，%2$s</string>
     <string name="tag_long_press_hint">顯示標籤操作</string>
     <string name="tag_meta">中繼資料</string>
     <string name="tag_sort">排序標籤</string>

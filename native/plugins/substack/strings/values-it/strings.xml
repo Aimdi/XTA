@@ -148,6 +148,7 @@
     <string name="unknown">Sconosciuto</string>
     <string name="unlike">Non mi piace più</string>
     <string name="favorites">Mi piace</string>
+    <string name="favorites_count">Mi piace: %1$d</string>
     <string name="unpin">Non fissare</string>
     <string name="unsave">Rimuovi dai salvati</string>
     <string name="videos">Video</string>

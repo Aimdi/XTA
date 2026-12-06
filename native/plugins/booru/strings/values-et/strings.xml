@@ -165,6 +165,7 @@
         <item quantity="one">%1$d postitus</item>
         <item quantity="other">%1$d postitust</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">näita sildi toiminguid</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Sordi silte</string>

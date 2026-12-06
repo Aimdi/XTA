@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Dekk til NSFW-medier til du klikker på dem</string>
     <string name="nsfw_show">Vis alltid</string>
     <string name="nsfw_show_description">Vis NSFW-medier uten dekke</string>
-    <string name="online_now">pålogget nå</string>
+    <string name="online_count">%1$s pålogget nå</string>
     <string name="saved_empty">Ingen lagrede Reddit-innlegg ennå</string>
     <string name="search_hint">Søk på Reddit</string>
     <string name="search_subreddits">Subreddits</string>

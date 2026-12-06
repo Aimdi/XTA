@@ -22,6 +22,7 @@
     <string name="cancel">Anulare</string>
     <string name="clear">Șterge căutarea</string>
     <string name="delete">Ștergeți</string>
+    <string name="delete_search">Ștergeți %1$s</string>
     <string name="direct_bearer">Token Bearer (opțional)</string>
     <string name="direct_bearer_hint">IGT:2:… din sesiunea aplicației Instagram/Threads</string>
     <string name="direct_clear">Șterge sesiunea</string>
@@ -46,6 +47,7 @@
     <string name="follow">Urmărește</string>
     <string name="followers">Urmăritori</string>
     <string name="following">Urmăriri</string>
+    <string name="following_count">Urmăriri (%1$d)</string>
     <string name="from_feed">Oameni din acest flux</string>
     <string name="guest_card">Citire publică — fără autentificare</string>
     <string name="guest_card_body">Urmărește @handle-uri ca să le citești postările publice. Meta nu vede niciun cont al tău.</string>
@@ -139,11 +141,13 @@
     <string name="author">Autor</string>
     <string name="search_people">Persoane</string>
     <string name="search_topics">Subiecte</string>
+    <string name="search_topics_count">Subiecte (%1$d)</string>
     <string name="people_in_results">Oameni din aceste rezultate</string>
     <string name="topics_in_results">Subiecte din aceste rezultate</string>
     <string name="topic_posts">Postări încadrate la acest subiect</string>
     <string name="profile_note_add">Adăugați o notă privată</string>
     <string name="profile_note_title">Notă privată</string>
+    <string name="profile_note_value">Notă privată: %1$s</string>
     <string name="profile_note_hint">Doar pe acest dispozitiv — nu se sincronizează niciodată</string>
     <string name="profile_note_save">Salvează nota</string>
     <string name="profile_guest_end">Threads îi arată unui vizitator doar cele mai noi postări ale unui cont</string>
@@ -225,6 +229,7 @@
     <string name="edited">Editat</string>
     <string name="continue_thread">Continuă acest fir</string>
     <string name="music">Muzică</string>
+    <string name="music_value">Muzică: %1$s</string>
     <string name="replies_limited_followed">Pot răspunde doar conturile urmărite de autor</string>
     <string name="replies_limited_followers">Pot răspunde doar urmăritorii autorului</string>
     <string name="replies_limited_mentioned">Pot răspunde doar conturile menționate în postare</string>
@@ -238,6 +243,7 @@
     <string name="translating">Se traduce…</string>
     <string name="translation_failed">Threads nu a putut traduce această postare</string>
     <string name="attached_text">Text atașat</string>
+    <string name="attached_text_value">Text atașat: %1$s</string>
     <string name="views">Vizualizări</string>
     <string name="ghost_post">Postare fantomă</string>
     <plurals name="ghost_post_hours">

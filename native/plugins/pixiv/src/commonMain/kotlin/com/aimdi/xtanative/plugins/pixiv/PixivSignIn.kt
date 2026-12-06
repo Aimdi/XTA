@@ -210,7 +210,7 @@ private fun tellOutcome(runtime: PixivRuntime, outcome: PixivCodeOutcome, langua
 /** What the reader is told of a code handed back; nothing while another is being traded. */
 internal fun signInOutcomeText(outcome: PixivCodeOutcome, language: String): String? = when (outcome) {
     is PixivCodeOutcome.SignedIn -> Strings.signed_in.get(language, outcome.user.displayName)
-    is PixivCodeOutcome.Failed -> Strings.sign_in_failed.get(language) + ": " + failureText(PixivFailure.of(outcome.error)).get(language)
+    is PixivCodeOutcome.Failed -> Strings.sign_in_failed_reason.get(language, failureText(PixivFailure.of(outcome.error)).get(language))
     PixivCodeOutcome.NoCode -> Strings.sign_in_no_code.get(language)
     PixivCodeOutcome.Expired -> Strings.sign_in_expired.get(language)
     PixivCodeOutcome.Busy -> null
@@ -223,7 +223,7 @@ private suspend fun signIn(runtime: PixivRuntime, code: String, verifier: String
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
-        Strings.sign_in_failed.get(language) + ": " + failureText(PixivFailure.of(e)).get(language)
+        Strings.sign_in_failed_reason.get(language, failureText(PixivFailure.of(e)).get(language))
     }
     runtime.tell(said)
     runtime.host.back()

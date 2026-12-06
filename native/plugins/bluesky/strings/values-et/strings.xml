@@ -12,6 +12,7 @@
     <string name="settings">Seaded</string>
     <string name="saved">Salvestatud</string>
     <string name="pinned_post">Klammerdatud postitus</string>
+    <string name="pinned_post_problem">Klammerdatud postitus: %1$s</string>
     <string name="handle_hint">Kasutajanimi või DID, ilma @-märgita</string>
     <string name="invalid_handle">See ei ole Bluesky kasutajanimi</string>
     <string name="cancel">Katkesta</string>
@@ -128,6 +129,7 @@
         <item quantity="other">%1$d kasutaja importimine on valmis</item>
     </plurals>
     <string name="unable_to_import">Ei ole võimalik importida</string>
+    <string name="unable_to_import_reason">Ei ole võimalik importida: %1$s</string>
     <string name="settings_intro">Lugemine töötab seadistuseta — avalik AppView on juba täidetud. Muuda ainult oma AppView’i korral. Bluesky sisselogimist pole vaja.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Näiteks https://public.api.bsky.app</string>

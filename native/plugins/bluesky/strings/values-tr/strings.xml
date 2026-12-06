@@ -12,6 +12,7 @@
     <string name="settings">Ayarlar</string>
     <string name="saved">Kaydedilmiş</string>
     <string name="pinned_post">Sabitlenmiş gönderi</string>
+    <string name="pinned_post_problem">Sabitlenmiş gönderi: %1$s</string>
     <string name="handle_hint">Handle veya DID, @ olmadan</string>
     <string name="invalid_handle">Bu bir Bluesky handle’ı değil</string>
     <string name="cancel">İptal et</string>
@@ -128,6 +129,7 @@
         <item quantity="other">%1$d kullanıcı ile tamamlandı</item>
     </plurals>
     <string name="unable_to_import">İçe aktarılamıyor</string>
+    <string name="unable_to_import_reason">İçe aktarılamıyor: %1$s</string>
     <string name="settings_intro">Kurulum olmadan okunur — genel AppView zaten dolu. Yalnızca kendi AppView’iniz varsa değiştirin. Bluesky girişi gerekmez.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Örneğin https://public.api.bsky.app</string>

@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Halaman masuk Pixiv terbuka di browsermu. Setelah masuk, browser akan meminta izin membuka XTA: izinkan, dan kamu akan masuk di sini.</string>
     <string name="sign_in_expired">Proses masuk ini sudah kedaluwarsa. Buka lagi halaman masuk Pixiv.</string>
     <string name="sign_in_failed">Tidak dapat masuk ke Pixiv</string>
+    <string name="sign_in_failed_reason">Tidak dapat masuk ke Pixiv: %1$s</string>
     <string name="sign_in_no_code">Itu tidak berisi kode masuk</string>
     <string name="sign_in_open_browser">Buka halaman masuk Pixiv</string>
     <string name="sign_in_paste_hint">Tempel alamat pixiv://… atau kodenya</string>

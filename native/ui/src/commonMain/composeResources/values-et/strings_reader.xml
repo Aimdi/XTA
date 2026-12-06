@@ -88,6 +88,7 @@
     <string name="reader_voice_engine_delete_description">Allalaaditud hääled ei saa ette lugeda enne, kui laadid selle uuesti alla.</string>
     <string name="reader_voice_engine_note">Häälemootor laaditakse alla koos sinu esimese häälega, XTA väljalasetest GitHubis.</string>
     <string name="reader_media">Meedia</string>
+    <string name="reader_media_numbered">Meedia %1$d/%2$d</string>
     <string name="reader_media_unknown">Teadmata</string>
     <string name="reader_media_previous">Eelmine leht</string>
     <string name="reader_media_next">Järgmine leht</string>

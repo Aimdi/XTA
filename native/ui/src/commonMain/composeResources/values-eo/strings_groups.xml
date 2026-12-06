@@ -220,6 +220,7 @@
     </plurals>
 
     <string name="groups_discover">Malkovri</string>
+    <string name="groups_discover_title">Malkovri · %1$s</string>
     <string name="groups_media">Plurmedio</string>
     <string name="groups_media_empty">Ne eblas trovi iujn ajn afiŝojn kun plurmedioj de la lastaj 7 tagoj!</string>
     <string name="groups_discovery_scan_more">Skani pli</string>
@@ -252,9 +253,9 @@
     <string name="groups_discovery_mentioned_by">Menciita de %1$s</string>
     <string name="groups_discovery_suggested_for">%1$s proponas ĉi tion por %2$s</string>
     <string name="groups_discovery_related_to">Simila al verkoj de %1$s</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="one">kaj 1 plia</item>
-        <item quantity="other">kaj %1$d pliaj</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="one">%2$s kaj 1 plia</item>
+        <item quantity="other">%2$s kaj %1$d pliaj</item>
     </plurals>
     <string name="groups_changes_saved">Ŝanĝoj konservitaj</string>
     <string name="groups_undo_failed">Ne eblis malfari. La datumoj eble ŝanĝiĝis.</string>

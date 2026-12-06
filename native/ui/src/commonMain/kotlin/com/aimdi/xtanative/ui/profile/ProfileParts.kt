@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.ui.common.Avatar
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_value
 import com.aimdi.xtanative.ui.generated.resources.posts_filters
 import com.aimdi.xtanative.ui.generated.resources.posts_followed_by_basis
 import com.aimdi.xtanative.ui.generated.resources.posts_followed_by_many
@@ -156,7 +157,7 @@ internal fun HandleLine(handle: String, note: String, onNote: (() -> Unit)?) {
 private fun RowScope.NoteInline(note: String, onEdit: () -> Unit) {
     val empty = note.isEmpty()
     val color = if (empty) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary
-    val label = if (empty) stringResource(Res.string.posts_profile_note_add) else stringResource(Res.string.posts_profile_note_title) + ": " + note
+    val label = if (empty) stringResource(Res.string.posts_profile_note_add) else stringResource(Res.string.pattern_label_value, stringResource(Res.string.posts_profile_note_title), note)
     Row(
         Modifier
             .weight(1f, fill = false)

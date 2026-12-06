@@ -212,6 +212,7 @@
     </plurals>
 
     <string name="groups_discover">探索</string>
+    <string name="groups_discover_title">探索 · %1$s</string>
     <string name="groups_media">媒體</string>
     <string name="groups_media_empty">找不到最近 7 天內包含媒體的任何貼文！</string>
     <string name="groups_discovery_scan_more">繼續掃描</string>
@@ -242,8 +243,8 @@
     <string name="groups_discovery_mentioned_by">%1$s 提及</string>
     <string name="groups_discovery_suggested_for">%1$s 為 %2$s 推薦</string>
     <string name="groups_discovery_related_to">與 %1$s 的作品相似</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="other">及其他 %1$d 位</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="other">%2$s 及其他 %1$d 位</item>
     </plurals>
     <string name="groups_changes_saved">變更已儲存</string>
     <string name="groups_undo_failed">無法復原。資料可能已變更。</string>

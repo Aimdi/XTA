@@ -54,6 +54,7 @@ import com.aimdi.xtanative.ui.common.mediaShown
 import com.aimdi.xtanative.ui.common.rememberPictureIndication
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.reader_media
+import com.aimdi.xtanative.ui.generated.resources.reader_media_numbered
 import com.aimdi.xtanative.ui.media.GifCorner
 import com.aimdi.xtanative.ui.media.LocalMediaSaver
 import com.aimdi.xtanative.ui.media.MediaFiles
@@ -248,7 +249,7 @@ private fun ShownMedia(media: XMedia, index: Int, count: Int, scale: ContentScal
     // Shown at once unless media waits for a tap: only then is there anything to look up.
     val shown = !loadsManually() || mediaShown(url, revealed) { revealed = true }
     val saver = LocalMediaSaver.current
-    val label = if (count > 1) "$word ${index + 1}/$count" else word
+    val label = if (count > 1) stringResource(Res.string.reader_media_numbered, index + 1, count) else word
     // One stop for a screen reader: the tile, read as its place and its description; ALT stays a button of its own.
     Box(Modifier.fillMaxSize()) {
         if (!shown) {

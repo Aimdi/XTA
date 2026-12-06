@@ -165,6 +165,7 @@
         <item quantity="one">%1$d argitalpen</item>
         <item quantity="other">%1$d argitalpen</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">erakutsi etiketaren ekintzak</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Ordenatu etiketak</string>

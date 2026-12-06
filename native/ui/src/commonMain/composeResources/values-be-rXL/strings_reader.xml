@@ -90,6 +90,7 @@
     <string name="reader_voice_engine_delete_description">Spampavanyja hałasy nie zmohuć čytać uhołas, pakul vy nie spampujecie jaho znoŭ.</string>
     <string name="reader_voice_engine_note">Hałasavy ruchavik spampoŭvajecca razam z pieršym hołasam, z relizaŭ XTA na GitHub.</string>
     <string name="reader_media">Medyja</string>
+    <string name="reader_media_numbered">Medyja %1$d/%2$d</string>
     <string name="reader_media_unknown">Nieviadomy</string>
     <string name="reader_media_previous">Papiaredniaja staronka</string>
     <string name="reader_media_next">Nastupnaja staronka</string>

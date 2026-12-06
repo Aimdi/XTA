@@ -92,6 +92,7 @@
     <string name="reader_voice_engine_delete_description">لن تتمكن الأصوات المحمّلة من القراءة بصوت عالٍ حتى تحمّله مرة أخرى.</string>
     <string name="reader_voice_engine_note">يُحمَّل محرك الأصوات مع أول صوت تحمّله، من إصدارات XTA على GitHub.</string>
     <string name="reader_media">الوسائط</string>
+    <string name="reader_media_numbered">الوسائط %1$d/%2$d</string>
     <string name="reader_media_unknown">غير معروف</string>
     <string name="reader_media_previous">الصفحة السابقة</string>
     <string name="reader_media_next">الصفحة التالية</string>

@@ -21,6 +21,7 @@
     <string name="cancel">Annuleren</string>
     <string name="clear">Zoekopdracht wissen</string>
     <string name="delete">Verwijderen</string>
+    <string name="delete_search">%1$s verwijderen</string>
     <string name="direct_bearer">Bearer-token (optioneel)</string>
     <string name="direct_bearer_hint">IGT:2:… uit de Instagram/Threads-appsessie</string>
     <string name="direct_clear">Sessie wissen</string>
@@ -45,6 +46,7 @@
     <string name="follow">Volgen</string>
     <string name="followers">Volgers</string>
     <string name="following">Volgend</string>
+    <string name="following_count">Volgend (%1$d)</string>
     <string name="from_feed">Mensen in deze feed</string>
     <string name="guest_card">Openbaar lezen — zonder inloggen</string>
     <string name="guest_card_body">Volg @handles om hun openbare posts te lezen. Meta ziet geen account van jou.</string>
@@ -135,11 +137,13 @@
     <string name="author">Auteur</string>
     <string name="search_people">Personen</string>
     <string name="search_topics">Onderwerpen</string>
+    <string name="search_topics_count">Onderwerpen (%1$d)</string>
     <string name="people_in_results">Mensen in deze resultaten</string>
     <string name="topics_in_results">Onderwerpen in deze resultaten</string>
     <string name="topic_posts">Berichten onder dit onderwerp</string>
     <string name="profile_note_add">Privénotitie toevoegen</string>
     <string name="profile_note_title">Privénotitie</string>
+    <string name="profile_note_value">Privénotitie: %1$s</string>
     <string name="profile_note_hint">Alleen op dit apparaat — nooit gesynchroniseerd</string>
     <string name="profile_note_save">Notitie opslaan</string>
     <string name="profile_guest_end">Threads toont een gast alleen de nieuwste berichten van een account</string>
@@ -220,6 +224,7 @@
     <string name="edited">Bewerkt</string>
     <string name="continue_thread">Deze draad voortzetten</string>
     <string name="music">Muziek</string>
+    <string name="music_value">Muziek: %1$s</string>
     <string name="replies_limited_followed">Alleen accounts die de auteur volgt, kunnen reageren</string>
     <string name="replies_limited_followers">Alleen volgers van de auteur kunnen reageren</string>
     <string name="replies_limited_mentioned">Alleen accounts die in het bericht worden genoemd, kunnen reageren</string>
@@ -233,6 +238,7 @@
     <string name="translating">Bezig met vertalen…</string>
     <string name="translation_failed">Threads kon dit bericht niet vertalen</string>
     <string name="attached_text">Bijgevoegde tekst</string>
+    <string name="attached_text_value">Bijgevoegde tekst: %1$s</string>
     <string name="views">Weergaven</string>
     <string name="ghost_post">Spookbericht</string>
     <plurals name="ghost_post_hours">

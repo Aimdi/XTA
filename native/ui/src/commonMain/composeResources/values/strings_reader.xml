@@ -95,6 +95,7 @@
     <string name="reader_voice_engine_note">The voice engine downloads with your first voice, from XTA's releases on GitHub.</string>
 
     <string name="reader_media">Media</string>
+    <string name="reader_media_numbered">Media %1$d/%2$d</string>
     <string name="reader_media_unknown">Unknown</string>
     <string name="reader_media_previous">Previous page</string>
     <string name="reader_media_next">Next page</string>

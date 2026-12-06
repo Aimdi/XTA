@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">클릭할 때까지 NSFW 미디어를 가립니다</string>
     <string name="nsfw_show">항상 보기</string>
     <string name="nsfw_show_description">NSFW 미디어를 가리지 않고 표시합니다</string>
-    <string name="online_now">현재 접속 중</string>
+    <string name="online_count">현재 %1$s명 접속 중</string>
     <string name="saved_empty">저장한 Reddit 게시물이 아직 없습니다</string>
     <string name="search_hint">Reddit 검색</string>
     <string name="search_subreddits">서브레딧</string>

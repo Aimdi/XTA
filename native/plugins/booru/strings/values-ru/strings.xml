@@ -169,6 +169,7 @@
         <item quantity="many">%1$d публикаций</item>
         <item quantity="other">%1$d публикации</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">показать действия с тегом</string>
     <string name="tag_meta">Мета</string>
     <string name="tag_sort">Сортировать теги</string>

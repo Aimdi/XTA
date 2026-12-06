@@ -88,6 +88,7 @@
     <string name="reader_voice_engine_delete_description">As vozes baixadas não poderão ler em voz alta até você baixá-lo de novo.</string>
     <string name="reader_voice_engine_note">O mecanismo de voz é baixado junto com a sua primeira voz, das versões do XTA no GitHub.</string>
     <string name="reader_media">Mídia</string>
+    <string name="reader_media_numbered">Mídia %1$d/%2$d</string>
     <string name="reader_media_unknown">Desconhecido</string>
     <string name="reader_media_previous">Página anterior</string>
     <string name="reader_media_next">Próxima página</string>

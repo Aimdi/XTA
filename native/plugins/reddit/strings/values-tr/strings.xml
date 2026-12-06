@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Tıklayana kadar NSFW medyayı kapat</string>
     <string name="nsfw_show">Her zaman göster</string>
     <string name="nsfw_show_description">NSFW medyayı kapak olmadan göster</string>
-    <string name="online_now">şu an çevrimiçi</string>
+    <string name="online_count">%1$s şu an çevrimiçi</string>
     <string name="saved_empty">Henüz kaydedilmiş Reddit gönderisi yok</string>
     <string name="search_hint">Reddit\'te ara</string>
     <string name="search_subreddits">Subredditler</string>

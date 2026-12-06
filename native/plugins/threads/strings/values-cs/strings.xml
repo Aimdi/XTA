@@ -23,6 +23,7 @@
     <string name="cancel">Zrušit</string>
     <string name="clear">Vymazat hledání</string>
     <string name="delete">Odstranit</string>
+    <string name="delete_search">Odstranit %1$s</string>
     <string name="direct_bearer">Bearer token (volitelné)</string>
     <string name="direct_bearer_hint">IGT:2:… z relace aplikace Instagram/Threads</string>
     <string name="direct_clear">Vymazat relaci</string>
@@ -47,6 +48,7 @@
     <string name="follow">Sledovat</string>
     <string name="followers">Sledující</string>
     <string name="following">Sledování</string>
+    <string name="following_count">Sledování (%1$d)</string>
     <string name="from_feed">Lidé v tomto kanálu</string>
     <string name="guest_card">Veřejné čtení — bez přihlášení</string>
     <string name="guest_card_body">Sledujte @handly a čtěte jejich veřejné příspěvky. Meta váš účet neuvidí.</string>
@@ -143,11 +145,13 @@
     <string name="author">Autor</string>
     <string name="search_people">Lidé</string>
     <string name="search_topics">Témata</string>
+    <string name="search_topics_count">Témata (%1$d)</string>
     <string name="people_in_results">Lidé v těchto výsledcích</string>
     <string name="topics_in_results">Témata v těchto výsledcích</string>
     <string name="topic_posts">Příspěvky zařazené pod toto téma</string>
     <string name="profile_note_add">Přidat soukromou poznámku</string>
     <string name="profile_note_title">Soukromá poznámka</string>
+    <string name="profile_note_value">Soukromá poznámka: %1$s</string>
     <string name="profile_note_hint">Jen v tomto zařízení — nikdy se nesynchronizuje</string>
     <string name="profile_note_save">Uložit poznámku</string>
     <string name="profile_guest_end">Threads ukazuje hostovi jen nejnovější příspěvky účtu</string>
@@ -230,6 +234,7 @@
     <string name="edited">Upraveno</string>
     <string name="continue_thread">Pokračovat ve vlákně</string>
     <string name="music">Hudba</string>
+    <string name="music_value">Hudba: %1$s</string>
     <string name="replies_limited_followed">Odpovídat mohou jen účty, které autor sleduje</string>
     <string name="replies_limited_followers">Odpovídat mohou jen sledující autora</string>
     <string name="replies_limited_mentioned">Odpovídat mohou jen účty zmíněné v příspěvku</string>
@@ -243,6 +248,7 @@
     <string name="translating">Překládání…</string>
     <string name="translation_failed">Threads tento příspěvek nedokázal přeložit</string>
     <string name="attached_text">Přiložený text</string>
+    <string name="attached_text_value">Přiložený text: %1$s</string>
     <string name="views">Zobrazení</string>
     <string name="ghost_post">Příspěvek duch</string>
     <plurals name="ghost_post_hours">

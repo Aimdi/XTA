@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">تغطية وسائط NSFW حتى تنقر عليها</string>
     <string name="nsfw_show">إظهار دائمًا</string>
     <string name="nsfw_show_description">عرض وسائط NSFW دون غطاء</string>
-    <string name="online_now">متصلون الآن</string>
+    <string name="online_count">%1$s متصلون الآن</string>
     <string name="saved_empty">لا توجد منشورات Reddit محفوظة بعد</string>
     <string name="search_hint">ابحث في Reddit</string>
     <string name="search_subreddits">سابريديتس</string>

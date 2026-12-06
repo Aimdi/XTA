@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Pixiv का साइन-इन पेज आपके ब्राउज़र में खुलेगा। साइन इन करने के बाद ब्राउज़र XTA खोलने की अनुमति माँगेगा: अनुमति दें, और आप यहाँ साइन इन हो जाएँगे।</string>
     <string name="sign_in_expired">यह साइन-इन समाप्त हो गया। Pixiv का साइन-इन पेज फिर से खोलें।</string>
     <string name="sign_in_failed">Pixiv में साइन इन नहीं हो सका</string>
+    <string name="sign_in_failed_reason">Pixiv में साइन इन नहीं हो सका: %1$s</string>
     <string name="sign_in_no_code">इसमें कोई साइन-इन कोड नहीं है</string>
     <string name="sign_in_open_browser">Pixiv का साइन-इन पेज खोलें</string>
     <string name="sign_in_paste_hint">pixiv://… पता या कोड चिपकाएँ</string>

@@ -22,6 +22,7 @@
     <string name="cancel">Cancelar</string>
     <string name="clear">Borrar búsqueda</string>
     <string name="delete">Eliminar</string>
+    <string name="delete_search">Eliminar %1$s</string>
     <string name="direct_bearer">Token Bearer (opcional)</string>
     <string name="direct_bearer_hint">IGT:2:… de la sesión de la app Instagram/Threads</string>
     <string name="direct_clear">Borrar sesión</string>
@@ -46,6 +47,7 @@
     <string name="follow">Seguir</string>
     <string name="followers">Seguidores</string>
     <string name="following">Siguiendo</string>
+    <string name="following_count">Siguiendo (%1$d)</string>
     <string name="from_feed">Gente en este feed</string>
     <string name="guest_card">Lectura pública — sin iniciar sesión</string>
     <string name="guest_card_body">Sigue @usuarios para leer sus publicaciones públicas. Meta no ve ninguna cuenta tuya.</string>
@@ -138,11 +140,13 @@
     <string name="author">Autor</string>
     <string name="search_people">Personas</string>
     <string name="search_topics">Temas</string>
+    <string name="search_topics_count">Temas (%1$d)</string>
     <string name="people_in_results">Personas en estos resultados</string>
     <string name="topics_in_results">Temas en estos resultados</string>
     <string name="topic_posts">Publicaciones archivadas en este tema</string>
     <string name="profile_note_add">Añadir nota privada</string>
     <string name="profile_note_title">Nota privada</string>
+    <string name="profile_note_value">Nota privada: %1$s</string>
     <string name="profile_note_hint">Solo en este dispositivo — nunca se sincroniza</string>
     <string name="profile_note_save">Guardar nota</string>
     <string name="profile_guest_end">Threads solo muestra a un invitado las publicaciones más recientes de una cuenta</string>
@@ -224,6 +228,7 @@
     <string name="edited">Editado</string>
     <string name="continue_thread">Continuar este hilo</string>
     <string name="music">Música</string>
+    <string name="music_value">Música: %1$s</string>
     <string name="replies_limited_followed">Solo pueden responder las cuentas que sigue el autor</string>
     <string name="replies_limited_followers">Solo pueden responder los seguidores del autor</string>
     <string name="replies_limited_mentioned">Solo pueden responder las cuentas mencionadas en la publicación</string>
@@ -237,6 +242,7 @@
     <string name="translating">Traduciendo…</string>
     <string name="translation_failed">Threads no pudo traducir esta publicación</string>
     <string name="attached_text">Texto adjunto</string>
+    <string name="attached_text_value">Texto adjunto: %1$s</string>
     <string name="views">Visualizaciones</string>
     <string name="ghost_post">Publicación fantasma</string>
     <plurals name="ghost_post_hours">

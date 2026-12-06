@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">NSFW-Medien abdecken, bis du darauf klickst</string>
     <string name="nsfw_show">Immer anzeigen</string>
     <string name="nsfw_show_description">NSFW-Medien ohne Abdeckung anzeigen</string>
-    <string name="online_now">jetzt online</string>
+    <string name="online_count">%1$s jetzt online</string>
     <string name="saved_empty">Noch keine gespeicherten Reddit-Beiträge</string>
     <string name="search_hint">Reddit durchsuchen</string>
     <string name="search_subreddits">Subreddits</string>

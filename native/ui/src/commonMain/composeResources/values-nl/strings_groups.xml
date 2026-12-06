@@ -220,6 +220,7 @@
     </plurals>
 
     <string name="groups_discover">Ontdekken</string>
+    <string name="groups_discover_title">Ontdekken · %1$s</string>
     <string name="groups_media">Media</string>
     <string name="groups_media_empty">Kon geen berichten met media van de laatste 7 dagen vinden!</string>
     <string name="groups_discovery_scan_more">Meer scannen</string>
@@ -252,9 +253,9 @@
     <string name="groups_discovery_mentioned_by">Genoemd door %1$s</string>
     <string name="groups_discovery_suggested_for">%1$s stelt dit voor bij %2$s</string>
     <string name="groups_discovery_related_to">Lijkt op werk van %1$s</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="one">en 1 andere</item>
-        <item quantity="other">en %1$d anderen</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="one">%2$s en 1 andere</item>
+        <item quantity="other">%2$s en %1$d anderen</item>
     </plurals>
     <string name="groups_changes_saved">Wijzigingen opgeslagen</string>
     <string name="groups_undo_failed">Ongedaan maken mislukt. De gegevens zijn mogelijk gewijzigd.</string>

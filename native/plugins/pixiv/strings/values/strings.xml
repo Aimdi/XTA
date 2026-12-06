@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Pixiv's sign-in page opens in your browser. Once you have signed in, the browser asks to open XTA: allow it, and you are signed in here.</string>
     <string name="sign_in_expired">This sign-in has expired. Open Pixiv's sign-in page again.</string>
     <string name="sign_in_failed">Could not sign in to Pixiv</string>
+    <string name="sign_in_failed_reason">Could not sign in to Pixiv: %1$s</string>
     <string name="sign_in_no_code">That holds no sign-in code</string>
     <string name="sign_in_open_browser">Open Pixiv's sign-in page</string>
     <string name="sign_in_paste_hint">Paste the pixiv://… address or the code</string>

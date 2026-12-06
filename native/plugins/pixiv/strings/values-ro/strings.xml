@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Pagina de conectare Pixiv se deschide în browser. După ce te-ai conectat, browserul cere să deschidă XTA: permite, și vei fi conectat aici.</string>
     <string name="sign_in_expired">Această conectare a expirat. Deschide din nou pagina de conectare Pixiv.</string>
     <string name="sign_in_failed">Nu s-a putut conecta la Pixiv</string>
+    <string name="sign_in_failed_reason">Nu s-a putut conecta la Pixiv: %1$s</string>
     <string name="sign_in_no_code">Nu conține niciun cod de conectare</string>
     <string name="sign_in_open_browser">Deschide pagina de conectare Pixiv</string>
     <string name="sign_in_paste_hint">Lipește adresa pixiv://… sau codul</string>

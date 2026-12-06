@@ -88,6 +88,7 @@
     <string name="reader_voice_engine_delete_description">Les veus descarregades no podran llegir en veu alta fins que el tornis a descarregar.</string>
     <string name="reader_voice_engine_note">El motor de veu es descarrega amb la primera veu, des de les versions de l'XTA a GitHub.</string>
     <string name="reader_media">Mèdia</string>
+    <string name="reader_media_numbered">Mèdia %1$d/%2$d</string>
     <string name="reader_media_unknown">Desconegut</string>
     <string name="reader_media_previous">Pàgina anterior</string>
     <string name="reader_media_next">Pàgina següent</string>

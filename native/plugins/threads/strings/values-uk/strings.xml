@@ -23,6 +23,7 @@
     <string name="cancel">Скасувати</string>
     <string name="clear">Очистити пошук</string>
     <string name="delete">Видалити</string>
+    <string name="delete_search">Видалити %1$s</string>
     <string name="direct_bearer">Bearer-токен (необов’язково)</string>
     <string name="direct_bearer_hint">IGT:2:… із сесії застосунку Instagram/Threads</string>
     <string name="direct_clear">Очистити сесію</string>
@@ -47,6 +48,7 @@
     <string name="follow">Підписатися</string>
     <string name="followers">Підписники</string>
     <string name="following">Слідкує</string>
+    <string name="following_count">Слідкує (%1$d)</string>
     <string name="from_feed">Люди в цій стрічці</string>
     <string name="guest_card">Публічне читання — без входу</string>
     <string name="guest_card_body">Підпишіться на @ніки, щоб читати публічні дописи. Meta не бачить ваш обліковий запис.</string>
@@ -143,11 +145,13 @@
     <string name="author">Автор</string>
     <string name="search_people">Люди</string>
     <string name="search_topics">Теми</string>
+    <string name="search_topics_count">Теми (%1$d)</string>
     <string name="people_in_results">Люди в цих результатах</string>
     <string name="topics_in_results">Теми в цих результатах</string>
     <string name="topic_posts">Дописи з цією темою</string>
     <string name="profile_note_add">Додати особисту нотатку</string>
     <string name="profile_note_title">Особиста нотатка</string>
+    <string name="profile_note_value">Особиста нотатка: %1$s</string>
     <string name="profile_note_hint">Лише на цьому пристрої — ніколи не синхронізується</string>
     <string name="profile_note_save">Зберегти нотатку</string>
     <string name="profile_guest_end">Threads показує гостю лише найновіші дописи акаунта</string>
@@ -230,6 +234,7 @@
     <string name="edited">Змінено</string>
     <string name="continue_thread">Продовжити цю гілку</string>
     <string name="music">Музика</string>
+    <string name="music_value">Музика: %1$s</string>
     <string name="replies_limited_followed">Відповідати можуть лише ті, на кого підписаний автор</string>
     <string name="replies_limited_followers">Відповідати можуть лише підписники автора</string>
     <string name="replies_limited_mentioned">Відповідати можуть лише згадані в дописі</string>
@@ -243,6 +248,7 @@
     <string name="translating">Перекладаємо…</string>
     <string name="translation_failed">Threads не вдалося перекласти цей допис</string>
     <string name="attached_text">Доданий текст</string>
+    <string name="attached_text_value">Доданий текст: %1$s</string>
     <string name="views">Перегляди</string>
     <string name="ghost_post">Допис-привид</string>
     <plurals name="ghost_post_hours">

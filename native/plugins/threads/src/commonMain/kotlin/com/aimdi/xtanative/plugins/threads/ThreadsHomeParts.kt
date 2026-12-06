@@ -160,7 +160,7 @@ private fun FollowingSheet(app: ThreadsApp, onAdd: () -> Unit, onDismiss: () -> 
         val closeSheet = rememberSheetClose()
         LazyColumn(Modifier.navigationBarsPadding().padding(horizontal = 8.dp)) {
             item(key = "title") {
-                val title = if (accounts.isEmpty()) pluginString(Strings.following) else "${pluginString(Strings.following)} (${accounts.size})"
+                val title = if (accounts.isEmpty()) pluginString(Strings.following) else pluginString(Strings.following_count, accounts.size)
                 Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(16.dp).semantics { heading() })
             }
             if (accounts.size >= 6) {
@@ -208,7 +208,7 @@ private fun FollowingSheet(app: ThreadsApp, onAdd: () -> Unit, onDismiss: () -> 
             if (followedTopics.isNotEmpty() && filter.isBlank()) {
                 item(key = "topics-title") {
                     Text(
-                        "${pluginString(Strings.search_topics)} (${followedTopics.size})",
+                        pluginString(Strings.search_topics_count, followedTopics.size),
                         style = MaterialTheme.typography.titleSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp).semantics { heading() },

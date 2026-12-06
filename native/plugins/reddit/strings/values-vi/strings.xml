@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Che phương tiện NSFW cho đến khi bạn nhấp</string>
     <string name="nsfw_show">Luôn hiển thị</string>
     <string name="nsfw_show_description">Hiển thị phương tiện NSFW không che</string>
-    <string name="online_now">đang trực tuyến</string>
+    <string name="online_count">%1$s đang trực tuyến</string>
     <string name="saved_empty">Chưa có bài Reddit đã lưu</string>
     <string name="search_hint">Tìm kiếm trên Reddit</string>
     <string name="search_subreddits">Subreddit</string>

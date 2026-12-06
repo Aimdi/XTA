@@ -99,10 +99,10 @@ import com.aimdi.xtanative.ui.generated.resources.group_discovery_suggested_for
 import com.aimdi.xtanative.ui.generated.resources.groups_add_member_failed
 import com.aimdi.xtanative.ui.generated.resources.groups_ai_fallback
 import com.aimdi.xtanative.ui.generated.resources.groups_discover
+import com.aimdi.xtanative.ui.generated.resources.groups_discover_title
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_add_to_group
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_added
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_ai
-import com.aimdi.xtanative.ui.generated.resources.groups_discovery_and_more
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_coverage
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_description
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_empty
@@ -112,6 +112,7 @@ import com.aimdi.xtanative.ui.generated.resources.groups_discovery_hide
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_less_like
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_mentioned_by
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_more_like
+import com.aimdi.xtanative.ui.generated.resources.groups_discovery_names_and_more
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_open_post
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_other_groups
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_partial
@@ -183,7 +184,7 @@ fun GroupDiscoveryScreen(groupId: String, actions: PostActions, onBack: () -> Un
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { TipText(stringResource(Res.string.groups_discover) + " · " + name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { TipText(stringResource(Res.string.groups_discover_title, name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconTip(stringResource(Res.string.back)) { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
@@ -529,9 +530,10 @@ private fun AddButton(groupName: String, added: Boolean, adding: Boolean, onAdd:
 private fun reasonText(candidate: Candidate, plugins: Map<String, XtaPlugin>): String? {
     val reason = remember(candidate) { DiscoveryReason.of(candidate) } ?: return null
     if (reason.signal == DiscoverySignal.FOLLOWED) return pluralStringResource(Res.plurals.groups_discovery_followed_by, reason.count, reason.count)
-    val names = reason.names.joinToString(", ")
+    val shown = reason.names.joinToString(", ")
+    val names = if (reason.more > 0) pluralStringResource(Res.plurals.groups_discovery_names_and_more, reason.more, reason.more, shown) else shown
     val language = currentLanguage()
-    val text = when (reason.signal) {
+    return when (reason.signal) {
         DiscoverySignal.REPOSTED -> stringResource(Res.string.groups_discovery_reposted_by, names)
         DiscoverySignal.QUOTED -> stringResource(Res.string.groups_discovery_quoted_by, names)
         DiscoverySignal.REPLIED -> stringResource(Res.string.groups_discovery_replied_by, names)
@@ -544,7 +546,6 @@ private fun reasonText(candidate: Candidate, plugins: Map<String, XtaPlugin>): S
         DiscoverySignal.RELATED -> stringResource(Res.string.groups_discovery_related_to, names)
         DiscoverySignal.FOLLOWED -> ""
     }
-    return if (reason.more > 0) text + " " + pluralStringResource(Res.plurals.groups_discovery_and_more, reason.more, reason.more) else text
 }
 
 /** Two lines of what shows the account; a tap shows the post itself. */

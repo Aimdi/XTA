@@ -169,6 +169,7 @@
         <item quantity="many">%1$d дописів</item>
         <item quantity="other">%1$d допису</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">показати дії з тегом</string>
     <string name="tag_meta">Метадані</string>
     <string name="tag_sort">Сортувати теги</string>

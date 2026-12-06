@@ -21,6 +21,7 @@
     <string name="cancel">İptal et</string>
     <string name="clear">Aramayı temizle</string>
     <string name="delete">Sil</string>
+    <string name="delete_search">%1$s aramasını sil</string>
     <string name="direct_bearer">Bearer jetonu (isteğe bağlı)</string>
     <string name="direct_bearer_hint">Instagram/Threads uygulama oturumundan IGT:2:…</string>
     <string name="direct_clear">Oturumu temizle</string>
@@ -45,6 +46,7 @@
     <string name="follow">Takip et</string>
     <string name="followers">Takipçi</string>
     <string name="following">Takip ediyor</string>
+    <string name="following_count">Takip ediyor (%1$d)</string>
     <string name="from_feed">Bu akıştaki kişiler</string>
     <string name="guest_card">Herkese açık okuma — giriş yok</string>
     <string name="guest_card_body">Herkese açık gönderilerini okumak için @kullanıcıları takip edin. Meta sizin bir hesabınızı görmez.</string>
@@ -135,11 +137,13 @@
     <string name="author">Yazar</string>
     <string name="search_people">Kişiler</string>
     <string name="search_topics">Konular</string>
+    <string name="search_topics_count">Konular (%1$d)</string>
     <string name="people_in_results">Bu sonuçlardaki kişiler</string>
     <string name="topics_in_results">Bu sonuçlardaki konular</string>
     <string name="topic_posts">Bu konu altındaki gönderiler</string>
     <string name="profile_note_add">Özel not ekle</string>
     <string name="profile_note_title">Özel not</string>
+    <string name="profile_note_value">Özel not: %1$s</string>
     <string name="profile_note_hint">Yalnızca bu cihazda — asla eşitlenmez</string>
     <string name="profile_note_save">Notu kaydet</string>
     <string name="profile_guest_end">Threads bir misafire bir hesabın yalnızca en yeni gönderilerini gösterir</string>
@@ -220,6 +224,7 @@
     <string name="edited">Düzenlendi</string>
     <string name="continue_thread">Bu konuya devam et</string>
     <string name="music">Müzik</string>
+    <string name="music_value">Müzik: %1$s</string>
     <string name="replies_limited_followed">Yalnızca yazarın takip ettiği hesaplar yanıt verebilir</string>
     <string name="replies_limited_followers">Yalnızca yazarın takipçileri yanıt verebilir</string>
     <string name="replies_limited_mentioned">Yalnızca gönderide bahsedilen hesaplar yanıt verebilir</string>
@@ -233,6 +238,7 @@
     <string name="translating">Çevriliyor…</string>
     <string name="translation_failed">Threads bu gönderiyi çeviremedi</string>
     <string name="attached_text">Ekli metin</string>
+    <string name="attached_text_value">Ekli metin: %1$s</string>
     <string name="views">Görüntülenme</string>
     <string name="ghost_post">Hayalet gönderi</string>
     <plurals name="ghost_post_hours">

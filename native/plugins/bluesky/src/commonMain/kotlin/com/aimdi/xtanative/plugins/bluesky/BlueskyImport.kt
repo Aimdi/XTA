@@ -126,7 +126,7 @@ private fun Progress(state: ImportRun.State) {
                 Text(pluginPlural(Strings.import_finished, state.count, state.count), modifier = Modifier.padding(top = 12.dp))
             }
             is ImportRun.State.Failed -> Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(pluginString(Strings.unable_to_import) + ": " + state.reason, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+                Text(pluginString(Strings.unable_to_import_reason, state.reason), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
             }
         }
     }
