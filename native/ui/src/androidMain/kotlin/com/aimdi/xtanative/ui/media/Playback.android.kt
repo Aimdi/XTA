@@ -78,12 +78,14 @@ internal fun frameworkSessions(context: Context): FrameworkAudioSessions =
  * and while it plays its notification and the lock screen carry the
  * controls, the playback service keeping the process meanwhile. The
  * callbacks fan the system's buttons out to whoever is bound. Everything
- * happens on the main thread, whichever thread asked.
+ * happens on the main thread, whichever thread asked. The session itself
+ * is made there the first time something plays or a control reaches it,
+ * not as the first screen is composed (native/PERF.md).
  */
-internal class FrameworkAudioSessions(context: Context) : AudioSessions {
+internal class FrameworkAudioSessions(private val context: Context) : AudioSessions {
     private val main = Handler(Looper.getMainLooper())
-    private val session = MediaSession(context, "XTA Native")
-    val notifications = PlaybackNotifications(context, session)
+    private val session: MediaSession by lazy { MediaSession(context, "XTA Native").also(::listenTo) }
+    val notifications: PlaybackNotifications by lazy { PlaybackNotifications(context, session) }
 
     @Volatile
     var labels: PlaybackLabels? = null
@@ -93,7 +95,8 @@ internal class FrameworkAudioSessions(context: Context) : AudioSessions {
     private var artist: String? = null
     private var durationMs: Long? = null
 
-    init {
+    /** The system's buttons on [session] go to [press], on the main thread. */
+    private fun listenTo(session: MediaSession) {
         session.setCallback(
             object : MediaSession.Callback() {
                 override fun onPlay() = press(PlaybackControl.PLAY)

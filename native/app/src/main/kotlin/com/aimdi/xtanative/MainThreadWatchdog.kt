@@ -25,13 +25,13 @@ class MainThreadWatchdog(context: Context, private val stallAfterMs: Long = 5_00
     private val file = File(context.filesDir, MainThreadStalls.FILE)
     private val stamp = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSS", Locale.US)
 
-    /** Starts watching from a fresh record: the report is about this launch. */
+    /** Starts watching from a fresh record: the report is about this launch. The last launch's record is deleted on the watchdog's thread, not the start's. */
     fun start() {
-        file.delete()
         Thread(this, "xta-native-main-watchdog").apply { isDaemon = true }.start()
     }
 
     override fun run() {
+        file.delete()
         var stalledSince = 0L
         var reported = false
         while (!Thread.currentThread().isInterrupted) {

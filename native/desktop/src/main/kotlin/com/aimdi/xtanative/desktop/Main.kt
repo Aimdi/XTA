@@ -136,14 +136,21 @@ fun main(args: Array<String>) {
         is InstanceMessage.Show -> OpenRequests.place(asked.place)
         else -> Unit
     }
+    // The desktop's dark or light is asked while the window starts, so "System" opens in it: first, so it keeps its
+    // lead on the app's start below.
+    DesktopColorScheme.desktop.start()
+    // The image loader the screens and the plugins share, named before anything of the app runs.
+    SingletonImageLoader.setSafe { context -> appImageLoader(context) }
+    // The app is made and started on a thread of its own while this one sets up the tray, the window's file and the
+    // toolkit: neither waits for the other until the window's first composition (native/PERF.md).
+    val starting = FutureTask { desktopApp(files).also { it.start() } }
+    Thread(starting, "app-start").start()
     val raises = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val trayClicks = MutableSharedFlow<TrayAction>(extraBufferCapacity = 4)
     val tray = TrayService.desktop
     tray.onAction = { action -> if (action == TrayAction.SHOW) raises.tryEmit(Unit) else trayClicks.tryEmit(action) }
     // The main window and its state once it is made, for the icon's click to ask whether it is minimized or in use.
     val mainWindow = AtomicReference<Pair<WindowState, ComposeWindow>?>(null)
-    // The desktop's dark or light is asked while the window starts, so "System" opens in it.
-    DesktopColorScheme.desktop.start()
     MprisSessions.service.onRaise = { raises.tryEmit(Unit) }
     DesktopNotifications.desktop.onActivate = { raises.tryEmit(Unit) }
     instance.listen { message ->
@@ -163,16 +170,12 @@ fun main(args: Array<String>) {
     val keptWindows = KeptWindowsFile(File(files, "windows.ini"))
     val unopened = AtomicReference(keptWindows.read())
     val keepWindows = { keptWindows.write(DesktopWindows.keptOpen() + unopened.get()) }
-    // The app is made and started on a thread of its own while the window's toolkit starts on this one: neither waits for the other.
-    val starting = FutureTask { desktopApp(files).also { it.start() } }
-    Thread(starting, "app-start").start()
     // The window's place and the writes under way (the reading place), once the app ends: quit, or SIGTERM at logout while in the tray.
     val closing = ClosingWrites {
         windowFile.write(kept.get())
         keepWindows()
         if (starting.isDone) runBlocking { withTimeoutOrNull(2_000) { starting.started().graph.awaitWrites() } }
     }.onShutdown()
-    SingletonImageLoader.setSafe { context -> appImageLoader(context) }
     // The process waits for the writes the closing window asked for (the reading place) before it ends.
     application(exitProcessOnExit = false) {
         val app = remember { starting.started() }

@@ -228,6 +228,76 @@ A round worth opening again: when the owner decides on the kept libraries;
 when a run's `dex-top.txt` shows a package grown; when the podcast check
 fails with its new lines.
 
+## What runs before the first frame (an audit, not yet measured on a device)
+
+A reading of both starts, step by step, for work done on the thread that
+draws before its first frame. Nearly all of it was already off that thread
+or made on first use; three things moved, none of them measured yet (the
+next run's `StartMarks` and the desktop's own starts will say whether any
+of it shows).
+
+Android, `XtaNativeApp.onCreate`: the watchdog thread; `AppGraph` (some forty
+stores and caches that read nothing until asked, the OkHttp clients, which
+derive from `AppProxy.client` and share its TLS set-up, the X client whose
+health, rate-limit and signer files are read lazily); `AppPlugins` (nothing
+read: what is installed is read and loaded, and verified first, on
+`Dispatchers.Default` from `start()`); `graph.start()` (one look for the
+last crash, the crash handler installed, everything else launched: session,
+settings, published repairs, backups, WebDAV, endpoints); the download
+notifications' collector. `MainActivity.onCreate`: the settings read
+(`runBlocking`, joined to the read `graph.start()` began) for the app lock,
+which also puts the theme and text size in place for the first composition;
+the refresh rate asked in `onResume`; the launcher's shortcuts after the
+first frame. First composition: `XtaTheme` (settings already in memory, no
+bundled fonts), the frames around the screens, the root's wait for the
+session, Home.
+
+The desktop, `main`: one instance claimed, the log, the links handed in,
+the tray, MPRIS and notification objects (their D-Bus connections are made
+on threads of their own, when first needed), the colour scheme asked on a
+thread, the window's files and the screens' work areas (the AWT toolkit
+starts there); the app made and started on `app-start` (the same graph,
+the proxy from the settings before any request, a first start's interface
+size, the early read of Home's posts), which the window's first composition
+waits for.
+
+Moved:
+
+- **The desktop's app starts before the tray, the window's files and the
+  toolkit**, not after them (`desktop/Main.kt`): `app-start` now runs while
+  this thread sets those up, so the window waits less for it when it is the
+  longer of the two. The colour scheme's question goes first, so it keeps
+  its lead on the first composition ("System" still opens in the desktop's
+  dark or light), and the image loader is named before anything of the app
+  runs. Nothing the app's start reads is set up by what now runs beside it.
+- **Android's media session is made on first use** (`FrameworkAudioSessions`):
+  the reading-aloud bar around the screens made it, a call to the system,
+  in the first composition, though nothing plays then. It is now made on
+  the main thread the first time something plays or a control reaches it,
+  as every use of it already ran there.
+- **The watchdog's last record is deleted on its own thread**, not in
+  `Application.onCreate`.
+
+Left, and why:
+
+- The settings read before `setContent`: the lock and the theme need it;
+  the first frame would otherwise show the default look.
+- The root's wait for the session: a few milliseconds, behind the theme's
+  background, and the screens need it.
+- The crash handler and the last-crash look in `graph.start()`: the handler
+  must be in before anything can crash, and the look (one `stat` when there
+  was none) before the handler can write a new one.
+- The voice shim's `System.loadLibrary` in the first composition
+  (`AndroidSpeech.synthesis`, read by `SpeechParts`' constructor): a few
+  kilobytes; making it lazy means making the reading-aloud parts lazy.
+- The desktop's `runBlocking` settings read on `app-start`
+  (`DesktopProxy.follow`): no request may leave before the proxy is known.
+- A first desktop start's interface size (`DesktopScale`, possibly
+  `xrdb -query`): the window would otherwise open at the wrong size.
+- The launcher's shortcuts (`IconShortcuts.publish`, a call to the system)
+  run on the main thread just after the first frame: a candidate for a
+  background thread if the frames after the first show it.
+
 ## Not done, and why
 
 - Narrowing the plugin contract's kept list: see above.
