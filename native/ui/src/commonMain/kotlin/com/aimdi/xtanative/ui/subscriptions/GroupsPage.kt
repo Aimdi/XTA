@@ -343,7 +343,8 @@ private fun CensoredHeader() {
             stringResource(Res.string.groups_censored),
             style = MaterialTheme.typography.titleSmall,
             fontWeight = FontWeight.SemiBold,
-            color = MaterialTheme.colorScheme.outline,
+            // Secondary text's grey: the outline is drawn for a control's edge, at 3:1, which is short of text's 4.5:1.
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
     }
 }

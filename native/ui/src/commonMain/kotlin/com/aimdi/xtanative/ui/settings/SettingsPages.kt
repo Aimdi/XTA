@@ -51,6 +51,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.core.feed.MuteList
@@ -100,6 +101,7 @@ import com.aimdi.xtanative.ui.theme.LocalXLook
 import com.aimdi.xtanative.ui.theme.XLook
 import com.aimdi.xtanative.ui.theme.XLookTokens
 import com.aimdi.xtanative.ui.theme.edgeColor
+import com.aimdi.xtanative.ui.theme.readableOn
 import com.aimdi.xtanative.ui.theme.systemAccent
 import com.aimdi.xtanative.ui.theme.systemLocale
 import java.time.Instant
@@ -110,7 +112,6 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 
 /** A switch bound to [pref]; [focus] is the control the search opened the page for. */
 @Composable
@@ -660,6 +661,8 @@ private const val PREVIEW_HANDLE = "@xta"
 private fun DesignPreviewCard() {
     val design = LocalDesignStyle.current
     val shape = RoundedCornerShape(design.cardCorner)
+    // The accent on its own tint (the avatar's letter, the font's chip): moved until it reads there, as on the page.
+    val accentOnContainer = MaterialTheme.colorScheme.run { primary.readableOn(primaryContainer) }
     Surface(
         shape = shape,
         color = MaterialTheme.colorScheme.surface,
@@ -685,7 +688,7 @@ private fun DesignPreviewCard() {
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(Res.string.settings_design_preview_author).take(1), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(Res.string.settings_design_preview_author).take(1), style = MaterialTheme.typography.titleMedium, color = accentOnContainer)
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -702,7 +705,7 @@ private fun DesignPreviewCard() {
                         Text(
                             fontLabel(design.font),
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = accentOnContainer,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                         )
                     }

@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -60,6 +61,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
@@ -96,6 +98,7 @@ import com.aimdi.xtanative.ui.common.destructiveTextColors
 import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.menuToggle
 import com.aimdi.xtanative.ui.feed.ProvenanceColors
+import com.aimdi.xtanative.ui.feed.brandMarkColor
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.cancel
 import com.aimdi.xtanative.ui.generated.resources.home_alt_microblogging
@@ -171,7 +174,6 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.layout.heightIn
 
 /**
  * The plugin store, in XTA's shape: the plugins installed first, then what
@@ -684,15 +686,16 @@ internal fun PluginMark(running: RunningPlugin?, name: String, size: Dp, shape: 
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.background.luminance() < 0.5f
     val brand = (running?.plugin?.brandColor?.toArgb() ?: known?.color?.toInt())?.let { Color(ProvenanceColors.brandOn(it, dark)) }
+    val tile = brand?.copy(alpha = if (dark) 0.22f else 0.14f)?.compositeOver(scheme.background)
     Box(
         Modifier
             .size(size)
             .clip(shape)
-            .background(brand?.copy(alpha = if (dark) 0.22f else 0.14f) ?: scheme.surfaceVariant),
+            .background(tile ?: scheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {
         if (icon != null && brand != null) {
-            Icon(icon, contentDescription = null, tint = if (brand == scheme.onSurface) scheme.primary else brand, modifier = Modifier.size(size * 0.6f))
+            Icon(icon, contentDescription = null, tint = if (brand == scheme.onSurface) scheme.primary else brandMarkColor(brand, tile ?: scheme.background), modifier = Modifier.size(size * 0.6f))
         } else {
             Text(name.take(1).uppercase(), style = if (size < 40.dp) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
         }

@@ -543,7 +543,7 @@ private fun FocalPost(post: XPost, actions: PostActions, startMedia: Int, order:
                                 }
                             }
                             if (shown.author.verified) {
-                                Icon(XIcons.Verified, null, tint = Color.Unspecified, modifier = Modifier.padding(start = 2.dp).size(18.dp))
+                                Icon(rememberBadge(BADGE_BLUE), null, tint = Color.Unspecified, modifier = Modifier.padding(start = 2.dp).size(18.dp))
                             }
                         }
                         Text("@" + shown.author.screenName, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

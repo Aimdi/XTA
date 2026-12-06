@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.WithReadingColumn
-import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.cancel
 import com.aimdi.xtanative.ui.generated.resources.groups_add_to_group
@@ -71,8 +70,10 @@ import com.aimdi.xtanative.ui.home.pressDrag
 import com.aimdi.xtanative.ui.home.rememberRetappedList
 import com.aimdi.xtanative.ui.home.rememberRowKeyMoves
 import com.aimdi.xtanative.ui.home.rowMovedByKeys
-import org.jetbrains.compose.resources.stringResource
 import com.aimdi.xtanative.ui.home.rowMovedBySpokenActions
+import com.aimdi.xtanative.ui.post.BADGE_BLUE
+import com.aimdi.xtanative.ui.post.rememberBadge
+import org.jetbrains.compose.resources.stringResource
 
 /** What a row of the people list can be asked. */
 class PeopleActions(
@@ -197,7 +198,7 @@ private fun SubscriptionRowView(row: SubscriptionRow, actions: PeopleActions, sp
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TipText(row.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
                 if (row.verified) {
-                    Icon(XIcons.Verified, contentDescription = stringResource(Res.string.posts_verified_account), tint = androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier.padding(start = 6.dp).size(14.dp))
+                    Icon(rememberBadge(BADGE_BLUE), contentDescription = stringResource(Res.string.posts_verified_account), tint = androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier.padding(start = 6.dp).size(14.dp))
                 }
             }
             TipText(

@@ -72,6 +72,7 @@ import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
+import com.aimdi.xtanative.ui.common.holdingText
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.home_more_options
@@ -80,9 +81,10 @@ import com.aimdi.xtanative.ui.generated.resources.home_sort_filter_on
 import com.aimdi.xtanative.ui.generated.resources.home_sort_reset
 import com.aimdi.xtanative.ui.home.verticalScrollByKeys
 import com.aimdi.xtanative.ui.post.PostIcons
+import com.aimdi.xtanative.ui.theme.XLook
 import com.aimdi.xtanative.ui.theme.edgeColor
+import com.aimdi.xtanative.ui.theme.readableOn
 import org.jetbrains.compose.resources.stringResource
-import com.aimdi.xtanative.ui.common.holdingText
 
 /**
  * A plugin's sort and filter button at the end of the shell's feed row (the
@@ -196,10 +198,14 @@ private class Held<T> {
 @Composable
 internal fun ShellStatus.color(): Color? = when (this) {
     ShellStatus.NONE -> null
-    ShellStatus.LIVE -> Color(0xFF00BA7C)
+    // X's green, darkened on a light page until the dot stands out at 3:1 (it was 2.5:1 on white).
+    ShellStatus.LIVE -> LIVE_GREEN.readableOn(MaterialTheme.colorScheme.background, XLook.NON_TEXT)
     ShellStatus.UNREAD -> MaterialTheme.colorScheme.primary
     ShellStatus.PROBLEM -> MaterialTheme.colorScheme.error
 }
+
+/** A live feed's dot, before it is made to stand out on the page. */
+internal val LIVE_GREEN = Color(0xFF00BA7C)
 
 /** The shell's feed row's height. */
 internal val FEED_ROW_HEIGHT = 44.dp

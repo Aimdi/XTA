@@ -87,6 +87,7 @@ import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.problemText
 import com.aimdi.xtanative.ui.feed.PluginPostRow
 import com.aimdi.xtanative.ui.feed.SourcedPost
+import com.aimdi.xtanative.ui.feed.brandMarkColor
 import com.aimdi.xtanative.ui.feed.rememberRunningPlugins
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
@@ -493,7 +494,7 @@ private fun SourceMark(source: String, plugins: Map<String, XtaPlugin>, size: Dp
     val plugin = plugins[source]
     when {
         source == Discovery.X -> Icon(ReaderIcons.XMark, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(size))
-        plugin != null -> Icon(plugin.icon, contentDescription = null, tint = plugin.brandColor, modifier = Modifier.size(size))
+        plugin != null -> Icon(plugin.icon, contentDescription = null, tint = brandMarkColor(plugin.brandColor), modifier = Modifier.size(size))
         else -> Spacer(Modifier.size(size))
     }
 }

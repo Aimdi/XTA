@@ -13,6 +13,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
@@ -165,7 +167,7 @@ fun colorSchemeOf(scheme: XLookScheme): ColorScheme {
         surface = Color(t.card),
         onSurface = Color(t.onBackground),
         surfaceVariant = Color(scheme.surfaceContainerHighest),
-        onSurfaceVariant = Color(t.secondary),
+        onSurfaceVariant = Color(scheme.secondaryText),
         surfaceTint = Color.Transparent,
         surfaceBright = Color(scheme.floating),
         surfaceDim = Color(t.background),
@@ -186,6 +188,20 @@ fun colorSchemeOf(scheme: XLookScheme): ColorScheme {
         onErrorContainer = Color(scheme.onErrorContainer),
     )
 }
+
+/**
+ * This colour laid over the opaque [background], then the nearest lighter or
+ * darker shade of it that reads there at [minRatio] ([Contrast.ensure]): 4.5:1
+ * for text, 3:1 for an icon or large text. For text on a fill the scheme does
+ * not pair it with, or dimmed with an alpha: the hue stays, only its lightness moves.
+ */
+fun Color.readableOn(background: Color, minRatio: Double = 4.5): Color =
+    Color(Contrast.ensure(argbOf(compositeOver(background)), argbOf(background), minRatio))
+
+/** The letter or symbol on a mark's opaque [fill] ([Contrast.onMark]): white while it reads there at 3:1, else black. */
+fun onMarkColor(fill: Color): Color = Color(Contrast.onMark(argbOf(fill)))
+
+private fun argbOf(color: Color): Long = color.toArgb().toLong() and 0xFFFFFFFFL
 
 /**
  * A switch in the X Look: the on knob white on the accent as X draws it

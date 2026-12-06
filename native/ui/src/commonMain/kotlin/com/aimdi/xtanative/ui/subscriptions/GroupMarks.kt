@@ -30,8 +30,8 @@ import com.aimdi.xtanative.ui.common.unscaledSp
 /** [argb] as a Compose colour. */
 fun groupColor(argb: Long): Color = Color(argb.toInt())
 
-/** White on a dark colour, near-black on a pale one, as XTA draws on a group's colour. */
-fun onGroupColor(argb: Long): Color = if (GroupLook.isDark(argb)) Color.White else Color.Black.copy(alpha = 0.87f)
+/** White on a dark colour, near-black on a pale one, as XTA draws on a group's colour ([GroupLook.takesWhite]). */
+fun onGroupColor(argb: Long): Color = if (GroupLook.takesWhite(argb)) Color.White else Color.Black.copy(alpha = 0.87f)
 
 /**
  * A group's mark (group_identity.dart's GroupMark): a disc in the group's

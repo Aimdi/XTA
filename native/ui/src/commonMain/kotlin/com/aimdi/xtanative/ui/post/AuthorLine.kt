@@ -24,9 +24,9 @@ import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.core.x.model.XUser
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.TipText
-import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.posts_verified_account
+import com.aimdi.xtanative.ui.theme.readableOn
 import kotlin.math.max
 import kotlin.math.min
 import org.jetbrains.compose.resources.stringResource
@@ -46,6 +46,15 @@ object AuthorLineLayout {
 
     /** Where a Fediverse handle's instance starts ("alice@example.social": at its second @), which the line dims; null for any other handle. */
     fun instanceAt(handle: String): Int? = handle.indexOf('@').takeIf { it > 0 }
+
+    /**
+     * A Fediverse handle's instance: [grey] dimmed to [INSTANCE_ALPHA] on the
+     * [page], but never under body text's 4.5:1 there; at 0.7 it was 2.7:1
+     * in Lights out, where the grey itself has little room left.
+     */
+    fun instanceColor(grey: Color, page: Color): Color = grey.copy(alpha = grey.alpha * INSTANCE_ALPHA).readableOn(page)
+
+    private const val INSTANCE_ALPHA = 0.7f
 
     /** The widths given to each piece; [handle] is 0 where the handle is left out. */
     data class Widths(val name: Float, val badge: Float, val handle: Float, val time: Float, val twoLines: Boolean)
@@ -94,6 +103,7 @@ internal data class AuthorLineCard(val user: XUser, val avatarUrl: String?, val 
 @Composable
 internal fun AuthorLine(name: String, handle: String, time: String, verified: Boolean, modifier: Modifier, timeTip: String?, card: AuthorLineCard? = null, timeLink: String? = null) {
     val grey = MaterialTheme.colorScheme.onSurfaceVariant
+    val instance = AuthorLineLayout.instanceColor(grey, MaterialTheme.colorScheme.background)
     val style = MaterialTheme.typography.bodyMedium
     val fontScale = LocalDensity.current.fontScale
     val handleGap = 4.dp
@@ -109,11 +119,11 @@ internal fun AuthorLine(name: String, handle: String, time: String, verified: Bo
                 AuthorHoverCard(card.user, card.avatarUrl, card.onOpen) { Text(name, opens, style = style, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
             if (verified) {
-                Icon(XIcons.Verified, contentDescription = stringResource(Res.string.posts_verified_account), tint = Color.Unspecified, modifier = Modifier.padding(start = 2.dp).size(17.dp))
+                Icon(rememberBadge(BADGE_BLUE), contentDescription = stringResource(Res.string.posts_verified_account), tint = Color.Unspecified, modifier = Modifier.padding(start = 2.dp).size(17.dp))
             } else {
                 Spacer(Modifier)
             }
-            TipText(remember(handle, grey) { handleText(handle, grey) }, opens, style = style, color = grey, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            TipText(remember(handle, instance) { handleText(handle, instance) }, opens, style = style, color = grey, maxLines = 1, overflow = TextOverflow.Ellipsis)
             // Kept by address: the time is drawn again at each minute it moves on, and the address it drags does not move.
             val timeDrag = remember(timeLink) { Modifier.dragsLink(timeLink) }
             val timeText = @Composable { Text(if (time.isEmpty()) "" else " · $time", style = style, color = grey, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = timeDrag) }
@@ -179,9 +189,9 @@ internal fun AuthorLine(name: String, handle: String, time: String, verified: Bo
  * writes it (mastodonHandleSpan): which server someone posts from is half of
  * who they are there.
  */
-private fun handleText(handle: String, color: Color): AnnotatedString = buildAnnotatedString {
+private fun handleText(handle: String, instance: Color): AnnotatedString = buildAnnotatedString {
     val at = AuthorLineLayout.instanceAt(handle)
     append("@")
     append(if (at == null) handle else handle.substring(0, at))
-    if (at != null) withStyle(SpanStyle(color = color.copy(alpha = color.alpha * 0.7f))) { append(handle.substring(at)) }
+    if (at != null) withStyle(SpanStyle(color = instance)) { append(handle.substring(at)) }
 }
