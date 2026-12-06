@@ -74,14 +74,19 @@ internal class PixivSettingsStore(
         if (loaded) send(next) else early.add(edit)
     }
 
-    /** The app's settings as they are now: taken while no change of the plugin's is on its way, the first time with the early changes over them. */
+    /**
+     * The app's settings as they are now: taken while no change of the plugin's is on its way, the first time with the
+     * early changes over them. A copy the watcher read before a change of the plugin's landed is no longer what the app
+     * holds, and taking it would undo that change (and any change made over it would write the undoing back): it is
+     * passed over, and the app's settings as they are now follow it.
+     */
     private fun adopt(app: Settings) {
         synchronized(early) { adoptLocked(app) }
     }
 
     private fun adoptLocked(app: Settings) {
         if (loaded) {
-            if (inFlight.get() == 0) mutable.value = app
+            if (inFlight.get() == 0 && app == stored.value) mutable.value = app
             return
         }
         mutable.value = early.fold(app) { settings, edit -> edit(settings) }
