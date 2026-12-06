@@ -21,7 +21,7 @@
     <string name="reader_link_likes">喜欢：%1$s</string>
     <string name="reader_link_replies">回复：%1$s</string>
     <string name="reader_link_reposts">转发：%1$s</string>
-    <string name="reader_link_share_post">分享推特链接</string>
+    <string name="reader_link_share_post">分享推文链接</string>
     <string name="reader_link_unable">无法打开链接</string>
     <string name="reader_link_opened_outside">此页面已在浏览器中打开。</string>
     <string name="reader_links_open_in">打开链接的位置</string>

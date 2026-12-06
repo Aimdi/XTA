@@ -79,7 +79,7 @@
     <string name="groups_import_list">Impordi X-i loend rühmana</string>
     <string name="groups_import_list_help">X-i loendi importimiseks tellimuste rühmana sisesta allpool loendi link või selle ID</string>
     <string name="groups_import_list_note">Pane tähele, et loendi liikmete importimise meetodit piirab Twitter tugevalt, seega võib see paljude liikmetega loendi puhul ebaõnnestuda</string>
-    <string name="groups_import_note">Palun arvesta, et XTA kasutab tellimuste impordiks päringut, mille kasutamise sagedust Twitter piirab. Seega kui sul on palju jälgitavaid kontosid, siis import ei pruugi õnnestuda.</string>
+    <string name="groups_import_note">Palun arvesta, et XTA kasutab tellimuste impordiks päringut, mille kasutamise sagedust X piirab. Seega kui sul on palju jälgitavaid kontosid, siis import ei pruugi õnnestuda.</string>
     <string name="groups_import_sort">Järjesta uued tellimused rühmadesse</string>
     <string name="groups_import_subscriptions">Tellimuste import</string>
     <plurals name="groups_imported_so_far">
@@ -126,7 +126,7 @@
     <string name="groups_none_description">Grupid ühendavad tellimused kohandatud voogudeks. Pika vajutusega saad gruppi muuta.</string>
     <string name="groups_none_description_desktop">Grupid ühendavad tellimused kohandatud voogudeks. Paremklõpsuga saad gruppi muuta.</string>
     <string name="groups_none_yet">Gruppe pole veel</string>
-    <string name="groups_not_all_posts">Märkus: Twitteri määratud piirangute tõttu ei pruugi kõik säutsud olla kaasatud</string>
+    <string name="groups_not_all_posts">Märkus: X-i piirangute tõttu ei pruugi kõik säutsud olla kaasatud</string>
     <string name="groups_ok">Sobib</string>
     <string name="groups_open_profile">Ava profiil</string>
     <string name="groups_pack_export">Ekspordi pakett</string>

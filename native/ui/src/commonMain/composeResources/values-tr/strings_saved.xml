@@ -164,7 +164,7 @@
     <string name="downloads_saving">Dosya kaydediliyor…</string>
     <string name="downloads_completed">Kaydedildi</string>
     <string name="downloads_failed">İndirme başarısız</string>
-    <string name="saved_media_status">Medya kaydedilemiyor. Twitter %1$d durumuyla döndü</string>
+    <string name="saved_media_status">Medya kaydedilemiyor. X %1$d durumuyla döndü</string>
     <string name="downloads_cancelled">İptal edildi</string>
     <string name="downloads_interrupted">Kesildi · Devam etmek için yeniden deneyin</string>
     <string name="downloads_interrupted_desktop">Kesildi · Devam etmek için Yeniden dene'ye tıklayın</string>

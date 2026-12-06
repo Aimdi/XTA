@@ -48,7 +48,7 @@
     <string name="posts_open_in_new_window">Открыть в новом окне</string>
     <string name="posts_open_on_web_archive">Открыть на web.archive.org</string>
     <string name="posts_open_post">Открыть пост</string>
-    <string name="posts_page_not_found">Twiiter говорит, что эта страница не существует, но это может оказаться неправдой</string>
+    <string name="posts_page_not_found">X говорит, что эта страница не существует, но это может оказаться неправдой</string>
     <string name="posts_pinned">Закреплённый твит</string>
     <string name="posts_possibly_sensitive">Возможно чувствительно</string>
     <string name="posts_possibly_sensitive_post">Этот твит содержит потенциально чувствительный контент. Вы действительно хотите его посмотреть?</string>

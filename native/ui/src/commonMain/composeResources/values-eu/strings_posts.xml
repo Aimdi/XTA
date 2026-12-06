@@ -48,7 +48,7 @@
     <string name="posts_open_in_new_window">Ireki leiho berrian</string>
     <string name="posts_open_on_web_archive">Ireki web.archive.org-en</string>
     <string name="posts_open_post">Ireki argitalpena</string>
-    <string name="posts_page_not_found">Twitterrek dio orria ez dela existitzen, baina baliteke hori egia ez izatea</string>
+    <string name="posts_page_not_found">X-k dio orria ez dela existitzen, baina baliteke hori egia ez izatea</string>
     <string name="posts_pinned">Ainguratutako txioa</string>
     <string name="posts_possibly_sensitive">Potentzialki sentikorra</string>
     <string name="posts_possibly_sensitive_post">Txio honek eduki sentikorra du. Ikusi nahi al duzu?</string>

@@ -81,7 +81,7 @@
     <string name="groups_import_list">Importer une liste X comme groupe</string>
     <string name="groups_import_list_help">Pour importer une liste X comme groupe d'abonnements, saisissez ci-dessous le lien de la liste ou son identifiant</string>
     <string name="groups_import_list_note">Veuillez noter que la méthode utilisée pour importer les membres de la liste est fortement limitée par Twitter ; l'import peut donc échouer si la liste compte beaucoup de membres</string>
-    <string name="groups_import_note">Veuillez noter que la méthode utilisée par XTA pour importer les abonnements est fortement limitée par Twitter. Cela peut donc échouer si vous avez beaucoup de comptes suivis.</string>
+    <string name="groups_import_note">Veuillez noter que la méthode utilisée par XTA pour importer les abonnements est fortement limitée par X. Cela peut donc échouer si vous avez beaucoup de comptes suivis.</string>
     <string name="groups_import_sort">Ranger les nouveaux abonnements dans des groupes</string>
     <string name="groups_import_subscriptions">Importer les abonnements</string>
     <plurals name="groups_imported_so_far">
@@ -129,7 +129,7 @@
     <string name="groups_none_description">Les groupes mélangent des abonnements en fils personnalisés. Appui long pour modifier un groupe.</string>
     <string name="groups_none_description_desktop">Les groupes mélangent des abonnements en fils personnalisés. Clic droit sur un groupe pour le modifier.</string>
     <string name="groups_none_yet">Aucun groupe pour l’instant</string>
-    <string name="groups_not_all_posts">Remarque : en raison d'une limitation de Twitter, tous les tweets peuvent ne pas être inclus</string>
+    <string name="groups_not_all_posts">Remarque : en raison d'une limitation de X, tous les tweets peuvent ne pas être inclus</string>
     <string name="groups_ok">OK</string>
     <string name="groups_open_profile">Ouvrir le profil</string>
     <string name="groups_pack_export">Exporter le pack</string>

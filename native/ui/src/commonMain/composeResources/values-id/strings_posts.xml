@@ -48,7 +48,7 @@
     <string name="posts_open_in_new_window">Buka di jendela baru</string>
     <string name="posts_open_on_web_archive">Buka di web.archive.org</string>
     <string name="posts_open_post">Buka postingan</string>
-    <string name="posts_page_not_found">Twitter mengatakan halaman ini tidak ada, tetapi mungkin itu tidak benar</string>
+    <string name="posts_page_not_found">X mengatakan halaman ini tidak ada, tetapi mungkin itu tidak benar</string>
     <string name="posts_pinned">Cuitan yang disematkan</string>
     <string name="posts_possibly_sensitive">Kemungkinan sensitif</string>
     <string name="posts_possibly_sensitive_post">Cuitan ini mengandung konten yang kemungkinan sensitif. Apakah Anda ingin melihatnya?</string>

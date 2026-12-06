@@ -87,7 +87,7 @@
     <string name="groups_import_list">استيراد قائمة X كمجموعة</string>
     <string name="groups_import_list_help">لاستيراد قائمة X كمجموعة اشتراكات، أدخل رابط القائمة أو معرّفها أدناه</string>
     <string name="groups_import_list_note">يرجى ملاحظة أن طريقة استيراد أعضاء القائمة مقيّدة بشدة من قبل تويتر، لذا قد يفشل الاستيراد إذا كانت القائمة تضم الكثير من الأعضاء</string>
-    <string name="groups_import_note">يرجى ملاحظة أن الطريقة التي يستخدمها XTA لاستيراد الاشتراكات محدودة بشكل كبير من قبل Twitter ، لذلك قد يفشل هذا إذا كان لديك الكثير من الحسابات المتابعة.</string>
+    <string name="groups_import_note">يرجى ملاحظة أن الطريقة التي يستخدمها XTA لاستيراد الاشتراكات يقيّدها X بشدة، لذلك قد يفشل هذا إذا كان لديك الكثير من الحسابات المتابعة.</string>
     <string name="groups_import_sort">فرز الاشتراكات الجديدة في مجموعات</string>
     <string name="groups_import_subscriptions">استيراد الاشتراكات</string>
     <plurals name="groups_imported_so_far">
@@ -138,7 +138,7 @@
     <string name="groups_none_description">تجمع المجموعات الاشتراكات في خلاصات مخصصة. اضغط مطولًا لتعديل مجموعة.</string>
     <string name="groups_none_description_desktop">تجمع المجموعات الاشتراكات في خلاصات مخصصة. انقر بزر الفأرة الأيمن على مجموعة لتعديلها.</string>
     <string name="groups_none_yet">لا توجد مجموعات بعد</string>
-    <string name="groups_not_all_posts">ملاحظة: نظراً لقَيد معين من تويتر، قد لا يتم تضمين جميع التغريدات</string>
+    <string name="groups_not_all_posts">ملاحظة: نظرًا لقيد من X، قد لا يتم تضمين جميع التغريدات</string>
     <string name="groups_ok">تمام</string>
     <string name="groups_open_profile">فتح الملف الشخصي</string>
     <string name="groups_pack_export">تصدير الحزمة</string>

@@ -77,7 +77,7 @@
     <string name="groups_import_list">Nhập danh sách X làm nhóm</string>
     <string name="groups_import_list_help">Để nhập danh sách X làm nhóm theo dõi, hãy nhập liên kết danh sách hoặc ID của nó bên dưới</string>
     <string name="groups_import_list_note">Lưu ý rằng phương thức nhập thành viên danh sách bị Twitter giới hạn rất chặt, nên việc nhập có thể thất bại nếu danh sách có nhiều thành viên</string>
-    <string name="groups_import_note">Lưu ý là phương thức của XTA đang bị giới hạn nặng nề bởi Twitter vậy nên có thể thất bại khi bạn đang có quá nhiều người theo dõi</string>
+    <string name="groups_import_note">Lưu ý là phương thức XTA dùng để nhập đăng ký bị X giới hạn nặng nề, nên có thể thất bại nếu bạn theo dõi quá nhiều tài khoản.</string>
     <string name="groups_import_sort">Xếp các đăng ký mới vào nhóm</string>
     <string name="groups_import_subscriptions">Nhập đăng kí</string>
     <plurals name="groups_imported_so_far">

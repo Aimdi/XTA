@@ -48,7 +48,7 @@
     <string name="posts_open_in_new_window">Abrir numa nova janela</string>
     <string name="posts_open_on_web_archive">Abrir no web.archive.org</string>
     <string name="posts_open_post">Abrir publicação</string>
-    <string name="posts_page_not_found">Twitter diz que a página não existe, mas isso pode não ser verdade</string>
+    <string name="posts_page_not_found">O X diz que a página não existe, mas isso pode não ser verdade</string>
     <string name="posts_pinned">Tweet fixado</string>
     <string name="posts_possibly_sensitive">Potencialmente sensível</string>
     <string name="posts_possibly_sensitive_post">Este tweet contém conteúdo potencialmente sensível. Gostaria de vê-lo?</string>

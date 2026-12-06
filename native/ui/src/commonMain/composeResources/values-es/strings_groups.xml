@@ -129,7 +129,7 @@
     <string name="groups_none_description">Los grupos combinan suscripciones en feeds personalizados. Mantén pulsado un grupo para editarlo.</string>
     <string name="groups_none_description_desktop">Los grupos combinan suscripciones en feeds personalizados. Haz clic derecho en un grupo para editarlo.</string>
     <string name="groups_none_yet">Aún no hay grupos</string>
-    <string name="groups_not_all_posts">Nota: Debido a una limitación de Twitter, es posible que no se incluyan todos los tweets</string>
+    <string name="groups_not_all_posts">Nota: debido a una limitación de X, es posible que no se incluyan todas las publicaciones</string>
     <string name="groups_ok">OK</string>
     <string name="groups_open_profile">Abrir perfil</string>
     <string name="groups_pack_export">Exportar paquete</string>

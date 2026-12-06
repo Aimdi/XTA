@@ -79,7 +79,7 @@
     <string name="groups_import_list">X listesini grup olarak içe aktar</string>
     <string name="groups_import_list_help">Bir X listesini abonelik grubu olarak içe aktarmak için aşağıya listenin bağlantısını veya kimliğini girin</string>
     <string name="groups_import_list_note">Liste üyelerini içe aktarmak için kullanılan yöntem Twitter tarafından ciddi şekilde sınırlandırılmıştır; listede çok üye varsa bu işlem başarısız olabilir</string>
-    <string name="groups_import_note">XTA'ın abonelikleri içe aktarmak için kullandığı yöntemin Twitter tarafından yüksek oranda sınırlandırıldığını, bu nedenle çok sayıda takip ettiğiniz hesap varsa bunun başarısız olabileceğini lütfen unutmayın.</string>
+    <string name="groups_import_note">XTA'ın abonelikleri içe aktarmak için kullandığı yöntemin X tarafından yüksek oranda sınırlandırıldığını, bu nedenle çok sayıda takip ettiğiniz hesap varsa bunun başarısız olabileceğini lütfen unutmayın.</string>
     <string name="groups_import_sort">Yeni abonelikleri gruplara ayır</string>
     <string name="groups_import_subscriptions">Abonelikleri içe aktar</string>
     <plurals name="groups_imported_so_far">
@@ -126,7 +126,7 @@
     <string name="groups_none_description">Gruplar abonelikleri özel akışlarda birleştirir. Düzenlemek için gruba uzun basın.</string>
     <string name="groups_none_description_desktop">Gruplar abonelikleri özel akışlarda birleştirir. Düzenlemek için gruba sağ tıklayın.</string>
     <string name="groups_none_yet">Henüz grup yok</string>
-    <string name="groups_not_all_posts">Not: Twitter sınırlaması nedeniyle, tüm tweet'ler dahil edilmeyebilir</string>
+    <string name="groups_not_all_posts">Not: X sınırlaması nedeniyle tüm tweet'ler dahil edilmeyebilir</string>
     <string name="groups_ok">TAMAM</string>
     <string name="groups_open_profile">Profili aç</string>
     <string name="groups_pack_export">Paketi dışa aktar</string>

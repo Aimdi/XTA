@@ -59,11 +59,11 @@
         <item quantity="other">%1$d منشور جديد</item>
     </plurals>
     <string name="problem_x_private">ملف شخصي خاص</string>
-    <string name="problem_x_missing">تويتر يقول إن الصفحة غير موجودة، ولكن هذا قد لا يكون صحيحا</string>
+    <string name="problem_x_missing">يقول X إن الصفحة غير موجودة، ولكن هذا قد لا يكون صحيحًا</string>
     <string name="problem_x_user_missing">لم يُعثر على المستخدم</string>
     <string name="problem_x_suspended">الحساب معلق</string>
-    <string name="problem_x_forbidden">تويتر يقول إن الوصول إلى هذا ممنوع</string>
-    <string name="problem_x_guest">لقد ألغى Twitter رمز الوصول الخاص بنا. من فضلك حاول إعادة فتح XTA!</string>
+    <string name="problem_x_forbidden">يقول X إن الوصول إلى هذا ممنوع</string>
+    <string name="problem_x_guest">لقد ألغى X رمز الوصول الخاص بنا. من فضلك حاول إعادة فتح XTA!</string>
 
     <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
     <string name="pattern_label_value">%1$s: %2$s</string>

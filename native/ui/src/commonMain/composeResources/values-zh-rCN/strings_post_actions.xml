@@ -2,7 +2,7 @@
 <!-- An X post's footer, its share and ⋯ sheets and menus, its poll's line, and the contract addresses in its text (ui.post): XTA's words where XTA has them. -->
 <resources>
     <string name="posts_share">分享帖子</string>
-    <string name="posts_share_content">分享推特内容</string>
+    <string name="posts_share_content">分享推文内容</string>
     <string name="posts_share_article_link">分享文章链接</string>
     <string name="posts_share_content_and_link">分享推文内容和链接</string>
     <string name="posts_share_image">将帖子分享为图片</string>

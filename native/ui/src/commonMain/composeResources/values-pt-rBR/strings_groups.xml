@@ -81,7 +81,7 @@
     <string name="groups_import_list">Importar uma lista do X como grupo</string>
     <string name="groups_import_list_help">Para importar uma lista do X como grupo de inscrições, insira abaixo o link da lista ou seu ID</string>
     <string name="groups_import_list_note">Observe que o método usado para importar os membros da lista é fortemente limitado pelo Twitter, então isso pode falhar se a lista tiver muitos membros</string>
-    <string name="groups_import_note">Observe que o método que o XTA usa para importar inscrições é fortemente limitado pelo Twitter, portanto, isso pode falhar se você estiver seguindo muitas contas.</string>
+    <string name="groups_import_note">Observe que o método que o XTA usa para importar inscrições é fortemente limitado pelo X, portanto, isso pode falhar se você estiver seguindo muitas contas.</string>
     <string name="groups_import_sort">Organizar as novas assinaturas em grupos</string>
     <string name="groups_import_subscriptions">Importar inscrições</string>
     <plurals name="groups_imported_so_far">
@@ -129,7 +129,7 @@
     <string name="groups_none_description">Grupos misturam assinaturas em feeds personalizados. Toque e segure um grupo para editar.</string>
     <string name="groups_none_description_desktop">Grupos misturam assinaturas em feeds personalizados. Clique com o botão direito em um grupo para editar.</string>
     <string name="groups_none_yet">Ainda não há grupos</string>
-    <string name="groups_not_all_posts">Observação: devido a uma limitação do Twitter, nem todos os tweets podem ser incluídos</string>
+    <string name="groups_not_all_posts">Observação: devido a uma limitação do X, nem todos os tweets podem ser incluídos</string>
     <string name="groups_ok">OK</string>
     <string name="groups_open_profile">Abrir perfil</string>
     <string name="groups_pack_export">Exportar pacote</string>

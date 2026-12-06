@@ -51,11 +51,11 @@
         <item quantity="other">%1$d publicações novas</item>
     </plurals>
     <string name="problem_x_private">Perfil privado</string>
-    <string name="problem_x_missing">Twitter diz que a página não existe, mas isso pode não ser verdade</string>
+    <string name="problem_x_missing">O X diz que a página não existe, mas isso pode não ser verdade</string>
     <string name="problem_x_user_missing">Usuário não encontrado</string>
     <string name="problem_x_suspended">Conta suspensa</string>
-    <string name="problem_x_forbidden">Twitter diz que o acesso a isso é proibido</string>
-    <string name="problem_x_guest">Twitter invalidou nosso token de acesso. Por favor tente reabrir o XTA!</string>
+    <string name="problem_x_forbidden">O X diz que o acesso a isso é proibido</string>
+    <string name="problem_x_guest">O X invalidou nosso token de acesso. Tente reabrir o XTA!</string>
 
     <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
     <string name="pattern_label_value">%1$s: %2$s</string>

@@ -81,7 +81,7 @@
     <string name="groups_import_list">Importa una llista d'X com a grup</string>
     <string name="groups_import_list_help">Per importar una llista d'X com a grup de subscripcions, introdueix a sota l'enllaç de la llista o el seu ID</string>
     <string name="groups_import_list_note">Tingues en compte que el mètode per importar els membres de la llista està molt limitat per Twitter, així que pot fallar si la llista té molts membres</string>
-    <string name="groups_import_note">Tingueu en compte que el mètode que XTA utilitza per importar subscripcions està fortament limitat per Twitter, de manera que això pot fallar si teniu molts comptes seguits.</string>
+    <string name="groups_import_note">Tingueu en compte que el mètode que XTA utilitza per importar subscripcions està fortament limitat per X, de manera que això pot fallar si teniu molts comptes seguits.</string>
     <string name="groups_import_sort">Ordena les subscripcions noves en grups</string>
     <string name="groups_import_subscriptions">Importar subscripcions</string>
     <plurals name="groups_imported_so_far">
@@ -129,7 +129,7 @@
     <string name="groups_none_description">Els grups barregen les subscripcions en feeds personalitzats. Mantén premut un grup per editar-lo.</string>
     <string name="groups_none_description_desktop">Els grups barregen les subscripcions en feeds personalitzats. Fes clic amb el botó dret en un grup per editar-lo.</string>
     <string name="groups_none_yet">Encara no hi ha grups</string>
-    <string name="groups_not_all_posts">Nota: A causa d'una limitació de Twitter, no es poden incloure tots els tuits</string>
+    <string name="groups_not_all_posts">Nota: a causa d'una limitació d'X, no es poden incloure tots els tuits</string>
     <string name="groups_ok">D'acord</string>
     <string name="groups_open_profile">Obre el perfil</string>
     <string name="groups_pack_export">Exporta el paquet</string>

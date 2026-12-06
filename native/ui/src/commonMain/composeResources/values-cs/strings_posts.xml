@@ -48,7 +48,7 @@
     <string name="posts_open_in_new_window">Otevřít v novém okně</string>
     <string name="posts_open_on_web_archive">Otevřít na web.archive.org</string>
     <string name="posts_open_post">Otevřít příspěvek</string>
-    <string name="posts_page_not_found">Twitter říká, že stránka neexistuje, nemusí to ale být pravda</string>
+    <string name="posts_page_not_found">X říká, že stránka neexistuje, nemusí to ale být pravda</string>
     <string name="posts_pinned">Připnutý tweet</string>
     <string name="posts_possibly_sensitive">Potenciálně citlivé</string>
     <string name="posts_possibly_sensitive_post">Tento tweet obsahuje potenciálně citlivý obsah. Chcete jej zobrazit?</string>

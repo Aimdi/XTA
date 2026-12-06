@@ -77,7 +77,7 @@
     <string name="groups_import_list">将 X 列表导入为分组</string>
     <string name="groups_import_list_help">要将 X 列表导入为订阅分组，请在下方输入列表链接或其 ID</string>
     <string name="groups_import_list_note">请注意，导入列表成员的方式受到 Twitter 的严格速率限制，如果列表成员很多，导入可能会失败</string>
-    <string name="groups_import_note">请注意，XTA 用于导入订阅的方法受到 Twitter 严格的速率限制，因此如果您有很多关注账号，这可能会失败。</string>
+    <string name="groups_import_note">请注意，XTA 用于导入订阅的方法受到 X 严格的速率限制，因此如果您有很多关注账号，这可能会失败。</string>
     <string name="groups_import_sort">把新订阅分到分组</string>
     <string name="groups_import_subscriptions">导入订阅</string>
     <plurals name="groups_imported_so_far">
@@ -123,7 +123,7 @@
     <string name="groups_none_description">分组可以把订阅组成自定义时间线。长按分组可编辑。</string>
     <string name="groups_none_description_desktop">分组可以把订阅组成自定义时间线。右键点击分组可编辑。</string>
     <string name="groups_none_yet">还没有分组</string>
-    <string name="groups_not_all_posts">注：由于 Twitter 的限制，可能不会包含所有推文</string>
+    <string name="groups_not_all_posts">注：由于 X 的限制，可能不会包含所有推文</string>
     <string name="groups_ok">确定</string>
     <string name="groups_open_profile">打开个人资料</string>
     <string name="groups_pack_export">导出订阅包</string>

@@ -79,7 +79,7 @@
     <string name="groups_import_list">Importer en X-liste som gruppe</string>
     <string name="groups_import_list_help">For å importere en X-liste som abonnementsgruppe, skriv inn lenken til listen eller dens ID nedenfor</string>
     <string name="groups_import_list_note">Merk at metoden som brukes for å importere listemedlemmer er sterkt begrenset av Twitter, så dette kan mislykkes hvis listen har mange medlemmer</string>
-    <string name="groups_import_note">Vær oppmerksom på at metoden XTA bruker for å importere abonnementer er sterkt takstbegrenset av Twitter, så dette kan mislykkes hvis du har mange fulgte kontoer.</string>
+    <string name="groups_import_note">Vær oppmerksom på at metoden XTA bruker for å importere abonnementer er sterkt takstbegrenset av X, så dette kan mislykkes hvis du har mange fulgte kontoer.</string>
     <string name="groups_import_sort">Sorter de nye abonnementene i grupper</string>
     <string name="groups_import_subscriptions">Importer abonnementer</string>
     <plurals name="groups_imported_so_far">
@@ -126,7 +126,7 @@
     <string name="groups_none_description">Grupper blander abonnementer til egne feeds. Trykk lenge for å redigere en gruppe.</string>
     <string name="groups_none_description_desktop">Grupper blander abonnementer til egne feeds. Høyreklikk på en gruppe for å redigere den.</string>
     <string name="groups_none_yet">Ingen grupper ennå</string>
-    <string name="groups_not_all_posts">Merk: På grunn av en Twitter-begrensning kan det hende at ikke alle tweets er inkludert</string>
+    <string name="groups_not_all_posts">Merk: På grunn av en begrensning hos X kan det hende at ikke alle tweets er inkludert</string>
     <string name="groups_ok">OK</string>
     <string name="groups_open_profile">Åpne profil</string>
     <string name="groups_pack_export">Eksporter pakke</string>

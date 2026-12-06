@@ -48,7 +48,7 @@
     <string name="posts_open_in_new_window">Yeni pencerede aç</string>
     <string name="posts_open_on_web_archive">web.archive.org'da aç</string>
     <string name="posts_open_post">Gönderiyi aç</string>
-    <string name="posts_page_not_found">Twitter sayfanın mevcut olmadığını söylüyor, ancak bu doğru olmayabilir</string>
+    <string name="posts_page_not_found">X sayfanın mevcut olmadığını söylüyor, ancak bu doğru olmayabilir</string>
     <string name="posts_pinned">Sabitlenmiş tweet</string>
     <string name="posts_possibly_sensitive">Hassas olabilir</string>
     <string name="posts_possibly_sensitive_post">Bu tweet olası hassas içerik barındırmaktadır. Görüntülemek ister misiniz?</string>

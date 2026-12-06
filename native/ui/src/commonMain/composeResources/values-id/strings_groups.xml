@@ -77,7 +77,7 @@
     <string name="groups_import_list">Impor daftar X sebagai grup</string>
     <string name="groups_import_list_help">Untuk mengimpor daftar X sebagai grup langganan, masukkan tautan daftar atau ID-nya di bawah</string>
     <string name="groups_import_list_note">Perhatikan bahwa metode untuk mengimpor anggota daftar sangat dibatasi oleh Twitter, jadi ini bisa gagal jika daftar memiliki banyak anggota</string>
-    <string name="groups_import_note">Mohon dicatat bahwa metode yang XTA gunakan untuk mengimpor langganan sangat dibatasi oleh Twitter, jadi ini mungkin akan gagal jika Anda mengikuti banyak akun.</string>
+    <string name="groups_import_note">Mohon dicatat bahwa metode yang XTA gunakan untuk mengimpor langganan sangat dibatasi oleh X, jadi ini mungkin akan gagal jika Anda mengikuti banyak akun.</string>
     <string name="groups_import_sort">Urutkan langganan baru ke dalam grup</string>
     <string name="groups_import_subscriptions">Impor langganan</string>
     <plurals name="groups_imported_so_far">
@@ -123,7 +123,7 @@
     <string name="groups_none_description">Grup menggabungkan langganan menjadi feed khusus. Tekan lama untuk mengedit grup.</string>
     <string name="groups_none_description_desktop">Grup menggabungkan langganan menjadi feed khusus. Klik kanan grup untuk mengeditnya.</string>
     <string name="groups_none_yet">Belum ada grup</string>
-    <string name="groups_not_all_posts">Catatan: Karena batasan Twitter, tidak semua cuitan akan disertakan</string>
+    <string name="groups_not_all_posts">Catatan: Karena batasan X, tidak semua cuitan akan disertakan</string>
     <string name="groups_ok">Oke</string>
     <string name="groups_open_profile">Buka profil</string>
     <string name="groups_pack_export">Ekspor paket</string>

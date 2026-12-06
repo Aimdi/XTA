@@ -48,7 +48,7 @@
     <string name="posts_open_in_new_window">新しいウィンドウで開く</string>
     <string name="posts_open_on_web_archive">web.archive.org で開く</string>
     <string name="posts_open_post">投稿を開く</string>
-    <string name="posts_page_not_found">Twitterはページがないと表示しているが、本当ではないかもしれない</string>
+    <string name="posts_page_not_found">X はページが存在しないと表示していますが、正しくない可能性があります</string>
     <string name="posts_pinned">固定ツイート</string>
     <string name="posts_possibly_sensitive">センシティブな内容</string>
     <string name="posts_possibly_sensitive_post">ツイートにセンシティブな内容が含まれる可能性があります。表示しますか？</string>

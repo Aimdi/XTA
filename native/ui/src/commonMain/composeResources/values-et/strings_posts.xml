@@ -48,7 +48,7 @@
     <string name="posts_open_in_new_window">Ava uues aknas</string>
     <string name="posts_open_on_web_archive">Ava web.archive.org-is</string>
     <string name="posts_open_post">Ava postitus</string>
-    <string name="posts_page_not_found">Twitter ütleb, et lehte pole olemas, kuid see ei pruugi tõsi olla</string>
+    <string name="posts_page_not_found">X ütleb, et lehte pole olemas, kuid see ei pruugi tõsi olla</string>
     <string name="posts_pinned">Klammerdatud säuts</string>
     <string name="posts_possibly_sensitive">Võimalik ebasobilik sisu</string>
     <string name="posts_possibly_sensitive_post">Selles säutsus võib leiduda ebasobilikku sisu. Kas sa soovid seda näha?</string>

@@ -83,7 +83,7 @@
     <string name="groups_import_list">Імпортувати список X як групу</string>
     <string name="groups_import_list_help">Щоб імпортувати список X як групу підписок, введіть нижче посилання на список або його ідентифікатор</string>
     <string name="groups_import_list_note">Зверніть увагу: метод імпорту учасників списку сильно обмежений Twitter, тому імпорт може не вдатися, якщо у списку багато учасників</string>
-    <string name="groups_import_note">Будь ласка, зверніть увагу, що метод, який використовує XTA для імпорту підписок, сильно обмежений Twitter, тому він може не спрацювати, якщо у вас багато акаунтів, на які ви підписані.</string>
+    <string name="groups_import_note">Будь ласка, зверніть увагу, що X сильно обмежує метод, який XTA використовує для імпорту підписок, тому він може не спрацювати, якщо у вас багато акаунтів, на які ви підписані.</string>
     <string name="groups_import_sort">Розподілити нові підписки по групах</string>
     <string name="groups_import_subscriptions">Імпорт підписок</string>
     <plurals name="groups_imported_so_far">
@@ -132,7 +132,7 @@
     <string name="groups_none_description">Групи збирають підписки у власні стрічки. Утримуйте групу, щоб редагувати.</string>
     <string name="groups_none_description_desktop">Групи збирають підписки у власні стрічки. Клацніть групу правою кнопкою миші, щоб редагувати.</string>
     <string name="groups_none_yet">Поки немає груп</string>
-    <string name="groups_not_all_posts">Примітка: Через обмеження Twitter, не всі твіти можуть бути включені</string>
+    <string name="groups_not_all_posts">Примітка: через обмеження X не всі твіти можуть бути включені</string>
     <string name="groups_ok">Добре</string>
     <string name="groups_open_profile">Відкрити профіль</string>
     <string name="groups_pack_export">Експортувати набір</string>

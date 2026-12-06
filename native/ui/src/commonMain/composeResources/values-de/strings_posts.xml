@@ -48,7 +48,7 @@
     <string name="posts_open_in_new_window">In neuem Fenster öffnen</string>
     <string name="posts_open_on_web_archive">Auf web.archive.org öffnen</string>
     <string name="posts_open_post">Beitrag öffnen</string>
-    <string name="posts_page_not_found">Twitter behauptet diese Seite existiere nicht</string>
+    <string name="posts_page_not_found">X behauptet, diese Seite existiere nicht, aber das muss nicht stimmen</string>
     <string name="posts_pinned">Angehefteter Beitrag</string>
     <string name="posts_possibly_sensitive">Potentiell anstößig</string>
     <string name="posts_possibly_sensitive_post">Dieser Beitrag könnte anstößiges Material enthalten. Möchtest du ihn sehen?</string>

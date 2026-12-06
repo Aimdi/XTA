@@ -79,7 +79,7 @@
     <string name="groups_import_list">X-Liste als Gruppe importieren</string>
     <string name="groups_import_list_help">Um eine X-Liste als Abo-Gruppe zu importieren, gib unten den Link zur Liste oder ihre ID ein</string>
     <string name="groups_import_list_note">Beachte, dass die Methode zum Importieren der Listenmitglieder von Twitter stark ratenlimitiert ist – bei Listen mit vielen Mitgliedern kann der Import fehlschlagen</string>
-    <string name="groups_import_note">Bitte beachte, dass XTA zum Importieren der Abonnements eine von Twitter stark durchsatzratenbegrenzte Methode verwendet. Der Import schlägt möglicherweise fehl, wenn du vielen Accounts folgst.</string>
+    <string name="groups_import_note">Bitte beachte, dass X die Methode, mit der XTA Abonnements importiert, stark drosselt. Der Import schlägt möglicherweise fehl, wenn du vielen Accounts folgst.</string>
     <string name="groups_import_sort">Neue Abos in Gruppen sortieren</string>
     <string name="groups_import_subscriptions">Abonnements importieren</string>
     <plurals name="groups_imported_so_far">

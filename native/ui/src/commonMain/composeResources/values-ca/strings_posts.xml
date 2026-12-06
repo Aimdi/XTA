@@ -48,7 +48,7 @@
     <string name="posts_open_in_new_window">Obre en una finestra nova</string>
     <string name="posts_open_on_web_archive">Obre a web.archive.org</string>
     <string name="posts_open_post">Obre la publicació</string>
-    <string name="posts_page_not_found">Twitter diu que la pàgina no existeix, però pot ser que no sigui veritat</string>
+    <string name="posts_page_not_found">X diu que la pàgina no existeix, però pot ser que no sigui veritat</string>
     <string name="posts_pinned">Tuit ancorat</string>
     <string name="posts_possibly_sensitive">Potencialment sensible</string>
     <string name="posts_possibly_sensitive_post">Aquest tuit conté contingut potencialment sensible. Vols veure'l?</string>

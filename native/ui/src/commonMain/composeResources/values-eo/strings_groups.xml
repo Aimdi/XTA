@@ -79,7 +79,7 @@
     <string name="groups_import_list">Importi X-liston kiel grupon</string>
     <string name="groups_import_list_help">Por importi X-liston kiel abongrupon, entajpu sube la ligilon de la listo aŭ ĝian identigilon</string>
     <string name="groups_import_list_note">Bonvolu noti, ke la metodo por importi listanojn estas forte limigita de Twitter, do ĉi tio povas malsukcesi se la listo havas multajn anojn</string>
-    <string name="groups_import_note">Bonvolu noti, ke la metodon XTA uzas por importi abonojn peze rapidolimigante de Twitter, do eble malsukcesus se vi havus tre multajn da kontojn abonitajn.</string>
+    <string name="groups_import_note">Bonvolu noti, ke X forte limigas la rapidon de la metodo, per kiu XTA importas abonojn, do ĝi eble malsukcesos, se vi sekvas tre multajn kontojn.</string>
     <string name="groups_import_sort">Ordigi la novajn abonojn en grupojn</string>
     <string name="groups_import_subscriptions">Importi abonojn</string>
     <plurals name="groups_imported_so_far">
@@ -126,7 +126,7 @@
     <string name="groups_none_description">Grupoj miksas abonojn en proprajn fluojn. Longa tuŝo redaktas grupon.</string>
     <string name="groups_none_description_desktop">Grupoj miksas abonojn en proprajn fluojn. Dekstra alklako redaktas grupon.</string>
     <string name="groups_none_yet">Ankoraŭ neniuj grupoj</string>
-    <string name="groups_not_all_posts">Noto: Pro limigo de Twitter, ne ĉiuj pepoj eble estas ampleksitaj</string>
+    <string name="groups_not_all_posts">Noto: pro limigo de X, eble ne ĉiuj pepoj estas inkluzivitaj</string>
     <string name="groups_ok">Bone</string>
     <string name="groups_open_profile">Malfermi profilon</string>
     <string name="groups_pack_export">Eksporti pakon</string>

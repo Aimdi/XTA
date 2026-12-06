@@ -83,7 +83,7 @@
     <string name="groups_import_list">Importovat seznam z X jako skupinu</string>
     <string name="groups_import_list_help">Chcete-li importovat seznam z X jako skupinu odběrů, zadejte níže odkaz na seznam nebo jeho ID</string>
     <string name="groups_import_list_note">Upozorňujeme, že metoda importu členů seznamu je ze strany Twitteru silně omezena, takže u seznamů s mnoha členy může selhat</string>
-    <string name="groups_import_note">Vezměte prosím na vědomí, že způsob, který používá XTA pro import odběrů je silně limitován Twitterem, takže při velkém množství sledovaných účtů může tato akce selhat.</string>
+    <string name="groups_import_note">Vezměte prosím na vědomí, že způsob, který XTA používá pro import odběrů, X silně omezuje, takže při velkém množství sledovaných účtů může tato akce selhat.</string>
     <string name="groups_import_sort">Zařadit nové odběry do skupin</string>
     <string name="groups_import_subscriptions">Importovat odběry</string>
     <plurals name="groups_imported_so_far">
@@ -132,7 +132,7 @@
     <string name="groups_none_description">Skupiny míchají odběry do vlastních feedů. Dlouhým stiskem skupinu upravíte.</string>
     <string name="groups_none_description_desktop">Skupiny míchají odběry do vlastních feedů. Kliknutím pravým tlačítkem skupinu upravíte.</string>
     <string name="groups_none_yet">Zatím žádné skupiny</string>
-    <string name="groups_not_all_posts">Poznámka: kvuli imitaci Twitteru nemusí byt zahrnuty všechny tweety</string>
+    <string name="groups_not_all_posts">Poznámka: kvůli omezení na straně X nemusí být zahrnuty všechny tweety</string>
     <string name="groups_ok">OK</string>
     <string name="groups_open_profile">Otevřít profil</string>
     <string name="groups_pack_export">Exportovat balíček</string>

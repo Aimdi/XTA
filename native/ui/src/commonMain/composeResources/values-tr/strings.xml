@@ -51,11 +51,11 @@
         <item quantity="other">%1$d yeni gönderi</item>
     </plurals>
     <string name="problem_x_private">Gizli profil</string>
-    <string name="problem_x_missing">Twitter sayfanın mevcut olmadığını söylüyor, ancak bu doğru olmayabilir</string>
+    <string name="problem_x_missing">X sayfanın mevcut olmadığını söylüyor, ancak bu doğru olmayabilir</string>
     <string name="problem_x_user_missing">Kullanıcı bulunamadı</string>
     <string name="problem_x_suspended">Hesap askıya alındı</string>
-    <string name="problem_x_forbidden">Twitter buna erişimin yasak olduğunu söylüyor</string>
-    <string name="problem_x_guest">Twitter erişim belirtecimizi geçersiz kıldı. Lütfen XTA\'ı yeniden açmayı deneyin!</string>
+    <string name="problem_x_forbidden">X buna erişimin yasak olduğunu söylüyor</string>
+    <string name="problem_x_guest">X erişim belirtecimizi geçersiz kıldı. Lütfen XTA'ı yeniden açmayı deneyin!</string>
 
     <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
     <string name="pattern_label_value">%1$s: %2$s</string>

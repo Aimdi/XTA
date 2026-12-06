@@ -51,11 +51,11 @@
         <item quantity="other">%1$d novaj afiŝoj</item>
     </plurals>
     <string name="problem_x_private">Profilo privata</string>
-    <string name="problem_x_missing">Twitter diras, la paĝo ne ekzistas, sed tio eble ne estas vere</string>
+    <string name="problem_x_missing">X diras, ke la paĝo ne ekzistas, sed tio eble ne veras</string>
     <string name="problem_x_user_missing">Uzanto ne troviĝis</string>
     <string name="problem_x_suspended">Konto haltiĝis</string>
-    <string name="problem_x_forbidden">Twitter diras, atingo estas malpermesita</string>
-    <string name="problem_x_guest">Twitter malvalidigis la ĵetonon de atingo. Bonvolu provi remalfermi XTA-on!</string>
+    <string name="problem_x_forbidden">X diras, ke atingo estas malpermesita</string>
+    <string name="problem_x_guest">X malvalidigis la ĵetonon de atingo. Bonvolu provi remalfermi XTA-on!</string>
 
     <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
     <string name="pattern_label_value">%1$s: %2$s</string>

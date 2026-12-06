@@ -48,7 +48,7 @@
     <string name="posts_open_in_new_window">Openen in nieuw venster</string>
     <string name="posts_open_on_web_archive">Openen op web.archive.org</string>
     <string name="posts_open_post">Bericht openen</string>
-    <string name="posts_page_not_found">Twitter meldt dat deze pagina niet bestaat, maar dit hoeft niet te kloppen</string>
+    <string name="posts_page_not_found">X meldt dat deze pagina niet bestaat, maar dit hoeft niet te kloppen</string>
     <string name="posts_pinned">Vastgezette tweet</string>
     <string name="posts_possibly_sensitive">Mogelijk gevoelig</string>
     <string name="posts_possibly_sensitive_post">Dit bericht bevat mogelijk gevoelige inhoud. Wil je het bekijken?</string>

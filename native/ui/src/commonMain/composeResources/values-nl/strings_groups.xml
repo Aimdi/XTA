@@ -126,7 +126,7 @@
     <string name="groups_none_description">Groepen combineren abonnementen tot eigen feeds. Lang indrukken om te bewerken.</string>
     <string name="groups_none_description_desktop">Groepen combineren abonnementen tot eigen feeds. Klik met de rechtermuisknop om te bewerken.</string>
     <string name="groups_none_yet">Nog geen groepen</string>
-    <string name="groups_not_all_posts">Opmerking: door een beperking bij Twitter kunnen niet alle tweets worden opgenomen</string>
+    <string name="groups_not_all_posts">Opmerking: door een beperking bij X kunnen niet alle berichten worden opgenomen</string>
     <string name="groups_ok">OK</string>
     <string name="groups_open_profile">Profiel openen</string>
     <string name="groups_pack_export">Pakket exporteren</string>

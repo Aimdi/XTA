@@ -79,7 +79,7 @@
     <string name="groups_import_list">Inportatu X zerrenda bat talde gisa</string>
     <string name="groups_import_list_help">X zerrenda bat harpidetza talde gisa inportatzeko, sartu behean zerrendaren esteka edo IDa</string>
     <string name="groups_import_list_note">Kontuan izan zerrendako kideak inportatzeko metodoa Twitterrek asko mugatzen duela; beraz, huts egin dezake zerrendak kide asko baditu</string>
-    <string name="groups_import_note">Kontuan izan XTA-ek Twitter bidez harpidetzak inportatzeko erabiltzen duen modua oso mugatuta dagoela eta kontu asko jarraian baditu, huts egin dezakeela.</string>
+    <string name="groups_import_note">Kontuan izan X-k asko mugatzen duela XTAk harpidetzak inportatzeko erabiltzen duen modua; beraz, huts egin dezake kontu asko jarraitzen badituzu.</string>
     <string name="groups_import_sort">Ordenatu harpidetza berriak taldeetan</string>
     <string name="groups_import_subscriptions">Inportatu harpidetzak</string>
     <plurals name="groups_imported_so_far">
@@ -126,7 +126,7 @@
     <string name="groups_none_description">Taldeek harpidetzak feed pertsonalizatuetan biltzen dituzte. Luze sakatu taldea editatzeko.</string>
     <string name="groups_none_description_desktop">Taldeek harpidetzak feed pertsonalizatuetan biltzen dituzte. Egin eskuineko klik taldean editatzeko.</string>
     <string name="groups_none_yet">Oraindik ez dago talderik</string>
-    <string name="groups_not_all_posts">Oharra: Twitter-eko muga bat dela eta, litekeena da txio guztiak ez agertzea</string>
+    <string name="groups_not_all_posts">Oharra: X-ren muga bat dela eta, litekeena da txio guztiak ez agertzea</string>
     <string name="groups_ok">Ados</string>
     <string name="groups_open_profile">Ireki profila</string>
     <string name="groups_pack_export">Esportatu paketea</string>
