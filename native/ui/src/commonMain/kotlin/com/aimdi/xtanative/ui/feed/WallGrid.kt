@@ -65,7 +65,6 @@ import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.ui.common.Avatar
 import com.aimdi.xtanative.ui.common.GridSkeleton
 import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.ProblemRow
 import com.aimdi.xtanative.ui.common.ProblemView
@@ -164,15 +163,7 @@ internal fun WallGrid(
             info.totalItemsCount > 0 && (info.visibleItemsInfo.maxOfOrNull { it.index } ?: 0) >= info.totalItemsCount - 6
         }
     }
-    val reads = remember { MediaReads() }
-    LaunchedEffect(nearEnd, threads.size, canLoadMore, foot.loading) {
-        if (foot.loading) return@LaunchedEffect
-        reads.idle(tiles.size)
-        if (nearEnd && canLoadMore && !reads.rests) {
-            reads.asked(tiles.size)
-            onMore()
-        }
-    }
+    val reads = rememberMediaReads(nearEnd, threads.size, tiles.size, canLoadMore, foot, onMore)
     Box(Modifier.fillMaxSize().padding(contentPadding)) {
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Adaptive(wallTile()),
@@ -184,19 +175,7 @@ internal fun WallGrid(
         ) {
             items(wall, key = { it.item.key }, contentType = { "tile" }) { tile -> WallCard(tile, tiles, grid, actions) }
             item(key = "media-foot", contentType = "footer", span = StaggeredGridItemSpan.FullLine) {
-                val problem = foot.problem
-                when {
-                    foot.loading -> LoadingRow()
-                    problem != null -> ProblemRow(problem, foot.onRetry)
-                    canLoadMore && reads.rests -> MoreMediaButton {
-                        reads.goOn()
-                        reads.asked(tiles.size)
-                        onMore()
-                    }
-                    !canLoadMore && foot.onContinue != null -> MoreMediaButton(foot.onContinue)
-                    tiles.isEmpty() && !canLoadMore -> MediaEmpty()
-                    else -> Box(Modifier.padding(bottom = 48.dp))
-                }
+                MediaFootRow(foot, canLoadMore, reads, tiles.size, onMore)
             }
         }
     }
