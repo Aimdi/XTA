@@ -100,7 +100,7 @@ class XReadsTest {
     }
 
     @Test
-    fun repostersAreReadFromRetweetersAndAnErrorIsNotAnEmptyList() = runBlocking {
+    fun repostersAreReadFromRetweetersAndAnErrorIsNotAnEmptyList() = runBlocking<Unit> {
         val x = answering(fixture("retweeters.json"))
         val page = client(x).reposters("2001", cursor = "c")
         assertEquals(listOf("1", "2"), page.users.map { it.id })
