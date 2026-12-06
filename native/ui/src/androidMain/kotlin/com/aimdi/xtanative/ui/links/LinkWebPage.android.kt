@@ -51,6 +51,12 @@ internal actual fun LinkWebPage(url: String, session: LinkBrowserSession, guard:
                         canGoBack = view.canGoBack()
                     }
 
+                    // A page that moves without loading (history.pushState) adds a step back too.
+                    override fun doUpdateVisitedHistory(view: WebView, address: String?, isReload: Boolean) {
+                        super.doUpdateVisitedHistory(view, address, isReload)
+                        canGoBack = view.canGoBack()
+                    }
+
                     override fun onReceivedError(view: WebView, request: WebResourceRequest, error: WebResourceError) {
                         if (request.isForMainFrame) session.stopped()
                     }
