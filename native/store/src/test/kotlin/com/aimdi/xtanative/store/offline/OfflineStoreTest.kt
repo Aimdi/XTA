@@ -7,6 +7,7 @@ import com.aimdi.xtanative.store.downloads.MediaResponse
 import com.aimdi.xtanative.store.saved.ChunkStream
 import com.aimdi.xtanative.store.saved.answer
 import com.aimdi.xtanative.store.saved.tempStore
+import com.aimdi.xtanative.store.saved.timed
 import com.aimdi.xtanative.store.saved.waitUntil
 import java.io.File
 import java.io.IOException
@@ -15,13 +16,14 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
-import com.aimdi.xtanative.store.saved.timed
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.jsoup.Jsoup
@@ -47,6 +49,15 @@ class OfflineStoreTest {
         val kept = article()
         assertEquals(kept, OfflineArticle.fromJson(J(kept.toJson())))
         assertEquals("rss", kept.kind)
+    }
+
+    @Test
+    fun aPictureThatNeverAnswersIsAFailedFetchNotACancelledSave() = timed {
+        val silent = MediaHttp { _, _ -> awaitCancellation() }
+        val target = File(dir.root, "media-0")
+        // A timeout passed on as a cancellation would stop the whole save, unmarked, instead of skipping this picture.
+        assertFailsWith<IOException> { retainOfflineMedia(silent, photo.single(), target, 1_000, { false }, timeoutMillis = 50) }
+        assertFalse(target.exists())
     }
 
     @Test

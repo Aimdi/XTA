@@ -7,7 +7,7 @@ import java.io.FileOutputStream
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The picture type of [bytes], read from their first bytes, for raster
@@ -39,11 +39,20 @@ fun offlineMediaMime(bytes: ByteArray, video: Boolean): String? = when {
  * Fetches [source] into [target], refusing more than [limit] bytes, an
  * answer shorter than it announced, and a file whose first bytes are not the
  * picture or video it claims to be. Stopped between chunks once [cancelled];
- * whatever stops it leaves no file behind.
+ * whatever stops it leaves no file behind. No answer within [timeoutMillis]
+ * is a failed fetch, an [IOException]: a timeout's own cancellation would
+ * read to the caller as its own, and stop the whole save.
  */
-suspend fun retainOfflineMedia(http: MediaHttp, source: OfflineMediaSource, target: File, limit: Long, cancelled: () -> Boolean): OfflineFile {
+suspend fun retainOfflineMedia(
+    http: MediaHttp,
+    source: OfflineMediaSource,
+    target: File,
+    limit: Long,
+    cancelled: () -> Boolean,
+    timeoutMillis: Long = OFFLINE_REQUEST_TIMEOUT_MS,
+): OfflineFile {
     if (!isWebUrl(source.url) || limit <= 0) throw IllegalArgumentException("Unsupported offline media")
-    val response = withTimeout(OFFLINE_REQUEST_TIMEOUT_MS) { http.get(source.url, emptyMap()) }
+    val response = withTimeoutOrNull(timeoutMillis) { http.get(source.url, emptyMap()) } ?: throw IOException("Offline media did not answer")
     return response.use {
         val length = response.contentLength
         if (response.code != 200 || (length != null && length > limit)) throw IOException("Offline media unavailable or too large")
