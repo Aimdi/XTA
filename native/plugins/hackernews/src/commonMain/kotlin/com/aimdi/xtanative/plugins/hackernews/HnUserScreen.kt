@@ -34,7 +34,6 @@ import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.addToGroupText
 import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
-import com.aimdi.xtanative.ui.plugins.problemOf
 import com.aimdi.xtanative.ui.plugins.rememberKept
 import com.aimdi.xtanative.ui.post.PostIcons
 
@@ -52,7 +51,7 @@ internal fun HnUserScreen(app: HnApp, id: String) {
             PluginReadingColumn(PaddingValues(bottom = padding.calculateBottomPadding() + 32.dp), scroll) { column -> LazyColumn(modifier = Modifier.fillMaxSize(), state = scroll, contentPadding = column) {
                 val error = state.error
                 when {
-                    page == null && error != null -> item(key = "problem") { NetworkProblemView(problemOf(error), app.network, reader::refresh) }
+                    page == null && error != null -> item(key = "problem") { NetworkProblemView(HnProblems.of(error), app.network, reader::refresh) }
                     page == null -> item(key = "loading") { FeedSkeleton() }
                     else -> {
                         item(key = "lead") { Lead(page.user, kept.isFollowing(page.user.id), { app.toggleFollow(page.user.id) }) { app.addToGroup(page.user.id) } }

@@ -58,7 +58,6 @@ import com.aimdi.xtanative.ui.plugins.ShellSubtitle
 import com.aimdi.xtanative.ui.plugins.loaded
 import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
-import com.aimdi.xtanative.ui.plugins.problemOf
 import com.aimdi.xtanative.ui.plugins.rememberKept
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.saved.SavedIcons
@@ -179,7 +178,7 @@ private fun FollowingPane(app: HnApp, frame: PluginFrame) {
         PluginReadingColumn(frame.padding, list) { column -> LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = column) {
             when {
                 stories.isEmpty() && state.loading -> item(key = "loading") { FeedSkeleton() }
-                stories.isEmpty() && error != null -> item(key = "problem") { NetworkProblemView(problemOf(error), app.network, reader::refresh) }
+                stories.isEmpty() && error != null -> item(key = "problem") { NetworkProblemView(HnProblems.of(error), app.network, reader::refresh) }
                 stories.isEmpty() -> item(key = "empty") {
                     EmptyPane(GroupIcons.PeopleOutlined, pluginString(if (kept.follows.isEmpty()) Strings.following_empty else Strings.feed_empty)) {
                         TextButton(onClick = { app.host.openSearch(null) }) {

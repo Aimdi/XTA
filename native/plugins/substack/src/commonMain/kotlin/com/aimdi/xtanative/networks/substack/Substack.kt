@@ -17,10 +17,11 @@ object Substack {
     /** The [NetworkRequestException.network] every Substack failure carries. */
     const val NETWORK = "substack"
 
-    internal fun failure(code: Int, message: String) = NetworkRequestException(NETWORK, code, message)
+    internal fun failure(code: Int, message: String, retryAt: Instant? = null) = NetworkRequestException(NETWORK, code, message, retryAt)
 
-    internal fun rateLimited(host: String, waitMillis: Long) =
-        failure(429, "Rate limited by $host; ask again in ${(waitMillis + 999) / 1000} s")
+    /** [host]'s rate limit, which still holds for [waitMillis] from [now] (epoch milliseconds): its end is the failure's retryAt, for a screen to say. */
+    internal fun rateLimited(host: String, waitMillis: Long, now: Long) =
+        failure(429, "Rate limited by $host; ask again in ${(waitMillis + 999) / 1000} s", Instant.ofEpochMilli(now + waitMillis))
 
     internal fun notAPublication() = failure(404, "This is not a Substack publication")
 

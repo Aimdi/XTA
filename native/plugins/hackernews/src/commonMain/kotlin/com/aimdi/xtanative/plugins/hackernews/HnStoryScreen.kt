@@ -67,7 +67,6 @@ import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.TextRun
 import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
-import com.aimdi.xtanative.ui.plugins.problemOf
 import com.aimdi.xtanative.ui.plugins.rememberKept
 import com.aimdi.xtanative.ui.post.PostIcons
 
@@ -102,7 +101,7 @@ internal fun HnStoryScreen(app: HnApp, id: Long) {
                 val error = state.error
                 when {
                     state.loading && rows.isEmpty() -> item(key = "loading") { FeedSkeleton() }
-                    error != null -> item(key = "problem") { NetworkProblemView(problemOf(error), app.network, reader::refresh) }
+                    error != null -> item(key = "problem") { NetworkProblemView(HnProblems.of(error), app.network, reader::refresh) }
                 }
                 items(rows, key = { (comment, _) -> comment.id }) { (comment, depth) ->
                     val folded = comment.id in collapsed

@@ -61,6 +61,7 @@ class SubstackTransportTest {
         assertEquals(Substack.NETWORK, failure.network)
         assertTrue(failure.isSubstackRateLimit)
         assertEquals(2_000, run.transport.blockedFor(feed.host), "the third strike blocks for 4 s at the low end of its jitter")
+        assertEquals(run.clock.now + 2_000, failure.retryAt?.toEpochMilli(), "the failure says when the block ends")
         assertEquals(SubstackTransport.RETRIES + 1, run.http.asked.size)
         assertEquals(listOf(500L, 1_000L), run.clock.sleeps)
     }
@@ -76,7 +77,9 @@ class SubstackTransportTest {
     fun aLongWaitFailsAtOnceAndHoldsBackEveryHostInTheBucket() = runBlocking {
         val run = run { asked, _ -> if (asked.url.host == custom.host) ok("[]") else answer(429, headers = mapOf("retry-after" to "120")) }
         assertFailsWith<NetworkRequestException> { run.transport.get(feed, emptyMap()) }
-        assertFailsWith<NetworkRequestException> { run.transport.get(other, emptyMap()) }
+        val waiting = assertFailsWith<NetworkRequestException> { run.transport.get(other, emptyMap()) }
+        assertEquals(429, waiting.code)
+        assertEquals(run.clock.now + 120_000, waiting.retryAt?.toEpochMilli(), "a wait it will not sit out says when it ends")
         assertEquals(listOf(feed), run.http.urls, "the second Substack host must not be asked while the bucket waits")
 
         assertEquals(200, run.transport.get(custom, emptyMap()).code)

@@ -81,7 +81,7 @@ class SubstackTransport(
             val limit = limitOf(response, bucket)
             if (limit != null) {
                 block(bucket, limit)
-                if (attempt >= RETRIES) throw Substack.rateLimited(url.host, remaining(bucket))
+                if (attempt >= RETRIES) throw Substack.rateLimited(url.host, remaining(bucket), clock.now())
             } else {
                 synchronized(bucket) { bucket.strikes = 0 }
                 if (attempt > 0 || response.code !in SERVER_ERRORS) return response
@@ -94,7 +94,7 @@ class SubstackTransport(
     private suspend fun waitOut(url: HttpUrl, bucket: Bucket) {
         val wait = remaining(bucket)
         if (wait <= 0) return
-        if (wait > LONGEST_WAIT_MS) throw Substack.rateLimited(url.host, wait)
+        if (wait > LONGEST_WAIT_MS) throw Substack.rateLimited(url.host, wait, clock.now())
         clock.sleep(wait)
     }
 
