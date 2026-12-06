@@ -131,9 +131,14 @@ class ImmichClient(private val http: ImmichHttp) {
 
     private fun headers(server: ImmichServer) = mapOf("x-api-key" to server.apiKey, "Accept" to JSON)
 
-    /** What an answer that is not a success stands for: a refused key first, then a wrong address, then Immich's own error. */
+    /**
+     * What an answer that is not a success stands for: a refused key first,
+     * a limit (the server's or a proxy's 429, or the app's own rest after one,
+     * which carries no JSON) as the server's error and never a wrong address,
+     * then a wrong address, then Immich's own error.
+     */
     private fun failureOf(response: XResponse): Exception = when {
-        response.code == 401 || response.code == 403 || response.code == 404 -> NetworkRequestException(NETWORK, response.code, "HTTP ${response.code}")
+        response.code == 401 || response.code == 403 || response.code == 404 || response.code == 429 -> NetworkRequestException(NETWORK, response.code, "HTTP ${response.code}")
         !looksLikeJson(response) -> NotImmichException(response.code)
         else -> NetworkRequestException(NETWORK, response.code, "HTTP ${response.code}: ${response.body}")
     }

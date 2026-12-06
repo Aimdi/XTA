@@ -111,6 +111,8 @@ class ImmichClientTest {
             XResponse(404, "<html>nginx</html>") to ImmichProblem.BAD_SERVER,
             json("""{"message":"Internal server error","statusCode":500}""", 500) to ImmichProblem.SERVER,
             XResponse(502, "<html>Bad Gateway</html>") to ImmichProblem.BAD_SERVER,
+            // A proxy's limit page carries no JSON: Immich is there, only resting.
+            XResponse(429, "<html>Too Many Requests</html>") to ImmichProblem.SERVER,
         )
         for ((answer, problem) in cases) {
             val error = failure { ImmichClient(FakeImmich { answer }).verify(server()) }

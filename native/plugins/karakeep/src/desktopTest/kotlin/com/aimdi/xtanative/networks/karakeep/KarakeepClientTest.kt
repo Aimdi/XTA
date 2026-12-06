@@ -154,6 +154,15 @@ class KarakeepClientTest {
     }
 
     @Test
+    fun aLimitIsTheServersErrorNotAWrongAddress() {
+        // The app's rest after a 429 answers at once with an empty body and Retry-After, as a proxy's limit page carries no JSON either.
+        val rest = XResponse(429, "", mapOf("Retry-After" to listOf("30"), "X-XTA-Resting" to listOf("1")))
+        val error = failure { KarakeepClient(FakeKarakeep { rest }).saveLink(server(), "https://example.com") }
+        assertEquals(429, (error as NetworkRequestException).code)
+        assertEquals(KarakeepProblem.SERVER, KarakeepProblem.of(error))
+    }
+
+    @Test
     fun aDeadHostIsReportedAsANetworkProblem() {
         val error = failure { KarakeepClient(FakeKarakeep { throw IOException("No route to host") }).saveLink(server(), "https://example.com") }
         assertEquals(KarakeepProblem.NETWORK, KarakeepProblem.of(error))
