@@ -36,6 +36,7 @@ import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberWindowState
 import coil3.SingletonImageLoader
+import com.aimdi.xtanative.core.net.AppProxy
 import com.aimdi.xtanative.store.settings.DesktopPrefs
 import com.aimdi.xtanative.ui.DesktopWindowTitle
 import com.aimdi.xtanative.ui.DesktopWindows
@@ -106,6 +107,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  */
 @OptIn(FlowPreview::class, ExperimentalComposeUiApi::class)
 fun main(args: Array<String>) {
+    val began = System.nanoTime()
     // `xta-native --help` and `--version`, as command-line programs answer them, and an unknown option refused, before anything starts.
     when (CommandLine.answer(args)) {
         CommandLine.Answer.HELP -> print(CommandLine.usage).also { exitProcess(0) }
@@ -117,6 +119,13 @@ fun main(args: Array<String>) {
         }
         CommandLine.Answer.RUN -> Unit
     }
+    // `--verbose`: the system's facts and each request's line in the log as well, and where the start's time went.
+    val verbose = "--verbose" in args
+    if (verbose) StartMarks.begin(began)
+    // The TLS set-up every client of the app derives from (AppProxy.client: the system's trust store read, the SSL
+    // context made), begun on a thread of its own before this start claims its instance: the app's start, which the
+    // window's first composition waits for, would otherwise do it itself (native/PERF.md).
+    Thread({ AppProxy.client }, "tls-set-up").apply { isDaemon = true }.start()
     val files = dataFolder()
     val link = InstanceMessage.linkIn(args)
     // A file named that is not there is no file to open: the start only raises the window, as before files were opened.
@@ -129,11 +138,11 @@ fun main(args: Array<String>) {
         ?: place?.let(InstanceMessage::Show)
         ?: if (startHidden) InstanceMessage.Hello else InstanceMessage.Raise
     val instance = SingleInstance.claim(files, asked) ?: exitProcess(0)
+    StartMarks.mark("instance")
     // What the app prints is kept in its log too, once this start is the one that runs: from the menu, nothing reads the terminal.
     AppLog.install()
-    // `--verbose`: the system's facts and each request's line in the log as well.
-    val verbose = "--verbose" in args
     if (verbose) Diagnostics.verbose()
+    StartMarks.mark("log")
     when (asked) {
         is InstanceMessage.OpenFile -> OpenRequests.file(asked.path)
         is InstanceMessage.Open -> DesktopIncomingLinks.hand(asked.url)
@@ -149,6 +158,7 @@ fun main(args: Array<String>) {
     // toolkit: neither waits for the other until the window's first composition (native/PERF.md).
     val starting = FutureTask { desktopApp(files).also { it.start() } }
     Thread(starting, "app-start").start()
+    StartMarks.mark("app thread")
     val raises = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
     val trayClicks = MutableSharedFlow<TrayAction>(extraBufferCapacity = 4)
     val tray = TrayService.desktop
@@ -176,6 +186,7 @@ fun main(args: Array<String>) {
     val keptWindows = KeptWindowsFile(File(files, "windows.ini"))
     val unopened = AtomicReference(keptWindows.read())
     val keepWindows = { keptWindows.write(DesktopWindows.keptOpen() + unopened.get()) }
+    StartMarks.mark("window files")
     // The window's place and the writes under way (the reading place), once the app ends: quit, or SIGTERM at logout while in the tray.
     val closing = ClosingWrites {
         windowWrites.now(kept.get())
@@ -183,8 +194,9 @@ fun main(args: Array<String>) {
         if (starting.isDone) runBlocking { withTimeoutOrNull(2_000) { starting.started().graph.awaitWrites() } }
     }.onShutdown()
     // The process waits for the writes the closing window asked for (the reading place) before it ends.
+    StartMarks.mark("application")
     application(exitProcessOnExit = false) {
-        val app = remember { starting.started() }
+        val app = remember { starting.started().also { StartMarks.mark("app awaited") } }
         var beforeFullscreen by remember { mutableStateOf<WindowPlacement?>(null) }
         val graph = app.graph
         val name = appName()
@@ -291,6 +303,7 @@ fun main(args: Array<String>) {
                     f11
                 },
             ) {
+                StartMarks.mark("window")
                 // The smallest window grows with the interface size, as the layouts it keeps from overflowing do.
                 LaunchedEffect(uiScale) { window.minimumSize = minimumSize(uiScale) }
                 // Each change once it has rested half a second, and the last one when the window closes, as XTA's window_state.cc.
@@ -324,7 +337,7 @@ fun main(args: Array<String>) {
                     }
                 }
                 CompositionLocalProvider(LocalUriHandler provides SystemBrowser, LocalShowMainWindow provides showMain) {
-                    Box(Modifier.fillMaxSize()) {
+                    Box(Modifier.fillMaxSize().then(remember { StartMarks.watch() })) {
                         XtaNativeContent(graph, app.plugins)
                         // A download or offline save that ends while another window is in use is told by the desktop too.
                         val notifies by remember(graph) { graph.settings.observe(DesktopPrefs.notifications) }.collectAsState(initial = true)
