@@ -89,31 +89,47 @@ class HomeFilterTest {
 
     @Test
     fun anApplyCancelledAsHomeClosesLandsInTheSettingsAndTheSessionBoth() {
-        val folder = Files.createTempDirectory("home-filter").toFile()
-        val settings = SettingsStore(StoreDir(folder))
-        val sessions = SessionStore(File(folder, "session.json"), Session(accounts = accounts, groups = groups))
-        runBlocking { settings.load() }
-        val settingsFile = File(folder, "settings.json")
-        val steps = Steps()
-        val home = CoroutineScope(steps).launch { HomeFilter.apply(settings, sessions, HomeFilterDraft(accountsOff = setOf("2"), groupsOff = setOf("g2"))) }
-        // Home closes as soon as the settings are on the disk: the step that comes back from that write is run cancelled.
-        var closed = false
-        val until = System.currentTimeMillis() + 10_000
-        while (!home.isCompleted && System.currentTimeMillis() < until) {
-            val step = steps.next() ?: continue
-            if (!closed && settingsFile.isFile && "home.feed_disabled_account_ids" in settingsFile.readText()) {
-                home.cancel()
-                closed = true
-            }
-            step.run()
-        }
+        // A write the disk ends before the apply waits for it comes back without a step of its own, and the
+        // apply can then end within one step, Home never closing on it: such a try proves nothing and is made again.
+        val closed = (1..TRIES).any { applyClosingHome() }
         assertTrue(closed, "Home closed while the filter was being applied")
-        runBlocking {
-            assertEquals(listOf("2"), settings.load()[AccountPrefs.disabledAccountIds])
-            assertEquals(setOf("g2"), sessions.load().offFollowing, "the session too, never the settings alone")
-            assertEquals(setOf("g2"), SessionStore(File(folder, "session.json")).load().offFollowing, "on the disk")
+    }
+
+    /** Applies the filter and closes Home as soon as the settings are on the disk; false when it ended before that. */
+    private fun applyClosingHome(): Boolean {
+        val folder = Files.createTempDirectory("home-filter").toFile()
+        try {
+            val settings = SettingsStore(StoreDir(folder))
+            val sessions = SessionStore(File(folder, "session.json"), Session(accounts = accounts, groups = groups))
+            runBlocking { settings.load() }
+            val settingsFile = File(folder, "settings.json")
+            val steps = Steps()
+            val home = CoroutineScope(steps).launch { HomeFilter.apply(settings, sessions, HomeFilterDraft(accountsOff = setOf("2"), groupsOff = setOf("g2"))) }
+            // Home closes as soon as the settings are on the disk: the step that comes back from that write is run cancelled.
+            var closed = false
+            val until = System.currentTimeMillis() + 10_000
+            while (!home.isCompleted && System.currentTimeMillis() < until) {
+                val step = steps.next() ?: continue
+                if (!closed && settingsFile.isFile && "home.feed_disabled_account_ids" in settingsFile.readText()) {
+                    home.cancel()
+                    closed = true
+                }
+                step.run()
+            }
+            assertTrue(home.isCompleted, "the apply ended")
+            runBlocking {
+                assertEquals(listOf("2"), settings.load()[AccountPrefs.disabledAccountIds])
+                assertEquals(setOf("g2"), sessions.load().offFollowing, "the session too, never the settings alone")
+                assertEquals(setOf("g2"), SessionStore(File(folder, "session.json")).load().offFollowing, "on the disk")
+            }
+            return closed
+        } finally {
+            folder.deleteRecursively()
         }
-        folder.deleteRecursively()
+    }
+
+    private companion object {
+        const val TRIES = 5
     }
 }
 
