@@ -1,0 +1,6 @@
+{
+  "profileNotFound": {"error": "InvalidRequest", "message": "Profile not found"},
+  "postNotFound": {"error": "NotFound", "message": "Post not found: at://did:plc:alice/app.bsky.feed.post/gone"},
+  "blocked": {"error": "BlockedActor", "message": "Requester has blocked actor: did:plc:alice"},
+  "badCursor": {"error": "InvalidRequest", "message": "Malformed cursor"}
+}

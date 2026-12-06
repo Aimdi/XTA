@@ -2,6 +2,7 @@ package com.aimdi.xtanative.networks.bluesky
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.x.http.XHttp
+import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.Page
 import java.time.Instant
@@ -19,7 +20,7 @@ import okhttp3.HttpUrl.Companion.toHttpUrl
  * public one. Only post search goes elsewhere (see [searchPosts]).
  *
  * A refusal is a [NetworkRequestException] carrying the status (404 for a
- * missing thread or owner, 400 for an incomplete link; 200 when the answer
+ * missing thread, owner, account or post, 400 for an incomplete link; 200 when the answer
  * could not be used); [BlueskyErrorKind.of] names it as XTA's screens do.
  */
 class BlueskyClient(
@@ -302,8 +303,20 @@ class BlueskyClient(
             val parked = parkedUntil.merge(origin, until, ::maxOf) ?: until
             throw NetworkRequestException(Bluesky.NETWORK, 429, "$url: 429", Instant.ofEpochMilli(parked))
         }
-        if (answer.code != 200) throw NetworkRequestException(Bluesky.NETWORK, answer.code, "$url: ${answer.code}", BlueskyRateLimit.retryAt(answer))
+        if (answer.code != 200) throw NetworkRequestException(Bluesky.NETWORK, refusalCode(answer), "$url: ${answer.code}", BlueskyRateLimit.retryAt(answer))
         return J.parse(answer.body).takeIf { it.raw is JsonObject } ?: throw unusable("$url: not JSON")
+    }
+
+    /**
+     * The status a refusal stands for. The AppView answers an account or a
+     * post it does not have with a 400 naming it (`{"error": "NotFound"}`,
+     * `"message": "Profile not found"`): to the reader that is a 404, not a
+     * broken answer.
+     */
+    private fun refusalCode(answer: XResponse): Int {
+        val error = J.parse(answer.body)
+        val missing = error["error"].string == "NotFound" || error["message"].string.orEmpty().contains("not found", ignoreCase = true)
+        return if (answer.code == 400 && missing) 404 else answer.code
     }
 
     private fun unusable(message: String) = NetworkRequestException(Bluesky.NETWORK, 200, message)

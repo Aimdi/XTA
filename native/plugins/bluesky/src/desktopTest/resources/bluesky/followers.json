@@ -1,0 +1,40 @@
+{
+  "subject": {
+    "did": "did:plc:alice",
+    "handle": "alice.bsky.social",
+    "displayName": "Alice",
+    "avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:alice/a@jpeg",
+    "createdAt": "2023-05-01T10:00:00.000Z",
+    "indexedAt": "2024-02-01T10:00:00.000Z",
+    "labels": []
+  },
+  "followers": [
+    {
+      "did": "did:plc:bob",
+      "handle": "bob.bsky.social",
+      "displayName": "Bob",
+      "avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:bob/b@jpeg",
+      "associated": {"chat": {"allowIncoming": "following"}},
+      "viewer": {"muted": false, "blockedBy": false},
+      "labels": [],
+      "createdAt": "2023-06-02T11:00:00.000Z",
+      "description": "Writes about trains.",
+      "indexedAt": "2024-03-03T12:00:00.000Z"
+    },
+    {
+      "did": "did:plc:carol",
+      "handle": "carol.example.com",
+      "displayName": "   ",
+      "labels": []
+    },
+    {
+      "did": "did:plc:dave",
+      "handle": "handle.invalid"
+    },
+    {
+      "labels": [],
+      "viewer": {"muted": false}
+    }
+  ],
+  "cursor": "3lbxyz2ab7c2k"
+}
