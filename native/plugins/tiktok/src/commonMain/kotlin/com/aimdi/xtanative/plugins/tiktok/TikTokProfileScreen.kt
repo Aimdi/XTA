@@ -164,7 +164,7 @@ private fun ProfileHeader(app: TikTokApp, profile: TikTokProfile) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(profile.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     if (profile.verified) VerifiedMark(20.dp)
-                    if (profile.privateAccount) Icon(Icons.Filled.Lock, contentDescription = null, tint = muted, modifier = Modifier.padding(start = 6.dp).size(18.dp))
+                    if (profile.privateAccount) Icon(Icons.Filled.Lock, contentDescription = pluginString(Strings.private_profile), tint = muted, modifier = Modifier.padding(start = 6.dp).size(18.dp))
                 }
                 Text("@${profile.uniqueId}", style = MaterialTheme.typography.bodyMedium, color = muted)
             }

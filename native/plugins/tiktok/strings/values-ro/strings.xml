@@ -29,6 +29,8 @@
     <string name="stat_videos">Video</string>
     <string name="stat_likes">Aprecieri</string>
     <string name="profile_private">Videoclipurile publice ale acestui cont nu sunt disponibile fără autentificare în TikTok.</string>
+    <string name="verified_account">Cont verificat</string>
+    <string name="private_profile">Profil privat</string>
     <string name="empty_posts">Nessun video pubblico su questo profilo</string>
     <string name="open_on_site">Deschide pe TikTok</string>
     <string name="error_network">Impossibile raggiungere TikTok</string>

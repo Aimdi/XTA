@@ -29,6 +29,8 @@
     <string name="stat_videos">الفيديوهات</string>
     <string name="stat_likes">الإعجابات</string>
     <string name="profile_private">الفيديوهات العامة من هذا الحساب غير متاحة من دون تسجيل الدخول إلى TikTok.</string>
+    <string name="verified_account">حساب موثّق</string>
+    <string name="private_profile">ملف شخصي خاص</string>
     <string name="empty_posts">لا فيديوهات عامة في هذا الملف</string>
     <string name="open_on_site">فتح في تيك توك</string>
     <string name="error_network">تعذّر الوصول إلى تيك توك</string>

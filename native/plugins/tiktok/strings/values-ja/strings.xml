@@ -29,6 +29,8 @@
     <string name="stat_videos">動画</string>
     <string name="stat_likes">いいね</string>
     <string name="profile_private">このアカウントの公開動画は、TikTok にログインしないと利用できません。</string>
+    <string name="verified_account">認証済みアカウント</string>
+    <string name="private_profile">非公開プロフィール</string>
     <string name="empty_posts">このプロフィールに公開動画はありません</string>
     <string name="open_on_site">TikTokで開く</string>
     <string name="error_network">TikTokに接続できません</string>

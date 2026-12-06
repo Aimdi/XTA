@@ -29,6 +29,8 @@
     <string name="stat_videos">Video</string>
     <string name="stat_likes">Beğeni</string>
     <string name="profile_private">Bu hesaptaki herkese açık videolar TikTok\'a giriş yapılmadan kullanılamaz.</string>
+    <string name="verified_account">Doğrulanmış hesap</string>
+    <string name="private_profile">Gizli profil</string>
     <string name="empty_posts">Bu profilde herkese açık video yok</string>
     <string name="open_on_site">TikTok’ta aç</string>
     <string name="error_network">TikTok’a ulaşılamadı</string>

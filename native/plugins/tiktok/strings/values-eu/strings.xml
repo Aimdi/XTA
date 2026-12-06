@@ -29,6 +29,8 @@
     <string name="stat_videos">Vídeos</string>
     <string name="stat_likes">Me gusta</string>
     <string name="profile_private">Kontu honetako bideo publikoak ez daude eskuragarri TikTok-en saioa hasi gabe.</string>
+    <string name="verified_account">Egiaztatutako kontua</string>
+    <string name="private_profile">Profil pribatua</string>
     <string name="empty_posts">No hay vídeos públicos en este perfil</string>
     <string name="open_on_site">Ireki TikToken</string>
     <string name="error_network">No se pudo contactar con TikTok</string>

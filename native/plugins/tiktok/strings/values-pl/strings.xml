@@ -29,6 +29,8 @@
     <string name="stat_videos">Filmy</string>
     <string name="stat_likes">Polubienia</string>
     <string name="profile_private">Publiczne filmy z tego konta są niedostępne bez logowania do TikToka.</string>
+    <string name="verified_account">Zweryfikowane konto</string>
+    <string name="private_profile">Profil prywatny</string>
     <string name="empty_posts">Brak publicznych filmów w tym profilu</string>
     <string name="open_on_site">Otwórz w TikToku</string>
     <string name="error_network">Nie udało się połączyć z TikTokiem</string>

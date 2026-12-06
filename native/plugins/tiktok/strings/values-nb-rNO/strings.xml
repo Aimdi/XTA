@@ -29,6 +29,8 @@
     <string name="stat_videos">Videoer</string>
     <string name="stat_likes">Liker</string>
     <string name="profile_private">Offentlige videoer fra denne kontoen er ikke tilgjengelige uten innlogging på TikTok.</string>
+    <string name="verified_account">Verifisert konto</string>
+    <string name="private_profile">Privat profil</string>
     <string name="empty_posts">Ingen offentlige videoer på denne profilen</string>
     <string name="open_on_site">Åpne på TikTok</string>
     <string name="error_network">Kunne ikke nå TikTok</string>

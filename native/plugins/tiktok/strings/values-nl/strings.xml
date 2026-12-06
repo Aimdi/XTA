@@ -29,6 +29,8 @@
     <string name="stat_videos">Video’s</string>
     <string name="stat_likes">Likes</string>
     <string name="profile_private">Openbare video’s van dit account zijn niet beschikbaar zonder in te loggen bij TikTok.</string>
+    <string name="verified_account">Geverifieerd account</string>
+    <string name="private_profile">Privé profiel</string>
     <string name="empty_posts">Geen openbare video’s op dit profiel</string>
     <string name="open_on_site">Openen op TikTok</string>
     <string name="error_network">TikTok is niet bereikbaar</string>

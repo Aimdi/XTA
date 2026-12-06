@@ -29,6 +29,8 @@
     <string name="stat_videos">Видео</string>
     <string name="stat_likes">Лайки</string>
     <string name="profile_private">Публічныя відэа з гэтага акаўнта недаступныя без уваходу ў TikTok.</string>
+    <string name="verified_account">Пацверджаны ўліковы запіс</string>
+    <string name="private_profile">Прыватны профіль</string>
     <string name="empty_posts">В этом профиле нет открытых видео</string>
     <string name="open_on_site">Адкрыць у TikTok</string>
     <string name="error_network">Не ўдалося звязацца з TikTok</string>

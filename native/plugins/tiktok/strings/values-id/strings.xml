@@ -29,6 +29,8 @@
     <string name="stat_videos">Video</string>
     <string name="stat_likes">Suka</string>
     <string name="profile_private">Video publik dari akun ini tidak tersedia tanpa login ke TikTok.</string>
+    <string name="verified_account">Akun terverifikasi</string>
+    <string name="private_profile">Profil privat</string>
     <string name="empty_posts">Tidak ada video publik di profil ini</string>
     <string name="open_on_site">Buka di TikTok</string>
     <string name="error_network">Tidak dapat menghubungi TikTok</string>

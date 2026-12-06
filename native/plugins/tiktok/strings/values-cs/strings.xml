@@ -29,6 +29,8 @@
     <string name="stat_videos">Videa</string>
     <string name="stat_likes">Lajky</string>
     <string name="profile_private">Veřejná videa z tohoto účtu nejsou dostupná bez přihlášení k TikToku.</string>
+    <string name="verified_account">Ověřený účet</string>
+    <string name="private_profile">Soukromý profil</string>
     <string name="empty_posts">Na tomto profilu nejsou veřejná videa</string>
     <string name="open_on_site">Otevřít na TikToku</string>
     <string name="error_network">TikTok je nedostupný</string>

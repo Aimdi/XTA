@@ -29,6 +29,8 @@
     <string name="stat_videos">Vidéos</string>
     <string name="stat_likes">J’aime</string>
     <string name="profile_private">Les vidéos publiques de ce compte ne sont pas disponibles sans se connecter à TikTok.</string>
+    <string name="verified_account">Compte vérifié</string>
+    <string name="private_profile">Profil privé</string>
     <string name="empty_posts">Aucune vidéo publique sur ce profil</string>
     <string name="open_on_site">Ouvrir sur TikTok</string>
     <string name="error_network">Impossible de joindre TikTok</string>

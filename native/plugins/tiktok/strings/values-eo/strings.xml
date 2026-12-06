@@ -29,6 +29,8 @@
     <string name="stat_videos">Videoj</string>
     <string name="stat_likes">Ŝatoj</string>
     <string name="profile_private">Publikaj videoj de ĉi tiu konto ne estas disponeblaj sen ensaluto ĉe TikTok.</string>
+    <string name="verified_account">Kontrolita konto</string>
+    <string name="private_profile">Profilo privata</string>
     <string name="empty_posts">Neniuj publikaj videoj en ĉi tiu profilo</string>
     <string name="open_on_site">Malfermi ĉe TikTok</string>
     <string name="error_network">Ne eblis atingi TikTok</string>

@@ -29,6 +29,8 @@
     <string name="stat_videos">Videa</string>
     <string name="stat_likes">Lajki</string>
     <string name="profile_private">Publičnyja videa z hetaha akaŭnta niedastupnyja biez uvachodu ŭ TikTok.</string>
+    <string name="verified_account">Paćvierdžany ŭlikovy zapis</string>
+    <string name="private_profile">Pryvatny profil</string>
     <string name="empty_posts">U hetym profili niama adkrytych videa</string>
     <string name="open_on_site">Adkryć u TikTok</string>
     <string name="error_network">Nie ŭdałosia zviazacca z TikTok</string>

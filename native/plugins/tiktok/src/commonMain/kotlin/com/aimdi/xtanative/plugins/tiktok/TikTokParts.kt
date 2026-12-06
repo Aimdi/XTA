@@ -82,7 +82,7 @@ internal fun TikTokAvatar(url: String?, name: String, seed: String, size: Dp, on
 /** The verified mark beside a name. */
 @Composable
 internal fun VerifiedMark(size: Dp) {
-    Icon(XIcons.Verified, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 4.dp).size(size))
+    Icon(XIcons.Verified, contentDescription = pluginString(Strings.verified_account), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 4.dp).size(size))
 }
 
 /**

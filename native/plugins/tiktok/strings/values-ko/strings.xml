@@ -29,6 +29,8 @@
     <string name="stat_videos">영상</string>
     <string name="stat_likes">좋아요</string>
     <string name="profile_private">이 계정의 공개 동영상은 TikTok에 로그인하지 않으면 이용할 수 없습니다.</string>
+    <string name="verified_account">인증된 계정</string>
+    <string name="private_profile">비공개 프로필</string>
     <string name="empty_posts">이 프로필에 공개 영상이 없습니다</string>
     <string name="open_on_site">TikTok에서 열기</string>
     <string name="error_network">TikTok에 연결할 수 없습니다</string>
