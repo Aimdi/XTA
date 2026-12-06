@@ -74,8 +74,7 @@
     <string name="posts_sensitive_always">一律顯示敏感媒體</string>
     <string name="posts_sensitive_show">顯示</string>
     <string name="posts_show_additional_replies">顯示更多回覆</string>
-    <string name="posts_show_more"> 
-點擊以顯示更多…</string>
+    <string name="posts_show_more">點擊顯示更多</string>
     <string name="posts_show_original">顯示原始貼文</string>
     <string name="posts_sort_most_followers">粉絲最多</string>
     <string name="posts_sort_most_liked">最多喜歡</string>

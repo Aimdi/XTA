@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plugin_name">TikTok</string>
-    <string name="plugin_description">Hladzicie adkrytyja profili TikTok biez akaŭnta — pryvatna, tolki čytannie, padpiski zastajucca na pryladzie</string>
+    <string name="plugin_description">Hladzicie publičnyja profili TikTok biez akaŭnta — pryvatna, tolki čytannie, padpiski zastajucca na pryladzie</string>
     <string name="back">Nazad</string>
     <string name="cancel">Skasavać</string>
     <string name="retry">Paŭtaryć</string>
@@ -31,7 +31,7 @@
     <string name="profile_private">Publičnyja videa z hetaha akaŭnta niedastupnyja biez uvachodu ŭ TikTok.</string>
     <string name="verified_account">Paćvierdžany ŭlikovy zapis</string>
     <string name="private_profile">Pryvatny profil</string>
-    <string name="empty_posts">U hetym profili niama adkrytych videa</string>
+    <string name="empty_posts">U hetym profili niama publičnych videa</string>
     <string name="open_on_site">Adkryć u TikTok</string>
     <string name="error_network">Nie ŭdałosia zviazacca z TikTok</string>
     <string name="error_not_found">Profil nie znojdzieny</string>
@@ -39,12 +39,12 @@
     <string name="error_response">TikTok viarnuŭ nešta niečakanaje</string>
     <string name="share_link">Padzialicca spasyłkaj na dopis</string>
     <string name="link_copied">Spasyłka skapijavana</string>
-    <string name="try_native">Pasprabavać prostaje prajhravannie</string>
+    <string name="try_native">Pasprabavać pramoje prajhravannie</string>
     <string name="use_embed">Ubudavany plejer</string>
     <string name="guest_note">Akaŭnt TikTok nie vykarystoŭvajecca. Padpiski i lajki zastajucca na hetaj pryladzie i nikoli nie adpraŭlajucca ŭ TikTok.</string>
     <string name="section_playback">Prajhravannie</string>
     <string name="prefer_embed">Addavać pieravahu ŭbudavanamu plejeru</string>
-    <string name="prefer_embed_description">Vykarystoŭvać plejer TikTok na staroncy, kali CDN blakuje prostaje prajhravannie</string>
+    <string name="prefer_embed_description">Vykarystoŭvać plejer TikTok na staroncy, kali CDN blakuje pramoje prajhravannie</string>
     <string name="section_session">Sesija</string>
     <string name="clear_session">Skinuć hasciavuju sesiju</string>
     <string name="clear_session_description">Vydalaje hasciavyja fajły cookie i identyfikatar prylady, jakija vykarystoŭvajucca dla spisu videa</string>
@@ -52,7 +52,7 @@
     <string name="test_connection">Pravieryć złučennie</string>
     <string name="test_connection_description">Adkryvaje publičny profil @tiktok, kab pravieryć, ci adkazvaje TikTok</string>
     <string name="test_ok">TikTok adkazaŭ (%1$s)</string>
-    <string name="test_failed">Provierka TikTok nie udałaś: %1$s</string>
+    <string name="test_failed">Pravierka TikTok nie ŭdalasia: %1$s</string>
     <string name="settings_title">Nalady TikTok</string>
     <string name="show_tab">Pakazvać układku TikTok</string>
     <string name="show_tab_description">Dadaje TikTok u nižniuju navihacyju, kali ŭbudova ŭklučana</string>

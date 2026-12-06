@@ -130,7 +130,7 @@
     <string name="share_link">リンクを共有</string>
     <string name="show">表示</string>
     <string name="show_less">折りたたむ</string>
-    <string name="show_more"> \nClick to show more..</string>
+    <string name="show_more">もっと見る</string>
     <string name="similar">似たものを探す</string>
     <string name="similar_empty">似たものは見つかりませんでした</string>
     <string name="similar_intro">この書き手が勧めるニュースレターと、それに近いもの。</string>

@@ -74,8 +74,7 @@
     <string name="posts_sensitive_always">センシティブなメディアを常に表示</string>
     <string name="posts_sensitive_show">表示</string>
     <string name="posts_show_additional_replies">他の返信を表示</string>
-    <string name="posts_show_more"> 
-Click to show more..</string>
+    <string name="posts_show_more">もっと見る</string>
     <string name="posts_show_original">元の投稿を表示</string>
     <string name="posts_sort_most_followers">フォロワーが多い順</string>
     <string name="posts_sort_most_liked">いいねが多い順</string>

@@ -74,8 +74,7 @@
     <string name="posts_sensitive_always">Luôn hiện nội dung nhạy cảm</string>
     <string name="posts_sensitive_show">Hiện</string>
     <string name="posts_show_additional_replies">Hiển thị thêm phản hồi</string>
-    <string name="posts_show_more"> 
-Bấm để xem thêm</string>
+    <string name="posts_show_more">Bấm để xem thêm</string>
     <string name="posts_show_original">Hiện bài đăng gốc</string>
     <string name="posts_sort_most_followers">Nhiều người theo dõi nhất</string>
     <string name="posts_sort_most_liked">Nhiều lượt thích nhất</string>

@@ -130,7 +130,7 @@
     <string name="share_link">分享連結</string>
     <string name="show">顯示</string>
     <string name="show_less">收起</string>
-    <string name="show_more"> \n點擊以顯示更多…</string>
+    <string name="show_more">點擊顯示更多</string>
     <string name="similar">尋找相似</string>
     <string name="similar_empty">沒有找到相似刊物</string>
     <string name="similar_intro">這位作者推薦的電子報，以及其他相近的刊物。</string>

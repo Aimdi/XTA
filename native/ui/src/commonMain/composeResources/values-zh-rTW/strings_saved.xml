@@ -103,7 +103,7 @@
     <string name="saved_note_reply">回覆</string>
     <string name="saved_note_quote">寫筆記</string>
     <string name="saved_note_saved">已儲存到筆記</string>
-    <string name="saved_show_more"> \n點擊以顯示更多…</string>
+    <string name="saved_show_more">點擊顯示更多</string>
     <string name="saved_quoted_unavailable">引用的貼文不可用</string>
     <string name="saved_note_thread">筆記</string>
     <string name="saved_long_press_hint">提示：長按可歸入資料夾</string>

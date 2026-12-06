@@ -103,7 +103,7 @@
     <string name="saved_note_reply">Trả lời</string>
     <string name="saved_note_quote">Viết ghi chú</string>
     <string name="saved_note_saved">Đã lưu vào Ghi chú</string>
-    <string name="saved_show_more"> \nBấm để xem thêm</string>
+    <string name="saved_show_more">Bấm để xem thêm</string>
     <string name="saved_quoted_unavailable">Bài đăng được trích dẫn không khả dụng</string>
     <string name="saved_note_thread">Ghi chú</string>
     <string name="saved_long_press_hint">Mẹo: nhấn giữ để lưu vào thư mục</string>

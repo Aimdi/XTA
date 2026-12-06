@@ -103,7 +103,7 @@
     <string name="saved_note_reply">返信</string>
     <string name="saved_note_quote">メモを書く</string>
     <string name="saved_note_saved">メモに保存しました</string>
-    <string name="saved_show_more"> \nClick to show more..</string>
+    <string name="saved_show_more">もっと見る</string>
     <string name="saved_quoted_unavailable">引用ポストは利用できません</string>
     <string name="saved_note_thread">メモ</string>
     <string name="saved_long_press_hint">ヒント: 長押しでフォルダーに保存できます</string>
