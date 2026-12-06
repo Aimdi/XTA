@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">الانتقال إلى شاشة أو خط زمني أو مجموعة أو إعداد</string>
     <string name="keys_reopen_window">إعادة فتح آخر نافذة مغلقة</string>
     <string name="keys_command_palette">فتح لوحة الأوامر</string>
+    <string name="keys_viewer_pages">الصورة أو الفيديو السابق أو التالي أو الأول أو الأخير</string>
+    <string name="keys_note_save">حفظ الملاحظة التي تكتبها</string>
     <string name="palette_hint">انتقل إلى صفحة أو @حساب أو &gt; أمر</string>
     <string name="palette_mode_all">الكل</string>
     <string name="palette_mode_commands">الأوامر</string>

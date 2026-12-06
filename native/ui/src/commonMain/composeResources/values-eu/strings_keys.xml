@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Joan pantaila, denbora-lerro, talde edo ezarpen batera</string>
     <string name="keys_reopen_window">Ireki berriro itxitako azken leihoa</string>
     <string name="keys_command_palette">Ireki komando-paleta</string>
+    <string name="keys_viewer_pages">Aurreko, hurrengo, lehen edo azken irudia edo bideoa</string>
+    <string name="keys_note_save">Gorde idazten ari zaren oharra</string>
     <string name="palette_hint">Joan orri, @kontu edo &gt; komando batera</string>
     <string name="palette_mode_all">Guztiak</string>
     <string name="palette_mode_commands">Komandoak</string>

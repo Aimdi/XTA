@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Přejít na obrazovku, časovou osu, skupinu nebo nastavení</string>
     <string name="keys_reopen_window">Znovu otevřít naposledy zavřené okno</string>
     <string name="keys_command_palette">Otevřít paletu příkazů</string>
+    <string name="keys_viewer_pages">Předchozí, další, první nebo poslední fotka či video</string>
+    <string name="keys_note_save">Uložit poznámku, kterou píšete</string>
     <string name="palette_hint">Přejít na stránku, @účet nebo &gt; příkaz</string>
     <string name="palette_mode_all">Vše</string>
     <string name="palette_mode_commands">Příkazy</string>

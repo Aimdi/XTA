@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">转到屏幕、时间线、分组或设置</string>
     <string name="keys_reopen_window">重新打开最近关闭的窗口</string>
     <string name="keys_command_palette">打开命令面板</string>
+    <string name="keys_viewer_pages">上一个、下一个、第一个或最后一个图片或视频</string>
+    <string name="keys_note_save">保存正在写的笔记</string>
     <string name="palette_hint">跳转到页面、@账号或 &gt; 命令</string>
     <string name="palette_mode_all">全部</string>
     <string name="palette_mode_commands">命令</string>

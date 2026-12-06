@@ -66,6 +66,7 @@ import com.aimdi.xtanative.ui.generated.resources.keys_move
 import com.aimdi.xtanative.ui.generated.resources.keys_move_row
 import com.aimdi.xtanative.ui.generated.resources.keys_new
 import com.aimdi.xtanative.ui.generated.resources.keys_next_post
+import com.aimdi.xtanative.ui.generated.resources.keys_note_save
 import com.aimdi.xtanative.ui.generated.resources.keys_open_copied_link
 import com.aimdi.xtanative.ui.generated.resources.keys_page_down
 import com.aimdi.xtanative.ui.generated.resources.keys_page_up
@@ -105,7 +106,10 @@ import com.aimdi.xtanative.ui.generated.resources.keys_video
 import com.aimdi.xtanative.ui.generated.resources.keys_video_jump
 import com.aimdi.xtanative.ui.generated.resources.keys_video_more
 import com.aimdi.xtanative.ui.generated.resources.keys_video_speed
+import com.aimdi.xtanative.ui.generated.resources.keys_viewer_pages
 import com.aimdi.xtanative.ui.generated.resources.keys_wheel
+import com.aimdi.xtanative.ui.generated.resources.media_copy_image
+import com.aimdi.xtanative.ui.generated.resources.media_save_as
 import com.aimdi.xtanative.ui.generated.resources.search
 import com.aimdi.xtanative.ui.generated.resources.settings_accessibility
 import com.aimdi.xtanative.ui.generated.resources.settings_general
@@ -137,6 +141,10 @@ object DesktopShortcuts {
     private val alt = KeyCap.Named(Res.string.keys_alt)
     private val tab = KeyCap.Named(Res.string.keys_tab)
     private val space = KeyCap.Named(Res.string.keys_space)
+    private val pageUp = KeyCap.Named(Res.string.keys_page_up)
+    private val pageDown = KeyCap.Named(Res.string.keys_page_down)
+    private val home = KeyCap.Named(Res.string.keys_home)
+    private val end = KeyCap.Named(Res.string.keys_end)
 
     private fun sign(sign: String) = KeyCap.Sign(sign)
 
@@ -148,11 +156,11 @@ object DesktopShortcuts {
                 Shortcut(Res.string.keys_help, listOf(listOf(sign("?")), listOf(sign("F1")))),
                 Shortcut(Res.string.keys_back, listOf(listOf(KeyCap.Named(Res.string.keys_esc)), listOf(alt, sign("←")), listOf(ctrl, sign("W")))),
                 Shortcut(Res.string.keys_forward, listOf(listOf(alt, sign("→")))),
-                Shortcut(Res.string.keys_go_home, listOf(listOf(alt, KeyCap.Named(Res.string.keys_home)))),
+                Shortcut(Res.string.keys_go_home, listOf(listOf(alt, home))),
                 Shortcut(Res.string.keys_refresh, listOf(listOf(sign("F5")), listOf(ctrl, sign("R")))),
                 Shortcut(Res.string.keys_open_copied_link, listOf(listOf(ctrl, sign("V")))),
                 Shortcut(Res.string.keys_new, listOf(listOf(ctrl, sign("N")))),
-                Shortcut(Res.string.keys_tabs, listOf(listOf(ctrl, tab), listOf(ctrl, shift, tab))),
+                Shortcut(Res.string.keys_tabs, listOf(listOf(ctrl, tab), listOf(ctrl, shift, tab), listOf(ctrl, pageDown), listOf(ctrl, pageUp))),
                 Shortcut(Res.string.keys_tab_number, listOf(listOf(ctrl, sign("1…9")))),
                 Shortcut(Res.string.keys_pages, listOf(listOf(sign("←")), listOf(sign("→")))),
                 Shortcut(Res.string.keys_columns, listOf(listOf(ctrl, sign("←")), listOf(ctrl, sign("→")))),
@@ -196,9 +204,9 @@ object DesktopShortcuts {
                 Shortcut(Res.string.keys_scroll_line, listOf(listOf(sign("↑")), listOf(sign("↓")))),
                 Shortcut(
                     Res.string.keys_scroll_screen,
-                    listOf(listOf(KeyCap.Named(Res.string.keys_page_up)), listOf(KeyCap.Named(Res.string.keys_page_down)), listOf(space), listOf(shift, space)),
+                    listOf(listOf(pageUp), listOf(pageDown), listOf(space), listOf(shift, space)),
                 ),
-                Shortcut(Res.string.keys_scroll_ends, listOf(listOf(KeyCap.Named(Res.string.keys_home)), listOf(KeyCap.Named(Res.string.keys_end)))),
+                Shortcut(Res.string.keys_scroll_ends, listOf(listOf(home), listOf(end))),
             ),
         ),
         ShortcutSection(
@@ -211,10 +219,13 @@ object DesktopShortcuts {
         ShortcutSection(
             Res.string.settings_media,
             listOf(
+                Shortcut(Res.string.keys_viewer_pages, listOf(listOf(sign("←")), listOf(sign("→")), listOf(home), listOf(end))),
+                Shortcut(Res.string.media_copy_image, listOf(listOf(ctrl, sign("C")))),
+                Shortcut(Res.string.media_save_as, listOf(listOf(ctrl, sign("S")))),
                 Shortcut(Res.string.keys_video, listOf(listOf(space), listOf(sign("K")), listOf(sign("←")), listOf(sign("→")), listOf(sign("J")), listOf(sign("L")))),
-                Shortcut(Res.string.keys_video_more, listOf(listOf(sign("M")), listOf(KeyCap.Named(Res.string.keys_home)), listOf(sign("F")))),
+                Shortcut(Res.string.keys_video_more, listOf(listOf(sign("M")), listOf(home), listOf(sign("F")))),
                 Shortcut(Res.string.keys_video_speed, listOf(listOf(sign("<")), listOf(sign(">")))),
-                Shortcut(Res.string.keys_video_jump, listOf(listOf(sign("0…9")), listOf(KeyCap.Named(Res.string.keys_end)))),
+                Shortcut(Res.string.keys_video_jump, listOf(listOf(sign("0…9")), listOf(end))),
                 Shortcut(Res.string.keys_photo_zoom, listOf(listOf(sign("+")), listOf(sign("−")), listOf(sign("0")))),
                 Shortcut(Res.string.keys_photo_move, listOf(listOf(sign("←")), listOf(sign("↑")), listOf(sign("→")), listOf(sign("↓")))),
             ),
@@ -225,6 +236,7 @@ object DesktopShortcuts {
                 Shortcut(Res.string.keys_select_all, listOf(listOf(ctrl, sign("A")))),
                 Shortcut(Res.string.keys_remove_selected, listOf(listOf(KeyCap.Named(Res.string.keys_delete)))),
                 Shortcut(Res.string.keys_leave_selection, listOf(listOf(KeyCap.Named(Res.string.keys_esc)))),
+                Shortcut(Res.string.keys_note_save, listOf(listOf(ctrl, sign("S")), listOf(ctrl, sign("↵")))),
             ),
         ),
     )

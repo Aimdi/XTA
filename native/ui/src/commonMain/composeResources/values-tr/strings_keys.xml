@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Bir ekrana, zaman akışına, gruba veya ayara git</string>
     <string name="keys_reopen_window">Son kapatılan pencereyi yeniden aç</string>
     <string name="keys_command_palette">Komut paletini aç</string>
+    <string name="keys_viewer_pages">Önceki, sonraki, ilk veya son görsel ya da video</string>
+    <string name="keys_note_save">Yazdığınız notu kaydet</string>
     <string name="palette_hint">Bir sayfaya, @hesaba veya &gt; komuta git</string>
     <string name="palette_mode_all">Tümü</string>
     <string name="palette_mode_commands">Komutlar</string>

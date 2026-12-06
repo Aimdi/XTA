@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Naar een scherm, tijdlijn, groep of instelling gaan</string>
     <string name="keys_reopen_window">Het laatst gesloten venster opnieuw openen</string>
     <string name="keys_command_palette">Opdrachtenpalet openen</string>
+    <string name="keys_viewer_pages">Vorige, volgende, eerste of laatste foto of video</string>
+    <string name="keys_note_save">De notitie die je schrijft opslaan</string>
     <string name="palette_hint">Ga naar pagina, @account of &gt; opdracht</string>
     <string name="palette_mode_all">Alles</string>
     <string name="palette_mode_commands">Opdrachten</string>

@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Pierajsci da ekrana, stužki, hrupy abo nalady</string>
     <string name="keys_reopen_window">Znoŭ adkryć apošniaje zakrytaje akno</string>
     <string name="keys_command_palette">Adkryć palitru kamand</string>
+    <string name="keys_viewer_pages">Papiaredni, nastupny, pieršy ci apošni zdymak abo videa</string>
+    <string name="keys_note_save">Zachavać natatku, jakuju vy pišacie</string>
     <string name="palette_hint">Pierajści da staronki, @akaŭnta abo &gt; kamandy</string>
     <string name="palette_mode_all">Usio</string>
     <string name="palette_mode_commands">Kamandy</string>

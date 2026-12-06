@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Mergi la un ecran, o cronologie, un grup sau o setare</string>
     <string name="keys_reopen_window">Redeschide ultima fereastră închisă</string>
     <string name="keys_command_palette">Deschide paleta de comenzi</string>
+    <string name="keys_viewer_pages">Imaginea sau videoclipul anterior, următor, primul sau ultimul</string>
+    <string name="keys_note_save">Salvează notița pe care o scrii</string>
     <string name="palette_hint">Sari la o pagină, @cont sau &gt; comandă</string>
     <string name="palette_mode_all">Toate</string>
     <string name="palette_mode_commands">Comenzi</string>

@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Mine kuvale, ajajoonele, rühma või seadistusse</string>
     <string name="keys_reopen_window">Ava uuesti viimati suletud aken</string>
     <string name="keys_command_palette">Ava käsupalett</string>
+    <string name="keys_viewer_pages">Eelmine, järgmine, esimene või viimane pilt või video</string>
+    <string name="keys_note_save">Salvesta kirjutatav märkus</string>
     <string name="palette_hint">Liigu lehele, @kontole või &gt; käsule</string>
     <string name="palette_mode_all">Kõik</string>
     <string name="palette_mode_commands">Käsud</string>

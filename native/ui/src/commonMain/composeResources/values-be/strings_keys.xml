@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Перайсці да экрана, стужкі, групы або налады</string>
     <string name="keys_reopen_window">Зноў адкрыць апошняе закрытае акно</string>
     <string name="keys_command_palette">Адкрыць палітру каманд</string>
+    <string name="keys_viewer_pages">Папярэдні, наступны, першы ці апошні здымак або відэа</string>
+    <string name="keys_note_save">Захаваць нататку, якую вы пішаце</string>
     <string name="palette_hint">Перайсці да старонкі, @акаўнта або &gt; каманды</string>
     <string name="palette_mode_all">Усё</string>
     <string name="palette_mode_commands">Каманды</string>

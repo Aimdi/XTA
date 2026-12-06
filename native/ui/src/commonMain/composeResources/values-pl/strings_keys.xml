@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Przejdź do ekranu, osi czasu, grupy lub ustawienia</string>
     <string name="keys_reopen_window">Otwórz ponownie ostatnio zamknięte okno</string>
     <string name="keys_command_palette">Otwórz paletę poleceń</string>
+    <string name="keys_viewer_pages">Poprzednie, następne, pierwsze lub ostatnie zdjęcie albo wideo</string>
+    <string name="keys_note_save">Zapisz notatkę, którą piszesz</string>
     <string name="palette_hint">Przejdź do strony, @konta lub &gt; polecenia</string>
     <string name="palette_mode_all">Wszystko</string>
     <string name="palette_mode_commands">Polecenia</string>

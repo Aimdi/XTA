@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Buka layar, linimasa, grup, atau pengaturan</string>
     <string name="keys_reopen_window">Buka lagi jendela yang terakhir ditutup</string>
     <string name="keys_command_palette">Buka palet perintah</string>
+    <string name="keys_viewer_pages">Gambar atau video sebelumnya, berikutnya, pertama, atau terakhir</string>
+    <string name="keys_note_save">Simpan catatan yang sedang ditulis</string>
     <string name="palette_hint">Buka halaman, @akun, atau &gt; perintah</string>
     <string name="palette_mode_all">Semua</string>
     <string name="palette_mode_commands">Perintah</string>

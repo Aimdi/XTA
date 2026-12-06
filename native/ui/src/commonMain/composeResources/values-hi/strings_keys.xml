@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">किसी स्क्रीन, टाइमलाइन, समूह या सेटिंग पर जाएँ</string>
     <string name="keys_reopen_window">पिछली बंद की गई विंडो फिर से खोलें</string>
     <string name="keys_command_palette">कमांड पैलेट खोलें</string>
+    <string name="keys_viewer_pages">पिछली, अगली, पहली या आख़िरी तस्वीर या वीडियो</string>
+    <string name="keys_note_save">जो नोट आप लिख रहे हैं, उसे सहेजें</string>
     <string name="palette_hint">किसी पेज, @खाते या &gt; कमांड पर जाएँ</string>
     <string name="palette_mode_all">सभी</string>
     <string name="palette_mode_commands">कमांड</string>

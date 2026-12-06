@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">화면, 타임라인, 그룹, 설정으로 이동</string>
     <string name="keys_reopen_window">마지막으로 닫은 창 다시 열기</string>
     <string name="keys_command_palette">명령 팔레트 열기</string>
+    <string name="keys_viewer_pages">이전, 다음, 처음 또는 마지막 사진이나 동영상</string>
+    <string name="keys_note_save">작성 중인 메모 저장</string>
     <string name="palette_hint">화면, @계정 또는 &gt; 명령으로 이동</string>
     <string name="palette_mode_all">전체</string>
     <string name="palette_mode_commands">명령</string>

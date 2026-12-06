@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Перейти к экрану, ленте, группе или настройке</string>
     <string name="keys_reopen_window">Снова открыть последнее закрытое окно</string>
     <string name="keys_command_palette">Открыть палитру команд</string>
+    <string name="keys_viewer_pages">Предыдущее, следующее, первое или последнее фото или видео</string>
+    <string name="keys_note_save">Сохранить заметку, которую вы пишете</string>
     <string name="palette_hint">Перейти к странице, @аккаунту или &gt; команде</string>
     <string name="palette_mode_all">Все</string>
     <string name="palette_mode_commands">Команды</string>

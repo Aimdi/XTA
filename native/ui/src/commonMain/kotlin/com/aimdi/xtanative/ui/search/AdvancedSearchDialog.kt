@@ -1,10 +1,10 @@
 package com.aimdi.xtanative.ui.search
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -35,6 +35,7 @@ import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,7 +43,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -58,7 +58,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -91,22 +90,24 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.core.x.search.XAdvancedSearch
 import com.aimdi.xtanative.core.x.search.XAdvancedSearch.Content
 import com.aimdi.xtanative.core.x.search.XAdvancedSearch.Filter
 import com.aimdi.xtanative.core.x.search.XAdvancedSearch.Inclusion
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.ColumnScrollbar
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.ui.common.FlatFilterChip
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.ReadingColumn
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.escapeClears
-import com.aimdi.xtanative.ui.common.pointerOnlyFocus
 import com.aimdi.xtanative.ui.common.menuChoice
+import com.aimdi.xtanative.ui.common.pointerOnlyFocus
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.discover_accounts
 import com.aimdi.xtanative.ui.generated.resources.discover_advanced_search
@@ -572,7 +573,8 @@ private fun DateRow(label: String, value: LocalDate?, onChange: (LocalDate?) -> 
  * to the month's ends ([SearchDates.moved]), the month shown following;
  * Enter takes the day. The days are one stop of Tab, marked by the
  * keyboard's ring, then Cancel and OK; the month's arrows and the year list
- * are the pointer's.
+ * are the pointer's. While the day is typed instead (the picker's input
+ * mode), every key is its field's.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -609,6 +611,8 @@ private fun DayPicker(value: LocalDate?, onPick: (LocalDate) -> Unit, onDismiss:
                 .onPreviewKeyEvent { event ->
                     val step = dayStep(event, rtl)
                     when {
+                        // Typed as a date (the picker's pencil), the arrows, Home, End, Enter and Tab are its field's.
+                        state.displayMode != DisplayMode.Picker -> false
                         step != null -> {
                             if (event.type == KeyEventType.KeyDown) {
                                 val moved = SearchDates.moved(state.selectedDateMillis?.let(SearchDates::dayOf) ?: today, step, today)

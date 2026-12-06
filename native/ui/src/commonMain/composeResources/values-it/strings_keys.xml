@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Vai a una schermata, timeline, gruppo o impostazione</string>
     <string name="keys_reopen_window">Riapri l'ultima finestra chiusa</string>
     <string name="keys_command_palette">Apri tavolozza comandi</string>
+    <string name="keys_viewer_pages">Foto o video precedente, successivo, primo o ultimo</string>
+    <string name="keys_note_save">Salva la nota che stai scrivendo</string>
     <string name="palette_hint">Vai a una pagina, @account o &gt; comando</string>
     <string name="palette_mode_all">Tutto</string>
     <string name="palette_mode_commands">Comandi</string>

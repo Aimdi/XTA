@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">画面、タイムライン、グループ、設定に移動</string>
     <string name="keys_reopen_window">最後に閉じたウィンドウを再び開く</string>
     <string name="keys_command_palette">コマンドパレットを開く</string>
+    <string name="keys_viewer_pages">前・次・最初・最後の画像や動画へ移動</string>
+    <string name="keys_note_save">書いているメモを保存</string>
     <string name="palette_hint">ページ、@アカウント、&gt; コマンドに移動</string>
     <string name="palette_mode_all">すべて</string>
     <string name="palette_mode_commands">コマンド</string>

@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Ves a una pantalla, cronologia, grup o opció</string>
     <string name="keys_reopen_window">Torna a obrir l'última finestra tancada</string>
     <string name="keys_command_palette">Obre la paleta d'ordres</string>
+    <string name="keys_viewer_pages">Foto o vídeo anterior, següent, primer o últim</string>
+    <string name="keys_note_save">Desa la nota que estàs escrivint</string>
     <string name="palette_hint">Ves a una pàgina, @compte o &gt; ordre</string>
     <string name="palette_mode_all">Tot</string>
     <string name="palette_mode_commands">Ordres</string>

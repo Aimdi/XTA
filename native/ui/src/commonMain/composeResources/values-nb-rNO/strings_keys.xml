@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Gå til en skjerm, tidslinje, gruppe eller innstilling</string>
     <string name="keys_reopen_window">Åpne det sist lukkede vinduet igjen</string>
     <string name="keys_command_palette">Åpne kommandopalett</string>
+    <string name="keys_viewer_pages">Forrige, neste, første eller siste bilde eller video</string>
+    <string name="keys_note_save">Lagre notatet du skriver</string>
     <string name="palette_hint">Gå til en side, @konto eller &gt; kommando</string>
     <string name="palette_mode_all">Alle</string>
     <string name="palette_mode_commands">Kommandoer</string>

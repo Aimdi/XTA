@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Zu Ansicht, Zeitleiste, Gruppe oder Einstellung springen</string>
     <string name="keys_reopen_window">Zuletzt geschlossenes Fenster wieder öffnen</string>
     <string name="keys_command_palette">Befehlspalette öffnen</string>
+    <string name="keys_viewer_pages">Vorheriges, nächstes, erstes oder letztes Bild oder Video</string>
+    <string name="keys_note_save">Die gerade geschriebene Notiz speichern</string>
     <string name="palette_hint">Zu Ansicht, @Account oder &gt; Befehl springen</string>
     <string name="palette_mode_all">Alle</string>
     <string name="palette_mode_commands">Befehle</string>

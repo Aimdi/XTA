@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">前往畫面、時間軸、群組或設定</string>
     <string name="keys_reopen_window">重新開啟最近關閉的視窗</string>
     <string name="keys_command_palette">開啟命令面板</string>
+    <string name="keys_viewer_pages">上一個、下一個、第一個或最後一個圖片或影片</string>
+    <string name="keys_note_save">儲存正在寫的筆記</string>
     <string name="palette_hint">跳轉至頁面、@帳號或 &gt; 命令</string>
     <string name="palette_mode_all">全部</string>
     <string name="palette_mode_commands">命令</string>

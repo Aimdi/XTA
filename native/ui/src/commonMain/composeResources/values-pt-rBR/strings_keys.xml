@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Ir para uma tela, linha do tempo, grupo ou configuração</string>
     <string name="keys_reopen_window">Reabrir a última janela fechada</string>
     <string name="keys_command_palette">Abrir paleta de comandos</string>
+    <string name="keys_viewer_pages">Imagem ou vídeo anterior, próximo, primeiro ou último</string>
+    <string name="keys_note_save">Salvar a nota que você está escrevendo</string>
     <string name="palette_hint">Ir para uma página, @conta ou &gt; comando</string>
     <string name="palette_mode_all">Tudo</string>
     <string name="palette_mode_commands">Comandos</string>

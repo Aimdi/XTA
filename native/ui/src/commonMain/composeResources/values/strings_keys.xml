@@ -64,6 +64,8 @@
     <string name="keys_quick_switch">Go to a screen, timeline, group or setting</string>
     <string name="keys_reopen_window">Reopen the last closed window</string>
     <string name="keys_command_palette">Open command palette</string>
+    <string name="keys_viewer_pages">Previous, next, first or last picture or video</string>
+    <string name="keys_note_save">Save the note you are writing</string>
     <string name="palette_hint">Jump to a page, @account, or &gt; command</string>
     <string name="palette_mode_all">All</string>
     <string name="palette_mode_commands">Commands</string>

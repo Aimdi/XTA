@@ -63,6 +63,8 @@
     <string name="keys_quick_switch">Đi tới màn hình, dòng thời gian, nhóm hoặc cài đặt</string>
     <string name="keys_reopen_window">Mở lại cửa sổ vừa đóng gần nhất</string>
     <string name="keys_command_palette">Mở bảng lệnh</string>
+    <string name="keys_viewer_pages">Ảnh hoặc video trước, sau, đầu tiên hoặc cuối cùng</string>
+    <string name="keys_note_save">Lưu ghi chú bạn đang viết</string>
     <string name="palette_hint">Đi tới trang, @tài khoản hoặc &gt; lệnh</string>
     <string name="palette_mode_all">Tất cả</string>
     <string name="palette_mode_commands">Lệnh</string>
