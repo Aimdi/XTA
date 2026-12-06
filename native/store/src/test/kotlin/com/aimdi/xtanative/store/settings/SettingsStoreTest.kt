@@ -1,5 +1,7 @@
 package com.aimdi.xtanative.store.settings
 
+import kotlinx.coroutines.Dispatchers
+import java.util.concurrent.CountDownLatch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.flow.first
 import kotlin.test.assertFailsWith
@@ -145,5 +147,22 @@ class SettingsStoreTest {
             Files.setPosixFilePermissions(file.toPath(), PosixFilePermissions.fromString("rw-------"))
         }
         assertEquals(text, file.readText())
+    }
+
+    @Test
+    fun aChangeWhoseCallerIsCancelledOnceItIsMadeIsWrittenNotOnlyShown() = runBlocking {
+        val store = SettingsStore(StoreDir(root))
+        store.load()
+        val making = CountDownLatch(1)
+        val made = CountDownLatch(1)
+        val change = launch(Dispatchers.Default) {
+            store.update { making.countDown(); made.await(); it.with(ThemePrefs.background, ThemeBackground.LIGHTS_OUT) }
+        }
+        making.await()
+        change.cancel()
+        made.countDown()
+        change.join()
+        assertEquals(ThemeBackground.LIGHTS_OUT, store.state.value!![ThemePrefs.background])
+        assertEquals(ThemeBackground.LIGHTS_OUT, SettingsStore(StoreDir(root)).load()[ThemePrefs.background], "what is shown is on the disk")
     }
 }

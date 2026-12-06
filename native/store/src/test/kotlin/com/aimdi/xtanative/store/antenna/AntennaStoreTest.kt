@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.store.antenna
 
 import com.aimdi.xtanative.store.StoreDir
+import com.aimdi.xtanative.store.cancelWhileWriting
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.attribute.PosixFilePermissions
@@ -128,5 +129,18 @@ class AntennaStoreTest {
         store.merge(listOf(Antenna("r1", "Restored", listOf("kotlin"), createdAt = 2_000)))
         assertFalse("antennas.json" in dir.unreadable.value, "merge clears unreadable flag")
         assertEquals(listOf("Restored", "Tech"), store().load().map { it.name })
+    }
+
+    @Test
+    fun anAntennaSavedAsItsEditorClosesIsListedAndNotWrittenOverByTheNext() = runBlocking {
+        val store = store()
+        store.save("Tech", listOf("dart"))
+        val file = File(root, AntennaStore.FILE)
+        now = 2_000
+        cancelWhileWriting({ "News" in file.readText() }) { store.save("News", listOf("news")) }
+        assertEquals(listOf("News", "Tech"), store.load().map { it.name }, "listed as the disk holds it")
+        now = 3_000
+        store.save("Sport", listOf("goal"))
+        assertEquals(listOf("Sport", "News", "Tech"), store().load().map { it.name })
     }
 }

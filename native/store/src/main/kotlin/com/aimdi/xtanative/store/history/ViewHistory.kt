@@ -5,6 +5,7 @@ import com.aimdi.xtanative.store.StoreDir
 import com.aimdi.xtanative.store.settings.PrefSection
 import java.io.IOException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
@@ -98,11 +99,18 @@ class ViewHistory(private val dir: StoreDir) {
         }
     }
 
-    /** Everything forgotten: the file goes too, and every copy set aside when it once could not be read, as they hold what was viewed. */
+    /**
+     * Everything forgotten: the file goes too, and every copy set aside when it
+     * once could not be read, as they hold what was viewed. Once begun it runs
+     * to its end, so a caller cancelled meanwhile never leaves the entries
+     * shown, for the next [record] to write back.
+     */
     suspend fun clear() = mutex.withLock {
-        file.delete()
-        withContext(Dispatchers.IO) { dir.root.listFiles { f -> f.name.startsWith("$FILE.unreadable") }?.forEach { it.delete() } }
-        current.value = emptyList()
+        withContext(NonCancellable) {
+            file.delete()
+            current.value = emptyList()
+            withContext(Dispatchers.IO) { dir.root.listFiles { f -> f.name.startsWith("$FILE.unreadable") }?.forEach { it.delete() } }
+        }
     }
 
     /** The history; null while the file cannot be opened or its copy aside cannot be made, so nothing replaces it. */

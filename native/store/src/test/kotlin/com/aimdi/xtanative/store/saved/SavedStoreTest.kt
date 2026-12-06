@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.store.saved
 
+import com.aimdi.xtanative.store.cancelWhileWriting
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -105,5 +106,16 @@ class SavedStoreTest {
         assertEquals(listOf("b", "a"), saved.content().posts.map { it.id })
         assertEquals(listOf("f1", "f2", "f3"), saved.content().folders.map { it.id })
         assertFalse(saved.library().isSaved("old"))
+    }
+
+    @Test
+    fun aPostSavedAsItsScreenClosesIsShownAsWrittenAndKeptByTheNextChange() = runBlocking {
+        val saved = store()
+        saved.file("1", "u1", post)
+        val log = File(dir.root, "saved/library.log")
+        cancelWhileWriting({ log.isFile && "\"2\"" in log.readText() }) { saved.file("2", null, null) }
+        assertEquals(listOf("2", "1"), saved.index().posts.map { it.id }, "shown as the disk holds it")
+        saved.file("3", null, null)
+        assertEquals(listOf("3", "2", "1"), store().index().posts.map { it.id })
     }
 }

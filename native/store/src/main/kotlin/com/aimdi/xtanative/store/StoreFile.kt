@@ -11,6 +11,7 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -23,6 +24,11 @@ import kotlinx.coroutines.withContext
  * One file of the store, read whole and replaced whole: the new text goes to
  * a file beside it first and then takes its name, so a crash mid-write never
  * leaves half a file. Reads and writes of one file take turns.
+ *
+ * A write or delete, once asked for, runs to its end and returns normally
+ * even when its caller is cancelled meanwhile (a screen closed while it saved):
+ * a store that shows what it wrote right after this returns then never shows
+ * less than the disk holds, nor writes over it later with what it held before.
  */
 class StoreFile(private val file: File) {
     private val mutex = Mutex()
@@ -35,12 +41,12 @@ class StoreFile(private val file: File) {
         }
     }
 
-    suspend fun write(text: String) = mutex.withLock {
-        withContext(Dispatchers.IO) { file.replaceWith(text) }
+    suspend fun write(text: String): Unit = withContext(NonCancellable) {
+        mutex.withLock { withContext(Dispatchers.IO) { file.replaceWith(text) } }
     }
 
-    suspend fun delete() = mutex.withLock {
-        withContext(Dispatchers.IO) { file.delete() }
+    suspend fun delete(): Boolean = withContext(NonCancellable) {
+        mutex.withLock { withContext(Dispatchers.IO) { file.delete() } }
     }
 
     /** [File.keepUnreadable] between this file's reads and writes. */
