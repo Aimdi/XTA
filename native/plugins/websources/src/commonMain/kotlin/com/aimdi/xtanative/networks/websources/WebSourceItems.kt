@@ -128,6 +128,7 @@ object WebSourcePages {
         // A path that leads to one list gives its elements; [*] gives each element found.
         val elements = (found.singleOrNull() as? JsonArray) ?: found
         val items = posts(source, list, elements.map { element -> Read { rule -> WebSourcePaths.jsonValuesAt(element, rule).mapNotNull(WebSourcePaths::jsonText) } }, url)
+        if (items.isEmpty() && !WebSourcePaths.reachesList(root, list.items)) throw unreadable(url, "list at ${list.items}")
         val named = list.next?.let { WebSourcePaths.jsonText(WebSourcePaths.jsonValuesAt(root, it).firstOrNull()) }
         return WebSourcePage(items, next(list, items, url, named, page, query, cursor = true))
     }
@@ -165,7 +166,8 @@ object WebSourcePages {
 
     /**
      * A list's page that is not what its source reads (a sign-in or challenge
-     * page where JSON or a feed was due): an answer that could not be used, a
+     * page where JSON or a feed was due, JSON without the list its items are
+     * read from): an answer that could not be used, a
      * 200 the reader is told of, not a list with nothing in it.
      */
     private fun unreadable(url: HttpUrl, due: String) =

@@ -60,6 +60,33 @@ class WebSourceItemsTest {
     }
 
     @Test
+    fun jsonWithoutTheListItsItemsAreReadFromIsAFailureNotAnEmptyList() {
+        val lemmy = source(WebSourceFixtures.posts())
+        val hot = lemmy.feeds.single()
+        val hotUrl = WebSourcePages.listUrl(hot)!!
+        val answers = listOf(
+            Triple(lemmy, hot, text("lemmy_error.json")) to hotUrl,
+            Triple(lemmy, hot, """{"data": {"posts": []}}""") to hotUrl,
+            Triple(lobsters, hottest, text("lemmy_error.json")) to hottestUrl,
+        )
+        answers.forEach { (read, url) ->
+            val (source, list, body) = read
+            val failure = assertFailsWith<NetworkRequestException>(body) { WebSourcePages.read(source, list, body, url) }
+            assertEquals(200, failure.code)
+            assertEquals(WebSourceFailureKind.UNREADABLE to null, WebSourceReading.failure(failure))
+        }
+    }
+
+    @Test
+    fun anEmptyListWhereTheItemsAreReadFromIsAnEmptyPage() {
+        val lemmy = source(WebSourceFixtures.posts())
+        val hot = lemmy.feeds.single()
+        assertTrue(WebSourcePages.read(lemmy, hot, """{"posts": [], "next_page": null}""", WebSourcePages.listUrl(hot)!!).items.isEmpty())
+        assertTrue(WebSourcePages.read(lobsters, hottest, "[]", hottestUrl).items.isEmpty())
+        assertTrue(WebSourcePages.read(lemmy, hot, """{"posts": [{"post": {"title": "no id"}}]}""", WebSourcePages.listUrl(hot)!!).items.isEmpty())
+    }
+
+    @Test
     fun aLongPageGivesAtMostAHundredPosts() {
         val long = List(300) { """{"short_id": "x$it", "title": "${"t".repeat(80)}", "url": "https://example.org/a"}""" }.joinToString(",", "[", "]")
 
