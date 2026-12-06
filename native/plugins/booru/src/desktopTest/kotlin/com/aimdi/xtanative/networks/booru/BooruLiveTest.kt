@@ -2,12 +2,12 @@ package com.aimdi.xtanative.networks.booru
 
 import com.aimdi.xtanative.core.x.http.OkHttpXHttp
 import com.aimdi.xtanative.networks.NetworkRequestException
+import com.aimdi.xtanative.networks.live.served
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
-import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.Assumptions.assumeTrue
 
 /**
@@ -18,15 +18,13 @@ class BooruLiveTest {
     @Test
     fun aSafeSearchOnDanbooruReadsAPostsDetailAndTheAutocomplete(): Unit = runBlocking {
         assumeTrue(System.getenv("RUN_LIVE") == "true", "Set RUN_LIVE=true to read live Danbooru")
-        try {
-            readsAsAGuest()
-        } catch (e: NetworkRequestException) {
-            // Danbooru down (its 5xx, its maintenance page), throttling or refusing the runner (its 403 bot check)
-            // says nothing of the app: the check has nothing to read. An answer that cannot be read still fails.
-            assumeFalse(e.refusal?.kind in SKIPPED, "Danbooru did not answer this runner: ${e.message}")
-            throw e
-        }
+        // Danbooru down (its 5xx, its maintenance page), throttling or refusing the runner (its 403 bot check), or
+        // not answering says nothing of the app: the check has nothing to read. An answer that cannot be read still fails.
+        served("Danbooru", "a guest's search, post, tags and autocomplete", ::refusedTheRunner) { readsAsAGuest() }
     }
+
+    private fun refusedTheRunner(failure: Throwable): String? =
+        (failure as? NetworkRequestException)?.refusal?.kind?.takeIf { it in SKIPPED }?.let { "it refused this runner ($it): ${failure.message}" }
 
     private companion object {
         val SKIPPED = setOf(BooruErrorKind.UNAVAILABLE, BooruErrorKind.FORBIDDEN, BooruErrorKind.RATE_LIMITED)

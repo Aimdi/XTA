@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.networks.ehviewer
 
 import com.aimdi.xtanative.core.x.http.OkHttpXHttp
+import com.aimdi.xtanative.networks.live.served
 import kotlin.test.Test
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -10,7 +11,8 @@ import org.junit.jupiter.api.Assumptions.assumeTrue
 /**
  * Live e-hentai.org, read as a guest the way XTA reads it. Skipped unless
  * RUN_LIVE=true; the site may turn a data centre away, so CI's live job
- * never blocks a build on it.
+ * never blocks a build on it, and a front page it does not serve (its ban
+ * page, a rate limit, an outage, no answer) is inconclusive ([served]).
  */
 class EhViewerLiveTest {
     private fun live() = assumeTrue(System.getenv("RUN_LIVE") == "true", "Set RUN_LIVE=true to read live e-hentai.org")
@@ -18,7 +20,7 @@ class EhViewerLiveTest {
     @Test
     fun theFrontPageListsGalleriesAndLinksItsNextPage() = runBlocking<Unit> {
         live()
-        val page = EhClient(OkHttpXHttp()).frontPage()
+        val page = served("e-hentai.org", "its front page", ::banned) { EhClient(OkHttpXHttp()).frontPage() }
 
         assertTrue(page.items.isNotEmpty(), "the front page lists galleries")
         page.items.forEach { gallery ->
@@ -43,4 +45,8 @@ class EhViewerLiveTest {
         }
         println("LIVE EH gallery: " + outcome.fold({ it }, { "refused, ${it::class.simpleName}: ${it.message?.take(160)}" }))
     }
+
+    /** The site's own throttle: its "temporarily banned" page for too many page loads. */
+    private fun banned(failure: Throwable): String? =
+        (failure as? EhException)?.takeIf { it.kind == EhErrorKind.BANNED }?.let { "it banned this address for a while: ${it.message}" }
 }

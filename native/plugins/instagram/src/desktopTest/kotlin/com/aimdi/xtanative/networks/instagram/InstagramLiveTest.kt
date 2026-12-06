@@ -5,7 +5,7 @@ import com.aimdi.xtanative.core.x.http.OkHttpXHttp
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.networks.NetworkRequestException
-import java.io.IOException
+import com.aimdi.xtanative.networks.live.served
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,21 +13,20 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl
-import org.junit.jupiter.api.Assumptions.assumeFalse
 import org.junit.jupiter.api.Assumptions.assumeTrue
 
 /**
  * Live instagram.com as a guest, as XTA's
  * test/live/instagram_search_smoke_test.dart reads it. Instagram answers
- * datacenter addresses with 429 or its login wall, so the test only asks
- * that the answer is either @instagram's profile or one of those refusals,
- * never a crash. It answers GitHub's runners with its own "Page Not Found"
- * page in place of the JSON for @instagram, an account that exists: the test
- * then skips, as Reddit's and Substack's do where they turn a datacenter
- * away. Each route the client tried is logged with what it
- * answered (status, type and a short reason, the names of the cookies it
- * set, never their values), so a run that fails names its cause. Skipped
- * unless RUN_LIVE=true.
+ * datacenter addresses with 429 or its login wall (401, 403), and GitHub's
+ * runners with its own "Page Not Found" page in place of the JSON for
+ * @instagram, an account that exists: each of those, and no answer at all,
+ * makes the test inconclusive ([served]), as Reddit's and Substack's are
+ * where they turn a datacenter away. Any other answer must be @instagram's
+ * profile. Each route the client tried is logged with what it answered
+ * (status, type and a short reason, the names of the cookies it set, never
+ * their values), so a run that fails names its cause. Skipped unless
+ * RUN_LIVE=true.
  */
 class InstagramLiveTest {
     @Test
@@ -35,21 +34,22 @@ class InstagramLiveTest {
         assumeTrue(System.getenv("RUN_LIVE") == "true", "Set RUN_LIVE=true to read live instagram.com")
         val routes = RouteLog(OkHttpXHttp())
         val client = InstagramClient(routes)
-        try {
-            val profile = client.profile("instagram")
+        val profile = try {
+            served("Instagram", "@instagram to a guest", { blocked(routes, it) }) { client.profile("instagram") }
+        } finally {
             routes.print()
-            assertEquals("instagram", profile.username.lowercase())
-            assertTrue(profile.id.isNotEmpty())
-            println("LIVE @instagram ${profile.displayName}, ${profile.followerCount} followers")
-        } catch (refused: NetworkRequestException) {
-            routes.print()
-            assumeFalse(routes.endedOnAPage404(), "Instagram hides @instagram from this network: ${routes.summary()}")
-            assertTrue(refused.code in setOf(401, 403, 429), "Instagram refused with ${refused.code}: ${refused.message}; ${routes.summary()}")
-            println("LIVE Instagram refused a guest: ${refused.code}")
-        } catch (offline: IOException) {
-            routes.print()
-            println("LIVE Instagram could not be reached: ${offline.message}")
         }
+        assertEquals("instagram", profile.username.lowercase())
+        assertTrue(profile.id.isNotEmpty())
+        println("LIVE @instagram ${profile.displayName}, ${profile.followerCount} followers")
+    }
+
+    /** Instagram's block of this network: its login wall, or its page 404 for an account that exists. */
+    private fun blocked(routes: RouteLog, failure: Throwable): String? = when {
+        failure !is NetworkRequestException -> null
+        routes.endedOnAPage404() -> "it hides @instagram from this network; ${routes.summary()}"
+        failure.code == 401 || failure.code == 403 -> "its login wall (${failure.code}); ${routes.summary()}"
+        else -> null
     }
 
     @Test

@@ -75,7 +75,13 @@ copy only what you use and keep them small.
 
 A live test, if the network is readable without an account: `<Name>LiveTest`,
 skipped unless `RUN_LIVE=true` (see `core/.../live/XLiveTest.kt`). CI's live job
-runs every `*LiveTest`; it never blocks a build.
+runs every `*LiveTest`; it never blocks a build. Wrap each read in `served`
+(`networks/src/liveTest/.../LiveProbes.kt`, compiled into `:networks`' tests
+and every plugin's): a read the network did not serve (a 429 or its own
+throttle, a 502 to 530, a challenge page, no answer) skips the test as
+inconclusive with its reason, and the job's summary lists it; an answer that
+does not parse still fails. Pass `own` for the network's own refusal, as
+Threads' throttle or Booru's.
 
 ## Checking your work
 
