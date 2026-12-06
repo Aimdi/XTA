@@ -73,8 +73,13 @@ fun chunkForSpeech(text: String, maxChars: Int = 3500, firstMaxChars: Int = maxC
 
 private const val PARAGRAPH = "\n\n"
 
-/** A blank line, however it is spaced. */
-private val paragraphBreak = Regex("[\\s\\p{Z}]*\\n[\\s\\p{Z}]*\\n[\\s\\p{Z}]*")
+/**
+ * A blank line, however it is spaced: a whole run of space with two line
+ * breaks in it. It is looked for only where such a run starts, so a run
+ * with fewer breaks is passed over in one step, not once from each of its
+ * characters, which took seconds on a page padded with thousands of spaces.
+ */
+private val paragraphBreak = Regex("(?<![\\s\\p{Z}])[\\s\\p{Z}]*\\n[\\s\\p{Z}]*\\n[\\s\\p{Z}]*")
 
 /** After a sentence's end, any run of space, the ideographic space included. */
 private val sentenceBreak = Regex("(?<=[.!?。！？])[\\s\\p{Z}]+")
