@@ -235,6 +235,32 @@ class InstagramClientTest {
     }
 
     @Test
+    fun instagramsFailureBodyWith200IsUnreadableNotNothingOrNoOne() {
+        val failed = fixture("fail.json")
+        val instagram = FakeInstagram { url -> if (url.encodedPath == "/") home else ok(failed) }
+        val reads: List<suspend (InstagramClient) -> Unit> = listOf(
+            { it.searchUsers("nasa") },
+            { it.userFeed("1") },
+            { it.profile("nasa") },
+            { it.profileMedia("nasa") },
+        )
+        reads.forEachIndexed { index, read ->
+            assertEquals(InstagramClient.UNREADABLE, refusal { read(InstagramClient(instagram, cookies = session)) }.code, "read $index")
+        }
+    }
+
+    @Test
+    fun anAnswerWithoutItsListIsUnreadableButAnEmptyListIsEmpty() = runBlocking {
+        val reshaped = FakeInstagram { url -> if (url.encodedPath == "/") home else ok("""{"data":{"users":[]},"status":"ok"}""") }
+        assertEquals(InstagramClient.UNREADABLE, refusal { InstagramClient(reshaped, cookies = session).searchUsers("nasa") }.code)
+        assertEquals(InstagramClient.UNREADABLE, refusal { InstagramClient(reshaped, cookies = session).userFeed("1") }.code)
+
+        val empty = FakeInstagram { url -> if (url.encodedPath == "/") home else ok("""{"users":[],"items":[],"more_available":false,"status":"ok"}""") }
+        assertTrue(InstagramClient(empty, cookies = session).searchUsers("zzzz").isEmpty())
+        assertTrue(InstagramClient(empty, cookies = session).userFeed("1").items.isEmpty())
+    }
+
+    @Test
     fun anAnswerThatIsNotJsonIsUnreadable() {
         val instagram = FakeInstagram { ok("oops") }
         assertEquals(InstagramClient.UNREADABLE, refusal { InstagramClient(instagram).userFeed("1") }.code)
