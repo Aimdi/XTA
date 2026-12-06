@@ -23,10 +23,11 @@
     <string name="keys_text_size">نص أكبر أو أصغر أو عادي</string>
     <string name="keys_interface_size">واجهة أكبر أو أصغر أو عادية</string>
     <string name="keys_full_screen">ملء الشاشة</string>
-    <string name="keys_video">فيديو بملء الشاشة: تشغيل أو إيقاف مؤقت، والتخطي 10 ثوانٍ</string>
-    <string name="keys_video_more">فيديو بملء الشاشة: كتم الصوت، البدء من جديد، الخروج من ملء الشاشة</string>
-    <string name="keys_video_speed">فيديو بملء الشاشة: أبطأ أو أسرع</string>
-    <string name="keys_video_jump">فيديو بملء الشاشة: الانتقال إلى 0 حتى 90 بالمئة، أو إلى النهاية</string>
+    <string name="keys_video">فيديو: تشغيل أو إيقاف مؤقت، والتخطي 10 ثوانٍ</string>
+    <string name="keys_video_more">فيديو: كتم الصوت، الدخول إلى ملء الشاشة أو الخروج منه</string>
+    <string name="keys_video_speed">فيديو: أبطأ أو أسرع</string>
+    <string name="keys_video_jump">فيديو: الانتقال إلى 0 حتى 90 بالمئة</string>
+    <string name="keys_video_full_screen">فيديو بملء الشاشة: التخطي 10 ثوانٍ، البدء من جديد، الانتقال إلى النهاية</string>
     <string name="keys_photo_zoom">تكبير الصورة أو تصغيرها أو عرضها كاملة</string>
     <string name="keys_photo_move">التنقّل في صورة مكبّرة</string>
     <string name="keys_quit">إنهاء XTA</string>
@@ -64,6 +65,7 @@
     <string name="keys_reopen_window">إعادة فتح آخر نافذة مغلقة</string>
     <string name="keys_command_palette">فتح لوحة الأوامر</string>
     <string name="keys_viewer_pages">الصورة أو الفيديو السابق أو التالي أو الأول أو الأخير</string>
+    <string name="keys_viewer_menu">فتح قائمة الصورة أو الفيديو المعروض</string>
     <string name="keys_note_save">حفظ الملاحظة التي تكتبها</string>
     <string name="palette_hint">انتقل إلى صفحة أو @حساب أو &gt; أمر</string>
     <string name="palette_mode_all">الكل</string>

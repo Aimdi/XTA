@@ -23,10 +23,11 @@
     <string name="keys_text_size">Testu handiagoa, txikiagoa edo normala</string>
     <string name="keys_interface_size">Interfaze handiagoa, txikiagoa edo normala</string>
     <string name="keys_full_screen">Pantaila osoa</string>
-    <string name="keys_video">Pantaila osoko bideoa: erreproduzitu edo pausatu, jauzi 10 segundo</string>
-    <string name="keys_video_more">Pantaila osoko bideoa: isilarazi, hasi berriro, irten</string>
-    <string name="keys_video_speed">Pantaila osoko bideoa: motelago edo azkarrago</string>
-    <string name="keys_video_jump">Pantaila osoko bideoa: joan ehuneko 0tik 90era, edo amaierara</string>
+    <string name="keys_video">Bideoa: erreproduzitu edo pausatu, jauzi 10 segundo</string>
+    <string name="keys_video_more">Bideoa: isilarazi, pantaila osoan jarri edo irten</string>
+    <string name="keys_video_speed">Bideoa: motelago edo azkarrago</string>
+    <string name="keys_video_jump">Bideoa: joan ehuneko 0tik 90era</string>
+    <string name="keys_video_full_screen">Pantaila osoko bideoa: jauzi 10 segundo, hasi berriro, joan amaierara</string>
     <string name="keys_photo_zoom">Handitu, txikitu edo osorik erakutsi argazkia</string>
     <string name="keys_photo_move">Mugitu handitutako argazkian</string>
     <string name="keys_quit">Irten XTAtik</string>
@@ -64,6 +65,7 @@
     <string name="keys_reopen_window">Ireki berriro itxitako azken leihoa</string>
     <string name="keys_command_palette">Ireki komando-paleta</string>
     <string name="keys_viewer_pages">Aurreko, hurrengo, lehen edo azken irudia edo bideoa</string>
+    <string name="keys_viewer_menu">Ireki erakutsitako irudiaren edo bideoaren menua</string>
     <string name="keys_note_save">Gorde idazten ari zaren oharra</string>
     <string name="palette_hint">Joan orri, @kontu edo &gt; komando batera</string>
     <string name="palette_mode_all">Guztiak</string>

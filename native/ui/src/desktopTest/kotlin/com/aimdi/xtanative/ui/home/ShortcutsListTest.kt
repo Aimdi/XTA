@@ -1,5 +1,9 @@
 package com.aimdi.xtanative.ui.home
 
+import com.aimdi.xtanative.ui.media.VideoKey
+import com.aimdi.xtanative.ui.media.VideoKeys
+import com.aimdi.xtanative.ui.media.ViewerKey
+import com.aimdi.xtanative.ui.media.ViewerKeys
 import com.aimdi.xtanative.ui.saved.NoteKeys
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -122,8 +126,8 @@ class ShortcutsListTest {
      */
     private val answeredElsewhere = setOf(
         "keys_tab_number", "keys_full_screen", "keys_reopen_window", "keys_recent_searches", "keys_note_save",
-        "keys_viewer_pages", "media_copy_image", "media_save_as",
-        "keys_video", "keys_video_more", "keys_video_speed", "keys_video_jump", "keys_photo_zoom", "keys_photo_move",
+        "keys_viewer_pages", "media_copy_image", "media_save_as", "keys_viewer_menu",
+        "keys_video", "keys_video_more", "keys_video_speed", "keys_video_jump", "keys_video_full_screen", "keys_photo_zoom", "keys_photo_move",
     )
 
     /** Keys of a row the window answers that its field answers instead: Enter in the find bar. */
@@ -199,5 +203,55 @@ class ShortcutsListTest {
         assertEquals(listOf(listOf("keys_ctrl", "S"), listOf("keys_ctrl", "↵")), keys)
         assertTrue(NoteKeys.saves(s = true, enter = false, ctrl = true, other = false))
         assertTrue(NoteKeys.saves(s = false, enter = true, ctrl = true, other = false))
+    }
+
+    /** The keys of the row whose text is [name], each pressed alone. */
+    private fun rowKeys(name: String): List<String> =
+        DesktopShortcuts.all.single { it.does.key == name }.keys.map { combination -> said(combination.single()) }
+
+    /** What [key] does to a video full screen ([VideoKeys.of]); 0…9 is each digit. */
+    private fun inFullScreen(key: String): List<VideoKey> = when (key) {
+        "0…9" -> ('0'..'9').map { VideoKeys.of(escape = false, space = false, left = false, right = false, modified = false, typed = it) }
+        else -> listOf(
+            VideoKeys.of(
+                escape = false, space = key == "keys_space", left = key == "←", right = key == "→", modified = false,
+                letter = key.singleOrNull()?.takeIf { it.isLetter() }?.lowercaseChar(), home = key == "keys_home", end = key == "keys_end",
+                typed = key.singleOrNull()?.takeIf { it == '<' || it == '>' },
+            ),
+        )
+    }
+
+    /** What [key] does to a video on the media viewer's page ([VideoKeys.onViewerPage]), where the arrows, Home and End are not the video's. */
+    private fun onViewerPage(key: String): List<VideoKey> = when (key) {
+        "0…9" -> ('0'..'9').map { VideoKeys.onViewerPage(space = false, letter = null, modified = false, typed = it) }
+        else -> listOf(
+            VideoKeys.onViewerPage(
+                space = key == "keys_space", letter = key.singleOrNull()?.takeIf { it.isLetter() }?.lowercaseChar(), modified = false,
+                typed = key.singleOrNull()?.takeIf { it == '<' || it == '>' },
+            ),
+        )
+    }
+
+    @Test
+    fun theVideoRowsSayWhereTheirKeysWork() {
+        listOf("keys_video", "keys_video_more", "keys_video_speed", "keys_video_jump").flatMap(::rowKeys).forEach { key ->
+            assertTrue(VideoKey.NONE !in inFullScreen(key), "$key: full screen")
+            assertTrue(VideoKey.NONE !in onViewerPage(key), "$key: in the viewer")
+        }
+        rowKeys("keys_video_full_screen").forEach { key ->
+            assertTrue(VideoKey.NONE !in inFullScreen(key), "$key: full screen")
+            assertEquals(listOf(VideoKey.NONE), onViewerPage(key), "$key: not the video's in the viewer")
+            val page = ViewerKeys.of(
+                escape = false, left = key == "←", right = key == "→", back = false, modified = false, home = key == "keys_home", end = key == "keys_end",
+            )
+            assertTrue(page in setOf(ViewerKey.PREVIOUS, ViewerKey.NEXT, ViewerKey.FIRST, ViewerKey.LAST), "$key turns the viewer's pages, not $page")
+        }
+    }
+
+    @Test
+    fun theViewersMenuRowNamesTheKeysThatOpenIt() {
+        val keys = DesktopShortcuts.all.single { it.does.key == "keys_viewer_menu" }.keys.map { combination -> combination.map(::said) }
+        assertEquals(listOf(listOf("keys_menu"), listOf("keys_shift", "F10")), keys)
+        assertEquals(ViewerKey.MENU, ViewerKeys.of(escape = false, left = false, right = false, back = false, modified = false, menu = true))
     }
 }

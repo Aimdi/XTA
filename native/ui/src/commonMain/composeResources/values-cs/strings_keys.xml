@@ -23,10 +23,11 @@
     <string name="keys_text_size">Větší, menší nebo normální písmo</string>
     <string name="keys_interface_size">Větší, menší nebo normální rozhraní</string>
     <string name="keys_full_screen">Celá obrazovka</string>
-    <string name="keys_video">Video na celou obrazovku: přehrát nebo pozastavit, přeskočit 10 sekund</string>
-    <string name="keys_video_more">Video na celou obrazovku: ztlumit, začít znovu, opustit</string>
-    <string name="keys_video_speed">Video na celou obrazovku: pomaleji nebo rychleji</string>
-    <string name="keys_video_jump">Video na celou obrazovku: skočit na 0 až 90 procent, nebo na konec</string>
+    <string name="keys_video">Video: přehrát nebo pozastavit, přeskočit 10 sekund</string>
+    <string name="keys_video_more">Video: ztlumit, zobrazit na celou obrazovku nebo ji opustit</string>
+    <string name="keys_video_speed">Video: pomaleji nebo rychleji</string>
+    <string name="keys_video_jump">Video: skočit na 0 až 90 procent</string>
+    <string name="keys_video_full_screen">Video na celou obrazovku: přeskočit 10 sekund, začít znovu, skočit na konec</string>
     <string name="keys_photo_zoom">Přiblížit, oddálit nebo zobrazit celou fotku</string>
     <string name="keys_photo_move">Posouvat se po přiblížené fotce</string>
     <string name="keys_quit">Ukončit XTA</string>
@@ -64,6 +65,7 @@
     <string name="keys_reopen_window">Znovu otevřít naposledy zavřené okno</string>
     <string name="keys_command_palette">Otevřít paletu příkazů</string>
     <string name="keys_viewer_pages">Předchozí, další, první nebo poslední fotka či video</string>
+    <string name="keys_viewer_menu">Otevřít nabídku zobrazené fotky či videa</string>
     <string name="keys_note_save">Uložit poznámku, kterou píšete</string>
     <string name="palette_hint">Přejít na stránku, @účet nebo &gt; příkaz</string>
     <string name="palette_mode_all">Vše</string>

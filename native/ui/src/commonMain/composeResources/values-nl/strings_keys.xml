@@ -23,10 +23,11 @@
     <string name="keys_text_size">Grotere, kleinere of normale tekst</string>
     <string name="keys_interface_size">Grotere, kleinere of normale interface</string>
     <string name="keys_full_screen">Volledig scherm</string>
-    <string name="keys_video">Video op volledig scherm: afspelen of pauzeren, 10 seconden verspringen</string>
-    <string name="keys_video_more">Video op volledig scherm: dempen, opnieuw beginnen, verlaten</string>
-    <string name="keys_video_speed">Video op volledig scherm: langzamer of sneller</string>
-    <string name="keys_video_jump">Video op volledig scherm: naar 0 tot 90 procent springen, of naar het einde</string>
+    <string name="keys_video">Video: afspelen of pauzeren, 10 seconden verspringen</string>
+    <string name="keys_video_more">Video: dempen, volledig scherm openen of verlaten</string>
+    <string name="keys_video_speed">Video: langzamer of sneller</string>
+    <string name="keys_video_jump">Video: naar 0 tot 90 procent springen</string>
+    <string name="keys_video_full_screen">Video op volledig scherm: 10 seconden verspringen, opnieuw beginnen, naar het einde</string>
     <string name="keys_photo_zoom">Foto in- of uitzoomen of helemaal tonen</string>
     <string name="keys_photo_move">Door een ingezoomde foto bewegen</string>
     <string name="keys_quit">XTA afsluiten</string>
@@ -64,6 +65,7 @@
     <string name="keys_reopen_window">Het laatst gesloten venster opnieuw openen</string>
     <string name="keys_command_palette">Opdrachtenpalet openen</string>
     <string name="keys_viewer_pages">Vorige, volgende, eerste of laatste foto of video</string>
+    <string name="keys_viewer_menu">Het menu van de getoonde foto of video openen</string>
     <string name="keys_note_save">De notitie die je schrijft opslaan</string>
     <string name="palette_hint">Ga naar pagina, @account of &gt; opdracht</string>
     <string name="palette_mode_all">Alles</string>

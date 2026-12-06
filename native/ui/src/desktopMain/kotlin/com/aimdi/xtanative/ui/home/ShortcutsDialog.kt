@@ -103,9 +103,11 @@ import com.aimdi.xtanative.ui.generated.resources.keys_text_size
 import com.aimdi.xtanative.ui.generated.resources.keys_title
 import com.aimdi.xtanative.ui.generated.resources.keys_undo
 import com.aimdi.xtanative.ui.generated.resources.keys_video
+import com.aimdi.xtanative.ui.generated.resources.keys_video_full_screen
 import com.aimdi.xtanative.ui.generated.resources.keys_video_jump
 import com.aimdi.xtanative.ui.generated.resources.keys_video_more
 import com.aimdi.xtanative.ui.generated.resources.keys_video_speed
+import com.aimdi.xtanative.ui.generated.resources.keys_viewer_menu
 import com.aimdi.xtanative.ui.generated.resources.keys_viewer_pages
 import com.aimdi.xtanative.ui.generated.resources.keys_wheel
 import com.aimdi.xtanative.ui.generated.resources.media_copy_image
@@ -222,10 +224,13 @@ object DesktopShortcuts {
                 Shortcut(Res.string.keys_viewer_pages, listOf(listOf(sign("←")), listOf(sign("→")), listOf(home), listOf(end))),
                 Shortcut(Res.string.media_copy_image, listOf(listOf(ctrl, sign("C")))),
                 Shortcut(Res.string.media_save_as, listOf(listOf(ctrl, sign("S")))),
-                Shortcut(Res.string.keys_video, listOf(listOf(space), listOf(sign("K")), listOf(sign("←")), listOf(sign("→")), listOf(sign("J")), listOf(sign("L")))),
-                Shortcut(Res.string.keys_video_more, listOf(listOf(sign("M")), listOf(home), listOf(sign("F")))),
+                Shortcut(Res.string.keys_viewer_menu, listOf(listOf(KeyCap.Named(Res.string.keys_menu)), listOf(shift, sign("F10")))),
+                // A video's keys in the viewer and full screen; the arrows, Home and End are the viewer's pages until it is full screen.
+                Shortcut(Res.string.keys_video, listOf(listOf(space), listOf(sign("K")), listOf(sign("J")), listOf(sign("L")))),
+                Shortcut(Res.string.keys_video_more, listOf(listOf(sign("M")), listOf(sign("F")))),
                 Shortcut(Res.string.keys_video_speed, listOf(listOf(sign("<")), listOf(sign(">")))),
-                Shortcut(Res.string.keys_video_jump, listOf(listOf(sign("0…9")), listOf(end))),
+                Shortcut(Res.string.keys_video_jump, listOf(listOf(sign("0…9")))),
+                Shortcut(Res.string.keys_video_full_screen, listOf(listOf(sign("←")), listOf(sign("→")), listOf(home), listOf(end))),
                 Shortcut(Res.string.keys_photo_zoom, listOf(listOf(sign("+")), listOf(sign("−")), listOf(sign("0")))),
                 Shortcut(Res.string.keys_photo_move, listOf(listOf(sign("←")), listOf(sign("↑")), listOf(sign("→")), listOf(sign("↓")))),
             ),

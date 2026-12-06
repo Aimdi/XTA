@@ -23,10 +23,11 @@
     <string name="keys_text_size">Pli granda, pli malgranda aŭ normala teksto</string>
     <string name="keys_interface_size">Pli granda, pli malgranda aŭ normala interfaco</string>
     <string name="keys_full_screen">Tutekrane</string>
-    <string name="keys_video">Tutekrana video: ludi aŭ paŭzi, salti 10 sekundojn</string>
-    <string name="keys_video_more">Plenekrana video: silentigi, rekomenci, eliri</string>
-    <string name="keys_video_speed">Plenekrana video: pli malrapide aŭ pli rapide</string>
-    <string name="keys_video_jump">Plenekrana video: salti al 0 ĝis 90 procentoj, aŭ al la fino</string>
+    <string name="keys_video">Video: ludi aŭ paŭzi, salti 10 sekundojn</string>
+    <string name="keys_video_more">Video: silentigi, iri al plena ekrano aŭ eliri el ĝi</string>
+    <string name="keys_video_speed">Video: pli malrapide aŭ pli rapide</string>
+    <string name="keys_video_jump">Video: salti al 0 ĝis 90 procentoj</string>
+    <string name="keys_video_full_screen">Plenekrana video: salti 10 sekundojn, rekomenci, iri al la fino</string>
     <string name="keys_photo_zoom">Zomi foton en, el aŭ tutan</string>
     <string name="keys_photo_move">Moviĝi en zomita foto</string>
     <string name="keys_quit">Ĉesigi XTA</string>
@@ -64,6 +65,7 @@
     <string name="keys_reopen_window">Remalfermi la laste fermitan fenestron</string>
     <string name="keys_command_palette">Malfermi komandpaletron</string>
     <string name="keys_viewer_pages">Antaŭa, sekva, unua aŭ lasta bildo aŭ video</string>
+    <string name="keys_viewer_menu">Malfermi la menuon de la montrata bildo aŭ video</string>
     <string name="keys_note_save">Konservi la noton, kiun vi skribas</string>
     <string name="palette_hint">Iri al paĝo, @konto aŭ &gt; komando</string>
     <string name="palette_mode_all">Ĉio</string>

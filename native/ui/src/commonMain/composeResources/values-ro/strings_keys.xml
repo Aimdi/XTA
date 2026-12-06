@@ -23,10 +23,11 @@
     <string name="keys_text_size">Text mai mare, mai mic sau normal</string>
     <string name="keys_interface_size">Interfață mai mare, mai mică sau normală</string>
     <string name="keys_full_screen">Ecran complet</string>
-    <string name="keys_video">Video pe ecran complet: redă sau pune pauză, sari 10 secunde</string>
-    <string name="keys_video_more">Video pe tot ecranul: dezactivează sunetul, de la început, ieși</string>
-    <string name="keys_video_speed">Video pe tot ecranul: mai încet sau mai repede</string>
-    <string name="keys_video_jump">Video pe tot ecranul: salt la 0–90 la sută sau la final</string>
+    <string name="keys_video">Video: redă sau pune pauză, sari 10 secunde</string>
+    <string name="keys_video_more">Video: dezactivează sunetul, intră pe tot ecranul sau ieși</string>
+    <string name="keys_video_speed">Video: mai încet sau mai repede</string>
+    <string name="keys_video_jump">Video: salt la 0–90 la sută</string>
+    <string name="keys_video_full_screen">Video pe tot ecranul: sari 10 secunde, de la început, la final</string>
     <string name="keys_photo_zoom">Mărește, micșorează sau arată fotografia întreagă</string>
     <string name="keys_photo_move">Deplasează-te într-o fotografie mărită</string>
     <string name="keys_quit">Închide XTA</string>
@@ -64,6 +65,7 @@
     <string name="keys_reopen_window">Redeschide ultima fereastră închisă</string>
     <string name="keys_command_palette">Deschide paleta de comenzi</string>
     <string name="keys_viewer_pages">Imaginea sau videoclipul anterior, următor, primul sau ultimul</string>
+    <string name="keys_viewer_menu">Deschide meniul imaginii sau videoclipului afișat</string>
     <string name="keys_note_save">Salvează notița pe care o scrii</string>
     <string name="palette_hint">Sari la o pagină, @cont sau &gt; comandă</string>
     <string name="palette_mode_all">Toate</string>

@@ -23,10 +23,11 @@
     <string name="keys_text_size">Chữ lớn hơn, nhỏ hơn hoặc bình thường</string>
     <string name="keys_interface_size">Giao diện lớn hơn, nhỏ hơn hoặc bình thường</string>
     <string name="keys_full_screen">Toàn màn hình</string>
-    <string name="keys_video">Video toàn màn hình: phát hoặc tạm dừng, tua 10 giây</string>
-    <string name="keys_video_more">Video toàn màn hình: tắt tiếng, phát lại từ đầu, thoát</string>
-    <string name="keys_video_speed">Video toàn màn hình: chậm hơn hoặc nhanh hơn</string>
-    <string name="keys_video_jump">Video toàn màn hình: nhảy tới 0 đến 90 phần trăm, hoặc tới cuối</string>
+    <string name="keys_video">Video: phát hoặc tạm dừng, tua 10 giây</string>
+    <string name="keys_video_more">Video: tắt tiếng, vào hoặc thoát toàn màn hình</string>
+    <string name="keys_video_speed">Video: chậm hơn hoặc nhanh hơn</string>
+    <string name="keys_video_jump">Video: nhảy tới 0 đến 90 phần trăm</string>
+    <string name="keys_video_full_screen">Video toàn màn hình: tua 10 giây, phát lại từ đầu, tới cuối</string>
     <string name="keys_photo_zoom">Phóng to, thu nhỏ hoặc xem toàn bộ ảnh</string>
     <string name="keys_photo_move">Di chuyển trong ảnh đã phóng to</string>
     <string name="keys_quit">Thoát XTA</string>
@@ -64,6 +65,7 @@
     <string name="keys_reopen_window">Mở lại cửa sổ vừa đóng gần nhất</string>
     <string name="keys_command_palette">Mở bảng lệnh</string>
     <string name="keys_viewer_pages">Ảnh hoặc video trước, sau, đầu tiên hoặc cuối cùng</string>
+    <string name="keys_viewer_menu">Mở menu của ảnh hoặc video đang hiển thị</string>
     <string name="keys_note_save">Lưu ghi chú bạn đang viết</string>
     <string name="palette_hint">Đi tới trang, @tài khoản hoặc &gt; lệnh</string>
     <string name="palette_mode_all">Tất cả</string>

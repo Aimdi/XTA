@@ -23,10 +23,11 @@
     <string name="keys_text_size">Bolšy, mienšy abo zvyčajny tekst</string>
     <string name="keys_interface_size">Bolšy, mienšy ci zvyčajny interfiejs</string>
     <string name="keys_full_screen">Poŭnaekranny režym</string>
-    <string name="keys_video">Videa na ŭvieś ekran: prajhrać abo prypynić, pieramiascicca na 10 siekund</string>
-    <string name="keys_video_more">Videa na ŭvieś ekran: adkliučyć huk, pačać spačatku, vyjsci</string>
-    <string name="keys_video_speed">Videa na ŭvieś ekran: pavolniej abo chutčej</string>
-    <string name="keys_video_jump">Videa na ŭvieś ekran: pierajsci na 0–90 pracentaŭ abo ŭ kaniec</string>
+    <string name="keys_video">Videa: prajhrać abo prypynić, pieramiascicca na 10 siekund</string>
+    <string name="keys_video_more">Videa: adkliučyć huk, razharnuć na ŭvieś ekran abo vyjsci</string>
+    <string name="keys_video_speed">Videa: pavolniej abo chutčej</string>
+    <string name="keys_video_jump">Videa: pierajsci na 0–90 pracentaŭ</string>
+    <string name="keys_video_full_screen">Videa na ŭvieś ekran: pieramiascicca na 10 siekund, pačać spačatku, pierajsci ŭ kaniec</string>
     <string name="keys_photo_zoom">Pavialičyć, pamienšyć abo pakazać fota całkam</string>
     <string name="keys_photo_move">Pieramiaščacca pa pavialičanym fota</string>
     <string name="keys_quit">Vyjsci z XTA</string>
@@ -64,6 +65,7 @@
     <string name="keys_reopen_window">Znoŭ adkryć apošniaje zakrytaje akno</string>
     <string name="keys_command_palette">Adkryć palitru kamand</string>
     <string name="keys_viewer_pages">Papiaredni, nastupny, pieršy ci apošni zdymak abo videa</string>
+    <string name="keys_viewer_menu">Adkryć mieniu pakazanaha zdymka abo videa</string>
     <string name="keys_note_save">Zachavać natatku, jakuju vy pišacie</string>
     <string name="palette_hint">Pierajści da staronki, @akaŭnta abo &gt; kamandy</string>
     <string name="palette_mode_all">Usio</string>

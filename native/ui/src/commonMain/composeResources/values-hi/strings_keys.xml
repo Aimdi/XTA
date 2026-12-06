@@ -23,10 +23,11 @@
     <string name="keys_text_size">बड़ा, छोटा या सामान्य टेक्स्ट</string>
     <string name="keys_interface_size">बड़ा, छोटा या सामान्य इंटरफ़ेस</string>
     <string name="keys_full_screen">फ़ुल स्क्रीन</string>
-    <string name="keys_video">फ़ुल स्क्रीन वीडियो: चलाएँ या रोकें, 10 सेकंड आगे-पीछे जाएँ</string>
-    <string name="keys_video_more">फ़ुल-स्क्रीन वीडियो: म्यूट करें, शुरू से चलाएँ, फ़ुल स्क्रीन छोड़ें</string>
-    <string name="keys_video_speed">फ़ुल-स्क्रीन वीडियो: धीमा या तेज़</string>
-    <string name="keys_video_jump">फ़ुल-स्क्रीन वीडियो: 0 से 90 प्रतिशत पर जाएँ, या अंत पर</string>
+    <string name="keys_video">वीडियो: चलाएँ या रोकें, 10 सेकंड आगे-पीछे जाएँ</string>
+    <string name="keys_video_more">वीडियो: म्यूट करें, फ़ुल स्क्रीन करें या उससे बाहर आएँ</string>
+    <string name="keys_video_speed">वीडियो: धीमा या तेज़</string>
+    <string name="keys_video_jump">वीडियो: 0 से 90 प्रतिशत पर जाएँ</string>
+    <string name="keys_video_full_screen">फ़ुल-स्क्रीन वीडियो: 10 सेकंड आगे-पीछे जाएँ, शुरू से चलाएँ, अंत पर जाएँ</string>
     <string name="keys_photo_zoom">फ़ोटो को बड़ा, छोटा या पूरा दिखाएँ</string>
     <string name="keys_photo_move">बड़ी की गई फ़ोटो में घूमें</string>
     <string name="keys_quit">XTA बंद करें</string>
@@ -64,6 +65,7 @@
     <string name="keys_reopen_window">पिछली बंद की गई विंडो फिर से खोलें</string>
     <string name="keys_command_palette">कमांड पैलेट खोलें</string>
     <string name="keys_viewer_pages">पिछली, अगली, पहली या आख़िरी तस्वीर या वीडियो</string>
+    <string name="keys_viewer_menu">दिखाई जा रही तस्वीर या वीडियो का मेनू खोलें</string>
     <string name="keys_note_save">जो नोट आप लिख रहे हैं, उसे सहेजें</string>
     <string name="palette_hint">किसी पेज, @खाते या &gt; कमांड पर जाएँ</string>
     <string name="palette_mode_all">सभी</string>

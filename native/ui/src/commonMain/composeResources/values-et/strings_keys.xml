@@ -23,10 +23,11 @@
     <string name="keys_text_size">Suurem, väiksem või tavaline tekst</string>
     <string name="keys_interface_size">Suurem, väiksem või tavaline liides</string>
     <string name="keys_full_screen">Täisekraan</string>
-    <string name="keys_video">Täisekraanvideo: esita või peata, hüppa 10 sekundit</string>
-    <string name="keys_video_more">Täisekraanvideo: vaigista, alusta algusest, välju</string>
-    <string name="keys_video_speed">Täisekraanvideo: aeglasemalt või kiiremini</string>
-    <string name="keys_video_jump">Täisekraanvideo: hüppa 0–90 protsendile või lõppu</string>
+    <string name="keys_video">Video: esita või peata, hüppa 10 sekundit</string>
+    <string name="keys_video_more">Video: vaigista, ava täisekraanil või välju sealt</string>
+    <string name="keys_video_speed">Video: aeglasemalt või kiiremini</string>
+    <string name="keys_video_jump">Video: hüppa 0–90 protsendile</string>
+    <string name="keys_video_full_screen">Täisekraanvideo: hüppa 10 sekundit, alusta algusest, mine lõppu</string>
     <string name="keys_photo_zoom">Suumi fotot sisse, välja või näita tervikuna</string>
     <string name="keys_photo_move">Liigu suurendatud fotol</string>
     <string name="keys_quit">Sulge XTA</string>
@@ -64,6 +65,7 @@
     <string name="keys_reopen_window">Ava uuesti viimati suletud aken</string>
     <string name="keys_command_palette">Ava käsupalett</string>
     <string name="keys_viewer_pages">Eelmine, järgmine, esimene või viimane pilt või video</string>
+    <string name="keys_viewer_menu">Ava näidatava pildi või video menüü</string>
     <string name="keys_note_save">Salvesta kirjutatav märkus</string>
     <string name="palette_hint">Liigu lehele, @kontole või &gt; käsule</string>
     <string name="palette_mode_all">Kõik</string>

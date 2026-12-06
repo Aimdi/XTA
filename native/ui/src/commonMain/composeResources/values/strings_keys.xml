@@ -24,10 +24,11 @@
     <string name="keys_text_size">Larger, smaller or normal text</string>
     <string name="keys_interface_size">Larger, smaller or normal interface</string>
     <string name="keys_full_screen">Full screen</string>
-    <string name="keys_video">Full-screen video: play or pause, skip 10 seconds</string>
-    <string name="keys_video_more">Full-screen video: mute, start over, leave full screen</string>
-    <string name="keys_video_speed">Full-screen video: slower or faster</string>
-    <string name="keys_video_jump">Full-screen video: jump to 0 to 90 percent, or to the end</string>
+    <string name="keys_video">Video: play or pause, skip 10 seconds</string>
+    <string name="keys_video_more">Video: mute, go full screen or leave it</string>
+    <string name="keys_video_speed">Video: slower or faster</string>
+    <string name="keys_video_jump">Video: jump to 0 to 90 percent</string>
+    <string name="keys_video_full_screen">Full-screen video: skip 10 seconds, start over, go to the end</string>
     <string name="keys_photo_zoom">Zoom a photo in, out, or whole</string>
     <string name="keys_photo_move">Move about a zoomed photo</string>
     <string name="keys_quit">Quit XTA</string>
@@ -65,6 +66,7 @@
     <string name="keys_reopen_window">Reopen the last closed window</string>
     <string name="keys_command_palette">Open command palette</string>
     <string name="keys_viewer_pages">Previous, next, first or last picture or video</string>
+    <string name="keys_viewer_menu">Open the menu of the picture or video shown</string>
     <string name="keys_note_save">Save the note you are writing</string>
     <string name="palette_hint">Jump to a page, @account, or &gt; command</string>
     <string name="palette_mode_all">All</string>

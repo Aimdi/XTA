@@ -23,10 +23,11 @@
     <string name="keys_text_size">Texte plus grand, plus petit ou normal</string>
     <string name="keys_interface_size">Interface plus grande, plus petite ou normale</string>
     <string name="keys_full_screen">Plein écran</string>
-    <string name="keys_video">Vidéo en plein écran : lecture ou pause, sauter 10 secondes</string>
-    <string name="keys_video_more">Vidéo plein écran : couper le son, recommencer, quitter</string>
-    <string name="keys_video_speed">Vidéo plein écran : plus lent ou plus rapide</string>
-    <string name="keys_video_jump">Vidéo plein écran : aller de 0 à 90 pour cent, ou à la fin</string>
+    <string name="keys_video">Vidéo : lecture ou pause, sauter 10 secondes</string>
+    <string name="keys_video_more">Vidéo : couper le son, passer en plein écran ou en sortir</string>
+    <string name="keys_video_speed">Vidéo : plus lent ou plus rapide</string>
+    <string name="keys_video_jump">Vidéo : aller de 0 à 90 pour cent</string>
+    <string name="keys_video_full_screen">Vidéo en plein écran : sauter 10 secondes, recommencer, aller à la fin</string>
     <string name="keys_photo_zoom">Agrandir, réduire ou afficher une photo en entier</string>
     <string name="keys_photo_move">Se déplacer dans une photo agrandie</string>
     <string name="keys_quit">Quitter XTA</string>
@@ -64,6 +65,7 @@
     <string name="keys_reopen_window">Rouvrir la dernière fenêtre fermée</string>
     <string name="keys_command_palette">Ouvrir la palette de commandes</string>
     <string name="keys_viewer_pages">Image ou vidéo précédente, suivante, première ou dernière</string>
+    <string name="keys_viewer_menu">Ouvrir le menu de l'image ou de la vidéo affichée</string>
     <string name="keys_note_save">Enregistrer la note que vous écrivez</string>
     <string name="palette_hint">Aller à une page, un @compte ou une &gt; commande</string>
     <string name="palette_mode_all">Tout</string>
