@@ -63,11 +63,14 @@ class HackerNewsClient(
     suspend fun submissions(author: String, cursor: String? = null): Page<HnStory> =
         algolia(SEARCH_BY_DATE, "story,author_${author.trim()}", pageOf(cursor))
 
-    /** Story [id] with its comment tree. */
+    /**
+     * Story [id] with its comment tree. An object without an item's `id`, as Algolia's
+     * `{"status": 404, "error": "Not Found"}`, is no story with no comments.
+     */
     suspend fun thread(id: Long): HnThread {
         val address = url(ALGOLIA).addPathSegments("api/v1/items").addPathSegment("$id").build()
         val body = read(address)
-        return parsing { HnParser.thread(answer(body, address) { it.raw is JsonObject }) }
+        return parsing { HnParser.thread(answer(body, address) { it.raw is JsonObject && it["id"].long != null }) }
     }
 
     /** The account [id]. Firebase answers an unknown one with `null`: that is a 404 here. */

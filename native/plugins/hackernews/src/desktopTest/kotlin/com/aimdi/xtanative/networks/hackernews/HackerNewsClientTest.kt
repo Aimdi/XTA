@@ -276,6 +276,15 @@ class HackerNewsClientTest {
     }
 
     @Test
+    fun algoliasErrorWhereTheItemWasIsAFailureNotAnEmptyStory() = runBlocking {
+        val failure = assertFailsWith<NetworkRequestException> { HackerNewsClient(FakeHn { XResponse(200, fixture("item_error.json")) }).thread(1) }
+        assertEquals("hackernews", failure.network)
+        assertEquals(200, failure.code)
+        val bare = HackerNewsClient(FakeHn { XResponse(200, """{"id": 2, "children": []}""") }).thread(2)
+        assertTrue(bare.comments.isEmpty(), "an item without comments is still the item")
+    }
+
+    @Test
     fun anEmptySearchIsStillAnEmptyPage() = runBlocking {
         val page = HackerNewsClient(FakeHn { XResponse(200, """{"hits": [], "nbPages": 0}""") }).search("zzzz")
         assertTrue(page.items.isEmpty())
