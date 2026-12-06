@@ -312,7 +312,6 @@
     <string name="markdown_copied">Markdownをコピーしました</string>
     <string name="article_read_time">読了目安 %1$d分</string>
     <plurals name="article_posts">
-        <item quantity="one">%1$d件の投稿</item>
         <item quantity="other">%1$d件の投稿</item>
     </plurals>
     <string name="clear_all">すべて消去</string>

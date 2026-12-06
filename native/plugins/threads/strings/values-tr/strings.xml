@@ -98,8 +98,8 @@
     <string name="share_link">Bağlantıyı paylaş</string>
     <string name="show">Göster</string>
     <plurals name="show_thread">
-        <item quantity="one">Bu dizideki %1$d gönderiyi daha göster</item>
-        <item quantity="other">Bu dizideki %1$d gönderiyi daha göster</item>
+        <item quantity="one">Bu dizideki %1$d gönderi daha göster</item>
+        <item quantity="other">Bu dizideki %1$d gönderi daha göster</item>
     </plurals>
     <string name="sort_oldest">En eski</string>
     <string name="sort_order">Sıralama</string>

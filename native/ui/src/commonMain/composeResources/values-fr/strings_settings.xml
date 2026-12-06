@@ -93,7 +93,7 @@
     <string name="settings_collapse_boosts">Regrouper les séries de reposts</string>
     <string name="settings_collapse_boosts_description">Une suite de reposts devient une seule ligne que vous pouvez déplier, au lieu de remplir le fil.</string>
     <string name="settings_calm_mode">Mode calme</string>
-    <string name="settings_calm_mode_description">Masque les likes, republications, vues et réponses. Le texte et les médias restent.</string>
+    <string name="settings_calm_mode_description">Masque le nombre de likes, de republications, de vues et de réponses. Le texte et les médias restent.</string>
     <string name="settings_zen_page_cap">Longueur du fil en mode zen</string>
     <string name="settings_zen_page_cap_description">Nombre de pages chargées par le fil en mode zen avant de faire une pause.</string>
     <string name="settings_reading_position">Mémoriser la position de lecture</string>

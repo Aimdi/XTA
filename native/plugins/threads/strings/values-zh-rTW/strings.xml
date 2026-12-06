@@ -312,7 +312,6 @@
     <string name="markdown_copied">已複製 Markdown</string>
     <string name="article_read_time">閱讀約 %1$d 分鐘</string>
     <plurals name="article_posts">
-        <item quantity="one">%1$d 則貼文</item>
         <item quantity="other">%1$d 則貼文</item>
     </plurals>
     <string name="clear_all">全部清除</string>

@@ -312,7 +312,6 @@
     <string name="markdown_copied">Đã sao chép Markdown</string>
     <string name="article_read_time">%1$d phút đọc</string>
     <plurals name="article_posts">
-        <item quantity="one">%1$d bài viết</item>
         <item quantity="other">%1$d bài viết</item>
     </plurals>
     <string name="clear_all">Xóa tất cả</string>

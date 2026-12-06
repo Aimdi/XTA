@@ -76,7 +76,7 @@
     <string name="discover_antennas">Antenes</string>
     <string name="discover_antenna_new">Antena nova</string>
     <string name="discover_antenna_empty">Encara no hi ha antenes</string>
-    <string name="discover_antenna_save_failed">No s’ha pogut desar l’antena. Comproveu que el dispositiu tingui espai lliure i torneu-ho a provar.</string>
+    <string name="discover_antenna_save_failed">No s’ha pogut desar l’antena. Comprova que el dispositiu tingui espai lliure i torna-ho a provar.</string>
     <string name="discover_antenna_name">Nom</string>
     <string name="discover_antenna_include">Termes inclosos</string>
     <string name="discover_antenna_exclude">Termes exclosos</string>

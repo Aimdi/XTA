@@ -312,7 +312,6 @@
     <string name="markdown_copied">Markdown이 복사되었습니다</string>
     <string name="article_read_time">읽기 %1$d분</string>
     <plurals name="article_posts">
-        <item quantity="one">게시물 %1$d개</item>
         <item quantity="other">게시물 %1$d개</item>
     </plurals>
     <string name="clear_all">모두 지우기</string>

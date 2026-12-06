@@ -5,9 +5,9 @@
     <string name="account_hint">Nome de utilizador, sem o @</string>
     <string name="accounts">Contas</string>
     <plurals name="accounts_pending">
-        <item quantity="one">Falta ler 1 conta — puxa para atualizar</item>
-        <item quantity="many">Faltam ler %1$d contas — puxa para atualizar</item>
-        <item quantity="other">Faltam ler %1$d contas — puxa para atualizar</item>
+        <item quantity="one">Falta ler 1 conta — puxe para atualizar</item>
+        <item quantity="many">Faltam ler %1$d contas — puxe para atualizar</item>
+        <item quantity="other">Faltam ler %1$d contas — puxe para atualizar</item>
     </plurals>
     <string name="add_account">Adicionar conta</string>
     <string name="all">Tudo</string>

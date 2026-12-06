@@ -93,7 +93,7 @@
     <string name="settings_collapse_boosts">Agrupar rachas de republicaciones</string>
     <string name="settings_collapse_boosts_description">Una serie de republicaciones seguidas se convierte en una fila que puedes desplegar, en lugar de llenar la cronología.</string>
     <string name="settings_calm_mode">Modo tranquilo</string>
-    <string name="settings_calm_mode_description">Oculta me gusta, republicaciones, vistas y respuestas. El texto y los medios se quedan.</string>
+    <string name="settings_calm_mode_description">Oculta el número de me gusta, republicaciones, visualizaciones y respuestas. El texto y el contenido multimedia se mantienen.</string>
     <string name="settings_zen_page_cap">Longitud del feed en modo zen</string>
     <string name="settings_zen_page_cap_description">Cuántas páginas carga el feed en modo zen antes de hacer una pausa.</string>
     <string name="settings_reading_position">Recordar la posición de lectura</string>

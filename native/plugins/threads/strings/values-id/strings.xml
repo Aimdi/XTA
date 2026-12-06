@@ -312,7 +312,6 @@
     <string name="markdown_copied">Markdown disalin</string>
     <string name="article_read_time">%1$d mnt baca</string>
     <plurals name="article_posts">
-        <item quantity="one">%1$d postingan</item>
         <item quantity="other">%1$d postingan</item>
     </plurals>
     <string name="clear_all">Hapus semua</string>

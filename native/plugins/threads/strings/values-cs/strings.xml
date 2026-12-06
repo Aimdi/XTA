@@ -5,10 +5,10 @@
     <string name="account_hint">Uživatelské jméno, bez @</string>
     <string name="accounts">Účty</string>
     <plurals name="accounts_pending">
-        <item quantity="one">Zbývá načíst ještě 1 účet — přetažením obnovíš</item>
-        <item quantity="few">Zbývá načíst ještě %1$d účty — přetažením obnovíš</item>
-        <item quantity="many">Zbývá načíst ještě %1$d účtu — přetažením obnovíš</item>
-        <item quantity="other">Zbývá načíst ještě %1$d účtů — přetažením obnovíš</item>
+        <item quantity="one">Zbývá načíst ještě 1 účet — přetažením obnovíte</item>
+        <item quantity="few">Zbývá načíst ještě %1$d účty — přetažením obnovíte</item>
+        <item quantity="many">Zbývá načíst ještě %1$d účtu — přetažením obnovíte</item>
+        <item quantity="other">Zbývá načíst ještě %1$d účtů — přetažením obnovíte</item>
     </plurals>
     <string name="add_account">Přidat účet</string>
     <string name="all">Vše</string>
