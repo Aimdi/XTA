@@ -13,7 +13,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,6 +40,7 @@ import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.history.HistoryEntry
 import com.aimdi.xtanative.store.history.HistoryKind
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.FilterKeys
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.Scaffold
@@ -48,10 +48,7 @@ import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.agoText
-import com.aimdi.xtanative.ui.common.destructiveTextColors
-import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.generated.resources.Res
-import com.aimdi.xtanative.ui.generated.resources.cancel
 import com.aimdi.xtanative.ui.generated.resources.discover_clear
 import com.aimdi.xtanative.ui.generated.resources.discover_no_results
 import com.aimdi.xtanative.ui.generated.resources.history_clear
@@ -136,12 +133,10 @@ fun HistoryScreen(actions: PostActions, onBack: () -> Unit) {
         }
     }
     if (clearing) {
-        AlertDialog(
-            onDismissRequest = { clearing = false },
-            title = { Text(stringResource(Res.string.history_clear_ask)) },
-            confirmButton = { TextButton(onClick = { clearing = false; vm.clear() }, colors = destructiveTextColors()) { Text(stringResource(Res.string.history_clear)) } },
-            dismissButton = { TextButton(onClick = { clearing = false }, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.cancel)) } },
-        )
+        ConfirmDialog(stringResource(Res.string.history_clear_ask), null, stringResource(Res.string.history_clear), destructive = true, onDismiss = { clearing = false }) {
+            clearing = false
+            vm.clear()
+        }
     }
 }
 

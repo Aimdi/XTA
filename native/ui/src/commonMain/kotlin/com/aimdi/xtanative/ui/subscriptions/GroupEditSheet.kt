@@ -72,12 +72,12 @@ import androidx.compose.ui.unit.sp
 import com.aimdi.xtanative.core.backup.FollowGroup
 import com.aimdi.xtanative.core.session.GroupPack
 import com.aimdi.xtanative.core.session.Session
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.FilterKeys
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.destructiveTextColors
-import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.cancel
@@ -267,19 +267,18 @@ fun GroupEditSheet(
             }, onDismiss = { picker = EditPicker.NONE })
         }
         EditPicker.DELETE -> existing?.let { group ->
-            AlertDialog(
-                onDismissRequest = { picker = EditPicker.NONE },
-                title = { Text(stringResource(Res.string.groups_are_you_sure)) },
-                text = { Text(stringResource(Res.string.groups_delete_confirm, group.name)) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        picker = EditPicker.NONE
-                        actions.delete(group.id)
-                        onDismiss()
-                    }, colors = destructiveTextColors()) { Text(stringResource(Res.string.groups_yes)) }
-                },
-                dismissButton = { TextButton(onClick = { picker = EditPicker.NONE }, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.groups_no)) } },
-            )
+            ConfirmDialog(
+                stringResource(Res.string.groups_are_you_sure),
+                stringResource(Res.string.groups_delete_confirm, group.name),
+                stringResource(Res.string.groups_yes),
+                stringResource(Res.string.groups_no),
+                destructive = true,
+                onDismiss = { picker = EditPicker.NONE },
+            ) {
+                picker = EditPicker.NONE
+                actions.delete(group.id)
+                onDismiss()
+            }
         }
         EditPicker.ADD -> AddMemberSheet(actions, onDone = { added ->
             picker = EditPicker.NONE

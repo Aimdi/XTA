@@ -49,6 +49,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.core.x.model.XConversation
 import com.aimdi.xtanative.store.saved.SavedFolder
 import com.aimdi.xtanative.store.saved.SavedPost
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.LocalXClient
@@ -90,18 +91,6 @@ import com.aimdi.xtanative.ui.pluginstore.LocalPlugins
 import com.aimdi.xtanative.ui.theme.xSwitchColors
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-
-/** A question with one way to go on, [confirm] (a removal: Cancel is the default button), and Cancel. */
-@Composable
-fun ConfirmDialog(title: String, text: String?, confirm: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = text?.let { { Text(it) } },
-        confirmButton = { TextButton(onClick = onConfirm, colors = destructiveTextColors()) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.cancel)) } },
-    )
-}
 
 /**
  * A new folder, or [existing] renamed (folder_picker.dart): its name,
@@ -181,6 +170,7 @@ fun DeleteFolderDialog(onDismiss: () -> Unit, onDelete: () -> Unit) {
         title = stringResource(Res.string.saved_delete_folder),
         text = stringResource(Res.string.saved_delete_folder_description),
         confirm = stringResource(Res.string.saved_delete),
+        destructive = true,
         onDismiss = onDismiss,
         onConfirm = onDelete,
     )
@@ -240,6 +230,7 @@ internal fun RemoveSelectedDialog(count: Int, onDismiss: () -> Unit, onRemove: (
         title = stringResource(Res.string.saved_delete_selected_title),
         text = pluralStringResource(Res.plurals.saved_delete_selected, count, count),
         confirm = stringResource(Res.string.saved_delete),
+        destructive = true,
         onDismiss = onDismiss,
         onConfirm = onRemove,
     )

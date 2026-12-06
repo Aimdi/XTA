@@ -82,6 +82,7 @@ import com.aimdi.xtanative.store.settings.StocksPrefs
 import com.aimdi.xtanative.store.settings.ThemeAccent
 import com.aimdi.xtanative.store.settings.ThemeBackground
 import com.aimdi.xtanative.store.settings.ThemePrefs
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res

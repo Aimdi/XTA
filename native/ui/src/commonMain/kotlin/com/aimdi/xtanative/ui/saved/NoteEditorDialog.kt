@@ -30,7 +30,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilledTonalIconButton
@@ -41,7 +40,6 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -78,10 +76,9 @@ import com.aimdi.xtanative.store.saved.LocalPosts
 import com.aimdi.xtanative.store.saved.NoteEditor
 import com.aimdi.xtanative.store.saved.NoteMedia
 import com.aimdi.xtanative.store.saved.SavedContent
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.TipText
-import com.aimdi.xtanative.ui.common.destructiveTextColors
-import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.shortcutKey
 import com.aimdi.xtanative.ui.common.tabLeavesField
 import com.aimdi.xtanative.ui.downloads.PickedFile
@@ -89,7 +86,6 @@ import com.aimdi.xtanative.ui.downloads.rememberClipboardPicture
 import com.aimdi.xtanative.ui.downloads.rememberFilePicker
 import com.aimdi.xtanative.ui.downloads.takesDroppedFiles
 import com.aimdi.xtanative.ui.generated.resources.Res
-import com.aimdi.xtanative.ui.generated.resources.cancel
 import com.aimdi.xtanative.ui.generated.resources.close
 import com.aimdi.xtanative.ui.generated.resources.saved_add_note
 import com.aimdi.xtanative.ui.generated.resources.saved_discard
@@ -298,18 +294,16 @@ fun NoteEditorDialog(
         }
         }
         if (confirming) {
-            AlertDialog(
-                onDismissRequest = { confirming = false },
-                title = { Text(stringResource(Res.string.saved_discard_title)) },
-                text = { Text(stringResource(Res.string.saved_discard_message)) },
-                confirmButton = {
-                    TextButton(onClick = {
-                        confirming = false
-                        scope.launch { if (editor.discard()) onDismiss() }
-                    }, colors = destructiveTextColors()) { Text(stringResource(Res.string.saved_discard)) }
-                },
-                dismissButton = { TextButton(onClick = { confirming = false }, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.cancel)) } },
-            )
+            ConfirmDialog(
+                stringResource(Res.string.saved_discard_title),
+                stringResource(Res.string.saved_discard_message),
+                stringResource(Res.string.saved_discard),
+                destructive = true,
+                onDismiss = { confirming = false },
+            ) {
+                confirming = false
+                scope.launch { if (editor.discard()) onDismiss() }
+            }
         }
     }
 }

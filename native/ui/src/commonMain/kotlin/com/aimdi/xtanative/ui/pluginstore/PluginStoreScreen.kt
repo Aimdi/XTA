@@ -29,7 +29,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -88,14 +87,13 @@ import com.aimdi.xtanative.pluginhost.PluginStatus
 import com.aimdi.xtanative.pluginhost.PluginStoreState
 import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.ui.common.BoxWithConstraints
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.RowSkeleton
 import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.currentLocale
-import com.aimdi.xtanative.ui.common.destructiveTextColors
-import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.menuToggle
 import com.aimdi.xtanative.ui.feed.ProvenanceColors
 import com.aimdi.xtanative.ui.feed.brandMarkColor
@@ -813,14 +811,13 @@ private fun PrivateHidden(nothingInstalled: Boolean, onShow: () -> Unit) {
 /** XTA's confirm: what goes with the plugin, and that it can come back. */
 @Composable
 private fun UninstallDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.plugin_uninstall_confirm, name)) },
-        text = { Text(stringResource(Res.string.plugin_uninstall_confirm_detail)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm, colors = destructiveTextColors()) { Text(stringResource(Res.string.plugin_uninstall)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.cancel)) } },
+    ConfirmDialog(
+        stringResource(Res.string.plugin_uninstall_confirm, name),
+        stringResource(Res.string.plugin_uninstall_confirm_detail),
+        stringResource(Res.string.plugin_uninstall),
+        destructive = true,
+        onDismiss = onDismiss,
+        onConfirm = onConfirm,
     )
 }
 

@@ -43,6 +43,7 @@ import com.aimdi.xtanative.store.saved.LocalPost
 import com.aimdi.xtanative.store.saved.SavedContent
 import com.aimdi.xtanative.store.saved.SavedEmptyKind
 import com.aimdi.xtanative.store.saved.SavedPost
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.EmptyState
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.WithReadingColumn
@@ -231,6 +232,7 @@ private fun MediaGrid(tiles: List<SavedMediaTile>, actions: PostActions, list: L
             title = stringResource(Res.string.saved_are_you_sure),
             text = null,
             confirm = stringResource(Res.string.saved_delete),
+            destructive = true,
             onDismiss = { removing = null },
         ) {
             onRemove(id)

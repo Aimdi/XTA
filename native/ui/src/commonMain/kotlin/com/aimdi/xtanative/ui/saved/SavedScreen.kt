@@ -80,6 +80,7 @@ import com.aimdi.xtanative.store.saved.SavedSource
 import com.aimdi.xtanative.store.saved.SavedTabs
 import com.aimdi.xtanative.ui.common.ActionsInTopBar
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.ReadingColumn
@@ -334,6 +335,7 @@ fun SavedScreen(actions: PostActions, links: SavedLinks, onBack: (() -> Unit)? =
             title = stringResource(Res.string.saved_are_you_sure),
             text = stringResource(Res.string.saved_note_delete_confirm),
             confirm = stringResource(Res.string.saved_delete),
+            destructive = true,
             onDismiss = { dialog = null },
         ) {
             vm.deleteNote(open.note.id)

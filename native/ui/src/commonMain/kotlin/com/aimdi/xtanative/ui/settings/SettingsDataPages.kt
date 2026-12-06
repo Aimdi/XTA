@@ -84,6 +84,7 @@ import com.aimdi.xtanative.store.backup.WebDavVersion
 import com.aimdi.xtanative.store.backup.XtaTime
 import com.aimdi.xtanative.store.crash.CrashReport
 import com.aimdi.xtanative.store.settings.DataPrefs
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.currentLocale

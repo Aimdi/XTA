@@ -1,7 +1,5 @@
 package com.aimdi.xtanative.ui.settings
 
-import androidx.compose.material3.ButtonDefaults
-import com.aimdi.xtanative.ui.common.destructiveTextColors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -56,7 +54,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.TipText
-import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.home.verticalScrollByKeys
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
@@ -460,34 +457,6 @@ internal fun SliderRow(
             onValueChangeFinished = { onDone(current) },
         )
     }
-}
-
-/** A question asked before something that cannot be undone. */
-@Composable
-internal fun ConfirmDialog(
-    title: String,
-    text: String,
-    confirm: String,
-    dismiss: String,
-    destructive: Boolean = false,
-    confirmIsDefault: Boolean = !destructive,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(text) },
-        confirmButton = {
-            TextButton(
-                onClick = onConfirm,
-                modifier = if (confirmIsDefault) Modifier.dialogDefault() else Modifier,
-                colors = if (destructive) destructiveTextColors() else ButtonDefaults.textButtonColors(),
-            ) { Text(confirm) }
-        },
-        // A destructive question (or one undoing the reader's choices, [confirmIsDefault] false) defaults to Cancel, any other to its confirm button.
-        dismissButton = { TextButton(onClick = onDismiss, modifier = if (confirmIsDefault) Modifier else Modifier.dialogDefault()) { Text(dismiss) } },
-    )
 }
 
 /** Between groups of rows. */

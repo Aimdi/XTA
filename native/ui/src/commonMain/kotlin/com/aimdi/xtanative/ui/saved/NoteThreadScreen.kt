@@ -28,6 +28,7 @@ import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.saved.LocalPost
 import com.aimdi.xtanative.store.saved.LocalPosts
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.Scaffold
@@ -94,6 +95,7 @@ fun NoteThreadScreen(rootId: String, actions: PostActions, onBack: () -> Unit) {
             title = stringResource(Res.string.saved_are_you_sure),
             text = stringResource(Res.string.saved_note_delete_confirm),
             confirm = stringResource(Res.string.saved_delete),
+            destructive = true,
             onDismiss = { deleting = null },
         ) {
             deleting = null

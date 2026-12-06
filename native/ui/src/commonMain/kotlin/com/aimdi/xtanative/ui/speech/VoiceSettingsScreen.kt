@@ -1,6 +1,5 @@
 package com.aimdi.xtanative.ui.speech
 
-import com.aimdi.xtanative.ui.common.destructiveTextColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -57,10 +55,10 @@ import com.aimdi.xtanative.services.speech.VoiceInstall
 import com.aimdi.xtanative.services.util.formatByteSize
 import com.aimdi.xtanative.ui.common.CenteredPage
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
-import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.reader_back
@@ -379,18 +377,10 @@ private fun DownloadRow(
         }
     }
     if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(deleteQuestion) },
-            text = { Text(deleteDescription) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirm = false
-                    onDelete()
-                }, colors = destructiveTextColors()) { Text(stringResource(Res.string.reader_delete)) }
-            },
-            dismissButton = { TextButton(onClick = { confirm = false }, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.reader_cancel)) } },
-        )
+        ConfirmDialog(deleteQuestion, deleteDescription, stringResource(Res.string.reader_delete), stringResource(Res.string.reader_cancel), destructive = true, onDismiss = { confirm = false }) {
+            confirm = false
+            onDelete()
+        }
     }
 }
 

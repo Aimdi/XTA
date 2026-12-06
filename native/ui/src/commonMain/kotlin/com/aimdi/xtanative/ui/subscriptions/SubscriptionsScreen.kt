@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,7 +30,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.TextField
 import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
@@ -68,8 +66,6 @@ import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.ProblemView
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TopBarBack
-import com.aimdi.xtanative.ui.common.destructiveTextColors
-import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.holdingText
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
@@ -99,6 +95,7 @@ import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 
 /** Where the Subscriptions tab leads; a destination this build has no screen for yet is null. */
 class SubscriptionsNavigation(
@@ -256,18 +253,17 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
         )
     }
     deleting?.let { id -> state.session.groups.firstOrNull { it.id == id } }?.let { group ->
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text(stringResource(Res.string.groups_are_you_sure)) },
-            text = { Text(stringResource(Res.string.groups_delete_confirm, group.name)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    deleting = null
-                    vm.groups.delete(group.id)
-                }, colors = destructiveTextColors()) { Text(stringResource(Res.string.groups_yes)) }
-            },
-            dismissButton = { TextButton(onClick = { deleting = null }, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.groups_no)) } },
-        )
+        ConfirmDialog(
+            stringResource(Res.string.groups_are_you_sure),
+            stringResource(Res.string.groups_delete_confirm, group.name),
+            stringResource(Res.string.groups_yes),
+            stringResource(Res.string.groups_no),
+            destructive = true,
+            onDismiss = { deleting = null },
+        ) {
+            deleting = null
+            vm.groups.delete(group.id)
+        }
     }
     editing?.let { edit ->
         GroupEditSheet(state.session, state.allPeople, edit.id, vm.groups, savePack, onDismiss = { editing = null })

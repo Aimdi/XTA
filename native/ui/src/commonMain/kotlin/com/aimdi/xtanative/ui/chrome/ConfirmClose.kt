@@ -1,8 +1,5 @@
 package com.aimdi.xtanative.ui.chrome
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -10,11 +7,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import com.aimdi.xtanative.store.settings.GeneralPrefs
 import com.aimdi.xtanative.ui.common.BackHandling
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
-import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.chrome_confirm_close
 import com.aimdi.xtanative.ui.generated.resources.settings_are_you_sure
@@ -52,18 +48,16 @@ fun ConfirmClose() {
         }
     }
     if (!asking) return
-    AlertDialog(
-        onDismissRequest = { asking = false },
-        title = { Text(stringResource(Res.string.settings_are_you_sure)) },
-        text = { Text(stringResource(Res.string.chrome_confirm_close)) },
-        dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(Res.string.settings_no)) } },
-        confirmButton = {
-            TextButton(onClick = {
-                asking = false
-                close()
-            }, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.settings_yes)) }
-        },
-    )
+    ConfirmDialog(
+        stringResource(Res.string.settings_are_you_sure),
+        stringResource(Res.string.chrome_confirm_close),
+        stringResource(Res.string.settings_yes),
+        stringResource(Res.string.settings_no),
+        onDismiss = { asking = false },
+    ) {
+        asking = false
+        close()
+    }
 }
 
 /**
