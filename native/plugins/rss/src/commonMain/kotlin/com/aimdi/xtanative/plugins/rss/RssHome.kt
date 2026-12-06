@@ -32,6 +32,7 @@ import com.aimdi.xtanative.networks.rss.RssTimelineRules
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.swipeTabs
+import com.aimdi.xtanative.ui.plugins.LocalHomeReading
 import com.aimdi.xtanative.ui.plugins.LocalPluginClientBar
 import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
 import com.aimdi.xtanative.ui.plugins.PluginFrame
@@ -108,16 +109,24 @@ private fun Header(app: RssApp, selected: RssPane, onSelect: (RssPane) -> Unit) 
     }
 }
 
+/**
+ * RSS's entries of its one menu: Add feed in the app's shell, Mark all as
+ * read while Home has unread items, and Settings where nothing around them
+ * offers it.
+ */
 @Composable
 private fun HomeMenu(app: RssApp, selected: RssPane) {
     val timeline by app.timeline.state.collectAsState()
     val read by app.read.collectAsState()
     val shell = LocalPluginClientBar.current != null
+    // On Home's Feed these entries are in the plugin sheet, which has Settings already (a gear by the name, a row
+    // that pins it); opened on its own or in a deck column this menu is the only way to them.
+    val ownSettings = LocalHomeReading.current == null
     ShellMenuButton { close ->
         if (shell) DropdownMenuItem(text = { Text(pluginString(Strings.add)) }, leadingIcon = { Icon(Icons.Default.Add, contentDescription = null) }, onClick = { close(); app.openAdd() })
         if (selected == RssPane.HOME && RssTimelineRules.anyUnread(timeline.items, read)) {
             DropdownMenuItem(text = { Text(pluginString(Strings.mark_all_read)) }, onClick = { close(); app.launch { app.markRead(timeline.items.map { it.id }) } })
         }
-        DropdownMenuItem(text = { Text(pluginString(Strings.settings)) }, onClick = { close(); app.host.openSettings() })
+        if (ownSettings) DropdownMenuItem(text = { Text(pluginString(Strings.settings)) }, onClick = { close(); app.host.openSettings() })
     }
 }
