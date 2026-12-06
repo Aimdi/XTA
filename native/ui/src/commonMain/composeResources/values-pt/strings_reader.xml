@@ -87,7 +87,7 @@
     <string name="reader_voice_engine_delete_question">Eliminar o motor de voz?</string>
     <string name="reader_voice_engine_delete_description">As vozes descarregadas não poderão ler em voz alta até o descarregar novamente.</string>
     <string name="reader_voice_engine_note">O motor de voz é descarregado com a sua primeira voz, a partir das versões do XTA no GitHub.</string>
-    <string name="reader_media">Mídia</string>
+    <string name="reader_media">Multimédia</string>
     <string name="reader_media_unknown">Desconhecido</string>
     <string name="reader_media_previous">Página anterior</string>
     <string name="reader_media_next">Página seguinte</string>

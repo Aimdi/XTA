@@ -59,7 +59,7 @@
     <string name="home_filter_reset">Redefinir filtros</string>
     <string name="home_filter_apply">Aplicar</string>
 
-    <string name="home_for_you_empty">Não foi possível carregar os posts do feed</string>
+    <string name="home_for_you_empty">Não foi possível carregar as publicações do feed</string>
 
     <string name="home_home">Início</string>
     <string name="home_networks">Redes</string>
@@ -89,7 +89,7 @@
     <string name="home_mark_all_read">Marcar tudo como lido</string>
     <string name="home_deck_width_same">Igual às outras colunas</string>
     <string name="home_deck_show_unread">Mostrar número de não lidos</string>
-    <string name="home_deck_profile">Posts de uma conta</string>
+    <string name="home_deck_profile">Publicações de uma conta</string>
     <string name="home_deck_add_to">Adicionar ao Deck</string>
     <string name="home_deck_show_in">Mostrar no Deck</string>
     <string name="home_deck_added">Adicionado ao Deck</string>

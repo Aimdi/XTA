@@ -22,7 +22,7 @@
     <string name="loaded_search">Pesquisar nas publicações carregadas</string>
     <string name="clear_search">Limpar pesquisa</string>
     <string name="content_all">Tudo</string>
-    <string name="content_media">Mídia</string>
+    <string name="content_media">Multimédia</string>
     <string name="content_links">Ligações</string>
     <string name="hide_boosts">Ocultar partilhas</string>
     <string name="hide_replies">Ocultar respostas</string>
@@ -77,7 +77,7 @@
     <string name="unfollow">Deixar de seguir</string>
     <string name="profile_posts">Publicações</string>
     <string name="profile_replies">Publicações e respostas</string>
-    <string name="profile_media">Mídia</string>
+    <string name="profile_media">Multimédia</string>
     <string name="thread">Thread</string>
     <string name="thread_selected">Voltar à publicação selecionada</string>
     <string name="thread_expand_all">Expandir todas as respostas</string>

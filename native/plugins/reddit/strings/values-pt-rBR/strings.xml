@@ -22,9 +22,9 @@
     <string name="followed_communities">Comunidades seguidas</string>
     <string name="load_more">Carregar mais</string>
     <string name="nsfw">NSFW</string>
-    <string name="nsfw_display">Posts NSFW</string>
+    <string name="nsfw_display">Publicações NSFW</string>
     <string name="nsfw_hide">Ocultar</string>
-    <string name="nsfw_hide_description">Remove posts NSFW dos feeds e listas</string>
+    <string name="nsfw_hide_description">Remove publicações NSFW dos feeds e listas</string>
     <string name="nsfw_tap">Tocar para mostrar</string>
     <string name="nsfw_tap_desktop">Clicar para mostrar</string>
     <string name="nsfw_tap_description">Cobre mídia NSFW até você tocar</string>
@@ -32,7 +32,7 @@
     <string name="nsfw_show">Mostrar sempre</string>
     <string name="nsfw_show_description">Mostra mídia NSFW sem cobertura</string>
     <string name="online_now">online agora</string>
-    <string name="saved_empty">Ainda não há posts do Reddit salvos</string>
+    <string name="saved_empty">Ainda não há publicações do Reddit salvas</string>
     <string name="search_hint">Pesquisar no Reddit</string>
     <string name="search_subreddits">Subreddits</string>
     <string name="search_users">Usuários</string>

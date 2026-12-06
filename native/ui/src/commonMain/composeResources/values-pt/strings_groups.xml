@@ -208,7 +208,7 @@
     </plurals>
 
     <string name="groups_discover">Descobrir</string>
-    <string name="groups_media">Mídia</string>
+    <string name="groups_media">Multimédia</string>
     <string name="groups_media_empty">Não foi possível encontrar nenhum tweet com multimédia dos últimos 7 dias!</string>
     <string name="groups_discovery_scan_more">Procurar mais</string>
     <string name="groups_discovery_empty">Ainda não foram encontradas contas semelhantes que não sigas. Tenta novamente quando os membros partilharem mais publicações.</string>

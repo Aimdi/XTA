@@ -49,7 +49,7 @@
     <string name="saved_likes_ungrouped">Sem grupo</string>
     <string name="saved_no_media">Não foi possível encontrar nenhum tweet com mídia dos últimos 7 dias!</string>
     <string name="saved_empty_search">Nenhuma publicação corresponde à sua pesquisa</string>
-    <string name="saved_empty_likes">Ainda não há posts curtidos — os corações ficam neste dispositivo</string>
+    <string name="saved_empty_likes">Ainda não há publicações curtidas — os corações ficam neste dispositivo</string>
     <string name="saved_empty_saved">Nenhum salvo ainda — os favoritos ficam neste dispositivo</string>
     <string name="saved_empty_folder">Esta pasta está vazia</string>
     <string name="saved_empty_notes">Ainda não há notas. Elas não saem deste dispositivo a menos que você faça backup ou sincronize.</string>
@@ -175,9 +175,9 @@
     <string name="history_title">Histórico</string>
     <string name="history_clear">Limpar histórico</string>
     <string name="history_clear_ask">Limpar todo o histórico?</string>
-    <string name="history_empty">Os posts e perfis que você abrir aparecem aqui</string>
+    <string name="history_empty">As publicações e os perfis que você abrir aparecem aqui</string>
     <string name="history_keep">Manter histórico</string>
-    <string name="history_keep_description">Até 500 posts e perfis abertos, só neste dispositivo: nunca vão para backup nem são sincronizados.</string>
+    <string name="history_keep_description">Até 500 publicações e perfis abertos, só neste dispositivo: nunca vão para backup nem são sincronizados.</string>
     <string name="history_remove">Remover do histórico</string>
     <string name="history_search">Pesquisar no histórico</string>
 </resources>

@@ -65,8 +65,8 @@
     <string name="load_embed">Carregar conteúdo incorporado</string>
     <string name="load_error">Não foi possível carregar o Substack</string>
     <string name="load_more">Carregar mais</string>
-    <string name="loaded_controls">Os filtros e a ordenação se aplicam às publicações já carregadas neste dispositivo.</string>
-    <string name="loaded_search">Pesquisar nas publicações carregadas</string>
+    <string name="loaded_controls">Os filtros e a ordenação se aplicam aos posts já carregados neste dispositivo.</string>
+    <string name="loaded_search">Pesquisar nos posts carregados</string>
     <string name="mark_all_read">Marcar tudo como lido</string>
     <string name="mark_read">Marcar como lido</string>
     <string name="mark_read_on_scroll">Marcar como lidos ao rolar a tela</string>
@@ -74,7 +74,7 @@
     <string name="mark_unread">Marcar como não lido</string>
     <string name="more_options">Mais opções</string>
     <string name="no_comments">Ainda não há comentários</string>
-    <string name="no_content">Esta publicação não tem conteúdo legível</string>
+    <string name="no_content">Este post não tem conteúdo legível</string>
     <string name="no_headings">Este artigo não tem títulos de seção</string>
     <string name="no_matches">Nenhum trecho correspondente</string>
     <string name="no_results">Nenhum resultado</string>
@@ -138,7 +138,7 @@
     <string name="similar_empty">Nada de semelhante apareceu</string>
     <string name="similar_intro">Newsletters que este autor recomenda, e outras semelhantes.</string>
     <string name="similar_title">Publicações semelhantes</string>
-    <string name="sort">Ordenar publicações</string>
+    <string name="sort">Ordenar posts</string>
     <string name="sort_default">Ordem original</string>
     <string name="tab_notes">Notes</string>
     <string name="tab_posts">Posts</string>
@@ -151,7 +151,7 @@
     <string name="unpin">Desafixar</string>
     <string name="unsave">Remover dos salvos</string>
     <string name="videos">Vídeos</string>
-    <string name="web_only_block">Esta parte da publicação só aparece na web.</string>
+    <string name="web_only_block">Esta parte do post só aparece na web.</string>
     <string name="search_posts_hint">Pesquise artigos nas publicações que você segue</string>
     <string name="native_reader">Leitor nativo (prévia)</string>
     <string name="native_reader_description">Mostra os artigos sem visualização web: o texto pode ser selecionado e copiado, e os players incorporados abrem no navegador. Alguns layouts podem ficar diferentes.</string>

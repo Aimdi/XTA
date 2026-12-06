@@ -22,7 +22,7 @@
     <string name="folder_hint">O envio é ativado por pasta, ao criá-la ou editá-la, em Marcadores.</string>
     <string name="learn_more">Sobre o Immich</string>
     <string name="auto_upload">Enviar mídias para o Immich</string>
-    <string name="auto_upload_description">Enviar as fotos e os vídeos dos posts guardados aqui para o seu servidor Immich</string>
+    <string name="auto_upload_description">Enviar as fotos e os vídeos das publicações guardadas aqui para o seu servidor Immich</string>
     <string name="uploading">Enviando para o Immich…</string>
     <string name="upload_done">Enviado para o Immich</string>
     <string name="upload_failed">Não foi possível enviar para o Immich</string>

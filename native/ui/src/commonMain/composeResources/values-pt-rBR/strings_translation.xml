@@ -20,7 +20,7 @@
     <string name="translation_clear_cache">Limpar traduções salvas</string>
     <string name="translation_cache_cleared">Traduções salvas apagadas</string>
     <string name="translation_not_configured">Escolha um serviço de tradução primeiro</string>
-    <string name="translation_hint">Traduza posts de todas as redes com o serviço que você escolher</string>
+    <string name="translation_hint">Traduza publicações de todas as redes com o serviço que você escolher</string>
     <string name="translation_examples">Servidores públicos para testar</string>
     <string name="translation_examples_note">O que você traduz é enviado ao servidor escolhido. Você também pode rodar o LibreTranslate no seu próprio computador ou servidor.</string>
     <string name="translation_test">Testar</string>

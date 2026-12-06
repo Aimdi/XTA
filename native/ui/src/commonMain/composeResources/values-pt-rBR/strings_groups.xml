@@ -9,11 +9,11 @@
     <string name="groups_are_you_sure">Tem certeza?</string>
     <string name="groups_broken_found">Estas contas não existem mais:</string>
     <string name="groups_catch_up_end">Isso é tudo desde a última vez que você leu este feed.</string>
-    <string name="groups_catch_up_incomplete">Você chegou a posts que já tinha lido, mas não foi possível carregar tudo o que está no meio — pode haver mais acima deste ponto.</string>
+    <string name="groups_catch_up_incomplete">Você chegou a publicações que já tinha lido, mas não foi possível carregar tudo o que está no meio — pode haver mais acima deste ponto.</string>
     <string name="groups_catch_up_mode">Modo colocar em dia</string>
-    <string name="groups_catch_up_mode_description">Mostra apenas posts mais recentes que o ponto onde você parou e encerra o feed ali, em vez de continuar sem fim. Sua posição só avança quando você chega ao fim.</string>
+    <string name="groups_catch_up_mode_description">Mostra apenas publicações mais recentes que o ponto onde você parou e encerra o feed ali, em vez de continuar sem fim. Sua posição só avança quando você chega ao fim.</string>
     <string name="groups_catch_up_nothing_new">Nada novo desde a última vez que você leu este feed.</string>
-    <string name="groups_catch_up_show_older">Mostrar posts mais antigos</string>
+    <string name="groups_catch_up_show_older">Mostrar publicações mais antigas</string>
     <string name="groups_caught_up">Você está em dia</string>
     <string name="groups_censored">Censurado</string>
     <string name="groups_checking">Verificando inscrições…</string>
@@ -43,7 +43,7 @@
     <string name="groups_edit">Editar grupo</string>
     <string name="groups_delete_confirm">Tem certeza de que deseja excluir o grupo de inscrições %1$s?</string>
     <string name="groups_engagement">Interação</string>
-    <string name="groups_engagement_description">Oculta posts com menos curtidas ou reposts do que você escolher.</string>
+    <string name="groups_engagement_description">Oculta publicações com menos curtidas ou reposts do que você escolher.</string>
     <string name="groups_enter_list">x.com/i/lists/…</string>
     <string name="groups_expire_day">Expira em 1 dia</string>
     <string name="groups_expire_month">Expira em 1 mês</string>
@@ -81,9 +81,9 @@
     <string name="groups_include_replies">Incluir respostas</string>
     <string name="groups_include_reposts">Incluir retweets</string>
     <string name="groups_invalid_list">Isso não parece um link nem um ID de lista</string>
-    <string name="groups_language_action">Posts em outros idiomas</string>
+    <string name="groups_language_action">Publicações em outros idiomas</string>
     <string name="groups_language_filter">Filtro de idiomas</string>
-    <string name="groups_language_filter_description">Mantém só os posts nos idiomas que você escolher. Idiomas desconhecidos continuam visíveis.</string>
+    <string name="groups_language_filter_description">Mantém só as publicações nos idiomas que você escolher. Idiomas desconhecidos continuam visíveis.</string>
     <string name="groups_language_fold">Recolher</string>
     <string name="groups_language_hide">Ocultar</string>
     <string name="groups_language_off">Mostrar tudo</string>
@@ -102,7 +102,7 @@
     <string name="groups_min_reposts">Reposts mínimos</string>
     <string name="groups_more_info">Mais informações</string>
     <string name="groups_muted">Palavras silenciadas</string>
-    <string name="groups_muted_description">Oculta posts com estas palavras. Uma palavra sozinha corresponde só a palavras inteiras; uma frase corresponde em qualquer lugar.</string>
+    <string name="groups_muted_description">Oculta publicações com estas palavras. Uma palavra sozinha corresponde só a palavras inteiras; uma frase corresponde em qualquer lugar.</string>
     <string name="groups_muted_hint">Adicionar uma palavra ou frase</string>
     <string name="groups_name">Nome</string>
     <string name="groups_nest_inside">Colocar dentro de um grupo</string>
@@ -130,8 +130,8 @@
     <string name="groups_please_enter_a_name">Por favor, digite um nome</string>
     <string name="groups_popular">Populares</string>
     <string name="groups_popular_description">Mostra primeiro os tweets mais populares em vez dos mais recentes</string>
-    <string name="groups_quiet_account">Máx. de posts por carregamento</string>
-    <string name="groups_quiet_account_description">Limita quantos posts desta conta aparecem em cada carregamento do feed de um grupo. Desligado significa sem limite.</string>
+    <string name="groups_quiet_account">Máx. de publicações por carregamento</string>
+    <string name="groups_quiet_account_description">Limita quantas publicações desta conta aparecem em cada carregamento do feed de um grupo. Desligado significa sem limite.</string>
     <string name="groups_quiet_account_off">Desligado</string>
     <string name="groups_recent">Recentes</string>
     <string name="groups_renamed_updated">Estas contas mudaram de nome e foram atualizadas:</string>
@@ -232,7 +232,7 @@
     <string name="groups_discovery_ai">Encontrar contas semelhantes com IA</string>
     <string name="groups_discovery_description">Descubra contas que você não segue com base nos membros deste grupo. Abra um perfil para segui-lo ou adicioná-lo a um grupo.</string>
     <string name="groups_discovery_other_groups">Outros grupos…</string>
-    <string name="groups_discovery_show_post">Mostrar post</string>
+    <string name="groups_discovery_show_post">Mostrar publicação</string>
     <string name="groups_discovery_open_post">Abrir publicação</string>
     <string name="groups_discovery_reposted_by">Repostado por %1$s</string>
     <string name="groups_discovery_quoted_by">Citado por %1$s</string>

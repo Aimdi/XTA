@@ -40,7 +40,7 @@
     <string name="hide_replies">Ocultar respostas</string>
     <string name="reset_filters">Redefinir filtros</string>
     <string name="filter_empty">Nenhum conteúdo corresponde a estes filtros</string>
-    <string name="liked_empty">Ainda não há posts curtidos — os corações ficam neste dispositivo</string>
+    <string name="liked_empty">Ainda não há publicações curtidas — os corações ficam neste dispositivo</string>
     <string name="feed_empty">Ainda não há publicações neste feed</string>
     <string name="open_feed">Abrir um feed</string>
     <string name="feed_hint">https://bsky.app/profile/…/feed/… ou at://…</string>
@@ -93,7 +93,7 @@
     <string name="followers_nobody">Este usuário não tem nenhum seguidor!</string>
     <string name="alt_badge">ALT</string>
     <string name="search_people">Pessoas</string>
-    <string name="search_posts">Posts</string>
+    <string name="search_posts">Publicações</string>
     <string name="search_people_hint">Nome, identificador ou URL do perfil</string>
     <string name="search_link_hint">Busque publicações, #hashtags ou cole a URL de uma publicação</string>
     <string name="search_latest">Mais recentes</string>

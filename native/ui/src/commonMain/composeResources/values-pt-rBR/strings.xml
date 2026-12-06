@@ -10,7 +10,7 @@
     <string name="back">Voltar</string>
     <string name="close">Fechar</string>
     <string name="cancel">Cancelar</string>
-    <string name="post">Post</string>
+    <string name="post">Publicação</string>
 
     <string name="pinned">Fixado</string>
     <string name="reposted_by">%1$s repostou</string>
@@ -47,8 +47,8 @@
         <item quantity="other">%1$s votos</item>
     </plurals>
     <plurals name="new_posts">
-        <item quantity="one">%1$d post novo</item>
-        <item quantity="other">%1$d posts novos</item>
+        <item quantity="one">%1$d publicação nova</item>
+        <item quantity="other">%1$d publicações novas</item>
     </plurals>
     <string name="problem_x_private">Perfil privado</string>
     <string name="problem_x_missing">Twitter diz que a página não existe, mas isso pode não ser verdade</string>
