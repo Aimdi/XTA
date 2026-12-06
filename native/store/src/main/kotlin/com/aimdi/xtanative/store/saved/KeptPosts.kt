@@ -3,17 +3,12 @@ package com.aimdi.xtanative.store.saved
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.store.StoreDir
 import com.aimdi.xtanative.store.keepUnreadable
+import com.aimdi.xtanative.store.replaceAll
 import com.aimdi.xtanative.store.replaceWith
 import com.aimdi.xtanative.store.syncFolder
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
-import java.nio.channels.FileChannel
-import java.nio.file.AtomicMoveNotSupportedException
-import java.nio.file.Files
-import java.nio.file.Path
-import java.nio.file.StandardCopyOption
-import java.nio.file.StandardOpenOption
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -379,43 +374,11 @@ internal class KeptPosts<T : Any, P : Any, X>(
             val id = shape.id(post)
             if (had[id]?.let(shape::content) == content && contentFile(id).isFile) null else contentFile(id) to content.toString()
         }
-        writeAll(changed)
+        replaceAll(changed)
         compact(next)
         runCatching { legacyFile.delete() }
         legacyPending = false
         return next
-    }
-
-    /** Writes every file, flushes every one, then gives each its name and flushes the folder's names once: far fewer waits for the disk than one flush per write. */
-    private fun writeAll(files: List<Pair<File, String>>) {
-        if (files.isEmpty()) return
-        contentDir.mkdirs()
-        val parts = ArrayList<Pair<File, File>>(files.size)
-        try {
-            for ((file, text) in files) {
-                val part = File(contentDir, file.name + PART)
-                parts += part to file
-                part.writeText(text)
-            }
-            for ((part, _) in parts) {
-                FileChannel.open(part.toPath(), StandardOpenOption.WRITE).use { it.force(true) }
-            }
-            for ((part, file) in parts) {
-                moveOver(part.toPath(), file.toPath())
-            }
-        } catch (failure: Throwable) {
-            parts.forEach { (part, _) -> runCatching { Files.deleteIfExists(part.toPath()) } }
-            throw failure
-        }
-        syncFolder(contentDir)
-    }
-
-    private fun moveOver(from: Path, to: Path) {
-        try {
-            Files.move(from, to, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-        } catch (_: AtomicMoveNotSupportedException) {
-            Files.move(from, to, StandardCopyOption.REPLACE_EXISTING)
-        }
     }
 
     private fun persist(old: Kept<P, X>, next: Kept<P, X>) {
@@ -541,7 +504,6 @@ internal class KeptPosts<T : Any, P : Any, X>(
 
         /** A minute: long enough to go to a post and come back, short enough not to keep every saved post in memory in the tray. */
         const val RELEASE_AFTER_MILLIS = 60_000L
-        const val PART = ".part"
 
         /** How many changes the log takes before the index is written whole again. */
         const val MAX_BATCHES = 128

@@ -128,6 +128,33 @@ fun File.replaceWith(bytes: ByteArray) = replaceThrough { it.write(bytes) }
 fun File.replaceWithCopyOf(source: File) = replaceThrough { out -> source.inputStream().use { it.copyTo(out) } }
 
 /**
+ * Replaces each file with its text as [replaceWith] does, as one batch: every
+ * staging file is written (the owner's only), then each is flushed, then each
+ * takes its name, and each folder's names are flushed once. That waits on the
+ * disk far less than a [replaceWith] per file. A failure before the names are
+ * taken leaves every file as it was, and no staging file behind.
+ */
+internal fun replaceAll(files: List<Pair<File, String>>) {
+    if (files.isEmpty()) return
+    val staged = ArrayList<Pair<Path, File>>(files.size)
+    try {
+        for ((file, text) in files) {
+            val folder = file.absoluteFile.parentFile.apply { mkdirs() }
+            file.sweepStagedOnce()
+            val part = Files.createTempFile(folder.toPath(), ".${file.name}.", ".part")
+            staged += part to file
+            Files.write(part, text.toByteArray())
+        }
+        staged.forEach { (part, _) -> FileChannel.open(part, StandardOpenOption.WRITE).use { it.force(true) } }
+        staged.forEach { (part, file) -> moveOver(part, file.toPath()) }
+    } catch (failure: Throwable) {
+        staged.forEach { (part, _) -> runCatching { Files.deleteIfExists(part) } }
+        throw failure
+    }
+    staged.mapTo(LinkedHashSet()) { (_, file) -> file.absoluteFile.parentFile }.forEach(::syncFolder)
+}
+
+/**
  * Flushes [folder]'s names to the disk: a file just given its name there, or
  * made there, then keeps it through a power loss, which its own flush does
  * not promise. False where the file system or the platform cannot open a

@@ -4,6 +4,8 @@ import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.store.StoreDir
 import java.io.File
 import java.io.IOException
+import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -519,6 +521,19 @@ class KeptPostsTest {
         } finally {
             watching.cancel()
         }
+    }
+
+    @Test
+    fun everyFileWrittenOutWholeIsTheOwnersOnlyAndNoStagingStays() = runBlocking {
+        writeOld()
+        saved().library()
+        likes().likes()
+        saved().replace(oldLibrary.copy(posts = oldLibrary.posts.map { it.copy(content = content(it.id, "since")) }))
+        val written = folder.walkTopDown().filter { it.isFile }.toList()
+        assertTrue(written.count { it.parentFile.name == "library" } >= 3, "the posts' content files: $written")
+        assertTrue(written.any { it.parentFile.name == "likes" })
+        written.forEach { assertEquals("rw-------", PosixFilePermissions.toString(Files.getPosixFilePermissions(it.toPath())), it.path) }
+        assertTrue(written.none { it.name.endsWith(".part") }, "no staging file left: $written")
     }
 
     @Test
