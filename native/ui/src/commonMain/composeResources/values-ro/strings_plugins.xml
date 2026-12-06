@@ -48,6 +48,13 @@
     <string name="plugin_stat_replies">Răspunsuri</string>
     <string name="plugin_problem_no_account">%1$s are nevoie de un cont și niciunul nu este configurat.</string>
     <string name="plugin_problem_rate_limited">%1$s limitează citirile deocamdată. Încercați din nou peste câteva minute.</string>
+    <string name="plugin_problem_limiting">%1$s limitează citirile deocamdată.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Încercați din nou peste %1$d minut.</item>
+        <item quantity="few">Încercați din nou peste %1$d minute.</item>
+        <item quantity="other">Încercați din nou peste %1$d de minute.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Încercați din nou după %1$s.</string>
     <string name="plugin_problem_offline">Nicio conexiune la %1$s.</string>
     <string name="plugin_problem_refused">%1$s a refuzat cererea (%2$d).</string>
     <string name="plugin_problem_other">Ceva nu a mers bine la citirea din %1$s.</string>

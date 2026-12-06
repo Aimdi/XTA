@@ -83,9 +83,22 @@ fun problemOf(error: Throwable): Problem = when (error) {
     else -> Problem.of(error).inFirstKinds
 }
 
-/** [problem] in plain words, naming [network] ("Bluesky"). */
+/** [problem] in plain words, naming [network] ("Bluesky"); a rate limit with a known end says when to try again. */
 @Composable
-fun networkProblemText(problem: Problem, network: String): String = when (val first = problem.inFirstKinds) {
+fun networkProblemText(problem: Problem, network: String): String = when (problem) {
+    is Problem.RateLimitedUntil -> networkRateLimitText(network, problem.resetsAt)
+    else -> firstKindsText(problem.inFirstKinds, network)
+}
+
+/** [problem] as [networkProblemText] says it, where a rate limit ends at [resetsAt] when the read that failed said so. */
+@Composable
+internal fun networkProblemText(problem: Problem, network: String, resetsAt: Long?): String = when {
+    problem == Problem.RateLimited && resetsAt != null -> networkRateLimitText(network, resetsAt)
+    else -> networkProblemText(problem, network)
+}
+
+@Composable
+private fun firstKindsText(first: Problem, network: String): String = when (first) {
     Problem.NoAccount -> stringResource(Res.string.plugin_problem_no_account, network)
     Problem.RateLimited -> stringResource(Res.string.plugin_problem_rate_limited, network)
     Problem.Offline -> stringResource(Res.string.plugin_problem_offline, network)
@@ -211,6 +224,14 @@ class PagedItems<T : Any>(
     /** Pages in a row that brought nothing new. */
     @Volatile private var barren = 0
 
+    /** When the rate limit that failed the first page ends, where the network said ([rateLimitResetOf]); set before [state] shows the failure. */
+    @Volatile internal var problemResetsAt: Long? = null
+        private set
+
+    /** The same for the next page's failure ([PagedState.moreProblem]). */
+    @Volatile internal var moreResetsAt: Long? = null
+        private set
+
     init {
         refresh()
     }
@@ -228,6 +249,7 @@ class PagedItems<T : Any>(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                problemResetsAt = rateLimitResetOf(e)
                 mutable.update { it.copy(loading = false, problem = problemOf(e)) }
             }
         }
@@ -255,6 +277,7 @@ class PagedItems<T : Any>(
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
+                moreResetsAt = rateLimitResetOf(e)
                 mutable.update { it.copy(loadingMore = false, moreProblem = problemOf(e)) }
             }
         }
@@ -289,10 +312,9 @@ fun <T : Any> PagedList(
     header: LazyListScope.() -> Unit = {},
     footer: LazyListScope.() -> Unit = {},
     row: @Composable (T) -> Unit,
-) = PagedList(pages, key, empty, { networkProblemText(it, network) }, modifier, contentPadding, toTop, state, header, footer, row)
+) = TimedPagedList(pages, key, empty, { problem, resetsAt -> networkProblemText(problem, network, resetsAt) }, modifier, contentPadding, toTop, state, header, footer, row)
 
-/** [PagedList] saying what went wrong in the network's own words ([problemText]). */
-@OptIn(ExperimentalMaterial3Api::class)
+/** [PagedList] saying what went wrong in the network's own words ([problemText]), and when to try again where a rate limit said. */
 @Composable
 fun <T : Any> PagedList(
     pages: PagedItems<T>,
@@ -306,6 +328,23 @@ fun <T : Any> PagedList(
     header: LazyListScope.() -> Unit = {},
     footer: LazyListScope.() -> Unit = {},
     row: @Composable (T) -> Unit,
+) = TimedPagedList(pages, key, empty, { problem, resetsAt -> withRateLimitHint(problemText(problem), resetsAt) }, modifier, contentPadding, toTop, state, header, footer, row)
+
+/** [PagedList] with [problemText] told when a failure's rate limit ends ([PagedItems.problemResetsAt]). */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun <T : Any> TimedPagedList(
+    pages: PagedItems<T>,
+    key: (T) -> String,
+    empty: String,
+    problemText: @Composable (Problem, Long?) -> String,
+    modifier: Modifier,
+    contentPadding: PaddingValues,
+    toTop: Int,
+    state: LazyListState,
+    header: LazyListScope.() -> Unit,
+    footer: LazyListScope.() -> Unit,
+    row: @Composable (T) -> Unit,
 ) {
     val paged by pages.state.collectAsStateWithLifecycle()
     ScrollsToTop(state, toTop)
@@ -313,7 +352,7 @@ fun <T : Any> PagedList(
     PullToRefreshBox(isRefreshing = paged.loading && paged.loaded, onRefresh = pages::refresh, modifier = modifier.fillMaxSize()) {
         WithReadingColumn(contentPadding, state) { column -> LazyColumn(state = state, contentPadding = column, modifier = Modifier.fillMaxSize()) {
             header()
-            pagedRows(paged, pages, key, empty, problemText, row)
+            timedPagedRows(paged, pages, key, empty, problemText, row)
             footer()
         } }
     }
@@ -327,9 +366,9 @@ fun <T : Any> LazyListScope.pagedRows(
     network: String,
     empty: String,
     row: @Composable (T) -> Unit,
-) = pagedRows(paged, pages, key, empty, { networkProblemText(it, network) }, row)
+) = timedPagedRows(paged, pages, key, empty, { problem, resetsAt -> networkProblemText(problem, network, resetsAt) }, row)
 
-/** [pagedRows] saying what went wrong in the network's own words ([problemText]). */
+/** [pagedRows] saying what went wrong in the network's own words ([problemText]), and when to try again where a rate limit said. */
 fun <T : Any> LazyListScope.pagedRows(
     paged: PagedState<T>,
     pages: PagedItems<T>,
@@ -337,20 +376,30 @@ fun <T : Any> LazyListScope.pagedRows(
     empty: String,
     problemText: @Composable (Problem) -> String,
     row: @Composable (T) -> Unit,
+) = timedPagedRows(paged, pages, key, empty, { problem, resetsAt -> withRateLimitHint(problemText(problem), resetsAt) }, row)
+
+/** [pagedRows] with [problemText] told when a failure's rate limit ends, where the read said ([PagedItems.problemResetsAt]). */
+private fun <T : Any> LazyListScope.timedPagedRows(
+    paged: PagedState<T>,
+    pages: PagedItems<T>,
+    key: (T) -> String,
+    empty: String,
+    problemText: @Composable (Problem, Long?) -> String,
+    row: @Composable (T) -> Unit,
 ) {
     val problem = paged.problem
     when {
-        paged.items.isEmpty() && problem != null -> item(key = "paged-problem") { RetryMessage(problemText(problem), pages::refresh) }
+        paged.items.isEmpty() && problem != null -> item(key = "paged-problem") { RetryMessage(problemText(problem, pages.problemResetsAt), pages::refresh) }
         paged.items.isEmpty() && paged.loaded && !paged.loading -> item(key = "paged-empty") { MessageText(empty) }
         paged.items.isEmpty() -> item(key = "paged-loading") { PluginFeedSkeleton() }
-        problem != null -> item(key = "paged-problem") { RetryRow(problemText(problem), pages::refresh) }
+        problem != null -> item(key = "paged-problem") { RetryRow(problemText(problem, pages.problemResetsAt), pages::refresh) }
     }
     items(paged.items, key = key, contentType = { "row" }) { row(it) }
     item(key = "paged-footer") {
         val more = paged.moreProblem
         when {
             paged.loadingMore -> LoadingRow()
-            more != null -> RetryRow(problemText(more), pages::retryMore)
+            more != null -> RetryRow(problemText(more, pages.moreResetsAt), pages::retryMore)
         }
     }
 }

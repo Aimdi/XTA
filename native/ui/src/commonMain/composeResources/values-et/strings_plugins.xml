@@ -48,6 +48,12 @@
     <string name="plugin_stat_replies">Vastused</string>
     <string name="plugin_problem_no_account">%1$s vajab kontot, kuid ühtegi pole seadistatud.</string>
     <string name="plugin_problem_rate_limited">%1$s piirab praegu lugemist. Proovi mõne minuti pärast uuesti.</string>
+    <string name="plugin_problem_limiting">%1$s piirab praegu lugemist.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Proovi %1$d minuti pärast uuesti.</item>
+        <item quantity="other">Proovi %1$d minuti pärast uuesti.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Proovi uuesti pärast %1$s.</string>
     <string name="plugin_problem_offline">Ühendus %1$s puudub.</string>
     <string name="plugin_problem_refused">%1$s keeldus päringust (%2$d).</string>
     <string name="plugin_problem_other">%1$s lugemisel läks midagi valesti.</string>

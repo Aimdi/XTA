@@ -48,6 +48,11 @@
     <string name="plugin_stat_replies">답글</string>
     <string name="plugin_problem_no_account">%1$s에는 계정이 필요하지만 설정된 계정이 없습니다.</string>
     <string name="plugin_problem_rate_limited">%1$s에서 현재 읽기를 제한하고 있습니다. 몇 분 뒤에 다시 시도하세요.</string>
+    <string name="plugin_problem_limiting">%1$s에서 현재 읽기를 제한하고 있습니다.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="other">%1$d분 뒤에 다시 시도하세요.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">%1$s 이후에 다시 시도하세요.</string>
     <string name="plugin_problem_offline">%1$s에 연결할 수 없습니다.</string>
     <string name="plugin_problem_refused">%1$s에서 요청을 거부했습니다(%2$d).</string>
     <string name="plugin_problem_other">%1$s을(를) 읽는 중 문제가 발생했습니다.</string>

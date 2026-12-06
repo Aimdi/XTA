@@ -48,6 +48,12 @@
     <string name="plugin_stat_replies">Svar</string>
     <string name="plugin_problem_no_account">%1$s trenger en konto, og ingen er satt opp.</string>
     <string name="plugin_problem_rate_limited">%1$s begrenser lesingen akkurat nå. Prøv igjen om noen minutter.</string>
+    <string name="plugin_problem_limiting">%1$s begrenser lesingen akkurat nå.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Prøv igjen om %1$d minutt.</item>
+        <item quantity="other">Prøv igjen om %1$d minutter.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Prøv igjen etter %1$s.</string>
     <string name="plugin_problem_offline">Ingen forbindelse til %1$s.</string>
     <string name="plugin_problem_refused">%1$s avviste forespørselen (%2$d).</string>
     <string name="plugin_problem_other">Noe gikk galt under lesing fra %1$s.</string>

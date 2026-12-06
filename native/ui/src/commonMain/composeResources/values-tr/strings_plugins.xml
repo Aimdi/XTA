@@ -48,6 +48,12 @@
     <string name="plugin_stat_replies">Yanıtlar</string>
     <string name="plugin_problem_no_account">%1$s bir hesap gerektiriyor ve hiçbiri ayarlanmamış.</string>
     <string name="plugin_problem_rate_limited">%1$s şu anda okumaları sınırlıyor. Birkaç dakika sonra tekrar deneyin.</string>
+    <string name="plugin_problem_limiting">%1$s şu anda okumaları sınırlıyor.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">%1$d dakika sonra tekrar deneyin.</item>
+        <item quantity="other">%1$d dakika sonra tekrar deneyin.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">%1$s sonrasında tekrar deneyin.</string>
     <string name="plugin_problem_offline">%1$s ile bağlantı yok.</string>
     <string name="plugin_problem_refused">%1$s isteği reddetti (%2$d).</string>
     <string name="plugin_problem_other">%1$s okunurken bir sorun oluştu.</string>

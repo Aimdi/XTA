@@ -48,6 +48,12 @@
     <string name="plugin_stat_replies">जवाब</string>
     <string name="plugin_problem_no_account">%1$s को एक खाते की ज़रूरत है, और कोई खाता सेट नहीं है।</string>
     <string name="plugin_problem_rate_limited">%1$s अभी पढ़ना सीमित कर रहा है। कुछ मिनट बाद फिर से कोशिश करें।</string>
+    <string name="plugin_problem_limiting">%1$s अभी पढ़ना सीमित कर रहा है।</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">%1$d मिनट बाद फिर से कोशिश करें।</item>
+        <item quantity="other">%1$d मिनट बाद फिर से कोशिश करें।</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">%1$s के बाद फिर से कोशिश करें।</string>
     <string name="plugin_problem_offline">%1$s से कोई कनेक्शन नहीं।</string>
     <string name="plugin_problem_refused">%1$s ने अनुरोध अस्वीकार कर दिया (%2$d)।</string>
     <string name="plugin_problem_other">%1$s पढ़ते समय कुछ गड़बड़ हो गई।</string>

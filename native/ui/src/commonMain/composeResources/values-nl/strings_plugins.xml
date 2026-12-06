@@ -48,6 +48,12 @@
     <string name="plugin_stat_replies">Reacties</string>
     <string name="plugin_problem_no_account">%1$s heeft een account nodig en er is er geen ingesteld.</string>
     <string name="plugin_problem_rate_limited">%1$s beperkt het lezen op dit moment. Probeer het over een paar minuten opnieuw.</string>
+    <string name="plugin_problem_limiting">%1$s beperkt het lezen op dit moment.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Probeer het over %1$d minuut opnieuw.</item>
+        <item quantity="other">Probeer het over %1$d minuten opnieuw.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Probeer het vanaf %1$s opnieuw.</string>
     <string name="plugin_problem_offline">Geen verbinding met %1$s.</string>
     <string name="plugin_problem_refused">%1$s heeft het verzoek geweigerd (%2$d).</string>
     <string name="plugin_problem_other">Er ging iets mis bij het lezen van %1$s.</string>

@@ -49,6 +49,12 @@
     <string name="plugin_stat_replies">Antworten</string>
     <string name="plugin_problem_no_account">%1$s braucht ein Konto, und keins ist eingerichtet.</string>
     <string name="plugin_problem_rate_limited">%1$s bremst das Lesen gerade. Versuch es in ein paar Minuten noch einmal.</string>
+    <string name="plugin_problem_limiting">%1$s bremst das Lesen gerade.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Versuch es in %1$d Minute noch einmal.</item>
+        <item quantity="other">Versuch es in %1$d Minuten noch einmal.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Versuch es ab %1$s noch einmal.</string>
     <string name="plugin_problem_offline">Keine Verbindung zu %1$s.</string>
     <string name="plugin_problem_refused">%1$s hat die Anfrage abgelehnt (%2$d).</string>
     <string name="plugin_problem_other">Beim Lesen von %1$s ist etwas schiefgegangen.</string>

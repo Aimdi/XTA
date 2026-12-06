@@ -48,6 +48,14 @@
     <string name="plugin_stat_replies">Odpovědi</string>
     <string name="plugin_problem_no_account">%1$s potřebuje účet a žádný není nastavený.</string>
     <string name="plugin_problem_rate_limited">%1$s teď omezuje čtení. Zkus to znovu za pár minut.</string>
+    <string name="plugin_problem_limiting">%1$s teď omezuje čtení.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Zkus to znovu za %1$d minutu.</item>
+        <item quantity="few">Zkus to znovu za %1$d minuty.</item>
+        <item quantity="many">Zkus to znovu za %1$d minuty.</item>
+        <item quantity="other">Zkus to znovu za %1$d minut.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Zkus to znovu po %1$s.</string>
     <string name="plugin_problem_offline">Žádné připojení k %1$s.</string>
     <string name="plugin_problem_refused">%1$s odmítl požadavek (%2$d).</string>
     <string name="plugin_problem_other">Při čtení z %1$s se něco pokazilo.</string>

@@ -48,6 +48,11 @@
     <string name="plugin_stat_replies">Balasan</string>
     <string name="plugin_problem_no_account">%1$s memerlukan akun, dan belum ada yang diatur.</string>
     <string name="plugin_problem_rate_limited">%1$s sedang membatasi pembacaan. Coba lagi dalam beberapa menit.</string>
+    <string name="plugin_problem_limiting">%1$s sedang membatasi pembacaan.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="other">Coba lagi dalam %1$d menit.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Coba lagi setelah %1$s.</string>
     <string name="plugin_problem_offline">Tidak ada koneksi ke %1$s.</string>
     <string name="plugin_problem_refused">%1$s menolak permintaan (%2$d).</string>
     <string name="plugin_problem_other">Terjadi kesalahan saat membaca %1$s.</string>

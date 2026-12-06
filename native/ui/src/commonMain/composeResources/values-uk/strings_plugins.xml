@@ -48,6 +48,14 @@
     <string name="plugin_stat_replies">Відповіді</string>
     <string name="plugin_problem_no_account">%1$s потребує облікового запису, а жодного не налаштовано.</string>
     <string name="plugin_problem_rate_limited">%1$s зараз обмежує читання. Спробуйте за кілька хвилин.</string>
+    <string name="plugin_problem_limiting">%1$s зараз обмежує читання.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Спробуйте за %1$d хвилину.</item>
+        <item quantity="few">Спробуйте за %1$d хвилини.</item>
+        <item quantity="many">Спробуйте за %1$d хвилин.</item>
+        <item quantity="other">Спробуйте за %1$d хвилини.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Спробуйте після %1$s.</string>
     <string name="plugin_problem_offline">Немає з’єднання з %1$s.</string>
     <string name="plugin_problem_refused">%1$s відхилив запит (%2$d).</string>
     <string name="plugin_problem_other">Під час читання %1$s щось пішло не так.</string>

@@ -48,6 +48,16 @@
     <string name="plugin_stat_replies">الردود</string>
     <string name="plugin_problem_no_account">يحتاج %1$s إلى حساب، ولا يوجد حساب مُعدّ.</string>
     <string name="plugin_problem_rate_limited">يحدّ %1$s من القراءة حاليًا. حاول مجددًا بعد بضع دقائق.</string>
+    <string name="plugin_problem_limiting">يحدّ %1$s من القراءة حاليًا.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="zero">حاول مجددًا بعد %1$d دقيقة.</item>
+        <item quantity="one">حاول مجددًا بعد دقيقة واحدة.</item>
+        <item quantity="two">حاول مجددًا بعد دقيقتين.</item>
+        <item quantity="few">حاول مجددًا بعد %1$d دقائق.</item>
+        <item quantity="many">حاول مجددًا بعد %1$d دقيقة.</item>
+        <item quantity="other">حاول مجددًا بعد %1$d دقيقة.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">حاول مجددًا بعد %1$s.</string>
     <string name="plugin_problem_offline">لا يوجد اتصال بـ %1$s.</string>
     <string name="plugin_problem_refused">رفض %1$s الطلب (%2$d).</string>
     <string name="plugin_problem_other">حدث خطأ أثناء القراءة من %1$s.</string>
