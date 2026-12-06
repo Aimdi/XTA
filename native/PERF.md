@@ -258,8 +258,8 @@ on threads of their own, when first needed), the colour scheme asked on a
 thread, the window's files and the screens' work areas (the AWT toolkit
 starts there); the app made and started on `app-start` (the same graph,
 the proxy from the settings before any request, a first start's interface
-size, the early read of Home's posts), which the window's first composition
-waits for.
+size, the early read of Home's posts), while the main window is made; its
+screens are composed once the app is there.
 
 Moved:
 
@@ -309,8 +309,11 @@ milliseconds after Java began: `XTA Native: start: main …, instance …, log
 size …, graph started …, app started …, app awaited …, window …`, the
 screens' own `StartSteps` (root, home, …, skeleton composed), `drawn …,
 first frame …`; then `XTA Native: start posts: first post …, posts drawn
-…`. Each start had a fresh `XDG_*` home, ran against `:mock-x` under Xvfb
-(1280×960, `SKIKO_RENDER_API=SOFTWARE`), and was ended once Home's posts
+…`. Since `301b7d80f` `window` is the main window's content first
+composed and `app awaited` the moment that content has the app (before,
+the other way round: the app awaited, then the window made). Each start
+had a fresh `XDG_*` home, ran against `:mock-x` under Xvfb (1280×960,
+`SKIKO_RENDER_API=SOFTWARE`), and was ended once Home's posts
 were drawn. The app was built without Gradle (kotlinc and uicheck's
 classes, a stub plugin certificate, the real Compose resources of the
 default language), jarred as the distribution's `lib/app`, and started
@@ -329,6 +332,7 @@ to about ±150 ms.
 |---|---|---|---|---|---|
 | 2026-12-06 | `390f1d7b8` + marks | Baseline | 2,610 ms (n=15) | 1,212 ms (n=29) | 3,245 / 1,670 ms |
 | 2026-12-06 | `78e365749` | The TLS set-up begun first, on a thread of its own | 2,403 ms (paired −125, 10/15 quicker) | 1,183 ms (paired −18, 16/29: noise) | 3,042 / 1,648 ms |
+| 2026-12-06 | `301b7d80f` | The main window made while the app starts (against `1e676b1ec`, measured beside it) | 2,484 ms; `1e676b1ec` 2,500 (paired −84, 24/40 quicker: not clear of the noise) | 1,007 ms; `1e676b1ec` 1,084 (paired −55, 38/60; the median's 95% interval −98 to −8) | 3,177 / 1,543 ms; `1e676b1ec` 3,170 / 1,541 |
 
 **Where the time goes** (the baseline with the archive, medians): `main`
 began 140 ms after Java; the instance claimed by 160, the log by 205, the
@@ -369,7 +373,8 @@ ready at 780, the window at 1,300, the first frame at 2,610.
   wall-clock sampler (every thread's stack every 2 ms from a Java agent)
   read the threads instead.
 
-**Tried** (all against the same baseline, the same way):
+**Tried** (all against the same baseline, the same way, but the last,
+measured against the build before it):
 
 - **Kept: the TLS set-up begun first** (`desktop/Main.kt`): `AppProxy.client`
   made on a thread of its own at the top of `main`, before the instance is
@@ -392,6 +397,39 @@ ready at 780, the window at 1,300, the first frame at 2,610.
   change: +86 ms without the archive (2 of 8 rounds quicker), −14 with it.
   The main thread is not what the window waits for, and its processor time
   fell by only 10–25 ms.
+- **Kept: the main window made while the app starts** (`301b7d80f`,
+  `desktop/Main.kt`). The application's first composition no longer waits
+  for the app: it makes the main window (the AWT frame, the Skia layer, its
+  title, icon, size and place) at once, and the window's content reads the
+  app as it is composed, so an app that started while the window was made
+  shows its screens in that same composition; one that is later shows
+  `StartingBackground` (the background `XtaTheme` gives before the settings
+  are read: the default look, in the desktop's dark or light; no words)
+  until it is there. What needs the app (the media controls' words, the
+  windows kept from the last quit, `--minimized`'s decision, windows of
+  their own) still comes with it, and a failed start still fails from the
+  application's composition. Measured beside `1e676b1ec` (the same UI
+  classes, each build with its own archive): 60 paired rounds with the
+  archive and 40 without, half of them each build first, a load of 2.4 to
+  8.7. With the archive the window's content was composed 47 ms sooner
+  (paired, 45 of 60), the first frame 55 ms (38 of 60; Wilcoxon p = 0.02,
+  the median's 95% interval −98 to −8 ms); without it the window 79 ms
+  sooner (29 of 40), the first frame 84 ms (24 of 40, p = 0.11: the same
+  way, not clear of the noise). Home's posts were drawn no sooner (+11 / −53
+  ms, p = 0.34). The gain is far from the 190 / 520 ms the window took to
+  make: in these starts the app was ready only about 95 ms (archive) or 245
+  ms (none) after `application` was called, which bounds it, and the window
+  took about 60 / 220 ms longer to make beside the app's start (the app's
+  start 25 ms longer with the archive, no longer without), as processor time
+  bounds the start here. The blank never showed in these starts (the app was
+  always there before the window's content was composed); with the app's
+  start held back 4 s it showed white on a light desktop and black on a dark
+  one (`GTK_THEME`), then the screens. Checked under Xvfb as well: a second
+  start hands over and ends (exit 0), the window opens where `window.ini`
+  put it, a window kept in `windows.ini` opens beside it, `--minimized`
+  without a tray opens the window after the tray's wait as before, and the
+  window's close (a window manager's `WM_DELETE_WINDOW`) quits with exit 0,
+  `window.ini` holding the window's place.
 
 **Next**, for a round that wants the first frame sooner:
 
@@ -399,11 +437,11 @@ ready at 780, the window at 1,300, the first frame at 2,610.
   largest share; a round could weigh the Kotlin compiler's
   `-Xlambdas=class` for `:ui` (no lambda classes spun at run time), or
   lighter tiered-compilation settings in the launcher, against scrolling.
-- The window made while the app starts: its first composition waits for
-  the app before the AWT window and its Skia layer are made (about 190 ms
-  with the archive, 520 without); made beside the app's start, the wait
-  could vanish. It changes what the first composition can read, so it
-  needs care.
+- The application's first composition before the window (`appName`, the
+  tray's words, read from the string tables on the main thread) and the
+  window's making itself (`pack`, `addNotify`, skiko's library): now that
+  they no longer wait for the app, each millisecond taken from them is
+  one the first frame gains whenever the window is the longer of the two.
 - Measure on an idle machine with the GPU's rendering, where moved work
   runs on free cores: the kept change should gain more there.
 
