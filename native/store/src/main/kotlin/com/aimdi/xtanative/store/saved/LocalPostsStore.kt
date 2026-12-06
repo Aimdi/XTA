@@ -6,6 +6,7 @@ import java.io.File
 import java.util.Base64
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
@@ -13,7 +14,10 @@ import kotlinx.serialization.json.JsonElement
 /**
  * The reader's notes, newest first, in `saved/notes.json`, with their files
  * under `notes-media/<note>/<file>`. Notes never leave the device except in
- * a backup, which carries the files' bytes too.
+ * a backup, which carries the files' bytes too. A save or a delete, once
+ * under way, runs to its end with the note's files even when its caller is
+ * cancelled meanwhile (a screen closed while it saved), so no file outlives
+ * the note, or the part of it, that held it.
  */
 class LocalPostsStore(
     private val dir: StoreDir,
@@ -46,27 +50,29 @@ class LocalPostsStore(
         replyTo: String? = null,
     ): LocalPost? {
         if (!LocalPosts.hasContent(body, media)) return null
-        val post = stored.updateWith { notes ->
-            val existing = id?.let { key -> notes.firstOrNull { it.id == key } }
-            val now = clock()
-            val post = LocalPost(
-                id = id ?: newId(),
-                body = LocalPosts.normalizeBody(body).orEmpty(),
-                createdAt = existing?.createdAt ?: now,
-                updatedAt = now,
-                media = media.map { it.copy(data = null) },
-                quotedId = quotedId ?: existing?.quotedId,
-                quoted = quoted ?: existing?.quoted,
-                replyTo = replyTo ?: existing?.replyTo,
-            )
-            (if (existing == null) listOf(post) + notes else notes.map { if (it.id == post.id) post else it }) to post
+        return withContext(NonCancellable) {
+            val post = stored.updateWith { notes ->
+                val existing = id?.let { key -> notes.firstOrNull { it.id == key } }
+                val now = clock()
+                val post = LocalPost(
+                    id = id ?: newId(),
+                    body = LocalPosts.normalizeBody(body).orEmpty(),
+                    createdAt = existing?.createdAt ?: now,
+                    updatedAt = now,
+                    media = media.map { it.copy(data = null) },
+                    quotedId = quotedId ?: existing?.quotedId,
+                    quoted = quoted ?: existing?.quoted,
+                    replyTo = replyTo ?: existing?.replyTo,
+                )
+                (if (existing == null) listOf(post) + notes else notes.map { if (it.id == post.id) post else it }) to post
+            }
+            runCatching { deleteRemovedMedia(post.id, media) }
+            post
         }
-        runCatching { deleteRemovedMedia(post.id, media) }
-        return post
     }
 
     /** Deletes note [id] and its files. Its replies stay, each now opening a thread of its own. */
-    suspend fun delete(id: String) {
+    suspend fun delete(id: String): Unit = withContext(NonCancellable) {
         stored.update { notes -> if (notes.none { it.id == id }) notes else notes.filterNot { it.id == id } }
         withContext(Dispatchers.IO) { folderOf(id).deleteRecursively() }
     }
@@ -83,9 +89,10 @@ class LocalPostsStore(
         val taken = PutBack.taken(notes, { it.id == id }, { it.id }) ?: return null
         // The note leaves the list first: were the app to end between the two, the next start
         // clears `notes-undo/`, and that must never hold the files of a note still listed.
-        stored.update { now -> if (now.none { it.id == id }) now else now.filterNot { it.id == id } }
-        val parked = withContext(Dispatchers.IO) { park(folderOf(id)) }
-        return TakenNote(taken, parked)
+        return withContext(NonCancellable) {
+            stored.update { now -> if (now.none { it.id == id }) now else now.filterNot { it.id == id } }
+            TakenNote(taken, withContext(Dispatchers.IO) { park(folderOf(id)) })
+        }
     }
 
     /**

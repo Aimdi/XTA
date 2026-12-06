@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.store.saved
 
 import com.aimdi.xtanative.core.json.J
+import com.aimdi.xtanative.store.cancelWhileWriting
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -103,6 +104,34 @@ class LocalPostsTest {
         notes.delete("n1")
         assertFalse(notes.mediaFile("n1", "photo").exists())
         assertTrue(notes.notes().isEmpty())
+    }
+
+    @Test
+    fun filesLeaveWithTheirNoteEvenAsItsScreenCloses() = runBlocking {
+        val notes = store()
+        val list = File(dir.root, "saved/notes.json")
+        notes.writeMedia("n1", "photo", byteArrayOf(1))
+        notes.writeMedia("n1", "clip", byteArrayOf(2))
+        val photo = NoteMedia("photo", "photo.jpg", "image/jpeg")
+        notes.save("with files", listOf(photo, NoteMedia("clip", "clip.mp4", "video/mp4")), id = "n1")
+        cancelWhileWriting({ "clip" !in list.readText() }) { notes.save("one file left", listOf(photo), id = "n1") }
+        assertFalse(notes.mediaFile("n1", "clip").exists(), "the file the rewrite dropped")
+        cancelWhileWriting({ "n1" !in list.readText() }) { notes.delete("n1") }
+        assertTrue(notes.notes().isEmpty())
+        assertFalse(notes.mediaFile("n1", "photo").parentFile.exists(), "no file outlives its note")
+    }
+
+    @Test
+    fun aNoteTakenAsItsScreenClosesHasItsFilesSetAsideForTheNextStartToClear() = runBlocking {
+        val notes = store()
+        val list = File(dir.root, "saved/notes.json")
+        notes.writeMedia("n1", "photo", byteArrayOf(1))
+        notes.save("with a photo", listOf(NoteMedia("photo", "photo.jpg", "image/jpeg")), id = "n1")
+        cancelWhileWriting({ "n1" !in list.readText() }) { notes.deleteTaking("n1") }
+        assertTrue(notes.notes().isEmpty())
+        assertFalse(notes.mediaFile("n1", "photo").parentFile.exists(), "set aside, not left among the notes' files")
+        notes.discardSetAside()
+        assertFalse(File(dir.root, "notes-undo").exists())
     }
 
     @Test
