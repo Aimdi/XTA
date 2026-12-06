@@ -4,6 +4,8 @@ import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.networks.NetworkRequestException
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import okhttp3.HttpUrl
@@ -119,14 +121,27 @@ class KarakeepClient(private val http: XHttp) {
         val response = http.post(server.endpoint("bookmarks"), headers(server), body.toString(), JSON)
         // A proxy that never reaches Karakeep can answer 200 with an HTML page; calling that "already saved" would be a lie.
         if (response.code !in setOf(200, 201) || !looksLikeJson(response)) throw failureOf(response)
+        val answer = J.parse(response.body)
+        // Nor is Karakeep's own error body ({"code", "message"}) a save, whatever status came with it.
+        if (isKarakeepError(answer)) throw NetworkRequestException(NETWORK, response.code, "HTTP ${response.code}: ${response.body}")
         val outcome = if (response.code == 200) KarakeepSaveOutcome.ALREADY_SAVED else KarakeepSaveOutcome.SAVED
-        return KarakeepSaveResult(outcome, J.parse(response.body)["id"].string)
+        return KarakeepSaveResult(outcome, answer["id"].string)
     }
 
-    /** Returns when the server answers with these details; throws what is wrong otherwise, so the settings screen can say. */
+    /**
+     * Returns when the server answers with these details; throws what is
+     * wrong otherwise, so the settings screen can say. Only Karakeep's list
+     * of bookmarks passes: other JSON at the address is not Karakeep's API.
+     */
     suspend fun verify(server: KarakeepServer) {
         val response = http.get(server.endpoint("bookmarks", "limit" to "1"), headers(server), followRedirects = true)
         if (response.code != 200 || !looksLikeJson(response)) throw failureOf(response)
+        val answer = J.parse(response.body)
+        when {
+            answer["bookmarks"].raw is JsonArray -> Unit
+            isKarakeepError(answer) -> throw NetworkRequestException(NETWORK, response.code, "HTTP ${response.code}: ${response.body}")
+            else -> throw NotKarakeepException(response.code)
+        }
     }
 
     private fun headers(server: KarakeepServer) =
@@ -161,6 +176,14 @@ internal fun cutTitle(title: String): String {
     val end = KarakeepClient.MAX_TITLE_LENGTH
     return title.take(if (Character.isHighSurrogate(title[end - 1])) end - 1 else end)
 }
+
+/**
+ * Whether [answer] is Karakeep's error body: an object naming an error
+ * (`error`, or tRPC's `code` and `message`) and no bookmark id.
+ */
+private fun isKarakeepError(answer: J): Boolean =
+    answer.raw is JsonObject && answer["id"].string == null &&
+        (answer["error"].exists || (answer["code"].string != null && answer["message"].string != null))
 
 /** Whether [response] is an API's JSON: by its type, or by how its body starts when a proxy dropped the type. */
 private fun looksLikeJson(response: XResponse): Boolean =

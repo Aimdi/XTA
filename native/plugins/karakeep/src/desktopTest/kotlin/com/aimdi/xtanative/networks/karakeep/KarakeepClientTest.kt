@@ -187,6 +187,27 @@ class KarakeepClientTest {
     }
 
     @Test
+    fun karakeepsErrorBodyOnASuccessIsAFailureNotASave() {
+        for (code in listOf(200, 201)) {
+            val error = failure { KarakeepClient(FakeKarakeep { json(fixture("error.json"), code) }).saveLink(server(), "https://example.com") }
+            assertEquals(code, (error as NetworkRequestException).code)
+            assertEquals(KarakeepProblem.SERVER, KarakeepProblem.of(error), "HTTP $code")
+        }
+        val plain = failure { KarakeepClient(FakeKarakeep { json("""{"error":"Something went wrong"}""", 200) }).saveLink(server(), "https://example.com") }
+        assertEquals(KarakeepProblem.SERVER, KarakeepProblem.of(plain))
+    }
+
+    @Test
+    fun verifyingWantsKarakeepsListOfBookmarks() = runBlocking {
+        KarakeepClient(FakeKarakeep { json("""{"bookmarks":[],"nextCursor":null}""", 200) }).verify(server())
+        val error = failure { KarakeepClient(FakeKarakeep { json(fixture("error.json"), 200) }).verify(server()) }
+        assertEquals(KarakeepProblem.SERVER, KarakeepProblem.of(error), "Karakeep's own error is its error")
+        val other = failure { KarakeepClient(FakeKarakeep { json("""{"status":"ok","version":"1.0"}""", 200) }).verify(server("other.example.com")) }
+        assertTrue(other is NotKarakeepException, "JSON that is not Karakeep's list is another API")
+        assertEquals(KarakeepProblem.BAD_SERVER, KarakeepProblem.of(other))
+    }
+
+    @Test
     fun verifyingSurfacesABadKey() {
         val error = failure { KarakeepClient(FakeKarakeep { json("{}", 403) }).verify(server(key = "nope")) }
         assertEquals(KarakeepProblem.UNAUTHORIZED, KarakeepProblem.of(error))
