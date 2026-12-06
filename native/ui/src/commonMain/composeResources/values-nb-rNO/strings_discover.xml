@@ -76,6 +76,7 @@
     <string name="discover_antennas">Antenner</string>
     <string name="discover_antenna_new">Ny antenne</string>
     <string name="discover_antenna_empty">Ingen antenner ennå</string>
+    <string name="discover_antenna_save_failed">Kunne ikke lagre antennen. Sjekk at enheten har ledig plass, og prøv igjen.</string>
     <string name="discover_antenna_name">Navn</string>
     <string name="discover_antenna_include">Ta med ord</string>
     <string name="discover_antenna_exclude">Utelat ord</string>

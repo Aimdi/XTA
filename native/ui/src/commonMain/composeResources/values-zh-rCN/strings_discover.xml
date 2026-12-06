@@ -74,6 +74,7 @@
     <string name="discover_antennas">天线</string>
     <string name="discover_antenna_new">新建天线</string>
     <string name="discover_antenna_empty">还没有天线</string>
+    <string name="discover_antenna_save_failed">无法保存天线。请检查设备是否还有可用空间，然后重试。</string>
     <string name="discover_antenna_name">名称</string>
     <string name="discover_antenna_include">包含词</string>
     <string name="discover_antenna_exclude">排除词</string>

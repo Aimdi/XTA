@@ -76,6 +76,7 @@
     <string name="discover_antennas">एंटेना</string>
     <string name="discover_antenna_new">नया एंटेना</string>
     <string name="discover_antenna_empty">अभी कोई एंटेना नहीं है</string>
+    <string name="discover_antenna_save_failed">एंटेना सहेजा नहीं जा सका। जाँचें कि डिवाइस में खाली जगह है, फिर दोबारा कोशिश करें।</string>
     <string name="discover_antenna_name">नाम</string>
     <string name="discover_antenna_include">शामिल किए जाने वाले शब्द</string>
     <string name="discover_antenna_exclude">बाहर रखे जाने वाले शब्द</string>

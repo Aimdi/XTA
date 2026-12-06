@@ -74,6 +74,7 @@
     <string name="discover_antennas">アンテナ</string>
     <string name="discover_antenna_new">新しいアンテナ</string>
     <string name="discover_antenna_empty">アンテナはまだありません</string>
+    <string name="discover_antenna_save_failed">アンテナを保存できませんでした。端末の空き容量を確認して、もう一度お試しください。</string>
     <string name="discover_antenna_name">名前</string>
     <string name="discover_antenna_include">含める語</string>
     <string name="discover_antenna_exclude">除外する語</string>

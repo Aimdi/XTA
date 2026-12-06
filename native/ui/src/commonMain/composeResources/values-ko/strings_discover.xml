@@ -74,6 +74,7 @@
     <string name="discover_antennas">안테나</string>
     <string name="discover_antenna_new">새 안테나</string>
     <string name="discover_antenna_empty">아직 안테나가 없습니다</string>
+    <string name="discover_antenna_save_failed">안테나를 저장하지 못했습니다. 기기에 여유 공간이 있는지 확인한 뒤 다시 시도하세요.</string>
     <string name="discover_antenna_name">이름</string>
     <string name="discover_antenna_include">포함할 단어</string>
     <string name="discover_antenna_exclude">제외할 단어</string>

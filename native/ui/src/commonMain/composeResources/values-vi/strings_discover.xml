@@ -74,6 +74,7 @@
     <string name="discover_antennas">Ăng-ten</string>
     <string name="discover_antenna_new">Ăng-ten mới</string>
     <string name="discover_antenna_empty">Chưa có ăng-ten nào</string>
+    <string name="discover_antenna_save_failed">Không thể lưu ăng-ten. Hãy kiểm tra xem thiết bị còn dung lượng trống không rồi thử lại.</string>
     <string name="discover_antenna_name">Tên</string>
     <string name="discover_antenna_include">Từ cần có</string>
     <string name="discover_antenna_exclude">Từ cần loại trừ</string>

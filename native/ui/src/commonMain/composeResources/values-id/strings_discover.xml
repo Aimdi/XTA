@@ -74,6 +74,7 @@
     <string name="discover_antennas">Antena</string>
     <string name="discover_antenna_new">Antena baru</string>
     <string name="discover_antenna_empty">Belum ada antena</string>
+    <string name="discover_antenna_save_failed">Antena tidak dapat disimpan. Pastikan perangkat masih punya ruang kosong, lalu coba lagi.</string>
     <string name="discover_antenna_name">Nama</string>
     <string name="discover_antenna_include">Istilah yang disertakan</string>
     <string name="discover_antenna_exclude">Istilah yang dikecualikan</string>

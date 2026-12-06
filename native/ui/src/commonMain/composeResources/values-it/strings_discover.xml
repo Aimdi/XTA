@@ -76,6 +76,7 @@
     <string name="discover_antennas">Antenne</string>
     <string name="discover_antenna_new">Nuova antenna</string>
     <string name="discover_antenna_empty">Ancora nessuna antenna</string>
+    <string name="discover_antenna_save_failed">Impossibile salvare l’antenna. Controlla che sul dispositivo ci sia spazio libero e riprova.</string>
     <string name="discover_antenna_name">Nome</string>
     <string name="discover_antenna_include">Termini inclusi</string>
     <string name="discover_antenna_exclude">Termini esclusi</string>

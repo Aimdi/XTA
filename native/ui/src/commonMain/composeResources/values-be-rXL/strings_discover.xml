@@ -80,6 +80,7 @@
     <string name="discover_antennas">Anteny</string>
     <string name="discover_antenna_new">Novaja antena</string>
     <string name="discover_antenna_empty">Anten pakul niama</string>
+    <string name="discover_antenna_save_failed">Nie ŭdałosia zachavać antenu. Praviercie, ci jość volnaje miesca na pryladzie, i pasprabujcie jašče raz.</string>
     <string name="discover_antenna_name">Nazva</string>
     <string name="discover_antenna_include">Uklučać słovy</string>
     <string name="discover_antenna_exclude">Vyklučać słovy</string>

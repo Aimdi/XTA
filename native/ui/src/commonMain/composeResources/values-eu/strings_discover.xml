@@ -76,6 +76,7 @@
     <string name="discover_antennas">Antenak</string>
     <string name="discover_antenna_new">Antena berria</string>
     <string name="discover_antenna_empty">Oraindik ez dago antenarik</string>
+    <string name="discover_antenna_save_failed">Ezin izan da antena gorde. Egiaztatu gailuak leku librea duela eta saiatu berriro.</string>
     <string name="discover_antenna_name">Izena</string>
     <string name="discover_antenna_include">Sartu beharreko hitzak</string>
     <string name="discover_antenna_exclude">Baztertu beharreko hitzak</string>

@@ -76,6 +76,7 @@
     <string name="discover_antennas">Antenler</string>
     <string name="discover_antenna_new">Yeni anten</string>
     <string name="discover_antenna_empty">Henüz anten yok</string>
+    <string name="discover_antenna_save_failed">Anten kaydedilemedi. Cihazda boş alan olup olmadığını kontrol edip yeniden deneyin.</string>
     <string name="discover_antenna_name">Ad</string>
     <string name="discover_antenna_include">Dahil edilecek terimler</string>
     <string name="discover_antenna_exclude">Hariç tutulacak terimler</string>

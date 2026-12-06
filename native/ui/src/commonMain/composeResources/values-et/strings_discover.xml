@@ -76,6 +76,7 @@
     <string name="discover_antennas">Antennid</string>
     <string name="discover_antenna_new">Uus antenn</string>
     <string name="discover_antenna_empty">Antenne veel pole</string>
+    <string name="discover_antenna_save_failed">Antenni ei saanud salvestada. Kontrolli, et seadmes oleks vaba ruumi, ja proovi uuesti.</string>
     <string name="discover_antenna_name">Nimi</string>
     <string name="discover_antenna_include">Kaasatavad sõnad</string>
     <string name="discover_antenna_exclude">Välistatavad sõnad</string>

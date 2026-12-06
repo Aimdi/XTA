@@ -80,6 +80,7 @@
     <string name="discover_antennas">Антэны</string>
     <string name="discover_antenna_new">Новая антэна</string>
     <string name="discover_antenna_empty">Антэн пакуль няма</string>
+    <string name="discover_antenna_save_failed">Не ўдалося захаваць антэну. Праверце, ці ёсць вольнае месца на прыладзе, і паспрабуйце яшчэ раз.</string>
     <string name="discover_antenna_name">Назва</string>
     <string name="discover_antenna_include">Уключаць словы</string>
     <string name="discover_antenna_exclude">Выключаць словы</string>

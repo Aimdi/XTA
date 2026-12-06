@@ -80,6 +80,7 @@
     <string name="discover_antennas">Anteny</string>
     <string name="discover_antenna_new">Nowa antena</string>
     <string name="discover_antenna_empty">Nie ma jeszcze anten</string>
+    <string name="discover_antenna_save_failed">Nie udało się zapisać anteny. Sprawdź, czy na urządzeniu jest wolne miejsce, i spróbuj ponownie.</string>
     <string name="discover_antenna_name">Nazwa</string>
     <string name="discover_antenna_include">Uwzględnij wyrażenia</string>
     <string name="discover_antenna_exclude">Wyklucz wyrażenia</string>

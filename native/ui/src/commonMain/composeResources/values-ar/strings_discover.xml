@@ -84,6 +84,7 @@
     <string name="discover_antennas">الهوائيات</string>
     <string name="discover_antenna_new">هوائي جديد</string>
     <string name="discover_antenna_empty">لا توجد هوائيات بعد</string>
+    <string name="discover_antenna_save_failed">تعذّر حفظ الهوائي. تحقّق من وجود مساحة فارغة على الجهاز ثم أعد المحاولة.</string>
     <string name="discover_antenna_name">الاسم</string>
     <string name="discover_antenna_include">الكلمات المضمّنة</string>
     <string name="discover_antenna_exclude">الكلمات المستبعدة</string>

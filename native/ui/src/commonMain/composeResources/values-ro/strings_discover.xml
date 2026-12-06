@@ -78,6 +78,7 @@
     <string name="discover_antennas">Antene</string>
     <string name="discover_antenna_new">Antenă nouă</string>
     <string name="discover_antenna_empty">Încă nu există antene</string>
+    <string name="discover_antenna_save_failed">Antena nu a putut fi salvată. Verifică dacă dispozitivul are spațiu liber și încearcă din nou.</string>
     <string name="discover_antenna_name">Nume</string>
     <string name="discover_antenna_include">Termeni incluși</string>
     <string name="discover_antenna_exclude">Termeni excluși</string>

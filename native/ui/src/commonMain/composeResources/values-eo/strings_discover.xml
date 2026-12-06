@@ -76,6 +76,7 @@
     <string name="discover_antennas">Antenoj</string>
     <string name="discover_antenna_new">Nova anteno</string>
     <string name="discover_antenna_empty">Ankoraŭ neniuj antenoj</string>
+    <string name="discover_antenna_save_failed">Ne eblis konservi la antenon. Kontrolu, ĉu la aparato havas liberan spacon, kaj reprovu.</string>
     <string name="discover_antenna_name">Nomo</string>
     <string name="discover_antenna_include">Enhavotaj vortoj</string>
     <string name="discover_antenna_exclude">Ekskludotaj vortoj</string>

@@ -76,6 +76,7 @@
     <string name="discover_antennas">Antennes</string>
     <string name="discover_antenna_new">Nieuwe antenne</string>
     <string name="discover_antenna_empty">Nog geen antennes</string>
+    <string name="discover_antenna_save_failed">De antenne kon niet worden opgeslagen. Controleer of het apparaat nog vrije ruimte heeft en probeer het opnieuw.</string>
     <string name="discover_antenna_name">Naam</string>
     <string name="discover_antenna_include">Woorden opnemen</string>
     <string name="discover_antenna_exclude">Woorden uitsluiten</string>

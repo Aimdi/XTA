@@ -80,6 +80,7 @@
     <string name="discover_antennas">Antény</string>
     <string name="discover_antenna_new">Nová anténa</string>
     <string name="discover_antenna_empty">Zatím žádné antény</string>
+    <string name="discover_antenna_save_failed">Anténu se nepodařilo uložit. Zkontrolujte, zda je v zařízení volné místo, a zkuste to znovu.</string>
     <string name="discover_antenna_name">Název</string>
     <string name="discover_antenna_include">Zahrnout výrazy</string>
     <string name="discover_antenna_exclude">Vyloučit výrazy</string>

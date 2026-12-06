@@ -74,6 +74,7 @@
     <string name="discover_antennas">天線</string>
     <string name="discover_antenna_new">新增天線</string>
     <string name="discover_antenna_empty">還沒有天線</string>
+    <string name="discover_antenna_save_failed">無法儲存天線。請檢查裝置是否還有可用空間，然後再試一次。</string>
     <string name="discover_antenna_name">名稱</string>
     <string name="discover_antenna_include">包含字詞</string>
     <string name="discover_antenna_exclude">排除字詞</string>
