@@ -12,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.SystemClock
 import android.view.Choreographer
+import android.view.ViewTreeObserver
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -57,16 +58,23 @@ class MainActivity : ComponentActivity() {
         // The first frame drawn ends the start's marks (native/PERF.md).
         StartSteps.listener = StartMarks::mark
         // Measured and laid out (with all that is composed meanwhile), then drawing: the two halves of the first frame.
-        window.decorView.viewTreeObserver.addOnPreDrawListener {
+        val laidOut = ViewTreeObserver.OnPreDrawListener {
             StartMarks.mark("laid out")
             true
         }
-        window.decorView.viewTreeObserver.addOnDrawListener { StartMarks.mark("drawing") }
+        val drawing = ViewTreeObserver.OnDrawListener { StartMarks.mark("drawing") }
+        window.decorView.viewTreeObserver.addOnPreDrawListener(laidOut)
+        window.decorView.viewTreeObserver.addOnDrawListener(drawing)
         Choreographer.getInstance().postFrameCallback {
             StartMarks.mark("frame begins")
             window.decorView.post {
                 StartMarks.firstFrame()
                 StartSteps.listener = null
+                // Asked for again: the observer the listeners were added to was merged into the attached window's.
+                window.decorView.viewTreeObserver.run {
+                    removeOnPreDrawListener(laidOut)
+                    removeOnDrawListener(drawing)
+                }
             }
         }
         setContent {
