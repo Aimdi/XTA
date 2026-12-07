@@ -21,6 +21,14 @@ internal object TextRoom {
      * the normal size a place looks as it did.
      */
     fun height(base: Float, text: Float, around: Float, fontScale: Float): Float = maxOf(base, text * fontScale + around)
+
+    /**
+     * [base] dp while the [content] dp a place's content was measured to ask
+     * for fits in it, so whatever fitted looks as it did; once it does not (a
+     * title that took a second line at a large text size), that content with
+     * [around] dp beside it.
+     */
+    fun holding(base: Float, content: Float, around: Float): Float = if (content <= base) base else content + around
 }
 
 /** This height, or the room [text] (its lines at the normal size) and [around] it take at the reader's text size where that is more ([TextRoom.height]). */

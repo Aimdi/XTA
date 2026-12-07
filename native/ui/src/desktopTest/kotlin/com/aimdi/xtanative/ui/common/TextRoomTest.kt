@@ -27,4 +27,20 @@ class TextRoomTest {
     fun theTextGrowsButWhatIsBesideItDoesNot() {
         assertEquals(52f * 3f + 20f, TextRoom.height(72f, 52f, 20f, 3f))
     }
+
+    @Test
+    fun aBarKeepsItsHeightWhileItsTitleFits() {
+        // A bar's 64 dp: one 28 dp line, two of them, a search field of 58 dp, a title as tall as the bar.
+        assertEquals(64f, TextRoom.holding(64f, 0f, 8f))
+        assertEquals(64f, TextRoom.holding(64f, 28f, 8f))
+        assertEquals(64f, TextRoom.holding(64f, 56f, 8f))
+        assertEquals(64f, TextRoom.holding(64f, 58f, 8f))
+        assertEquals(64f, TextRoom.holding(64f, 64f, 8f))
+    }
+
+    @Test
+    fun aBarGrowsToATitleOfTwoLargeLines() {
+        // Two 28 dp lines at one and a half times the size.
+        assertEquals(92f, TextRoom.holding(64f, 84f, 8f))
+    }
 }
