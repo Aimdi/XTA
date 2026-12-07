@@ -30,6 +30,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -39,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.core.backup.FollowGroup
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.settings.HomePrefs
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.MirroredIcons
@@ -72,20 +74,38 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
+ * Whether a group's title shows the group's mark: only where its name keeps
+ * room beside it, at the reader's text size. A narrow window's bar, full of
+ * the feed's buttons, would otherwise leave the name no letter at all.
+ */
+internal object GroupTitleRoom {
+    /** The mark, the space after it and the title's own padding, dp. */
+    const val MARK = 60f
+
+    /** The room a short name and its arrow take at the normal text size, dp. */
+    const val NAME = 88f
+
+    /** Whether a title [width] dp wide, at text scale [fontScale], shows the mark beside the name. */
+    fun showsMark(width: Float, fontScale: Float): Boolean = width >= MARK + NAME * fontScale
+}
+
+/**
  * A group feed's title (group_feed_title.dart, group_switcher.dart): the
- * group's mark, its name and how many accounts the feed reads, with how many
- * groups are read alongside, as a button that opens the switcher; without
- * [onClick], a page of Home's bar, it is the title alone.
+ * group's mark (where there is room, [GroupTitleRoom]), its name and how
+ * many accounts the feed reads, with how many groups are read alongside, as
+ * a button that opens the switcher; without [onClick], a page of Home's bar,
+ * it is the title alone.
  */
 @Composable
-fun GroupFeedTitle(state: GroupFeedUi, onClick: (() -> Unit)?) {
+fun GroupFeedTitle(state: GroupFeedUi, onClick: (() -> Unit)?) = BoxWithConstraints {
     val group = state.group
     val switchLabel = stringResource(Res.string.groups_switch_group)
+    val marked = GroupTitleRoom.showsMark(maxWidth.value, LocalDensity.current.fontScale)
     Row(
         Modifier.clip(RoundedCornerShape(50)).let { if (onClick != null) it.clickable(onClickLabel = switchLabel, onClick = onClick) else it }.padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (group != null) {
+        if (group != null && marked) {
             GroupMark(group, 32.dp)
             Spacer(Modifier.width(12.dp))
         }

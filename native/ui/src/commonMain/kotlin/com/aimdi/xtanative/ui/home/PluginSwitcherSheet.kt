@@ -51,6 +51,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -444,10 +445,10 @@ private fun NetworkTile(tab: HomeTab, ui: HomeUi, networks: HomeNetworks, shown:
     }
 }
 
-/** A word of the sheet's foot, in the accent. */
+/** A word of the sheet's foot, in the accent: on two lines where its half of the foot is too narrow for one (large text, a narrow window). */
 @Composable
 private fun FootButton(label: String, modifier: Modifier, onClick: () -> Unit) {
     TextButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp)) {
-        TipText(label, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        TipText(label, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }
