@@ -41,8 +41,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.core.x.model.XPost
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
@@ -69,8 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.aimdi.xtanative.ui.common.SteadyWidth
-import com.aimdi.xtanative.ui.common.FilterIcons
+import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.saved.LocalPost
 import com.aimdi.xtanative.store.saved.LocalPosts
@@ -81,17 +78,20 @@ import com.aimdi.xtanative.store.saved.SavedTabs
 import com.aimdi.xtanative.ui.common.ActionsInTopBar
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.ConfirmDialog
+import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.SearchField
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.ReadingColumn
+import com.aimdi.xtanative.ui.common.Scaffold
+import com.aimdi.xtanative.ui.common.SearchField
+import com.aimdi.xtanative.ui.common.SteadyWidth
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.edgeFade
-import com.aimdi.xtanative.ui.common.onSecondaryClick
-import com.aimdi.xtanative.ui.common.wheelScrollsSideways
-import com.aimdi.xtanative.ui.home.TabRetaps
 import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.common.menuToggle
+import com.aimdi.xtanative.ui.common.onSecondaryClick
+import com.aimdi.xtanative.ui.common.wheelScrollsSideways
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.close
@@ -136,6 +136,7 @@ import com.aimdi.xtanative.ui.generated.resources.settings
 import com.aimdi.xtanative.ui.home.CreatesWithKeys
 import com.aimdi.xtanative.ui.home.FindsWithKeys
 import com.aimdi.xtanative.ui.home.SelectsWithKeys
+import com.aimdi.xtanative.ui.home.TabRetaps
 import com.aimdi.xtanative.ui.home.foundWithKeys
 import com.aimdi.xtanative.ui.home.opensMenuByKey
 import com.aimdi.xtanative.ui.post.PostActions
@@ -395,7 +396,7 @@ private fun SavedMenu(searchable: Boolean, onMenu: (SavedMenuAction) -> Unit) {
             @Composable
             fun item(action: SavedMenuAction, icon: ImageVector, label: String) =
                 DropdownMenuItem(text = { Text(label) }, leadingIcon = { Icon(icon, null) }, onClick = { open = false; onMenu(action) })
-            if (searchable) item(SavedMenuAction.SEARCH_LIBRARY, SavedIcons.ManageSearch, stringResource(Res.string.saved_search_library))
+            if (searchable) item(SavedMenuAction.SEARCH_LIBRARY, MirroredIcons.ManageSearch, stringResource(Res.string.saved_search_library))
             item(SavedMenuAction.CREATE_FOLDER, SavedIcons.NewFolder, stringResource(Res.string.saved_new_folder))
             item(SavedMenuAction.MANAGE_FOLDERS, SavedIcons.Folder, stringResource(Res.string.saved_manage_folders))
             item(SavedMenuAction.DOWNLOADS, SavedIcons.Download, stringResource(Res.string.downloads_title))

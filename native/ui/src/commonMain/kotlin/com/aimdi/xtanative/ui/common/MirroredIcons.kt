@@ -9,13 +9,14 @@ import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 
 /**
  * The app's icons that point along the line of reading (on into a row, back,
- * out to a browser, a thread going on), drawn mirrored in a right-to-left
+ * out to a browser, a thread going on, lines of text beside a search), drawn mirrored in a right-to-left
  * language as Material's AutoMirrored icons are. They are copies of icons in
  * the plugin contract ([GroupIcons], [PostIcons]), whose own drawings stay
  * as the plugins know them.
  */
 internal object MirroredIcons {
     val ChevronRight: ImageVector by lazy { GroupIcons.ChevronRight.autoMirrored() }
+    val ManageSearch: ImageVector by lazy { GroupIcons.ManageSearch.autoMirrored() }
     val Undo: ImageVector by lazy { GroupIcons.Undo.autoMirrored() }
     val OpenInNew: ImageVector by lazy { PostIcons.OpenInNew.autoMirrored() }
     val Sort: ImageVector by lazy { GroupIcons.Sort.autoMirrored() }

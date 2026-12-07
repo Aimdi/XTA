@@ -71,13 +71,14 @@ import com.aimdi.xtanative.ui.common.BarFirstScaffold
 import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LocalParentTurnsPages
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.menuChoice
-import com.aimdi.xtanative.ui.common.rememberLiveEdges
 import com.aimdi.xtanative.ui.common.rememberHidingTopBar
-import com.aimdi.xtanative.ui.common.showsBarOnFocus
+import com.aimdi.xtanative.ui.common.rememberLiveEdges
 import com.aimdi.xtanative.ui.common.rememberScreenReaderOn
+import com.aimdi.xtanative.ui.common.showsBarOnFocus
 import com.aimdi.xtanative.ui.feed.FeedTrail
 import com.aimdi.xtanative.ui.feed.MediaModes
 import com.aimdi.xtanative.ui.feed.ToTop
@@ -118,7 +119,6 @@ import com.aimdi.xtanative.ui.saved.noticeArea
 import com.aimdi.xtanative.ui.settings.SettingsRoutes
 import com.aimdi.xtanative.ui.settings.SettingsSection
 import com.aimdi.xtanative.ui.settings.isDesktop
-import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import kotlin.coroutines.cancellation.CancellationException
 import org.jetbrains.compose.resources.stringResource
 
@@ -581,7 +581,7 @@ private fun xOptions(routes: HomeRoutes, refresh: () -> Unit, calls: FeedPageCal
         NetworkOption("accounts", accounts, HomeIcons.ManageAccounts) {
             if (routes.exists(HomeDestination.SETTINGS.route)) routes.open(SettingsRoutes.of(SettingsSection.ACCOUNT))
         },
-        NetworkOption("loaded-search", loaded, GroupIcons.ManageSearch) { calls.openLayer(HomeLayer.LOADED_SEARCH) },
+        NetworkOption("loaded-search", loaded, MirroredIcons.ManageSearch) { calls.openLayer(HomeLayer.LOADED_SEARCH) },
         NetworkOption("feed-accounts", feedAccounts, Icons.Outlined.Person) { calls.openSheet(HomeSheet.FILTER) },
         NetworkOption("refresh", again, Icons.Filled.Refresh, refresh),
     )

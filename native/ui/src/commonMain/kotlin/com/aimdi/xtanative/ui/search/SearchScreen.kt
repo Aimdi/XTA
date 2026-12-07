@@ -64,6 +64,7 @@ import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.FittedTabRow
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
@@ -101,7 +102,6 @@ import com.aimdi.xtanative.ui.media.mediaGrid
 import com.aimdi.xtanative.ui.media.rememberMediaGridRows
 import com.aimdi.xtanative.ui.plugins.ScrollsToTop
 import com.aimdi.xtanative.ui.post.PostActions
-import com.aimdi.xtanative.ui.saved.SavedIcons
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
@@ -250,7 +250,7 @@ private fun SearchHeader(
                     }
                 },
                 actions = {
-                    IconTip(stringResource(Res.string.saved_search_library)) { IconButton(onClick = { searchActions.openLibrary(query) }) { Icon(SavedIcons.ManageSearch, stringResource(Res.string.saved_search_library)) } }
+                    IconTip(stringResource(Res.string.saved_search_library)) { IconButton(onClick = { searchActions.openLibrary(query) }) { Icon(MirroredIcons.ManageSearch, stringResource(Res.string.saved_search_library)) } }
                     IconTip(stringResource(Res.string.discover_antennas)) { IconButton(onClick = searchActions.openAntennas) { Icon(DiscoverIcons.Sensors, stringResource(Res.string.discover_antennas)) } }
                     if (hasQuery) FollowMenu(FollowTarget.Search(query))
                 },

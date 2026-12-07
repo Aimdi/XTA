@@ -35,6 +35,7 @@ import com.aimdi.xtanative.ui.common.BackHandling
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.FilterKeys
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.feed.PluginPostRow
@@ -50,13 +51,12 @@ import com.aimdi.xtanative.ui.generated.resources.discover_search
 import com.aimdi.xtanative.ui.home.foundWithKeys
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.ThreadRows
-import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import org.jetbrains.compose.resources.stringResource
 
 /** The bar button a feed opens [LoadedFeedSearchScreen] with, as XTA's feeds have it first in their bar. */
 @Composable
 fun LoadedSearchButton(onClick: () -> Unit) {
-    IconTip(stringResource(Res.string.discover_loaded_title)) { IconButton(onClick = onClick) { Icon(GroupIcons.ManageSearch, stringResource(Res.string.discover_loaded_title)) } }
+    IconTip(stringResource(Res.string.discover_loaded_title)) { IconButton(onClick = onClick) { Icon(MirroredIcons.ManageSearch, stringResource(Res.string.discover_loaded_title)) } }
 }
 
 /**

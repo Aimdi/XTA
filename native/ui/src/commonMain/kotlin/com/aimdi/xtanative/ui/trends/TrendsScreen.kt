@@ -108,7 +108,6 @@ import com.aimdi.xtanative.ui.home.rememberLeaveField
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.pluginstore.SavesMediaOf
-import com.aimdi.xtanative.ui.saved.SavedIcons
 import com.aimdi.xtanative.ui.search.DiscoverIcons
 import com.aimdi.xtanative.ui.search.EmptyNote
 import com.aimdi.xtanative.ui.search.RecentSearchesBar
@@ -269,7 +268,7 @@ private fun DiscoverField(
         onSearch = onSearch,
         trailing = {
             if (value.text.isNotEmpty()) IconTip(stringResource(Res.string.discover_clear)) { IconButton(onClick = onClear) { Icon(Icons.Filled.Close, stringResource(Res.string.discover_clear)) } }
-            IconTip(stringResource(Res.string.saved_search_library)) { IconButton(onClick = onLibrary) { Icon(SavedIcons.ManageSearch, stringResource(Res.string.saved_search_library)) } }
+            IconTip(stringResource(Res.string.saved_search_library)) { IconButton(onClick = onLibrary) { Icon(MirroredIcons.ManageSearch, stringResource(Res.string.saved_search_library)) } }
         },
         modifier = modifier,
         onEscapeClear = onClear,
