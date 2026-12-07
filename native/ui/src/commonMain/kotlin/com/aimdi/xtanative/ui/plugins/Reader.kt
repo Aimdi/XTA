@@ -53,6 +53,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -215,7 +216,7 @@ fun LazyListScope.readerBlocks(
 
 @Composable
 private fun ReaderText(block: ReaderBlock.Text, look: ReaderLook, onLink: (String) -> Unit) {
-    val body = TextStyle(fontSize = look.fontSize.sp, lineHeight = look.lineHeight.em, color = MaterialTheme.colorScheme.onSurface)
+    val body = TextStyle(fontSize = look.fontSize.sp, lineHeight = look.lineHeight.em, color = MaterialTheme.colorScheme.onSurface, textDirection = TextDirection.Content)
     val link = MaterialTheme.colorScheme.primary
     val code = MaterialTheme.colorScheme.surfaceContainerHigh
     val text = remember(block, link, code, onLink) { annotated(block.runs, link, code, onLink) }
