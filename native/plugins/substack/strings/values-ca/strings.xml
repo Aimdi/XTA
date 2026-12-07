@@ -130,6 +130,7 @@
     <string name="search_partial">No s’ha pogut cercar en algunes publicacions. Torna-ho a provar per incloure-les.</string>
     <string name="search_publication">Cerca en aquesta publicació</string>
     <string name="search_publications">Publicacions</string>
+    <string name="settings">Configuració</string>
     <string name="share_link">Comparteix l’enllaç</string>
     <string name="show">Mostra</string>
     <string name="show_less">Redueix</string>

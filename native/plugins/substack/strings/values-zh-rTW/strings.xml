@@ -127,6 +127,7 @@
     <string name="search_partial">無法搜尋部分出版物。請重試以將其納入搜尋。</string>
     <string name="search_publication">搜尋此出版物</string>
     <string name="search_publications">出版物</string>
+    <string name="settings">設定</string>
     <string name="share_link">分享連結</string>
     <string name="show">顯示</string>
     <string name="show_less">收起</string>

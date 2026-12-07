@@ -130,6 +130,7 @@
     <string name="search_partial">Mõnest väljaandest ei saanud otsida. Nende kaasamiseks proovi uuesti.</string>
     <string name="search_publication">Otsi sellest väljaandest</string>
     <string name="search_publications">Väljaanded</string>
+    <string name="settings">Seaded</string>
     <string name="share_link">Jaga linki</string>
     <string name="show">Näita</string>
     <string name="show_less">Ahenda</string>

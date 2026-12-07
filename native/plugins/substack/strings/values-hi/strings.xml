@@ -130,6 +130,7 @@
     <string name="search_partial">कुछ प्रकाशनों में खोज नहीं हो सकी। उन्हें शामिल करने के लिए फिर से कोशिश करें।</string>
     <string name="search_publication">इस प्रकाशन में खोजें</string>
     <string name="search_publications">प्रकाशन</string>
+    <string name="settings">सेटिंग</string>
     <string name="share_link">लिंक साझा करें</string>
     <string name="show">दिखाएँ</string>
     <string name="show_less">संक्षिप्त करें</string>

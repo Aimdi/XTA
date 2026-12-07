@@ -130,6 +130,7 @@
     <string name="search_partial">Einige Publikationen konnten nicht durchsucht werden. Versuche es erneut, um sie einzubeziehen.</string>
     <string name="search_publication">Diese Publikation durchsuchen</string>
     <string name="search_publications">Publikationen</string>
+    <string name="settings">Einstellungen</string>
     <string name="share_link">Link teilen</string>
     <string name="show">Anzeigen</string>
     <string name="show_less">Einklappen</string>

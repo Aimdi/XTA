@@ -142,6 +142,7 @@
     <string name="search_partial">تعذّر البحث في بعض المنشورات. أعد المحاولة لتضمينها.</string>
     <string name="search_publication">البحث في هذا المنشور</string>
     <string name="search_publications">المنشورات</string>
+    <string name="settings">الإعدادات</string>
     <string name="share_link">مشاركة الرابط</string>
     <string name="show">إظهار</string>
     <string name="show_less">طي</string>

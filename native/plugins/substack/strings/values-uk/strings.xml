@@ -136,6 +136,7 @@
     <string name="search_partial">Не вдалося виконати пошук у деяких виданнях. Спробуйте ще раз, щоб включити їх.</string>
     <string name="search_publication">Шукати в цьому виданні</string>
     <string name="search_publications">Видання</string>
+    <string name="settings">Налаштування</string>
     <string name="share_link">Поділитися посиланням</string>
     <string name="show">Показати</string>
     <string name="show_less">Згорнути</string>

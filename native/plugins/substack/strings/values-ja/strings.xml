@@ -127,6 +127,7 @@
     <string name="search_partial">一部の出版物を検索できませんでした。再試行して検索対象に含めてください。</string>
     <string name="search_publication">この出版物内を検索</string>
     <string name="search_publications">出版物</string>
+    <string name="settings">設定</string>
     <string name="share_link">リンクを共有</string>
     <string name="show">表示</string>
     <string name="show_less">折りたたむ</string>

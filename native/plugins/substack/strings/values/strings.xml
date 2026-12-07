@@ -130,6 +130,7 @@
     <string name="search_partial">Some publications could not be searched. Retry to include them.</string>
     <string name="search_publication">Search this publication</string>
     <string name="search_publications">Publications</string>
+    <string name="settings">Settings</string>
     <string name="share_link">Share link</string>
     <string name="show">Show</string>
     <string name="show_less">Collapse</string>

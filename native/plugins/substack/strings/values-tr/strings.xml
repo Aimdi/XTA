@@ -130,6 +130,7 @@
     <string name="search_partial">Bazı yayınlarda arama yapılamadı. Bunları dahil etmek için yeniden deneyin.</string>
     <string name="search_publication">Bu yayında ara</string>
     <string name="search_publications">Yayınlar</string>
+    <string name="settings">Ayarlar</string>
     <string name="share_link">Bağlantıyı paylaş</string>
     <string name="show">Göster</string>
     <string name="show_less">Daralt</string>

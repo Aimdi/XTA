@@ -130,6 +130,7 @@
     <string name="search_partial">Kunne ikke søke i enkelte publikasjoner. Prøv igjen for å ta dem med.</string>
     <string name="search_publication">Søk i denne publikasjonen</string>
     <string name="search_publications">Publikasjoner</string>
+    <string name="settings">Innstillinger</string>
     <string name="share_link">Del lenke</string>
     <string name="show">Vis</string>
     <string name="show_less">Skjul</string>

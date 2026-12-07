@@ -130,6 +130,7 @@
     <string name="search_partial">La recherche a échoué pour certaines publications. Réessayez pour les inclure.</string>
     <string name="search_publication">Rechercher dans cette publication</string>
     <string name="search_publications">Publications</string>
+    <string name="settings">Paramètres</string>
     <string name="share_link">Partager le lien</string>
     <string name="show">Afficher</string>
     <string name="show_less">Réduire</string>

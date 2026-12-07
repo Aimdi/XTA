@@ -127,6 +127,7 @@
     <string name="search_partial">일부 발행물에서 검색하지 못했습니다. 포함하려면 다시 시도하세요.</string>
     <string name="search_publication">이 발행물에서 검색</string>
     <string name="search_publications">발행물</string>
+    <string name="settings">설정</string>
     <string name="share_link">링크 공유</string>
     <string name="show">표시</string>
     <string name="show_less">접기</string>

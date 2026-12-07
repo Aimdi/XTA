@@ -127,6 +127,7 @@
     <string name="search_partial">Không thể tìm kiếm trong một số ấn phẩm. Hãy thử lại để tìm cả trong các ấn phẩm đó.</string>
     <string name="search_publication">Tìm trong ấn phẩm này</string>
     <string name="search_publications">Ấn phẩm</string>
+    <string name="settings">Cài đặt</string>
     <string name="share_link">Chia sẻ liên kết</string>
     <string name="show">Hiện</string>
     <string name="show_less">Thu gọn</string>

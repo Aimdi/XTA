@@ -133,6 +133,7 @@
     <string name="search_partial">V některých publikacích se nepodařilo vyhledat. Zkuste to znovu, aby byly zahrnuty.</string>
     <string name="search_publication">Hledat v této publikaci</string>
     <string name="search_publications">Publikace</string>
+    <string name="settings">Nastavení</string>
     <string name="share_link">Sdílet odkaz</string>
     <string name="show">Zobrazit</string>
     <string name="show_less">Sbalit</string>
