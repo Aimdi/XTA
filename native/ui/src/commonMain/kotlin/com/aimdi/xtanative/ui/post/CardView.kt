@@ -33,6 +33,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -49,6 +50,7 @@ import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.common.rememberPictureIndication
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.card_from
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_comma_value
 import com.aimdi.xtanative.ui.generated.resources.poll_ended_days
 import com.aimdi.xtanative.ui.generated.resources.poll_ended_hours
 import com.aimdi.xtanative.ui.generated.resources.poll_ended_minutes
@@ -146,18 +148,21 @@ private val CardShape = RoundedCornerShape(16.dp)
 private fun LargeLinkCard(card: XCard.Link, onOpen: () -> Unit, modifier: Modifier) {
     val picture = card.imageAt(rememberPhotoSize())
     val ratio = picture?.aspectRatio ?: 1.91f
+    val said = cardSaid(card)
     Column(modifier.fillMaxWidth()) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .clip(CardShape)
                 .border(Dp.Hairline, edgeColor(), CardShape)
-                .clickable(interactionSource = null, indication = rememberPictureIndication(), role = Role.Button, onClick = onOpen),
+                .clickable(interactionSource = null, indication = rememberPictureIndication(), role = Role.Button, onClick = onOpen)
+                // One button for a screen reader, its title and its site; the two lines drawn are left out.
+                .said(said),
         ) {
             LinkCardPicture(picture?.url, ratio.coerceIn(1f, 2.2f))
-            TitleOverPicture(card.title, Modifier.align(Alignment.BottomStart))
+            TitleOverPicture(card.title, Modifier.align(Alignment.BottomStart).clearAndSetSemantics {})
         }
-        CardSite(card.domain)
+        CardSite(card.domain, said = said == null)
     }
 }
 
@@ -176,21 +181,24 @@ private fun MediaCard(card: XCard.Link, post: XPost?, onOpen: () -> Unit, modifi
     val gallery = remember(card, username, postId) { MediaGallery.of(ViewerMedia.of(card.media, username, postId).pages) }
     val openMedia: (Int) -> Unit = { index -> if (card.media[index].kind != XMedia.Kind.VIDEO && galleries != null) galleries(gallery, index) else onOpen() }
     val several = card.media.size > 1
+    val titled = card.title.isNotBlank()
+    // The title and the site lead to the same page: one button for a screen reader, on the title, saying both.
+    val page = Modifier.clickable(role = Role.Button, onClick = onOpen).said(cardSaid(card))
     Column(modifier.fillMaxWidth()) {
         Box {
             MediaGrid(card.media, openMedia, username = username, postId = postId)
-            if (!several && card.title.isNotBlank()) TitleOverPicture(card.title, Modifier.align(Alignment.BottomStart).clickable(onClick = onOpen))
+            if (!several && titled) TitleOverPicture(card.title, Modifier.align(Alignment.BottomStart).then(page))
         }
-        if (several && card.title.isNotBlank()) {
+        if (several && titled) {
             TipText(
                 card.title,
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(top = 8.dp),
+                modifier = Modifier.fillMaxWidth().then(page).padding(top = 8.dp),
             )
         }
-        CardSite(card.domain, onOpen)
+        CardSite(card.domain, onOpen, said = !titled)
     }
 }
 
@@ -210,17 +218,34 @@ private fun TitleOverPicture(title: String, modifier: Modifier) {
     )
 }
 
+/** "From site" under a card, opening its page where [onOpen] is given; not [said] where the card's button says it already. */
 @Composable
-private fun CardSite(domain: String?, onOpen: (() -> Unit)? = null) {
+private fun CardSite(domain: String?, onOpen: (() -> Unit)? = null, said: Boolean = true) {
     domain?.let {
+        val reader = if (said) Modifier else Modifier.clearAndSetSemantics {}
         Text(
             stringResource(Res.string.card_from, it),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = (if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier).padding(top = 4.dp),
+            modifier = reader.then(if (onOpen != null) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier).padding(top = 4.dp),
         )
     }
 }
+
+/** What a screen reader hears of a link card's button: its title, then "From site"; null when it has neither. */
+@Composable
+private fun cardSaid(card: XCard.Link): String? {
+    val title = card.title.ifBlank { null }
+    val site = card.domain?.let { stringResource(Res.string.card_from, it) }
+    return when {
+        title == null -> site
+        site == null -> title
+        else -> stringResource(Res.string.pattern_label_comma_value, title, site)
+    }
+}
+
+/** [text] as what a screen reader says of this, in place of the text drawn in it; nothing changes when there is none. */
+private fun Modifier.said(text: String?): Modifier = if (text == null) this else semantics { contentDescription = text }
 
 /**
  * A poll as counted when it was read (poll_results.dart): a bar per choice

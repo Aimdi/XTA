@@ -257,7 +257,8 @@ private fun CommunityHeader(community: XCommunity, onMembers: () -> Unit) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 AsyncImage(
                     model = banner,
-                    contentDescription = community.name,
+                    // The name is the line under it.
+                    contentDescription = null,
                     contentScale = ContentScale.Crop,
                     modifier = Modifier
                         .fillMaxWidth()

@@ -44,9 +44,12 @@ import com.aimdi.xtanative.services.links.LinkPreviews
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.onSecondaryClickIf
+import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_comma_value
 import com.aimdi.xtanative.ui.media.ReaderIcons
 import com.aimdi.xtanative.ui.post.dragsLink
 import com.aimdi.xtanative.ui.theme.edgeColor
+import org.jetbrains.compose.resources.stringResource
 
 private val CardShape = RoundedCornerShape(16.dp)
 private val TileSize = 56.dp
@@ -73,6 +76,7 @@ fun LinkPreviewCard(
     val domain = LinkPreviews.domain(url)
     val shown = LinkPreviews.title(url, title)
     val image = imageUrl?.trim()?.ifEmpty { null }
+    val said = stringResource(Res.string.pattern_label_comma_value, domain, shown)
     Box(
         modifier
             .fillMaxWidth()
@@ -83,7 +87,7 @@ fun LinkPreviewCard(
             .onSecondaryClickIf(onLongPress)
             .combinedClickable(onClick = onTap, onLongClick = onLongPress)
             .clearAndSetSemantics {
-                contentDescription = "$domain, $shown"
+                contentDescription = said
                 role = Role.Button
                 onClick {
                     onTap()
