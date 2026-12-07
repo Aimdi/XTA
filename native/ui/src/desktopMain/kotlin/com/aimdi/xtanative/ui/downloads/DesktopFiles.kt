@@ -59,7 +59,7 @@ class DesktopFiles(
             val desktop = Desktop.getDesktop()
             desktop.isSupported(Desktop.Action.OPEN).also { supported -> if (supported) desktop.open(file) }
         }.getOrDefault(false)
-        opened || runCatching { ChildProcess.start("xdg-open", file.path); true }.getOrDefault(false)
+        opened || ChildProcess.opened("xdg-open", file.path)
     }
 
     /** The desktop's save dialog, opening in the downloads folder with [name] filled in; null when the reader backs out. */

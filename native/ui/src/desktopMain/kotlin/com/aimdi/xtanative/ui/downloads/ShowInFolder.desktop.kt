@@ -38,6 +38,6 @@ internal object FileManagerShow {
         val shown = runCatching {
             connect()?.use { bus -> answered(bus.call(NAME, PATH, NAME, "ShowItems", "ass", showItems(file))?.type) }
         }.getOrNull() == true
-        shown || runCatching { ChildProcess.start("xdg-open", file.parentFile.path); true }.getOrDefault(false)
+        shown || ChildProcess.opened("xdg-open", file.parentFile.path)
     }
 }

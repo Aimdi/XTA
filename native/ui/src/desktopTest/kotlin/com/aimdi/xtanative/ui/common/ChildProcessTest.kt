@@ -4,6 +4,7 @@ import java.io.File
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class ChildProcessTest {
@@ -63,5 +64,21 @@ class ChildProcessTest {
         val helper = ChildProcess.start("sh", "-c", "head -c 1000000 /dev/zero")
         assertTrue(helper.waitFor(10, TimeUnit.SECONDS), "the helper ended")
         assertEquals(0, helper.exitValue())
+    }
+
+    @Test
+    fun `an opener that refuses at once did not open anything`() {
+        // xdg-open ends with 3 or 4 where no program opens the file.
+        assertFalse(ChildProcess.opened("sh", "-c", "exit 4"))
+        assertFalse(ChildProcess.opened("/nowhere/xdg-open", "/tmp"), "an opener that is not there")
+        assertTrue(ChildProcess.opened("true"))
+    }
+
+    @Test
+    fun `an opener still running is taken as opened and not waited for`() {
+        // Without a session's opener xdg-open runs the program itself and ends with it, whatever it ends in.
+        val began = System.nanoTime()
+        assertTrue(ChildProcess.opened("sh", "-c", "sleep 5; exit 1", waitMs = 200))
+        assertTrue(System.nanoTime() - began < 4_000_000_000L, "the helper was not waited out")
     }
 }
