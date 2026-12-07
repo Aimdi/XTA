@@ -5,6 +5,7 @@ import com.aimdi.xtanative.core.mutants.JsonMutants
 import com.aimdi.xtanative.networks.mutants.assertReads
 import kotlin.test.Test
 import kotlinx.coroutines.runBlocking
+import org.jsoup.parser.Parser
 
 /**
  * Every read of the API's JSON with an account, on answers shaped as
@@ -54,6 +55,39 @@ class RedditMutantsTest {
     @Test
     fun aTokenReshapedNeverCrashes() {
         JsonMutants.assertReads(tokenBody()) { token -> runBlocking { client(listingBody(), token).listing("dartlang", session = app) } }
+    }
+
+    @Test
+    fun aSignInsAnswersReshapedNeverCrash() {
+        val tokens = """{"access_token":"fresh","token_type":"bearer","expires_in":3600,"refresh_token":"refresh_me","scope":"identity read"}"""
+        JsonMutants.assertReads(tokens) { body ->
+            val auth = RedditAuth(FakeReddit { page(body) })
+            runBlocking { auth.exchangeCode(clientId = "my_id", code = "abc123") }
+        }
+        JsonMutants.assertReads(tokens) { body -> runBlocking { RedditAuth(FakeReddit { page(body) }).accessToken(clientId = "my_id", refreshToken = "refresh_me") } }
+        JsonMutants.assertReads("""{"name":"reader","id":"abc","created_utc":1700000000.0,"total_karma":12}""") { body ->
+            runBlocking { RedditAuth(FakeReddit { page(body) }).accountName("fresh") }
+        }
+    }
+
+    /**
+     * A www search page with the tracking context of its first result of
+     * [kind] (the JSON each result carries in an attribute, which names it)
+     * reshaped by [JsonMutants], read by [read].
+     */
+    private fun searchContextReads(name: String, kind: String, read: (String) -> Unit) {
+        val page = fixture(name)
+        val attribute = Regex("""data-faceplate-tracking-context="([^"]*)"""").findAll(page).map { it.groups[1]!! }
+            .first { J.parse(Parser.unescapeEntities(it.value, true))[kind].exists }
+        val escape = { json: String -> json.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;") }
+        JsonMutants.assertReads(Parser.unescapeEntities(attribute.value, true)) { json -> read(page.replaceRange(attribute.range, escape(json))) }
+    }
+
+    @Test
+    fun theContextOfAWwwSearchResultReshapedNeverCrashes() {
+        searchContextReads("search_posts.html", "post") { RedditWwwSearch.posts(it) }
+        searchContextReads("search_communities.html", "subreddit") { RedditWwwSearch.communities(it) }
+        searchContextReads("search_people.html", "profile") { RedditWwwSearch.people(it) }
     }
 
     private companion object {
