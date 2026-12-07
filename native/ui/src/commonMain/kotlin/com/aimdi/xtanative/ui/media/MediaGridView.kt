@@ -76,6 +76,7 @@ import com.aimdi.xtanative.ui.generated.resources.posts_filter_videos
 import com.aimdi.xtanative.ui.generated.resources.posts_open_post
 import com.aimdi.xtanative.ui.generated.resources.posts_spaces
 import com.aimdi.xtanative.ui.generated.resources.reader_media
+import com.aimdi.xtanative.ui.home.opensMenuByKey
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.post.loadsManually
@@ -344,8 +345,8 @@ internal fun GridTile(item: MediaGridItem, index: Int, grid: MediaGridRows, modi
         Box(
             Modifier
                 .fillMaxSize()
-                // A right-click does what a long press does (Saved's: remove the picture).
-                .then(long?.let { Modifier.onSecondaryClick { it(item) } } ?: Modifier)
+                // A right-click and the Menu key do what a long press does (Saved's: ask whether to remove the picture).
+                .then(long?.let { Modifier.onSecondaryClick { it(item) }.opensMenuByKey { it(item) } } ?: Modifier)
                 .combinedClickable(role = Role.Button, onClick = { grid.onOpen(item) }, onLongClick = long?.let { { it(item) } })
                 .semantics { contentDescription = label },
         ) {

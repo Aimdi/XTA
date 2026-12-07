@@ -38,12 +38,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isShiftPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -61,7 +55,6 @@ import com.aimdi.xtanative.core.session.DeckColumn
 import com.aimdi.xtanative.core.session.DeckColumns
 import com.aimdi.xtanative.data.AppGraph
 import com.aimdi.xtanative.data.LocalGraph
-import com.aimdi.xtanative.ui.common.ContextMenuKey
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.home_deck_add_to
@@ -252,12 +245,6 @@ internal fun TimelineRowMenu(expanded: Boolean, column: DeckColumn, onDismiss: (
             DeckMenuItem(column, onDismiss)
         }
     }
-}
-
-/** [open] at the Menu key or Shift+F10 while the row this is on has the focus, as a right click opens its menu. */
-internal fun Modifier.opensMenuByKey(open: () -> Unit): Modifier = onKeyEvent { event ->
-    val menu = event.type == KeyEventType.KeyDown && ((event.key == ContextMenuKey && !event.isShiftPressed) || (event.key == Key.F10 && event.isShiftPressed))
-    menu.also { if (it) open() }
 }
 
 /**
