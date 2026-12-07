@@ -16,8 +16,10 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
 import com.aimdi.xtanative.store.saved.timed
 
 class DownloadQueueTest {
@@ -78,6 +80,19 @@ class DownloadQueueTest {
         delay(50)
         assertEquals(listOf("first"), runner.started)
         assertTrue(queue.state.value.entries.all { it.status == DownloadStatus.CANCELLED })
+        queue.close()
+    }
+
+    @Test
+    fun aTimeOutInsideATransferFailsThatDownloadAndTheQueueGoesOn() = timed {
+        // Its TimeoutCancellationException is a cancellation, but not the queue's: the download must still end.
+        val runner = DownloadRunner { entry, _, _, _ ->
+            if (entry.fileName == "first") withTimeout(10) { awaitCancellation() } else "content://provider/second"
+        }
+        val queue = DownloadQueue(MemoryHistory(), runner, scope)
+        val (first, second) = queue.enqueueAll("first", "second")
+        assertEquals(DownloadStatus.FAILED, first.await().status)
+        assertEquals(DownloadStatus.COMPLETED, second.await().status)
         queue.close()
     }
 

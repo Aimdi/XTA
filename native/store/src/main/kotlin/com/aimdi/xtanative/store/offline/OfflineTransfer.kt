@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.store.offline
 
 import com.aimdi.xtanative.store.downloads.MediaHttp
+import com.aimdi.xtanative.store.downloads.MediaResponse
 import com.aimdi.xtanative.store.downloads.isWebUrl
 import java.io.File
 import java.io.FileOutputStream
@@ -41,7 +42,8 @@ fun offlineMediaMime(bytes: ByteArray, video: Boolean): String? = when {
  * picture or video it claims to be. Stopped between chunks once [cancelled];
  * whatever stops it leaves no file behind. No answer within [timeoutMillis]
  * is a failed fetch, an [IOException]: a timeout's own cancellation would
- * read to the caller as its own, and stop the whole save.
+ * read to the caller as its own, and stop the whole save. An answer that
+ * arrives just as the wait ends, or as the caller is cancelled, is closed.
  */
 suspend fun retainOfflineMedia(
     http: MediaHttp,
@@ -52,7 +54,18 @@ suspend fun retainOfflineMedia(
     timeoutMillis: Long = OFFLINE_REQUEST_TIMEOUT_MS,
 ): OfflineFile {
     if (!isWebUrl(source.url) || limit <= 0) throw IllegalArgumentException("Unsupported offline media")
-    val response = withTimeoutOrNull(timeoutMillis) { http.get(source.url, emptyMap()) } ?: throw IOException("Offline media did not answer")
+    // Kept beside the wait: a wait that ends as the answer arrives hands back nothing, and the answer is still open.
+    var arrived: MediaResponse? = null
+    val response = try {
+        withTimeoutOrNull(timeoutMillis) { http.get(source.url, emptyMap()).also { arrived = it } }
+    } catch (e: Throwable) {
+        arrived?.close()
+        throw e
+    }
+    if (response == null) {
+        arrived?.close()
+        throw IOException("Offline media did not answer")
+    }
     return response.use {
         val length = response.contentLength
         if (response.code != 200 || (length != null && length > limit)) throw IOException("Offline media unavailable or too large")

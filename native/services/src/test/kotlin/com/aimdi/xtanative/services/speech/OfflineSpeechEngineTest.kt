@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.async
@@ -23,6 +24,7 @@ class OfflineSpeechEngineTest {
     private var installed = listOf(german)
     private var enabled = true
     private var loadError: Exception? = null
+    private var synthError: Exception? = null
     private val player = FakeClipPlayer()
 
     private inner class FakeSynthesizer : VoiceSynthesizer {
@@ -33,6 +35,7 @@ class OfflineSpeechEngineTest {
             log += "synth:$text"
             speeds += speed
             yield()
+            synthError?.let { throw it }
             return "clip:$text"
         }
 
@@ -127,6 +130,22 @@ class OfflineSpeechEngineTest {
         assertEquals(1, loaded.size)
         assertTrue(log.isEmpty())
         assertTrue(again.spoken.isNotEmpty())
+    }
+
+    @Test
+    fun aCancellationThatIsNotTheReadersIsAFailedVoiceAndTheSystemReads() = runBlocking {
+        loadError = CancellationException("the load gave up")
+        val system = SystemEngine()
+        assertTrue(SpeechReader(listOf(engine(), system)).speak("Post", germanText, TtsChoice()))
+        assertEquals(1, loaded.size)
+        assertTrue(system.spoken.isNotEmpty())
+
+        loadError = null
+        synthError = CancellationException("the synthesis gave up")
+        val offline = engine()
+        assertTrue(offline.prepare(TtsChoice(), "de"))
+        assertEquals(UtteranceOutcome.FAILED, offline.say("Ein Satz."))
+        assertTrue(log.none { it.startsWith("play:") })
     }
 
     @Test

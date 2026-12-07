@@ -22,8 +22,11 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import org.jsoup.Jsoup
@@ -58,6 +61,18 @@ class OfflineStoreTest {
         // A timeout passed on as a cancellation would stop the whole save, unmarked, instead of skipping this picture.
         assertFailsWith<IOException> { retainOfflineMedia(silent, photo.single(), target, 1_000, { false }, timeoutMillis = 50) }
         assertFalse(target.exists())
+    }
+
+    @Test
+    fun anAnswerThatArrivesAsTheWaitEndsIsClosed() = timed {
+        val closed = CompletableDeferred<Unit>()
+        val late = MediaHttp { _, _ ->
+            // Answers after the time allowed, as a response already on its way does.
+            withContext(NonCancellable) { delay(150) }
+            MediaResponse(200, emptyMap(), null, ChunkStream(png).apply { end() }, onClose = { closed.complete(Unit) })
+        }
+        assertFailsWith<IOException> { retainOfflineMedia(late, photo.single(), File(dir.root, "media-0"), 1_000, { false }, timeoutMillis = 50) }
+        assertTrue(closed.isCompleted)
     }
 
     @Test
