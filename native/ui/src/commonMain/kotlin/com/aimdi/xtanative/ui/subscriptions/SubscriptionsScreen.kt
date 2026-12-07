@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.ui.subscriptions
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -17,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -47,6 +49,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -57,9 +60,11 @@ import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.ui.common.BackHandling
 import com.aimdi.xtanative.ui.common.CenteredPage
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.FilterKeys
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.PillSearchField
 import com.aimdi.xtanative.ui.common.ProblemView
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TopBarBack
@@ -91,9 +96,6 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.ui.text.style.TextOverflow
-import com.aimdi.xtanative.ui.common.ConfirmDialog
-import com.aimdi.xtanative.ui.common.PillSearchField
 
 /** Where the Subscriptions tab leads; a destination this build has no screen for yet is null. */
 class SubscriptionsNavigation(
@@ -299,7 +301,11 @@ private fun Header(
             if (onBack != null) TopBarBack(onBack)
         },
         title = {
-            Row(Modifier.height(56.dp.holdingText(20.dp, 16.dp))) {
+            // Both names whole: where they do not fit beside the actions (large text, a narrow window) the switch
+            // scrolls sideways, as FittedTabRow's strip does, and the open section's tab is brought into view.
+            val scroll = rememberScrollState()
+            LaunchedEffect(state.tab, scroll.maxValue) { scroll.animateScrollTo(if (state.tab == SubscriptionsTab.GROUPS) 0 else scroll.maxValue) }
+            Row(Modifier.height(56.dp.holdingText(20.dp, 16.dp)).horizontalScroll(scroll)) {
                 HeaderTab(GroupIcons.FolderOutlined, stringResource(Res.string.groups_groups), state.tab == SubscriptionsTab.GROUPS) { onTab(SubscriptionsTab.GROUPS) }
                 HeaderTab(GroupIcons.PeopleOutlined, stringResource(Res.string.groups_subscriptions), state.tab == SubscriptionsTab.PEOPLE) {
                     onTab(SubscriptionsTab.PEOPLE)
