@@ -29,6 +29,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -93,7 +95,7 @@ fun SubscriptionsMenuSheet(state: SubscriptionsUi, vm: SubscriptionsViewModel, a
             Text(
                 stringResource(if (groups) Res.string.groups_groups else Res.string.groups_subscriptions),
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
+                modifier = Modifier.semantics { heading() }.padding(start = 20.dp, end = 20.dp, bottom = 12.dp),
             )
             if (groups) {
                 LayoutRow(state.layout, vm::layOut)
@@ -234,7 +236,7 @@ private fun SwitchRow(icon: ImageVector, label: StringResource, value: Boolean, 
 @Composable
 private fun ActionRow(icon: ImageVector, label: StringResource, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onClick).padding(horizontal = 16.dp),
+        Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null)

@@ -31,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -64,6 +65,7 @@ import com.aimdi.xtanative.ui.home.HomeStrip
 import com.aimdi.xtanative.ui.home.HomeTab
 import com.aimdi.xtanative.ui.home.LocalHomeNetworks
 import com.aimdi.xtanative.ui.home.StripNetwork
+import com.aimdi.xtanative.ui.home.opensMenuByKey
 import com.aimdi.xtanative.ui.home.rememberSheetList
 import com.aimdi.xtanative.ui.settings.isDesktop
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
@@ -160,7 +162,7 @@ fun GroupSwitcherSheet(
             }
             item(key = "create") {
                 HorizontalDivider()
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = closer.closing(onCreate)).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = closer.closing(onCreate)).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(stringResource(Res.string.groups_create), color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp))
                 }
@@ -197,6 +199,7 @@ private fun SwitcherRow(group: FollowGroup, current: Boolean, combined: Boolean,
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .onSecondaryClick(onLongClick)
+            .opensMenuByKey(onLongClick)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
             // The check at the end, for a screen reader: the group shown, or one of those read together.
             .semantics { selected = current || combined }

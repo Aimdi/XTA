@@ -24,6 +24,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -80,7 +82,7 @@ fun GroupMembershipSheet(
     KeyedSheet(sheetState = rememberSheetState(), onDismissRequest = { onDone(GroupPicker.answer(selected, chosen)) }, containerColor = MaterialTheme.colorScheme.background) {
         Column(Modifier.imePadding()) {
             Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(Res.string.groups_add_to_group), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(Res.string.groups_add_to_group), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
                 if (chips.hasMore) {
                     TextButton(onClick = { view = view.showingAll() }) {
                         Text(stringResource(Res.string.groups_sheet_all))

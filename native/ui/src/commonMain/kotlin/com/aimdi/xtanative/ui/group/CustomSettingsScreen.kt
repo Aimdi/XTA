@@ -322,7 +322,7 @@ private fun MutedWords(keywords: List<MutedKeyword>, actions: GroupSettingsActio
 
 @Composable
 private fun OptionRow(icon: ImageVector?, label: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
             Icon(icon, contentDescription = null)
             Spacer(Modifier.width(16.dp))
@@ -373,7 +373,7 @@ private fun LanguageFilterRow(prefs: FeedPrefs, actions: GroupSettingsActions) {
 
 @Composable
 private fun CapRow(account: FollowedAccount, cap: Int?, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Avatar(account.avatarUrl, 36.dp)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             TipText(account.name, maxLines = 1, overflow = TextOverflow.Ellipsis)

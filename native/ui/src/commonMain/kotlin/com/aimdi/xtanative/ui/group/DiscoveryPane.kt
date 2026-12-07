@@ -419,7 +419,7 @@ private fun CandidateRow(candidate: Candidate, state: DiscoveryUi, open: Boolean
     val added = candidate.key in state.added
     Column(Modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().clickable(onClick = if (open) onToggle else openProfile).padding(start = 16.dp, top = 8.dp, end = 4.dp),
+            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = if (open) onToggle else openProfile).padding(start = 16.dp, top = 8.dp, end = 4.dp),
             verticalAlignment = Alignment.Top,
         ) {
             Avatar(candidate.avatarUrl, 40.dp)

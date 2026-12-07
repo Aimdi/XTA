@@ -35,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
@@ -148,7 +149,7 @@ private fun Results(state: AddMemberUi, rows: List<FollowableRow>, onAdd: (XUser
                     Modifier
                         .fillMaxWidth()
                         .heightIn(min = 64.dp)
-                        .clickable(enabled = !state.adding && !added) { onAdd(user) }
+                        .clickable(enabled = !state.adding && !added, role = Role.Button) { onAdd(user) }
                         // The check in place of the +, for a screen reader, as a network's row says it.
                         .semantics { if (added) selected = true }
                         .padding(horizontal = 8.dp, vertical = 8.dp),
@@ -177,7 +178,7 @@ private fun NetworkRow(row: FollowableRow, added: Boolean, enabled: Boolean, onF
         Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
-            .clickable(enabled = enabled && !added) { onFollow(row) }
+            .clickable(enabled = enabled && !added, role = Role.Button) { onFollow(row) }
             // The check in place of the +, for a screen reader.
             .semantics { if (added) selected = true }
             .padding(horizontal = 8.dp, vertical = 8.dp),

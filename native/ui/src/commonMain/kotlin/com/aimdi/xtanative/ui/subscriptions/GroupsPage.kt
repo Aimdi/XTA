@@ -52,6 +52,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -82,6 +83,7 @@ import com.aimdi.xtanative.ui.generated.resources.groups_pin
 import com.aimdi.xtanative.ui.generated.resources.groups_unpin
 import com.aimdi.xtanative.ui.generated.resources.plugin_open
 import com.aimdi.xtanative.ui.group.RankWithAiButton
+import com.aimdi.xtanative.ui.home.opensMenuByKey
 import com.aimdi.xtanative.ui.home.rememberRetappedList
 import com.aimdi.xtanative.ui.home.rememberRowKeyMoves
 import com.aimdi.xtanative.ui.home.rowMovedByKeys
@@ -238,7 +240,8 @@ private fun GroupTileView(tile: GroupTile, compact: Boolean, fixedHeight: Float?
             .let { if (chosen != null) it.border(1.dp, chosen.copy(alpha = 0.55f), shape) else it }
             // A right-click opens the group's menu at the pointer, as a desktop opens a thing's menu.
             .onSecondaryClick { menu = true }
-            .combinedClickable(onClick = actions.open, onLongClick = actions.edit)
+            .opensMenuByKey { menu = true }
+            .combinedClickable(role = Role.Button, onLongClickLabel = stringResource(Res.string.groups_edit), onClick = actions.open, onLongClick = actions.edit)
             .semantics(mergeDescendants = true) { contentDescription = label },
     ) {
         val cover = Modifier.let { if (group.nsfw) it.blur(8.dp) else it }
@@ -432,7 +435,8 @@ private fun GroupListRow(tile: GroupTile, actions: GroupMenuActions, onDiscover:
             .clip(RoundedCornerShape(12.dp))
             // A right-click opens the group's menu at the pointer, as a desktop opens a thing's menu.
             .onSecondaryClick { menu = true }
-            .combinedClickable(onClick = actions.open, onLongClick = actions.edit)
+            .opensMenuByKey { menu = true }
+            .combinedClickable(role = Role.Button, onLongClickLabel = stringResource(Res.string.groups_edit), onClick = actions.open, onLongClick = actions.edit)
             .then(spoken)
             .padding(start = 16.dp + NEST_INDENT * tile.depth, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
