@@ -7,6 +7,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -283,12 +285,14 @@ internal fun QuickSwitcher(
     }
 }
 
+/** The three modes as chips, the last ones going onto a line of their own where the row cannot hold them whole (long names, large text). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ModeChips(selected: QuickMode, onSelect: (QuickMode) -> Unit) {
-    Row(
+    FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         FilterChip(
             selected = selected == QuickMode.ALL,

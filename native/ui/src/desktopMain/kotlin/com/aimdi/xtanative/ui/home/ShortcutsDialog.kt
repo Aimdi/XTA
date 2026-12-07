@@ -302,6 +302,7 @@ object DesktopShortcuts {
  * over it ([DesktopShortcuts.matching]), over the page until closed (Esc, or
  * its button).
  */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun ShortcutsDialog(onDismiss: () -> Unit) {
     // Material's alert dialogs stop at 560dp; this one is laid out as one but grows to two columns.
@@ -309,8 +310,14 @@ internal fun ShortcutsDialog(onDismiss: () -> Unit) {
         Surface(modifier = Modifier.padding(24.dp).widthIn(max = DIALOG_MAX_WIDTH), shape = AlertDialogDefaults.shape, color = AlertDialogDefaults.containerColor, tonalElevation = AlertDialogDefaults.TonalElevation) {
             Column(Modifier.padding(24.dp)) {
                 var query by remember { mutableStateOf("") }
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Text(stringResource(Res.string.keys_title), Modifier.weight(1f).padding(end = 16.dp), style = MaterialTheme.typography.headlineSmall, color = AlertDialogDefaults.titleContentColor)
+                // The filter beside the title, or under it where both do not fit: the title is never cut between letters.
+                FlowRow(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text(stringResource(Res.string.keys_title), Modifier.padding(end = 16.dp), style = MaterialTheme.typography.headlineSmall, color = AlertDialogDefaults.titleContentColor)
                     SearchField(query, { query = it }, stringResource(Res.string.search), Modifier.width(FILTER_WIDTH))
                 }
                 Spacer(Modifier.height(16.dp))
@@ -386,10 +393,13 @@ private fun ShortcutRow(shortcut: Shortcut) {
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             shortcut.keys.forEach { combination ->
-                Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+                // Wider than the keys' side (long key names, large text), it breaks before a "+", never squeezing its last key to nothing.
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(3.dp, Alignment.End), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     combination.forEachIndexed { index, key ->
-                        if (index > 0) Text("+", style = MaterialTheme.typography.labelSmall)
-                        Cap(key)
+                        Row(horizontalArrangement = Arrangement.spacedBy(3.dp), verticalAlignment = Alignment.CenterVertically) {
+                            if (index > 0) Text("+", style = MaterialTheme.typography.labelSmall)
+                            Cap(key)
+                        }
                     }
                 }
             }
