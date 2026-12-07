@@ -34,14 +34,26 @@ internal actual fun rememberBackupSaver(onSaved: (String?) -> Unit): (fileName: 
 
 /** A backup on disk. It can hold the X sessions, so only its owner may read it. */
 internal object BackupFile {
-    /** [text] as [file], whole; where a file cannot be staged beside it, written in place and made the owner's only. */
+    /** [text] as [file], whole; where a file cannot be staged beside it, written in place ([inPlace]). */
     fun write(file: File, text: String) {
         try {
             file.replaceWith(text)
         } catch (_: IOException) {
-            file.writeText(text)
-            runCatching { Files.setPosixFilePermissions(file.toPath(), PosixFilePermissions.fromString("rw-------")) }
+            inPlace(file) { it.writeText(text) }
         }
+    }
+
+    /**
+     * [file] made its owner's only, then written by [write]: the sessions
+     * never stand in a file others may read, as they did while one made
+     * with the session's own permissions (or an older, readable one) was
+     * being filled, and for good where the write failed halfway.
+     */
+    internal fun inPlace(file: File, write: (File) -> Unit) {
+        val owner = PosixFilePermissions.fromString("rw-------")
+        runCatching { Files.createFile(file.toPath(), PosixFilePermissions.asFileAttribute(owner)) }
+        runCatching { Files.setPosixFilePermissions(file.toPath(), owner) }
+        write(file)
     }
 }
 
