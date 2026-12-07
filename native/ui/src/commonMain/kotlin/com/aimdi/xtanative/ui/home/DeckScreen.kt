@@ -1083,7 +1083,7 @@ private fun AddColumnRow(entry: AddEntry, label: String, onPick: (AddEntry) -> U
     val choice = entry.choice
     Row(
         Modifier.fillMaxWidth().heightIn(min = if (pointer) metrics.minHeight else 56.dp)
-            .clickable { closer.close { onPick(entry) } }
+            .clickable(role = Role.Button) { closer.close { onPick(entry) } }
             .padding(horizontal = if (pointer) metrics.padding else 24.dp, vertical = metrics.verticalPadding),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(if (pointer) metrics.gap else 16.dp),

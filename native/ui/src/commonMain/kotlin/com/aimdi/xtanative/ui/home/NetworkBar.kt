@@ -172,7 +172,7 @@ private fun Avatar(id: String, name: String, networks: HomeNetworks, mark: Avata
             .clip(CircleShape)
             .then(opener.modifier)
             // A right-click switches the account, as a long press does.
-            .then(onAccounts?.let { Modifier.onSecondaryClick(it) } ?: Modifier)
+            .then(onAccounts?.let { Modifier.onSecondaryClick(it).opensMenuByKey(it) } ?: Modifier)
             .combinedClickable(onClick = opener.onClick, onLongClick = onAccounts, onLongClickLabel = switchLabel.takeIf { onAccounts != null })
             .clearAndSetSemantics {
                 role = Role.Button

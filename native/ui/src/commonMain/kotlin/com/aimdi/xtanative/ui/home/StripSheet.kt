@@ -29,7 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -88,7 +90,7 @@ internal fun StripSheet(
         LazyColumn(state = list, modifier = Modifier.fillMaxWidth().movedByKeys(list).hoveredRowMovedByKeys(moves).padding(bottom = 16.dp)) {
             item(key = "title") {
                 Column {
-                    Text(stringResource(Res.string.home_strip_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
+                    Text(stringResource(Res.string.home_strip_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() }.padding(horizontal = 24.dp))
                     Text(
                         stringResource(Res.string.home_strip_intro),
                         style = MaterialTheme.typography.bodyMedium,
@@ -164,14 +166,14 @@ private fun Section(title: String) {
         title,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+        modifier = Modifier.semantics { heading() }.padding(horizontal = 24.dp, vertical = 8.dp),
     )
 }
 
 @Composable
 private fun NetworkRow(network: StripNetwork, networks: HomeNetworks, onClick: () -> Unit, spoken: Modifier = Modifier, controls: @Composable () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).then(spoken).padding(start = 24.dp, end = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).then(spoken).padding(start = 24.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { networks.Mark(network.id, 24.dp) }

@@ -63,6 +63,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -373,6 +374,7 @@ private fun BarItemBody(
     Column(
         modifier
             .onSecondaryClickIf(onHold)
+            .then(onHold?.let { Modifier.opensMenuByKey(it) } ?: Modifier)
             .combinedClickable(role = Role.Tab, onClick = onClick, onLongClick = onHold)
             .semantics(mergeDescendants = true) {
                 this.selected = selected
@@ -441,13 +443,13 @@ internal fun NetworksSheet(ui: HomeUi, networks: HomeNetworks, current: String?,
         val sheet = NetworkRows(ui, networks, current, AltMicroblogging.members(onBar), closer.closing(onPick))
         LazyColumn(Modifier.padding(bottom = 16.dp), state = rememberSheetList()) {
             item(key = "title") {
-                Text(stringResource(Res.string.home_networks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp))
+                Text(stringResource(Res.string.home_networks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() }.padding(start = 16.dp, end = 16.dp, bottom = 4.dp))
             }
             networkSection("recent", recent, Res.string.home_networks_recent, sheet)
             networkSection("all", rest, Res.string.home_networks_all, sheet)
             item(key = "add") {
                 HorizontalDivider()
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = closer.closing(onAdd)).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = closer.closing(onAdd)).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Add, contentDescription = null)
                     Text(stringResource(Res.string.home_add_timeline), modifier = Modifier.padding(start = 16.dp))
                 }
@@ -462,7 +464,7 @@ private class NetworkRows(val ui: HomeUi, val networks: HomeNetworks, val curren
 private fun LazyListScope.networkSection(key: String, ids: List<String>, title: StringResource, rows: NetworkRows) {
     if (ids.isEmpty()) return
     item(key = "section-$key") {
-        Text(stringResource(title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+        Text(stringResource(title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() }.padding(horizontal = 16.dp, vertical = 12.dp))
     }
     items(ids, key = { "$key-$it" }) { id ->
         if (id == AltMicroblogging.SECTION) MicroblogsEntry(rows) else NetworkRow(id, rows)
