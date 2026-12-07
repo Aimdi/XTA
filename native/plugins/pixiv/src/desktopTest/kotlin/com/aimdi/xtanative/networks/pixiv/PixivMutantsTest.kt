@@ -57,4 +57,30 @@ class PixivMutantsTest {
         reads("comments.json") { PixivCommentsApi(it).comments(PixivCommentTarget.illust(5)) }
         reads("bookmark_tags.json") { PixivBookmarkApi(it).tags("public") }
     }
+
+    @Test
+    fun theTokenEndpointsAnswerReshapedNeverCrashes() {
+        val token = tokenAnswer(
+            "access-1",
+            user = """{"id": "7", "name": "Reader", "account": "reader", "is_premium": true, "profile_image_urls": {"px_170x170": "https://i.pximg.net/a.jpg"}}""",
+        ).body
+        readsJson(token) { it.applyLoginTokens(it.exchangeCode("code", "verifier")) }
+        readsJson(token) { it.refreshAccessToken() }
+    }
+
+    @Test
+    fun sauceNaosApiAnswerReshapedNeverCrashes() {
+        val answer = """{"header": {"status": 0, "results_returned": 2}, "results": [
+            {"header": {"similarity": "94.51", "index_id": 5}, "data": {"ext_urls": ["https://www.pixiv.net/member_illust.php?mode=medium&illust_id=12345"],
+              "title": "Sky", "pixiv_id": 12345, "member_name": "Hana", "member_id": 9}},
+            {"header": {"similarity": "61.2"}, "data": {"ext_urls": ["https://www.pixiv.net/en/artworks/678"], "title": "Sea", "author_name": "Kai"}}]}"""
+        JsonMutants.assertReads(answer) { PixivSauceNao.parse(it) }
+    }
+
+    @Test
+    fun theNovelAWebviewPageCarriesReshapedNeverCrashes() {
+        val page = Fixtures.text("novel_webview.html")
+        val novel = PixivNovelPage.objectSources(page).first()
+        JsonMutants.assertReads(novel) { json -> PixivNovelContent.fromHtml(page.replace(novel, json)) }
+    }
 }
