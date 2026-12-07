@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -308,56 +309,67 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
             // Over the empty state's column; over the columns, which run across the window, from edge to edge.
             ColumnTopAppBar(
                 column = if (columns.isEmpty()) ReadingColumn.MAX_WIDTH.dp else Dp.Infinity,
-                title = { Text(stringResource(Res.string.home_deck)) },
+                // The layouts' button stands in the title's room, before the actions: the page's name stays whole, and a
+                // long layout's name (or a long word for Layouts at a large text size) is what gives way.
+                title = {
+                    // Material ends a title's room 4 dp short of the actions beside a Back arrow, and 4 dp into them
+                    // without one: the button stays right by the actions either way.
+                    val toActions = if (isFrameRoot()) (-4).dp else 4.dp
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(stringResource(Res.string.home_deck), maxLines = 1, softWrap = false)
+                        Box(Modifier.weight(1f).offset(x = toActions), contentAlignment = Alignment.CenterEnd) {
+                            LayoutsMenu(
+                                presets = presets,
+                                active = activePreset,
+                                updateTarget = updateTarget,
+                                canSave = columns.isNotEmpty(),
+                                onLoad = { preset ->
+                                    lastLoadedPresetId = preset.id
+                                    scope.launch {
+                                        graph.sessions.update { DeckPresets.apply(it, preset) }
+                                        KeepNotices.say(getString(Res.string.home_deck_layout_loaded, preset.name))
+                                    }
+                                },
+                                onUpdate = { preset ->
+                                    scope.launch {
+                                        updateDeckPreset(settings, preset.id, columnIds, options)
+                                        KeepNotices.say(getString(Res.string.home_deck_layout_saved, preset.name))
+                                    }
+                                },
+                                onSaveNew = { savingLayout = true },
+                                onDelete = { preset ->
+                                    if (lastLoadedPresetId == preset.id) lastLoadedPresetId = null
+                                    scope.launch {
+                                        var before = ""
+                                        var after = ""
+                                        settings.update { current ->
+                                            before = current[DeckPrefs.presets]
+                                            after = DeckPresets.encode(DeckPresets.remove(DeckPresets.decode(before), preset.id))
+                                            current.with(DeckPrefs.presets, after)
+                                        }
+                                        // Taken back only while the layouts are as the delete left them.
+                                        KeepNotices.show(KeepNotice.ChangesSaved(undo = {
+                                            var restored = false
+                                            settings.update { current ->
+                                                if (current[DeckPrefs.presets] == after) {
+                                                    restored = true
+                                                    current.with(DeckPrefs.presets, before)
+                                                } else {
+                                                    current
+                                                }
+                                            }
+                                            restored
+                                        }))
+                                    }
+                                },
+                            )
+                        }
+                    }
+                },
                 navigationIcon = {
                     TopBarBack(onBack)
                 },
                 actions = {
-                    LayoutsMenu(
-                        presets = presets,
-                        active = activePreset,
-                        updateTarget = updateTarget,
-                        canSave = columns.isNotEmpty(),
-                        onLoad = { preset ->
-                            lastLoadedPresetId = preset.id
-                            scope.launch {
-                                graph.sessions.update { DeckPresets.apply(it, preset) }
-                                KeepNotices.say(getString(Res.string.home_deck_layout_loaded, preset.name))
-                            }
-                        },
-                        onUpdate = { preset ->
-                            scope.launch {
-                                updateDeckPreset(settings, preset.id, columnIds, options)
-                                KeepNotices.say(getString(Res.string.home_deck_layout_saved, preset.name))
-                            }
-                        },
-                        onSaveNew = { savingLayout = true },
-                        onDelete = { preset ->
-                            if (lastLoadedPresetId == preset.id) lastLoadedPresetId = null
-                            scope.launch {
-                                var before = ""
-                                var after = ""
-                                settings.update { current ->
-                                    before = current[DeckPrefs.presets]
-                                    after = DeckPresets.encode(DeckPresets.remove(DeckPresets.decode(before), preset.id))
-                                    current.with(DeckPrefs.presets, after)
-                                }
-                                // Taken back only while the layouts are as the delete left them.
-                                KeepNotices.show(KeepNotice.ChangesSaved(undo = {
-                                    var restored = false
-                                    settings.update { current ->
-                                        if (current[DeckPrefs.presets] == after) {
-                                            restored = true
-                                            current.with(DeckPrefs.presets, before)
-                                        } else {
-                                            current
-                                        }
-                                    }
-                                    restored
-                                }))
-                            }
-                        },
-                    )
                     if (columns.isNotEmpty()) {
                         IconTip(stringResource(Res.string.home_deck_scroll_top_all)) {
                             IconButton(onClick = { columns.forEach { col -> toTop[col.id] = (toTop[col.id] ?: 0) + 1 } }) {
@@ -790,7 +802,7 @@ private fun LayoutsMenu(
     var open by remember { mutableStateOf(false) }
     Box {
         TextButton(onClick = { open = true }) {
-            Text(active?.name ?: stringResource(Res.string.home_deck_layouts), maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(active?.name ?: stringResource(Res.string.home_deck_layouts), Modifier.weight(1f, fill = false), maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(Icons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.size(18.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
