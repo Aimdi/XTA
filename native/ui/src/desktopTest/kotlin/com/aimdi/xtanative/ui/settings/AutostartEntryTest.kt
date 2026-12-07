@@ -29,9 +29,20 @@ class AutostartEntryTest {
             assertFalse(entry.isOn())
             File(folder, AutostartEntry.FILE_NAME).writeText(AutostartEntry.text("xta-native").replace("X-GNOME-Autostart-enabled=true", "X-GNOME-Autostart-enabled=false"))
             assertFalse(entry.isOn())
+            // Blanks round the `=` are ignored, as the Desktop Entry spec has it.
+            File(folder, AutostartEntry.FILE_NAME).writeText(AutostartEntry.text("xta-native") + "Hidden = True\n")
+            assertFalse(entry.isOn())
         } finally {
             dir.deleteRecursively()
         }
+    }
+
+    @Test
+    fun onlyALineThatSwitchesItOffDoes() {
+        assertTrue(AutostartEntry.switchedOn(AutostartEntry.text("xta-native").lines()))
+        assertTrue(AutostartEntry.switchedOn(listOf("Hidden=false", "Comment=Hidden=true, said in passing", "NotHidden=true")))
+        assertFalse(AutostartEntry.switchedOn(listOf("  hidden\t=  true  ")))
+        assertFalse(AutostartEntry.switchedOn(listOf("X-GNOME-Autostart-enabled = false")))
     }
 
     @Test
