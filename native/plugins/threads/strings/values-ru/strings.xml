@@ -5,7 +5,7 @@
     <string name="account_hint">Имя пользователя, без @</string>
     <string name="accounts">Аккаунты</string>
     <plurals name="accounts_pending">
-        <item quantity="one">Осталось прочитать ещё 1 аккаунт — потяните, чтобы обновить</item>
+        <item quantity="one">Осталось прочитать ещё %1$d аккаунт — потяните, чтобы обновить</item>
         <item quantity="few">Осталось прочитать ещё %1$d аккаунта — потяните, чтобы обновить</item>
         <item quantity="many">Осталось прочитать ещё %1$d аккаунтов — потяните, чтобы обновить</item>
         <item quantity="other">Осталось прочитать ещё %1$d аккаунта — потяните, чтобы обновить</item>
@@ -23,6 +23,7 @@
     <string name="cancel">Отмена</string>
     <string name="clear">Очистить поиск</string>
     <string name="delete">Удалить</string>
+    <string name="delete_search">Удалить %1$s</string>
     <string name="direct_bearer">Bearer-токен (необязательно)</string>
     <string name="direct_bearer_hint">IGT:2:… из сессии приложения Instagram/Threads</string>
     <string name="direct_clear">Очистить сессию</string>
@@ -47,6 +48,7 @@
     <string name="follow">Подписаться</string>
     <string name="followers">Читатели</string>
     <string name="following">Читает</string>
+    <string name="following_count">Читает (%1$d)</string>
     <string name="from_feed">Люди в этой ленте</string>
     <string name="guest_card">Публичное чтение — без входа</string>
     <string name="guest_card_body">Подпишитесь на @ники, чтобы читать публичные посты. Meta не видит ваш аккаунт.</string>
@@ -63,10 +65,9 @@
     <string name="link_copied">Ссылка скопирована</string>
     <string name="links">Ссылки</string>
     <string name="media">Медиа</string>
-    <string name="more_info">Подробнее</string>
     <string name="more_options">Другие действия</string>
     <plurals name="more_replies">
-        <item quantity="one">Показать ещё 1 ответ</item>
+        <item quantity="one">Показать ещё %1$d ответ</item>
         <item quantity="few">Показать ещё %1$d ответа</item>
         <item quantity="many">Показать ещё %1$d ответов</item>
         <item quantity="other">Показать ещё %1$d ответа</item>
@@ -84,12 +85,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Посты</string>
     <string name="profile_private">Этот профиль закрыт: публично только то, что он сообщает о себе.</string>
+    <string name="verified_account">Подтверждённый аккаунт</string>
+    <string name="private_profile">Приватный профиль</string>
     <string name="profile_replies">Ответы</string>
     <string name="recent">Недавние</string>
     <string name="recent_searches">Недавние поиски</string>
     <string name="replies">Ответы</string>
     <string name="replies_empty">На публичной странице нет ответов</string>
-    <string name="replying_to">Ответить</string>
     <string name="reposted">%1$s сделал(а) репост</string>
     <string name="reset_filters">Сбросить фильтры</string>
     <string name="saved">Избранное</string>
@@ -104,7 +106,7 @@
     <string name="share_link">Поделиться ссылкой</string>
     <string name="show">Показать</string>
     <plurals name="show_thread">
-        <item quantity="one">Показать ещё 1 пост из этой ветки</item>
+        <item quantity="one">Показать ещё %1$d пост из этой ветки</item>
         <item quantity="few">Показать ещё %1$d поста из этой ветки</item>
         <item quantity="many">Показать ещё %1$d постов из этой ветки</item>
         <item quantity="other">Показать ещё %1$d поста из этой ветки</item>
@@ -143,11 +145,13 @@
     <string name="author">Автор</string>
     <string name="search_people">Люди</string>
     <string name="search_topics">Темы</string>
+    <string name="search_topics_count">Темы (%1$d)</string>
     <string name="people_in_results">Люди в этих результатах</string>
     <string name="topics_in_results">Темы в этих результатах</string>
     <string name="topic_posts">Посты с этой темой</string>
     <string name="profile_note_add">Добавить личную заметку</string>
     <string name="profile_note_title">Личная заметка</string>
+    <string name="profile_note_value">Личная заметка: %1$s</string>
     <string name="profile_note_hint">Только на этом устройстве — никогда не синхронизируется</string>
     <string name="profile_note_save">Сохранить заметку</string>
     <string name="profile_guest_end">Threads показывает гостю только самые новые посты аккаунта</string>
@@ -230,6 +234,7 @@
     <string name="edited">Изменено</string>
     <string name="continue_thread">Продолжить эту ветку</string>
     <string name="music">Музыка</string>
+    <string name="music_value">Музыка: %1$s</string>
     <string name="replies_limited_followed">Отвечать могут только те, на кого подписан автор</string>
     <string name="replies_limited_followers">Отвечать могут только подписчики автора</string>
     <string name="replies_limited_mentioned">Отвечать могут только упомянутые в посте</string>
@@ -243,6 +248,7 @@
     <string name="translating">Перевод…</string>
     <string name="translation_failed">Threads не удалось перевести этот пост</string>
     <string name="attached_text">Прикреплённый текст</string>
+    <string name="attached_text_value">Прикреплённый текст: %1$s</string>
     <string name="views">Просмотры</string>
     <string name="ghost_post">Пост-призрак</string>
     <plurals name="ghost_post_hours">
@@ -316,7 +322,12 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Эту песню сейчас нельзя воспроизвести</string>
     <string name="import_follows">Импортировать подписки из Threads</string>
-    <string name="imported_follows">Импортировано аккаунтов: %1$d</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Импортировано аккаунтов: %1$d</item>
+        <item quantity="few">Импортировано аккаунтов: %1$d</item>
+        <item quantity="many">Импортировано аккаунтов: %1$d</item>
+        <item quantity="other">Импортировано аккаунтов: %1$d</item>
+    </plurals>
     <string name="imported_follows_none">Нет новых аккаунтов для импорта</string>
     <string name="max_posts_per_account">Макс. постов на аккаунт</string>
     <string name="max_posts_per_account_description">Не даёт одному аккаунту заполнить главную ленту.</string>
@@ -336,7 +347,9 @@
     <string name="article_read_time">%1$d мин чтения</string>
     <plurals name="article_posts">
         <item quantity="one">%1$d пост</item>
-        <item quantity="other">%1$d постов</item>
+        <item quantity="few">%1$d поста</item>
+        <item quantity="many">%1$d постов</item>
+        <item quantity="other">%1$d поста</item>
     </plurals>
     <string name="clear_all">Очистить всё</string>
     <string name="max_posts_chip">Макс. %1$d / аккаунт</string>
@@ -344,9 +357,15 @@
     <string name="retry_all">Повторить все</string>
     <string name="search_replies_hint">Поиск по ответам</string>
     <string name="copy_handles">Копировать имена</string>
-    <string name="handles_copied">Скопировано аккаунтов: %1$d</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Скопировано аккаунтов: %1$d</item>
+        <item quantity="few">Скопировано аккаунтов: %1$d</item>
+        <item quantity="many">Скопировано аккаунтов: %1$d</item>
+        <item quantity="other">Скопировано аккаунтов: %1$d</item>
+    </plurals>
     <string name="clear_cache">Очистить кэш</string>
     <string name="clear_cache_description">Очищает кэшированные ленты Threads, чтобы следующее обновление загрузило свежие посты. Подписки, лайки, темы, заметки и сессия останутся на месте.</string>
     <string name="cache_cleared">Кэш Threads очищен</string>
     <string name="not_followed_only">Не в подписках</string>
+    <string name="replying_to_handle">В ответ %1$s</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.ui.home
 
+import androidx.compose.ui.geometry.Offset
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -65,5 +66,31 @@ class DragSlotsTest {
         ReorderDrags.ended(other)
         assertTrue(ReorderDrags.escape(), "another drag's end leaves this one")
         assertEquals(2, cancelled)
+    }
+
+    @Test
+    fun aRowStandingRightToLeftIsDraggedInItsOrderAndDrawnTheOtherWay() {
+        val drag = SlotDrag(scroll = null, vertical = false, reversed = true)
+        val keys = listOf("a", "b", "c")
+        keys.forEach { drag.sized(it, 100) }
+        drag.start("a", keys, drag.inOrder(Offset(950f, 10f)))
+        // Leftwards by 120 px: on past b in the order, a drawn 120 px to the left and b making way to the right.
+        drag.moveBy(drag.inOrder(Offset(-120f, 0f)), drag.inOrder(Offset(830f, 10f)))
+        assertEquals(-120f, drag.translation("a"))
+        assertEquals(100f, drag.translation("b"))
+        assertEquals(0f, drag.translation("c"))
+        assertEquals(0 to 1, drag.end())
+    }
+
+    @Test
+    fun aRowStandingLeftToRightIsDrawnAsDragged() {
+        val drag = SlotDrag(scroll = null, vertical = false)
+        val keys = listOf("a", "b", "c")
+        keys.forEach { drag.sized(it, 100) }
+        drag.start("a", keys, drag.inOrder(Offset(50f, 10f)))
+        drag.moveBy(drag.inOrder(Offset(120f, 0f)), drag.inOrder(Offset(170f, 10f)))
+        assertEquals(120f, drag.translation("a"))
+        assertEquals(-100f, drag.translation("b"))
+        assertEquals(0 to 1, drag.end())
     }
 }

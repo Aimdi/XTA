@@ -21,6 +21,7 @@
     <string name="cancel">Abbrechen</string>
     <string name="clear">Suche löschen</string>
     <string name="delete">Löschen</string>
+    <string name="delete_search">%1$s löschen</string>
     <string name="direct_bearer">Bearer-Token (optional)</string>
     <string name="direct_bearer_hint">IGT:2:… aus der Instagram/Threads-App-Sitzung</string>
     <string name="direct_clear">Sitzung löschen</string>
@@ -45,6 +46,7 @@
     <string name="follow">Folgen</string>
     <string name="followers">Follower</string>
     <string name="following">Folgt</string>
+    <string name="following_count">Folgt (%1$d)</string>
     <string name="from_feed">Leute in diesem Feed</string>
     <string name="guest_card">Öffentliches Lesen — ohne Anmeldung</string>
     <string name="guest_card_body">Folgen Sie @Handles, um öffentliche Beiträge zu lesen. Meta sieht kein Konto von Ihnen.</string>
@@ -61,7 +63,6 @@
     <string name="link_copied">Link kopiert</string>
     <string name="links">Links</string>
     <string name="media">Medien</string>
-    <string name="more_info">Mehr Informationen</string>
     <string name="more_options">Weitere Optionen</string>
     <plurals name="more_replies">
         <item quantity="one">1 weitere Antwort anzeigen</item>
@@ -80,12 +81,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Beiträge</string>
     <string name="profile_private">Dieses Profil ist privat, öffentlich ist nur, was es über sich selbst sagt.</string>
+    <string name="verified_account">Verifiziertes Konto</string>
+    <string name="private_profile">Privates Profil</string>
     <string name="profile_replies">Antworten</string>
     <string name="recent">Neueste</string>
     <string name="recent_searches">Letzte Suchen</string>
     <string name="replies">Antworten</string>
     <string name="replies_empty">Keine Antworten auf der öffentlichen Seite</string>
-    <string name="replying_to">Antwort auf</string>
     <string name="reposted">%1$s hat erneut gepostet</string>
     <string name="reset_filters">Filter zurücksetzen</string>
     <string name="saved">Archiv</string>
@@ -135,11 +137,13 @@
     <string name="author">Autor</string>
     <string name="search_people">Personen</string>
     <string name="search_topics">Themen</string>
+    <string name="search_topics_count">Themen (%1$d)</string>
     <string name="people_in_results">Personen in diesen Ergebnissen</string>
     <string name="topics_in_results">Themen in diesen Ergebnissen</string>
     <string name="topic_posts">Beiträge unter diesem Thema</string>
     <string name="profile_note_add">Private Notiz hinzufügen</string>
     <string name="profile_note_title">Private Notiz</string>
+    <string name="profile_note_value">Private Notiz: %1$s</string>
     <string name="profile_note_hint">Nur auf diesem Gerät — wird nie synchronisiert</string>
     <string name="profile_note_save">Notiz speichern</string>
     <string name="profile_guest_end">Threads zeigt Gästen nur die neuesten Beiträge eines Kontos</string>
@@ -220,6 +224,7 @@
     <string name="edited">Bearbeitet</string>
     <string name="continue_thread">Diesen Thread fortsetzen</string>
     <string name="music">Musik</string>
+    <string name="music_value">Musik: %1$s</string>
     <string name="replies_limited_followed">Nur Konten, denen der Autor folgt, können antworten</string>
     <string name="replies_limited_followers">Nur Follower des Autors können antworten</string>
     <string name="replies_limited_mentioned">Nur im Beitrag erwähnte Konten können antworten</string>
@@ -233,6 +238,7 @@
     <string name="translating">Wird übersetzt…</string>
     <string name="translation_failed">Threads konnte diesen Beitrag nicht übersetzen</string>
     <string name="attached_text">Angehängter Text</string>
+    <string name="attached_text_value">Angehängter Text: %1$s</string>
     <string name="views">Aufrufe</string>
     <string name="ghost_post">Ghost-Beitrag</string>
     <plurals name="ghost_post_hours">
@@ -302,7 +308,10 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Dieser Song kann gerade nicht abgespielt werden</string>
     <string name="import_follows">Gefolgte Konten aus Threads importieren</string>
-    <string name="imported_follows">%1$d Konten importiert</string>
+    <plurals name="imported_follows">
+        <item quantity="one">%1$d Konto importiert</item>
+        <item quantity="other">%1$d Konten importiert</item>
+    </plurals>
     <string name="imported_follows_none">Keine neuen Konten zum Importieren</string>
     <string name="max_posts_per_account">Max. Beiträge pro Konto</string>
     <string name="max_posts_per_account_description">Verhindert, dass ein einzelnes Konto den Start-Feed überflutet.</string>
@@ -330,9 +339,13 @@
     <string name="retry_all">Alle wiederholen</string>
     <string name="search_replies_hint">Antworten durchsuchen</string>
     <string name="copy_handles">Handles kopieren</string>
-    <string name="handles_copied">%1$d Handles kopiert</string>
+    <plurals name="handles_copied">
+        <item quantity="one">%1$d Handle kopiert</item>
+        <item quantity="other">%1$d Handles kopiert</item>
+    </plurals>
     <string name="clear_cache">Cache leeren</string>
     <string name="clear_cache_description">Löscht zwischengespeicherte Threads-Feeds, damit die nächste Aktualisierung frische Beiträge lädt. Gefolgte Konten, Likes, Themen, Notizen und deine Sitzung bleiben erhalten.</string>
     <string name="cache_cleared">Threads-Cache geleert</string>
     <string name="not_followed_only">Nicht gefolgt</string>
+    <string name="replying_to_handle">Antwort an %1$s</string>
 </resources>

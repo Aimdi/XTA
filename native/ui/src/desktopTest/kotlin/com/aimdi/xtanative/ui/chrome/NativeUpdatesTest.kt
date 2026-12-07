@@ -44,6 +44,21 @@ class NativeUpdatesTest {
     }
 
     @Test
+    fun aTagWithANumberPastAnIntIsNoVersionAndItsReleaseIsSkipped() {
+        assertNull(NativeUpdates.versionOf("native-0.1.99999999999"))
+        assertNull(NativeUpdates.versionOf("v2147483648.0.0"))
+        val listed = """
+            [
+              {"tag_name": "native-0.1.99999999999", "draft": false, "prerelease": true,
+               "assets": [{"name": "xta-native-0.1.99999999999.apk", "browser_download_url": "https://example.invalid/huge.apk"}]},
+              {"tag_name": "native-0.1.47", "draft": false, "prerelease": true,
+               "assets": [{"name": "xta-native-0.1.47.apk", "browser_download_url": "https://example.invalid/0.1.47.apk"}]}
+            ]
+        """.trimIndent()
+        assertEquals(listOf("native-0.1.47"), NativeUpdates.releases(listed).map { it.tag })
+    }
+
+    @Test
     fun theNewestIsOrderedByNumberNotByText() {
         assertEquals("native-0.1.47", newest.tag)
         assertEquals("https://github.com/Aimdi/XTA/releases/tag/native-0.1.47", newest.page)

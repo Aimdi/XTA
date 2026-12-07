@@ -63,6 +63,7 @@ import com.aimdi.xtanative.ui.generated.resources.groups_list_url_or_id
 import com.aimdi.xtanative.ui.generated.resources.groups_unable_to_import
 import com.aimdi.xtanative.ui.generated.resources.groups_username
 import com.aimdi.xtanative.ui.home.verticalScrollByKeys
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Importing the public following of the handles pasted (_import.dart). */
@@ -162,11 +163,11 @@ private fun Progress(run: ImportRun, onSortUngrouped: (() -> Unit)?) {
             is ImportRun.Reading -> {
                 CircularProgressIndicator(Modifier.padding(16.dp))
                 run.handle?.let { Text(stringResource(Res.string.groups_import_from, it)) }
-                Text(stringResource(Res.string.groups_imported_so_far, run.count.toString()))
+                Text(pluralStringResource(Res.plurals.groups_imported_so_far, run.count, run.count))
             }
             is ImportRun.Done -> {
                 Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = Color(0xFF00BA7C), modifier = Modifier.padding(16.dp).size(36.dp))
-                Text(stringResource(Res.string.groups_finished_with, run.count.toString()))
+                Text(pluralStringResource(Res.plurals.groups_finished_with, run.count, run.count))
                 if (onSortUngrouped != null) TextButton(onClick = onSortUngrouped) { Text(stringResource(Res.string.groups_import_sort)) }
             }
             is ImportRun.Failed -> {

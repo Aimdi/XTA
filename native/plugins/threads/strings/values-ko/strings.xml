@@ -20,6 +20,7 @@
     <string name="cancel">취소</string>
     <string name="clear">검색 지우기</string>
     <string name="delete">삭제</string>
+    <string name="delete_search">%1$s 삭제</string>
     <string name="direct_bearer">Bearer 토큰(선택)</string>
     <string name="direct_bearer_hint">Instagram/Threads 앱 세션의 IGT:2:…</string>
     <string name="direct_clear">세션 지우기</string>
@@ -44,6 +45,7 @@
     <string name="follow">팔로우</string>
     <string name="followers">팔로워</string>
     <string name="following">팔로잉</string>
+    <string name="following_count">팔로잉 (%1$d)</string>
     <string name="from_feed">이 피드의 사람들</string>
     <string name="guest_card">공개 읽기 — 로그인 없음</string>
     <string name="guest_card_body">\@핸들을 팔로우해 공개 게시물을 읽습니다. Meta는 당신의 계정을 보지 않습니다.</string>
@@ -60,7 +62,6 @@
     <string name="link_copied">링크를 복사했습니다</string>
     <string name="links">링크</string>
     <string name="media">미디어</string>
-    <string name="more_info">자세한 정보</string>
     <string name="more_options">더보기</string>
     <plurals name="more_replies">
         <item quantity="other">답글 %1$d개 더 보기</item>
@@ -78,12 +79,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">게시물</string>
     <string name="profile_private">이 프로필은 비공개입니다. 자기소개만 공개됩니다.</string>
+    <string name="verified_account">인증된 계정</string>
+    <string name="private_profile">비공개 프로필</string>
     <string name="profile_replies">답글</string>
     <string name="recent">최신</string>
     <string name="recent_searches">최근 검색</string>
     <string name="replies">답글</string>
     <string name="replies_empty">공개 페이지에 답글이 없습니다</string>
-    <string name="replying_to">에게 답글</string>
     <string name="reposted">%1$s 님이 리포스트함</string>
     <string name="reset_filters">필터 초기화</string>
     <string name="saved">저장됨</string>
@@ -131,11 +133,13 @@
     <string name="author">작성자</string>
     <string name="search_people">사람</string>
     <string name="search_topics">주제</string>
+    <string name="search_topics_count">주제 (%1$d)</string>
     <string name="people_in_results">이 결과의 사람들</string>
     <string name="topics_in_results">이 결과의 주제</string>
     <string name="topic_posts">이 주제로 분류된 게시물</string>
     <string name="profile_note_add">비공개 메모 추가</string>
     <string name="profile_note_title">비공개 메모</string>
+    <string name="profile_note_value">비공개 메모: %1$s</string>
     <string name="profile_note_hint">이 기기에만 저장 — 동기화되지 않음</string>
     <string name="profile_note_save">메모 저장</string>
     <string name="profile_guest_end">Threads는 게스트에게 계정의 최신 게시물만 보여 줍니다</string>
@@ -215,6 +219,7 @@
     <string name="edited">수정됨</string>
     <string name="continue_thread">이 스레드 이어 보기</string>
     <string name="music">음악</string>
+    <string name="music_value">음악: %1$s</string>
     <string name="replies_limited_followed">작성자가 팔로우하는 계정만 답글을 달 수 있습니다</string>
     <string name="replies_limited_followers">작성자의 팔로워만 답글을 달 수 있습니다</string>
     <string name="replies_limited_mentioned">게시물에서 언급된 계정만 답글을 달 수 있습니다</string>
@@ -228,6 +233,7 @@
     <string name="translating">번역 중…</string>
     <string name="translation_failed">Threads에서 이 게시물을 번역하지 못했습니다</string>
     <string name="attached_text">첨부된 텍스트</string>
+    <string name="attached_text_value">첨부된 텍스트: %1$s</string>
     <string name="views">조회수</string>
     <string name="ghost_post">고스트 게시물</string>
     <plurals name="ghost_post_hours">
@@ -295,7 +301,9 @@
     <string name="song_explicit_mark">19</string>
     <string name="song_unavailable">이 노래는 지금 재생할 수 없습니다</string>
     <string name="import_follows">Threads에서 팔로잉 가져오기</string>
-    <string name="imported_follows">계정 %1$d개를 가져왔습니다</string>
+    <plurals name="imported_follows">
+        <item quantity="other">계정 %1$d개를 가져왔습니다</item>
+    </plurals>
     <string name="imported_follows_none">가져올 새 계정이 없습니다</string>
     <string name="max_posts_per_account">계정당 최대 게시물 수</string>
     <string name="max_posts_per_account_description">한 계정이 홈 타임라인을 가득 채우지 않도록 제한합니다.</string>
@@ -314,7 +322,6 @@
     <string name="markdown_copied">Markdown이 복사되었습니다</string>
     <string name="article_read_time">읽기 %1$d분</string>
     <plurals name="article_posts">
-        <item quantity="one">게시물 %1$d개</item>
         <item quantity="other">게시물 %1$d개</item>
     </plurals>
     <string name="clear_all">모두 지우기</string>
@@ -323,9 +330,12 @@
     <string name="retry_all">모두 다시 시도</string>
     <string name="search_replies_hint">답글 검색</string>
     <string name="copy_handles">핸들 복사</string>
-    <string name="handles_copied">핸들 %1$d개를 복사했습니다</string>
+    <plurals name="handles_copied">
+        <item quantity="other">핸들 %1$d개를 복사했습니다</item>
+    </plurals>
     <string name="clear_cache">캐시 지우기</string>
     <string name="clear_cache_description">캐시된 Threads 피드를 지워 다음 새로고침에서 최신 게시물을 불러옵니다. 팔로우, 좋아요, 토픽, 메모 및 세션은 유지됩니다.</string>
     <string name="cache_cleared">Threads 캐시를 지웠습니다</string>
     <string name="not_followed_only">팔로우하지 않음</string>
+    <string name="replying_to_handle">%1$s님에게 보내는 답글</string>
 </resources>

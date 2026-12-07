@@ -17,7 +17,7 @@
     <string name="data_unavailable">Не удалось загрузить рыночные данные</string>
     <string name="day_high">Макс. дня</string>
     <string name="day_low">Мин. дня</string>
-    <string name="empty">Добавьте тикер, чтобы начать ленту вотчлиста</string>
+    <string name="empty">Добавьте тикер, чтобы начать ленту списка наблюдения</string>
     <string name="error">Это не биржевой тикер</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Посты о ваших тикерах появляются ниже. Нажмите символ для фильтра; долгое нажатие открывает страницу.</string>
@@ -40,9 +40,9 @@
     <string name="no_results">Ничего не найдено</string>
     <string name="open">Открытие</string>
     <string name="open_in_browser">Открыть в браузере</string>
-    <string name="plugin_description">Вотчлист, рынки и посты с кэштегами — без аккаунта</string>
+    <string name="plugin_description">Список наблюдения, рынки и посты с кэштегами — без аккаунта</string>
     <string name="plugin_name">Акции</string>
-    <string name="posts">Твиты</string>
+    <string name="posts">Посты</string>
     <string name="posts_empty">Нет постов, соответствующих вашему запросу</string>
     <string name="posts_followed">Аккаунты, на которые вы подписаны</string>
     <string name="posts_others">Все остальные</string>
@@ -59,7 +59,6 @@
     <string name="retry">Повторить</string>
     <string name="search">Искать тикер или компанию</string>
     <string name="section_indices">Индексы</string>
-    <string name="settings_title">Настройки акций</string>
     <plurals name="signal_group">
         <item quantity="one">Возможная сигнальная группа: приглашение в Telegram и %1$d кэштег</item>
         <item quantity="few">Возможная сигнальная группа: приглашение в Telegram и %1$d кэштега</item>
@@ -87,10 +86,10 @@
     <string name="type_index">Индекс</string>
     <string name="type_stock">Акция</string>
     <string name="unsubscribe">Перестать читать</string>
-    <string name="unwatch">Убрать из вотчлиста</string>
+    <string name="unwatch">Убрать из списка наблюдения</string>
     <string name="volume">Объём</string>
     <string name="volume_24h">Объём за 24 ч</string>
-    <string name="watch">Добавить в вотчлист</string>
+    <string name="watch">Добавить в список наблюдения</string>
     <string name="watchlist">Список наблюдения</string>
     <string name="window_24h">24 ч</string>
     <string name="year_high">Макс. 52 нед.</string>
@@ -98,4 +97,8 @@
     <string name="all_tickers">Все</string>
     <string name="live_tickers">Онлайн · тикеры: %1$d</string>
     <string name="prices_under_posts">Показывать цены под постами</string>
+    <string name="removed_from_watchlist">Убрано из списка наблюдения</string>
+    <string name="undo">Отменить</string>
+    <string name="move_up">Переместить вверх</string>
+    <string name="move_down">Переместить вниз</string>
 </resources>

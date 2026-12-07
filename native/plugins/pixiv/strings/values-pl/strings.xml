@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Strona logowania Pixiv otworzy się w przeglądarce. Po zalogowaniu przeglądarka zapyta o otwarcie XTA: zezwól, a zostaniesz zalogowany tutaj.</string>
     <string name="sign_in_expired">To logowanie wygasło. Otwórz ponownie stronę logowania Pixiv.</string>
     <string name="sign_in_failed">Nie udało się zalogować do Pixiv</string>
+    <string name="sign_in_failed_reason">Nie udało się zalogować do Pixiv: %1$s</string>
     <string name="sign_in_no_code">Nie ma w tym kodu logowania</string>
     <string name="sign_in_open_browser">Otwórz stronę logowania Pixiv</string>
     <string name="sign_in_paste_hint">Wklej adres pixiv://… lub kod</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">Przewiń w bok do następnej pracy na liście. W pracach z wieloma stronami przewijaj dalej za pierwszą lub ostatnią stronę.</string>
     <string name="reader_right_to_left_description_desktop">Strony mangi przewracają się po japońsku: następna strona przychodzi z lewej, a ← idzie dalej</string>
     <string name="save_to_folder">Zapisz w folderze…</string>
+    <string name="move_up">Przesuń w górę</string>
+    <string name="move_down">Przesuń w dół</string>
 </resources>

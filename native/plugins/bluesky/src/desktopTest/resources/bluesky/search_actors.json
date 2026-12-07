@@ -1,0 +1,24 @@
+{
+  "cursor": "25",
+  "actors": [
+    {
+      "did": "did:plc:z72i7hdynmk6r22z27h6tvur",
+      "handle": "bsky.app",
+      "displayName": "Bluesky",
+      "avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:z72i7hdynmk6r22z27h6tvur/bafkreihagr2cmvl2jt4mgx3sppwe2it3fwolkrbtjrhcnwjk4jdijhsoze@jpeg",
+      "description": "official Bluesky account",
+      "associated": {"chat": {"allowIncoming": "none"}},
+      "labels": [],
+      "createdAt": "2023-04-12T04:53:57.057Z",
+      "indexedAt": "2024-01-25T23:46:04.785Z"
+    },
+    {
+      "did": "did:plc:skyfan",
+      "handle": "skyfan.bsky.social",
+      "displayName": null,
+      "description": null,
+      "avatar": "",
+      "createdAt": "not a time"
+    }
+  ]
+}

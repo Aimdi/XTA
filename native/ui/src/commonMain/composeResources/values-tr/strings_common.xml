@@ -28,8 +28,8 @@
     <string name="problem_unable_to_load_the_members">Üyeler yüklenemedi</string>
     <string name="problem_unable_to_load_the_list_of_follows">Aşağıdakilerin listesi yüklenemiyor</string>
     <string name="problem_unable_to_load_the_next_page_of_follows">Takip edenlerin sonraki sayfası yüklenemiyor</string>
-    <string name="problem_unable_to_load_the_next_page_of_tweets">Tweet\'lerin sonraki sayfası yüklenemiyor</string>
-    <string name="problem_unable_to_load_the_tweets">Tweet\'ler yüklenemedi</string>
+    <string name="problem_unable_to_load_the_next_page_of_tweets">Gönderilerin sonraki sayfası yüklenemiyor</string>
+    <string name="problem_unable_to_load_the_tweets">Gönderiler yüklenemedi</string>
     <string name="problem_connection_failed">Bağlantı başarısız</string>
     <string name="problem_sign_in_needed">Devam etmek için yeniden giriş yapın</string>
     <string name="problem_rate_limit_hint">Bu kaynak istekleri sınırlandırıyor. Daha sonra tekrar deneyin.</string>

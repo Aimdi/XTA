@@ -2,13 +2,13 @@
 <!-- An X post's footer, its share and ⋯ sheets and menus, its poll's line, and the contract addresses in its text (ui.post): XTA's words where XTA has them. -->
 <resources>
     <string name="posts_share">Gönderiyi paylaş</string>
-    <string name="posts_share_content">Tweet içeriğini paylaş</string>
+    <string name="posts_share_content">Gönderi içeriğini paylaş</string>
     <string name="posts_share_article_link">Makale bağlantısını paylaş</string>
-    <string name="posts_share_content_and_link">Tweet içeriğini ve bağlantısını paylaş</string>
+    <string name="posts_share_content_and_link">Gönderi içeriğini ve bağlantısını paylaş</string>
     <string name="posts_share_image">Gönderiyi resim olarak paylaş</string>
     <string name="posts_share_article_image">Makaleyi resim olarak paylaş</string>
     <string name="posts_copied">Panoya kopyalandı</string>
-    <string name="posts_reply_not_found">Üzgünüz, yanıtlanan tweet bulunamadı!</string>
+    <string name="posts_reply_not_found">Üzgünüz, yanıtlanan gönderi bulunamadı!</string>
     <string name="posts_subscribe">Abone ol</string>
     <string name="contract_address_copied">Sözleşme adresi kopyalandı</string>
     <string name="poll_no_votes">Oy yok</string>

@@ -11,7 +11,8 @@
     <string name="add_account">إضافة حساب</string>
     <string name="settings">الإعدادات</string>
     <string name="saved">المحفوظ</string>
-    <string name="pinned_post">التغريدة المثبتة</string>
+    <string name="pinned_post">المنشور المثبت</string>
+    <string name="pinned_post_problem">المنشور المثبت: %1$s</string>
     <string name="handle_hint">المعرّف أو DID، بدون @</string>
     <string name="invalid_handle">هذا ليس معرّف Bluesky صالحًا</string>
     <string name="cancel">الغاء</string>
@@ -81,7 +82,7 @@
     <string name="sort_recent">الأحدث</string>
     <string name="sort_oldest">الأقدم</string>
     <string name="sort_most_liked">الأكثر إعجابًا</string>
-    <string name="profile_posts">التغريدات</string>
+    <string name="profile_posts">المنشورات</string>
     <string name="profile_replies">الردود</string>
     <string name="profile_media">الوسائط</string>
     <string name="profile_likes">الإعجابات</string>
@@ -119,9 +120,24 @@
     <string name="import_starter_intro">الصق رابط حزمة بداية عامة. تُنسخ قائمتها إلى متابعاتك المحلية — لا يُكتب شيء إلى Bluesky.</string>
     <string name="invalid_starter">هذا ليس رابط حزمة بداية على Bluesky</string>
     <string name="import_action">استيراد</string>
-    <string name="imported_so_far">%1$s المستخدمين المستوردون حتى الآن</string>
-    <string name="import_finished">تم الانتهاء بـ%1$s مستخدم</string>
+    <plurals name="imported_so_far">
+        <item quantity="zero">لم يُستورد أي مستخدم حتى الآن</item>
+        <item quantity="one">استُورد مستخدم واحد حتى الآن</item>
+        <item quantity="two">استُورد مستخدمان حتى الآن</item>
+        <item quantity="few">استُورد %1$d مستخدمين حتى الآن</item>
+        <item quantity="many">استُورد %1$d مستخدمًا حتى الآن</item>
+        <item quantity="other">استُورد %1$d مستخدم حتى الآن</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="zero">تم الانتهاء بـ%1$d مستخدم</item>
+        <item quantity="one">تم الانتهاء بمستخدم واحد</item>
+        <item quantity="two">تم الانتهاء بمستخدمَين</item>
+        <item quantity="few">تم الانتهاء بـ%1$d مستخدمين</item>
+        <item quantity="many">تم الانتهاء بـ%1$d مستخدمًا</item>
+        <item quantity="other">تم الانتهاء بـ%1$d مستخدم</item>
+    </plurals>
     <string name="unable_to_import">غير قادر على الاستيراد</string>
+    <string name="unable_to_import_reason">غير قادر على الاستيراد: %1$s</string>
     <string name="settings_intro">القراءة تعمل بلا إعداد — AppView العام مُعبَّأ مسبقًا. غيّره فقط إن كنت تشغّل خادمك. لا يلزم تسجيل دخول إلى Bluesky.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">مثلًا https://public.api.bsky.app</string>
@@ -138,7 +154,7 @@
     <string name="error_rate_limited">Bluesky يقيّد الطلبات — حاول لاحقًا</string>
     <string name="error_response">أعاد Bluesky شيئًا غير متوقع</string>
     <string name="search_hint">البحث في Bluesky</string>
-    <string name="search_nothing">لم يُعثر على شيء لـ «%1$s»</string>
+    <string name="search_nothing">لم يُعثر على شيء لـ «‎%1$s»</string>
     <string name="branch_toggle">%1$s · الردود · %2$d</string>
     <string name="count_following">المتابَعون</string>
     <string name="count_followers">المتابِعون</string>

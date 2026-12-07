@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Ŝatoj: %1$s</string>
     <string name="reader_link_replies">Respondoj: %1$s</string>
     <string name="reader_link_reposts">Diskonigoj: %1$s</string>
-    <string name="reader_link_share_post">Kunhavigi la ligilon de la pepo</string>
+    <string name="reader_link_share_post">Kunhavigi la ligilon de la afiŝo</string>
     <string name="reader_link_unable">Ne eblas malfermi ligilon</string>
     <string name="reader_link_opened_outside">Ĉi tiu paĝo malfermiĝis en la retumilo.</string>
     <string name="reader_links_open_in">Malfermi ligilojn en</string>
@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Akiri Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Uzi Sherpa</string>
     <string name="reader_speech_title">Laŭtlegi</string>
-    <string name="reader_speech_description">Voĉo, motoro kaj rapido por aŭskulti artikolojn, inkluzive de Sherpa TTS sur la aparato</string>
     <string name="reader_speech_engine">Parolmotoro</string>
     <string name="reader_speech_default">Sistema defaŭlto</string>
     <string name="reader_speech_sherpa">Sherpa (sur la aparato)</string>
@@ -89,6 +88,7 @@
     <string name="reader_voice_engine_delete_description">Elŝutitaj voĉoj ne povos laŭtlegi ĝis vi reelŝutos ĝin.</string>
     <string name="reader_voice_engine_note">La voĉa motoro elŝutiĝas kun via unua voĉo, el la eldonoj de XTA en GitHub.</string>
     <string name="reader_media">Plurmedio</string>
+    <string name="reader_media_numbered">Plurmedio %1$d/%2$d</string>
     <string name="reader_media_unknown">Nekonata</string>
     <string name="reader_media_previous">Antaŭa paĝo</string>
     <string name="reader_media_next">Sekva paĝo</string>

@@ -56,6 +56,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.TextFieldValue
@@ -231,7 +233,7 @@ private fun SearchField(
 @Composable
 private fun SearchBody(model: PixivSearchModel, padding: PaddingValues, typing: SearchTyping?) {
     val view by model.view.collectAsState()
-    var tab by remember { mutableIntStateOf(0) }
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
         val picking = typing?.picking == true
         if (view.searched && !picking) {
@@ -291,7 +293,7 @@ private fun PopularStrip(view: PixivSearchView) {
     val runtime = LocalPixiv.current
     val works = pixivMutes().filter(view.popular)
     Column(Modifier.fillMaxWidth().padding(bottom = 8.dp)) {
-        Text(pluginString(Strings.popular_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp))
+        Text(pluginString(Strings.popular_title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp).semantics { heading() })
         LazyRow(contentPadding = PaddingValues(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             items(works.size, key = { works[it].id }) { index ->
                 PixivPicture(

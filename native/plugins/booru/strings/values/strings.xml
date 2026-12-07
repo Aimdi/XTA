@@ -168,6 +168,7 @@
         <item quantity="one">%1$d post</item>
         <item quantity="other">%1$d posts</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">show tag actions</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Sort tags</string>
@@ -179,7 +180,10 @@
     <string name="tags">Tags</string>
     <string name="test_connection">Test connection</string>
     <string name="test_failed">Booru test failed: %1$s</string>
-    <string name="test_ok">Host answered (%1$d sample)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Host answered (%1$d sample)</item>
+        <item quantity="other">Host answered (%1$d samples)</item>
+    </plurals>
     <string name="tile_details">Details under thumbnails</string>
     <string name="tile_details_description">Host, first tags and score below each post in the grid</string>
     <string name="tile_label">Post: %1$s</string>
@@ -192,7 +196,14 @@
     <string name="updated_on">Updated %1$s</string>
     <string name="uploaded_by">Uploaded by %1$s</string>
     <string name="video">Video</string>
-    <string name="votes">%1$d up, %2$d down</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d up, %2$s</item>
+        <item quantity="other">%1$d up, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d down</item>
+        <item quantity="other">%1$d down</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">This tag has no wiki page</string>
     <string name="settings_title">Booru settings</string>
@@ -201,4 +212,6 @@
     <string name="in_home_feed">Show in the home timeline</string>
     <string name="in_home_feed_description">Mixes posts from followed tags into Following and For you</string>
     <string name="save_to_folder">Save to folder…</string>
+    <string name="move_up">Move up</string>
+    <string name="move_down">Move down</string>
 </resources>

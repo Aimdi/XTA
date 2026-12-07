@@ -76,6 +76,11 @@ kotlin {
 
 if (androidSdk) apply(from = "android.gradle")
 
+// Classes from :core and :ui's plain files the Compose compiler is told are immutable, so cards skip on equal posts.
+composeCompiler {
+    stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
+}
+
 compose.resources {
     packageOfResClass = "com.aimdi.xtanative.ui.generated.resources"
 }

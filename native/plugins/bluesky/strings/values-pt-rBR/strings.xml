@@ -11,7 +11,8 @@
     <string name="add_account">Adicionar conta</string>
     <string name="settings">Configurações</string>
     <string name="saved">Salvo</string>
-    <string name="pinned_post">Tweet fixado</string>
+    <string name="pinned_post">Publicação fixada</string>
+    <string name="pinned_post_problem">Publicação fixada: %1$s</string>
     <string name="handle_hint">Identificador ou DID, sem o @</string>
     <string name="invalid_handle">Isso não é um identificador do Bluesky</string>
     <string name="cancel">Cancelar</string>
@@ -40,7 +41,7 @@
     <string name="hide_replies">Ocultar respostas</string>
     <string name="reset_filters">Redefinir filtros</string>
     <string name="filter_empty">Nenhum conteúdo corresponde a estes filtros</string>
-    <string name="liked_empty">Ainda não há posts curtidos — os corações ficam neste dispositivo</string>
+    <string name="liked_empty">Ainda não há publicações curtidas — os corações ficam neste dispositivo</string>
     <string name="feed_empty">Ainda não há publicações neste feed</string>
     <string name="open_feed">Abrir um feed</string>
     <string name="feed_hint">https://bsky.app/profile/…/feed/… ou at://…</string>
@@ -81,7 +82,7 @@
     <string name="sort_recent">Recentes</string>
     <string name="sort_oldest">Mais antigos</string>
     <string name="sort_most_liked">Mais curtidos</string>
-    <string name="profile_posts">Tweets</string>
+    <string name="profile_posts">Publicações</string>
     <string name="profile_replies">Respostas</string>
     <string name="profile_media">Mídia</string>
     <string name="profile_likes">Curtidas</string>
@@ -93,7 +94,7 @@
     <string name="followers_nobody">Este usuário não tem nenhum seguidor!</string>
     <string name="alt_badge">ALT</string>
     <string name="search_people">Pessoas</string>
-    <string name="search_posts">Posts</string>
+    <string name="search_posts">Publicações</string>
     <string name="search_people_hint">Nome, identificador ou URL do perfil</string>
     <string name="search_link_hint">Busque publicações, #hashtags ou cole a URL de uma publicação</string>
     <string name="search_latest">Mais recentes</string>
@@ -119,9 +120,18 @@
     <string name="import_starter_intro">Cole o URL de um starter pack público. A lista vira follows locais — nada é escrito no Bluesky.</string>
     <string name="invalid_starter">Isso não é um URL de starter pack do Bluesky</string>
     <string name="import_action">Importar</string>
-    <string name="imported_so_far">%1$s usuários importados até agora</string>
-    <string name="import_finished">Terminou com %1$s usuários</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">%1$d usuário importado até agora</item>
+        <item quantity="many">%1$d de usuários importados até agora</item>
+        <item quantity="other">%1$d usuários importados até agora</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Terminou com %1$d usuário</item>
+        <item quantity="many">Terminou com %1$d de usuários</item>
+        <item quantity="other">Terminou com %1$d usuários</item>
+    </plurals>
     <string name="unable_to_import">Não foi possível importar</string>
+    <string name="unable_to_import_reason">Não foi possível importar: %1$s</string>
     <string name="settings_intro">A leitura funciona sem configuração — o AppView público já vem preenchido. Mude só se você tiver o seu. Não precisa de conta no Bluesky.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Por exemplo https://public.api.bsky.app</string>
@@ -143,7 +153,7 @@
     <string name="count_following">seguindo</string>
     <string name="count_followers">seguidores</string>
     <plurals name="post_count">
-        <item quantity="one">1 publicação</item>
+        <item quantity="one">%1$s publicação</item>
         <item quantity="other">%1$s publicações</item>
     </plurals>
     <string name="in_home_feed">Mostrar na linha do tempo principal</string>

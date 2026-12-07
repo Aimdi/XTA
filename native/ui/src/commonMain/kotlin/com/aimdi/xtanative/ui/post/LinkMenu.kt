@@ -14,6 +14,7 @@ import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.onSecondaryClickAt
 import com.aimdi.xtanative.ui.common.rememberCopyText
@@ -56,7 +57,7 @@ internal fun LinkMenu(tag: String, open: () -> Unit, onDismiss: () -> Unit) {
         inWindow?.let { MenuRow(NewWindowIcon, stringResource(Res.string.posts_open_in_new_window), then(it)) }
         if (address != null) {
             MenuGroupDivider()
-            MenuRow(PostIcons.OpenInNew, stringResource(Res.string.posts_open_in_browser), then { outside(address) })
+            MenuRow(MirroredIcons.OpenInNew, stringResource(Res.string.posts_open_in_browser), then { outside(address) })
             MenuRow(
                 PostIcons.ContentCopy,
                 stringResource(Res.string.reader_link_copy),

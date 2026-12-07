@@ -5,9 +5,9 @@
     <string name="account_hint">Nome de utilizador, sem o @</string>
     <string name="accounts">Contas</string>
     <plurals name="accounts_pending">
-        <item quantity="one">Falta ler 1 conta — puxa para atualizar</item>
-        <item quantity="many">Faltam ler %1$d contas — puxa para atualizar</item>
-        <item quantity="other">Faltam ler %1$d contas — puxa para atualizar</item>
+        <item quantity="one">Falta ler 1 conta — puxe para atualizar</item>
+        <item quantity="many">Faltam ler %1$d contas — puxe para atualizar</item>
+        <item quantity="other">Faltam ler %1$d contas — puxe para atualizar</item>
     </plurals>
     <string name="add_account">Adicionar conta</string>
     <string name="all">Tudo</string>
@@ -22,6 +22,7 @@
     <string name="cancel">Cancelar</string>
     <string name="clear">Limpar pesquisa</string>
     <string name="delete">Apagar</string>
+    <string name="delete_search">Apagar %1$s</string>
     <string name="direct_bearer">Token Bearer (opcional)</string>
     <string name="direct_bearer_hint">IGT:2:… da sessão da app Instagram/Threads</string>
     <string name="direct_clear">Limpar sessão</string>
@@ -46,6 +47,7 @@
     <string name="follow">Seguir</string>
     <string name="followers">Seguidores</string>
     <string name="following">Seguindo</string>
+    <string name="following_count">Seguindo (%1$d)</string>
     <string name="from_feed">Pessoas neste feed</string>
     <string name="guest_card">Leitura pública — sem iniciar sessão</string>
     <string name="guest_card_body">Siga @identificadores para ler as publicações públicas. A Meta não vê nenhuma conta sua.</string>
@@ -61,8 +63,7 @@
     <string name="liked_empty">Ainda não há publicações gostadas — os corações ficam neste dispositivo</string>
     <string name="link_copied">Link copiado</string>
     <string name="links">Ligações</string>
-    <string name="media">Mídia</string>
-    <string name="more_info">Mais informações</string>
+    <string name="media">Multimédia</string>
     <string name="more_options">Mais opções</string>
     <plurals name="more_replies">
         <item quantity="one">Mostrar mais 1 resposta</item>
@@ -82,12 +83,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Publicações</string>
     <string name="profile_private">Este perfil é privado: só é público o que diz sobre si mesmo.</string>
+    <string name="verified_account">Conta verificada</string>
+    <string name="private_profile">Perfil privado</string>
     <string name="profile_replies">Respostas</string>
     <string name="recent">Recentes</string>
     <string name="recent_searches">Pesquisas recentes</string>
     <string name="replies">Respostas</string>
     <string name="replies_empty">Sem respostas na página pública</string>
-    <string name="replying_to">Respondendo a</string>
     <string name="reposted">%1$s republicou</string>
     <string name="reset_filters">Repor filtros</string>
     <string name="saved">Salvo</string>
@@ -138,11 +140,13 @@
     <string name="author">Autor</string>
     <string name="search_people">Pessoas</string>
     <string name="search_topics">Tópicos</string>
+    <string name="search_topics_count">Tópicos (%1$d)</string>
     <string name="people_in_results">Pessoas nestes resultados</string>
     <string name="topics_in_results">Tópicos nestes resultados</string>
     <string name="topic_posts">Publicações arquivadas neste tópico</string>
     <string name="profile_note_add">Adicionar nota privada</string>
     <string name="profile_note_title">Nota privada</string>
+    <string name="profile_note_value">Nota privada: %1$s</string>
     <string name="profile_note_hint">Apenas neste dispositivo — nunca sincronizada</string>
     <string name="profile_note_save">Guardar nota</string>
     <string name="profile_guest_end">O Threads só mostra a um convidado as publicações mais recentes de uma conta</string>
@@ -224,6 +228,7 @@
     <string name="edited">Editado</string>
     <string name="continue_thread">Continuar este tópico</string>
     <string name="music">Música</string>
+    <string name="music_value">Música: %1$s</string>
     <string name="replies_limited_followed">Só as contas que o autor segue podem responder</string>
     <string name="replies_limited_followers">Só os seguidores do autor podem responder</string>
     <string name="replies_limited_mentioned">Só as contas mencionadas na publicação podem responder</string>
@@ -237,6 +242,7 @@
     <string name="translating">A traduzir…</string>
     <string name="translation_failed">O Threads não conseguiu traduzir esta publicação</string>
     <string name="attached_text">Texto anexado</string>
+    <string name="attached_text_value">Texto anexado: %1$s</string>
     <string name="views">Visualizações</string>
     <string name="ghost_post">Publicação fantasma</string>
     <plurals name="ghost_post_hours">
@@ -308,7 +314,11 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Não é possível reproduzir esta música agora</string>
     <string name="import_follows">Importar seguidos do Threads</string>
-    <string name="imported_follows">%1$d contas importadas</string>
+    <plurals name="imported_follows">
+        <item quantity="one">%1$d conta importada</item>
+        <item quantity="many">%1$d de contas importadas</item>
+        <item quantity="other">%1$d contas importadas</item>
+    </plurals>
     <string name="imported_follows_none">Sem novas contas para importar</string>
     <string name="max_posts_per_account">Máx. de publicações por conta</string>
     <string name="max_posts_per_account_description">Evita que uma única conta encha a cronologia principal.</string>
@@ -336,9 +346,14 @@
     <string name="retry_all">Tentar tudo novamente</string>
     <string name="search_replies_hint">Pesquisar nas respostas</string>
     <string name="copy_handles">Copiar nomes de utilizador</string>
-    <string name="handles_copied">%1$d nomes de utilizador copiados</string>
+    <plurals name="handles_copied">
+        <item quantity="one">%1$d nome de utilizador copiado</item>
+        <item quantity="many">%1$d de nomes de utilizador copiados</item>
+        <item quantity="other">%1$d nomes de utilizador copiados</item>
+    </plurals>
     <string name="clear_cache">Limpar cache</string>
     <string name="clear_cache_description">Limpa os feeds de Threads em cache para que a próxima atualização carregue publicações recentes. Seguidos, gostos, tópicos, notas e a sessão ficam intactos.</string>
     <string name="cache_cleared">Cache do Threads limpa</string>
     <string name="not_followed_only">Não seguidos</string>
+    <string name="replying_to_handle">Em resposta a %1$s</string>
 </resources>

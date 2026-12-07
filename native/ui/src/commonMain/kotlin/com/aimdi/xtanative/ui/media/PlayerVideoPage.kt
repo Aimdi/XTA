@@ -14,10 +14,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.ContentScale
 import coil3.compose.AsyncImage
-import com.aimdi.xtanative.core.x.model.PhotoSize
 import com.aimdi.xtanative.core.x.model.XMedia
 import com.aimdi.xtanative.core.x.model.photoUrl
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
+import com.aimdi.xtanative.ui.common.rememberPicture
 import com.aimdi.xtanative.ui.settings.isDesktop
 
 /** What the viewer's page shown names its video by ([VideoCredit]): its post's, where the viewer knows it. */
@@ -28,7 +28,10 @@ internal val LocalVideoCredit = androidx.compose.runtime.staticCompositionLocalO
  * while it is the page shown (_media.dart's TweetVideo in TweetMediaView): a
  * video under XTA's controls in place, its mute corner and full-screen
  * button, a GIF looping silently. The variant is the one the video-quality
- * setting picks, and the poster covers the player until its first frame.
+ * setting picks, and the poster covers the player until its first frame:
+ * at the size the feed showed it ([rememberPhotoSize]), so it comes from the
+ * cache rather than as a larger download seen for a moment, a smaller size
+ * of it held in memory showing meanwhile.
  * [onPlaying] hears the variant it plays; [onDownload] saves that one.
  */
 @Composable
@@ -36,8 +39,10 @@ internal fun PlayerVideoPage(media: XMedia, active: Boolean, players: VideoPlaye
     val settingsStore = LocalSettingsStore.current
     val credit = LocalVideoCredit.current
     val source = remember(media, credit) { VideoSource.of(media, settingsStore.state.value)?.copy(credit = credit) }
+    val size = rememberPhotoSize()
+    val held = remember(media.url, size) { PhotoFit.held(size).map { photoUrl(media.url, it) } }
     SourceVideoPage(source, media.aspectRatio, active, players, onPlaying, onDownload) {
-        AsyncImage(model = photoUrl(media.url, PhotoSize.LARGE), contentDescription = media.alt, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
+        AsyncImage(model = rememberPicture(photoUrl(media.url, size), held), contentDescription = media.alt, contentScale = ContentScale.Fit, modifier = Modifier.fillMaxSize())
     }
 }
 

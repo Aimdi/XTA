@@ -8,7 +8,6 @@
     <string name="add_to_group">समूह में जोड़ें</string>
     <string name="all">सभी</string>
     <string name="cancel">रद्द करें</string>
-    <string name="close">बंद करें</string>
     <string name="data_exported_to">डेटा %1$s में निर्यात किया गया</string>
     <string name="empty">यहाँ पोस्ट देखने के लिए कोई फ़ीड फ़ॉलो करें</string>
     <string name="empty_filter">इन फ़िल्टर से मेल खाने वाली कोई सामग्री नहीं है</string>
@@ -27,7 +26,10 @@
     <string name="opml_import_description_desktop">फ़ाइल में दी हर फ़ीड को फ़ॉलो करता है; जिन्हें आप पहले से फ़ॉलो करते हैं वे जैसी हैं वैसी रहती हैं। आप OPML फ़ाइल को इस स्क्रीन पर भी छोड़ सकते हैं।</string>
     <string name="opml_importing">आयात हो रहा है: %2$d में से %1$d</string>
     <string name="opml_result">जोड़े गए: %1$d · पहले से फ़ॉलो: %2$d · विफल: %3$d</string>
-    <string name="partial_error">%1$d स्रोत लोड नहीं हो सके</string>
+    <plurals name="partial_error">
+        <item quantity="one">%1$d स्रोत लोड नहीं हो सका</item>
+        <item quantity="other">%1$d स्रोत लोड नहीं हो सके</item>
+    </plurals>
     <string name="plugin_description">सार्वजनिक RSS और Atom फ़ीड फ़ॉलो करें। अपठित इसी डिवाइस पर रहता है।</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">अभी पढ़ने के लिए कुछ नहीं है</string>
@@ -44,4 +46,6 @@
     <string name="in_home_feed_description">फ़ॉलोइंग टाइमलाइन में फ़ॉलो की गई फ़ीड की नई प्रविष्टियाँ दिखाएँ।</string>
     <string name="add_not_a_url">यह वेब पता नहीं है।</string>
     <string name="add_no_feed">वहाँ कोई RSS या Atom फ़ीड नहीं मिली, न पेज पर और न सामान्य पतों पर।</string>
+    <string name="unfollowed">फ़ीड अनफ़ॉलो की गई</string>
+    <string name="undo">पहले जैसा करें</string>
 </resources>

@@ -45,6 +45,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -68,6 +70,7 @@ import com.aimdi.xtanative.ui.plugins.rememberKept
 import com.aimdi.xtanative.ui.plugins.rememberPluginSheetState
 import com.aimdi.xtanative.ui.post.PostIcons
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 
 /** Instagram in the app's search: the accounts people search finds (instagram_discover_search.dart), a typed @handle opening its profile. */
@@ -127,11 +130,11 @@ private fun LazyListScope.people(users: List<InstagramSearchUser>, onOpen: (Stri
             headlineContent = {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text("@" + user.username, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                    if (user.isVerified) Icon(XIcons.Verified, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.padding(start = 4.dp).size(16.dp))
+                    if (user.isVerified) Icon(XIcons.Verified, contentDescription = pluginString(Strings.verified_account), tint = Color.Unspecified, modifier = Modifier.padding(start = 4.dp).size(16.dp))
                 }
             },
             supportingContent = user.fullName.takeIf { it.isNotEmpty() }?.let { { Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
-            trailingContent = if (user.isPrivate) { { Icon(Icons.Filled.Lock, contentDescription = null, modifier = Modifier.size(18.dp)) } } else null,
+            trailingContent = if (user.isPrivate) { { Icon(Icons.Filled.Lock, contentDescription = pluginString(Strings.private_profile), modifier = Modifier.size(18.dp)) } } else null,
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             modifier = Modifier.clickable { onOpen(user.username) },
         )
@@ -150,7 +153,8 @@ private sealed interface SheetSearch {
  * XTA's search sheet (instagram_search_sheet.dart): a guest's typed @handle
  * opens its profile, as a guest cannot search people; with a session, names
  * and handles search people, a failure with a handle typed opening it
- * still. Before a search, the recent ones.
+ * still. Before a search, the recent ones; a new search stops one still
+ * reading, so its late answer never replaces the newer one or opens a profile.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -160,6 +164,7 @@ internal fun InstagramSearchSheet(app: InstagramApp, initial: String?, onDismiss
     val settings by app.prefs.collectAsState()
     val guest = !app.hasSession(settings)
     val scope = rememberCoroutineScope()
+    val searching = remember { arrayOfNulls<Job>(1) }
     val open = { handle: String -> onDismiss(); app.openProfile(handle) }
     val run = { typed: String ->
         val query = typed.trim()
@@ -168,6 +173,7 @@ internal fun InstagramSearchSheet(app: InstagramApp, initial: String?, onDismiss
             query.isEmpty() -> Unit
             InstagramDiscovery.opensHandle(!guest, query) && handle != null -> { app.remember(handle); open(handle) }
             else -> {
+                searching[0]?.cancel()
                 search = SheetSearch.Searching
                 scope.launch {
                     search = try {
@@ -181,7 +187,7 @@ internal fun InstagramSearchSheet(app: InstagramApp, initial: String?, onDismiss
                         }
                         SheetSearch.Failed(e)
                     }
-                }
+                }.also { searching[0] = it }
             }
         }
     }
@@ -230,7 +236,7 @@ private fun Recent(app: InstagramApp, onRecent: (String) -> Unit) {
     LazyColumn(Modifier.fillMaxSize()) {
         item(key = "title") {
             Row(Modifier.fillMaxWidth().padding(start = 4.dp, end = 4.dp, top = 16.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(pluginString(Strings.recent_searches), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+                Text(pluginString(Strings.recent_searches), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).semantics { heading() })
                 TextButton(onClick = app::clearHistory) { Text(pluginString(Strings.delete)) }
             }
         }

@@ -40,6 +40,16 @@ class WebSourcePathsTest {
     }
 
     @Test
+    fun aPathReachesAListOnItsWayToItsFirstEveryElement() {
+        assertTrue(WebSourcePaths.reachesList(page, "data.children[*].title"))
+        assertTrue(WebSourcePaths.reachesList(page, "data.children"))
+        assertTrue(WebSourcePaths.reachesList(Json.parseToJsonElement("[]"), "$"))
+        assertTrue(WebSourcePaths.reachesList(Json.parseToJsonElement("""{"data": []}"""), "data[0].children[*]"), "a list met on the way")
+        assertFalse(WebSourcePaths.reachesList(page, "data.missing[*]"))
+        assertFalse(WebSourcePaths.reachesList(Json.parseToJsonElement("""{"error": "rate_limit_error"}"""), "$"))
+    }
+
+    @Test
     fun numbersAndBooleansAreTextMapsAndListsAreNot() {
         assertEquals("12", WebSourcePaths.jsonText(JsonPrimitive(12)))
         assertEquals("false", WebSourcePaths.jsonText(JsonPrimitive(false)))

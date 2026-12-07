@@ -160,7 +160,7 @@ internal fun rememberNoteActions(app: SubstackApp): NoteActions {
 private fun NoteReactions(app: SubstackApp, note: SubstackNote) {
     val settings by app.host.settings.state.collectAsState()
     val count = noteLikes(note, settings) ?: return
-    Row(Modifier.padding(top = 12.dp)) { NetworkCount(XIcons.Like, count, label = pluginString(Strings.favorites) + ": " + count) }
+    Row(Modifier.padding(top = 12.dp)) { NetworkCount(XIcons.Like, count, label = pluginString(Strings.favorites_count, count)) }
 }
 
 /** The publication a note came from: open it, follow it here (saying so, as XTA's chip does), or put it in groups. */

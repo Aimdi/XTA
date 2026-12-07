@@ -3,7 +3,7 @@ package com.aimdi.xtanative.ui.speech
 import com.aimdi.xtanative.services.speech.UtteranceOutcome
 import com.aimdi.xtanative.ui.media.ContinuityPlayer
 import com.aimdi.xtanative.ui.media.PlaybackFrame
-import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -23,9 +23,16 @@ class ContinuityClipPlayerTest {
         @Volatile
         override var frame: PlaybackFrame = start
         override val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 64)
-        val commands: MutableList<String> = Collections.synchronizedList(ArrayList())
+
+        // Counted and searched while the clip's own thread adds to it: a copy-on-write list never throws mid-walk.
+        val commands: MutableList<String> = CopyOnWriteArrayList()
         var beforeOpen: suspend () -> Unit = {}
 
+        /**
+         * One change of the frame at a time: the test's "completed" lands while play() on the clip's thread still
+         * says "playing", and a frame copied before the other change was written would undo it (a clip that never ends).
+         */
+        @Synchronized
         fun emit(playing: Boolean? = null, completed: Boolean? = null, failed: Boolean? = null) {
             frame = frame.copy(playing = playing ?: frame.playing, completed = completed ?: frame.completed, failed = failed ?: frame.failed)
             changes.tryEmit(Unit)

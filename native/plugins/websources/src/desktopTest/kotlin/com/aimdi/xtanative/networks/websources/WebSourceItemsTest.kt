@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.networks.websources
 
+import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.websources.WebSourceFixtures.obj
 import com.aimdi.xtanative.networks.websources.WebSourceFixtures.source
 import com.aimdi.xtanative.networks.websources.WebSourceFixtures.text
@@ -8,6 +9,7 @@ import com.aimdi.xtanative.networks.websources.WebSourceFixtures.without
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.serialization.json.JsonArray
@@ -49,9 +51,39 @@ class WebSourceItemsTest {
     }
 
     @Test
-    fun anEmptyPageHasNoNextPageAndABrokenOneNoPosts() {
+    fun anEmptyPageHasNoNextPageAndABrokenOneIsAFailureNotAnEmptyList() {
         assertNull(WebSourcePages.read(lobsters, hottest, "[]", hottestUrl, page = 3).next)
-        assertTrue(WebSourcePages.read(lobsters, hottest, "{oops", hottestUrl).items.isEmpty())
+        val broken = assertFailsWith<NetworkRequestException> { WebSourcePages.read(lobsters, hottest, "{oops", hottestUrl) }
+        assertEquals(200, broken.code, "an answer that could not be used")
+        val challenge = assertFailsWith<NetworkRequestException> { WebSourcePages.read(lobsters, hottest, "<!DOCTYPE html><html><body>Checking your browser</body></html>", hottestUrl) }
+        assertEquals(WebSourceFailureKind.UNREADABLE to null, WebSourceReading.failure(challenge))
+    }
+
+    @Test
+    fun jsonWithoutTheListItsItemsAreReadFromIsAFailureNotAnEmptyList() {
+        val lemmy = source(WebSourceFixtures.posts())
+        val hot = lemmy.feeds.single()
+        val hotUrl = WebSourcePages.listUrl(hot)!!
+        val answers = listOf(
+            Triple(lemmy, hot, text("lemmy_error.json")) to hotUrl,
+            Triple(lemmy, hot, """{"data": {"posts": []}}""") to hotUrl,
+            Triple(lobsters, hottest, text("lemmy_error.json")) to hottestUrl,
+        )
+        answers.forEach { (read, url) ->
+            val (source, list, body) = read
+            val failure = assertFailsWith<NetworkRequestException>(body) { WebSourcePages.read(source, list, body, url) }
+            assertEquals(200, failure.code)
+            assertEquals(WebSourceFailureKind.UNREADABLE to null, WebSourceReading.failure(failure))
+        }
+    }
+
+    @Test
+    fun anEmptyListWhereTheItemsAreReadFromIsAnEmptyPage() {
+        val lemmy = source(WebSourceFixtures.posts())
+        val hot = lemmy.feeds.single()
+        assertTrue(WebSourcePages.read(lemmy, hot, """{"posts": [], "next_page": null}""", WebSourcePages.listUrl(hot)!!).items.isEmpty())
+        assertTrue(WebSourcePages.read(lobsters, hottest, "[]", hottestUrl).items.isEmpty())
+        assertTrue(WebSourcePages.read(lemmy, hot, """{"posts": [{"post": {"title": "no id"}}]}""", WebSourcePages.listUrl(hot)!!).items.isEmpty())
     }
 
     @Test

@@ -30,6 +30,21 @@ object Graphemes {
         return end
     }
 
+    /**
+     * The longest start of [text] at most [max] chars long that ends between
+     * graphemes, so a cut leaves no half of an emoji or a letter without its
+     * accent.
+     */
+    fun prefix(text: String, max: Int): String {
+        var cut = 0
+        while (cut < text.length) {
+            val next = end(text, cut)
+            if (next > max) break
+            cut = next
+        }
+        return text.substring(0, cut)
+    }
+
     /** The first grapheme of [text], or "" for an empty text. */
     fun first(text: String): String = text.substring(0, end(text, 0))
 

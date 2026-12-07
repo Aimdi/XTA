@@ -170,15 +170,28 @@ class TrayService(
         val desktop: TrayService by lazy { TrayService(DBusConnection::session) }
 
         /**
-         * The icon theme's name for the app's icon where the package
-         * installed it (share/icons/hicolor of a data folder), else none:
-         * the tray then draws [TrayIcon.pixmaps].
+         * The icon theme's name for the app's icon where it is installed
+         * (share/icons/hicolor of a data folder: the user's own, where
+         * install.sh puts it, first, then the system's), else none: the tray
+         * then draws [TrayIcon.pixmaps].
          */
-        fun installedIconName(dataDirs: String? = System.getenv("XDG_DATA_DIRS")): String {
-            val folders = dataDirs?.split(':')?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() } ?: listOf("/usr/local/share", "/usr/share")
+        fun installedIconName(
+            dataDirs: String? = System.getenv("XDG_DATA_DIRS"),
+            dataHome: String? = System.getenv("XDG_DATA_HOME"),
+            home: String? = System.getProperty("user.home"),
+        ): String {
+            val folders = listOfNotNull(dataHomeOf(dataHome, home)) + dataFoldersOf(dataDirs)
             val found = folders.any { File(it, "icons/hicolor/scalable/apps/${StatusNotifier.ICON_NAME}.svg").isFile }
             return if (found) StatusNotifier.ICON_NAME else ""
         }
+
+        /** $XDG_DATA_HOME, else ~/.local/share, as the XDG base directory specification says; null with no home either. */
+        private fun dataHomeOf(dataHome: String?, home: String?): String? =
+            dataHome?.takeIf { it.isNotBlank() } ?: home?.takeIf { it.isNotBlank() }?.let { File(it, ".local/share").path }
+
+        /** $XDG_DATA_DIRS' folders, else the specification's /usr/local/share and /usr/share. */
+        private fun dataFoldersOf(dataDirs: String?): List<String> =
+            dataDirs?.split(':')?.filter { it.isNotBlank() }?.takeIf { it.isNotEmpty() } ?: listOf("/usr/local/share", "/usr/share")
     }
 }
 

@@ -29,6 +29,8 @@
     <string name="stat_videos">影片</string>
     <string name="stat_likes">愛心</string>
     <string name="profile_private">未登入 TikTok，無法查看此帳號的公開影片。</string>
+    <string name="verified_account">已認證帳號</string>
+    <string name="private_profile">私人個人資料</string>
     <string name="empty_posts">此個人檔沒有公開影片</string>
     <string name="open_on_site">在 TikTok 開啟</string>
     <string name="error_network">無法連上 TikTok</string>
@@ -56,4 +58,5 @@
     <string name="show_tab_description">啟用外掛後，將 TikTok 加入底部導覽</string>
     <string name="more_options">更多選項</string>
     <string name="following_failed">未能載入的帳號：%1$d</string>
+    <string name="play_video">播放影片</string>
 </resources>

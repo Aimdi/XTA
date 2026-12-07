@@ -33,12 +33,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.core.feed.MuteList
 import com.aimdi.xtanative.core.feed.MutedAccount
 import com.aimdi.xtanative.core.feed.MutedKeyword
+import com.aimdi.xtanative.ui.common.FilterKeys
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -146,6 +148,8 @@ internal fun MuteListDialog(mutes: MuteList, keeper: Keeper, onDismiss: () -> Un
                     value = query,
                     onValueChange = { query = it },
                     singleLine = true,
+                    keyboardOptions = FilterKeys.options,
+                    keyboardActions = FilterKeys.actions(),
                     leadingIcon = { Icon(Icons.Filled.Search, null) },
                     placeholder = { Text(stringResource(Res.string.settings_mute_search)) },
                     modifier = Modifier.fillMaxWidth(),
@@ -176,7 +180,7 @@ internal fun MuteListDialog(mutes: MuteList, keeper: Keeper, onDismiss: () -> Un
 private fun MuteEntryRow(entry: MuteEntry, onRetime: (Duration?) -> Unit, onRemove: () -> Unit) {
     var picking by remember { mutableStateOf(false) }
     Box {
-        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { picking = true }.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button) { picking = true }.padding(start = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Column(Modifier.weight(1f)) {
                 Text(entry.label, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 entry.until?.let { until ->

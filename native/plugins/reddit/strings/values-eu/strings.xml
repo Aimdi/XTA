@@ -4,7 +4,7 @@
     <string name="plugin_description">Irakurri subredditak konturik eta saiorik gabe</string>
     <string name="about_community">Komunitate honi buruz</string>
     <string name="add">Gehitu subreddita</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">Bezeroaren IDa</string>
     <string name="client_id_help">Aukerakoa. Pluginak IDrik gabe funtzionatzen du. reddit.com/prefs/apps helbidean \"installed app\" bat sortzen baduzu, IDak muga altuagoak ematen ditu eta saioa hasi aurretik behar da. Ez da ezer beste inora bidaltzen.</string>
     <string name="redirect_uri_help">Ezarri aplikazioaren birbideratze-URIa %1$s balioarekin</string>
     <string name="communities">Zure komunitateak</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Estali NSFW multimedia klik egin arte</string>
     <string name="nsfw_show">Erakutsi beti</string>
     <string name="nsfw_show_description">Erakutsi NSFW multimedia estalkirik gabe</string>
-    <string name="online_now">orain linean</string>
+    <string name="online_count">%1$s orain linean</string>
     <string name="saved_empty">Oraindik ez dago gordetako Reddit argitalpenik</string>
     <string name="search_hint">Bilatu Redditen</string>
     <string name="search_subreddits">Subredditak</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">Jarraitu harian</string>
     <string name="saved">Gordeak</string>
     <string name="subscriptions">Harpidetzak</string>
-    <string name="settings">Ezarpenak</string>
+    <string name="menu_settings">Reddit ezarpenak</string>
     <string name="accounts">Kontuak</string>
     <string name="feed">Jarioa</string>
     <string name="subscribe">Harpidetu</string>

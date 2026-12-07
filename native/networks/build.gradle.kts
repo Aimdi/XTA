@@ -11,6 +11,12 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
+    // What every network's tests share (src/sharedTest): the live probes' rule that a read the network did
+    // not serve is inconclusive, not failed, and a network's typed failure as what a reshaped answer may
+    // throw. Every plugin's desktopTest compiles it too (plugins/build.gradle.kts). The reshaped answers
+    // themselves are every module's (core/src/sharedTest).
+    sourceSets.getByName("test").kotlin.srcDir("src/sharedTest/kotlin")
+    sourceSets.getByName("test").kotlin.srcDir(rootProject.file("core/src/sharedTest/kotlin"))
 }
 
 // The other networks XTA reads, beside X: one package each, plain Kotlin like :core.

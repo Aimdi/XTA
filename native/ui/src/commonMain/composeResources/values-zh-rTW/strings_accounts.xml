@@ -18,9 +18,18 @@
     <string name="account_requests_only">在動態中隱藏 · 僅用於請求</string>
     <string name="home_notice_locked">%1$s 在 X 上似乎已被鎖定 — 請在 X 上查看或稍候</string>
     <string name="account_recheck_pending">等待重新檢查 — 重試以立即測試</string>
-    <string name="account_summary_pool">%1$d 個帳號 · %2$d 個正常</string>
-    <string name="account_summary_attention">%1$d 個需要注意</string>
-    <string name="account_summary_rate_limited">%1$d 個限流中</string>
+    <plurals name="account_summary_accounts">
+        <item quantity="other">%1$d 個帳號</item>
+    </plurals>
+    <plurals name="account_summary_healthy">
+        <item quantity="other">%1$d 個正常</item>
+    </plurals>
+    <plurals name="account_summary_attention">
+        <item quantity="other">%1$d 個需要注意</item>
+    </plurals>
+    <plurals name="account_summary_rate_limited">
+        <item quantity="other">%1$d 個限流中</item>
+    </plurals>
     <string name="account_retry_all">全部重試</string>
     <string name="account_resign_in">重新登入</string>
     <string name="account_filter_all">全部</string>

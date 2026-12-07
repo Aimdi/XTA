@@ -36,6 +36,8 @@
     <string name="plugin_description">私下瀏覽公開的 Instagram 個人檔案 — 追蹤只留在這部裝置上</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">未登入 Instagram 時，無法查看此帳號的公開貼文。</string>
+    <string name="verified_account">已認證帳號</string>
+    <string name="private_profile">私人個人資料</string>
     <string name="recent_searches">最近搜尋</string>
     <string name="retry">重試</string>
     <string name="search">搜尋</string>
@@ -45,7 +47,7 @@
     <string name="section_session">工作階段</string>
     <string name="session_cleared">已清除 Instagram Cookie</string>
     <string name="settings">設定</string>
-    <string name="share_link">分享推文連結</string>
+    <string name="share_link">分享貼文連結</string>
     <string name="show">顯示</string>
     <string name="stat_followers">粉絲</string>
     <string name="stat_following">追蹤中</string>
@@ -68,4 +70,5 @@
     <plurals name="accounts_failed">
         <item quantity="other">有 %1$d 個帳號無法讀取</item>
     </plurals>
+    <string name="image_view">全螢幕檢視</string>
 </resources>

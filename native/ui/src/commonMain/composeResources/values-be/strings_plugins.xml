@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Пакуль няма даступных плагінаў.</string>
     <string name="plugin_catalogue_unavailable">Не ўдалося атрымаць спіс плагінаў</string>
     <string name="plugin_catalogue_cached">Паказваецца апошні атрыманы спіс</string>
-    <string name="plugin_installed">Усталяваныя</string>
+    <string name="plugin_installed_named">%1$s усталяваны</string>
     <string name="plugin_available">Даступныя</string>
     <string name="plugin_install">Усталяваць</string>
     <string name="plugin_update">Абнавіць</string>
@@ -23,7 +23,12 @@
     <string name="plugin_not_started">Усталяваны, але не запусціўся.</string>
     <string name="plugin_not_running">Гэты плагін не працуе. Яго ўсталёўвае крама плагінаў.</string>
     <string name="plugin_storage_empty">Пакуль нічога не захавана</string>
-    <string name="plugin_storage_used">Элементаў: %1$d · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d элемент · %2$s</item>
+        <item quantity="few">%1$d элементы · %2$s</item>
+        <item quantity="many">%1$d элементаў · %2$s</item>
+        <item quantity="other">%1$d элемента · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Гэты плагін больш не прапануецца.</string>
     <string name="plugin_failed_newer_plugin">Гэтая версія больш не працуе з гэтай праграмай. Яе абнаўленне будзе працаваць.</string>
     <string name="plugin_failed_download">Не ўдалося спампаваць (%1$d). Паспрабуйце яшчэ раз.</string>
@@ -48,6 +53,14 @@
     <string name="plugin_stat_replies">Адказы</string>
     <string name="plugin_problem_no_account">%1$s патрабуе ўліковы запіс, а ніводнага не наладжана.</string>
     <string name="plugin_problem_rate_limited">%1$s цяпер абмяжоўвае чытанне. Паспрабуйце праз некалькі хвілін.</string>
+    <string name="plugin_problem_limiting">%1$s цяпер абмяжоўвае чытанне.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Паспрабуйце праз %1$d хвіліну.</item>
+        <item quantity="few">Паспрабуйце праз %1$d хвіліны.</item>
+        <item quantity="many">Паспрабуйце праз %1$d хвілін.</item>
+        <item quantity="other">Паспрабуйце праз %1$d хвіліны.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Паспрабуйце пасля %1$s.</string>
     <string name="plugin_problem_offline">Няма злучэння з %1$s.</string>
     <string name="plugin_problem_refused">%1$s адхіліў запыт (%2$d).</string>
     <string name="plugin_problem_other">Не ўдалося прачытаць %1$s.</string>
@@ -55,5 +68,4 @@
     <string name="plugin_store_no_results">Нічога не знойдзена</string>
     <string name="plugin_open_client">Адкрыць %1$s</string>
     <string name="plugin_installed_count">Усталяваныя · %1$d</string>
-    <string name="plugin_storage_used_one">Элементаў: %1$d · %2$s</string>
 </resources>

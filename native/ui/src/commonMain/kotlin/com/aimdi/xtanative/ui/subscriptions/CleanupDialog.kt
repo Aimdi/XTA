@@ -41,6 +41,7 @@ import com.aimdi.xtanative.ui.generated.resources.groups_no_broken
 import com.aimdi.xtanative.ui.generated.resources.groups_renamed_updated
 import com.aimdi.xtanative.ui.generated.resources.groups_some_unchecked
 import com.aimdi.xtanative.ui.generated.resources.groups_user_not_found
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_count
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -85,7 +86,7 @@ fun BrokenSubscriptionsDialog(onDismiss: () -> Unit) {
                         Unfollowing.accounts(graph.sessions, ids)
                         onDismiss()
                     }
-                }, enabled = !deleting, colors = destructiveTextColors()) { Text(stringResource(Res.string.groups_delete) + " (${state.broken.size})") }
+                }, enabled = !deleting, colors = destructiveTextColors()) { Text(stringResource(Res.string.pattern_label_count, stringResource(Res.string.groups_delete), "${state.broken.size}")) }
             }
         },
         dismissButton = {
@@ -110,7 +111,7 @@ private suspend fun lookup(read: suspend () -> XUser): AccountLookup<XUser> = tr
 private fun Progress(state: CleanupState) {
     Column {
         LinearProgressIndicator(progress = { state.fraction }, modifier = Modifier.fillMaxWidth())
-        Text("${stringResource(Res.string.groups_checking)} (${state.checked} / ${state.total})", modifier = Modifier.padding(top = 16.dp))
+        Text(stringResource(Res.string.pattern_label_count, stringResource(Res.string.groups_checking), "${state.checked} / ${state.total}"), modifier = Modifier.padding(top = 16.dp))
     }
 }
 

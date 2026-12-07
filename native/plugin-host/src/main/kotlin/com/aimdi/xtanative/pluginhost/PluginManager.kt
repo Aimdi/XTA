@@ -206,19 +206,33 @@ class PluginManager(
     /** The bytes [id]'s code takes on the device; what it stored is the app's to count. */
     suspend fun footprint(id: String): Long = withContext(Dispatchers.IO) { files.bytesOf(id) }
 
-    /** Runs [block] in [scope], once at a time under [key]: a call while it runs waits for that run and shares its answer. */
+    /**
+     * Runs [block] in [scope], once at a time under [key]: a call while it
+     * runs waits for that run and shares its answer. A run found stopping or
+     * just over is not this call's: an install asked for right after a cancel
+     * would be answered "no" by the download it replaced. The call waits for
+     * that run to go, and runs again.
+     */
     private suspend fun shared(key: String, block: suspend () -> Boolean): Boolean {
-        val run = runs.computeIfAbsent(key) { scope.async(start = CoroutineStart.LAZY) { block() } }
-        run.invokeOnCompletion { runs.remove(key, run) }
-        run.start()
-        return try {
-            run.await()
-        } catch (e: CancellationException) {
-            // The caller's own cancellation goes on; a run that was cancelled did nothing.
-            currentCoroutineContext().ensureActive()
-            false
-        } catch (e: Exception) {
-            false
+        while (true) {
+            var mine = false
+            val run = runs.computeIfAbsent(key) { scope.async(start = CoroutineStart.LAZY) { block() }.also { mine = true } }
+            run.invokeOnCompletion { runs.remove(key, run) }
+            if (!mine && (run.isCancelled || run.isCompleted)) {
+                run.join()
+                runs.remove(key, run)
+                continue
+            }
+            run.start()
+            return try {
+                run.await()
+            } catch (e: CancellationException) {
+                // The caller's own cancellation goes on; a run that was cancelled did nothing.
+                currentCoroutineContext().ensureActive()
+                false
+            } catch (e: Exception) {
+                false
+            }
         }
     }
 

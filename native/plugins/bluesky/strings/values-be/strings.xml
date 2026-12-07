@@ -11,7 +11,8 @@
     <string name="add_account">Дадаць уліковы запіс</string>
     <string name="settings">Налады</string>
     <string name="saved">Захаванае</string>
-    <string name="pinned_post">Замацаваны твіт</string>
+    <string name="pinned_post">Замацаваны допіс</string>
+    <string name="pinned_post_problem">Замацаваны допіс: %1$s</string>
     <string name="handle_hint">Хэндл або DID, без @</string>
     <string name="invalid_handle">Гэта не хэндл Bluesky</string>
     <string name="cancel">Скасаваць</string>
@@ -81,7 +82,7 @@
     <string name="sort_recent">Апошнія</string>
     <string name="sort_oldest">Спачатку старыя</string>
     <string name="sort_most_liked">Больш за ўсё ўпадабанняў</string>
-    <string name="profile_posts">Твіты</string>
+    <string name="profile_posts">Допісы</string>
     <string name="profile_replies">Адказы</string>
     <string name="profile_media">Медыя</string>
     <string name="profile_likes">Упадабанае</string>
@@ -119,9 +120,20 @@
     <string name="import_starter_intro">Устаўце публічную спасылку на стартовы пак. Яго спіс стане лакальнымі падпіскамі — у Bluesky нічога не запісваецца.</string>
     <string name="invalid_starter">Гэта не спасылка на стартовы пак Bluesky</string>
     <string name="import_action">Імпартаваць</string>
-    <string name="imported_so_far">Імпартавана %1$s акаўнтаў на дадзены момант</string>
-    <string name="import_finished">Завершана праца з акаўнтамі %1$s</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">Пакуль імпартаваны %1$d акаўнт</item>
+        <item quantity="few">Пакуль імпартаваны %1$d акаўнты</item>
+        <item quantity="many">Пакуль імпартавана %1$d акаўнтаў</item>
+        <item quantity="other">Пакуль імпартавана %1$d акаўнта</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Гатова, імпартаваны %1$d акаўнт</item>
+        <item quantity="few">Гатова, імпартаваны %1$d акаўнты</item>
+        <item quantity="many">Гатова, імпартавана %1$d акаўнтаў</item>
+        <item quantity="other">Гатова, імпартавана %1$d акаўнта</item>
+    </plurals>
     <string name="unable_to_import">Не атрымоўваецца імпартаваць</string>
+    <string name="unable_to_import_reason">Не атрымоўваецца імпартаваць: %1$s</string>
     <string name="settings_intro">Чытанне працуе без налады — публічны AppView ужо запоўнены. Змяняйце толькі калі маеце ўласны. Уваход у Bluesky не патрэбны.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Напрыклад https://public.api.bsky.app</string>

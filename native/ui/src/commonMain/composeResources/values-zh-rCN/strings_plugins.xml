@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">还没有可提供的插件。</string>
     <string name="plugin_catalogue_unavailable">无法获取插件列表</string>
     <string name="plugin_catalogue_cached">正在显示上次获取到的列表</string>
-    <string name="plugin_installed">已安装</string>
+    <string name="plugin_installed_named">已安装 %1$s</string>
     <string name="plugin_available">可用</string>
     <string name="plugin_install">安装</string>
     <string name="plugin_update">更新</string>
@@ -23,7 +23,9 @@
     <string name="plugin_not_started">已安装，但无法启动。</string>
     <string name="plugin_not_running">此插件未在运行。插件商店会安装它。</string>
     <string name="plugin_storage_empty">尚未存储任何内容</string>
-    <string name="plugin_storage_used">%1$d 项 · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="other">%1$d 项 · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">此插件已不再提供。</string>
     <string name="plugin_failed_newer_plugin">此版本已无法在此应用中使用。它的更新可以。</string>
     <string name="plugin_failed_download">下载失败（%1$d）。请重试。</string>
@@ -48,6 +50,11 @@
     <string name="plugin_stat_replies">回复</string>
     <string name="plugin_problem_no_account">%1$s 需要账号，但尚未设置任何账号。</string>
     <string name="plugin_problem_rate_limited">%1$s 目前正在限制读取。请几分钟后重试。</string>
+    <string name="plugin_problem_limiting">%1$s 目前正在限制读取。</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="other">请 %1$d 分钟后重试。</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">请在 %1$s 之后重试。</string>
     <string name="plugin_problem_offline">无法连接到 %1$s。</string>
     <string name="plugin_problem_refused">%1$s 拒绝了请求（%2$d）。</string>
     <string name="plugin_problem_other">读取 %1$s 时出了问题。</string>
@@ -55,5 +62,4 @@
     <string name="plugin_store_no_results">没有结果</string>
     <string name="plugin_open_client">打开%1$s</string>
     <string name="plugin_installed_count">已安装 · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d 项 · %2$s</string>
 </resources>

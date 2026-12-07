@@ -20,6 +20,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -34,6 +35,8 @@ import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import kotlin.coroutines.cancellation.CancellationException
@@ -123,10 +126,12 @@ internal val EDGE_SPEED = 18.dp
  * lazy (all of them laid out) to a new place, by the mouse or a finger: the
  * item follows the pointer, the others make way, and the move is handed over
  * once, when it is let go. Near an edge of the view the page [scroll]s, and
- * Esc cancels ([ReorderDrags]).
+ * Esc cancels ([ReorderDrags]). A row [reversed] stands right to left (a
+ * right-to-left language): the drag is followed in the items' order, and
+ * drawn on the screen the other way.
  */
 @Stable
-class SlotDrag internal constructor(private val scroll: ScrollState?, internal val vertical: Boolean) {
+class SlotDrag internal constructor(private val scroll: ScrollState?, internal val vertical: Boolean, private val reversed: Boolean = false) {
     private val sizes = mutableStateMapOf<Any, Int>()
 
     /** The item dragged, null when none is. */
@@ -143,20 +148,31 @@ class SlotDrag internal constructor(private val scroll: ScrollState?, internal v
     private val shownSizes: List<Int> get() = keys.map { sizes[it] ?: 0 }
     private val target: Int? get() = from?.let { DragSlots.drop(it, offset, shownSizes) }
 
-    /** How far the item of [itemKey] is drawn from its place: the dragged one with the pointer, the others making way. */
+    /** How far the item of [itemKey] is drawn from its place, rightwards or down: the dragged one with the pointer, the others making way. */
     fun translation(itemKey: Any): Float {
         val start = from ?: return 0f
-        if (itemKey == key) return offset
-        return DragSlots.shift(keys.indexOf(itemKey), start, target, shownSizes)
+        val inOrder = if (itemKey == key) offset else DragSlots.shift(keys.indexOf(itemKey), start, target, shownSizes)
+        return if (reversed) 0f - inOrder else inOrder
     }
 
+    /** [at]'s length along the items, a size. */
     internal fun along(at: Offset): Float = if (vertical) at.y else at.x
+
+    /** [at] (a place in the window, or a step) along the items' order: leftwards in a [reversed] row. */
+    internal fun inOrder(at: Offset): Float = if (reversed) -at.x else along(at)
+
+    /** The view the items scroll in, from its [bounds] in the window. */
+    internal fun viewport(bounds: Rect) = when {
+        vertical -> viewport(bounds.top, bounds.bottom)
+        reversed -> viewport(-bounds.right, -bounds.left)
+        else -> viewport(bounds.left, bounds.right)
+    }
 
     internal fun sized(itemKey: Any, size: Int) {
         sizes[itemKey] = size
     }
 
-    internal fun viewport(start: Float, end: Float) {
+    private fun viewport(start: Float, end: Float) {
         view = start to end
     }
 
@@ -207,10 +223,11 @@ class SlotDrag internal constructor(private val scroll: ScrollState?, internal v
     }
 }
 
-/** A [SlotDrag] for items laid out in a column ([vertical]) or a row scrolled by [scroll]. */
+/** A [SlotDrag] for items laid out in a column ([vertical]) or a row scrolled by [scroll], a row standing right to left in a right-to-left language. */
 @Composable
 fun rememberSlotDrag(scroll: ScrollState?, vertical: Boolean): SlotDrag {
-    val drag = remember(scroll, vertical) { SlotDrag(scroll, vertical) }
+    val reversed = !vertical && LocalLayoutDirection.current == LayoutDirection.Rtl
+    val drag = remember(scroll, vertical, reversed) { SlotDrag(scroll, vertical, reversed) }
     val density = LocalDensity.current
     val dragging = drag.key != null
     LaunchedEffect(drag, dragging) {
@@ -220,10 +237,7 @@ fun rememberSlotDrag(scroll: ScrollState?, vertical: Boolean): SlotDrag {
 }
 
 /** The view [drag]'s items scroll in (put before its scroll), whose edges scroll it while an item is dragged near them. */
-fun Modifier.slotViewport(drag: SlotDrag): Modifier = onGloballyPositioned { place ->
-    val bounds = place.boundsInWindow()
-    if (drag.vertical) drag.viewport(bounds.top, bounds.bottom) else drag.viewport(bounds.left, bounds.right)
-}
+fun Modifier.slotViewport(drag: SlotDrag): Modifier = onGloballyPositioned { place -> drag.viewport(place.boundsInWindow()) }
 
 /**
  * One item of [drag], of [key]: drawn where the drag puts it, the dragged one
@@ -258,8 +272,8 @@ fun Modifier.slotDragHandle(drag: SlotDrag, key: Any, keys: List<Any>, mouseOnly
     return pressDrag(
         key = key,
         mouseOnly = mouseOnly,
-        onStart = { at -> drag.start(key, all, at?.let(drag::along)) },
-        onMove = { by, at -> drag.moveBy(drag.along(by), at?.let(drag::along)) },
+        onStart = { at -> drag.start(key, all, at?.let(drag::inOrder)) },
+        onMove = { by, at -> drag.moveBy(drag.inOrder(by), at?.let(drag::inOrder)) },
         onEnd = { done -> if (done) drag.end()?.let { (from, to) -> moved(from, to) } else drag.cancel() },
     )
 }

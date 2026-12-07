@@ -27,7 +27,7 @@
     <string name="comments">التعليقات</string>
     <string name="contents">المحتويات</string>
     <string name="continue_on_site">تابع على موقع النشرة</string>
-    <string name="data_exported_to">صُدِّرَت البيانات إلى %1$s</string>
+    <string name="data_exported_to">صُدِّرَت البيانات إلى ‎%1$s</string>
     <string name="discover">اكتشف</string>
     <string name="discover_intro">تصفّح أفضل النشرات حسب الموضوع أو ابحث بالاسم.</string>
     <string name="done">تم</string>
@@ -142,6 +142,7 @@
     <string name="search_partial">تعذّر البحث في بعض المنشورات. أعد المحاولة لتضمينها.</string>
     <string name="search_publication">البحث في هذا المنشور</string>
     <string name="search_publications">المنشورات</string>
+    <string name="settings">الإعدادات</string>
     <string name="share_link">مشاركة الرابط</string>
     <string name="show">إظهار</string>
     <string name="show_less">طي</string>
@@ -160,6 +161,7 @@
     <string name="unknown">غير معروف</string>
     <string name="unlike">إلغاء الإعجاب</string>
     <string name="favorites">الإعجابات</string>
+    <string name="favorites_count">الإعجابات: %1$d</string>
     <string name="unpin">إلغاء التثبيت</string>
     <string name="unsave">إزالة من المحفوظات</string>
     <string name="videos">مقاطع فيديو</string>
@@ -167,9 +169,16 @@
     <string name="search_posts_hint">ابحث عن مقالات في المنشورات التي تتابعها</string>
     <string name="native_reader">القارئ الأصلي (معاينة)</string>
     <string name="native_reader_description">عرض المقالات دون عارض ويب: يمكن تحديد النص ونسخه، وتُفتح المشغلات المضمّنة في المتصفح. قد يبدو بعض التنسيق مختلفًا.</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">اقرأ بصوت عالٍ من هنا</string>
     <string name="turned_away">رفض فحص الروبوتات في Substack هذا الاتصال. افتحه في متصفحك أو حاول لاحقًا.</string>
     <string name="image_view">عرض بملء الشاشة</string>
     <string name="feed_subscriptions">الاشتراكات</string>
-    <string name="unread_count">غير المقروءة: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="zero">غير المقروءة: %1$d</item>
+        <item quantity="one">غير المقروءة: %1$d</item>
+        <item quantity="two">غير المقروءة: %1$d</item>
+        <item quantity="few">غير المقروءة: %1$d</item>
+        <item quantity="many">غير المقروءة: %1$d</item>
+        <item quantity="other">غير المقروءة: %1$d</item>
+    </plurals>
 </resources>

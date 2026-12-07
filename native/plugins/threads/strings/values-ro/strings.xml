@@ -22,6 +22,7 @@
     <string name="cancel">Anulare</string>
     <string name="clear">Șterge căutarea</string>
     <string name="delete">Ștergeți</string>
+    <string name="delete_search">Ștergeți %1$s</string>
     <string name="direct_bearer">Token Bearer (opțional)</string>
     <string name="direct_bearer_hint">IGT:2:… din sesiunea aplicației Instagram/Threads</string>
     <string name="direct_clear">Șterge sesiunea</string>
@@ -46,6 +47,7 @@
     <string name="follow">Urmărește</string>
     <string name="followers">Urmăritori</string>
     <string name="following">Urmăriri</string>
+    <string name="following_count">Urmăriri (%1$d)</string>
     <string name="from_feed">Oameni din acest flux</string>
     <string name="guest_card">Citire publică — fără autentificare</string>
     <string name="guest_card_body">Urmărește @handle-uri ca să le citești postările publice. Meta nu vede niciun cont al tău.</string>
@@ -62,7 +64,6 @@
     <string name="link_copied">Link copiat</string>
     <string name="links">Linkuri</string>
     <string name="media">Media</string>
-    <string name="more_info">Mai multe informații</string>
     <string name="more_options">Mai multe opțiuni</string>
     <plurals name="more_replies">
         <item quantity="one">Arată încă 1 răspuns</item>
@@ -82,12 +83,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Postări</string>
     <string name="profile_private">Acest profil e privat; public e doar ce spune despre sine.</string>
+    <string name="verified_account">Cont verificat</string>
+    <string name="private_profile">Profil privat</string>
     <string name="profile_replies">Răspunsuri</string>
     <string name="recent">Recente</string>
     <string name="recent_searches">Căutări recente</string>
     <string name="replies">Răspunsuri</string>
     <string name="replies_empty">Niciun răspuns pe pagina publică</string>
-    <string name="replying_to">Răspuns la</string>
     <string name="reposted">%1$s a redistribuit</string>
     <string name="reset_filters">Resetează filtrele</string>
     <string name="saved">Salvat</string>
@@ -139,11 +141,13 @@
     <string name="author">Autor</string>
     <string name="search_people">Persoane</string>
     <string name="search_topics">Subiecte</string>
+    <string name="search_topics_count">Subiecte (%1$d)</string>
     <string name="people_in_results">Oameni din aceste rezultate</string>
     <string name="topics_in_results">Subiecte din aceste rezultate</string>
     <string name="topic_posts">Postări încadrate la acest subiect</string>
     <string name="profile_note_add">Adăugați o notă privată</string>
     <string name="profile_note_title">Notă privată</string>
+    <string name="profile_note_value">Notă privată: %1$s</string>
     <string name="profile_note_hint">Doar pe acest dispozitiv — nu se sincronizează niciodată</string>
     <string name="profile_note_save">Salvează nota</string>
     <string name="profile_guest_end">Threads îi arată unui vizitator doar cele mai noi postări ale unui cont</string>
@@ -225,6 +229,7 @@
     <string name="edited">Editat</string>
     <string name="continue_thread">Continuă acest fir</string>
     <string name="music">Muzică</string>
+    <string name="music_value">Muzică: %1$s</string>
     <string name="replies_limited_followed">Pot răspunde doar conturile urmărite de autor</string>
     <string name="replies_limited_followers">Pot răspunde doar urmăritorii autorului</string>
     <string name="replies_limited_mentioned">Pot răspunde doar conturile menționate în postare</string>
@@ -238,6 +243,7 @@
     <string name="translating">Se traduce…</string>
     <string name="translation_failed">Threads nu a putut traduce această postare</string>
     <string name="attached_text">Text atașat</string>
+    <string name="attached_text_value">Text atașat: %1$s</string>
     <string name="views">Vizualizări</string>
     <string name="ghost_post">Postare fantomă</string>
     <plurals name="ghost_post_hours">
@@ -309,7 +315,11 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Această melodie nu poate fi redată acum</string>
     <string name="import_follows">Importă conturile urmărite din Threads</string>
-    <string name="imported_follows">S-au importat %1$d conturi</string>
+    <plurals name="imported_follows">
+        <item quantity="one">S-a importat %1$d cont</item>
+        <item quantity="few">S-au importat %1$d conturi</item>
+        <item quantity="other">S-au importat %1$d de conturi</item>
+    </plurals>
     <string name="imported_follows_none">Niciun cont nou de importat</string>
     <string name="max_posts_per_account">Max. postări per cont</string>
     <string name="max_posts_per_account_description">Împiedică un singur cont să aglomereze fluxul Acasă.</string>
@@ -329,7 +339,8 @@
     <string name="article_read_time">%1$d min de citit</string>
     <plurals name="article_posts">
         <item quantity="one">%1$d postare</item>
-        <item quantity="other">%1$d postări</item>
+        <item quantity="few">%1$d postări</item>
+        <item quantity="other">%1$d de postări</item>
     </plurals>
     <string name="clear_all">Șterge tot</string>
     <string name="max_posts_chip">Max. %1$d / cont</string>
@@ -337,9 +348,14 @@
     <string name="retry_all">Reîncearcă toate</string>
     <string name="search_replies_hint">Caută în răspunsuri</string>
     <string name="copy_handles">Copiază numele de utilizator</string>
-    <string name="handles_copied">S-au copiat %1$d nume de utilizator</string>
+    <plurals name="handles_copied">
+        <item quantity="one">S-a copiat %1$d nume de utilizator</item>
+        <item quantity="few">S-au copiat %1$d nume de utilizator</item>
+        <item quantity="other">S-au copiat %1$d de nume de utilizator</item>
+    </plurals>
     <string name="clear_cache">Golește memoria cache</string>
     <string name="clear_cache_description">Șterge fluxurile Threads din cache pentru ca următoarea reîmprospătare să încarce postări noi. Conturile urmărite, aprecierile, subiectele, notele și sesiunea rămân neschimbate.</string>
     <string name="cache_cleared">Memoria cache Threads a fost golită</string>
     <string name="not_followed_only">Neurmarit</string>
+    <string name="replying_to_handle">Răspuns pentru %1$s</string>
 </resources>

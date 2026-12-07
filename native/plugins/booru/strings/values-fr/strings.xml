@@ -167,6 +167,7 @@
         <item quantity="many">%1$d de publications</item>
         <item quantity="other">%1$d publications</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">afficher les actions du tag</string>
     <string name="tag_meta">Méta</string>
     <string name="tag_sort">Trier les tags</string>
@@ -178,7 +179,11 @@
     <string name="tags">Tags</string>
     <string name="test_connection">Tester la connexion</string>
     <string name="test_failed">Échec du test Booru : %1$s</string>
-    <string name="test_ok">L’hôte a répondu (%1$d échantillon)</string>
+    <plurals name="test_ok">
+        <item quantity="one">L’hôte a répondu (%1$d échantillon)</item>
+        <item quantity="many">L’hôte a répondu (%1$d d’échantillons)</item>
+        <item quantity="other">L’hôte a répondu (%1$d échantillons)</item>
+    </plurals>
     <string name="tile_details">Détails sous les miniatures</string>
     <string name="tile_details_description">Hôte, premiers tags et score sous chaque publication de la grille</string>
     <string name="tile_label">Publication : %1$s</string>
@@ -191,7 +196,16 @@
     <string name="updated_on">Mis à jour le %1$s</string>
     <string name="uploaded_by">Mis en ligne par %1$s</string>
     <string name="video">Vidéo</string>
-    <string name="votes">%1$d votes pour, %2$d contre</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d vote pour, %2$s</item>
+        <item quantity="many">%1$d de votes pour, %2$s</item>
+        <item quantity="other">%1$d votes pour, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d contre</item>
+        <item quantity="many">%1$d contre</item>
+        <item quantity="other">%1$d contre</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Ce tag n’a pas de page wiki</string>
     <string name="settings_title">Réglages Booru</string>
@@ -200,4 +214,6 @@
     <string name="in_home_feed">Afficher dans le fil d’accueil</string>
     <string name="in_home_feed_description">Mélange les publications des tags suivis dans Abonnements et Pour vous</string>
     <string name="save_to_folder">Enregistrer dans un dossier…</string>
+    <string name="move_up">Monter</string>
+    <string name="move_down">Descendre</string>
 </resources>

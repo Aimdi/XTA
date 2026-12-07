@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Ainda não há plugins disponíveis.</string>
     <string name="plugin_catalogue_unavailable">Não foi possível obter a lista de plugins</string>
     <string name="plugin_catalogue_cached">A mostrar a última lista recebida</string>
-    <string name="plugin_installed">Instalados</string>
+    <string name="plugin_installed_named">%1$s foi instalado</string>
     <string name="plugin_available">Disponíveis</string>
     <string name="plugin_install">Instalar</string>
     <string name="plugin_update">Atualizar</string>
@@ -23,7 +23,11 @@
     <string name="plugin_not_started">Instalado, mas não foi possível iniciá-lo.</string>
     <string name="plugin_not_running">Este plugin não está em execução. A loja de plugins instala-o.</string>
     <string name="plugin_storage_empty">Ainda não há nada guardado</string>
-    <string name="plugin_storage_used">%1$d itens · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d item · %2$s</item>
+        <item quantity="many">%1$d de itens · %2$s</item>
+        <item quantity="other">%1$d itens · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Este plugin já não está disponível.</string>
     <string name="plugin_failed_newer_plugin">Esta versão já não funciona com esta aplicação. A atualização funcionará.</string>
     <string name="plugin_failed_download">A transferência falhou (%1$d). Tente novamente.</string>
@@ -40,7 +44,7 @@
     <string name="plugin_category_art">Arte</string>
     <string name="plugin_category_markets">Mercados</string>
     <string name="plugin_category_bookmarks">Marcadores</string>
-    <string name="plugin_category_media">Media</string>
+    <string name="plugin_category_media">Multimédia</string>
     <string name="plugin_category_sites">Mais sites</string>
     <string name="plugin_category_other">Outros</string>
     <string name="plugin_post_show">Mostrar</string>
@@ -48,6 +52,12 @@
     <string name="plugin_stat_replies">Respostas</string>
     <string name="plugin_problem_no_account">%1$s precisa de uma conta e não há nenhuma configurada.</string>
     <string name="plugin_problem_rate_limited">%1$s está a limitar as leituras de momento. Tente novamente dentro de alguns minutos.</string>
+    <string name="plugin_problem_limiting">%1$s está a limitar as leituras de momento.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Tente novamente dentro de %1$d minuto.</item>
+        <item quantity="other">Tente novamente dentro de %1$d minutos.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Tente novamente a partir de %1$s.</string>
     <string name="plugin_problem_offline">Sem ligação a %1$s.</string>
     <string name="plugin_problem_refused">%1$s recusou o pedido (%2$d).</string>
     <string name="plugin_problem_other">Algo correu mal ao ler %1$s.</string>
@@ -55,5 +65,4 @@
     <string name="plugin_store_no_results">Nenhum resultado</string>
     <string name="plugin_open_client">Abrir %1$s</string>
     <string name="plugin_installed_count">Instalados · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d item · %2$s</string>
 </resources>

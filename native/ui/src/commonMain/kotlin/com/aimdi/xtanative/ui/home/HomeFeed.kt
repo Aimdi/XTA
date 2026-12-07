@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
@@ -52,9 +51,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -67,17 +68,25 @@ import com.aimdi.xtanative.core.session.DeckColumn
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.settings.HomePrefs
 import com.aimdi.xtanative.ui.common.BarFirstScaffold
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LocalParentTurnsPages
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.XIcons
+import com.aimdi.xtanative.ui.common.menuChoice
+import com.aimdi.xtanative.ui.common.rememberHidingTopBar
 import com.aimdi.xtanative.ui.common.rememberLiveEdges
 import com.aimdi.xtanative.ui.common.rememberScreenReaderOn
+import com.aimdi.xtanative.ui.common.showsBarOnFocus
+import com.aimdi.xtanative.ui.feed.FeedTrail
 import com.aimdi.xtanative.ui.feed.MediaModes
 import com.aimdi.xtanative.ui.feed.ToTop
+import com.aimdi.xtanative.ui.feed.rememberTrailedActions
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.discover_loaded_title
 import com.aimdi.xtanative.ui.generated.resources.following
+import com.aimdi.xtanative.ui.generated.resources.home_column_for_you
 import com.aimdi.xtanative.ui.generated.resources.home_feed_accounts
 import com.aimdi.xtanative.ui.generated.resources.home_filter_accounts
 import com.aimdi.xtanative.ui.generated.resources.home_manage_plugins
@@ -90,9 +99,9 @@ import com.aimdi.xtanative.ui.generated.resources.home_saved
 import com.aimdi.xtanative.ui.generated.resources.home_search_in
 import com.aimdi.xtanative.ui.generated.resources.home_subscriptions
 import com.aimdi.xtanative.ui.generated.resources.home_unread
-import com.aimdi.xtanative.ui.generated.resources.home_column_for_you
 import com.aimdi.xtanative.ui.generated.resources.home_x
 import com.aimdi.xtanative.ui.generated.resources.home_xta_settings
+import com.aimdi.xtanative.ui.generated.resources.posts_scroll_to_top
 import com.aimdi.xtanative.ui.group.GroupFeedBody
 import com.aimdi.xtanative.ui.group.groupFeedViewModel
 import com.aimdi.xtanative.ui.media.ReaderIcons
@@ -109,9 +118,8 @@ import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.saved.noticeArea
 import com.aimdi.xtanative.ui.settings.SettingsRoutes
 import com.aimdi.xtanative.ui.settings.SettingsSection
-import com.aimdi.xtanative.ui.subscriptions.GroupIcons
-import kotlin.coroutines.cancellation.CancellationException
 import com.aimdi.xtanative.ui.settings.isDesktop
+import kotlin.coroutines.cancellation.CancellationException
 import org.jetbrains.compose.resources.stringResource
 
 /** Where the feed page's controls lead, in the shell that holds the drawer, the sheets and what opens over Home. */
@@ -228,7 +236,7 @@ private fun ShownTimeline(
 ) {
     val tabs = ui.tabs
     val reader = rememberScreenReaderOn()
-    val bar = if (ui.hideOnScroll && !reader) TopAppBarDefaults.enterAlwaysScrollBehavior() else TopAppBarDefaults.pinnedScrollBehavior()
+    val bar = rememberHidingTopBar(ui.hideOnScroll)
     val current = tabs.getOrNull(timelines.index)
     val desktop = LocalDesktopActions.current != null
     val anyUnread = tabs.any { it !is HomeTab.Group &&  it.key in timelines.unread }
@@ -271,6 +279,8 @@ private fun ShownTimeline(
         barFirst = desktop,
         modifier = Modifier.weight(1f).nestedScroll(reading.connection).nestedScroll(bar.nestedScrollConnection),
         topBar = {
+            // A bar slid away comes back as the keys come into it (Tab from the frame, Shift+Tab out of the timeline).
+            Box(Modifier.showsBarOnFocus(bar), propagateMinConstraints = true) {
             if (current == HomeTab.Following) {
                 FollowingTopBar(following, followingCalls(calls, desktop, refresh), bar)
             } else if (current is HomeTab.Network) {
@@ -299,6 +309,7 @@ private fun ShownTimeline(
                 }
             } else {
                 TimelineTopBar(current, TopBarLook(ui, anyUnread, timelines.unread), networks, routes, refresh, calls, bar, vm::setTopBarPins)
+            }
             }
         },
     ) { padding ->
@@ -346,9 +357,15 @@ private fun TimelinePage(
         HomeTab.Following -> {
             val vm = groupFeedViewModel(null)
             val state by vm.ui.collectAsStateWithLifecycle()
-            GroupFeedBody(state, vm, actions, rememberLazyListState(), bottom, mediaOnly = followingMedia, toTop = toTop)
+            // A post opened from Following or For you walks on through it, its previous and next post a tap away.
+            val trail = remember(vm) { FeedTrail.of(vm.ui, { it.run.shown.threads }, vm::loadMoreUnseen, vm::showOnReturn) }
+            GroupFeedBody(state, vm, rememberTrailedActions(actions, trail), rememberLazyListState(), bottom, mediaOnly = followingMedia, toTop = toTop)
         }
-        HomeTab.ForYou -> ForYouPage(toTop, actions, bottom)
+        HomeTab.ForYou -> {
+            val vm = forYouViewModel()
+            val trail = remember(vm) { FeedTrail.of(vm.ui, ForYouUi::threads, vm::loadMore, vm::showOnReturn) }
+            ForYouPage(toTop, rememberTrailedActions(actions, trail), bottom)
+        }
         is HomeTab.Network -> networks.Page(tab.id, bottom, toTop)
         is HomeTab.Group -> Unit
     }
@@ -379,7 +396,7 @@ private fun TimelineTopBar(
     // In the desktop's frame as low as Following's bar and the columns' heads beside it, the name as theirs.
     val framed = LocalWideFrame.current != null
     TopAppBar(
-        expandedHeight = if (framed) FollowingBar.HEIGHT.dp else TopAppBarDefaults.TopAppBarExpandedHeight,
+        expandedHeight = if (framed) followingBarHeight() else TopAppBarDefaults.TopAppBarExpandedHeight,
         navigationIcon = { if (current != null) PickerMark(current, ui, networks, look.anyUnread, calls.onTab) { calls.openSheet(HomeSheet.PICKER) } },
         title = {
             TipText(
@@ -387,7 +404,8 @@ private fun TimelineTopBar(
                 style = if (framed) MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold) else LocalTextStyle.current,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.clickable(onClick = calls.toTitleTop),
+                modifier = Modifier.clickable(onClickLabel = stringResource(Res.string.posts_scroll_to_top), role = Role.Button, onClick = calls.toTitleTop)
+                    .semantics { heading() },
             )
         },
         actions = { TabActions(current, ui, networks, routes, refresh, calls, onPins) },
@@ -563,7 +581,7 @@ private fun xOptions(routes: HomeRoutes, refresh: () -> Unit, calls: FeedPageCal
         NetworkOption("accounts", accounts, HomeIcons.ManageAccounts) {
             if (routes.exists(HomeDestination.SETTINGS.route)) routes.open(SettingsRoutes.of(SettingsSection.ACCOUNT))
         },
-        NetworkOption("loaded-search", loaded, GroupIcons.ManageSearch) { calls.openLayer(HomeLayer.LOADED_SEARCH) },
+        NetworkOption("loaded-search", loaded, MirroredIcons.ManageSearch) { calls.openLayer(HomeLayer.LOADED_SEARCH) },
         NetworkOption("feed-accounts", feedAccounts, Icons.Outlined.Person) { calls.openSheet(HomeSheet.FILTER) },
         NetworkOption("refresh", again, Icons.Filled.Refresh, refresh),
     )
@@ -621,6 +639,7 @@ private fun AppEntries(extras: List<PluginHomeTab>, routes: HomeRoutes?, close: 
                 close()
                 section.onSelect()
             },
+            modifier = Modifier.menuChoice(section.selected, role = null),
         )
     }
     // The desktop's deck stands beside the sidebar: the network goes on it from here.

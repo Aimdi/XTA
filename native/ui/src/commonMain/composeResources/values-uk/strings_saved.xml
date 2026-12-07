@@ -51,7 +51,7 @@
     <string name="saved_write_note">Написати нотатку</string>
     <string name="saved_note_delete_confirm">Видалити цю нотатку?</string>
     <string name="saved_likes_ungrouped">Без групи</string>
-    <string name="saved_no_media">Не вдалося знайти жодного твіту з медіа за останні 7 днів!</string>
+    <string name="saved_no_media">Не вдалося знайти жодного допису з медіа за останні 7 днів!</string>
     <string name="saved_empty_search">Немає дописів, що відповідають вашому запиту</string>
     <string name="saved_empty_likes">Вподобаних дописів поки немає — сердечка залишаються на цьому пристрої</string>
     <string name="saved_empty_saved">Поки немає збережених — закладки лишаються на цьому пристрої</string>
@@ -122,9 +122,6 @@
     <string name="saved_save_here">Зберегти на цьому пристрої</string>
     <string name="saved_save_to_folder">Зберегти в теку…</string>
     <string name="saved_unsave">Видалити з цього пристрою</string>
-    <string name="saved_bookmarks">Закладки</string>
-    <string name="saved_sensitive_profile">Цей профіль може містити потенційно чутливі зображення, мову або інший вміст. Ви все одно хочете його переглянути?</string>
-    <string name="saved_download">Завантажити</string>
     <string name="saved_no_media_file">Не вдалося завантажити. Це медіа може бути доступне лише у вигляді потоку, який XTA ще не може завантажити.</string>
     <string name="saved_open_in_browser">Відкрити у браузері</string>
     <string name="saved_ok">Добре</string>

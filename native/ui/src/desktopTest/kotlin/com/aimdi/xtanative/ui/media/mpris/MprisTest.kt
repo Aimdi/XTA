@@ -2,12 +2,16 @@ package com.aimdi.xtanative.ui.media.mpris
 
 import com.aimdi.xtanative.ui.media.AudioSessionBinding
 import java.io.File
+import java.net.StandardProtocolFamily
+import java.net.UnixDomainSocketAddress
+import java.nio.channels.ServerSocketChannel
 import java.nio.file.Files
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class MprisTest {
     @Test
@@ -49,6 +53,28 @@ class MprisTest {
         assertNull(DBusAddress.socketOf("unix:abstract=/tmp/dbus-1", null))
         assertNull(DBusAddress.socketOf("tcp:host=localhost,port=1", null))
         assertNull(DBusAddress.socketOf(null, Files.createTempDirectory("xta-run").toString()))
+    }
+
+    @Test
+    fun aWronglyEscapedAddressIsNoBus() {
+        assertNull(DBusAddress.socketOf("unix:path=/tmp/a%zzb", null))
+        assertNull(DBusAddress.socketOf("unix:path=/tmp/a%2", null))
+        assertNull(DBusAddress.socketOf("unix:path=/tmp/a%-1", null))
+        // The next address is tried, as one with no path is passed over.
+        assertEquals(File("/run/bus"), DBusAddress.socketOf("unix:path=/tmp/%g0;unix:path=/run/bus", null))
+        assertEquals(File("/tmp/A:"), DBusAddress.socketOf("unix:path=/tmp/%41%3a", null))
+    }
+
+    @Test
+    fun aBusThatNeverAnswersIsLetGo() {
+        val socket = File(Files.createTempDirectory("xta-mute").toFile(), "bus")
+        // Bound and listening, so the connect is taken, but nothing ever reads or answers it.
+        ServerSocketChannel.open(StandardProtocolFamily.UNIX).use { server ->
+            server.bind(UnixDomainSocketAddress.of(socket.toPath()))
+            val started = System.nanoTime()
+            assertNull(DBusConnection.connect(socket, handshakeMs = 300))
+            assertTrue(TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started) < 5_000)
+        }
     }
 
     private val reading = MprisNow(track = 1, title = "A post", playing = true)
@@ -233,8 +259,11 @@ class MprisTest {
             service.bind("video", title = "Someone's words", artist = "someone", binding = AudioSessionBinding(onStop = {}), artUrl = "file:/tmp/a.jpg")
             service.update("video", playing = true, positionMs = 0, durationMs = 10_000)
             service.settle()
-            changed.clear()
+            // settle() only says the binding's signals left the service; the bus hands them to the
+            // client before the Get's answer (both come from the service, in order), so they are
+            // in hand once title() returns, and cleared then rather than arriving after.
             assertEquals(Variant("s", "Someone's words"), title())
+            changed.clear()
             service.plain = plain
             service.settle()
             val metadata = (assertNotNull(changed.poll(3, TimeUnit.SECONDS))["Metadata"] as Variant).value as Map<*, *>

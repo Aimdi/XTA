@@ -8,6 +8,7 @@ import com.aimdi.xtanative.core.x.model.XEntity
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.core.x.model.XTranslation
 import com.aimdi.xtanative.core.x.parse.XParser
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -60,7 +61,7 @@ class XTranslator(
      */
     suspend fun translate(postId: String, sourceLanguage: String?, target: String): Translation {
         val key = cacheKey(postId, sourceLanguage.orEmpty(), target)
-        decodeCached(cache?.let { runCatching { it.read(key) }.getOrNull() })?.let { return it }
+        decodeCached(cache?.let { kept -> runCatching { kept.read(key) }.getOrElse { if (it is CancellationException) throw it else null } })?.let { return it }
         val translation = Translation.of(translate(postId, target))
         runCatching { cache?.write(key, encodeCached(translation), CACHE_TTL_MILLIS) }
         return translation

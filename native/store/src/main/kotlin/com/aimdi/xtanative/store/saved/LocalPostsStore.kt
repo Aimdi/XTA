@@ -5,7 +5,7 @@ import com.aimdi.xtanative.store.replaceWith
 import java.io.File
 import java.util.Base64
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
@@ -13,7 +13,10 @@ import kotlinx.serialization.json.JsonElement
 /**
  * The reader's notes, newest first, in `saved/notes.json`, with their files
  * under `notes-media/<note>/<file>`. Notes never leave the device except in
- * a backup, which carries the files' bytes too.
+ * a backup, which carries the files' bytes too. A save or a delete, once
+ * under way, runs to its end with the note's files even when its caller is
+ * cancelled meanwhile (a screen closed while it saved), so no file outlives
+ * the note, or the part of it, that held it.
  */
 class LocalPostsStore(
     private val dir: StoreDir,
@@ -46,29 +49,31 @@ class LocalPostsStore(
         replyTo: String? = null,
     ): LocalPost? {
         if (!LocalPosts.hasContent(body, media)) return null
-        val post = stored.updateWith { notes ->
-            val existing = id?.let { key -> notes.firstOrNull { it.id == key } }
-            val now = clock()
-            val post = LocalPost(
-                id = id ?: newId(),
-                body = LocalPosts.normalizeBody(body).orEmpty(),
-                createdAt = existing?.createdAt ?: now,
-                updatedAt = now,
-                media = media.map { it.copy(data = null) },
-                quotedId = quotedId ?: existing?.quotedId,
-                quoted = quoted ?: existing?.quoted,
-                replyTo = replyTo ?: existing?.replyTo,
-            )
-            (if (existing == null) listOf(post) + notes else notes.map { if (it.id == post.id) post else it }) to post
+        return withContext(NonCancellable) {
+            val post = stored.updateWith { notes ->
+                val existing = id?.let { key -> notes.firstOrNull { it.id == key } }
+                val now = clock()
+                val post = LocalPost(
+                    id = id ?: newId(),
+                    body = LocalPosts.normalizeBody(body).orEmpty(),
+                    createdAt = existing?.createdAt ?: now,
+                    updatedAt = now,
+                    media = media.map { it.copy(data = null) },
+                    quotedId = quotedId ?: existing?.quotedId,
+                    quoted = quoted ?: existing?.quoted,
+                    replyTo = replyTo ?: existing?.replyTo,
+                )
+                (if (existing == null) listOf(post) + notes else notes.map { if (it.id == post.id) post else it }) to post
+            }
+            runCatching { deleteRemovedMedia(post.id, media) }
+            post
         }
-        runCatching { deleteRemovedMedia(post.id, media) }
-        return post
     }
 
     /** Deletes note [id] and its files. Its replies stay, each now opening a thread of its own. */
-    suspend fun delete(id: String) {
+    suspend fun delete(id: String): Unit = withContext(NonCancellable) {
         stored.update { notes -> if (notes.none { it.id == id }) notes else notes.filterNot { it.id == id } }
-        withContext(Dispatchers.IO) { folderOf(id).deleteRecursively() }
+        withContext(dir.io) { folderOf(id).deleteRecursively() }
     }
 
     /**
@@ -83,9 +88,10 @@ class LocalPostsStore(
         val taken = PutBack.taken(notes, { it.id == id }, { it.id }) ?: return null
         // The note leaves the list first: were the app to end between the two, the next start
         // clears `notes-undo/`, and that must never hold the files of a note still listed.
-        stored.update { now -> if (now.none { it.id == id }) now else now.filterNot { it.id == id } }
-        val parked = withContext(Dispatchers.IO) { park(folderOf(id)) }
-        return TakenNote(taken, parked)
+        return withContext(NonCancellable) {
+            stored.update { now -> if (now.none { it.id == id }) now else now.filterNot { it.id == id } }
+            TakenNote(taken, withContext(dir.io) { park(folderOf(id)) })
+        }
     }
 
     /**
@@ -95,7 +101,7 @@ class LocalPostsStore(
      */
     suspend fun putBack(taken: TakenNote): Boolean {
         if (PutBack.into(notes(), taken.note) { it.id } == null) return false
-        withContext(Dispatchers.IO) { taken.note.items.forEach { unpark(taken.parked, folderOf(it.id)) } }
+        withContext(dir.io) { taken.note.items.forEach { unpark(taken.parked, folderOf(it.id)) } }
         var done = false
         stored.update { notes ->
             PutBack.into(notes, taken.note) { it.id }?.also { done = true } ?: notes
@@ -106,26 +112,26 @@ class LocalPostsStore(
     /** Deletes the files [taken] set aside, once its undo is no longer offered. */
     suspend fun discard(taken: TakenNote) {
         val parked = taken.parked ?: return
-        withContext(Dispatchers.IO) { parked.deleteRecursively() }
+        withContext(dir.io) { parked.deleteRecursively() }
     }
 
     /** Deletes every note's files still set aside for an undo: at the start, when no undo is offered yet. */
     suspend fun discardSetAside() {
-        withContext(Dispatchers.IO) { undoRoot.deleteRecursively() }
+        withContext(dir.io) { undoRoot.deleteRecursively() }
     }
 
     /** Where file [mediaId] of note [postId] is kept. */
     fun mediaFile(postId: String, mediaId: String): File = File(folderOf(postId), safeName(mediaId))
 
     /** Keeps [bytes] as file [mediaId] of note [postId], before the note that holds it is saved. */
-    suspend fun writeMedia(postId: String, mediaId: String, bytes: ByteArray) = withContext(Dispatchers.IO) {
+    suspend fun writeMedia(postId: String, mediaId: String, bytes: ByteArray) = withContext(dir.io) {
         mediaFile(postId, mediaId).replaceWith(bytes)
     }
 
     /** Every note with its files' bytes, for the backup. */
     suspend fun content(): List<LocalPost> {
         val notes = notes()
-        return withContext(Dispatchers.IO) { notes.map(::withData) }
+        return withContext(dir.io) { notes.map(::withData) }
     }
 
     /**
@@ -138,7 +144,7 @@ class LocalPostsStore(
      * the backup is skipped, not the import.
      */
     suspend fun restore(merge: (List<LocalPost>) -> List<LocalPost>?) {
-        val (_, dropped) = withContext(Dispatchers.IO) {
+        val (_, dropped) = withContext(dir.io) {
             stored.updateWith<Pair<List<LocalPost>, Set<String>>>(beforeWrite = { (kept, _) -> kept.forEach(::materialize) }) { notes ->
                 val kept = merge(notes)?.distinctBy { it.id } ?: return@updateWith notes to (emptyList<LocalPost>() to emptySet<String>())
                 val folders = kept.mapTo(HashSet()) { safeName(it.id) }
@@ -148,7 +154,7 @@ class LocalPostsStore(
         }
         if (dropped.isEmpty()) return
         val listed = notes().mapTo(HashSet()) { safeName(it.id) }
-        withContext(Dispatchers.IO) { dropped.filterNot { it in listed }.forEach { File(mediaRoot, it).deleteRecursively() } }
+        withContext(dir.io) { dropped.filterNot { it in listed }.forEach { File(mediaRoot, it).deleteRecursively() } }
     }
 
     /** Every note replaced with [posts]: [restore] of a backup that keeps nothing else. */
@@ -190,7 +196,7 @@ class LocalPostsStore(
         }
     }
 
-    private suspend fun deleteRemovedMedia(postId: String, keep: List<NoteMedia>) = withContext(Dispatchers.IO) {
+    private suspend fun deleteRemovedMedia(postId: String, keep: List<NoteMedia>) = withContext(dir.io) {
         val names = keep.mapTo(HashSet()) { safeName(it.id) }
         folderOf(postId).listFiles()?.filter { it.isFile && it.name !in names }?.forEach { it.delete() }
     }

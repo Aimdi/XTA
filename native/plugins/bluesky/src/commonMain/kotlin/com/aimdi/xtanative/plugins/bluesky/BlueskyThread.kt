@@ -45,6 +45,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -56,11 +60,11 @@ import com.aimdi.xtanative.networks.bluesky.BlueskyReplyRow
 import com.aimdi.xtanative.networks.bluesky.BlueskyReplySort
 import com.aimdi.xtanative.networks.bluesky.BlueskyThread
 import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.scrollToTop
 import com.aimdi.xtanative.ui.plugins.NetworkPostActions
+import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
 import com.aimdi.xtanative.ui.plugins.PluginFilterChip
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginReadingWidth
@@ -138,7 +142,7 @@ private fun LazyListScope.threadHead(app: BlueskyApp, thread: ThreadState, state
         focal != null -> item(key = "focal") { SelectedPost(app, focal) }
         problem != null -> item(key = "problem") { ProblemView(problem, onRetry = thread::load) }
     }
-    if (state.loading && state.thread == null) item(key = "loading") { LoadingRow() }
+    if (state.loading && state.thread == null) item(key = "loading") { PluginFeedSkeleton(count = 3) }
     // A reload that failed leaves what was read on screen, saying so under the post.
     if (focal != null && problem != null) item(key = "reload-problem") { ProblemRow(problem, onRetry = thread::load) }
 }
@@ -146,7 +150,12 @@ private fun LazyListScope.threadHead(app: BlueskyApp, thread: ThreadState, state
 /** "Replying to @…", folding open the posts the opened one answers. */
 @Composable
 private fun ContextToggle(parent: String, open: Boolean, onToggle: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(onClick = onToggle).padding(horizontal = 16.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(
+        Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onToggle)
+            .semantics { if (open) collapse { onToggle(); true } else expand { onToggle(); true } }
+            .padding(horizontal = 16.dp, vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
         Icon(PostIcons.SubdirectoryArrow, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {

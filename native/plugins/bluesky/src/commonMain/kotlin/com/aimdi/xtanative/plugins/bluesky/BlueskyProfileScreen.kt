@@ -57,7 +57,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -78,7 +80,6 @@ import com.aimdi.xtanative.networks.bluesky.BlueskySearchKind
 import com.aimdi.xtanative.ui.common.Avatar
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.countText
 import com.aimdi.xtanative.ui.common.monthText
@@ -90,6 +91,7 @@ import com.aimdi.xtanative.ui.plugins.MessageText
 import com.aimdi.xtanative.ui.plugins.PagedItems
 import com.aimdi.xtanative.ui.plugins.PagedState
 import com.aimdi.xtanative.ui.plugins.PluginAvatar
+import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.PluginText
@@ -186,7 +188,7 @@ internal fun BlueskyProfileScreen(app: BlueskyApp, actor: String) {
                     val problem = state.problem
                     when {
                         problem != null -> item(key = "problem") { ProblemView(problem, onRetry = profile::load) }
-                        state.loading && shown == null -> item(key = "loading") { LoadingRow() }
+                        state.loading && shown == null -> item(key = "loading") { PluginFeedSkeleton(count = 3) }
                     }
                     if (shown != null) {
                         stickyHeader(key = "tabs") { Tabs(tab, selectTab) }
@@ -210,10 +212,10 @@ private fun Header(app: BlueskyApp, profile: BlueskyProfile?, actor: String, fol
         Box {
             AsyncImage(
                 model = profile?.bannerUrl,
-                contentDescription = null,
+                contentDescription = profile?.bannerUrl?.let { profile.displayName },
                 contentScale = ContentScale.Crop,
                 modifier = Modifier.fillMaxWidth().aspectRatio(3f).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.35f))
-                    .clickable(enabled = profile?.bannerUrl != null) { profile?.bannerUrl?.let { app.host.openMedia(listOf(MediaItem(it)), 0) } },
+                    .clickable(enabled = profile?.bannerUrl != null, role = Role.Button) { profile?.bannerUrl?.let { app.host.openMedia(listOf(MediaItem(it)), 0) } },
             )
             val face = Modifier.align(Alignment.BottomStart).offset(x = 16.dp, y = 40.dp).border(4.dp, background, CircleShape)
             // While the profile is read, a plain disc; then its picture, or XTA's initial without one.
@@ -237,7 +239,7 @@ private fun Header(app: BlueskyApp, profile: BlueskyProfile?, actor: String, fol
         }
         Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Column {
-                Text(profile?.displayName ?: actor, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(profile?.displayName ?: actor, fontSize = 20.sp, fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.semantics { heading() })
                 Text("@" + (profile?.handle ?: actor), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             if (profile != null) ProfileDetails(app, profile)
@@ -290,7 +292,7 @@ private fun Count(n: Long, label: String, onClick: () -> Unit) {
             append(label)
         },
         style = MaterialTheme.typography.bodySmall,
-        modifier = Modifier.heightIn(min = 48.dp).clickable(onClick = onClick).padding(vertical = 14.dp),
+        modifier = Modifier.heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onClick).padding(vertical = 14.dp),
     )
 }
 
@@ -322,7 +324,7 @@ private fun Tabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit) {
  */
 private fun LazyListScope.postRows(app: BlueskyApp, profile: ProfileState, state: ProfileState.State, paged: PagedState<BlueskyPost>, pages: PagedItems<BlueskyPost>, empty: String) {
     state.pinFailure?.let { failure ->
-        item(key = "pin-problem") { RetryRow(pluginString(Strings.pinned_post) + ": " + pluginString(errorText(failure)), profile::retryPin) }
+        item(key = "pin-problem") { RetryRow(pluginString(Strings.pinned_post_problem, pluginString(errorText(failure))), profile::retryPin) }
     }
     val listed = if (paged.loaded) paged.copy(items = BlueskyProfileTab.POSTS.withPin(paged.items, state.pinned)) else paged
     pagedRows(listed, pages, key = { it.uri }, problemText = { pluginString(errorText(it)) }, empty = empty) { post -> PostRow(app, post, pinned = post.uri == state.pinned?.uri) }

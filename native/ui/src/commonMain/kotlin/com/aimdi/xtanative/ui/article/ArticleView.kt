@@ -29,6 +29,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -71,7 +74,7 @@ fun ArticlePreviewCard(post: XPost, onClick: () -> Unit, modifier: Modifier = Mo
             .fillMaxWidth()
             .clip(CardShape)
             .border(Dp.Hairline, edgeColor(), CardShape)
-            .clickable(onClick = onClick),
+            .clickable(role = Role.Button, onClick = onClick),
     ) {
         article.coverUrl?.let { Cover(it) }
         Column(Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -182,7 +185,7 @@ private fun ArticleTitle(article: Article) {
         style = MaterialTheme.typography.headlineSmall,
         fontWeight = FontWeight.Bold,
         onTextLayout = title.laidOut,
-        modifier = Modifier.padding(vertical = 8.dp).then(title.modifier),
+        modifier = Modifier.padding(vertical = 8.dp).semantics { heading() }.then(title.modifier),
     )
 }
 
@@ -197,7 +200,7 @@ private fun ArticleRow(item: ArticleItem, key: String, article: Article, actions
     val body = type.body
     when (item) {
         is ArticleItem.Paragraph -> BlockText(item.block, key, article, actions, body, Modifier.padding(vertical = 8.dp))
-        is ArticleItem.Heading -> BlockText(item.block, key, article, actions, type.heading, Modifier.padding(vertical = 16.dp))
+        is ArticleItem.Heading -> BlockText(item.block, key, article, actions, type.heading, Modifier.padding(vertical = 16.dp).semantics { heading() })
         is ArticleItem.Bullet -> ListItem("•", item.block, key, article, actions, body)
         is ArticleItem.Numbered -> ListItem("${item.number}.", item.block, key, article, actions, body)
         is ArticleItem.Quote -> Row(Modifier.padding(vertical = 8.dp).fillMaxWidth().background(MaterialTheme.colorScheme.surfaceContainer)) {

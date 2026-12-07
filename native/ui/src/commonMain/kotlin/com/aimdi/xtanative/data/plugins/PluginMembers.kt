@@ -45,6 +45,26 @@ object PluginMembers {
     fun owner(memberId: String, plugins: Set<String>, searches: Set<String> = emptySet()): Pair<String, String>? =
         if (memberId in searches) null else split(memberId)?.takeIf { it.first in plugins }
 
+    /**
+     * Where plugin account [memberId] opens, as XTA opens a subscription on
+     * its network: on the screen [own] that its row or Discover names, else on
+     * the one its plugin has for the account ([forAccount], given the plugin
+     * and the account; XtaPlugin.routeForAccount). Null for an X account, a
+     * search in [searches], a plugin not among [plugins], or where neither
+     * names a screen: better nothing than another network's page.
+     */
+    fun destination(
+        memberId: String,
+        own: String?,
+        plugins: Set<String>,
+        searches: Set<String> = emptySet(),
+        forAccount: (pluginId: String, account: String) -> String?,
+    ): Destination? {
+        val (pluginId, account) = owner(memberId, plugins, searches) ?: return null
+        val route = own ?: forAccount(pluginId, account) ?: return null
+        return Destination.PluginRoute(pluginId, route)
+    }
+
     private fun split(memberId: String): Pair<String, String>? {
         val colon = memberId.indexOf(':')
         if (colon <= 0 || colon == memberId.lastIndex) return null

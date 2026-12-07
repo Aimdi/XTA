@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Pixivi sisselogimisleht avaneb sinu brauseris. Kui oled sisse loginud, küsib brauser luba XTA avamiseks: luba see ja oled siin sisse logitud.</string>
     <string name="sign_in_expired">See sisselogimine on aegunud. Ava Pixivi sisselogimisleht uuesti.</string>
     <string name="sign_in_failed">Pixivisse sisselogimine ebaõnnestus</string>
+    <string name="sign_in_failed_reason">Pixivisse sisselogimine ebaõnnestus: %1$s</string>
     <string name="sign_in_no_code">Selles pole sisselogimiskoodi</string>
     <string name="sign_in_open_browser">Ava Pixivi sisselogimisleht</string>
     <string name="sign_in_paste_hint">Kleebi pixiv://… aadress või kood</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">Keri külje suunas loendi järgmise teoseni. Mitmeleheküljeliste teoste puhul keri edasi esimesest või viimasest leheküljest mööda.</string>
     <string name="reader_right_to_left_description_desktop">Manga lehed pööratakse jaapani moodi: järgmine leht tuleb vasakult ja ← liigub edasi</string>
     <string name="save_to_folder">Salvesta kausta…</string>
+    <string name="move_up">Liiguta üles</string>
+    <string name="move_down">Liiguta alla</string>
 </resources>

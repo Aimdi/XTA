@@ -27,7 +27,7 @@
     <string name="import_threads_ok">Cookies do Threads copiados para o Instagram</string>
     <string name="like_on_device">Curtir neste dispositivo</string>
     <string name="link_copied">Link copiado</string>
-    <string name="more_needs_session">Isso é tudo que visitantes conseguem carregar. Cole cookies em Configurações para ver mais posts.</string>
+    <string name="more_needs_session">Isso é tudo que visitantes conseguem carregar. Cole cookies em Configurações para ver mais publicações.</string>
     <string name="more_options">Mais opções</string>
     <string name="no_accounts">Nenhuma conta seguida ainda</string>
     <string name="no_posts">Nenhuma publicação das contas seguidas</string>
@@ -36,6 +36,8 @@
     <string name="plugin_description">Navegue por perfis públicos do Instagram em privado — os follows ficam neste dispositivo</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">As publicações públicas desta conta não estão disponíveis sem entrar no Instagram.</string>
+    <string name="verified_account">Conta verificada</string>
+    <string name="private_profile">Perfil privado</string>
     <string name="recent_searches">Pesquisas recentes</string>
     <string name="retry">Tentar novamente</string>
     <string name="search">Pesquisar</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Sessão</string>
     <string name="session_cleared">Cookies do Instagram limpos</string>
     <string name="settings">Configurações</string>
-    <string name="share_link">Compartilhar link do tweet</string>
+    <string name="share_link">Compartilhar link da publicação</string>
     <string name="show">Mostrar</string>
     <string name="stat_followers">Seguidores</string>
     <string name="stat_following">Seguindo</string>
@@ -66,8 +68,9 @@
     <string name="show_tab_description">Adiciona o Instagram à navegação inferior quando o plugin está ativado</string>
     <string name="error_hidden">O Instagram não quis mostrar este perfil para um visitante da sua rede. Cole os cookies ou copie do Threads, ou tente de novo mais tarde.</string>
     <plurals name="accounts_failed">
-        <item quantity="one">Não foi possível ler 1 conta</item>
+        <item quantity="one">Não foi possível ler %1$d conta</item>
         <item quantity="many">Não foi possível ler %1$d contas</item>
         <item quantity="other">Não foi possível ler %1$d contas</item>
     </plurals>
+    <string name="image_view">Ver em tela cheia</string>
 </resources>

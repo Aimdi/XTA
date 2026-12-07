@@ -199,6 +199,14 @@ class SettingsTest {
     }
 
     @Test
+    fun aRestoreNeverMovesTheRepositoryThisDevicesGitHubTokenFilesCrashReportsIn() {
+        val incoming = mapOf<String, JsonElement>("crash.github_repo" to JsonPrimitive("someone/elsewhere"))
+        val tokened = Settings().with(CrashReportPrefs.githubToken, "ghp_mine")
+        assertEquals("Aimdi/XTA", tokened.restoring(incoming)[CrashReportPrefs.githubRepo], "a report filed as the reader goes nowhere a backup names")
+        assertEquals("someone/elsewhere", Settings().restoring(incoming)[CrashReportPrefs.githubRepo], "no token here: the backup's repository is taken")
+    }
+
+    @Test
     fun xtasOwnExportedSettingsReadTyped() {
         val section = (Json.parseToJsonElement(resource("/backup/xta_full.json")) as JsonObject)["settings"] as JsonObject
         val settings = Settings().restoring(section)

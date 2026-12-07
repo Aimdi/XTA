@@ -139,14 +139,25 @@ object ThreadsLinks {
     /** First path segments that are Threads' own pages, never an account written without its `@`. */
     private val SITE_PAGES = setOf("login", "logout", "settings", "activity", "saved", "liked", "insights", "about", "legal", "privacy", "terms", "intent", "accounts", "explore", "topic")
 
+    /** Where threads.com's GraphQL is asked, by a guest and by the cookies alike. */
+    internal const val GRAPHQL = "/api/graphql"
+
+    /** The app API a Bearer session reads, as the Threads app does. */
+    internal const val INSTAGRAM = "https://i.instagram.com"
+
     /** [path] on threads.com with [query], encoded as XTA's requests encode it. */
     internal fun web(path: String, query: List<Pair<String, String>> = emptyList()): HttpUrl = address(WEB, path, query)
 
     /** [base] + [path], with [query] encoded the way Dart's `Uri` does: unreserved kept, a space as `+`. */
     internal fun address(base: String, path: String, query: List<Pair<String, String>> = emptyList()): HttpUrl =
-        "$base$path".toHttpUrl().newBuilder()
-            .encodedQuery(query.joinToString("&") { (name, value) -> "${formEncode(name)}=${formEncode(value)}" }.ifEmpty { null })
-            .build()
+        "$base$path".toHttpUrl().newBuilder().encodedQuery(form(query).ifEmpty { null }).build()
+
+    /** [handle]'s public page on threads.com, or one of its tabs ([tab], e.g. `replies`). */
+    internal fun profileUrl(handle: String, vararg tab: String): HttpUrl =
+        WEB.toHttpUrl().newBuilder().addPathSegment("@$handle").apply { tab.forEach { addPathSegment(it) } }.build()
+
+    /** [fields] as a form body or a query, each name and value written as [formEncode] writes it. */
+    internal fun form(fields: List<Pair<String, String>>): String = fields.joinToString("&") { (name, value) -> "${formEncode(name)}=${formEncode(value)}" }
 
     /** A form body or query component as Dart's `Uri.encodeQueryComponent` writes it. */
     internal fun formEncode(text: String): String = percentEncode(text, unreservedQuery, spaceAsPlus = true)

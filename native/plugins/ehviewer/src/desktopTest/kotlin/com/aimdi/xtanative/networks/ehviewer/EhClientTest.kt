@@ -107,6 +107,14 @@ class EhClientTest {
     }
 
     @Test
+    fun anEmptyListPageIsARefusalOnExhentaiAndABadResponseElsewhereNotAnEmptyList() = runBlocking<Unit> {
+        val panda = assertFailsWith<EhException> { client(site(""), account.copy(useExhentai = true)).frontPage() }
+        assertEquals(EhErrorKind.UNAUTHORIZED, EhErrorKind.of(panda), "ExHentai's sad panda: the cookies do not let the reader in")
+        val blank = assertFailsWith<EhException> { client(site("  ")).popular() }
+        assertEquals(EhErrorKind.BAD_RESPONSE, EhErrorKind.of(blank))
+    }
+
+    @Test
     fun aGalleryPageAsksForItsPreviewSheet() = runBlocking<Unit> {
         val site = site(galleryHtml())
         val client = client(site)
@@ -226,6 +234,16 @@ class EhClientTest {
         assertEquals("ipb_member_id=1; ipb_pass_hash=abc", sent.headers["Cookie"], "the API gets the account, not the page settings")
         assertEquals(EhCategory.WESTERN, gallery?.category)
         assertNull(client(site("""{"gmetadata":[]}""")).galleryMeta(gid = 2, token = "x"))
+    }
+
+    @Test
+    fun theApisErrorWhereTheGalleriesWereIsABadResponseNotAnUnknownGallery() = runBlocking<Unit> {
+        listOf(fixture("gdata_error.json"), """{"data":{"gmetadata":[]}}""").forEach { body ->
+            val error = assertFailsWith<EhException>(body) { client(site(body)).galleryMeta(gid = 2, token = "x") }
+            assertEquals(EhErrorKind.BAD_RESPONSE, error.kind)
+        }
+        val unknown = """{"gmetadata":[{"gid":2,"error":"Key missing, or incorrect key provided."}]}"""
+        assertNull(client(site(unknown)).galleryMeta(gid = 2, token = "x"), "an entry's own error is a gallery the API does not know")
     }
 
     @Test

@@ -203,9 +203,17 @@ internal class MastodonApp(val host: PluginHost) {
         following.refresh(force = false)
     }
 
-    /** Runs [block] beyond the screen that asked for it: a follow, a setting. */
+    /** Runs [block] beyond the screen that asked for it: a follow, a setting. A failure ends it quietly. */
     fun launch(block: suspend () -> Unit) {
-        scope.launch { block() }
+        scope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // What could not be read or written stays as it was; uncaught, it would take the app down with it.
+            }
+        }
     }
 
     fun close() = scope.cancel()

@@ -19,7 +19,7 @@ internal class AutostartEntry(private val folder: File, private val exec: String
     private val file = File(folder, FILE_NAME)
 
     // An entry the desktop's own settings switched off (Hidden, or GNOME's own key) counts as off.
-    override fun isOn(): Boolean = file.isFile && runCatching { file.readLines().map { it.trim().lowercase() }.none { it in OFF_LINES } }.getOrDefault(false)
+    override fun isOn(): Boolean = file.isFile && runCatching { switchedOn(file.readLines()) }.getOrDefault(false)
 
     override fun set(on: Boolean): Boolean = runCatching {
         if (on) {
@@ -72,6 +72,17 @@ internal class AutostartEntry(private val folder: File, private val exec: String
         private const val LAUNCH_SCRIPT = "xta-native-launch"
 
         private val OFF_LINES = setOf("hidden=true", "x-gnome-autostart-enabled=false")
+
+        /** The blanks round a line's `=`, which the Desktop Entry spec has readers ignore. */
+        private val ROUND_EQUALS = Regex("""\s*=\s*""")
+
+        /**
+         * Whether an entry of [lines] still starts the app: none switches it
+         * off ([OFF_LINES]), in any case and however its `=` is spaced
+         * (`Hidden = true` hides it from the session as `Hidden=true` does).
+         */
+        fun switchedOn(lines: List<String>): Boolean =
+            lines.none { line -> ROUND_EQUALS.replaceFirst(line.trim().lowercase(), "=") in OFF_LINES }
 
         /** The characters that take a backslash inside a quoted Exec argument. */
         private const val QUOTED_ESCAPES = "\"`$\\"

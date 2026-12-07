@@ -98,21 +98,30 @@ class TickerClient(
         }
     }
 
-    /** Symbols matching [query], as the add sheet lists them; the host has no further pages. */
+    /**
+     * Symbols matching [query], as the add sheet lists them; the host has no
+     * further pages. An answer without its `quotes` list (an error, a
+     * reshaped search) is [TickerErrorKind.BAD_RESPONSE], not "no symbol".
+     */
     suspend fun searchSymbols(query: String): Page<TickerSearchHit> =
-        Page(YahooFinance.searchHits(get(YahooFinance.searchUrl(query, quotes = 8, news = 0))), null)
+        Page(YahooFinance.searchHits(answering(YahooFinance.searchUrl(query, quotes = 8, news = 0), YahooFinance::hasQuotes)), null)
 
     /** Clears Yahoo Finance's local cooldown when the reader explicitly retries an unnamed wait. */
     fun allowYahooRetry() {
         health.answered(PriceHosts.YAHOO)
     }
 
-    /** Headlines about [symbol]. */
+    /** Headlines about [symbol]; an answer without its `news` list is [TickerErrorKind.BAD_RESPONSE], not "no news". */
     suspend fun fetchNews(symbol: String): Page<TickerNewsItem> =
-        Page(YahooFinance.news(get(YahooFinance.searchUrl(symbol, quotes = 0, news = 6))), null)
+        Page(YahooFinance.news(answering(YahooFinance.searchUrl(symbol, quotes = 0, news = 6), YahooFinance::hasNews)), null)
 
-    /** The symbols trending in [region], in the host's spelling ([Tickers.trendingCashtags] makes cashtags of them). */
-    suspend fun fetchTrending(region: String = "US"): Page<String> = Page(YahooFinance.trending(get(YahooFinance.trendingUrl(region))), null)
+    /**
+     * The symbols trending in [region], in the host's spelling ([Tickers.trendingCashtags]
+     * makes cashtags of them). An answer without its result list (Yahoo's
+     * `{"finance": {"result": null, "error": …}}`) is [TickerErrorKind.BAD_RESPONSE].
+     */
+    suspend fun fetchTrending(region: String = "US"): Page<String> =
+        Page(YahooFinance.trending(answering(YahooFinance.trendingUrl(region), YahooFinance::hasTrending)), null)
 
     private suspend fun overLastDay(symbol: String): TickerQuote = fetchChart(symbol, TickerRange.WEEK, TickerInstrument.CRYPTO).rolling24h()
 
@@ -124,6 +133,10 @@ class TickerClient(
 
     private suspend fun yahoo(symbol: String, url: HttpUrl): TickerQuote =
         YahooFinance.quote(get(url), symbol) ?: throw TickerException(TickerErrorKind.BAD_RESPONSE, "No price history in the response for $symbol")
+
+    /** [url]'s JSON when [shaped] says it is the answer asked for; anything else is not the host's format. */
+    private suspend fun answering(url: HttpUrl, shaped: (J) -> Boolean): J =
+        get(url).takeIf(shaped) ?: throw TickerException(TickerErrorKind.BAD_RESPONSE, "Unexpected answer from ${url.host}${url.encodedPath}")
 
     private suspend fun get(url: HttpUrl): J {
         health.restUntil(PriceHosts.YAHOO)?.let { until ->

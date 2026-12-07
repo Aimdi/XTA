@@ -43,6 +43,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -50,9 +51,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
@@ -61,6 +64,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -81,6 +85,7 @@ import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.PageFindState
 import com.aimdi.xtanative.ui.common.PostSkeleton
 import com.aimdi.xtanative.ui.common.ProblemRow
@@ -94,11 +99,16 @@ import com.aimdi.xtanative.ui.common.bleed
 import com.aimdi.xtanative.ui.common.countText
 import com.aimdi.xtanative.ui.common.fullTimeText
 import com.aimdi.xtanative.ui.common.itemMotion
+import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.common.onSecondaryClick
+import com.aimdi.xtanative.ui.common.rememberLiveEdges
+import com.aimdi.xtanative.ui.common.rememberReadingTopBar
+import com.aimdi.xtanative.ui.common.showsBarOnFocus
 import com.aimdi.xtanative.ui.common.topJump
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.find_in_page
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_value
 import com.aimdi.xtanative.ui.generated.resources.post
 import com.aimdi.xtanative.ui.generated.resources.posts_continue_thread
 import com.aimdi.xtanative.ui.generated.resources.posts_more
@@ -115,6 +125,7 @@ import com.aimdi.xtanative.ui.generated.resources.posts_sort_relevant
 import com.aimdi.xtanative.ui.generated.resources.posts_unable_to_load_the_next_page_of_replies
 import com.aimdi.xtanative.ui.generated.resources.posts_unable_to_load_the_tweet
 import com.aimdi.xtanative.ui.generated.resources.posts_unavailable
+import com.aimdi.xtanative.ui.generated.resources.posts_verified_account
 import com.aimdi.xtanative.ui.generated.resources.posts_views_count
 import com.aimdi.xtanative.ui.generated.resources.posts_zen_replies
 import com.aimdi.xtanative.ui.generated.resources.posts_zen_replies_desktop
@@ -129,6 +140,14 @@ import com.aimdi.xtanative.ui.speech.SpeechTexts
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+
+/**
+ * The height of what floats over an opened post's bottom end, above the
+ * system's bars (a feed's previous and next post), kept clear under its
+ * last reply so that reply can be scrolled out from under it; none where
+ * nothing floats there.
+ */
+internal val LocalPostEndRoom = staticCompositionLocalOf { 0.dp }
 
 /**
  * An opened post (status.dart): what it answers, the post drawn as X draws
@@ -180,22 +199,39 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
             }
         }
     }
+    // The bar leaves as the thread is read down and comes back as it is scrolled up, as Home's do.
+    val bar = rememberReadingTopBar()
     FindInPage(findBlocks, list, phoneFind) {
     Scaffold(
+        modifier = Modifier.nestedScroll(bar.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             ColumnTopAppBar(
+                modifier = Modifier.showsBarOnFocus(bar),
                 // A tap on the title goes back to the opened post, as Home's goes back to the top.
-                title = { Text(stringResource(Res.string.post), Modifier.clip(RoundedCornerShape(12.dp)).clickable { titleScope.launch { list.scrollToPost(above, reduced) } }.padding(vertical = 8.dp)) },
+                title = {
+                    Text(
+                        stringResource(Res.string.post),
+                        Modifier.clip(RoundedCornerShape(12.dp)).clickable(role = Role.Button) { titleScope.launch { list.scrollToPost(above, reduced) } }
+                            .semantics { heading() }
+                            .padding(vertical = 8.dp),
+                    )
+                },
                 navigationIcon = { TopBarBack(onBack) },
                 actions = {
                     phoneFind?.let { FindButton(it) }
                     state.focal?.let { ListenToPost(it, state.replies) }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = MaterialTheme.colorScheme.background,
+                    scrolledContainerColor = MaterialTheme.colorScheme.background,
+                ),
+                scrollBehavior = bar,
             )
         },
     ) { padding ->
+        // The bar's height changes at every frame of its slide: the thread is measured with it, not composed again.
+        val (top, bottom) = rememberLiveEdges(padding)
         val reveal = remember(vm) { { vm.revealReplies() } }
         val fillScope = rememberCoroutineScope()
         val pollFill = remember(fillScope) { FocalPollFill(fillScope, System.currentTimeMillis()) }
@@ -209,9 +245,9 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
             PullToRefreshBox(
                 isRefreshing = state.loading && state.focal != null,
                 onRefresh = { vm.load(bypassCache = true) },
-                modifier = Modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
+                modifier = Modifier.fillMaxSize().padding(top),
             ) {
-            WithReadingColumn(PaddingValues(bottom = padding.calculateBottomPadding() + 48.dp), list) { column ->
+            WithReadingColumn(PaddingValues(bottom = bottom.calculateBottomPadding() + maxOf(48.dp, LocalPostEndRoom.current)), list) { column ->
                 LazyColumn(
                     state = list,
                     contentPadding = column,
@@ -357,11 +393,11 @@ private fun ContinueThread(row: ThreadRow.Continue, actions: PostActions) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .clickable { actions.openPost(first.id) }
+            .clickable(role = Role.Button) { actions.openPost(first.id) }
             .padding(start = (ThreadTree.indent(row.indentDepth) + 16).dp, end = 16.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Icon(PostIcons.SubdirectoryArrow, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+        Icon(MirroredIcons.SubdirectoryArrow, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
         Text(
             stringResource(Res.string.posts_continue_thread),
             style = MaterialTheme.typography.labelLarge,
@@ -407,7 +443,7 @@ private fun ZenReplies(onReveal: () -> Unit) {
         stringResource(if (isDesktop) Res.string.posts_zen_replies_desktop else Res.string.posts_zen_replies),
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        modifier = Modifier.fillMaxWidth().clickable(onClick = onReveal).padding(24.dp),
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onReveal).padding(24.dp),
     )
 }
 
@@ -422,7 +458,7 @@ private class ReplyOrder(val sort: ReplySort, val onSelect: (ReplySort) -> Unit)
 @Composable
 private fun ReplyOrderChip(order: ReplyOrder, picture: PostPicture) {
     val shown = Sorts.effective(order.sort, Sorts.X_REPLIES)
-    val description = stringResource(Res.string.posts_sort_order) + ": " + replySortLabel(shown)
+    val description = stringResource(Res.string.pattern_label_value, stringResource(Res.string.posts_sort_order), replySortLabel(shown))
     ReplyOrderButton(
         shown,
         Sorts.X_REPLIES,
@@ -456,6 +492,7 @@ internal fun <T> SortChip(value: T, options: List<T>, label: @Composable (T) -> 
                         open = false
                         if (option != shown) onSelect(option)
                     },
+                    modifier = Modifier.menuChoice(option == shown),
                 )
             }
         }
@@ -508,7 +545,7 @@ private fun FocalPost(post: XPost, actions: PostActions, startMedia: Int, order:
                                 }
                             }
                             if (shown.author.verified) {
-                                Icon(XIcons.Verified, null, tint = Color.Unspecified, modifier = Modifier.padding(start = 2.dp).size(18.dp))
+                                Icon(rememberBadge(BADGE_BLUE), stringResource(Res.string.posts_verified_account), tint = Color.Unspecified, modifier = Modifier.padding(start = 2.dp).size(18.dp))
                             }
                         }
                         Text("@" + shown.author.screenName, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -529,7 +566,7 @@ private fun FocalPost(post: XPost, actions: PostActions, startMedia: Int, order:
                 drawn,
                 actions,
                 Modifier.padding(top = 12.dp),
-                style = TextStyle(fontSize = 17.sp, lineHeight = 24.sp),
+                style = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, textDirection = TextDirection.Content),
                 maxLines = if (scope.prefs.fullPostContents) null else POST_TEXT_MAX_LINES,
                 selectable = true,
             )

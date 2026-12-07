@@ -8,13 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,16 +40,15 @@ import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.history.HistoryEntry
 import com.aimdi.xtanative.store.history.HistoryKind
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.ConfirmDialog
+import com.aimdi.xtanative.ui.common.FilterKeys
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.agoText
-import com.aimdi.xtanative.ui.common.destructiveTextColors
-import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.generated.resources.Res
-import com.aimdi.xtanative.ui.generated.resources.cancel
 import com.aimdi.xtanative.ui.generated.resources.discover_clear
 import com.aimdi.xtanative.ui.generated.resources.discover_no_results
 import com.aimdi.xtanative.ui.generated.resources.history_clear
@@ -63,6 +60,7 @@ import com.aimdi.xtanative.ui.generated.resources.history_remove
 import com.aimdi.xtanative.ui.generated.resources.history_search
 import com.aimdi.xtanative.ui.generated.resources.history_title
 import com.aimdi.xtanative.ui.home.foundWithKeys
+import com.aimdi.xtanative.ui.home.rememberRetappedList
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.search.EmptyNote
@@ -96,7 +94,8 @@ fun HistoryScreen(actions: PostActions, onBack: () -> Unit) {
             )
         },
     ) { padding ->
-        val list = rememberLazyListState()
+        // Back to the top when its row of the wide frame's column is tapped again while it is shown.
+        val list = rememberRetappedList()
         WithReadingColumn(PaddingValues(top = padding.calculateTopPadding()), list) { column ->
             LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
                 item(key = "keep", contentType = "keep") { KeepRow(state.keep, vm::keep) }
@@ -108,6 +107,8 @@ fun HistoryScreen(actions: PostActions, onBack: () -> Unit) {
                             vm.search(it)
                         },
                         singleLine = true,
+                        keyboardOptions = FilterKeys.options,
+                        keyboardActions = FilterKeys.actions(),
                         leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                         trailingIcon = {
                             if (text.isNotEmpty()) {
@@ -132,12 +133,10 @@ fun HistoryScreen(actions: PostActions, onBack: () -> Unit) {
         }
     }
     if (clearing) {
-        AlertDialog(
-            onDismissRequest = { clearing = false },
-            title = { Text(stringResource(Res.string.history_clear_ask)) },
-            confirmButton = { TextButton(onClick = { clearing = false; vm.clear() }, colors = destructiveTextColors()) { Text(stringResource(Res.string.history_clear)) } },
-            dismissButton = { TextButton(onClick = { clearing = false }, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.cancel)) } },
-        )
+        ConfirmDialog(stringResource(Res.string.history_clear_ask), null, stringResource(Res.string.history_clear), destructive = true, onDismiss = { clearing = false }) {
+            clearing = false
+            vm.clear()
+        }
     }
 }
 
@@ -174,6 +173,6 @@ private fun EntryRow(entry: HistoryEntry, onOpen: () -> Unit, onRemove: () -> Un
             }
         },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
-        modifier = Modifier.clickable(onClick = onOpen),
+        modifier = Modifier.clickable(role = Role.Button, onClick = onOpen),
     )
 }

@@ -12,6 +12,7 @@
     <string name="settings">설정</string>
     <string name="saved">저장됨</string>
     <string name="pinned_post">고정 게시물</string>
+    <string name="pinned_post_problem">고정 게시물: %1$s</string>
     <string name="handle_hint">핸들 또는 DID (@ 없이)</string>
     <string name="invalid_handle">Bluesky 핸들이 아닙니다</string>
     <string name="cancel">취소</string>
@@ -81,7 +82,7 @@
     <string name="sort_recent">최신</string>
     <string name="sort_oldest">오래된 순</string>
     <string name="sort_most_liked">좋아요 많은 순</string>
-    <string name="profile_posts">트윗</string>
+    <string name="profile_posts">게시물</string>
     <string name="profile_replies">답글</string>
     <string name="profile_media">미디어</string>
     <string name="profile_likes">좋아요</string>
@@ -119,9 +120,14 @@
     <string name="import_starter_intro">공개 스타터 팩 URL을 붙여넣으세요. 그 목록이 기기의 팔로우가 됩니다. Bluesky에는 아무것도 쓰지 않습니다.</string>
     <string name="invalid_starter">Bluesky 스타터 팩 URL이 아닙니다</string>
     <string name="import_action">가져오기</string>
-    <string name="imported_so_far">지금까지 %1$s명의 사용자 가져옴</string>
-    <string name="import_finished">%1$s명의 사용자로 완료</string>
+    <plurals name="imported_so_far">
+        <item quantity="other">지금까지 %1$d명의 사용자 가져옴</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="other">%1$d명의 사용자로 완료</item>
+    </plurals>
     <string name="unable_to_import">가져올 수 없습니다</string>
+    <string name="unable_to_import_reason">가져올 수 없습니다: %1$s</string>
     <string name="settings_intro">설정 없이도 읽을 수 있습니다 — 공개 AppView가 이미 채워져 있습니다. 직접 운영할 때만 바꾸세요. Bluesky 로그인은 필요 없습니다.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">예: https://public.api.bsky.app</string>

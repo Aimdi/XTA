@@ -25,7 +25,9 @@
     <string name="translation_examples_note">번역하는 텍스트는 선택한 서버로 전송됩니다. LibreTranslate를 직접 컴퓨터나 서버에서 실행할 수도 있습니다.</string>
     <string name="translation_test">테스트</string>
     <string name="translation_testing">테스트 중…</string>
-    <string name="translation_test_ok">서버가 응답합니다: %1$d개 언어</string>
+    <plurals name="translation_test_ok">
+        <item quantity="other">서버가 응답합니다: %1$d개 언어</item>
+    </plurals>
     <string name="translation_unreachable">서버가 응답하지 않았습니다. 주소와 연결을 확인하세요.</string>
     <string name="translation_refused">서버가 거부했습니다. API 키가 필요하거나 키가 잘못되었을 수 있습니다.</string>
     <string name="translation_rate_limited">지금은 번역 요청이 너무 많습니다. 나중에 다시 시도하세요.</string>

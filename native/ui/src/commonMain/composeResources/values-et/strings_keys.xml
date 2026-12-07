@@ -23,10 +23,11 @@
     <string name="keys_text_size">Suurem, väiksem või tavaline tekst</string>
     <string name="keys_interface_size">Suurem, väiksem või tavaline liides</string>
     <string name="keys_full_screen">Täisekraan</string>
-    <string name="keys_video">Täisekraanvideo: esita või peata, hüppa 10 sekundit</string>
-    <string name="keys_video_more">Täisekraanvideo: vaigista, alusta algusest, välju</string>
-    <string name="keys_video_speed">Täisekraanvideo: aeglasemalt või kiiremini</string>
-    <string name="keys_video_jump">Täisekraanvideo: hüppa 0–90 protsendile või lõppu</string>
+    <string name="keys_video">Video: esita või peata, hüppa 10 sekundit</string>
+    <string name="keys_video_more">Video: vaigista, ava täisekraanil või välju sealt</string>
+    <string name="keys_video_speed">Video: aeglasemalt või kiiremini</string>
+    <string name="keys_video_jump">Video: hüppa 0–90 protsendile</string>
+    <string name="keys_video_full_screen">Täisekraanvideo: hüppa 10 sekundit, alusta algusest, mine lõppu</string>
     <string name="keys_photo_zoom">Suumi fotot sisse, välja või näita tervikuna</string>
     <string name="keys_photo_move">Liigu suurendatud fotol</string>
     <string name="keys_quit">Sulge XTA</string>
@@ -59,9 +60,13 @@
     <string name="keys_post_window">Ava see postitus uues aknas</string>
     <string name="keys_post_media">Ava selle postituse esimene pilt või video</string>
     <string name="keys_post_translate">Tõlgi see postitus või näita algset</string>
+    <string name="keys_feed_steps">Voost avatud postitusel: voo eelmine või järgmine postitus</string>
     <string name="keys_quick_switch">Mine kuvale, ajajoonele, rühma või seadistusse</string>
     <string name="keys_reopen_window">Ava uuesti viimati suletud aken</string>
     <string name="keys_command_palette">Ava käsupalett</string>
+    <string name="keys_viewer_pages">Eelmine, järgmine, esimene või viimane pilt või video</string>
+    <string name="keys_viewer_menu">Ava näidatava pildi või video menüü</string>
+    <string name="keys_note_save">Salvesta kirjutatav märkus</string>
     <string name="palette_hint">Liigu lehele, @kontole või &gt; käsule</string>
     <string name="palette_mode_all">Kõik</string>
     <string name="palette_mode_commands">Käsud</string>
@@ -74,9 +79,15 @@
     <string name="palette_action_clear_image_cache">Tühjenda pildivahemälu</string>
     <string name="palette_state_on">Sees</string>
     <string name="palette_state_off">Väljas</string>
-    <string name="palette_accounts_resting">%1$d ootel</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d ootel</item>
+        <item quantity="other">%1$d ootel</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Kõik korras</string>
-    <string name="palette_accounts_retried">Proovitakse uuesti %1$d X-kontot</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Proovitakse uuesti %1$d X-konto</item>
+        <item quantity="other">Proovitakse uuesti %1$d X-kontot</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Pildivahemälu tühjendatud</string>
     <string name="palette_theme_set">Teema: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

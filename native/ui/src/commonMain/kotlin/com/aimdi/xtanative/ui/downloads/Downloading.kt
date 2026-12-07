@@ -15,7 +15,6 @@ import com.aimdi.xtanative.ui.media.MediaSaver
 import com.aimdi.xtanative.ui.plugins.MediaItem
 import com.aimdi.xtanative.ui.saved.KeepNotice
 import com.aimdi.xtanative.ui.saved.KeepNotices
-import java.io.File
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -102,7 +101,7 @@ object Downloading {
             subfolder = subfolder?.let(::safeDownloadFolder),
             createdAt = System.currentTimeMillis(),
         )
-        val staged = withContext(Dispatchers.IO) { File.createTempFile("xta-made-", ".part").apply { writeBytes(bytes) } }
+        val staged = withContext(Dispatchers.IO) { MadeFiles.stage(graph.madeStaging, bytes) }
         try {
             val saved = graph.platformFiles.save(entry, staged, DownloadCancellation()) ?: return null
             val done = entry.copy(status = DownloadStatus.COMPLETED, savedUri = saved)

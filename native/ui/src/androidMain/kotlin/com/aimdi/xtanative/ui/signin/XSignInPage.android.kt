@@ -18,6 +18,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,6 +27,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.viewinterop.AndroidView
 import com.aimdi.xtanative.core.x.XAccount
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -57,6 +59,10 @@ internal actual fun XSignInPage(onBack: () -> Unit, onSignedIn: (XAccount) -> Un
     val signedIn by rememberUpdatedState(onSignedIn)
     // X can report reaching its home page twice in a row: the account is made once.
     val reading = remember { AtomicBoolean(false) }
+    val activity = LocalContext.current.activity()
+    val popups = remember(activity) { PopupWindows(activity) }
+    // A popup still open as the page leaves goes with it, rather than leaking its window.
+    DisposableEffect(popups) { onDispose { popups.dismissAll() } }
     SettingsPage("", onBack) { padding ->
         AndroidView(
             factory = { context ->
@@ -67,7 +73,7 @@ internal actual fun XSignInPage(onBack: () -> Unit, onSignedIn: (XAccount) -> Un
                     settings.setSupportMultipleWindows(true)
                     settings.userAgentString = XSignIn.USER_AGENT
                     webViewClient = HomeWatcher { view -> if (reading.compareAndSet(false, true)) read(view, scope, reading) { signedIn(it) } }
-                    webChromeClient = PopupWindows(context.activity())
+                    webChromeClient = popups
                     loadUrl(XSignIn.LOGIN_PAGE)
                 }
             },
@@ -154,19 +160,28 @@ private suspend fun evaluated(view: WebView, script: String): String? = suspendC
  * when the page closes it or the reader backs out of it.
  */
 private class PopupWindows(private val activity: Activity?) : WebChromeClient() {
+    private val open = mutableSetOf<Dialog>()
+
+    /** Closes every popup still open. */
+    fun dismissAll() = open.toList().forEach(Dialog::dismiss)
+
     override fun onCreateWindow(view: WebView, isDialog: Boolean, isUserGesture: Boolean, resultMsg: Message): Boolean {
         val owner = activity ?: return false
         val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
         val popup = popupFor(owner, view)
         val dialog = Dialog(owner, android.R.style.Theme_DeviceDefault_Light_NoActionBar).apply {
             setContentView(popup)
-            setOnDismissListener { popup.destroy() }
+            setOnDismissListener {
+                open -= this
+                popup.destroy()
+            }
         }
         popup.webChromeClient = object : WebChromeClient() {
             override fun onCloseWindow(window: WebView) = dialog.dismiss()
         }
         transport.webView = popup
         resultMsg.sendToTarget()
+        open += dialog
         dialog.show()
         return true
     }

@@ -36,6 +36,8 @@
     <string name="plugin_description">Se offentlige Instagram-profiler privat — følgerne blir på denne enheten</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Offentlige innlegg fra denne kontoen er ikke tilgjengelige uten Instagram-innlogging.</string>
+    <string name="verified_account">Verifisert konto</string>
+    <string name="private_profile">Privat profil</string>
     <string name="recent_searches">Nylige søk</string>
     <string name="retry">Prøv på nytt</string>
     <string name="search">Søk</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Økt</string>
     <string name="session_cleared">Instagram-informasjonskapsler tømt</string>
     <string name="settings">Innstillinger</string>
-    <string name="share_link">Del tweet-lenke</string>
+    <string name="share_link">Del lenke til innlegget</string>
     <string name="show">Vis</string>
     <string name="stat_followers">Følgere</string>
     <string name="stat_following">Følger</string>
@@ -69,4 +71,5 @@
         <item quantity="one">1 konto kunne ikke leses</item>
         <item quantity="other">%1$d kontoer kunne ikke leses</item>
     </plurals>
+    <string name="image_view">Vis i fullskjerm</string>
 </resources>

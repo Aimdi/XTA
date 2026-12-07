@@ -8,7 +8,6 @@
     <string name="add_to_group">Přidat do skupiny</string>
     <string name="all">Vše</string>
     <string name="cancel">Zrušit</string>
-    <string name="close">Zavřít</string>
     <string name="data_exported_to">Data exportována do %1$s</string>
     <string name="empty">Sledujte kanál, abyste tu viděli jeho příspěvky</string>
     <string name="empty_filter">Těmto filtrům neodpovídá žádný obsah</string>
@@ -27,7 +26,12 @@
     <string name="opml_import_description_desktop">Začne sledovat každý kanál ze souboru; ty, které už sledujete, zůstanou beze změny. Soubor OPML můžete také přetáhnout na tuto obrazovku.</string>
     <string name="opml_importing">Import: %1$d z %2$d</string>
     <string name="opml_result">Přidáno: %1$d · Už sledováno: %2$d · Selhalo: %3$d</string>
-    <string name="partial_error">Počet zdrojů, které se nepodařilo načíst: %1$d</string>
+    <plurals name="partial_error">
+        <item quantity="one">Nepodařilo se načíst %1$d zdroj</item>
+        <item quantity="few">Nepodařilo se načíst %1$d zdroje</item>
+        <item quantity="many">Nepodařilo se načíst %1$d zdrojů</item>
+        <item quantity="other">Nepodařilo se načíst %1$d zdrojů</item>
+    </plurals>
     <string name="plugin_description">Sledujte veřejné kanály RSS a Atom. Nepřečtené zůstane v tomto zařízení.</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">Zatím není co číst</string>
@@ -44,4 +48,6 @@
     <string name="in_home_feed_description">Zobrazovat nové položky ze sledovaných kanálů v časové ose Sleduji.</string>
     <string name="add_not_a_url">Toto není webová adresa.</string>
     <string name="add_no_feed">Nebyl nalezen žádný kanál RSS ani Atom, na stránce ani na obvyklých adresách.</string>
+    <string name="unfollowed">Kanál už nesledujete</string>
+    <string name="undo">Zpět</string>
 </resources>

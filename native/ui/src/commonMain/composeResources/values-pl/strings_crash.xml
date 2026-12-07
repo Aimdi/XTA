@@ -18,6 +18,6 @@
     <string name="crash_reports_token">Token dostępu GitHub</string>
     <string name="crash_reports_token_description">Fine-grained lub klasyczny PAT z prawem tworzenia issue. Przechowywany tylko na tym urządzeniu i wykluczony z kopii zapasowych.</string>
     <string name="crash_reports_token_hint">ghp_… lub github_pat_…</string>
-    <string name="crash_something_broke">Coś się popsuło we Quackerze.</string>
+    <string name="crash_something_broke">Coś się popsuło w XTA.</string>
     <string name="crash_start_failed">Nie można uruchomić migracji bazy danych</string>
 </resources>

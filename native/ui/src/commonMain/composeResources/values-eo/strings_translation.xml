@@ -25,7 +25,10 @@
     <string name="translation_examples_note">Kion vi tradukas, tio estas sendata al la servilo, kiun vi elektas. Vi ankaŭ povas ruli LibreTranslate en via propra komputilo aŭ servilo.</string>
     <string name="translation_test">Provi</string>
     <string name="translation_testing">Provante…</string>
-    <string name="translation_test_ok">La servilo respondas: %1$d lingvoj</string>
+    <plurals name="translation_test_ok">
+        <item quantity="one">La servilo respondas: %1$d lingvo</item>
+        <item quantity="other">La servilo respondas: %1$d lingvoj</item>
+    </plurals>
     <string name="translation_unreachable">La servilo ne respondis. Kontrolu la adreson kaj vian konekton.</string>
     <string name="translation_refused">La servilo rifuzis. Eble ĝi bezonas API-ŝlosilon, aŭ la ŝlosilo estas malĝusta.</string>
     <string name="translation_rate_limited">Tro da tradukoj nun. Reprovu poste.</string>

@@ -110,6 +110,28 @@ class SubstackArticleTest {
     }
 
     @Test
+    fun aBodyNestedThousandsDeepReadsAsAFlatOne() {
+        val article = SubstackArticle.parse("<x-a>".repeat(100_000) + """<b>A claim</b><a class="footnote-anchor" href="#fn1">1</a> stands""")
+        assertEquals("A claim stands", article.plainText)
+        assertEquals(listOf("A claim1 stands"), article.passages.map { it.text })
+        assertEquals(
+            listOf(SubstackRun("A claim", bold = true), SubstackRun("1", href = "#fn1", footnote = 1), SubstackRun(" stands")),
+            (article.blocks.single() as SubstackTextBlock).runs,
+        )
+    }
+
+    @Test
+    fun listsAndSectionsNestedThousandsDeepReadAsTheirText() {
+        val blocks = SubstackBlocks.ofBody("<ul><li>item".repeat(100_000)).map { it as SubstackTextBlock }
+        val items = blocks.dropLast(1)
+        assertTrue(items.isNotEmpty() && items.all { it.kind == SubstackTextBlock.Kind.LIST_ITEM && it.text == "item" })
+        assertEquals(items.indices.toList(), items.map { it.level })
+        assertEquals(SubstackTextBlock.Kind.PARAGRAPH, blocks.last().kind)
+        assertEquals("item".repeat(100_000), blocks.joinToString("") { it.text })
+        assertEquals(listOf("Deep"), SubstackBlocks.ofBody("<div>".repeat(100_000) + "<p>Deep</p>").map { (it as SubstackTextBlock).text })
+    }
+
+    @Test
     fun aPassageFoldedIntoNoBlockOfItsOwnLeadsToTheOneBeforeIt() {
         val blocks = listOf(
             SubstackTextBlock(SubstackTextBlock.Kind.PARAGRAPH, listOf(SubstackRun("A")), anchors = listOf("xta-passage-0")),

@@ -18,6 +18,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.ButtonDefaults
@@ -36,6 +37,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -45,6 +48,7 @@ import com.aimdi.xtanative.networks.mastodon.MastodonProfileTab
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.plugins.MessageText
+import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.RetryMessage
@@ -90,7 +94,7 @@ internal fun MastodonProfileScreen(app: MastodonApp, acct: String) {
                 PluginReadingColumn(PaddingValues(bottom = padding.calculateBottomPadding() + 32.dp), list) { column -> LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = column) {
                     if (profile == null) {
                         val error = state.profileError
-                        item(key = "opening") { if (error != null) RetryMessage(pluginString(problemText(error)), reader::refresh) else LoadingRow() }
+                        item(key = "opening") { if (error != null) RetryMessage(pluginString(problemText(error)), reader::refresh) else PluginFeedSkeleton() }
                         return@LazyColumn
                     }
                     item(key = "card") {
@@ -111,7 +115,7 @@ private fun ProfileTabs(selected: MastodonProfileTab, onSelect: (MastodonProfile
     val labels = listOf(Strings.profile_posts, Strings.profile_replies, Strings.profile_media).map { pluginString(it) }
     val colors = MaterialTheme.colorScheme
     Row(
-        Modifier.fillMaxWidth().background(colors.background).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().background(colors.background).horizontalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 8.dp).selectableGroup(),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         MastodonProfileTab.entries.forEachIndexed { index, tab ->
@@ -122,7 +126,7 @@ private fun ProfileTabs(selected: MastodonProfileTab, onSelect: (MastodonProfile
                     containerColor = Color.Transparent,
                     contentColor = if (open) colors.primary else colors.onSurfaceVariant,
                 ),
-                modifier = Modifier.heightIn(min = 48.dp).widthIn(min = 64.dp).semantics { this.selected = open },
+                modifier = Modifier.heightIn(min = 48.dp).widthIn(min = 64.dp).semantics { this.selected = open; role = Role.Tab },
             ) { Text(labels[index], fontWeight = if (open) FontWeight.Bold else FontWeight.Normal, maxLines = 1) }
         }
     }
@@ -142,6 +146,8 @@ private fun LazyListScope.profileRows(app: MastodonApp, state: MastodonProfileRe
     val error = state.error
     item(key = "footer:" + tab.name) {
         when {
+            // A tab's first page fills in where its posts will be; the next ones come under them.
+            (state.loading || current.loading) && current.posts.isEmpty() && tab != MastodonProfileTab.MEDIA -> PluginFeedSkeleton(count = 3)
             state.loading || current.loading -> LoadingRow()
             error != null -> RetryRow(pluginString(problemText(error)), reader::retry)
             current.posts.isEmpty() && current.loaded -> MessageText(pluginString(Strings.no_posts))

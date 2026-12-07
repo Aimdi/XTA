@@ -1,7 +1,6 @@
 package com.aimdi.xtanative.ui.saved
 
 import com.aimdi.xtanative.core.x.model.XPost
-import com.aimdi.xtanative.store.saved.ArchiveFilter
 import com.aimdi.xtanative.store.saved.SavedFolder
 import com.aimdi.xtanative.store.saved.SavedLibrary
 import com.aimdi.xtanative.store.saved.SavedTabs
@@ -61,6 +60,3 @@ data class Keepable(val id: String, val authorId: String?, val content: JsonElem
         fun of(post: XPost): Keepable = post.shown.let { Keepable(it.id, it.author.id.ifEmpty { null }, XtaTweetJson.encode(it)) }
     }
 }
-
-/** What a profile's Saved tab says when it has nothing: no likes yet, or no saves yet. */
-fun profileSavedEmptyIsLikes(filter: ArchiveFilter): Boolean = filter == ArchiveFilter.LIKES

@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Añadir cronología</string>
     <string name="home_unread">No leído</string>
     <string name="home_refresh">Actualizar</string>
-    <string name="home_open_group">Abrir grupo</string>
     <string name="home_more_options">Más opciones</string>
         <string name="home_pin_to_bar_hint">Los elementos fijados aparecen junto a las secciones siempre que haya espacio en la barra. Todo sigue también en este menú.</string>
     <string name="home_keep_controls_visible">Mantener los controles visibles</string>
@@ -49,7 +48,7 @@
 
     <string name="home_feed_accounts">Cuentas del inicio</string>
     <string name="home_filter_accounts">Cuentas</string>
-    <string name="home_filter_accounts_explained">Desactiva las cuentas de reserva que solo guardas por los límites de tasa. Para ti fusiona las cronologías de las cuentas activas; Siguiendo sigue usando tus suscripciones locales, pero omite las cuentas desactivadas al cargar. Comentarios y perfiles aún pueden usar cualquier cuenta si hace falta.</string>
+    <string name="home_filter_accounts_explained">Desactiva las cuentas que no quieras ver en Para ti o Siguiendo. Las cuentas desactivadas siguen ocultas en tus feeds, pero aportan todas sus solicitudes y toda su cuota de límite de tasa.</string>
     <string name="home_filter_groups_explained">Desactiva un grupo para ocultar a sus miembros en Siguiendo. La pestaña del grupo se queda. Sus publicaciones también se quitan de Para ti.</string>
     <string name="home_filter_only_hint">Mantén pulsado uno para dejar solo ese activado.</string>
     <string name="home_filter_only_hint_desktop">Haz clic derecho en uno para dejar solo ese activado.</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Aplicar</string>
 
     <string name="home_for_you_empty">No se pueden cargar los posts del feed</string>
-    <string name="home_for_you_no_account">Importa la copia de seguridad de XTA con sus cuentas para cargar Para ti.</string>
-    <string name="home_import">Importar una copia de seguridad de XTA</string>
 
     <string name="home_home">Inicio</string>
     <string name="home_networks">Redes</string>
@@ -73,6 +70,7 @@
     <string name="home_alt_microblogging_group_detail">Mostrar Mastodon, Bluesky y Threads en una sola sección de Inicio. Desactiva esta opción para separarlos. Tus datos y ajustes se conservan.</string>
     <string name="home_posts">Publicaciones</string>
     <string name="home_media">Multimedia</string>
+    <string name="home_wall_at_start">Abrir Multimedia al iniciar XTA</string>
     <string name="home_missing_page">Página faltante</string>
     <string name="home_two_pages_required">Necesitas tener al menos 2 páginas en la pantalla de inicio.</string>
     <string name="home_choose_pages">Elegir páginas</string>
@@ -83,13 +81,15 @@
     <string name="home_switcher_recent">Usados recientemente</string>
     <string name="home_manage_plugins">Gestionar plugins</string>
     <string name="home_xta_settings">Ajustes de XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Ordenar y filtrar</string>
     <string name="home_sort_filter_on">Ordenar y filtrar, cambiado</string>
     <string name="home_sort_reset">Restablecer</string>
-    <string name="home_plugin_settings">Ajustes de %1$s</string>
     <string name="home_switch_account">Cambiar de cuenta</string>
-    <string name="home_unread_count">Sin leer: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Sin leer: %1$d</item>
+        <item quantity="many">Sin leer: %1$d</item>
+        <item quantity="other">Sin leer: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Marcar todo como leído</string>
     <string name="home_deck_width_same">Igual que las demás columnas</string>
     <string name="home_deck_show_unread">Mostrar el número de no leídos</string>
@@ -108,6 +108,10 @@
     <string name="home_deck_scroll_top_all">Subir todas al inicio</string>
     <string name="home_deck_auto_refresh">Actualización automática</string>
     <string name="home_deck_auto_refresh_off">Desactivada</string>
-    <string name="home_deck_auto_refresh_minutes">Cada %1$d min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Cada %1$d min</item>
+        <item quantity="many">Cada %1$d min</item>
+        <item quantity="other">Cada %1$d min</item>
+    </plurals>
     <string name="home_deck_clear_all">Borrar todas las columnas</string>
 </resources>

@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -41,7 +43,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -73,18 +74,23 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.core.x.model.XThread
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.data.Problem
-import com.aimdi.xtanative.data.plugins.Destination
+import com.aimdi.xtanative.data.plugins.AppPlugins
+import com.aimdi.xtanative.data.plugins.PluginMembers
 import com.aimdi.xtanative.store.follows.Judgement
 import com.aimdi.xtanative.store.settings.SubscriptionPrefs
 import com.aimdi.xtanative.ui.common.Avatar
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
+import com.aimdi.xtanative.ui.common.MirroredIcons
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.problemText
 import com.aimdi.xtanative.ui.feed.PluginPostRow
 import com.aimdi.xtanative.ui.feed.SourcedPost
+import com.aimdi.xtanative.ui.feed.brandMarkColor
 import com.aimdi.xtanative.ui.feed.rememberRunningPlugins
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
@@ -93,10 +99,10 @@ import com.aimdi.xtanative.ui.generated.resources.group_discovery_suggested_for
 import com.aimdi.xtanative.ui.generated.resources.groups_add_member_failed
 import com.aimdi.xtanative.ui.generated.resources.groups_ai_fallback
 import com.aimdi.xtanative.ui.generated.resources.groups_discover
+import com.aimdi.xtanative.ui.generated.resources.groups_discover_title
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_add_to_group
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_added
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_ai
-import com.aimdi.xtanative.ui.generated.resources.groups_discovery_and_more
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_coverage
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_description
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_empty
@@ -106,6 +112,7 @@ import com.aimdi.xtanative.ui.generated.resources.groups_discovery_hide
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_less_like
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_mentioned_by
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_more_like
+import com.aimdi.xtanative.ui.generated.resources.groups_discovery_names_and_more
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_open_post
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_other_groups
 import com.aimdi.xtanative.ui.generated.resources.groups_discovery_partial
@@ -177,7 +184,7 @@ fun GroupDiscoveryScreen(groupId: String, actions: PostActions, onBack: () -> Un
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { TipText(stringResource(Res.string.groups_discover) + " · " + name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                title = { TipText(stringResource(Res.string.groups_discover_title, name), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { IconTip(stringResource(Res.string.back)) { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } } },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
@@ -211,16 +218,21 @@ internal fun DiscoveryPane(groupId: String, groupName: String, actions: PostActi
     val aiChip = showAiChip && rememberAiReady()
     val header = remember(vm, aiChip) { DiscoveryHeaderActions(vm, aiChip, onInfo = { info = true }) }
     val rows = remember(vm, actions, groupName) { RowActions(vm, actions, groupName, onOtherGroups = { picking = it }) }
+    val list = rememberLazyListState()
+    val empty = state.candidates.isEmpty() && !state.scanning
     Box(Modifier.fillMaxSize()) {
         PullToRefreshBox(isRefreshing = false, onRefresh = vm::load, modifier = Modifier.fillMaxSize()) {
-            when {
-                state.loading -> DiscoverySkeleton()
-                state.candidates.isEmpty() && !state.scanning -> DiscoveryEmpty(state, header)
-                else -> LazyColumn(Modifier.fillMaxSize()) {
-                    item(key = "header") { DiscoveryHeader(state, header, scanMore = true) }
-                    items(state.candidates, key = { it.key }) { candidate ->
-                        val open = candidate.key in expanded
-                        CandidateRow(candidate, state, open, rows) { expanded = if (open) expanded - candidate.key else expanded + candidate.key }
+            // In the reading column, as the group's posts and its bar's chips are.
+            WithReadingColumn(PaddingValues(), list.takeIf { !state.loading && !empty }) { column ->
+                when {
+                    state.loading -> DiscoverySkeleton(column)
+                    empty -> DiscoveryEmpty(state, header, column)
+                    else -> LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = column) {
+                        item(key = "header") { DiscoveryHeader(state, header, scanMore = true) }
+                        items(state.candidates, key = { it.key }) { candidate ->
+                            val open = candidate.key in expanded
+                            CandidateRow(candidate, state, open, rows) { expanded = if (open) expanded - candidate.key else expanded + candidate.key }
+                        }
                     }
                 }
             }
@@ -256,9 +268,9 @@ private fun NoticesOf(vm: DiscoveryViewModel, snackbars: SnackbarHostState) {
 
 /** Nothing to suggest: why, and "Scan more"; nothing read at all is a failure to report. */
 @Composable
-private fun DiscoveryEmpty(state: DiscoveryUi, header: DiscoveryHeaderActions) {
+private fun DiscoveryEmpty(state: DiscoveryUi, header: DiscoveryHeaderActions, column: PaddingValues) {
     val nothingRead = state.failures.isNotEmpty() && state.coverage.read == 0
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(column)) {
         DiscoveryHeader(state, header, scanMore = false)
         Column(Modifier.fillMaxWidth().padding(32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             Icon(DiscoveryIcons.ExploreOutlined, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(36.dp))
@@ -356,7 +368,7 @@ private fun HeaderMenu(state: DiscoveryUi, header: DiscoveryHeaderActions) {
         IconTip(stringResource(Res.string.groups_menu)) { IconButton(onClick = { open = true }) { Icon(Icons.Filled.MoreVert, stringResource(Res.string.groups_menu)) } }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             MenuRow(GroupIcons.InfoOutline, stringResource(Res.string.groups_more_info)) { pick(header.onInfo) }
-            if (state.canUndo) MenuRow(GroupIcons.Undo, stringResource(Res.string.groups_undo)) { pick(header.vm::undo) }
+            if (state.canUndo) MenuRow(MirroredIcons.Undo, stringResource(Res.string.groups_undo)) { pick(header.vm::undo) }
             MenuRow(DiscoveryIcons.RestartAlt, stringResource(Res.string.groups_discovery_reset), enabled = state.hasFeedback) { pick(header.vm::reset) }
         }
     }
@@ -407,7 +419,7 @@ private fun CandidateRow(candidate: Candidate, state: DiscoveryUi, open: Boolean
     val added = candidate.key in state.added
     Column(Modifier.fillMaxWidth()) {
         Row(
-            Modifier.fillMaxWidth().clickable(onClick = if (open) onToggle else openProfile).padding(start = 16.dp, top = 8.dp, end = 4.dp),
+            Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = if (open) onToggle else openProfile).padding(start = 16.dp, top = 8.dp, end = 4.dp),
             verticalAlignment = Alignment.Top,
         ) {
             Avatar(candidate.avatarUrl, 40.dp)
@@ -434,16 +446,19 @@ private fun CandidateRow(candidate: Candidate, state: DiscoveryUi, open: Boolean
 /** Text under the name lines up with the name, past the avatar. */
 private val TEXT_INSET = 68.dp
 
-/** Where a candidate's profile opens: X's screen, else its plugin's; where a plugin named none, the post that shows it, as the app opens links. */
+/**
+ * Where a candidate's profile opens: X's screen, else its plugin's, the one it
+ * named or the one its plugin has for the account ([AppPlugins.openMember]);
+ * where neither is, the post that shows it, as the app opens links.
+ */
 @Composable
 private fun rememberOpenProfile(candidate: Candidate, rows: RowActions): () -> Unit {
     val plugins = LocalPlugins.current
     return remember(candidate.key, rows) {
         {
-            val route = rows.vm.routeOf(candidate)
             when {
                 candidate.source == Discovery.X -> rows.posts.openProfile(candidate.handle)
-                route != null -> plugins.navigator.go(Destination.PluginRoute(candidate.source, route))
+                plugins.openMember(PluginMembers.memberId(candidate.source, candidate.id), route = rows.vm.routeOf(candidate)) -> Unit
                 else -> candidate.postUrl.takeIf { it.isNotEmpty() }?.let(rows.posts.openLink)
             }
         }
@@ -488,7 +503,7 @@ private fun SourceMark(source: String, plugins: Map<String, XtaPlugin>, size: Dp
     val plugin = plugins[source]
     when {
         source == Discovery.X -> Icon(ReaderIcons.XMark, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(size))
-        plugin != null -> Icon(plugin.icon, contentDescription = null, tint = plugin.brandColor, modifier = Modifier.size(size))
+        plugin != null -> Icon(plugin.icon, contentDescription = null, tint = brandMarkColor(plugin.brandColor), modifier = Modifier.size(size))
         else -> Spacer(Modifier.size(size))
     }
 }
@@ -515,9 +530,10 @@ private fun AddButton(groupName: String, added: Boolean, adding: Boolean, onAdd:
 private fun reasonText(candidate: Candidate, plugins: Map<String, XtaPlugin>): String? {
     val reason = remember(candidate) { DiscoveryReason.of(candidate) } ?: return null
     if (reason.signal == DiscoverySignal.FOLLOWED) return pluralStringResource(Res.plurals.groups_discovery_followed_by, reason.count, reason.count)
-    val names = reason.names.joinToString(", ")
+    val shown = reason.names.joinToString(", ")
+    val names = if (reason.more > 0) pluralStringResource(Res.plurals.groups_discovery_names_and_more, reason.more, reason.more, shown) else shown
     val language = currentLanguage()
-    val text = when (reason.signal) {
+    return when (reason.signal) {
         DiscoverySignal.REPOSTED -> stringResource(Res.string.groups_discovery_reposted_by, names)
         DiscoverySignal.QUOTED -> stringResource(Res.string.groups_discovery_quoted_by, names)
         DiscoverySignal.REPLIED -> stringResource(Res.string.groups_discovery_replied_by, names)
@@ -530,7 +546,6 @@ private fun reasonText(candidate: Candidate, plugins: Map<String, XtaPlugin>): S
         DiscoverySignal.RELATED -> stringResource(Res.string.groups_discovery_related_to, names)
         DiscoverySignal.FOLLOWED -> ""
     }
-    return if (reason.more > 0) text + " " + pluralStringResource(Res.plurals.groups_discovery_and_more, reason.more, reason.more) else text
 }
 
 /** Two lines of what shows the account; a tap shows the post itself. */
@@ -585,7 +600,7 @@ private fun RowMenu(candidate: Candidate, rows: RowActions, openProfile: () -> U
             MenuRow(GroupIcons.FolderOutlined, stringResource(Res.string.groups_discovery_other_groups)) { pick { rows.onOtherGroups(candidate) } }
             MenuRow(Icons.Outlined.Person, stringResource(Res.string.groups_open_profile)) { pick(openProfile) }
             if (candidate.hasPost) {
-                MenuRow(GroupIcons.OpenInNew, stringResource(Res.string.groups_discovery_open_post)) { pick { rows.posts.openLink(candidate.postUrl) } }
+                MenuRow(MirroredIcons.OpenInNew, stringResource(Res.string.groups_discovery_open_post)) { pick { rows.posts.openLink(candidate.postUrl) } }
             }
         }
     }
@@ -593,13 +608,13 @@ private fun RowMenu(candidate: Candidate, rows: RowActions, openProfile: () -> U
 
 /** Account-shaped placeholders for the first load (XTA's _DiscoverySkeleton): avatar, name, reason, snippet. */
 @Composable
-private fun DiscoverySkeleton() {
+private fun DiscoverySkeleton(column: PaddingValues) {
     val reduced = LocalReducedMotion.current
     val pulse = rememberInfiniteTransition(label = "discovery-skeleton")
     val animated by pulse.animateFloat(0.5f, 1f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "bone")
     val alpha = if (reduced) 0.75f else animated
     val bone = MaterialTheme.colorScheme.surfaceVariant
-    Column(Modifier.fillMaxSize().alpha(alpha)) {
+    Column(Modifier.fillMaxSize().padding(column).alpha(alpha)) {
         repeat(6) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
                 Box(Modifier.size(40.dp).background(bone, CircleShape))

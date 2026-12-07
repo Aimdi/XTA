@@ -57,7 +57,7 @@ import com.aimdi.xtanative.ui.generated.resources.downloads_failed
 import com.aimdi.xtanative.ui.generated.resources.downloads_open_failed
 import com.aimdi.xtanative.ui.generated.resources.downloads_open_file
 import com.aimdi.xtanative.ui.generated.resources.home_deck_added
-import com.aimdi.xtanative.ui.generated.resources.plugin_installed
+import com.aimdi.xtanative.ui.generated.resources.plugin_installed_named
 import com.aimdi.xtanative.ui.generated.resources.plugin_open
 import com.aimdi.xtanative.ui.generated.resources.plugin_pin
 import com.aimdi.xtanative.ui.generated.resources.settings_show_as_tab
@@ -315,7 +315,7 @@ fun noticeText(notice: KeepNotice): String = when (notice) {
     is KeepNotice.Progress -> notice.text
     KeepNotice.Cancelled -> stringResource(Res.string.downloads_cancelled)
     is KeepNotice.AddedToDeck -> stringResource(Res.string.home_deck_added)
-    is KeepNotice.PluginInstalled -> notice.name + " · " + stringResource(Res.string.plugin_installed)
+    is KeepNotice.PluginInstalled -> stringResource(Res.string.plugin_installed_named, notice.name)
 }
 
 /** The line behind the lock: what the open tab keeps stays on this device. */

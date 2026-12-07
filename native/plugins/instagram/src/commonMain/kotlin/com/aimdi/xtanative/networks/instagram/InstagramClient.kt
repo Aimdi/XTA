@@ -80,7 +80,7 @@ class InstagramClient(
             .addQueryParameter("count", "$count")
             .maxId(cursor)
             .build()
-        return json(get(url, referer = "$WEB/"), url, InstagramParser::userFeed)
+        return json(get(url, referer = "$WEB/"), url, holding("items", InstagramParser::userFeed))
     }
 
     /**
@@ -146,7 +146,7 @@ class InstagramClient(
             .addQueryParameter("query", q)
             .addQueryParameter("context", "user")
             .build()
-        return json(get(url, referer = "$WEB/"), url, InstagramParser::topSearch)
+        return json(get(url, referer = "$WEB/"), url, holding("users", InstagramParser::topSearch))
     }
 
     /** Visits the homepage for the `csrftoken` and `mid` cookies a guest reads with, unless they are held already. */
@@ -235,15 +235,31 @@ class InstagramClient(
         else -> null
     }
 
-    /** [response]'s JSON through [parse], away from the caller's thread; `login_required` in its place is a refusal. */
+    /**
+     * [response]'s JSON through [parse], away from the caller's thread;
+     * `login_required` in its place is a refusal, and any other answer that
+     * says it failed (`"status": "fail"`) one that could not be used.
+     */
     private suspend fun <T> json(response: XResponse, url: HttpUrl, parse: (J) -> T): T = withContext(Dispatchers.Default) {
         val json = J.parse(response.body)
         when {
             json.raw !is JsonObject && json.raw !is JsonArray ->
                 throw refusal(UNREADABLE, "Instagram's answer to ${url.encodedPath} is not JSON")
             InstagramParser.loginRequired(json) -> throw refusal(LOGIN_REQUIRED, "Instagram wants a login for ${url.encodedPath}")
+            json["status"].string == "fail" ->
+                throw refusal(UNREADABLE, "Instagram failed ${url.encodedPath}: ${json["message"].string.orEmpty()}")
             else -> parse(json)
         }
+    }
+
+    /**
+     * [parse] for an answer that holds its list under [key], empty or not;
+     * one without it (reshaped, or an error with no `status`) could not be
+     * used, and is not a list with nothing in it.
+     */
+    private fun <T> holding(key: String, parse: (J) -> T): (J) -> T = { json ->
+        if (json[key].raw !is JsonArray) throw refusal(UNREADABLE, "Instagram's answer has no $key")
+        parse(json)
     }
 
     private fun remember(setCookie: String?) {

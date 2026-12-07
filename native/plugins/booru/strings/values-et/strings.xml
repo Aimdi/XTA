@@ -49,7 +49,7 @@
     <string name="error_forbidden">Sait keelas juurdepääsu — võib-olla tuleb sisse logida või läbida brauseris kontroll</string>
     <string name="error_needs_key">See sait vajab kasutajanime ja API-võtit — lisa need seadetes</string>
     <string name="error_network">Booru-saidiga ei õnnestunud ühendust saada</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Vali kõigepealt seadetes Booru server</string>
     <string name="error_not_found">Seda lehte saidilt ei leitud</string>
     <string name="error_rate_limited">Sait piirab päringute arvu — proovi hiljem uuesti</string>
     <string name="error_response">Sait vastas midagi ootamatut</string>
@@ -165,6 +165,7 @@
         <item quantity="one">%1$d postitus</item>
         <item quantity="other">%1$d postitust</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">näita sildi toiminguid</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Sordi silte</string>
@@ -176,7 +177,10 @@
     <string name="tags">Sildid</string>
     <string name="test_connection">Testi ühendust</string>
     <string name="test_failed">Booru test ebaõnnestus: %1$s</string>
-    <string name="test_ok">Sait vastas (näidis: %1$d)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Sait vastas (näidis: %1$d)</item>
+        <item quantity="other">Sait vastas (näidis: %1$d)</item>
+    </plurals>
     <string name="tile_details">Üksikasjad pisipiltide all</string>
     <string name="tile_details_description">Host, esimesed sildid ja skoor iga ruudustiku postituse all</string>
     <string name="tile_label">Postitus: %1$s</string>
@@ -189,7 +193,14 @@
     <string name="updated_on">Uuendatud %1$s</string>
     <string name="uploaded_by">Üles laadis %1$s</string>
     <string name="video">Video</string>
-    <string name="votes">%1$d poolt, %2$d vastu</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d poolt, %2$s</item>
+        <item quantity="other">%1$d poolt, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d vastu</item>
+        <item quantity="other">%1$d vastu</item>
+    </plurals>
     <string name="wiki">Viki</string>
     <string name="wiki_empty">Sellel sildil pole vikilehte</string>
     <string name="settings_title">Booru seaded</string>
@@ -198,4 +209,6 @@
     <string name="in_home_feed">Näita avalehe voos</string>
     <string name="in_home_feed_description">Lisab jälgitavate siltide postitused voogudesse „Jälgitavad“ ja „Sulle“</string>
     <string name="save_to_folder">Salvesta kausta…</string>
+    <string name="move_up">Liiguta üles</string>
+    <string name="move_down">Liiguta alla</string>
 </resources>

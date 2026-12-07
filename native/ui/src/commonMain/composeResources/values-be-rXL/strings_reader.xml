@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Upadabanni: %1$s</string>
     <string name="reader_link_replies">Adkazy: %1$s</string>
     <string name="reader_link_reposts">Reposty: %1$s</string>
-    <string name="reader_link_share_post">Padzialicca spasyłkaj na tvit</string>
+    <string name="reader_link_share_post">Padzialicca spasyłkaj na dopis</string>
     <string name="reader_link_unable">Niemahčyma adkryć spasyłku</string>
     <string name="reader_link_opened_outside">Hetaja staronka adkryłasia ŭ braŭzery.</string>
     <string name="reader_links_open_in">Adkryvać spasyłki ŭ</string>
@@ -61,7 +61,6 @@
     <string name="reader_speech_get_sherpa">Atrymać Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Vykarystoŭvać Sherpa</string>
     <string name="reader_speech_title">Čytać uhołas</string>
-    <string name="reader_speech_description">Hołas, ruchavik i chutkasć dla prasłuchoŭvannia artykułaŭ, u tym liku Sherpa TTS na pryladzie</string>
     <string name="reader_speech_engine">Ruchavik maŭliennia</string>
     <string name="reader_speech_default">Sistemny</string>
     <string name="reader_speech_sherpa">Sherpa (na pryladzie)</string>
@@ -91,6 +90,7 @@
     <string name="reader_voice_engine_delete_description">Spampavanyja hałasy nie zmohuć čytać uhołas, pakul vy nie spampujecie jaho znoŭ.</string>
     <string name="reader_voice_engine_note">Hałasavy ruchavik spampoŭvajecca razam z pieršym hołasam, z relizaŭ XTA na GitHub.</string>
     <string name="reader_media">Medyja</string>
+    <string name="reader_media_numbered">Medyja %1$d/%2$d</string>
     <string name="reader_media_unknown">Nieviadomy</string>
     <string name="reader_media_previous">Papiaredniaja staronka</string>
     <string name="reader_media_next">Nastupnaja staronka</string>

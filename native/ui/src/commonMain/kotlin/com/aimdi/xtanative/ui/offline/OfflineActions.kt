@@ -24,6 +24,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.store.offline.OfflineArticle
@@ -72,7 +73,7 @@ fun OfflineSavedAction(postId: String, content: SavedContent, modifier: Modifier
     val busy = key in state.busy
     val keep = { keepSaved(keeper, postId, content) }
     ListItem(
-        modifier = modifier.clickable(enabled = !busy) { if (OfflineSaved.sensitive(content)) asking = true else keep() },
+        modifier = modifier.clickable(enabled = !busy, role = Role.Button) { if (OfflineSaved.sensitive(content)) asking = true else keep() },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         leadingContent = {
             if (busy) CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp)

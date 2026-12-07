@@ -20,6 +20,7 @@
     <string name="cancel">取消</string>
     <string name="clear">清除搜尋</string>
     <string name="delete">刪除</string>
+    <string name="delete_search">刪除 %1$s</string>
     <string name="direct_bearer">Bearer 權杖（選用）</string>
     <string name="direct_bearer_hint">來自 Instagram/Threads 應用程式工作階段的 IGT:2:…</string>
     <string name="direct_clear">清除工作階段</string>
@@ -44,6 +45,7 @@
     <string name="follow">追蹤</string>
     <string name="followers">追蹤者</string>
     <string name="following">追蹤中</string>
+    <string name="following_count">追蹤中（%1$d）</string>
     <string name="from_feed">這條時間軸裡的人</string>
     <string name="guest_card">公開閱讀 — 無需登入</string>
     <string name="guest_card_body">追蹤 @使用者名稱即可閱讀其公開貼文。Meta 看不到你的任何帳號。</string>
@@ -60,7 +62,6 @@
     <string name="link_copied">已複製連結</string>
     <string name="links">連結</string>
     <string name="media">媒體</string>
-    <string name="more_info">更多資訊</string>
     <string name="more_options">更多選項</string>
     <plurals name="more_replies">
         <item quantity="other">顯示另外 %1$d 則回覆</item>
@@ -78,12 +79,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">貼文</string>
     <string name="profile_private">此個人檔案為私密，公開的只有其自我介紹。</string>
+    <string name="verified_account">已認證帳號</string>
+    <string name="private_profile">私人個人資料</string>
     <string name="profile_replies">回覆</string>
     <string name="recent">最新</string>
     <string name="recent_searches">最近搜尋</string>
     <string name="replies">回覆</string>
     <string name="replies_empty">公開頁面上沒有回覆</string>
-    <string name="replying_to">正在回覆</string>
     <string name="reposted">%1$s 轉發了</string>
     <string name="reset_filters">重設篩選</string>
     <string name="saved">已儲存</string>
@@ -131,11 +133,13 @@
     <string name="author">作者</string>
     <string name="search_people">使用者</string>
     <string name="search_topics">話題</string>
+    <string name="search_topics_count">話題（%1$d）</string>
     <string name="people_in_results">這些結果裡的人</string>
     <string name="topics_in_results">這些結果裡的話題</string>
     <string name="topic_posts">歸入此話題的貼文</string>
     <string name="profile_note_add">新增私人備註</string>
     <string name="profile_note_title">私人備註</string>
+    <string name="profile_note_value">私人備註：%1$s</string>
     <string name="profile_note_hint">僅儲存在本機 — 永不同步</string>
     <string name="profile_note_save">儲存備註</string>
     <string name="profile_guest_end">Threads 只向訪客顯示帳號最新的貼文</string>
@@ -215,6 +219,7 @@
     <string name="edited">已編輯</string>
     <string name="continue_thread">繼續查看此串文</string>
     <string name="music">音樂</string>
+    <string name="music_value">音樂：%1$s</string>
     <string name="replies_limited_followed">僅作者追蹤的帳號可以回覆</string>
     <string name="replies_limited_followers">僅作者的粉絲可以回覆</string>
     <string name="replies_limited_mentioned">僅貼文中提及的帳號可以回覆</string>
@@ -228,6 +233,7 @@
     <string name="translating">正在翻譯…</string>
     <string name="translation_failed">Threads 無法翻譯這則貼文</string>
     <string name="attached_text">附加文字</string>
+    <string name="attached_text_value">附加文字：%1$s</string>
     <string name="views">瀏覽次數</string>
     <string name="ghost_post">幽靈貼文</string>
     <plurals name="ghost_post_hours">
@@ -295,7 +301,9 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">目前無法播放這首歌</string>
     <string name="import_follows">從 Threads 匯入追蹤名單</string>
-    <string name="imported_follows">已匯入 %1$d 個帳號</string>
+    <plurals name="imported_follows">
+        <item quantity="other">已匯入 %1$d 個帳號</item>
+    </plurals>
     <string name="imported_follows_none">沒有可匯入的新帳號</string>
     <string name="max_posts_per_account">每個帳號最多顯示貼文數</string>
     <string name="max_posts_per_account_description">避免單一帳號洗版首頁動態。</string>
@@ -314,7 +322,6 @@
     <string name="markdown_copied">已複製 Markdown</string>
     <string name="article_read_time">閱讀約 %1$d 分鐘</string>
     <plurals name="article_posts">
-        <item quantity="one">%1$d 則貼文</item>
         <item quantity="other">%1$d 則貼文</item>
     </plurals>
     <string name="clear_all">全部清除</string>
@@ -323,9 +330,12 @@
     <string name="retry_all">全部重試</string>
     <string name="search_replies_hint">搜尋回覆</string>
     <string name="copy_handles">複製帳號清單</string>
-    <string name="handles_copied">已複製 %1$d 個帳號</string>
+    <plurals name="handles_copied">
+        <item quantity="other">已複製 %1$d 個帳號</item>
+    </plurals>
     <string name="clear_cache">清除快取資料</string>
     <string name="clear_cache_description">清除已快取的 Threads 動態，讓下次重新整理載入最新貼文。追蹤、按讚、主題、備註和登入階段都不受影響。</string>
     <string name="cache_cleared">已清除 Threads 快取</string>
     <string name="not_followed_only">未追蹤</string>
+    <string name="replying_to_handle">回覆 %1$s</string>
 </resources>

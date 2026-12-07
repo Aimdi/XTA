@@ -13,12 +13,20 @@ object SearchDates {
 
     fun dayOf(millis: Long): LocalDate = LocalDate.ofEpochDay(Math.floorDiv(millis, DAY_MILLIS))
 
-    fun selectable(millis: Long, today: LocalDate): Boolean = dayOf(millis) in FIRST..today
+    fun selectable(millis: Long, today: LocalDate): Boolean = dayOf(millis) in FIRST..last(today)
 
-    fun years(today: LocalDate): IntRange = FIRST.year..today.year
+    /** The picker's years; Material's picker refuses to open on a day outside them. */
+    fun years(today: LocalDate): IntRange = FIRST.year..last(today).year
 
-    /** The day the picker opens on: the one set, else today. */
-    fun opening(current: LocalDate?, today: LocalDate): LocalDate = current ?: today
+    /**
+     * The day the picker opens on: the one set, else today, kept in the
+     * picker's days. A typed `since:2040-01-01` reaches the form as it is,
+     * and the picker throws on a day outside its years.
+     */
+    fun opening(current: LocalDate?, today: LocalDate): LocalDate = (current ?: today).coerceIn(FIRST, last(today))
+
+    /** The last day the picker offers: today, or X's first when the device's clock stands before it. */
+    private fun last(today: LocalDate): LocalDate = maxOf(today, FIRST)
 
     /** The month the picker shows for [day]: its first, as the picker counts months. */
     fun monthOf(day: LocalDate): Long = millisOf(day.withDayOfMonth(1))
@@ -38,5 +46,5 @@ object SearchDates {
         Step.NEXT_YEAR -> day.plusYears(1)
         Step.MONTH_START -> day.withDayOfMonth(1)
         Step.MONTH_END -> day.withDayOfMonth(day.lengthOfMonth())
-    }.coerceIn(FIRST, today)
+    }.coerceIn(FIRST, last(today))
 }

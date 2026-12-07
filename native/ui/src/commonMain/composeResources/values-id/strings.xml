@@ -14,7 +14,6 @@
 
     <string name="pinned">Disematkan</string>
     <string name="reposted_by">%1$s memposting ulang</string>
-    <string name="replying_to">Membalas ke</string>
     <string name="stat_reposts">Posting ulang</string>
     <string name="stat_quotes">Kutipan</string>
     <string name="stat_likes">Suka</string>
@@ -50,9 +49,15 @@
         <item quantity="other">%1$d postingan baru</item>
     </plurals>
     <string name="problem_x_private">Profil privat</string>
-    <string name="problem_x_missing">Twitter mengatakan halaman ini tidak ada, tetapi mungkin itu tidak benar</string>
+    <string name="problem_x_missing">X mengatakan halaman ini tidak ada, tetapi mungkin itu tidak benar</string>
     <string name="problem_x_user_missing">Pengguna tidak ditemukan</string>
     <string name="problem_x_suspended">Akun ditangguhkan</string>
-    <string name="problem_x_forbidden">Twitter mengatakan bahwa akses ke sini terlarang</string>
-    <string name="problem_x_guest">Twitter telah membatalkan token akses kami. Coba buka ulang XTA!</string>
+    <string name="problem_x_forbidden">X mengatakan bahwa akses ke sini terlarang</string>
+    <string name="problem_x_guest">X telah membatalkan token akses kami. Coba buka ulang XTA!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
+    <string name="pattern_sentences">%1$s %2$s</string>
 </resources>

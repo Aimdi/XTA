@@ -32,10 +32,20 @@ object WatchlistRows {
     }
 
     /** [symbol] (a ticker, or a token's id) no longer watched. */
-    fun removed(rows: List<StockSubscriptionRow>, symbol: String): List<StockSubscriptionRow> {
-        val id = if (CryptoAsset.contractForId(symbol) == null) symbol.lowercase() else symbol
-        return rows.filter { it.id != id }
+    fun removed(rows: List<StockSubscriptionRow>, symbol: String): List<StockSubscriptionRow> = rows.filter { it.id != idOf(symbol) }
+
+    /** What removing [symbol] takes out of [rows], for its Undo; null when it is not watched. */
+    fun removal(rows: List<StockSubscriptionRow>, symbol: String): WatchlistRemoval? =
+        rows.indexOfFirst { it.id == idOf(symbol) }.takeIf { it >= 0 }?.let { WatchlistRemoval(rows[it], it) }
+
+    /** [taken]'s row back where it stood (at the end when there are fewer rows now); once, if it was watched again meanwhile. */
+    fun restored(rows: List<StockSubscriptionRow>, taken: WatchlistRemoval): List<StockSubscriptionRow> = when {
+        rows.any { it.id == taken.row.id } -> rows
+        else -> rows.take(taken.index) + taken.row + rows.drop(taken.index)
     }
+
+    /** The row id [symbol] is stored under: a ticker's lower-cased, a token's own. */
+    private fun idOf(symbol: String): String = if (CryptoAsset.contractForId(symbol) == null) symbol.lowercase() else symbol
 
     /** [asset]'s row rewritten with the reader's choice of searching its cashtag too; the id stays, so groups keep it. */
     fun withCashtag(rows: List<StockSubscriptionRow>, asset: CryptoAsset, include: Boolean): List<StockSubscriptionRow> =
@@ -52,4 +62,17 @@ object WatchlistRows {
         next.add(to.coerceIn(0, next.size), row)
         return next
     }
+
+    /**
+     * Where a screen reader's Move up or Move down takes the row at [from]
+     * among [count]: a place up or down, for [moved]; null at an end, where
+     * that way is not offered.
+     */
+    fun step(count: Int, from: Int, up: Boolean): Int? {
+        val to = if (up) from - 1 else from + 1
+        return to.takeIf { from in 0 until count && it in 0 until count }
+    }
 }
+
+/** A row taken off the watchlist and its place among the rows, so Undo puts it back there. */
+data class WatchlistRemoval(val row: StockSubscriptionRow, val index: Int)

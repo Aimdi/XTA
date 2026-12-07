@@ -60,12 +60,12 @@
     <string name="likes">Polubienia</string>
     <string name="share_link">Udostępnij link</string>
     <string name="open_in_browser">Otwórz w przeglądarce</string>
-    <string name="alt_text">Image description</string>
+    <string name="alt_text">Opis obrazu</string>
     <string name="alt_badge">ALT</string>
     <string name="poll_unavailable">Wyniki są niedostępne</string>
     <string name="poll_open">Ankieta trwa</string>
     <string name="poll_closed">Ankieta zakończona</string>
-    <string name="poll_ends">Kończy się za %1$s</string>
+    <string name="poll_ends">Kończy się %1$s</string>
     <string name="poll_ended">Zakończono %1$s</string>
     <string name="bot">Bot</string>
     <string name="locked">Zablokowane</string>

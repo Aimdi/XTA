@@ -67,7 +67,7 @@
     <string name="settings_absolute_timestamp_description">Absolute tijdstempel weergeven bij berichten</string>
     <string name="settings_hide_sensitive">Gevoelige berichten verbergen</string>
     <string name="settings_hide_sensitive_description">Of berichten gemarkeerd als gevoelig moeten worden verborgen</string>
-    <string name="settings_always_show_sensitive">Always show sensitive media</string>
+    <string name="settings_always_show_sensitive">Gevoelige media altijd tonen</string>
     <string name="settings_full_contents">Altijd volledige berichtinhoud tonen</string>
     <string name="settings_full_contents_description">Altijd de volledige inhoud van berichten weergeven zonder afkappen</string>
     <string name="settings_non_confirmation">Modus zonder bevestigingsvoorkeur activeren</string>
@@ -92,20 +92,20 @@
     <string name="settings_threaded_replies_description">Toon reacties onder een geopend bericht als een ingesprongen boom, met elke reactie genest onder de reactie waarop deze antwoordt.</string>
     <string name="settings_collapse_boosts">Reeksen reposts samenvoegen</string>
     <string name="settings_collapse_boosts_description">Een reeks opeenvolgende reposts wordt één rij die je kunt uitklappen, in plaats van de tijdlijn te vullen.</string>
-    <string name="settings_calm_mode">Calm mode</string>
-    <string name="settings_calm_mode_description">Hide likes, reposts, views, and reply counts. Text and media stay.</string>
+    <string name="settings_calm_mode">Rustige modus</string>
+    <string name="settings_calm_mode_description">Verbergt aantallen likes, reposts, weergaven en reacties. Tekst en media blijven.</string>
     <string name="settings_zen_page_cap">Feedlengte in zen-modus</string>
     <string name="settings_zen_page_cap_description">Hoeveel pagina's een feed in zen-modus laadt voordat deze pauzeert.</string>
     <string name="settings_reading_position">Leespositie onthouden</string>
     <string name="settings_reading_position_description">Opent elke feed waar je was gebleven, met een 'Je bent bij'-scheiding tussen nieuwe en al bekeken berichten. Alleen voor chronologische feeds.</string>
-    <string name="settings_language_filter">Language filter</string>
-    <string name="settings_language_filter_description">Only keep posts in languages you choose. Unknown languages stay visible.</string>
+    <string name="settings_language_filter">Taalfilter</string>
+    <string name="settings_language_filter_description">Alleen berichten bewaren in talen die je kiest. Onbekende talen blijven zichtbaar.</string>
     <string name="settings_language_filter_languages">Talen</string>
     <string name="settings_language_filter_none">Geen</string>
-    <string name="settings_language_filter_off">Show all</string>
-    <string name="settings_language_filter_hide">Hide</string>
-    <string name="settings_language_filter_fold">Fold</string>
-    <string name="settings_language_filter_action">Posts in other languages</string>
+    <string name="settings_language_filter_off">Alles tonen</string>
+    <string name="settings_language_filter_hide">Verbergen</string>
+    <string name="settings_language_filter_fold">Invouwen</string>
+    <string name="settings_language_filter_action">Berichten in andere talen</string>
     <string name="settings_image_quality">Beeldkwaliteit</string>
     <string name="settings_load_manually">Media handmatig laden</string>
     <string name="settings_load_manually_description">Afbeeldingen en video's worden pas geladen als je erop tikt, om mobiele data te besparen.</string>
@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Een bericht dat je terugsleept, draait om je vinger en zwaait mee met je snelheid.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Een bericht dat je terugsleept, draait om de aanwijzer en zwaait mee met je snelheid.</string>
     <string name="settings_accounts_empty">Voeg een account toe om Voor jou te laden.</string>
-    <string name="settings_accounts_description">Zet reserve-accounts uit die je alleen voor hogere limieten aanhoudt. Voor jou voegt timelines van ingeschakelde accounts samen; Volgend gebruikt nog je lokale abonnementen, maar slaat uitgeschakelde accounts over bij ophalen. Reacties en profielen kunnen desnoods nog elk account gebruiken.</string>
+    <string name="settings_accounts_description">Zet accounts uit die je niet in Voor jou of Volgend wilt zien. Uitgeschakelde accounts blijven verborgen in je feeds, maar leveren nog steeds al hun verzoeken en hun volledige limietquotum.</string>
     <string name="settings_account_delete_confirm">@%1$s afmelden? XTA vergeet de sessie op dit apparaat en dit kan niet ongedaan worden gemaakt.</string>
     <string name="settings_delete">Verwijderen</string>
     <string name="settings_unknown_username">Onbekende gebruikersnaam</string>
@@ -236,8 +236,8 @@
     <string name="settings_import_read_positions">Leesposities herstellen</string>
     <string name="settings_import_read_positions_description">Standaard uit: een positie van een ander apparaat markeert berichten als gezien die je nooit hebt gelezen.</string>
     <string name="settings_cat_subreddits">Subreddits</string>
-    <string name="settings_cat_booru_tags">Booru tags</string>
-    <string name="settings_cat_eh_favorites">Favorites</string>
+    <string name="settings_cat_booru_tags">Booru-tags</string>
+    <string name="settings_cat_eh_favorites">Favorieten</string>
     <string name="settings_cat_eh_history">Geschiedenis</string>
     <string name="settings_cat_tiktok_accounts">Accounts</string>
     <string name="settings_cat_instagram_accounts">Accounts</string>
@@ -250,8 +250,8 @@
     <string name="settings_cat_upvotes">Upvotes</string>
     <string name="settings_cat_threads_likes">Geliket</string>
     <string name="settings_cat_bluesky_likes">Geliket</string>
-    <string name="settings_cat_profile_notes">Private note</string>
-    <string name="settings_cat_antennas">Antennas</string>
+    <string name="settings_cat_profile_notes">Privénotities</string>
+    <string name="settings_cat_antennas">Antennes</string>
     <string name="settings_cat_local_notes">Notities</string>
     <string name="settings_cat_plugins">Plugins</string>
     <string name="settings_net_threads">Threads</string>
@@ -280,7 +280,7 @@
     <string name="settings_bluesky_instance_hint">Bijvoorbeeld https://public.api.bsky.app</string>
     <string name="settings_mastodon_instance">Thuisinstantie</string>
     <string name="settings_mastodon_instance_hint">Bijvoorbeeld https://mastodon.social</string>
-    <string name="settings_booru_host">Host URL</string>
+    <string name="settings_booru_host">Host-URL</string>
     <string name="settings_booru_host_hint">https://rule34.xxx</string>
     <string name="settings_karakeep_server">Serveradres</string>
     <string name="settings_karakeep_server_hint">Bijvoorbeeld karakeep.example.com</string>
@@ -368,10 +368,11 @@
     <string name="intro_looks">Keuzes voor thema en accentkleur</string>
     <string name="intro_sources_label">Tijdlijnen voor de startpagina kiezen</string>
     <string name="settings_crash_title">Crashrapporten</string>
-    <string name="settings_crash_keep">Crashrapporten op dit apparaat bewaren</string>
-    <string name="settings_crash_keep_description">Als XTA Native door een fout stopt, wordt er een rapport van op dit apparaat geschreven dat nergens heen wordt gestuurd. Standaard uit.</string>
     <string name="settings_crash_none">Geen crashrapporten bewaard</string>
-    <string name="settings_image_cache_size">%1$s op dit apparaat. Afbeeldingen ouder dan %2$d dagen worden vanzelf verwijderd.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s op dit apparaat. Afbeeldingen ouder dan %2$d dag worden vanzelf verwijderd.</item>
+        <item quantity="other">%1$s op dit apparaat. Afbeeldingen ouder dan %2$d dagen worden vanzelf verwijderd.</item>
+    </plurals>
     <string name="settings_move_up">Omhoog</string>
     <string name="settings_move_down">Omlaag</string>
     <string name="intro_device_footnote">Crashrapporten blijven uit tot je in de instellingen je eigen GitHub-token toevoegt.</string>
@@ -450,7 +451,18 @@
     <string name="settings_sync_conflict_merge">Samenvoegen en synchroniseren</string>
     <string name="settings_sync_conflict_overwrite">Server overschrijven</string>
     <string name="settings_sync_activity">Recente synchronisatie-activiteit</string>
-    <string name="settings_sync_summary_counts">%1$d gevolgd · %2$d groepen · %3$d opgeslagen · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d gevolgd</item>
+        <item quantity="other">%1$d gevolgd</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d groep</item>
+        <item quantity="other">%1$d groepen</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d opgeslagen</item>
+        <item quantity="other">%1$d opgeslagen</item>
+    </plurals>
     <string name="settings_sync_failed_short">Synchronisatie mislukt: %1$s</string>
     <string name="settings_sync_auto_on">Automatisch synchroniseren aan</string>
     <string name="settings_design_preview_author">XTA-ontwerp</string>

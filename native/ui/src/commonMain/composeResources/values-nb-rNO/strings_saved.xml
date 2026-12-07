@@ -47,7 +47,7 @@
     <string name="saved_write_note">Skriv et notat</string>
     <string name="saved_note_delete_confirm">Slette dette notatet?</string>
     <string name="saved_likes_ungrouped">Uten gruppe</string>
-    <string name="saved_no_media">Kunne ikke finne noen tweets med media fra de siste 7 dagene!</string>
+    <string name="saved_no_media">Kunne ikke finne noen innlegg med media fra de siste 7 dagene!</string>
     <string name="saved_empty_search">Ingen innlegg samsvarer med søket ditt</string>
     <string name="saved_empty_likes">Ingen likte innlegg ennå — hjerter blir på denne enheten</string>
     <string name="saved_empty_saved">Ingen lagrede innlegg ennå — bokmerker blir på denne enheten</string>
@@ -116,9 +116,6 @@
     <string name="saved_save_here">Lagre på denne enheten</string>
     <string name="saved_save_to_folder">Lagre i mappe…</string>
     <string name="saved_unsave">Fjern fra denne enheten</string>
-    <string name="saved_bookmarks">Bokmerker</string>
-    <string name="saved_sensitive_profile">Muligens sensitiv profil</string>
-    <string name="saved_download">Last ned</string>
     <string name="saved_no_media_file">Ingen URL tilgjengelig for nedlasting av media</string>
     <string name="saved_open_in_browser">Åpne i nettleser</string>
     <string name="saved_ok">OK</string>
@@ -167,7 +164,7 @@
     <string name="downloads_saving">Lagrer fil…</string>
     <string name="downloads_completed">Lagret</string>
     <string name="downloads_failed">Nedlasting mislyktes</string>
-    <string name="saved_media_status">Kunne ikke lagre mediafilen. Twitter svarte med %1$d</string>
+    <string name="saved_media_status">Kunne ikke lagre mediafilen. X svarte med %1$d</string>
     <string name="downloads_cancelled">Avbrutt</string>
     <string name="downloads_interrupted">Avbrutt · Prøv på nytt for å fortsette</string>
     <string name="downloads_interrupted_desktop">Avbrutt · Klikk på Prøv på nytt for å fortsette</string>

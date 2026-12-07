@@ -1,9 +1,12 @@
 package com.aimdi.xtanative.networks.pixiv
 
 import com.aimdi.xtanative.core.json.J
+import com.aimdi.xtanative.core.mutants.JsonMutants
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import java.net.URLDecoder
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
 import okhttp3.HttpUrl
 
 /** One request a [FakePixivHttp] was asked. */
@@ -57,6 +60,15 @@ internal object Fixtures {
     fun text(name: String): String = javaClass.getResource("/pixiv/$name")!!.readText()
 
     fun json(name: String): J = J.parse(text(name))
+
+    /** The captions of the recorded works, novels and series that hold markup: the app API sends them as HTML fragments. */
+    val captions: List<String> by lazy {
+        listOf("illust_detail.json", "illusts.json", "illust_series.json", "novels.json", "novel_series.json", "ranking_day.json")
+            .flatMap { name -> JsonMutants.nodes(Json.parseToJsonElement(text(name))).toList() }
+            .filter { (path, node) -> path.last() == "caption" && node is JsonPrimitive && node.isString && '<' in node.content }
+            .map { (_, node) -> (node as JsonPrimitive).content }
+            .distinct()
+    }
 }
 
 /** A fixed now: 2026-08-06T01:02:03Z. */

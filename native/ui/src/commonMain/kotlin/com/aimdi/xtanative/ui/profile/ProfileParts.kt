@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.ui.profile
 
+import androidx.compose.ui.semantics.heading
 import com.aimdi.xtanative.ui.generated.resources.saved_note_hint
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
@@ -20,11 +21,13 @@ import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
@@ -57,6 +60,7 @@ import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.ui.common.Avatar
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_value
 import com.aimdi.xtanative.ui.generated.resources.posts_filters
 import com.aimdi.xtanative.ui.generated.resources.posts_followed_by_basis
 import com.aimdi.xtanative.ui.generated.resources.posts_followed_by_many
@@ -93,7 +97,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun FeedSettingsSheet(state: ProfileUi, follow: FollowUi, vm: ProfileViewModel, onDismiss: () -> Unit) {
     KeyedSheet(sheetState = rememberSheetState(), onDismissRequest = onDismiss) {
         Column(Modifier.verticalScrollByKeys(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
-            Text(stringResource(Res.string.posts_filters), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(Res.string.posts_filters), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
             SwitchRow(stringResource(Res.string.posts_hide_retweets), stringResource(Res.string.posts_hide_retweets_description), state.repostsHidden, vm::hideReposts)
             SwitchRow(stringResource(Res.string.posts_hide_replies), stringResource(Res.string.posts_hide_replies_description), state.repliesHidden, vm::hideReplies)
             if (follow.followed) {
@@ -142,7 +146,7 @@ private fun SwitchRow(title: String, description: String, checked: Boolean, onCh
 internal fun HandleLine(handle: String, note: String, onNote: (() -> Unit)?) {
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(handle, color = muted, maxLines = 1, modifier = Modifier.weight(1f, fill = false))
+        Text(handle, color = muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
         if (onNote != null) {
             Text(" · ", color = muted)
             NoteInline(note, onNote)
@@ -154,7 +158,7 @@ internal fun HandleLine(handle: String, note: String, onNote: (() -> Unit)?) {
 private fun RowScope.NoteInline(note: String, onEdit: () -> Unit) {
     val empty = note.isEmpty()
     val color = if (empty) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.primary
-    val label = if (empty) stringResource(Res.string.posts_profile_note_add) else stringResource(Res.string.posts_profile_note_title) + ": " + note
+    val label = if (empty) stringResource(Res.string.posts_profile_note_add) else stringResource(Res.string.pattern_label_value, stringResource(Res.string.posts_profile_note_title), note)
     Row(
         Modifier
             .weight(1f, fill = false)
@@ -185,7 +189,7 @@ internal fun NoteSheet(note: String, onSave: (String) -> Unit, onDismiss: () -> 
         val field = remember { FocusRequester() }
         LaunchedEffect(field) { runCatching { field.requestFocus() } }
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(Res.string.posts_profile_note_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(Res.string.posts_profile_note_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             Text(stringResource(Res.string.posts_profile_note_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(
                 value = text,
@@ -206,13 +210,18 @@ internal fun NoteSheet(note: String, onSave: (String) -> Unit, onDismiss: () -> 
 @Composable
 internal fun FollowedByLine(followedBy: FollowedBy, onOpen: () -> Unit) {
     val label = followedByText(followedBy) ?: return
+    val faces = followedBy.followers.take(3)
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(role = Role.Button, onClick = onOpen), verticalAlignment = Alignment.CenterVertically) {
-        Box {
-            followedBy.followers.take(3).forEachIndexed { index, member ->
-                Box(Modifier.offset(x = (index * 16).dp).clip(CircleShape).background(MaterialTheme.colorScheme.background).padding(1.5.dp)) {
-                    Avatar(member.avatarUrl, 20.dp)
+        if (faces.isNotEmpty()) {
+            // As wide as the overlapping faces, so the text keeps one gap after the last of them.
+            Box(Modifier.width(FACE_STEP * (faces.size - 1) + FACE_SIZE)) {
+                faces.forEachIndexed { index, member ->
+                    Box(Modifier.offset(x = FACE_STEP * index).clip(CircleShape).background(MaterialTheme.colorScheme.background).padding(1.5.dp)) {
+                        Avatar(member.avatarUrl, 20.dp)
+                    }
                 }
             }
+            Spacer(Modifier.width(8.dp))
         }
         TipText(
             label,
@@ -220,10 +229,15 @@ internal fun FollowedByLine(followedBy: FollowedBy, onOpen: () -> Unit) {
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = (followedBy.followers.take(3).size * 16 + 12).dp),
         )
     }
 }
+
+/** How far each face of the "Followed by" line sits from the one before it: less than its width, so they overlap. */
+private val FACE_STEP = 16.dp
+
+/** A face of the "Followed by" line: its 20dp picture in a 1.5dp ring of the page. */
+private val FACE_SIZE = 23.dp
 
 @Composable
 private fun followedByText(followedBy: FollowedBy): String? = when (val label = followedBy.label) {
@@ -243,10 +257,10 @@ internal fun FollowedBySheet(followedBy: FollowedBy, actions: PostActions, onDis
     KeyedSheet(sheetState = rememberSheetState(), onDismissRequest = onDismiss) {
         val closer = LocalSheetCloser.current
         Column(Modifier.verticalScrollByKeys(rememberScrollState()).padding(bottom = 24.dp)) {
-            Text(stringResource(Res.string.posts_followed_by_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            Text(stringResource(Res.string.posts_followed_by_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() }.padding(horizontal = 16.dp, vertical = 8.dp))
             followedBy.followers.forEach { member ->
                 Row(
-                    Modifier.fillMaxWidth().clickable {
+                    Modifier.fillMaxWidth().clickable(role = Role.Button) {
                         closer.close { actions.openUser(member.screenName, member.id) }
                     }.padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,

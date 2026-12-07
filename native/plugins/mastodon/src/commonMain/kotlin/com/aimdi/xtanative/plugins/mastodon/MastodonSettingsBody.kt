@@ -33,6 +33,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -63,11 +65,11 @@ internal fun MastodonSettingsBody(app: MastodonApp, frame: PluginFrame) {
         item(key = "in-home") { HomeTimelineSwitch(app.host.settings, pluginString(Strings.in_home_feed), pluginString(Strings.in_home_feed_description)) }
         item(key = "intro") { Note(Strings.settings_intro, Modifier.padding(16.dp)) }
         item(key = "home") { HomeInstance(app, prefs.home) }
-        item(key = "more") { PluginSectionTitle(pluginString(Strings.more_instances)) }
+        item(key = "more") { PluginSectionTitle(pluginString(Strings.more_instances), Modifier.semantics { heading() }) }
         items(prefs.extras, key = { "extra:$it" }) { instance -> ExtraRow(instance) { app.changeSettings { MastodonSettings.withoutExtra(it, instance) } } }
         item(key = "add") { AddInstance { typed -> app.changeSettings { MastodonSettings.withExtra(it, typed) } } }
         builtIn()
-        item(key = "accounts") { PluginSectionTitle(pluginString(Strings.accounts)) }
+        item(key = "accounts") { PluginSectionTitle(pluginString(Strings.accounts), Modifier.semantics { heading() }) }
         if (follows?.isEmpty() == true) item(key = "none") { Note(Strings.no_accounts, Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) }
         items(follows.orEmpty(), key = { "follow:" + it.acct }) { follow ->
             NetworkPersonRow(follow.name, follow.acct, follow.avatarUrl, { app.openProfile(follow.acct) }) {
@@ -91,7 +93,7 @@ private fun HomeInstance(app: MastodonApp, stored: String) {
     val scope = rememberCoroutineScope()
     LaunchedEffect(stored) { if (text.isEmpty()) text = stored }
     Column {
-        PluginSectionTitle(pluginString(Strings.instance))
+        PluginSectionTitle(pluginString(Strings.instance), Modifier.semantics { heading() })
         OutlinedTextField(
             value = text,
             onValueChange = { typed ->
@@ -163,7 +165,7 @@ private fun AddInstance(onAdd: (String) -> Unit) {
 private fun LazyListScope.builtIn() {
     item(key = "builtin") {
         Column {
-            PluginSectionTitle(pluginString(Strings.builtin_instances))
+            PluginSectionTitle(pluginString(Strings.builtin_instances), Modifier.semantics { heading() })
             Note(Strings.builtin_description, Modifier.padding(horizontal = 16.dp))
         }
     }

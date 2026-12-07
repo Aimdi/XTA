@@ -10,7 +10,6 @@
     <string name="discover_settings">Innstillinger</string>
     <string name="discover_no_results">Ingen resultater</string>
     <string name="discover_go_to">Gå til @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Populære</string>
     <string name="discover_recent">Nylige</string>
     <string name="discover_media">Media</string>
@@ -39,19 +38,19 @@
     <string name="discover_all">Alle</string>
     <string name="discover_photos">Bilder</string>
     <string name="discover_videos">Videoer</string>
-    <string name="discover_only_media">Vis kun tweets med media</string>
+    <string name="discover_only_media">Vis kun innlegg med media</string>
     <string name="discover_include_replies">Ta med svar</string>
     <string name="discover_only_replies">Bare svar</string>
     <string name="discover_hide_replies">Skjul svar</string>
     <string name="discover_include_links">Ta med lenker</string>
     <string name="discover_only_links">Bare med lenker</string>
     <string name="discover_hide_links">Skjul lenker</string>
-    <string name="discover_include_reposts">Inkluder retweets</string>
-    <string name="discover_hide_retweets">Skjul retweets</string>
+    <string name="discover_include_reposts">Inkluder reposter</string>
+    <string name="discover_hide_retweets">Skjul reposter</string>
     <string name="discover_filters">Filtre</string>
     <string name="discover_minimum_replies">Minimum antall svar</string>
     <string name="discover_minimum_likes">Minimum antall likerklikk</string>
-    <string name="discover_minimum_reposts">Minimum antall retweets</string>
+    <string name="discover_minimum_reposts">Minimum antall reposter</string>
     <string name="discover_since">Fra</string>
     <string name="discover_until">Til</string>
     <string name="discover_not_set">Ikke satt</string>
@@ -63,8 +62,8 @@
     <string name="discover_trends_empty">Ingen trender for dette stedet ennå. Søk ovenfor, eller legg til et annet sted.</string>
     <string name="discover_plugin_empty">Søk i %1$s etter innlegg, personer og fellesskap.</string>
     <plurals name="discover_trend_posts">
-        <item quantity="one">%1$s tvitring</item>
-        <item quantity="other">%1$s tvitringer</item>
+        <item quantity="one">%1$s innlegg</item>
+        <item quantity="other">%1$s innlegg</item>
     </plurals>
     <string name="discover_community_about">Om</string>
     <string name="discover_community_rules">Regler</string>
@@ -74,20 +73,10 @@
         <item quantity="one">%1$s medlem</item>
         <item quantity="other">%1$s medlemmer</item>
     </plurals>
-    <string name="discover_list_import_title">Importer en X-liste som gruppe</string>
-    <string name="discover_list_import_intro">For å importere en X-liste som abonnementsgruppe, skriv inn lenken til listen eller dens ID nedenfor</string>
-    <string name="discover_list_import_rate_limited">Merk at metoden som brukes for å importere listemedlemmer er sterkt begrenset av Twitter, så dette kan mislykkes hvis listen har mange medlemmer</string>
-    <string name="discover_list_label">Listelenke eller ID</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Dette ser ikke ut som en listelenke eller liste-ID</string>
-    <string name="discover_list_not_found">Fant ikke listen. Den kan ha blitt slettet, eller den er privat.</string>
-    <string name="discover_list_unable">Kan ikke importere</string>
-    <string name="discover_list_progress">%1$s brukere importert så langt</string>
-    <string name="discover_list_finished">Fullført med %1$s brukere</string>
-    <string name="discover_import">Importer</string>
     <string name="discover_antennas">Antenner</string>
     <string name="discover_antenna_new">Ny antenne</string>
     <string name="discover_antenna_empty">Ingen antenner ennå</string>
+    <string name="discover_antenna_save_failed">Kunne ikke lagre antennen. Sjekk at enheten har ledig plass, og prøv igjen.</string>
     <string name="discover_antenna_name">Navn</string>
     <string name="discover_antenna_include">Ta med ord</string>
     <string name="discover_antenna_exclude">Utelat ord</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">Ingen innlegg samsvarer med søket ditt</string>
     <string name="discover_trends_unable">Kunne ikke laste ned tendenser for %1$s</string>
     <string name="discover_trends_worldwide">Hele verden</string>
-    <string name="discover_trends_none">Det var ingen trender tilbake. Dette er uventet! Vennligst rapporter som en feil, hvis mulig.</string>
 </resources>

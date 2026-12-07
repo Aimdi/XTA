@@ -68,7 +68,7 @@
     <string name="comment_mute">كتم هذا التعليق</string>
     <string name="comment_mute_user">كتم %1$s</string>
     <string name="comment_options">خيارات التعليق</string>
-    <string name="comment_reply_to">ردًا على %1$s</string>
+    <string name="comment_reply_to">ردًا على ‎%1$s</string>
     <string name="comment_show">إظهار</string>
     <string name="comment_sticker">ملصق</string>
     <string name="comment_unknown_user">مستخدم غير معروف</string>
@@ -104,7 +104,7 @@
     <string name="download_all">تنزيل كل الصفحات</string>
     <string name="download_index">الصفحات المحفوظة</string>
     <string name="download_index_count_none">لم تُسجَّل أي صفحة بعد</string>
-    <plurals name="download_index_count"><item quantity="one">صفحة واحدة مسجّلة</item><item quantity="two">صفحتان مسجّلتان</item><item quantity="few">%1$d صفحات مسجّلة</item><item quantity="many">%1$d صفحة مسجّلة</item><item quantity="other">%1$d صفحة مسجّلة</item></plurals>
+    <plurals name="download_index_count"><item quantity="zero">لا صفحات مسجّلة</item><item quantity="one">صفحة واحدة مسجّلة</item><item quantity="two">صفحتان مسجّلتان</item><item quantity="few">%1$d صفحات مسجّلة</item><item quantity="many">%1$d صفحة مسجّلة</item><item quantity="other">%1$d صفحة مسجّلة</item></plurals>
     <string name="download_index_description">تحصل الأعمال المحفوظة على علامة اختيار، ويُطلب التأكيد قبل حفظ صفحة للمرة الثانية</string>
     <string name="download_index_forget">نسيان</string>
     <string name="download_index_forget_question">هل تريد نسيان الصفحات التي حُفظت؟ تبقى الملفات نفسها على جهازك.</string>
@@ -122,8 +122,8 @@
     <string name="file_name">اسم الملف</string>
     <string name="file_name_help">اضغط على معلومة لإدراجها في موضع المؤشر. يحتفظ كل ملف بامتداده الأصلي.</string>
     <string name="file_name_help_desktop">انقر على معلومة لإدراجها في موضع المؤشر. يحتفظ كل ملف بامتداده الأصلي.</string>
-    <string name="file_name_part_required">أضف %1$s لتحصل كل صفحة من العمل على اسمها الخاص</string>
-    <string name="file_name_preview">معاينة: %1$s</string>
+    <string name="file_name_part_required">أضف ‎%1$s‎ لتحصل كل صفحة من العمل على اسمها الخاص</string>
+    <string name="file_name_preview">معاينة: ‎%1$s</string>
     <string name="file_name_reset">إعادة تعيين</string>
     <string name="file_name_token_illust_id">معرّف العمل</string>
     <string name="file_name_token_part">رقم الصفحة</string>
@@ -196,7 +196,7 @@
     <string name="mute_comments">التعليقات</string>
     <string name="mute_gate_author">لقد كتمت فنانه، %1$s.</string>
     <string name="mute_gate_show">اعرضه هذه المرة</string>
-    <string name="mute_gate_tag">لقد كتمت وسمه %1$s.</string>
+    <string name="mute_gate_tag">لقد كتمت وسمه ‎%1$s.</string>
     <string name="mute_gate_title">هذا العمل مكتوم</string>
     <string name="mute_gate_work">لقد كتمت هذا العمل.</string>
     <string name="mute_illust">كتم هذا العمل</string>
@@ -229,14 +229,14 @@
     <string name="novel_export_markup_hint">النص كما يخزّنه Pixiv تمامًا، مع وسوم مثل [newpage]</string>
     <string name="novel_export_plain">نص عادي</string>
     <string name="novel_export_plain_hint">بلا تنسيق Pixiv، وتُكتب قراءة الروبي بين قوسين بعد النص</string>
-    <string name="novel_exported">تم حفظ %1$s</string>
+    <string name="novel_exported">تم حفظ ‎%1$s</string>
     <string name="novel_following_empty">تظهر هنا الروايات الجديدة من المبدعين الذين تتابعهم</string>
     <string name="novel_image">صورة في الرواية</string>
     <string name="novel_image_open">فتح العمل</string>
     <string name="novel_image_save">حفظ الصورة</string>
     <string name="novel_image_view">عرض بملء الشاشة</string>
     <string name="novel_jump_to_page">الانتقال إلى الصفحة %1$d</string>
-    <string name="novel_link_confirm">هل تريد مغادرة Pixiv لفتح %1$s؟</string>
+    <string name="novel_link_confirm">هل تريد مغادرة Pixiv لفتح ‎%1$s‎؟</string>
     <string name="novel_link_open">فتح الرابط</string>
     <string name="novel_next">الفصل التالي</string>
     <string name="novel_page">الصفحة %1$d</string>
@@ -390,11 +390,11 @@
     <string name="search_history_clear_question">هل تريد مسح كل عمليات البحث الأخيرة؟</string>
     <string name="search_history_empty">لا توجد عمليات بحث أخيرة</string>
     <string name="search_history_fewer">عرض أقل</string>
-    <string name="search_open_artwork">فتح العمل #%1$s</string>
-    <string name="search_open_novel">فتح الرواية #%1$s</string>
-    <string name="search_open_novel_series">فتح سلسلة الروايات #%1$s</string>
-    <string name="search_open_pixivision">فتح مقال Pixivision #%1$s</string>
-    <string name="search_open_user">فتح المستخدم #%1$s</string>
+    <string name="search_open_artwork">فتح العمل ‎#%1$s</string>
+    <string name="search_open_novel">فتح الرواية ‎#%1$s</string>
+    <string name="search_open_novel_series">فتح سلسلة الروايات ‎#%1$s</string>
+    <string name="search_open_pixivision">فتح مقال Pixivision ‎#%1$s</string>
+    <string name="search_open_user">فتح المستخدم ‎#%1$s</string>
     <string name="search_paste">لصق</string>
     <string name="search_popularity">الشعبية</string>
     <string name="search_popularity_any">أي شعبية</string>
@@ -425,7 +425,7 @@
     <string name="select_none">إلغاء التحديد</string>
     <string name="select_pages">تحديد الصفحات</string>
     <string name="selected_pages_none">لم تُحدَّد أي صفحة</string>
-    <plurals name="selected_pages"><item quantity="one">صفحة واحدة محددة</item><item quantity="two">صفحتان محددتان</item><item quantity="few">%1$d صفحات محددة</item><item quantity="many">%1$d صفحة محددة</item><item quantity="other">%1$d صفحة محددة</item></plurals>
+    <plurals name="selected_pages"><item quantity="zero">لم تُحدَّد أي صفحة</item><item quantity="one">صفحة واحدة محددة</item><item quantity="two">صفحتان محددتان</item><item quantity="few">%1$d صفحات محددة</item><item quantity="many">%1$d صفحة محددة</item><item quantity="other">%1$d صفحة محددة</item></plurals>
     <string name="series">سلسلة</string>
     <string name="series_empty">لا أعمال يمكنك رؤيتها في هذه السلسلة</string>
     <string name="series_link">السلسلة: %1$s</string>
@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">تُفتح صفحة تسجيل الدخول إلى Pixiv في متصفحك. بعد تسجيل الدخول يطلب المتصفح فتح XTA: اسمح بذلك وستكون مسجَّل الدخول هنا.</string>
     <string name="sign_in_expired">انتهت صلاحية تسجيل الدخول هذا. افتح صفحة تسجيل الدخول إلى Pixiv مرة أخرى.</string>
     <string name="sign_in_failed">تعذّر تسجيل الدخول إلى Pixiv</string>
+    <string name="sign_in_failed_reason">تعذّر تسجيل الدخول إلى Pixiv: %1$s</string>
     <string name="sign_in_no_code">لا يحتوي هذا على رمز تسجيل دخول</string>
     <string name="sign_in_open_browser">فتح صفحة تسجيل الدخول إلى Pixiv</string>
     <string name="sign_in_paste_hint">الصق عنوان pixiv://… أو الرمز</string>
@@ -492,7 +493,7 @@
     <string name="unbookmark">إزالة الإشارة المرجعية</string>
     <string name="unfollow">إلغاء المتابعة</string>
     <string name="unmute">إلغاء الكتم</string>
-    <string name="unmute_question">هل تريد إلغاء كتم %1$s؟</string>
+    <string name="unmute_question">هل تريد إلغاء كتم ‎%1$s؟</string>
     <string name="viewing_section">العرض</string>
     <string name="walkthrough_title">الرائج على Pixiv</string>
     <string name="watchlist_add">إضافة إلى قائمة المتابعة</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">مرّر جانبيًا إلى العمل التالي في القائمة. في الأعمال متعددة الصفحات، تابع التمرير بعد الصفحة الأولى أو الأخيرة.</string>
     <string name="reader_right_to_left_description_desktop">تُقلب صفحات المانجا على الطريقة اليابانية: تأتي الصفحة التالية من اليسار، ويتقدم ← للأمام</string>
     <string name="save_to_folder">الحفظ في مجلد…</string>
+    <string name="move_up">نقل لأعلى</string>
+    <string name="move_down">نقل لأسفل</string>
 </resources>

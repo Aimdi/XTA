@@ -63,6 +63,21 @@ class MediaSharingTest {
     }
 
     @Test
+    fun aSharedPictureStaysInTheShareFolderWhateverItsNameSays(): Unit = runBlocking {
+        val root = Files.createTempDirectory("sharing").toFile()
+        val folder = File(root, "cache/shared")
+        val files = SharingFiles(folder)
+        // A saved name starts with the author's name, as the network sent it.
+        assertTrue(MediaSharing.share(files, banner.copy(fileName = "../../maya-1600.jpg"), answering(200, "picture")))
+        assertEquals(listOf("maya-1600.jpg image/jpeg picture"), files.shared)
+        assertEquals(listOf("cache"), root.list()!!.toList())
+        assertEquals(listOf("shared"), File(root, "cache").list()!!.toList())
+        assertEquals(folder.canonicalFile, MediaSharing.fetch(answering(200, "x"), banner.url, folder, "..")?.canonicalFile?.parentFile)
+        assertEquals(listOf("xta-media"), folder.list()!!.toList())
+        root.deleteRecursively()
+    }
+
+    @Test
     fun theButtonSaysAPictureGoesOnlyWhereThePictureItselfIsShared() {
         val folder = File("shared")
         val video = banner.copy(kind = XMedia.Kind.VIDEO)

@@ -12,6 +12,7 @@
     <string name="settings">Налаштування</string>
     <string name="saved">Збережено</string>
     <string name="pinned_post">Закріплена публікація</string>
+    <string name="pinned_post_problem">Закріплена публікація: %1$s</string>
     <string name="handle_hint">Хендл або DID, без @</string>
     <string name="invalid_handle">Це не хендл Bluesky</string>
     <string name="cancel">Скасувати</string>
@@ -81,7 +82,7 @@
     <string name="sort_recent">Нещодавні</string>
     <string name="sort_oldest">Спочатку старі</string>
     <string name="sort_most_liked">Найбільше вподобань</string>
-    <string name="profile_posts">Твіти</string>
+    <string name="profile_posts">Дописи</string>
     <string name="profile_replies">Відповіді</string>
     <string name="profile_media">Медіа</string>
     <string name="profile_likes">Вподобання</string>
@@ -119,9 +120,20 @@
     <string name="import_starter_intro">Вставте посилання на публічний стартовий пак. Його список стане локальними підписками — у Bluesky нічого не записується.</string>
     <string name="invalid_starter">Це не посилання на стартовий пак Bluesky</string>
     <string name="import_action">Імпорт</string>
-    <string name="imported_so_far">%1$s імпортованих користувачів</string>
-    <string name="import_finished">Завершено з %1$s користувачами</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">Поки що імпортовано %1$d користувача</item>
+        <item quantity="few">Поки що імпортовано %1$d користувачів</item>
+        <item quantity="many">Поки що імпортовано %1$d користувачів</item>
+        <item quantity="other">Поки що імпортовано %1$d користувача</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Завершено з %1$d користувачем</item>
+        <item quantity="few">Завершено з %1$d користувачами</item>
+        <item quantity="many">Завершено з %1$d користувачами</item>
+        <item quantity="other">Завершено з %1$d користувача</item>
+    </plurals>
     <string name="unable_to_import">Не вдалося імпортувати</string>
+    <string name="unable_to_import_reason">Не вдалося імпортувати: %1$s</string>
     <string name="settings_intro">Читання працює без налаштування — публічний AppView уже заповнено. Змінюйте лише зі своїм. Вхід у Bluesky не потрібен.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Наприклад https://public.api.bsky.app</string>

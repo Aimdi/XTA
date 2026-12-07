@@ -35,6 +35,11 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.WindowInfo
+import androidx.compose.ui.semantics.Role
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_comma_value
+import com.aimdi.xtanative.ui.generated.resources.reader_gif
+import com.aimdi.xtanative.ui.generated.resources.reader_video
 import com.aimdi.xtanative.ui.settings.isDesktop
 import kotlin.math.roundToInt
 import androidx.compose.ui.semantics.contentDescription
@@ -53,6 +58,7 @@ import com.aimdi.xtanative.ui.common.mediaShown
 import com.aimdi.xtanative.ui.common.rememberPictureIndication
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.reader_media
+import com.aimdi.xtanative.ui.generated.resources.reader_media_numbered
 import com.aimdi.xtanative.ui.media.GifCorner
 import com.aimdi.xtanative.ui.media.LocalMediaSaver
 import com.aimdi.xtanative.ui.media.MediaFiles
@@ -108,13 +114,14 @@ internal fun MediaGrid(
     tallCapped: Boolean,
 ) {
     if (media.isEmpty()) return
-    val owner = MediaOwner(username, postId, post)
+    // Kept, so the tiles handed it skip when the grid is drawn again with the same post.
+    val owner = remember(username, postId, post) { MediaOwner(username, postId, post) }
     if (media.size == 1) {
         val own = MediaStrip.singleAspect(MediaStrip.aspectOf(media[0]))
         val letterboxed = tallCapped && isDesktop && media[0].kind == XMedia.Kind.VIDEO
         val shown = if (tallCapped) MediaStrip.feedSingleAspect(own) else own
-        val windowHeight = LocalWindowInfo.current.containerSize.height
-        val sized = if (letterboxed) modifier.fillMaxWidth().videoHeight(own, windowHeight) else modifier.fillMaxWidth().aspectRatio(shown)
+        val window = LocalWindowInfo.current
+        val sized = if (letterboxed) modifier.fillMaxWidth().videoHeight(own, window) else modifier.fillMaxWidth().aspectRatio(shown)
         val frame = sized.clip(MediaShape)
         val scale = if (letterboxed || shown == own) ContentScale.Fit else ContentScale.Crop
         Box(frame.border(Dp.Hairline, MaterialTheme.colorScheme.outlineVariant, MediaShape).background(Color.Black)) {
@@ -125,10 +132,15 @@ internal fun MediaGrid(
     }
 }
 
-/** As tall as [MediaStrip.desktopVideoHeight] makes a video of [aspect] across the width given, in a window [windowHeight] pixels tall. */
-private fun Modifier.videoHeight(aspect: Float, windowHeight: Int): Modifier = layout { measurable, constraints ->
+/**
+ * As tall as [MediaStrip.desktopVideoHeight] makes a video of [aspect] across
+ * the width given, in [window] as tall as it is now: read as it is measured,
+ * so a window resized lays the tile out again rather than composing every
+ * post's media again at each step of the drag.
+ */
+private fun Modifier.videoHeight(aspect: Float, window: WindowInfo): Modifier = layout { measurable, constraints ->
     val width = constraints.maxWidth
-    val tall = MediaStrip.desktopVideoHeight(width.toFloat(), aspect, windowHeight.toFloat()).roundToInt().coerceIn(constraints.minHeight, constraints.maxHeight)
+    val tall = MediaStrip.desktopVideoHeight(width.toFloat(), aspect, window.containerSize.height.toFloat()).roundToInt().coerceIn(constraints.minHeight, constraints.maxHeight)
     val placeable = measurable.measure(constraints.copy(minWidth = width, minHeight = tall, maxHeight = tall))
     layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
 }
@@ -230,7 +242,8 @@ private fun Modifier.stripCard(strip: StripMeasure, index: Int): Modifier = layo
 /**
  * One of a post's media where it is shown (_media.dart's _TweetMediaItem):
  * "Tap to show Media" while it waits, else the tile with its ALT badge,
- * read as "Media 2/4" when there are several.
+ * read as "Media 2/4" when there are several; a video and a GIF say what
+ * they are.
  */
 @Composable
 private fun ShownMedia(media: XMedia, index: Int, count: Int, scale: ContentScale, backdrop: Color, owner: MediaOwner, onOpen: () -> Unit) {
@@ -241,7 +254,15 @@ private fun ShownMedia(media: XMedia, index: Int, count: Int, scale: ContentScal
     // Shown at once unless media waits for a tap: only then is there anything to look up.
     val shown = !loadsManually() || mediaShown(url, revealed) { revealed = true }
     val saver = LocalMediaSaver.current
-    val label = if (count > 1) "$word ${index + 1}/$count" else word
+    val label = if (count > 1) stringResource(Res.string.reader_media_numbered, index + 1, count) else word
+    val kind = when (media.kind) {
+        XMedia.Kind.PHOTO -> null
+        XMedia.Kind.VIDEO -> stringResource(Res.string.reader_video)
+        XMedia.Kind.GIF -> stringResource(Res.string.reader_gif)
+    }
+    // "Media 2/4, Video, a dog on a beach": a lone tile is named by its kind alone.
+    val said = listOfNotNull(if (count > 1) label else kind ?: word, kind.takeIf { count > 1 }, media.alt?.takeIf { it.isNotBlank() })
+        .reduce { said, next -> stringResource(Res.string.pattern_label_comma_value, said, next) }
     // One stop for a screen reader: the tile, read as its place and its description; ALT stays a button of its own.
     Box(Modifier.fillMaxSize()) {
         if (!shown) {
@@ -250,7 +271,7 @@ private fun ShownMedia(media: XMedia, index: Int, count: Int, scale: ContentScal
         }
         // A long press on a photo shows what it is of, or saves it when it says nothing.
         val onLongPress: (() -> Unit)? = if (media.kind != XMedia.Kind.PHOTO) null else ({ describeOrSave(media, owner, saver) { describing = true } })
-        MediaTile(media, url, scale, owner.post, Modifier.fillMaxSize().background(backdrop).semantics { contentDescription = listOfNotNull(label, media.alt).joinToString(". ") }, onLongPress, onOpen)
+        MediaTile(media, url, scale, owner.post, Modifier.fillMaxSize().background(backdrop).semantics { contentDescription = said }, onLongPress, onOpen)
         // A video's and a GIF's own label holds the bottom-start corner, and its mute switch the other.
         media.alt?.let { AltBadge(it, Modifier.align(if (media.kind == XMedia.Kind.PHOTO) Alignment.BottomStart else Alignment.TopStart)) }
     }
@@ -270,7 +291,7 @@ private fun describeOrSave(media: XMedia, owner: MediaOwner, saver: MediaSaver?,
 @Composable
 private fun MediaTile(media: XMedia, url: String, scale: ContentScale, post: XPost?, modifier: Modifier, onLongClick: (() -> Unit)?, onClick: () -> Unit) {
     // No grey wash over the picture under the pointer; a press and the keyboard's focus still show.
-    Box(modifier.combinedClickable(interactionSource = null, indication = rememberPictureIndication(), onClick = onClick, onLongClick = onLongClick)) {
+    Box(modifier.combinedClickable(interactionSource = null, indication = rememberPictureIndication(), role = Role.Button, onClick = onClick, onLongClick = onLongClick)) {
         AsyncImage(
             model = url,
             contentDescription = null,

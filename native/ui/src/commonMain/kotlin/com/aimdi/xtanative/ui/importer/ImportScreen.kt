@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +34,7 @@ import com.aimdi.xtanative.store.backup.BackupDocument
 import com.aimdi.xtanative.store.backup.XtaTime
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.currentLocale
+import com.aimdi.xtanative.ui.common.labelAtStart
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.app_name
 import com.aimdi.xtanative.ui.generated.resources.import_choose
@@ -130,7 +131,7 @@ private fun Found(document: BackupDocument, onUse: (includeReadPositions: Boolea
     Column {
         counts.forEach { (category, count) ->
             Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                Text(categoryLabel(category), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                Text(categoryLabel(category), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f).labelAtStart())
                 Text(count.toString(), style = MaterialTheme.typography.bodyLarge)
             }
         }
@@ -140,7 +141,7 @@ private fun Found(document: BackupDocument, onUse: (includeReadPositions: Boolea
     }
     if (BackupCategory.READ_POSITIONS in counts) {
         Row(
-            Modifier.fillMaxWidth().selectable(readPositions, role = Role.Checkbox) { readPositions = !readPositions },
+            Modifier.fillMaxWidth().toggleable(readPositions, role = Role.Checkbox) { readPositions = it },
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Column(Modifier.weight(1f)) {

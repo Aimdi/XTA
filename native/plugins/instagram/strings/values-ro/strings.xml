@@ -36,6 +36,8 @@
     <string name="plugin_description">Răsfoiește profiluri Instagram publice în privat — urmăririle rămân pe acest dispozitiv</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Postările publice ale acestui cont nu sunt disponibile fără autentificare Instagram.</string>
+    <string name="verified_account">Cont verificat</string>
+    <string name="private_profile">Profil privat</string>
     <string name="recent_searches">Căutări recente</string>
     <string name="retry">Reîncercați</string>
     <string name="search">Caută</string>
@@ -70,4 +72,5 @@
         <item quantity="few">%1$d conturi nu au putut fi citite</item>
         <item quantity="other">%1$d de conturi nu au putut fi citite</item>
     </plurals>
+    <string name="image_view">Vezi pe tot ecranul</string>
 </resources>

@@ -23,6 +23,8 @@ application {
 
 dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.8.1")
+    // The tests read the stand-in with the apps' own client and parsers (MockXReadsTest).
+    testImplementation(project(":core"))
     testImplementation(kotlin("test"))
 }
 

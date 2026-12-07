@@ -23,10 +23,13 @@
     <string name="posts_filters">Filters</string>
     <string name="posts_follow">Subscribe</string>
     <string name="posts_followed">Subscribed</string>
+    <string name="posts_followed_hidden">Subscribed, hidden from main feed</string>
     <string name="posts_followed_by_one">Followed by %1$s</string>
     <string name="posts_followed_by_two">Followed by %1$s and %2$s</string>
     <string name="posts_followed_by_three">Followed by %1$s, %2$s and %3$s</string>
     <string name="posts_followed_by_title">Followers you subscribe to</string>
+    <string name="posts_profile_picture">Profile picture</string>
+    <string name="posts_profile_banner">Profile banner</string>
     <string name="posts_followers">Followers</string>
     <string name="posts_following">Following</string>
     <string name="posts_hide_replies">Hide replies</string>
@@ -68,7 +71,7 @@
     <string name="posts_quotes">Quotes</string>
     <string name="posts_replies_missing">Couldn't load replies</string>
     <string name="posts_no_replies_yet">No replies yet</string>
-    <string name="posts_replying_to">Replying to</string>
+    <string name="posts_replying_to_handle">Replying to %1$s</string>
     <string name="posts_reposted">%1$s reposted %2$s</string>
     <string name="posts_reposted_by">Reposted by</string>
     <string name="posts_retry">Retry</string>
@@ -135,4 +138,6 @@
         <item quantity="one">%1$d reply hidden</item>
         <item quantity="other">%1$d replies hidden</item>
     </plurals>
+    <string name="posts_feed_previous">Previous post</string>
+    <string name="posts_feed_next">Next post</string>
 </resources>

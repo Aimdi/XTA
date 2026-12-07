@@ -130,6 +130,7 @@
     <string name="search_partial">Ezin izan da argitalpen batzuetan bilatu. Saiatu berriro horiek ere sartzeko.</string>
     <string name="search_publication">Bilatu argitalpen honetan</string>
     <string name="search_publications">Argitalpenak</string>
+    <string name="settings">Ezarpenak</string>
     <string name="share_link">Partekatu esteka</string>
     <string name="show">Erakutsi</string>
     <string name="show_less">Tolestu</string>
@@ -148,6 +149,7 @@
     <string name="unknown">Ezezaguna</string>
     <string name="unlike">Gustukoa kendu</string>
     <string name="favorites">Atsegiteak</string>
+    <string name="favorites_count">Atsegiteak: %1$d</string>
     <string name="unpin">Desfinkatu</string>
     <string name="unsave">Kendu gordetakoetatik</string>
     <string name="videos">Bideoak</string>
@@ -155,9 +157,12 @@
     <string name="search_posts_hint">Bilatu artikuluak jarraitzen dituzun argitalpenetan</string>
     <string name="native_reader">Irakurgailu natiboa (aurrebista)</string>
     <string name="native_reader_description">Erakutsi artikuluak web-ikuspegirik gabe: testua hautatu eta kopiatu daiteke, eta txertatutako erreproduzigailuak nabigatzailean irekitzen dira. Diseinu batzuk desberdin ikus daitezke.</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">Irakurri ozen hemendik aurrera</string>
     <string name="turned_away">Substack-en bot egiaztapenak konexio hau baztertu du. Ireki nabigatzailean, edo saiatu berriro geroago.</string>
     <string name="image_view">Ikusi pantaila osoan</string>
     <string name="feed_subscriptions">Harpidetzak</string>
-    <string name="unread_count">Irakurri gabeak: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Irakurri gabeak: %1$d</item>
+        <item quantity="other">Irakurri gabeak: %1$d</item>
+    </plurals>
 </resources>

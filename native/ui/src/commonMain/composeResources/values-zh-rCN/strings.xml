@@ -14,7 +14,6 @@
 
     <string name="pinned">已置顶</string>
     <string name="reposted_by">%1$s 转帖了</string>
-    <string name="replying_to">回复给</string>
     <string name="stat_reposts">转帖</string>
     <string name="stat_quotes">引用</string>
     <string name="stat_likes">喜欢</string>
@@ -49,10 +48,16 @@
     <plurals name="new_posts">
         <item quantity="other">%1$d 条新帖子</item>
     </plurals>
-    <string name="problem_x_private">个人简介</string>
-    <string name="problem_x_missing">Twitter 说该页面不存在，但这可能不是真的</string>
+    <string name="problem_x_private">私密个人资料</string>
+    <string name="problem_x_missing">X 说该页面不存在，但这可能不是真的</string>
     <string name="problem_x_user_missing">未找到用户</string>
     <string name="problem_x_suspended">账号已被冻结</string>
-    <string name="problem_x_forbidden">Twitter 表示禁止访问此内容</string>
-    <string name="problem_x_guest">Twitter 使我们的访问令牌无效。请尝试重新打开 XTA！</string>
+    <string name="problem_x_forbidden">X 表示禁止访问此内容</string>
+    <string name="problem_x_guest">X 使我们的访问令牌失效。请尝试重新打开 XTA！</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s：%2$s</string>
+    <string name="pattern_label_count">%1$s（%2$s）</string>
+    <string name="pattern_label_comma_value">%1$s，%2$s</string>
+    <string name="pattern_sentences">%1$s%2$s</string>
 </resources>

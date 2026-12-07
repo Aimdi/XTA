@@ -8,7 +8,6 @@
     <string name="add_to_group">グループに追加</string>
     <string name="all">すべて</string>
     <string name="cancel">キャンセル</string>
-    <string name="close">閉じる</string>
     <string name="data_exported_to">データが%1$sにエクスポートされました</string>
     <string name="empty">フィードをフォローすると、投稿がここに表示されます</string>
     <string name="empty_filter">このフィルターに一致する項目はありません</string>
@@ -27,7 +26,9 @@
     <string name="opml_import_description_desktop">ファイルにある各フィードをフォローします。フォロー中のものはそのままです。OPML ファイルをこの画面にドロップすることもできます。</string>
     <string name="opml_importing">読み込み中: %1$d/%2$d</string>
     <string name="opml_result">追加: %1$d · フォロー済み: %2$d · 失敗: %3$d</string>
-    <string name="partial_error">%1$d件のソースを読み込めませんでした</string>
+    <plurals name="partial_error">
+        <item quantity="other">%1$d件のソースを読み込めませんでした</item>
+    </plurals>
     <string name="plugin_description">公開されているRSSとAtomフィードをフォローします。未読はこの端末に残ります。</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">まだ読む記事がありません</string>
@@ -44,4 +45,6 @@
     <string name="in_home_feed_description">フォロー中のタイムラインに、フォローしたフィードの新しい項目を表示します。</string>
     <string name="add_not_a_url">これはウェブアドレスではありません。</string>
     <string name="add_no_feed">ページにも一般的なアドレスにも、RSS や Atom のフィードが見つかりませんでした。</string>
+    <string name="unfollowed">フィードのフォローを解除しました</string>
+    <string name="undo">元に戻す</string>
 </resources>

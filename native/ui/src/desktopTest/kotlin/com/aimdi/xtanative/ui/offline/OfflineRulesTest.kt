@@ -61,7 +61,19 @@ class OfflineRulesTest {
         assertFalse(OfflineRules.showsStorage(OfflineState(loading = false)), "0 B of 500 MiB says nothing the empty page does not")
         assertTrue(OfflineRules.showsStorage(OfflineState(entries = listOf(entry(OfflineKind.MEDIA)))))
         assertTrue(OfflineRules.showsStorage(OfflineState(busy = setOf("x"))))
-        assertTrue(OfflineRules.showsStorage(OfflineState(storageError = true)), "the storage error stands under it")
+        assertTrue(OfflineRules.showsStorage(OfflineState(entries = listOf(entry(OfflineKind.MEDIA)), storageError = true)), "the storage error stands under it")
+        assertFalse(OfflineRules.showsStorage(OfflineState(loading = false, storageError = true)), "a library that could not be read says so in the page")
+    }
+
+    @Test
+    fun theLibrarysPageIsReadingFailedEmptyOrItsEntries() {
+        val kept = listOf(entry(OfflineKind.MEDIA))
+        assertEquals(OfflineBody.LOADING, OfflineRules.body(OfflineState()))
+        assertEquals(OfflineBody.LOADING, OfflineRules.body(OfflineState(storageError = true)), "read again after a failure")
+        assertEquals(OfflineBody.UNREADABLE, OfflineRules.body(OfflineState(loading = false, storageError = true)), "a failure, not \"Nothing kept offline yet\"")
+        assertEquals(OfflineBody.EMPTY, OfflineRules.body(OfflineState(loading = false)))
+        assertEquals(OfflineBody.ENTRIES, OfflineRules.body(OfflineState(entries = kept, loading = false)))
+        assertEquals(OfflineBody.ENTRIES, OfflineRules.body(OfflineState(entries = kept, loading = false, storageError = true)), "what was read stays, the error over it")
     }
 
     @Test

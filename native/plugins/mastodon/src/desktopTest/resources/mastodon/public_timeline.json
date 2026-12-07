@@ -1,0 +1,92 @@
+[
+  {
+    "id": "113500000000000300",
+    "created_at": "2026-11-30T18:04:11.000Z",
+    "in_reply_to_id": null,
+    "in_reply_to_account_id": null,
+    "sensitive": false,
+    "spoiler_text": "",
+    "visibility": "public",
+    "language": "en",
+    "uri": "https://fosstodon.org/users/kde/statuses/113500000000000300",
+    "url": "https://fosstodon.org/@kde/113500000000000300",
+    "replies_count": 4,
+    "reblogs_count": 31,
+    "favourites_count": 88,
+    "edited_at": null,
+    "content": "<p>Plasma 6.3 is out! Which of these do you try first?</p>",
+    "reblog": null,
+    "account": {
+      "id": "109000000000000001",
+      "username": "kde",
+      "acct": "kde@fosstodon.org",
+      "display_name": "KDE",
+      "locked": false,
+      "bot": false,
+      "created_at": "2022-11-08T00:00:00.000Z",
+      "note": "<p>Community making free software.</p>",
+      "url": "https://fosstodon.org/@kde",
+      "avatar": "https://cdn.masto.host/fosstodonorg/accounts/avatars/kde.png",
+      "avatar_static": "https://cdn.masto.host/fosstodonorg/accounts/avatars/kde.png",
+      "header": "https://cdn.masto.host/fosstodonorg/accounts/headers/kde.png",
+      "followers_count": 120000,
+      "following_count": 12,
+      "statuses_count": 5400,
+      "emojis": [],
+      "fields": []
+    },
+    "media_attachments": [
+      {
+        "id": "113500000000000301",
+        "type": "image",
+        "url": "https://cdn.masto.host/fosstodonorg/media_attachments/files/plasma/original/shot.png",
+        "preview_url": "https://cdn.masto.host/fosstodonorg/media_attachments/files/plasma/small/shot.png",
+        "remote_url": null,
+        "description": "The new panel",
+        "blurhash": "UFSs50~qxu%M",
+        "meta": {"original": {"width": 1920, "height": 1080, "aspect": 1.7777777777777777}, "focus": {"x": 0.0, "y": 0.2}}
+      }
+    ],
+    "mentions": [],
+    "tags": [],
+    "emojis": [],
+    "card": null,
+    "poll": {
+      "id": "40001",
+      "expires_at": "2026-12-01T18:04:11.000Z",
+      "expired": false,
+      "multiple": false,
+      "votes_count": 210,
+      "voters_count": 210,
+      "options": [
+        {"title": "Floating panel", "votes_count": 140},
+        {"title": "HDR", "votes_count": 70}
+      ],
+      "emojis": []
+    }
+  },
+  {
+    "id": "113500000000000250",
+    "created_at": "2026-11-30T17:50:00.000Z",
+    "content": "",
+    "url": null,
+    "uri": "https://mastodon.social/users/ada/statuses/113500000000000250/activity",
+    "account": {"id": "77", "username": "ada", "acct": "ada", "display_name": "Ada", "url": "https://mastodon.social/@ada"},
+    "reblog": {
+      "id": "113400000000000111",
+      "uri": "https://hachyderm.io/users/grace/statuses/113400000000000111",
+      "url": "https://hachyderm.io/@grace/113400000000000111",
+      "content": "<p>A boosted note with almost nothing else about it</p>",
+      "account": {"id": "88", "username": "grace", "acct": "grace@hachyderm.io", "display_name": null}
+    }
+  },
+  {
+    "id": "113500000000000200",
+    "created_at": "2026-11-30T17:30:00.000Z",
+    "spoiler_text": "",
+    "content": "",
+    "url": "https://mastodon.social/@ghost/113500000000000200",
+    "account": {"id": "99", "username": "ghost", "acct": "ghost"},
+    "media_attachments": [{"id": "1", "type": "unknown", "url": "https://files.example/1.bin"}]
+  }
+]

@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Pixivのログインページがブラウザで開きます。ログインすると、ブラウザがXTAを開くか尋ねるので、許可するとここでログインできます。</string>
     <string name="sign_in_expired">このログインは期限切れです。Pixivのログインページをもう一度開いてください。</string>
     <string name="sign_in_failed">Pixiv にサインインできませんでした</string>
+    <string name="sign_in_failed_reason">Pixiv にサインインできませんでした：%1$s</string>
     <string name="sign_in_no_code">ログインコードが含まれていません</string>
     <string name="sign_in_open_browser">Pixivのログインページを開く</string>
     <string name="sign_in_paste_hint">pixiv://… のアドレスまたはコードを貼り付け</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">横にスクロールしてリストの次の作品へ。複数ページの作品では、最初または最後のページを越えてスクロールします。</string>
     <string name="reader_right_to_left_description_desktop">マンガのページを日本式にめくります。次のページは左から現れ、← で進みます</string>
     <string name="save_to_folder">フォルダーに保存…</string>
+    <string name="move_up">上へ移動</string>
+    <string name="move_down">下へ移動</string>
 </resources>

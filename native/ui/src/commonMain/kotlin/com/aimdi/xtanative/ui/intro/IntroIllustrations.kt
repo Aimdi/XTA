@@ -67,7 +67,6 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
-import androidx.compose.ui.unit.sp
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.intro_illustration_orbit
@@ -79,6 +78,9 @@ import kotlin.math.PI
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.material3.LocalTextStyle
+import com.aimdi.xtanative.ui.common.unscaled
+import com.aimdi.xtanative.ui.common.unscaledSp
 
 /** How tall a card's drawing stands: taller on a desktop's big window ([IntroLayout.drawingHeight]). */
 internal val LocalDrawingHeight = compositionLocalOf { IntroLayout.DRAWING.dp }
@@ -178,7 +180,7 @@ private fun SourceChip(id: String, brand: Color, size: Dp, modifier: Modifier = 
         when {
             id == "x" -> Icon(ReaderIcons.XMark, contentDescription = null, tint = colours.ink, modifier = Modifier.size(size * 0.5f))
             running != null -> Icon(running.icon, contentDescription = null, tint = running.brandColor, modifier = Modifier.size(size * 0.55f))
-            else -> Text(id.take(1).uppercase(), color = brand, fontWeight = FontWeight.Bold, fontSize = (size.value * 0.4f).sp)
+            else -> Text(id.take(1).uppercase(), color = brand, fontWeight = FontWeight.Bold, fontSize = (size * 0.4f).unscaledSp(), style = LocalTextStyle.current.unscaled())
         }
     }
 }
@@ -320,7 +322,7 @@ private fun Initials(accounts: List<String>, size: Dp) {
                     .let { if (shown.size > 1) it.border(2.dp, ring, CircleShape) else it },
                 contentAlignment = Alignment.Center,
             ) {
-                Text(name.take(1).uppercase(), color = onAccent, style = MaterialTheme.typography.titleMedium)
+                Text(name.take(1).uppercase(), color = onAccent, style = MaterialTheme.typography.titleMedium.unscaled())
             }
         }
     }

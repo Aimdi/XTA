@@ -24,7 +24,11 @@
     <string name="groups_combine_clear">解除</string>
     <string name="groups_combine_hint">グループを長押しすると、このグループと一緒に読めます</string>
     <string name="groups_combine_hint_desktop">グループを右クリックすると、このグループと一緒に読めます</string>
-    <string name="groups_combined_count">他に %1$d 件を一緒に表示中</string>
+    <string name="groups_combine_add">一緒に読む</string>
+    <string name="groups_combine_remove">一緒に読むのをやめる</string>
+    <plurals name="groups_combined_count">
+        <item quantity="other">他に %1$d 件を一緒に表示中</item>
+    </plurals>
     <string name="groups_compact">コンパクト</string>
     <string name="groups_content_default">デフォルト</string>
     <string name="groups_content_filter">コンテンツフィルター</string>
@@ -49,16 +53,18 @@
     <string name="groups_expire_month">1か月で期限切れ</string>
     <string name="groups_expire_never">期限なし</string>
     <string name="groups_expire_week">1週間で期限切れ</string>
-    <string name="groups_feed_empty">過去7日間にツイートが見つかりませんでした！</string>
-    <string name="groups_feed_issue">Feed issue detected</string>
-    <string name="groups_feed_unrelated">Your feed seems to contain posts from people you do not follow.\n\nThis is a know bug on X side.\n\nTo fix it, try to log out from your current account and log in with another account.</string>
+    <string name="groups_feed_empty">過去7日間のポストが見つかりませんでした！</string>
+    <string name="groups_feed_issue">フィードの問題を検出しました</string>
+    <string name="groups_feed_unrelated">フォローしていない人の投稿がフィードに含まれているようです。\n\nこれは X 側の既知の不具合です。\n\n直すには、現在のアカウントからログアウトし、別のアカウントでログインしてみてください。</string>
     <string name="groups_filter_fold">折りたたむ</string>
     <string name="groups_filter_hide">非表示</string>
     <string name="groups_filter_timed">期限付き</string>
     <string name="groups_filters">フィルタ</string>
     <string name="groups_find_broken">無効な購読を検索</string>
     <string name="groups_finish">完了</string>
-    <string name="groups_finished_with">%1$sユーザーのインポートが完了しました</string>
+    <plurals name="groups_finished_with">
+        <item quantity="other">%1$dユーザーのインポートが完了しました</item>
+    </plurals>
     <string name="groups_fold_hide_again">再び隠す</string>
     <string name="groups_fold_matched">一致: %1$s</string>
     <string name="groups_groups">グループ</string>
@@ -73,13 +79,15 @@
     <string name="groups_import_list">Xのリストをグループとしてインポート</string>
     <string name="groups_import_list_help">Xのリストを購読グループとしてインポートするには、リストのリンクまたはIDを以下に入力してください</string>
     <string name="groups_import_list_note">リストメンバーのインポート方法はTwitterによって厳しくレート制限されているため、メンバーが多いリストでは失敗する可能性があります</string>
-    <string name="groups_import_note">Quackerが登録アカウントをインポートする際に使うメソッドはTwitterが厳しくレート制限しているため、フォローアカウントが多い場合は失敗する可能性があります。</string>
+    <string name="groups_import_note">XTAが登録アカウントをインポートする際に使うメソッドはXが厳しくレート制限しているため、フォローアカウントが多い場合は失敗する可能性があります。</string>
     <string name="groups_import_sort">新しい購読をグループに分ける</string>
     <string name="groups_import_subscriptions">登録アカウントをインポートする</string>
-    <string name="groups_imported_so_far">%1$sユーザーがインポートされました</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="other">%1$dユーザーがインポートされました</item>
+    </plurals>
     <string name="groups_in_following">フォロー中とおすすめに含める</string>
     <string name="groups_include_replies">返信を含める</string>
-    <string name="groups_include_reposts">リツイートを含める</string>
+    <string name="groups_include_reposts">リポストを含める</string>
     <string name="groups_invalid_list">リストのリンクまたはIDのようには見えません</string>
     <string name="groups_language_action">他の言語の投稿</string>
     <string name="groups_language_filter">言語フィルター</string>
@@ -100,14 +108,14 @@
     <string name="groups_merge_into">他のグループに統合…</string>
     <string name="groups_min_likes">いいねの下限</string>
     <string name="groups_min_reposts">リポストの下限</string>
-    <string name="groups_more_info">More info</string>
+    <string name="groups_more_info">詳細</string>
     <string name="groups_muted">ミュートする語</string>
     <string name="groups_muted_description">これらの語を含む投稿を隠します。単語は語全体にのみ一致し、フレーズはどこでも一致します。</string>
     <string name="groups_muted_hint">語やフレーズを追加</string>
     <string name="groups_name">グループ名</string>
     <string name="groups_nest_inside">グループの中に入れる</string>
     <string name="groups_nest_nothing">なし（独立したグループ）</string>
-    <string name="groups_never_show_again">Never show again</string>
+    <string name="groups_never_show_again">今後表示しない</string>
     <string name="groups_no">いいえ</string>
     <string name="groups_no_broken">すべての購読アカウントは現在も存在しています。</string>
     <string name="groups_no_members">このグループは空です！</string>
@@ -117,19 +125,21 @@
     <string name="groups_none_description">グループで購読をまとめたカスタムフィードを作れます。長押しで編集します。</string>
     <string name="groups_none_description_desktop">グループで購読をまとめたカスタムフィードを作れます。右クリックで編集します。</string>
     <string name="groups_none_yet">グループはまだありません</string>
-    <string name="groups_not_all_posts">注意：Twitterの制限により全てのツイートが含まれない可能性があります</string>
+    <string name="groups_not_all_posts">注意：X の制限により、すべてのポストが含まれない可能性があります</string>
     <string name="groups_ok">OK</string>
     <string name="groups_open_profile">プロフィールを開く</string>
     <string name="groups_pack_export">パックを書き出す</string>
     <string name="groups_pack_exported">購読パックを共有できます</string>
     <string name="groups_pack_import">パックを取り込む</string>
-    <string name="groups_pack_imported">「%1$s」を取り込みました（%2$d件）</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="other">「%1$s」を取り込みました（%2$d件）</item>
+    </plurals>
     <string name="groups_pack_invalid">有効な購読パックではありません</string>
     <string name="groups_pick_color">色を選択！</string>
     <string name="groups_pin">ピン留め</string>
     <string name="groups_please_enter_a_name">グループ名を入力してください</string>
     <string name="groups_popular">人気</string>
-    <string name="groups_popular_description">最新のツイートではなく人気のツイートを先に表示します</string>
+    <string name="groups_popular_description">最新のポストではなく人気のポストを先に表示します</string>
     <string name="groups_quiet_account">1回の読み込みあたりの上限</string>
     <string name="groups_quiet_account_description">グループのフィードでこのアカウントの投稿数を制限します。オフは無制限です。</string>
     <string name="groups_quiet_account_off">オフ</string>
@@ -141,7 +151,7 @@
     <string name="groups_search">検索</string>
     <string name="groups_search_failed">検索結果の読み込みに失敗しました。</string>
     <string name="groups_search_subscriptions">購読を検索</string>
-    <string name="groups_search_term">Search term</string>
+    <string name="groups_search_term">検索語</string>
     <string name="groups_settings">設定</string>
     <string name="groups_sheet_all">すべてのグループ</string>
     <string name="groups_sheet_create">「%1$s」を作成して追加</string>
@@ -204,8 +214,9 @@
     </plurals>
 
     <string name="groups_discover">見つける</string>
+    <string name="groups_discover_title">見つける · %1$s</string>
     <string name="groups_media">メディア</string>
-    <string name="groups_media_empty">過去7日間にメディア付きのツイートが見つかりませんでした！</string>
+    <string name="groups_media_empty">過去7日間のメディア付きのポストが見つかりませんでした！</string>
     <string name="groups_discovery_scan_more">さらにスキャン</string>
     <string name="groups_discovery_empty">まだフォローしていない類似アカウントは見つかりませんでした。グループのメンバーがさらに投稿を共有してから、もう一度お試しください。</string>
     <string name="groups_discovery_partial">一部のソースを読み込めませんでした。下に引いて再試行してください。</string>
@@ -234,12 +245,12 @@
     <string name="groups_discovery_mentioned_by">%1$s がメンション</string>
     <string name="groups_discovery_suggested_for">%1$s が %2$s に関連しておすすめ</string>
     <string name="groups_discovery_related_to">%1$s の作品に似ています</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="other">他%1$d人</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="other">%2$s 他%1$d人</item>
     </plurals>
     <string name="groups_changes_saved">変更を保存しました</string>
     <string name="groups_undo_failed">元に戻せませんでした。データが変更された可能性があります。</string>
     <string name="group_discovery_suggested_for">Bluesky が %1$s に関連しておすすめ</string>
     <string name="unable_to_load_the_group">グループの読み込みに失敗しました</string>
-    <string name="unable_to_refresh_the_subscriptions">Unable to refresh the subscriptions</string>
+    <string name="unable_to_refresh_the_subscriptions">登録アカウントを更新できません</string>
 </resources>

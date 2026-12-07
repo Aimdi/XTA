@@ -2,6 +2,10 @@ package com.aimdi.xtanative.store.saved
 
 import com.aimdi.xtanative.store.backup.FeedFilterRow
 import com.aimdi.xtanative.store.backup.ProfileNoteRow
+import com.aimdi.xtanative.store.StepIo
+import com.aimdi.xtanative.store.StoreDir
+import com.aimdi.xtanative.store.cancelWhileWriting
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -68,5 +72,18 @@ class ProfileNotesTest {
         filters.replace(listOf(FeedFilterRow("3", "Ann")), emptyList())
         assertEquals(setOf("ann"), filters.filters().hiddenRepostHandles)
         assertTrue(filters.filters().hiddenReplies.isEmpty())
+    }
+
+    @Test
+    fun aNoteSavedAsItsScreenClosesIsShownAsWrittenAndNotWrittenOverByTheNext(): Unit = runBlocking {
+        val io = StepIo()
+        val notes = ProfileNotesStore(StoreDir(dir.root, io)) { time++ }
+        notes.set("1", "first")
+        val file = File(dir.root, "saved/profile-notes.json")
+        cancelWhileWriting(io, { "second" in file.readText() }) { notes.set("2", "second") }
+        assertEquals("second", notes.of("2")?.note, "shown as the disk holds it")
+        notes.set("3", "third")
+        val kept = ProfileNotesStore(dir)
+        assertEquals(listOf("first", "second", "third"), listOf("1", "2", "3").map { kept.of(it)?.note })
     }
 }

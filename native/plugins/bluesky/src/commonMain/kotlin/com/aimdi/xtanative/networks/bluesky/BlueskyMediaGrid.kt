@@ -7,7 +7,8 @@ package com.aimdi.xtanative.networks.bluesky
  * post itself.
  */
 data class BlueskyMediaTile(val post: BlueskyPost, val hidesSensitive: Boolean = true) {
-    val imageUrl: String? get() = post.media.firstOrNull()?.url
+    /** The first picture's or poster's address, at the thumbnail's size where that fills the square. */
+    val imageUrl: String? get() = post.media.firstOrNull()?.tileUrl
 
     /** Labelled, so its picture stays covered here. */
     val covered: Boolean get() = post.covered(hidesSensitive)

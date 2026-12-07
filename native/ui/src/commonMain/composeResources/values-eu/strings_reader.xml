@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Atsegiteak: %1$s</string>
     <string name="reader_link_replies">Erantzunak: %1$s</string>
     <string name="reader_link_reposts">Birbidalketak: %1$s</string>
-    <string name="reader_link_share_post">Partekatu txioaren esteka</string>
+    <string name="reader_link_share_post">Partekatu argitalpenaren esteka</string>
     <string name="reader_link_unable">Ezin da esteka ireki</string>
     <string name="reader_link_opened_outside">Orri hau nabigatzailean ireki da.</string>
     <string name="reader_links_open_in">Ireki estekak hemen</string>
@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Lortu Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Erabili Sherpa</string>
     <string name="reader_speech_title">Ozen irakurri</string>
-    <string name="reader_speech_description">Ahotsa, motorra eta abiadura artikuluak entzuteko, gailuko Sherpa TTS barne</string>
     <string name="reader_speech_engine">Ahots-motorra</string>
     <string name="reader_speech_default">Sistemaren lehenetsia</string>
     <string name="reader_speech_sherpa">Sherpa (gailuan)</string>
@@ -89,6 +88,7 @@
     <string name="reader_voice_engine_delete_description">Deskargatutako ahotsek ezin izango dute ozen irakurri berriro deskargatu arte.</string>
     <string name="reader_voice_engine_note">Ahots-motorra zure lehen ahotsarekin batera deskargatzen da, GitHub-eko XTAren bertsioetatik.</string>
     <string name="reader_media">Multimedia</string>
+    <string name="reader_media_numbered">Multimedia %1$d/%2$d</string>
     <string name="reader_media_unknown">Ezezaguna</string>
     <string name="reader_media_previous">Aurreko orria</string>
     <string name="reader_media_next">Hurrengo orria</string>

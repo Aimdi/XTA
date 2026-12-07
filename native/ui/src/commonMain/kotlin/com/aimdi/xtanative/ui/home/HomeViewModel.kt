@@ -185,11 +185,8 @@ class HomeViewModel(
         viewModelScope.launch { graph.settings.set(HomePrefs.topBarPins[networkId], pins) }
     }
 
-    /** The home feed accounts the reader applied: For you's accounts, and the groups kept off the home feeds. */
+    /** The home feed accounts the reader applied: For you's accounts, and the groups kept off the home feeds ([HomeFilter.apply]). */
     fun apply(draft: HomeFilterDraft) {
-        viewModelScope.launch {
-            graph.settings.update { HomeFilter.applied(it, draft) }
-            graph.sessions.update { HomeFilter.applied(it, draft) }
-        }
+        viewModelScope.launch { HomeFilter.apply(graph.settings, graph.sessions, draft) }
     }
 }

@@ -26,11 +26,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.core.feed.FeedSort
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
+import com.aimdi.xtanative.ui.common.MirroredIcons
+import com.aimdi.xtanative.ui.common.foldToggle
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.common.resizing
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -65,7 +69,7 @@ fun FeedSettingsSheet(state: GroupFeedUi, actions: GroupSettingsActions, onCusto
     var orders by rememberSaveable { mutableStateOf(false) }
     KeyedSheet(sheetState = rememberSheetState(), onDismissRequest = onDismiss, containerColor = MaterialTheme.colorScheme.background) {
         Column(Modifier.verticalScrollByKeys(rememberScrollState()).padding(bottom = 16.dp)) {
-            Text(stringResource(Res.string.groups_filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 16.dp))
+            Text(stringResource(Res.string.groups_filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() }.padding(horizontal = 16.dp))
             Text(
                 stringResource(Res.string.groups_not_all_posts),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -82,10 +86,10 @@ fun FeedSettingsSheet(state: GroupFeedUi, actions: GroupSettingsActions, onCusto
             }
             Column(Modifier.resizing(LocalReducedMotion.current)) {
                 Row(
-                    Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { orders = !orders }.padding(horizontal = 16.dp, vertical = 8.dp),
+                    Modifier.fillMaxWidth().heightIn(min = 56.dp).foldToggle(orders) { orders = !orders }.padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Icon(GroupIcons.Sort, contentDescription = null)
+                    Icon(MirroredIcons.Sort, contentDescription = null)
                     Column(Modifier.weight(1f).padding(horizontal = 16.dp)) {
                         Text(stringResource(sortLabel(state.settings.sort)))
                         Text(stringResource(Res.string.groups_popular_description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

@@ -47,7 +47,7 @@
     <string name="saved_write_note">Not yaz</string>
     <string name="saved_note_delete_confirm">Bu not silinsin mi?</string>
     <string name="saved_likes_ungrouped">Grupsuz</string>
-    <string name="saved_no_media">Son 7 güne ait medya içeren herhangi bir tweet bulunamadı!</string>
+    <string name="saved_no_media">Son 7 güne ait medya içeren herhangi bir gönderi bulunamadı!</string>
     <string name="saved_empty_search">Aramanızla eşleşen gönderi yok</string>
     <string name="saved_empty_likes">Henüz beğenilen gönderi yok — kalpler bu cihazda kalır</string>
     <string name="saved_empty_saved">Henüz kayıt yok — yer işaretleri bu cihazda kalır</string>
@@ -57,7 +57,7 @@
     <string name="saved_add_note">Bu gönderiye not ekle</string>
     <string name="saved_edit_note">Notu düzenle</string>
     <string name="saved_new_note">Yeni not</string>
-    <string name="saved_too_large">Kaydedilen bu tweet, yüklenemeyecek kadar büyük olduğu için görüntülenemedi. Lütfen bunu geliştiricilere bildirin.</string>
+    <string name="saved_too_large">Kaydedilen bu gönderi, yüklenemeyecek kadar büyük olduğu için görüntülenemedi. Lütfen bunu geliştiricilere bildirin.</string>
     <string name="saved_hide">Gizle</string>
     <string name="saved_show">Göster</string>
     <plurals name="saved_folder_count">
@@ -116,9 +116,6 @@
     <string name="saved_save_here">Bu cihaza kaydet</string>
     <string name="saved_save_to_folder">Klasöre kaydet…</string>
     <string name="saved_unsave">Bu cihazdan kaldır</string>
-    <string name="saved_bookmarks">Yer imleri</string>
-    <string name="saved_sensitive_profile">Bu profil hassas olabilecek görüntüler, dil veya başka içerikler içerebilir. Yine de görüntülemek istiyor musunuz?</string>
-    <string name="saved_download">İndir</string>
     <string name="saved_no_media_file">İndirilemiyor. Bu medya yalnızca XTA'ın henüz indiremediği bir akış olarak mevcut olabilir.</string>
     <string name="saved_open_in_browser">Tarayıcıda aç</string>
     <string name="saved_ok">TAMAM</string>
@@ -167,7 +164,7 @@
     <string name="downloads_saving">Dosya kaydediliyor…</string>
     <string name="downloads_completed">Kaydedildi</string>
     <string name="downloads_failed">İndirme başarısız</string>
-    <string name="saved_media_status">Medya kaydedilemiyor. Twitter %1$d durumuyla döndü</string>
+    <string name="saved_media_status">Medya kaydedilemiyor. X %1$d durumuyla döndü</string>
     <string name="downloads_cancelled">İptal edildi</string>
     <string name="downloads_interrupted">Kesildi · Devam etmek için yeniden deneyin</string>
     <string name="downloads_interrupted_desktop">Kesildi · Devam etmek için Yeniden dene'ye tıklayın</string>

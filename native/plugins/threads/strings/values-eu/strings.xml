@@ -21,6 +21,7 @@
     <string name="cancel">Ezeztatu</string>
     <string name="clear">Garbitu bilaketa</string>
     <string name="delete">Ezabatu</string>
+    <string name="delete_search">Ezabatu %1$s</string>
     <string name="direct_bearer">Bearer tokena (aukerakoa)</string>
     <string name="direct_bearer_hint">IGT:2:… Instagram/Threads aplikazioaren saiotik</string>
     <string name="direct_clear">Garbitu saioa</string>
@@ -45,6 +46,7 @@
     <string name="follow">Jarraitu</string>
     <string name="followers">Jarraitzaileak</string>
     <string name="following">Jarraitzen</string>
+    <string name="following_count">Jarraitzen (%1$d)</string>
     <string name="from_feed">Jendea jario honetan</string>
     <string name="guest_card">Irakurketa publikoa — saioa hasi gabe</string>
     <string name="guest_card_body">Jarraitu @erabiltzaileak haien mezu publikoak irakurtzeko. Metak ez du zure konturik ikusten.</string>
@@ -61,7 +63,6 @@
     <string name="link_copied">Esteka kopiatu da</string>
     <string name="links">Estekak</string>
     <string name="media">Multimedia</string>
-    <string name="more_info">Informazio gehiago</string>
     <string name="more_options">Aukera gehiago</string>
     <plurals name="more_replies">
         <item quantity="one">Erakutsi erantzun 1 gehiago</item>
@@ -80,12 +81,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Argitalpenak</string>
     <string name="profile_private">Profil hau pribatua da; publikoa bere buruaz dioena baino ez da.</string>
+    <string name="verified_account">Egiaztatutako kontua</string>
+    <string name="private_profile">Profil pribatua</string>
     <string name="profile_replies">Erantzunak</string>
     <string name="recent">Azkenak</string>
     <string name="recent_searches">Azken bilaketak</string>
     <string name="replies">Erantzunak</string>
     <string name="replies_empty">Ez dago erantzunik orri publikoan</string>
-    <string name="replying_to">Erantzun</string>
     <string name="reposted">%1$s(e)k birbidali du</string>
     <string name="reset_filters">Berrezarri iragazkiak</string>
     <string name="saved">Gordeak</string>
@@ -135,11 +137,13 @@
     <string name="author">Egilea</string>
     <string name="search_people">Pertsonak</string>
     <string name="search_topics">Gaiak</string>
+    <string name="search_topics_count">Gaiak (%1$d)</string>
     <string name="people_in_results">Emaitza hauetako pertsonak</string>
     <string name="topics_in_results">Emaitza hauetako gaiak</string>
     <string name="topic_posts">Gai honetan sailkatutako argitalpenak</string>
     <string name="profile_note_add">Gehitu ohar pribatua</string>
     <string name="profile_note_title">Ohar pribatua</string>
+    <string name="profile_note_value">Ohar pribatua: %1$s</string>
     <string name="profile_note_hint">Gailu honetan bakarrik — ez da inoiz sinkronizatzen</string>
     <string name="profile_note_save">Gorde oharra</string>
     <string name="profile_guest_end">Threads-ek kontu baten argitalpen berrienak baino ez dizkio erakusten gonbidatu bati</string>
@@ -220,6 +224,7 @@
     <string name="edited">Editatua</string>
     <string name="continue_thread">Jarraitu hari honekin</string>
     <string name="music">Musika</string>
+    <string name="music_value">Musika: %1$s</string>
     <string name="replies_limited_followed">Egileak jarraitzen dituen kontuek soilik erantzun dezakete</string>
     <string name="replies_limited_followers">Egilearen jarraitzaileek soilik erantzun dezakete</string>
     <string name="replies_limited_mentioned">Argitalpenean aipatutako kontuek soilik erantzun dezakete</string>
@@ -233,6 +238,7 @@
     <string name="translating">Itzultzen…</string>
     <string name="translation_failed">Threads-ek ezin izan du argitalpen hau itzuli</string>
     <string name="attached_text">Erantsitako testua</string>
+    <string name="attached_text_value">Erantsitako testua: %1$s</string>
     <string name="views">Ikustaldiak</string>
     <string name="ghost_post">Argitalpen mamua</string>
     <plurals name="ghost_post_hours">
@@ -302,7 +308,10 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Abesti hau ezin da orain erreproduzitu</string>
     <string name="import_follows">Inportatu Threadsen jarraitutakoak</string>
-    <string name="imported_follows">%1$d kontu inportatu dira</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Kontu %1$d inportatu da</item>
+        <item quantity="other">%1$d kontu inportatu dira</item>
+    </plurals>
     <string name="imported_follows_none">Ez dago inportatzeko kontu berririk</string>
     <string name="max_posts_per_account">Gehieneko argitalpenak kontuko</string>
     <string name="max_posts_per_account_description">Kontu bakar batek Hasiera jarioa betetzea eragozten du.</string>
@@ -330,9 +339,13 @@
     <string name="retry_all">Saiatu denak berriro</string>
     <string name="search_replies_hint">Bilatu erantzunetan</string>
     <string name="copy_handles">Kopiatu erabiltzaile-izenak</string>
-    <string name="handles_copied">%1$d erabiltzaile-izen kopiatuta</string>
+    <plurals name="handles_copied">
+        <item quantity="one">%1$d erabiltzaile-izen kopiatuta</item>
+        <item quantity="other">%1$d erabiltzaile-izen kopiatuta</item>
+    </plurals>
     <string name="clear_cache">Garbitu cachea</string>
     <string name="clear_cache_description">Cachean gordetako Threads jarioak garbitzen ditu hurrengo freskatzean argitalpen berriak kargatzeko. Jarraitutakoak, atseginak, gaiak, oharrak eta saioa ukitu gabe geratzen dira.</string>
     <string name="cache_cleared">Threads cachea garbituta</string>
     <string name="not_followed_only">Jarraitu gabe</string>
+    <string name="replying_to_handle">%1$s erabiltzaileari erantzunez</string>
 </resources>

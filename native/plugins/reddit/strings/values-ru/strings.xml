@@ -4,7 +4,7 @@
     <string name="plugin_description">Читайте сабреддиты без аккаунта и входа</string>
     <string name="about_community">Об этом сообществе</string>
     <string name="add">Добавить сабреддит</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">ID клиента</string>
     <string name="client_id_help">Необязательно — плагин работает и без него. Если создать \"installed app\" на reddit.com/prefs/apps, идентификатор даст более высокие лимиты и понадобится перед входом. Больше никуда ничего не отправляется.</string>
     <string name="redirect_uri_help">Укажите redirect URI приложения: %1$s</string>
     <string name="communities">Ваши сообщества</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Закрывать медиа NSFW, пока вы не щёлкнете</string>
     <string name="nsfw_show">Всегда показывать</string>
     <string name="nsfw_show_description">Показывать медиа NSFW без заглушки</string>
-    <string name="online_now">сейчас онлайн</string>
+    <string name="online_count">%1$s сейчас онлайн</string>
     <string name="saved_empty">Сохранённых постов Reddit пока нет</string>
     <string name="search_hint">Поиск в Reddit</string>
     <string name="search_subreddits">Сабреддиты</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">Продолжение ветки</string>
     <string name="saved">Избранное</string>
     <string name="subscriptions">Подписки</string>
-    <string name="settings">Настройки</string>
+    <string name="menu_settings">Настройки Reddit</string>
     <string name="accounts">Аккаунты</string>
     <string name="feed">Лента</string>
     <string name="subscribe">Читать</string>

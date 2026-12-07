@@ -14,7 +14,6 @@
 
     <string name="pinned">Vastgezet</string>
     <string name="reposted_by">%1$s heeft gerepost</string>
-    <string name="replying_to">Antwoord aan</string>
     <string name="stat_reposts">Reposts</string>
     <string name="stat_quotes">Citaten</string>
     <string name="stat_likes">Likes</string>
@@ -52,9 +51,15 @@
         <item quantity="other">%1$d nieuwe posts</item>
     </plurals>
     <string name="problem_x_private">Privé profiel</string>
-    <string name="problem_x_missing">Twitter meldt dat deze pagina niet bestaat, maar dit hoeft niet te kloppen</string>
+    <string name="problem_x_missing">X meldt dat deze pagina niet bestaat, maar dit hoeft niet te kloppen</string>
     <string name="problem_x_user_missing">Gebruiker niet gevonden</string>
     <string name="problem_x_suspended">Account uitgeschakeld</string>
-    <string name="problem_x_forbidden">Twitter zegt dat de toegang verboden is</string>
-    <string name="problem_x_guest">Twitter heeft onze toegangssleutel ongeldig gemaakt. Probeer XTA opnieuw te starten!</string>
+    <string name="problem_x_forbidden">X zegt dat de toegang verboden is</string>
+    <string name="problem_x_guest">X heeft onze toegangssleutel ongeldig gemaakt. Probeer XTA opnieuw te starten!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
+    <string name="pattern_sentences">%1$s %2$s</string>
 </resources>

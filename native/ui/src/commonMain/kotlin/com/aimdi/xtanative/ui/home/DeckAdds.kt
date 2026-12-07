@@ -6,8 +6,8 @@ import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
 import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
@@ -27,6 +27,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -37,12 +38,6 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
-import androidx.compose.ui.input.key.isShiftPressed
-import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -60,7 +55,6 @@ import com.aimdi.xtanative.core.session.DeckColumn
 import com.aimdi.xtanative.core.session.DeckColumns
 import com.aimdi.xtanative.data.AppGraph
 import com.aimdi.xtanative.data.LocalGraph
-import com.aimdi.xtanative.ui.common.ContextMenuKey
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.home_deck_add_to
@@ -146,16 +140,21 @@ internal class DeckDropTarget(val bounds: Rect?, val onDeck: Boolean, val before
 /** Where a timeline dropped among the deck's columns goes, apart from the pointer. */
 internal object DeckDrops {
     /**
-     * The column a drop at [x] lands before, among columns standing from
-     * left to right as [spans] (each column's id with its left and right
-     * edges): the first whose middle is past [x]; null past the last one.
+     * The column a drop at [x] lands before, among columns in the deck's
+     * order as [spans] (each column's id with its left and right edges),
+     * standing from left to right, or from right to left in a [rtl]
+     * language: the first whose middle is past [x]; null past the last one.
      */
-    fun before(x: Float, spans: List<Triple<String, Float, Float>>): String? =
-        spans.firstOrNull { (_, left, right) -> x < (left + right) / 2f }?.first
+    fun before(x: Float, spans: List<Triple<String, Float, Float>>, rtl: Boolean = false): String? =
+        spans.firstOrNull { (_, left, right) -> if (rtl) x > (left + right) / 2f else x < (left + right) / 2f }?.first
 
-    /** Where the line marking the drop stands: the left edge of the column it goes before, else the right edge of the last. */
-    fun lineAt(before: String?, spans: List<Triple<String, Float, Float>>): Float? =
-        spans.firstOrNull { it.first == before }?.second ?: spans.lastOrNull()?.third
+    /**
+     * Where the line marking the drop stands: the leading edge of the column
+     * it goes before (its left, its right in a [rtl] language), else the
+     * trailing edge of the last.
+     */
+    fun lineAt(before: String?, spans: List<Triple<String, Float, Float>>, rtl: Boolean = false): Float? =
+        spans.firstOrNull { it.first == before }?.let { if (rtl) it.third else it.second } ?: spans.lastOrNull()?.let { if (rtl) it.second else it.third }
 }
 
 /**
@@ -248,12 +247,6 @@ internal fun TimelineRowMenu(expanded: Boolean, column: DeckColumn, onDismiss: (
     }
 }
 
-/** [open] at the Menu key or Shift+F10 while the row this is on has the focus, as a right click opens its menu. */
-internal fun Modifier.opensMenuByKey(open: () -> Unit): Modifier = onKeyEvent { event ->
-    val menu = event.type == KeyEventType.KeyDown && ((event.key == ContextMenuKey && !event.isShiftPressed) || (event.key == Key.F10 && event.isShiftPressed))
-    menu.also { if (it) open() }
-}
-
 /**
  * A row the mouse drags onto the deck: past the touch slop the press is a
  * drag (the row's click cancelled), a picture of [label] follows the
@@ -313,7 +306,8 @@ internal fun DeckDragPicture() {
         val at = dragged.at - (origin[0] ?: Offset.Zero)
         val gap = with(LocalDensity.current) { 12.dp.roundToPx() }
         Surface(
-            Modifier.offset { IntOffset(at.x.toInt() + gap, at.y.toInt() + gap) }.widthIn(max = 240.dp),
+            // From the window's left, where the pointer's place is measured, in a right-to-left language too.
+            Modifier.align(AbsoluteAlignment.TopLeft).absoluteOffset { IntOffset(at.x.toInt() + gap, at.y.toInt() + gap) }.widthIn(max = 240.dp),
             shape = RoundedCornerShape(8.dp),
             color = MaterialTheme.colorScheme.inverseSurface,
             shadowElevation = 6.dp,

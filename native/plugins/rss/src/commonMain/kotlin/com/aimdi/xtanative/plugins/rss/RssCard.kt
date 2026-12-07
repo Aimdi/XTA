@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -93,7 +94,8 @@ private fun SourceLine(item: RssItem, unread: Boolean, showSource: Boolean) {
             color = muted,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
+            // Only as wide as its words at the line's start: a feed named in Latin letters stays by the dot in Arabic.
+            modifier = Modifier.weight(1f).wrapContentWidth(Alignment.Start),
         )
         item.publishedAt?.let {
             Spacer(Modifier.width(8.dp))

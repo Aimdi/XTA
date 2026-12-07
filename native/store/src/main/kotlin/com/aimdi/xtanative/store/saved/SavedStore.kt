@@ -63,6 +63,19 @@ class SavedStore(
         return if (known) filed.copy(content = kept.content(id)) else filed
     }
 
+    /**
+     * Saves the post in [folderId], newest first with [content] as it is now,
+     * when it is not saved, and takes it out of Saved when it is, as one step
+     * under the library's lock: taps that race each other end where as many
+     * taps in turn would. The post as saved; null when it was taken out.
+     */
+    suspend fun toggle(id: String, authorId: String?, content: JsonElement?, folderId: String? = null): SavedPost? = kept.edit { library ->
+        when {
+            library.isSaved(id) -> Edit(library.copy(posts = library.posts.filterNot { it.id == id }), null)
+            else -> SavedPost(id, authorId, content, folderId, savedAt = clock()).let { Edit(library.copy(posts = listOf(it) + library.posts), it, fresh = id) }
+        }
+    }
+
     /** Moves [ids] into [folderId], or out of every folder with null. */
     suspend fun setFolder(ids: Collection<String>, folderId: String?) {
         val selected = ids.toSet()

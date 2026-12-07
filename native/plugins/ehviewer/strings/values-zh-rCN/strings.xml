@@ -117,7 +117,9 @@
     <string name="keep_screen_on">阅读时保持屏幕常亮</string>
     <string name="keep_screen_on_description">防止阅读器里屏幕熄灭</string>
     <string name="test_connection">测试连接</string>
-    <string name="test_ok">站点已响应（%1$d 个图库）</string>
+    <plurals name="test_ok">
+        <item quantity="other">站点已响应（%1$d 个图库）</item>
+    </plurals>
     <string name="test_failed">EH 测试失败：%1$s</string>
     <string name="settings_title">EH 设置</string>
     <string name="show_tab">显示 EH 标签页</string>

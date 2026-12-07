@@ -263,7 +263,7 @@
     <string name="page_of">%1$d / %2$d</string>
     <string name="pager_load_failed">Impossible de charger d'autres œuvres</string>
     <string name="pager_no_more">Aucune autre œuvre</string>
-    <plurals name="pages"><item quantity="one">1 page</item><item quantity="other">%1$d pages</item></plurals>
+    <plurals name="pages"><item quantity="one">%1$d page</item><item quantity="other">%1$d pages</item></plurals>
     <string name="pixivision_articles">Articles Pixivision</string>
     <string name="pixivision_empty">Aucun article Pixivision pour le moment</string>
     <string name="pixivision_featured">Œuvres présentées</string>
@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">La page de connexion de Pixiv s'ouvre dans votre navigateur. Une fois connecté, le navigateur demande à ouvrir XTA : acceptez, et vous serez connecté ici.</string>
     <string name="sign_in_expired">Cette connexion a expiré. Rouvrez la page de connexion de Pixiv.</string>
     <string name="sign_in_failed">Impossible de se connecter à Pixiv</string>
+    <string name="sign_in_failed_reason">Impossible de se connecter à Pixiv : %1$s</string>
     <string name="sign_in_no_code">Aucun code de connexion là-dedans</string>
     <string name="sign_in_open_browser">Ouvrir la page de connexion de Pixiv</string>
     <string name="sign_in_paste_hint">Collez l'adresse pixiv://… ou le code</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">Faites défiler sur le côté jusqu’à l’œuvre suivante de la liste. Pour les œuvres de plusieurs pages, continuez au-delà de la première ou de la dernière page.</string>
     <string name="reader_right_to_left_description_desktop">Les pages de manga se tournent à la japonaise : la suivante arrive par la gauche, et ← avance</string>
     <string name="save_to_folder">Enregistrer dans un dossier…</string>
+    <string name="move_up">Monter</string>
+    <string name="move_down">Descendre</string>
 </resources>

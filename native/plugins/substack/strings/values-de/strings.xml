@@ -130,6 +130,7 @@
     <string name="search_partial">Einige Publikationen konnten nicht durchsucht werden. Versuche es erneut, um sie einzubeziehen.</string>
     <string name="search_publication">Diese Publikation durchsuchen</string>
     <string name="search_publications">Publikationen</string>
+    <string name="settings">Einstellungen</string>
     <string name="share_link">Link teilen</string>
     <string name="show">Anzeigen</string>
     <string name="show_less">Einklappen</string>
@@ -148,6 +149,7 @@
     <string name="unknown">Unbekannt</string>
     <string name="unlike">Gefällt mir nicht mehr</string>
     <string name="favorites">Gefällt mir</string>
+    <string name="favorites_count">Gefällt mir: %1$d</string>
     <string name="unpin">Loslösen</string>
     <string name="unsave">Aus Gespeichert entfernen</string>
     <string name="videos">Videos</string>
@@ -155,9 +157,12 @@
     <string name="search_posts_hint">Artikel in Publikationen suchen, denen du folgst</string>
     <string name="native_reader">Nativer Reader (Vorschau)</string>
     <string name="native_reader_description">Artikel ohne Webansicht anzeigen: Text lässt sich markieren und kopieren, eingebettete Player öffnen sich im Browser. Manche Layouts sehen eventuell anders aus.</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">Ab hier vorlesen</string>
     <string name="turned_away">Die Bot-Prüfung von Substack hat diese Verbindung abgewiesen. Im Browser öffnen oder später erneut versuchen.</string>
     <string name="image_view">Im Vollbild ansehen</string>
     <string name="feed_subscriptions">Abos</string>
-    <string name="unread_count">%1$d ungelesen</string>
+    <plurals name="unread_count">
+        <item quantity="one">%1$d ungelesen</item>
+        <item quantity="other">%1$d ungelesen</item>
+    </plurals>
 </resources>

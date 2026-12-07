@@ -28,8 +28,8 @@
     <string name="problem_unable_to_load_the_members">No s\'han pogut carregar els membres</string>
     <string name="problem_unable_to_load_the_list_of_follows">No es pot carregar la llista de Seguint</string>
     <string name="problem_unable_to_load_the_next_page_of_follows">No es pot carregar la pàgina següent de Seguint</string>
-    <string name="problem_unable_to_load_the_next_page_of_tweets">No es pot carregar la següent pàgina de tuits</string>
-    <string name="problem_unable_to_load_the_tweets">No s\'han pogut carregar els tweets</string>
+    <string name="problem_unable_to_load_the_next_page_of_tweets">No es pot carregar la pàgina següent de publicacions</string>
+    <string name="problem_unable_to_load_the_tweets">No s'han pogut carregar les publicacions</string>
     <string name="problem_connection_failed">Ha fallat la connexió</string>
     <string name="problem_sign_in_needed">Torna a iniciar la sessió per continuar</string>
     <string name="problem_rate_limit_hint">Aquesta font limita les sol·licituds. Torna-ho a provar més tard.</string>

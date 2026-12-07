@@ -43,6 +43,9 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -114,6 +117,8 @@ private fun SortChips(subreddit: String?, sort: RedditSearchSort, onSort: (Reddi
             AssistChip(
                 onClick = {},
                 label = { Text("r/$subreddit") },
+                // Where the search looks, not a control: read as the words it shows.
+                modifier = Modifier.clearAndSetSemantics { contentDescription = "r/$subreddit" },
                 leadingIcon = { Icon(RedditGlyphs.FilterAlt, contentDescription = null, modifier = Modifier.size(16.dp)) },
             )
         }
@@ -190,7 +195,7 @@ private fun CommunityRow(app: RedditApp, result: RedditSubredditResult) {
                 FollowIconButton(app, result.name)
             }
         },
-        modifier = Modifier.clickable { app.openSubreddit(result.name) },
+        modifier = Modifier.clickable(role = Role.Button) { app.openSubreddit(result.name) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }
@@ -201,7 +206,7 @@ private fun NameRow(icon: ImageVector, label: String, onClick: () -> Unit, trail
         leadingContent = { Icon(icon, contentDescription = null) },
         headlineContent = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
         trailingContent = trailing,
-        modifier = Modifier.clickable(onClick = onClick),
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }

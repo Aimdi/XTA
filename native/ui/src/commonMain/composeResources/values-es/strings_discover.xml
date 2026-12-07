@@ -10,7 +10,6 @@
     <string name="discover_settings">Configuración</string>
     <string name="discover_no_results">No hay resultados</string>
     <string name="discover_go_to">Ir a @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Popular</string>
     <string name="discover_recent">Recientes</string>
     <string name="discover_media">Multimedia</string>
@@ -39,19 +38,19 @@
     <string name="discover_all">Todo</string>
     <string name="discover_photos">Fotos</string>
     <string name="discover_videos">Vídeos</string>
-    <string name="discover_only_media">Mostrar solo tweets con multimedia</string>
+    <string name="discover_only_media">Mostrar solo publicaciones con multimedia</string>
     <string name="discover_include_replies">Incluye las respuestas</string>
     <string name="discover_only_replies">Solo respuestas</string>
     <string name="discover_hide_replies">Ocultar respuestas</string>
     <string name="discover_include_links">Incluir enlaces</string>
     <string name="discover_only_links">Solo con enlaces</string>
     <string name="discover_hide_links">Ocultar enlaces</string>
-    <string name="discover_include_reposts">Incluye los retweets</string>
-    <string name="discover_hide_retweets">Ocultar retweets</string>
+    <string name="discover_include_reposts">Incluye las republicaciones</string>
+    <string name="discover_hide_retweets">Ocultar republicaciones</string>
     <string name="discover_filters">Filtros</string>
     <string name="discover_minimum_replies">Mínimo de respuestas</string>
     <string name="discover_minimum_likes">Mínimo de me gusta</string>
-    <string name="discover_minimum_reposts">Mínimo de retweets</string>
+    <string name="discover_minimum_reposts">Mínimo de republicaciones</string>
     <string name="discover_since">Desde</string>
     <string name="discover_until">Hasta</string>
     <string name="discover_not_set">No establecido</string>
@@ -74,20 +73,10 @@
         <item quantity="one">%1$s miembro</item>
         <item quantity="other">%1$s miembros</item>
     </plurals>
-    <string name="discover_list_import_title">Importar una lista de X como grupo</string>
-    <string name="discover_list_import_intro">Para importar una lista de X como grupo de suscripciones, introduce abajo el enlace de la lista o su ID</string>
-    <string name="discover_list_import_rate_limited">Ten en cuenta que el método para importar los miembros de la lista está muy limitado por Twitter, por lo que puede fallar si la lista tiene muchos miembros</string>
-    <string name="discover_list_label">Enlace o ID de la lista</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Esto no parece un enlace ni un ID de lista</string>
-    <string name="discover_list_not_found">Lista no encontrada. Puede que se haya eliminado o que sea privada.</string>
-    <string name="discover_list_unable">No se puede importar</string>
-    <string name="discover_list_progress">%1$s usuarios importados hasta ahora</string>
-    <string name="discover_list_finished">Finalizado con %1$s usuarios</string>
-    <string name="discover_import">Importar</string>
     <string name="discover_antennas">Antenas</string>
     <string name="discover_antenna_new">Nueva antena</string>
     <string name="discover_antenna_empty">Aún no hay antenas</string>
+    <string name="discover_antenna_save_failed">No se pudo guardar la antena. Comprueba que el dispositivo tenga espacio libre y vuelve a intentarlo.</string>
     <string name="discover_antenna_name">Nombre</string>
     <string name="discover_antenna_include">Incluir términos</string>
     <string name="discover_antenna_exclude">Excluir términos</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">Ninguna publicación coincide con tu búsqueda</string>
     <string name="discover_trends_unable">No se pueden cargar las tendencias para %1$s</string>
     <string name="discover_trends_worldwide">Mundial</string>
-    <string name="discover_trends_none">No se devolvieron tendencias. ¡Esto es inesperado! Por favor, infórmalo como un error si es posible.</string>
 </resources>

@@ -2,6 +2,7 @@ package com.aimdi.xtanative.store.antenna
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.store.StoreDir
+import java.io.IOException
 import java.util.UUID
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -17,7 +18,12 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
-/** The reader's antennas, in one file of the store, newest first; a file that cannot be read is kept as `antennas.json.unreadable`. */
+/**
+ * The reader's antennas, in one file of the store, newest first. A file that
+ * cannot be understood is first copied aside to `antennas.json.unreadable-<millis>`
+ * and named in [StoreDir.unreadable] for this run; one that cannot be opened
+ * is not written over.
+ */
 class AntennaStore(
     private val dir: StoreDir,
     private val clock: () -> Long = System::currentTimeMillis,
@@ -41,7 +47,8 @@ class AntennaStore(
     /**
      * A new antenna, or with [id] the one changed, keeping when it was made.
      * Null when there is no name or no term to listen for, which the editor
-     * never offers to save.
+     * never offers to save, or when it could not be kept (the file cannot be
+     * opened, or the disk is full): the editor then stays open.
      */
     suspend fun save(
         name: String,
@@ -53,17 +60,27 @@ class AntennaStore(
         val include = includeTerms.map(String::trim).filter(String::isNotEmpty)
         if (!Antenna.canSave(name, include)) return null
         return mutex.withLock {
-            val all = loaded()
-            val createdAt = all.firstOrNull { it.id == id }?.createdAt ?: clock()
-            val antenna = Antenna(id ?: newId(), name.trim(), include, excludeTerms.map(String::trim).filter(String::isNotEmpty), scope, createdAt)
-            save(all.filterNot { it.id == antenna.id } + antenna)
-            antenna
+            try {
+                val all = loaded()
+                val createdAt = all.firstOrNull { it.id == id }?.createdAt ?: clock()
+                val antenna = Antenna(id ?: newId(), name.trim(), include, excludeTerms.map(String::trim).filter(String::isNotEmpty), scope, createdAt)
+                save(all.filterNot { it.id == antenna.id } + antenna)
+                antenna
+            } catch (_: IOException) {
+                null
+            }
         }
     }
 
-    suspend fun delete(id: String) = mutex.withLock {
-        val all = loaded()
-        if (all.any { it.id == id }) save(all.filterNot { it.id == id })
+    /** Removes the antenna [id]; false when the file could not be read or written, and it stays. */
+    suspend fun delete(id: String): Boolean = mutex.withLock {
+        try {
+            val all = loaded()
+            if (all.any { it.id == id }) save(all.filterNot { it.id == id })
+            true
+        } catch (_: IOException) {
+            false
+        }
     }
 
     /** Antennas from a backup: each replaces the one with its id, as XTA's import does, and the others stay. */
@@ -79,7 +96,7 @@ class AntennaStore(
         val stored = text?.let(::decode)
         if (text != null && stored == null) {
             dir.markUnreadable(FILE, true)
-            dir.file("$FILE.unreadable").write(text)
+            file.keepUnreadable()
         }
         return (stored ?: emptyList()).also { current.value = it }
     }

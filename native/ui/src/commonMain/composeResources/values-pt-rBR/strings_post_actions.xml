@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- An X post's footer, its share and ⋯ sheets and menus, its poll's line, and the contract addresses in its text (ui.post): XTA's words where XTA has them. -->
 <resources>
-    <string name="posts_share">Compartilhar o post</string>
-    <string name="posts_share_content">Compartilhar conteúdo do tweet</string>
+    <string name="posts_share">Compartilhar a publicação</string>
+    <string name="posts_share_content">Compartilhar conteúdo da publicação</string>
     <string name="posts_share_article_link">Compartilhar link do artigo</string>
-    <string name="posts_share_content_and_link">Compartilhar conteúdo e link do tweet</string>
+    <string name="posts_share_content_and_link">Compartilhar conteúdo e link da publicação</string>
     <string name="posts_share_image">Compartilhar publicação como imagem</string>
     <string name="posts_share_article_image">Compartilhar artigo como imagem</string>
     <string name="posts_copied">Copiado para a área de transferência</string>
-    <string name="posts_reply_not_found">Desculpe, o tweet respondido não foi encontrado!</string>
+    <string name="posts_reply_not_found">Desculpe, a publicação respondida não foi encontrada!</string>
     <string name="posts_subscribe">Inscrever-se</string>
     <string name="contract_address_copied">Endereço do contrato copiado</string>
     <string name="poll_no_votes">Nenhum voto</string>

@@ -1,7 +1,5 @@
 package com.aimdi.xtanative.ui.signin
 
-import com.aimdi.xtanative.ui.common.dialogDefault
-import com.aimdi.xtanative.ui.common.tabLeavesField
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -33,6 +31,9 @@ import com.aimdi.xtanative.core.x.XAccount
 import com.aimdi.xtanative.core.x.XAccountHealth
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.settings.AccountPrefs
+import com.aimdi.xtanative.ui.common.MirroredIcons
+import com.aimdi.xtanative.ui.common.dialogDefault
+import com.aimdi.xtanative.ui.common.tabLeavesField
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.settings_no
 import com.aimdi.xtanative.ui.generated.resources.settings_save
@@ -47,7 +48,6 @@ import com.aimdi.xtanative.ui.generated.resources.signin_username
 import com.aimdi.xtanative.ui.home.verticalScrollByKeys
 import com.aimdi.xtanative.ui.links.LocalLinks
 import com.aimdi.xtanative.ui.settings.SettingsPage
-import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import java.io.File
 import org.jetbrains.compose.resources.stringResource
 
@@ -141,7 +141,7 @@ internal fun CookieSignInPage(onBack: () -> Unit, onSignedIn: (XAccount) -> Unit
             Text(stringResource(Res.string.signin_cookie_help), style = MaterialTheme.typography.bodyMedium)
             Spacer(Modifier.height(8.dp))
             TextButton(onClick = { links?.openOutside(XSignIn.BROWSER_LOGIN) }) {
-                Icon(GroupIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+                Icon(MirroredIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text(stringResource(Res.string.signin_open_in_browser))
             }

@@ -19,6 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -285,7 +286,10 @@ class RedditClient(
             aboutFromWww(name) ?: aboutFromPublicJson(name) ?: aboutFromSidebar(name)
         } else {
             val token = transport.token(session)
-            aboutOf(transport.objectOf(transport.read(redditUrl("$OAUTH/r/$name/about.json", RAW_JSON), token))["data"], name)
+            val response = transport.read(redditUrl("$OAUTH/r/$name/about.json", RAW_JSON), token)
+            // An answer without its `data` is no community at all, not one that says nothing about itself.
+            val data = transport.objectOf(response)["data"].takeIf { it.raw is JsonObject } ?: throw unreadable("About r/$name has no data", response.code)
+            aboutOf(data, name)
         }
     }
 
@@ -429,7 +433,7 @@ class RedditClient(
         if (!session.anonymous) {
             val token = transport.token(session)
             // The public hosts still answer when the API is flaky.
-            recovering { routes.fromJson(transport.objectOf(transport.read(redditUrl("$OAUTH${routes.path}", routes.params), token))) }
+            recovering { routes.fromJson(searchListingOf(transport.read(redditUrl("$OAUTH${routes.path}", routes.params), token))) }
                 ?.let { return it }
         }
         return publicSearch(routes)
@@ -441,7 +445,7 @@ class RedditClient(
         for (base in listOf(WWW, OLD)) {
             recovering {
                 val response = transport.read(redditUrl("$base${routes.path}.json", routes.params))
-                if (response.code == 200) routes.fromJson(transport.objectOf(response)) else null
+                if (response.code == 200) routes.fromJson(searchListingOf(response)) else null
             }?.let { return it }
         }
         // old.reddit's login page has no results on it either.
@@ -648,6 +652,15 @@ class RedditClient(
 
     private fun listingOf(response: XResponse): Page<RedditPost> =
         RedditJson.listing(transport.objectOf(response)) ?: throw unreadable("Listing has no data", response.code)
+
+    /**
+     * A search's JSON answer when it is a listing (`data.children`, empty or
+     * not). Reddit's `{"message", "error"}` or a reshaped answer in its place
+     * is one that could not be used, so the next route is asked: read on, it
+     * would be a search that found nothing.
+     */
+    private fun searchListingOf(response: XResponse): J =
+        transport.objectOf(response).takeIf(RedditJson::isListing) ?: throw unreadable("Search answer has no listing", response.code)
 
     /** What a www.reddit.com page that was not the answer amounts to. */
     private fun wwwRefusal(kind: WwwPageKind, url: HttpUrl): NetworkRequestException = when (kind) {

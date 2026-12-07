@@ -33,12 +33,12 @@
     <string name="saved_are_you_sure">Êtes-vous sûr ?</string>
     <string name="saved_delete_selected_title">Retirer les publications sélectionnées ?</string>
     <plurals name="saved_delete_selected">
-        <item quantity="one">Cela retire 1 publication enregistrée de cet appareil.</item>
+        <item quantity="one">Cela retire %1$d publication enregistrée de cet appareil.</item>
         <item quantity="other">Cela retire %1$d publications enregistrées de cet appareil.</item>
     </plurals>
     <string name="saved_none_selected">Aucune publication sélectionnée</string>
     <plurals name="saved_selected">
-        <item quantity="one">1 publication sélectionnée</item>
+        <item quantity="one">%1$d publication sélectionnée</item>
         <item quantity="other">%1$d publications sélectionnées</item>
     </plurals>
     <string name="saved_clear_selection">Effacer la sélection</string>
@@ -47,7 +47,7 @@
     <string name="saved_write_note">Écrire une note</string>
     <string name="saved_note_delete_confirm">Supprimer cette note ?</string>
     <string name="saved_likes_ungrouped">Sans groupe</string>
-    <string name="saved_no_media">Impossible de trouver des tweets avec médias des 7 derniers jours !</string>
+    <string name="saved_no_media">Impossible de trouver des publications avec médias des 7 derniers jours !</string>
     <string name="saved_empty_search">Aucune publication ne correspond à votre recherche</string>
     <string name="saved_empty_likes">Aucune publication aimée pour le moment — les cœurs restent sur cet appareil</string>
     <string name="saved_empty_saved">Aucun article enregistré — les favoris restent sur cet appareil</string>
@@ -57,7 +57,7 @@
     <string name="saved_add_note">Ajouter une note à ce post</string>
     <string name="saved_edit_note">Modifier la note</string>
     <string name="saved_new_note">Nouvelle note</string>
-    <string name="saved_too_large">Ce tweet enregistré n'a pas pu être affiché car il est trop volumineux. Veuillez le signaler aux développeurs.</string>
+    <string name="saved_too_large">Cette publication enregistrée n'a pas pu être affichée car elle est trop volumineuse. Veuillez le signaler aux développeurs.</string>
     <string name="saved_hide">Masquer</string>
     <string name="saved_show">Afficher</string>
     <plurals name="saved_folder_count">
@@ -116,9 +116,6 @@
     <string name="saved_save_here">Enregistrer sur cet appareil</string>
     <string name="saved_save_to_folder">Enregistrer dans un dossier…</string>
     <string name="saved_unsave">Retirer de cet appareil</string>
-    <string name="saved_bookmarks">Signets</string>
-    <string name="saved_sensitive_profile">Ce profil peut contenir des images, un langage ou d'autres contenus potentiellement sensibles. Voulez-vous quand même le consulter ?</string>
-    <string name="saved_download">Télécharger</string>
     <string name="saved_no_media_file">Impossible de télécharger. Ce média pourrait être disponible uniquement sous forme de flux, ce que XTA ne sait pas encore télécharger.</string>
     <string name="saved_open_in_browser">Ouvrir dans le navigateur</string>
     <string name="saved_ok">OK</string>
@@ -167,7 +164,7 @@
     <string name="downloads_saving">Enregistrement du fichier…</string>
     <string name="downloads_completed">Enregistré</string>
     <string name="downloads_failed">Échec du téléchargement</string>
-    <string name="saved_media_status">Impossible d\'enregistrer le média. Twitter a retourné un statut de %1$d</string>
+    <string name="saved_media_status">Impossible d'enregistrer le média. X a retourné un statut de %1$d</string>
     <string name="downloads_cancelled">Annulé</string>
     <string name="downloads_interrupted">Interrompu · Réessayez pour continuer</string>
     <string name="downloads_interrupted_desktop">Interrompu · Cliquez sur Réessayer pour continuer</string>

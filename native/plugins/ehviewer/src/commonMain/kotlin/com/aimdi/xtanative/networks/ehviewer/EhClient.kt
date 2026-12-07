@@ -10,6 +10,7 @@ import com.aimdi.xtanative.networks.Page
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonArray
@@ -97,7 +98,20 @@ class EhClient(
             else -> next.toHttpUrlOrNull()?.takeIf { EhSettings.isSiteUrl(next) } ?: throw IllegalArgumentException("Not a page of the site: $next")
         }
         val body = page(url, now)
+        if (body.isBlank()) throw blankList(url)
         return parsing { EhParser.galleryList(body, now.host) }
+    }
+
+    /**
+     * A list's address that answered an empty page, which no list is: on
+     * ExHentai its "sad panda", the page it gives a reader it does not let
+     * in (cookies missing, expired or without its access), so a refusal the
+     * reader can mend in the settings; elsewhere a page that did not read.
+     * Either way not a list with nothing in it.
+     */
+    private fun blankList(url: HttpUrl): EhException = when (url.host) {
+        EhSettings.EXHENTAI.toHttpUrl().host -> EhException(EhErrorKind.UNAUTHORIZED, "ExHentai answered an empty page: $url")
+        else -> EhException(EhErrorKind.BAD_RESPONSE, "The site answered an empty page: $url")
     }
 
     /** One preview sheet (`?p=`, from 0) of a gallery's page. */
@@ -130,7 +144,11 @@ class EhClient(
         return parsing { EhParser.imagePage(body, page, now.host) } ?: throw EhException(EhErrorKind.BAD_RESPONSE, "Could not read the image page: $url")
     }
 
-    /** A gallery as the `gdata` API describes it, tags with their namespaces; null when the API does not know it. */
+    /**
+     * A gallery as the `gdata` API describes it, tags with their namespaces; null when the API does
+     * not know it. An answer without `gmetadata`, as the API's `{"error": …}` for a request it
+     * refuses, is a bad response, not a gallery it does not know.
+     */
     suspend fun galleryMeta(gid: Long, token: String): EhGallery? {
         val body = api(
             buildJsonObject {
@@ -139,6 +157,10 @@ class EhClient(
                 put("namespace", 1)
             },
         )
+        val answer = J.parse(body)
+        if (answer["gmetadata"].raw !is JsonArray) {
+            throw EhException(EhErrorKind.BAD_RESPONSE, "$API_URL: no gmetadata${answer["error"].string?.let { " ($it)" }.orEmpty()}")
+        }
         return EhParser.gdata(body).firstOrNull()
     }
 

@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Gehitu denbora-lerroa</string>
     <string name="home_unread">Irakurri gabe</string>
     <string name="home_refresh">Freskatu</string>
-    <string name="home_open_group">Ireki taldea</string>
     <string name="home_more_options">Aukera gehiago</string>
         <string name="home_pin_to_bar_hint">Ainguratutako elementuak atalen ondoan agertzen dira barran lekua dagoenean. Dena menu honetan ere geratzen da.</string>
     <string name="home_keep_controls_visible">Mantendu kontrolak ikusgai</string>
@@ -49,7 +48,7 @@
 
     <string name="home_feed_accounts">Hasierako kontuak</string>
     <string name="home_filter_accounts">Kontuak</string>
-    <string name="home_filter_accounts_explained">Itzali tasa-mugetarako bakarrik gordetzen dituzun erreserba-kontuak. Zuretzat piztuta dauden kontuen hasierako kronologiak biltzen ditu; Jarraitzen tokiko harpidetzak erabiltzen jarraitzen du, baina itzalitakoak saltatzen ditu eskuratzean. Iruzkinek eta profilek edozein kontu erabil dezakete behar izanez gero.</string>
+    <string name="home_filter_accounts_explained">Itzali Zuretzat edo Jarraitzen ataletan ikusi nahi ez dituzun kontuak. Itzalitako kontuak jarioetan ezkutatuta geratzen dira, baina eskaeretarako erabiltzen jarraitzen dira, beren tasa-mugen kuota osoarekin.</string>
     <string name="home_filter_groups_explained">Desaktibatu talde bat kideak Jarraitzen ataletik ezkutatzeko. Taldearen fitxa geratzen da. Haien argitalpenak Zuretzat ataletik ere kentzen dira.</string>
     <string name="home_filter_only_hint">Sakatu luze bat hori bakarrik aktibo uzteko.</string>
     <string name="home_filter_only_hint_desktop">Egin eskuineko klik bati hori bakarrik aktibo uzteko.</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Aplikatu</string>
 
     <string name="home_for_you_empty">Ezin dira kargatu jarioko argitalpenak</string>
-    <string name="home_for_you_no_account">Zuretzat kargatzeko, inportatu XTAren babeskopia bere kontuekin.</string>
-    <string name="home_import">Inportatu XTAren babeskopia bat</string>
 
     <string name="home_home">Hasiera</string>
     <string name="home_networks">Sareak</string>
@@ -71,8 +68,9 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Taldekatu mikroblog-zerbitzuak</string>
     <string name="home_alt_microblogging_group_detail">Erakutsi Mastodon, Bluesky eta Threads hasierako pantailako atal bakarrean. Desaktibatu bereizita erakusteko. Datuak eta ezarpenak bere horretan mantenduko dira.</string>
-    <string name="home_posts">Txioak</string>
+    <string name="home_posts">Argitalpenak</string>
     <string name="home_media">Multimedia</string>
+    <string name="home_wall_at_start">Ireki Multimedia XTA abiaraztean</string>
     <string name="home_missing_page">Orria falta da</string>
     <string name="home_two_pages_required">Gutxienez 2 hasiera-orri behar dituzu</string>
     <string name="home_choose_pages">Aukeratu orriak</string>
@@ -83,13 +81,14 @@
     <string name="home_switcher_recent">Azkenaldian erabiliak</string>
     <string name="home_manage_plugins">Kudeatu pluginak</string>
     <string name="home_xta_settings">XTAren ezarpenak</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Ordenatu eta iragazi</string>
     <string name="home_sort_filter_on">Ordenatu eta iragazi, aldatua</string>
     <string name="home_sort_reset">Berrezarri</string>
-    <string name="home_plugin_settings">%1$s ezarpenak</string>
     <string name="home_switch_account">Aldatu kontua</string>
-    <string name="home_unread_count">Irakurri gabeak: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Irakurri gabeak: %1$d</item>
+        <item quantity="other">Irakurri gabeak: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Markatu dena irakurrita</string>
     <string name="home_deck_width_same">Beste zutabeen berdina</string>
     <string name="home_deck_show_unread">Erakutsi irakurri gabeen kopurua</string>
@@ -108,6 +107,9 @@
     <string name="home_deck_scroll_top_all">Joan guztien goialdera</string>
     <string name="home_deck_auto_refresh">Auto-freskatzea</string>
     <string name="home_deck_auto_refresh_off">Desaktibatuta</string>
-    <string name="home_deck_auto_refresh_minutes">%1$d minuturo</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">%1$d minuturo</item>
+        <item quantity="other">%1$d minuturo</item>
+    </plurals>
     <string name="home_deck_clear_all">Garbitu zutabe guztiak</string>
 </resources>

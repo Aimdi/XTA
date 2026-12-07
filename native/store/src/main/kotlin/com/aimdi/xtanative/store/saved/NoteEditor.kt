@@ -20,7 +20,7 @@ import kotlinx.serialization.json.put
 /** A note being written, as an interruption leaves it: its text, its files (without their bytes) and the note it rewrites. */
 data class NoteDraft(val body: String, val media: List<NoteMedia> = emptyList(), val postId: String? = null)
 
-/** Drafts of notes and highlight notes, by the editor's key, in `saved/drafts.json`. */
+/** Drafts of notes and highlight notes, by the editor's key, in `saved/drafts.json`: work under way on this device, never in a backup. */
 class NoteDrafts(dir: StoreDir) {
     private val stored = StoredJson(dir, "saved/drafts.json", emptyMap(), ::decode, ::encode)
 

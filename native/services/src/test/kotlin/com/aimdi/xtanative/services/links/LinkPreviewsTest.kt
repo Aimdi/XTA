@@ -83,4 +83,14 @@ class LinkPreviewsTest {
         assertEquals(3, http.asked.size)
         assertEquals(true, http.asked.first().followRedirects)
     }
+
+    @Test
+    fun aPagesAddressThatRunsCodeIsNotTheCardsAddress() {
+        listOf("javascript:alert(1)", "file:///etc/passwd", "intent://x#Intent;end", "data:text/html,x").forEach { address ->
+            val preview = LinkPreviews.parse("<meta property=\"og:url\" content=\"$address\"><meta property=\"og:title\" content=\"T\">", article)!!
+            assertEquals(article, preview.url, address)
+        }
+        val moved = LinkPreviews.parse("<meta property=\"og:url\" content=\"https://news.example/canonical\"><title>T</title>", article)!!
+        assertEquals("https://news.example/canonical", moved.url, "a web address the page names is its own")
+    }
 }

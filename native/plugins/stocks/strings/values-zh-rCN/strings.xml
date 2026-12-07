@@ -42,7 +42,7 @@
     <string name="open_in_browser">在浏览器中打开</string>
     <string name="plugin_description">自选、实时行情与 cashtag 帖子 — 无需账号</string>
     <string name="plugin_name">股票</string>
-    <string name="posts">推文</string>
+    <string name="posts">帖子</string>
     <string name="posts_empty">没有与搜索匹配的帖子</string>
     <string name="posts_followed">你关注的账号</string>
     <string name="posts_others">其他账号</string>
@@ -59,7 +59,6 @@
     <string name="retry">重试</string>
     <string name="search">搜索代码或公司</string>
     <string name="section_indices">指数</string>
-    <string name="settings_title">股票设置</string>
     <plurals name="signal_group">
         <item quantity="other">可能是信号群：Telegram 邀请和 %1$d 个 cashtag</item>
     </plurals>
@@ -92,4 +91,8 @@
     <string name="all_tickers">全部</string>
     <string name="live_tickers">实时 · 代码 %1$d 个</string>
     <string name="prices_under_posts">在帖子下方显示价格</string>
+    <string name="removed_from_watchlist">已移出自选</string>
+    <string name="undo">撤销</string>
+    <string name="move_up">上移</string>
+    <string name="move_down">下移</string>
 </resources>

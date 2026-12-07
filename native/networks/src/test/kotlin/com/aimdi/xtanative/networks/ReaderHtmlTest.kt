@@ -60,4 +60,13 @@ class ReaderHtmlTest {
         assertEquals(listOf("A · B", "1 · 2"), found.map { (it as ReaderBlock.Text).text })
         assertTrue(found.none { it is ReaderBlock.Text && "alert" in it.text })
     }
+
+    @Test
+    fun markupNestedDeeperThanTheReaderFollowsIsReadAsItsText() {
+        val lists = blocks("<ul><li>".repeat(5_000) + "deep <b>down</b>" + "</li></ul>".repeat(5_000))
+        val divs = blocks("<p>Before</p>" + "<div><blockquote><b>".repeat(5_000) + "deep" + "</b></blockquote></div>".repeat(5_000) + "<p>After</p>")
+
+        assertEquals("deep down", lists.filterIsInstance<ReaderBlock.Text>().joinToString("") { it.text })
+        assertEquals(listOf("Before", "deep", "After"), divs.map { (it as ReaderBlock.Text).text })
+    }
 }

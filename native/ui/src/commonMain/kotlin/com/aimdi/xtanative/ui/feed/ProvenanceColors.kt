@@ -1,5 +1,10 @@
 package com.aimdi.xtanative.ui.feed
 
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.pow
@@ -19,6 +24,13 @@ object ProvenanceColors {
 
     /** [brand] as a dark theme can show it (XTA's readableBrandColor): a near-black one is lightened there, any other stays. */
     fun brandOn(brand: Int, dark: Boolean): Int = if (dark && luminance(brand) < DARK_BRAND) lerp(brand, WHITE, LIGHTEN) else brand
+
+    /**
+     * [brand] as a network's icon on [background]: [brandOn] there, then
+     * moved until it stands out at 3:1, WCAG's least for an icon. Threads'
+     * near-black mark was 1.1:1 on Lights out, Stocks' green 2.2:1 on Light.
+     */
+    fun mark(brand: Int, background: Int): Int = contrasted(brandOn(brand, dark = luminance(background) < 0.5), background, ICON_RATIO)
 
     /** [foreground], or the nearest step of it toward black or white that reads on [background] at [ratio] (XTA's ensureContrast, 4.5 for text and marks). */
     fun readable(foreground: Int, background: Int, ratio: Double = TEXT_RATIO): Int = contrasted(foreground, background, ratio)
@@ -58,5 +70,11 @@ object ProvenanceColors {
     private const val LIGHTEN = 0.72
     private const val MIN_RATIO = 2.0
     private const val TEXT_RATIO = 4.5
+    private const val ICON_RATIO = 3.0
     private const val STEPS = 20
 }
+
+/** [brand] as a network's icon drawn on the opaque [ground], the page unless said ([ProvenanceColors.mark]). */
+@Composable
+internal fun brandMarkColor(brand: Color, ground: Color = MaterialTheme.colorScheme.background): Color =
+    remember(brand, ground) { Color(ProvenanceColors.mark(brand.toArgb(), ground.toArgb())) }

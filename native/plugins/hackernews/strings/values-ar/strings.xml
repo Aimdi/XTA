@@ -46,12 +46,12 @@
         <item quantity="other">%1$d تعليق</item>
     </plurals>
     <plurals name="user_karma">
-        <item quantity="zero">لا كارما</item>
-        <item quantity="one">كارما واحدة</item>
-        <item quantity="two">كارما اثنتان</item>
-        <item quantity="few">%1$d كارما</item>
-        <item quantity="many">%1$d كارما</item>
-        <item quantity="other">%1$d كارما</item>
+        <item quantity="zero">الكارما: %1$d</item>
+        <item quantity="one">الكارما: %1$d</item>
+        <item quantity="two">الكارما: %1$d</item>
+        <item quantity="few">الكارما: %1$d</item>
+        <item quantity="many">الكارما: %1$d</item>
+        <item quantity="other">الكارما: %1$d</item>
     </plurals>
     <string name="more_options">المزيد من الخيارات</string>
     <string name="updated_ago">حُدِّث قبل %1$s</string>

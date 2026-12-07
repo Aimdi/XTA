@@ -36,6 +36,8 @@
     <string name="plugin_description">Глядзіце публічныя профілі Instagram прыватна — падпіскі застаюцца на гэтай прыладзе</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Публічныя допісы гэтага акаўнта недаступныя без уваходу ў Instagram.</string>
+    <string name="verified_account">Пацверджаны ўліковы запіс</string>
+    <string name="private_profile">Прыватны профіль</string>
     <string name="recent_searches">Нядаўнія пошукі</string>
     <string name="retry">Паўтарыць</string>
     <string name="search">Пошук</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Сесія</string>
     <string name="session_cleared">Cookies Instagram ачышчаны</string>
     <string name="settings">Налады</string>
-    <string name="share_link">Падзяліцца спасылкай на твіт</string>
+    <string name="share_link">Падзяліцца спасылкай на допіс</string>
     <string name="show">Паказаць</string>
     <string name="stat_followers">Падпісчыкі</string>
     <string name="stat_following">Падпіскі</string>
@@ -71,4 +73,5 @@
         <item quantity="many">Не ўдалося прачытаць %1$d акаўнтаў</item>
         <item quantity="other">Не ўдалося прачытаць %1$d акаўнта</item>
     </plurals>
+    <string name="image_view">Глядзець на ўвесь экран</string>
 </resources>

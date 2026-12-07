@@ -49,7 +49,7 @@
     <string name="error_forbidden">El servidor ha denegado el acceso — puede que haga falta iniciar sesión o una comprobación en el navegador</string>
     <string name="error_needs_key">Este sitio necesita un usuario y una clave API — añádelos en los ajustes</string>
     <string name="error_network">No se ha podido conectar con el sitio booru</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Primero elige un servidor Booru en los ajustes</string>
     <string name="error_not_found">No se ha encontrado esa página en el sitio</string>
     <string name="error_rate_limited">El sitio está limitando las peticiones — inténtalo más tarde</string>
     <string name="error_response">El sitio ha devuelto algo inesperado</string>
@@ -167,6 +167,7 @@
         <item quantity="many">%1$d de publicaciones</item>
         <item quantity="other">%1$d publicaciones</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">mostrar acciones de la etiqueta</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Ordenar etiquetas</string>
@@ -178,7 +179,11 @@
     <string name="tags">Etiquetas</string>
     <string name="test_connection">Probar conexión</string>
     <string name="test_failed">Prueba de Booru fallida: %1$s</string>
-    <string name="test_ok">El servidor respondió (%1$d muestra)</string>
+    <plurals name="test_ok">
+        <item quantity="one">El servidor respondió (%1$d muestra)</item>
+        <item quantity="many">El servidor respondió (%1$d de muestras)</item>
+        <item quantity="other">El servidor respondió (%1$d muestras)</item>
+    </plurals>
     <string name="tile_details">Detalles bajo las miniaturas</string>
     <string name="tile_details_description">Servidor, primeras etiquetas y puntuación bajo cada publicación de la cuadrícula</string>
     <string name="tile_label">Publicación: %1$s</string>
@@ -191,7 +196,16 @@
     <string name="updated_on">Actualizado el %1$s</string>
     <string name="uploaded_by">Subido por %1$s</string>
     <string name="video">Vídeo</string>
-    <string name="votes">%1$d votos a favor, %2$d en contra</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d voto a favor, %2$s</item>
+        <item quantity="many">%1$d de votos a favor, %2$s</item>
+        <item quantity="other">%1$d votos a favor, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d en contra</item>
+        <item quantity="many">%1$d en contra</item>
+        <item quantity="other">%1$d en contra</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Esta etiqueta no tiene página en la wiki</string>
     <string name="settings_title">Ajustes de Booru</string>
@@ -200,4 +214,6 @@
     <string name="in_home_feed">Mostrar en la línea de tiempo de inicio</string>
     <string name="in_home_feed_description">Mezcla publicaciones de etiquetas seguidas en Siguiendo y Para ti</string>
     <string name="save_to_folder">Guardar en una carpeta…</string>
+    <string name="move_up">Subir</string>
+    <string name="move_down">Bajar</string>
 </resources>

@@ -37,6 +37,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.onLongClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -98,7 +99,7 @@ private fun AuthorText(post: InstagramPost, modifier: Modifier) {
     Column(modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(post.author.displayName, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-            if (post.author.isVerified) Icon(XIcons.Verified, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.padding(start = 4.dp).size(16.dp))
+            if (post.author.isVerified) Icon(XIcons.Verified, contentDescription = pluginString(Strings.verified_account), tint = Color.Unspecified, modifier = Modifier.padding(start = 4.dp).size(16.dp))
         }
         Text(
             "@${post.author.username} · ${agoText(post.createdAt)}",
@@ -133,10 +134,11 @@ private fun PostMedia(app: InstagramApp, post: InstagramPost, modifier: Modifier
     val pager = rememberPagerState { urls.size }
     val open = { index: Int -> if (post.isVideo) outside(post.url) else app.openPhotos(post, index) }
     val mark = InstagramMedia.pageMark(post)
+    val openLabel = pluginString(if (post.isVideo) Strings.open_on_site else Strings.image_view)
     Column(modifier.fillMaxWidth()) {
         Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(16.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
             HorizontalPager(pager, Modifier.fillMaxSize(), key = { it }) { page ->
-                AsyncImage(urls[page], contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clickable { open(page) })
+                AsyncImage(urls[page], contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize().clickable(onClickLabel = openLabel, role = Role.Image) { open(page) })
             }
             if (post.isVideo) PlayCircle(Modifier.align(Alignment.Center))
             if (mark == PageMark.COUNTER) {

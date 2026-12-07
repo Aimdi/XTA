@@ -88,9 +88,18 @@ object XParser {
         }
     }
 
-    /** The organisation badge; none without a picture, nor for X's "Automated" label, which is no badge. */
+    /**
+     * The organisation badge; none without a picture, nor for X's "Automated"
+     * label, which is no badge. X has moved the badge to
+     * `identity_profile_labels_highlighted_label`, leaving only its type in
+     * `affiliates_highlighted_label`, so each place is read.
+     */
     private fun affiliationOf(user: J): XAffiliation? =
-        listOf(user["affiliates_highlighted_label"]["label"], user["legacy"]["affiliates_highlighted_label"]["label"]).firstNotNullOfOrNull { label ->
+        listOf(
+            user["affiliates_highlighted_label"]["label"],
+            user["identity_profile_labels_highlighted_label"]["label"],
+            user["legacy"]["affiliates_highlighted_label"]["label"],
+        ).firstNotNullOfOrNull { label ->
             val badge = label["badge"]["url"].string
             val type = label["userLabelType"].string
             if (badge.isNullOrEmpty() || type == "AutomatedLabel") null else XAffiliation(badge, label["description"].string, label["url"]["url"].string, type)
@@ -117,14 +126,21 @@ object XParser {
     /**
      * A page of accounts from a timeline of users (Following, Followers,
      * Retweeters, ListMembers, people search): an account per entry, or in a
-     * module of entries, under `user_results` or `userResults`. An entry that
-     * no longer reads as an account is skipped.
+     * module of entries, under `user_results` or `userResults`. A cursor X
+     * puts in place of another (`TimelineReplaceEntry`) pages on too. An
+     * entry that no longer reads as an account, or one X promotes, is skipped.
      */
     fun users(instructions: J): XUserPage {
-        val entries = instructions.list.filter { it["type"].string == "TimelineAddEntries" }.flatMap { it["entries"].list }
-        val cursors = entries.mapNotNull { entry -> cursorOf(entry["content"])?.let { kindOf(entry["entryId"].string.orEmpty(), it) to it.value } }
+        val entries = instructions.list.flatMap { instruction ->
+            when (instruction["type"].string) {
+                "TimelineAddEntries" -> instruction["entries"].list.map { it["entryId"].string.orEmpty() to it }
+                "TimelineReplaceEntry" -> replacementOf(instruction).let { (entry, replacing) -> listOf((entry["entryId"].string ?: replacing.orEmpty()) to entry) }
+                else -> emptyList()
+            }
+        }.filterNot { (id, entry) -> isPromoted(id, entry["content"]) }
+        val cursors = entries.mapNotNull { (id, entry) -> cursorOf(entry["content"])?.let { kindOf(id, it) to it.value } }
         return XUserPage(
-            users = entries.flatMap(::userResultsIn).mapNotNull(::user),
+            users = entries.flatMap { (_, entry) -> userResultsIn(entry) }.mapNotNull(::user),
             bottomCursor = cursors.lastOrNull { it.first == CursorKind.BOTTOM }?.second,
             topCursor = cursors.lastOrNull { it.first == CursorKind.TOP }?.second,
         )
@@ -133,8 +149,21 @@ object XParser {
     private fun userResultsIn(entry: J): List<J> {
         val content = entry["content"]
         userResultOf(content["itemContent"])?.let { return listOf(it) }
-        return content["items"].list.mapNotNull { item -> userResultOf(item["item"]["itemContent"].takeIf { it.exists } ?: item["itemContent"]) }
+        return content["items"].list.mapNotNull { item ->
+            val itemContent = item["item"]["itemContent"].takeIf { it.exists } ?: item["itemContent"]
+            if (item["entryId"].string.orEmpty().contains("promoted") || itemContent["promotedMetadata"].exists) null else userResultOf(itemContent)
+        }
     }
+
+    /** An entry X promotes: by its id, or by the metadata its content carries. */
+    private fun isPromoted(entryId: String, content: J): Boolean =
+        entryId.startsWith("promoted-") || content["itemContent"]["promotedMetadata"].exists
+
+    /** A `TimelineReplaceEntry`'s entry and the id of the one it replaces, in either shape X sends. */
+    private fun replacementOf(instruction: J): Pair<J, String?> = Pair(
+        instruction["entry"].takeIf { it.exists } ?: instruction["replaceEntry"]["entry"],
+        instruction["entry_id_to_replace"].string ?: instruction["replaceEntry"]["entryIdToReplace"].string,
+    )
 
     private fun userResultOf(itemContent: J): J? =
         (itemContent["user_results"]["result"].takeIf { it.exists } ?: itemContent["userResults"]["result"]).takeIf { it.exists }
@@ -275,9 +304,11 @@ object XParser {
         )
     }
 
+    /** An entity's `[start, end]` in code points; null unless it is one: two numbers, 0 ≤ start ≤ end. */
     private fun span(entity: J): Pair<Int, Int>? {
-        val indices = entity["indices"].list.mapNotNull { it.int }
-        return if (indices.size == 2) indices[0] to indices[1] else null
+        val indices = entity["indices"].list.mapNotNull { it.long }
+        val (start, end) = indices.takeIf { it.size == 2 } ?: return null
+        return if (start in 0..end && end <= Int.MAX_VALUE) start.toInt() to end.toInt() else null
     }
 
     private fun linksOf(urls: List<J>): List<XEntity.Link> = urls.mapNotNull { url ->
@@ -404,10 +435,7 @@ object XParser {
             when (instruction["type"].string) {
                 "TimelineAddEntries" -> instruction["entries"].list.forEach { page.entry(it) }
                 "TimelinePinEntry" -> page.entry(instruction["entry"], isPinned = true)
-                "TimelineReplaceEntry" -> page.entry(
-                    instruction["entry"].takeIf { it.exists } ?: instruction["replaceEntry"]["entry"],
-                    replacing = instruction["entry_id_to_replace"].string ?: instruction["replaceEntry"]["entryIdToReplace"].string,
-                )
+                "TimelineReplaceEntry" -> replacementOf(instruction).let { (entry, replacing) -> page.entry(entry, replacing = replacing) }
                 "TimelineAddToModule" -> page.moduleItems(instruction["moduleEntryId"].string, instruction["moduleItems"].list)
             }
         }
@@ -499,16 +527,16 @@ object XParser {
             val entryId = entry["entryId"].string ?: replacing ?: return
             val content = entry["content"]
             val cursor = cursorOf(content)
-            val results = content["itemContent"]["tweet_results"]
+            val result = tweetResultOf(content)
             when {
-                entryId.startsWith("promoted-") || content["itemContent"]["promotedMetadata"].exists -> Unit
+                isPromoted(entryId, content) -> Unit
                 cursor != null -> when (kindOf(entryId, cursor)) {
                     CursorKind.BOTTOM -> bottom = cursor.value
                     CursorKind.TOP -> top = cursor.value
                     CursorKind.SHOW_MORE -> if (showMore == null) showMore = cursor.value
                     CursorKind.OTHER -> Unit
                 }
-                results.exists -> item(entryId, results["result"], isPinned)
+                result != null -> item(entryId, result, isPinned)
                 content["items"].exists -> module(entryId, content["items"].list)
             }
         }
@@ -574,14 +602,21 @@ object XParser {
             }
         }
 
-        /** The tweet result a module item carries, in any of the shapes X has sent one. */
-        private fun resultOf(item: J): J? = listOf(
-            item["item"]["itemContent"]["tweet_results"]["result"],
-            item["item"]["itemContent"]["tweetResult"]["result"],
-            item["item"]["content"]["tweetResult"]["result"],
-            item["item"]["content"]["tweet_results"]["result"],
-        ).firstOrNull { it.exists }
+        /** The tweet result a module item carries. */
+        private fun resultOf(item: J): J? = tweetResultOf(item["item"])
     }
+
+    /**
+     * The tweet result an entry's content (or a module item's `item`)
+     * carries, in any of the shapes X has sent one: `tweet_results` or
+     * `tweetResult`, under `itemContent` or `content`.
+     */
+    private fun tweetResultOf(content: J): J? = listOf(
+        content["itemContent"]["tweet_results"]["result"],
+        content["itemContent"]["tweetResult"]["result"],
+        content["content"]["tweetResult"]["result"],
+        content["content"]["tweet_results"]["result"],
+    ).firstOrNull { it.exists }
 
     private val instructionPaths = listOf(
         listOf("data", "user", "result", "timeline", "timeline", "instructions"),

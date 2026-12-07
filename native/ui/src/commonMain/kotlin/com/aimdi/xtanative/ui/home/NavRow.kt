@@ -38,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.labelAtStart
 import com.aimdi.xtanative.ui.theme.keyboardFocusShown
 
 /**
@@ -155,7 +156,7 @@ internal fun NavRow(label: String, selected: Boolean, onClick: () -> Unit, icon:
     NavRowFrame(selected, onClick, modifier) {
         val tint = if (NavRowLook.accented(selected)) MaterialTheme.colorScheme.primary else LocalContentColor.current
         Box(Modifier.size(NavRowSizes.ICON_SLOT), contentAlignment = Alignment.Center) { CompositionLocalProvider(LocalContentColor provides tint, content = icon) }
-        TipText(label, fontWeight = NavRowLook.weight(selected), style = MaterialTheme.typography.bodyLarge, maxLines = 1, modifier = Modifier.weight(1f))
+        TipText(label, fontWeight = NavRowLook.weight(selected), style = MaterialTheme.typography.bodyLarge, maxLines = 1, modifier = Modifier.weight(1f).labelAtStart())
     }
 }
 

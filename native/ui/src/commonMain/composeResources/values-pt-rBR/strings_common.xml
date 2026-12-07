@@ -28,8 +28,8 @@
     <string name="problem_unable_to_load_the_members">Não foi possível carregar os membros</string>
     <string name="problem_unable_to_load_the_list_of_follows">Não foi possível carregar a lista de seguidores</string>
     <string name="problem_unable_to_load_the_next_page_of_follows">Não foi possível carregar a próxima página de seguidores</string>
-    <string name="problem_unable_to_load_the_next_page_of_tweets">Não foi possível carregar a próxima página de tweets</string>
-    <string name="problem_unable_to_load_the_tweets">Não foi possível carregar os tweets</string>
+    <string name="problem_unable_to_load_the_next_page_of_tweets">Não foi possível carregar a próxima página de publicações</string>
+    <string name="problem_unable_to_load_the_tweets">Não foi possível carregar as publicações</string>
     <string name="problem_connection_failed">Falha na conexão</string>
     <string name="problem_sign_in_needed">Entre novamente para continuar</string>
     <string name="problem_rate_limit_hint">Esta fonte limita as solicitações. Tente mais tarde.</string>
@@ -38,8 +38,8 @@
     <string name="problem_auto_retry_in">Tentando novamente em %1$s…</string>
     <string name="problem_cached_content">Uma cópia salva é exibida durante a atualização.</string>
     <string name="problem_source_loading">Esta fonte ainda está carregando. As outras publicações estão disponíveis.</string>
-    <string name="problem_saved_at">Exibindo posts salvos às %1$s</string>
-    <string name="problem_saved_earlier">Exibindo posts salvos anteriormente</string>
+    <string name="problem_saved_at">Exibindo publicações salvas às %1$s</string>
+    <string name="problem_saved_earlier">Exibindo publicações salvas anteriormente</string>
     <string name="files_filter_pictures">Imagens</string>
     <string name="files_filter_media">Imagens e vídeos</string>
     <string name="find_in_page">Localizar na página</string>

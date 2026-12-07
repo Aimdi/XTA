@@ -60,7 +60,7 @@
     <string name="likes">Meeldimised</string>
     <string name="share_link">Jaga linki</string>
     <string name="open_in_browser">Ava brauseris</string>
-    <string name="alt_text">Image description</string>
+    <string name="alt_text">Pildi kirjeldus</string>
     <string name="alt_badge">ALT</string>
     <string name="poll_unavailable">Tulemused pole saadaval</string>
     <string name="poll_open">Küsitlus on avatud</string>

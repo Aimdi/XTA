@@ -45,6 +45,16 @@ class LinkHoversTest {
     }
 
     @Test
+    fun inARightToLeftLanguageThePillSitsBottomRight() {
+        assertEquals(LinkHovers.Corner.RIGHT, LinkHovers.corner(null, frame, pill, 6f, rtl = true))
+        assertEquals(LinkHovers.Corner.RIGHT, LinkHovers.corner(Offset(100f, 880f), frame, pill, 6f, rtl = true))
+        assertEquals(LinkHovers.Corner.RIGHT, LinkHovers.corner(Offset(1500f, 400f), frame, pill, 6f, rtl = true))
+        assertEquals(LinkHovers.Corner.LEFT, LinkHovers.corner(Offset(1500f, 880f), frame, pill, 6f, rtl = true))
+        assertEquals(LinkHovers.Corner.LEFT, LinkHovers.corner(Offset(1289f, 858f), frame, pill, 6f, rtl = true))
+        assertEquals(LinkHovers.Corner.RIGHT, LinkHovers.corner(Offset(1287f, 880f), frame, pill, 6f, rtl = true))
+    }
+
+    @Test
     fun otherScriptsReadAsThemselves() {
         assertEquals("https://x.com/hashtag/ä%20b", LinkHovers.readable("https://x.com/hashtag/%C3%A4%20b"))
         assertEquals("https://x.com/hashtag/日本", LinkHovers.readable("https://x.com/hashtag/%E6%97%A5%E6%9C%AC"))

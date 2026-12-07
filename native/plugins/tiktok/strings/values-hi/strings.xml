@@ -29,6 +29,8 @@
     <string name="stat_videos">वीडियो</string>
     <string name="stat_likes">पसंद</string>
     <string name="profile_private">इस खाते के सार्वजनिक वीडियो TikTok में लॉग इन किए बिना उपलब्ध नहीं हैं।</string>
+    <string name="verified_account">सत्यापित खाता</string>
+    <string name="private_profile">निजी प्रोफ़ाइल</string>
     <string name="empty_posts">इस प्रोफ़ाइल पर कोई सार्वजनिक वीडियो नहीं</string>
     <string name="open_on_site">TikTok पर खोलें</string>
     <string name="error_network">TikTok तक नहीं पहुँच सके</string>
@@ -56,4 +58,5 @@
     <string name="show_tab_description">प्लगिन चालू होने पर नीचे के नेविगेशन में TikTok जोड़ता है</string>
     <string name="more_options">और विकल्प</string>
     <string name="following_failed">लोड न हुए खाते: %1$d</string>
+    <string name="play_video">वीडियो चलाएँ</string>
 </resources>

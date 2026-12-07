@@ -127,10 +127,11 @@
     <string name="search_partial">一部の出版物を検索できませんでした。再試行して検索対象に含めてください。</string>
     <string name="search_publication">この出版物内を検索</string>
     <string name="search_publications">出版物</string>
+    <string name="settings">設定</string>
     <string name="share_link">リンクを共有</string>
     <string name="show">表示</string>
     <string name="show_less">折りたたむ</string>
-    <string name="show_more"> \nClick to show more..</string>
+    <string name="show_more">もっと見る</string>
     <string name="similar">似たものを探す</string>
     <string name="similar_empty">似たものは見つかりませんでした</string>
     <string name="similar_intro">この書き手が勧めるニュースレターと、それに近いもの。</string>
@@ -145,6 +146,7 @@
     <string name="unknown">不明</string>
     <string name="unlike">いいねを解除</string>
     <string name="favorites">いいね</string>
+    <string name="favorites_count">いいね：%1$d</string>
     <string name="unpin">ピン留めを解除</string>
     <string name="unsave">保存を解除</string>
     <string name="videos">動画</string>
@@ -152,9 +154,11 @@
     <string name="search_posts_hint">フォロー中の出版物の記事を検索</string>
     <string name="native_reader">ネイティブリーダー（プレビュー）</string>
     <string name="native_reader_description">ウェブビューを使わずに記事を表示します。テキストを選択・コピーでき、埋め込みプレーヤーはブラウザで開きます。一部のレイアウトは見た目が異なる場合があります。</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">ここから読み上げ</string>
     <string name="turned_away">Substackのボット確認がこの接続を拒否しました。ブラウザで開くか、後でもう一度お試しください。</string>
     <string name="image_view">全画面で表示</string>
     <string name="feed_subscriptions">購読</string>
-    <string name="unread_count">未読 %1$d件</string>
+    <plurals name="unread_count">
+        <item quantity="other">未読 %1$d件</item>
+    </plurals>
 </resources>

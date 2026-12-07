@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
@@ -133,7 +134,7 @@ fun SpeechBarScaffold(content: @Composable () -> Unit) {
 @Composable
 private fun ReadingRow(playback: SpeechPlayback, speech: AppSpeech) {
     Row(
-        Modifier.fillMaxWidth().clickable { speech.stop() }.padding(start = 16.dp, top = 6.dp, end = 8.dp, bottom = 6.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.Button) { speech.stop() }.padding(start = 16.dp, top = 6.dp, end = 8.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(ReaderIcons.RecordVoiceOver, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
@@ -175,7 +176,7 @@ private fun SleepButton(speech: AppSpeech) {
                         contentDescription = label
                         stateDescription = remaining
                     },
-                ) { Text(stringResource(Res.string.ago_minutes, minutes), style = MaterialTheme.typography.labelMedium, maxLines = 1) }
+                ) { Text(stringResource(Res.string.ago_minutes, minutes), style = MaterialTheme.typography.labelMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
             }
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {

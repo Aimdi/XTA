@@ -8,7 +8,6 @@
     <string name="add_to_group">Aldoni al grupo</string>
     <string name="all">Ĉio</string>
     <string name="cancel">Rezigni</string>
-    <string name="close">Fermi</string>
     <string name="data_exported_to">Datumoj eksportiĝis al %1$s</string>
     <string name="empty">Sekvu fluon por vidi ĝiajn afiŝojn ĉi tie</string>
     <string name="empty_filter">Neniu enhavo kongruas kun ĉi tiuj filtriloj</string>
@@ -27,7 +26,10 @@
     <string name="opml_import_description_desktop">Sekas ĉiun fluon de la dosiero; tiuj, kiujn vi jam sekas, restas kiel ili estas. Vi ankaŭ povas demeti OPML-dosieron sur ĉi tiun ekranon.</string>
     <string name="opml_importing">Importado: %1$d el %2$d</string>
     <string name="opml_result">Aldonitaj: %1$d · Jam sekataj: %2$d · Malsukcesis: %3$d</string>
-    <string name="partial_error">Ne eblis ŝargi %1$d fontojn</string>
+    <plurals name="partial_error">
+        <item quantity="one">Ne eblis ŝargi %1$d fonton</item>
+        <item quantity="other">Ne eblis ŝargi %1$d fontojn</item>
+    </plurals>
     <string name="plugin_description">Sekvu publikajn RSS- kaj Atom-fluojn. Nelegita restas sur ĉi tiu aparato.</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">Ankoraŭ nenio por legi</string>
@@ -44,4 +46,6 @@
     <string name="in_home_feed_description">Montri novajn erojn el sekvataj fluoj en la templinio Sekvataj.</string>
     <string name="add_not_a_url">Tio ne estas retadreso.</string>
     <string name="add_no_feed">Neniu RSS- aŭ Atom-fluo troviĝis tie, nek en la paĝo nek ĉe la kutimaj adresoj.</string>
+    <string name="unfollowed">Vi ne plu sekvas la fluon</string>
+    <string name="undo">Malfari</string>
 </resources>

@@ -21,7 +21,7 @@
     <string name="reader_link_likes">いいね: %1$s</string>
     <string name="reader_link_replies">返信: %1$s</string>
     <string name="reader_link_reposts">リポスト: %1$s</string>
-    <string name="reader_link_share_post">ツイートリンクを共有</string>
+    <string name="reader_link_share_post">ポストのリンクを共有</string>
     <string name="reader_link_unable">リンクを開けません</string>
     <string name="reader_link_opened_outside">このページはブラウザで開きました。</string>
     <string name="reader_links_open_in">リンクの開き方</string>
@@ -58,7 +58,6 @@
     <string name="reader_speech_get_sherpa">Sherpa TTS を入手</string>
     <string name="reader_speech_use_sherpa">Sherpa を使う</string>
     <string name="reader_speech_title">読み上げ</string>
-    <string name="reader_speech_description">記事を聞くための音声・エンジン・速度。端末内の Sherpa TTS も含みます</string>
     <string name="reader_speech_engine">音声エンジン</string>
     <string name="reader_speech_default">システムの既定</string>
     <string name="reader_speech_sherpa">Sherpa（端末内）</string>
@@ -88,6 +87,7 @@
     <string name="reader_voice_engine_delete_description">再度ダウンロードするまで、ダウンロードした音声で読み上げることはできません。</string>
     <string name="reader_voice_engine_note">音声エンジンは最初の音声と一緒に、GitHub 上の XTA のリリースからダウンロードされます。</string>
     <string name="reader_media">メディア</string>
+    <string name="reader_media_numbered">メディア %1$d/%2$d</string>
     <string name="reader_media_unknown">不明</string>
     <string name="reader_media_previous">前のページ</string>
     <string name="reader_media_next">次のページ</string>

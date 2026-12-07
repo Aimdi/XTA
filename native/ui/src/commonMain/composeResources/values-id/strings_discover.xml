@@ -10,7 +10,6 @@
     <string name="discover_settings">Pengaturan</string>
     <string name="discover_no_results">Tidak ada hasil</string>
     <string name="discover_go_to">Buka @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Populer</string>
     <string name="discover_recent">Terbaru</string>
     <string name="discover_media">Media</string>
@@ -39,19 +38,19 @@
     <string name="discover_all">Semua</string>
     <string name="discover_photos">Foto</string>
     <string name="discover_videos">Video</string>
-    <string name="discover_only_media">Hanya tampilkan cuitan dengan media</string>
+    <string name="discover_only_media">Hanya tampilkan postingan dengan media</string>
     <string name="discover_include_replies">Sertakan balasan</string>
     <string name="discover_only_replies">Hanya balasan</string>
     <string name="discover_hide_replies">Sembunyikan balasan</string>
     <string name="discover_include_links">Sertakan tautan</string>
     <string name="discover_only_links">Hanya dengan tautan</string>
     <string name="discover_hide_links">Sembunyikan tautan</string>
-    <string name="discover_include_reposts">Sertakan cuit ulang</string>
-    <string name="discover_hide_retweets">Sembunyikan retweet</string>
+    <string name="discover_include_reposts">Sertakan posting ulang</string>
+    <string name="discover_hide_retweets">Sembunyikan posting ulang</string>
     <string name="discover_filters">Filter</string>
     <string name="discover_minimum_replies">Minimal balasan</string>
     <string name="discover_minimum_likes">Minimal suka</string>
-    <string name="discover_minimum_reposts">Minimal retweet</string>
+    <string name="discover_minimum_reposts">Minimal posting ulang</string>
     <string name="discover_since">Sejak</string>
     <string name="discover_until">Sampai</string>
     <string name="discover_not_set">Tidak diatur</string>
@@ -63,7 +62,7 @@
     <string name="discover_trends_empty">Belum ada tren untuk tempat ini. Cari di atas, atau tambahkan lokasi lain.</string>
     <string name="discover_plugin_empty">Cari postingan, orang, dan komunitas di %1$s.</string>
     <plurals name="discover_trend_posts">
-        <item quantity="other">%1$s cuitan</item>
+        <item quantity="other">%1$s postingan</item>
     </plurals>
     <string name="discover_community_about">Tentang</string>
     <string name="discover_community_rules">Aturan</string>
@@ -72,20 +71,10 @@
     <plurals name="discover_member_count">
         <item quantity="other">%1$s anggota</item>
     </plurals>
-    <string name="discover_list_import_title">Impor daftar X sebagai grup</string>
-    <string name="discover_list_import_intro">Untuk mengimpor daftar X sebagai grup langganan, masukkan tautan daftar atau ID-nya di bawah</string>
-    <string name="discover_list_import_rate_limited">Perhatikan bahwa metode untuk mengimpor anggota daftar sangat dibatasi oleh Twitter, jadi ini bisa gagal jika daftar memiliki banyak anggota</string>
-    <string name="discover_list_label">Tautan atau ID daftar</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Ini tidak tampak seperti tautan atau ID daftar</string>
-    <string name="discover_list_not_found">Daftar tidak ditemukan. Mungkin sudah dihapus, atau bersifat privat.</string>
-    <string name="discover_list_unable">Tidak bisa mengimpor</string>
-    <string name="discover_list_progress">%1$s pengguna terimpor sejauh ini</string>
-    <string name="discover_list_finished">Selesai dengan %1$s pengguna</string>
-    <string name="discover_import">Impor</string>
     <string name="discover_antennas">Antena</string>
     <string name="discover_antenna_new">Antena baru</string>
     <string name="discover_antenna_empty">Belum ada antena</string>
+    <string name="discover_antenna_save_failed">Antena tidak dapat disimpan. Pastikan perangkat masih punya ruang kosong, lalu coba lagi.</string>
     <string name="discover_antenna_name">Nama</string>
     <string name="discover_antenna_include">Istilah yang disertakan</string>
     <string name="discover_antenna_exclude">Istilah yang dikecualikan</string>
@@ -98,5 +87,4 @@
     <string name="discover_no_posts_match">Tidak ada postingan yang cocok dengan pencarian Anda</string>
     <string name="discover_trends_unable">Tidak bisa memuat tren untuk %1$s</string>
     <string name="discover_trends_worldwide">Seluruh dunia</string>
-    <string name="discover_trends_none">Tidak ada tren yang dikembalikan. Ini tidak terduga! Mohon laporkan sebagai masalah, jika mungkin.</string>
 </resources>

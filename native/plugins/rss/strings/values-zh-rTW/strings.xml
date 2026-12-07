@@ -8,7 +8,6 @@
     <string name="add_to_group">加入群組</string>
     <string name="all">全部</string>
     <string name="cancel">取消</string>
-    <string name="close">關閉</string>
     <string name="data_exported_to">資料已匯出至 %1$s</string>
     <string name="empty">追蹤訂閱源後，內容會顯示在這裡</string>
     <string name="empty_filter">沒有符合這些篩選條件的內容</string>
@@ -27,7 +26,9 @@
     <string name="opml_import_description_desktop">追蹤檔案中列出的每個訂閱源；已追蹤的保持不變。也可以把 OPML 檔案拖放到此畫面上。</string>
     <string name="opml_importing">正在匯入：%1$d/%2$d</string>
     <string name="opml_result">已新增：%1$d · 已追蹤：%2$d · 失敗：%3$d</string>
-    <string name="partial_error">無法載入 %1$d 個來源</string>
+    <plurals name="partial_error">
+        <item quantity="other">無法載入 %1$d 個來源</item>
+    </plurals>
     <string name="plugin_description">追蹤公開的 RSS 與 Atom 訂閱源。未讀會留在這部裝置上。</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">暫無可讀內容</string>
@@ -44,4 +45,6 @@
     <string name="in_home_feed_description">在「正在追蹤」時間軸顯示已追蹤訂閱源的新項目。</string>
     <string name="add_not_a_url">這不是網址。</string>
     <string name="add_no_feed">在該頁面和常用位址上都找不到 RSS 或 Atom 訂閱來源。</string>
+    <string name="unfollowed">已取消追蹤訂閱源</string>
+    <string name="undo">復原</string>
 </resources>

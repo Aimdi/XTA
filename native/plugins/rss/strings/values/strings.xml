@@ -8,7 +8,6 @@
     <string name="add_to_group">Add to a group</string>
     <string name="all">All</string>
     <string name="cancel">Cancel</string>
-    <string name="close">Close</string>
     <string name="data_exported_to">Data exported to %1$s</string>
     <string name="empty">Follow a feed to see its posts here</string>
     <string name="empty_filter">No items match these filters</string>
@@ -27,7 +26,10 @@
     <string name="opml_import_description_desktop">Follows each feed the file lists; ones you already follow stay as they are. You can also drop an OPML file on this screen.</string>
     <string name="opml_importing">Importing %1$d of %2$d</string>
     <string name="opml_result">Added: %1$d · Already followed: %2$d · Failed: %3$d</string>
-    <string name="partial_error">Could not load %1$d sources</string>
+    <plurals name="partial_error">
+        <item quantity="one">Could not load %1$d source</item>
+        <item quantity="other">Could not load %1$d sources</item>
+    </plurals>
     <string name="plugin_description">Follow public RSS and Atom feeds. Unread stays on this device.</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">Nothing to read yet</string>
@@ -44,4 +46,6 @@
     <string name="in_home_feed_description">Show new items from followed feeds in the Following timeline.</string>
     <string name="add_not_a_url">That is not a web address.</string>
     <string name="add_no_feed">No RSS or Atom feed was found there, on the page or at the usual addresses.</string>
+    <string name="unfollowed">Feed unfollowed</string>
+    <string name="undo">Undo</string>
 </resources>

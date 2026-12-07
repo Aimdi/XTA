@@ -83,13 +83,14 @@ class DownloadTransfer(
             phase(DownloadStatus.SAVING)
             return withContext(Dispatchers.IO) { save.save(entry, file, cancellation) }
         }
-        cancellable(cancellation) { dialogTurn.lock() }
+        val owner = Any()
+        takeTurn(dialogTurn, cancellation, owner)
         try {
             cancellation.check()
             phase(DownloadStatus.CHOOSING_LOCATION)
             return withContext(Dispatchers.IO) { save.save(entry, file, cancellation) }
         } finally {
-            dialogTurn.unlock()
+            dialogTurn.unlock(owner)
         }
     }
 
@@ -216,6 +217,20 @@ class DownloadTransfer(
             val data = J.parse(metadata.readText())
             if (data["url"].string == url && file.isFile) strongEtag(data["etag"].string) else null
         }.getOrNull()
+
+        /**
+         * Waits for [turn] as [owner]. A download cancelled just as its turn
+         * came, before the wait could hand it over, gives the turn back: kept,
+         * it would leave every later download waiting for the dialog.
+         */
+        internal suspend fun takeTurn(turn: Mutex, cancellation: DownloadCancellation, owner: Any) {
+            try {
+                cancellable(cancellation) { turn.lock(owner) }
+            } catch (e: Throwable) {
+                if (turn.holdsLock(owner)) turn.unlock(owner)
+                throw e
+            }
+        }
 
         /**
          * Runs [work] so that a cancel stops it at once, even while it waits on

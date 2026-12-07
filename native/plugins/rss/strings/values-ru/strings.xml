@@ -8,7 +8,6 @@
     <string name="add_to_group">Добавить в группу</string>
     <string name="all">Все</string>
     <string name="cancel">Отмена</string>
-    <string name="close">Закрыть</string>
     <string name="data_exported_to">Данные экспортируются в %1$s</string>
     <string name="empty">Подпишитесь на ленту, чтобы видеть её записи здесь</string>
     <string name="empty_filter">Нет материалов, соответствующих этим фильтрам</string>
@@ -27,7 +26,12 @@
     <string name="opml_import_description_desktop">Подписывается на каждую ленту из файла; существующие подписки остаются как есть. Файл OPML можно также перетащить на этот экран.</string>
     <string name="opml_importing">Импорт: %1$d из %2$d</string>
     <string name="opml_result">Добавлено: %1$d · Уже в подписках: %2$d · Не удалось: %3$d</string>
-    <string name="partial_error">Не удалось загрузить источники: %1$d</string>
+    <plurals name="partial_error">
+        <item quantity="one">Не удалось загрузить %1$d источник</item>
+        <item quantity="few">Не удалось загрузить %1$d источника</item>
+        <item quantity="many">Не удалось загрузить %1$d источников</item>
+        <item quantity="other">Не удалось загрузить %1$d источника</item>
+    </plurals>
     <string name="plugin_description">Подписывайтесь на открытые ленты RSS и Atom. Непрочитанное остаётся на этом устройстве.</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">Пока нечего читать</string>
@@ -44,4 +48,6 @@
     <string name="in_home_feed_description">Показывать новые записи из подписок в ленте «Читаю».</string>
     <string name="add_not_a_url">Это не веб-адрес.</string>
     <string name="add_no_feed">Там не найдено ленты RSS или Atom — ни на странице, ни по обычным адресам.</string>
+    <string name="unfollowed">Вы отписались от ленты</string>
+    <string name="undo">Отменить</string>
 </resources>

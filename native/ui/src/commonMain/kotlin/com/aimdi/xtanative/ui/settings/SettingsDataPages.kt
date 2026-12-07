@@ -1,6 +1,6 @@
 package com.aimdi.xtanative.ui.settings
 
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -11,7 +11,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.foundation.verticalScroll
@@ -20,7 +20,6 @@ import androidx.compose.material.icons.automirrored.outlined.ExitToApp
 import androidx.compose.material.icons.outlined.AddCircle
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.Delete
-import androidx.compose.material.icons.outlined.Done
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
 import androidx.compose.material.icons.outlined.KeyboardArrowUp
@@ -56,6 +55,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -85,19 +86,23 @@ import com.aimdi.xtanative.store.backup.WebDavVersion
 import com.aimdi.xtanative.store.backup.XtaTime
 import com.aimdi.xtanative.store.crash.CrashReport
 import com.aimdi.xtanative.store.settings.DataPrefs
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.currentLocale
+import com.aimdi.xtanative.ui.common.foldToggle
 import com.aimdi.xtanative.ui.common.pointerOnlyFocus
 import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.home_refresh
+import com.aimdi.xtanative.ui.home.HomeIcons
 import com.aimdi.xtanative.ui.importer.rememberBackupChooser
 import com.aimdi.xtanative.ui.importer.takesDroppedBackup
 import com.aimdi.xtanative.ui.media.VideoCaching
 import com.aimdi.xtanative.ui.media.rememberVideoCache
 import com.aimdi.xtanative.ui.post.PostIcons
+import com.aimdi.xtanative.ui.theme.edgeColor
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -165,14 +170,15 @@ internal fun ImportPreviewDialog(document: BackupDocument, onDismiss: () -> Unit
                     )
                 }
                 counts.forEach { (category, count) ->
-                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp)) {
-                        Text(categoryLabel(category), modifier = Modifier.weight(1f))
+                    // The label only as wide as its words: one that reads the other way (Threads in Arabic) still starts the row.
+                    Row(Modifier.fillMaxWidth().padding(vertical = 4.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text(categoryLabel(category), modifier = Modifier.weight(1f, fill = false))
                         Text(count.toString())
                     }
                 }
                 if (BackupCategory.READ_POSITIONS in counts) {
                     Row(
-                        Modifier.fillMaxWidth().selectable(readPositions, role = Role.Checkbox) { readPositions = !readPositions }.padding(vertical = 8.dp),
+                        Modifier.fillMaxWidth().toggleable(readPositions, role = Role.Checkbox) { readPositions = it }.padding(vertical = 8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f)) {
@@ -252,8 +258,8 @@ internal fun DataSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
     SettingsPage(title, onBack, snackbar) { padding ->
         SettingsList(padding, view = Modifier.takesDroppedBackup(enabled = offered == null, onDropped = takeBackup)) {
             UnreadableFilesNotice(vm)
-            NavigationRow(stringResource(Res.string.settings_downloads), icon = Icons.Outlined.KeyboardArrowDown) { onOpen(SettingsRoutes.DOWNLOADS) }
-            NavigationRow(stringResource(Res.string.settings_offline), icon = Icons.Outlined.Done) { onOpen(SettingsRoutes.OFFLINE) }
+            NavigationRow(stringResource(Res.string.settings_downloads), icon = HomeIcons.DownloadOutlined) { onOpen(SettingsRoutes.DOWNLOADS) }
+            NavigationRow(stringResource(Res.string.settings_offline), icon = SettingsIcons.OfflinePinOutlined) { onOpen(SettingsRoutes.OFFLINE) }
             ImageCacheRow()
             VideoCacheRow()
             NavigationRow(stringResource(Res.string.settings_import), stringResource(if (isDesktop) Res.string.settings_import_description_desktop else Res.string.settings_import_description), Icons.Outlined.AddCircle, chevron = false, onClick = choose)
@@ -359,7 +365,7 @@ private fun ImageCacheRow() {
     }
     NavigationRow(
         stringResource(Res.string.settings_image_cache),
-        size?.let { stringResource(Res.string.settings_image_cache_size, formatByteSize(it), ImageCacheAge.MAX_AGE_DAYS) },
+        size?.let { pluralStringResource(Res.plurals.settings_image_cache_size, ImageCacheAge.MAX_AGE_DAYS, formatByteSize(it), ImageCacheAge.MAX_AGE_DAYS) },
         Icons.Outlined.Delete,
         chevron = false,
     ) { confirm = true }
@@ -840,9 +846,13 @@ internal fun SyncSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
     }
 }
 
-/** Compact live sync indicator shown on Settings › Data and the main Settings list once WebDAV is configured. */
+/**
+ * Compact live sync indicator shown on Settings › Data and the main Settings list once WebDAV is configured.
+ * [spoken] where no line beside it says the same ([syncSummaryText]): a screen reader then hears that line from the mark.
+ */
 @Composable
-internal fun SyncStatusBadge(vm: SettingsViewModel, size: Dp = 18.dp) {
+internal fun SyncStatusBadge(vm: SettingsViewModel, size: Dp = 18.dp, spoken: Boolean = false) {
+    val said = if (spoken) syncSummaryText(vm) else null
     val settings by vm.settings.collectAsStateWithLifecycle()
     val syncState by vm.graph.webDavSyncState.state.collectAsStateWithLifecycle()
     val syncing by vm.graph.webDavSync.syncing.collectAsStateWithLifecycle()
@@ -856,9 +866,9 @@ internal fun SyncStatusBadge(vm: SettingsViewModel, size: Dp = 18.dp) {
     val last = XtaTime.parse(settings[DataPrefs.webDavLastSyncAt]) ?: XtaTime.parse(syncState.lastSuccessAt)
     val failed = !syncing && syncState.lastAction == WebDavSyncAction.FAILED && syncState.lastError != null
     when {
-        syncing -> CircularProgressIndicator(Modifier.size(size), strokeWidth = 2.dp)
-        failed -> Icon(Icons.Outlined.Warning, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(size))
-        last != null -> Icon(Icons.Outlined.CheckCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(size))
+        syncing -> CircularProgressIndicator(Modifier.size(size).semantics { said?.let { contentDescription = it } }, strokeWidth = 2.dp)
+        failed -> Icon(Icons.Outlined.Warning, said, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(size))
+        last != null -> Icon(Icons.Outlined.CheckCircle, said, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(size))
     }
 }
 
@@ -897,9 +907,10 @@ private fun SyncStatusCard(
     locale: Locale,
 ) {
     val failed = !busy && state.lastAction == WebDavSyncAction.FAILED && state.lastError != null
+    // The hairline makes it a card in every theme, as the account health card: Light and Lights out have no tonal lift.
     Surface(
-        tonalElevation = 1.dp,
         shape = MaterialTheme.shapes.medium,
+        border = BorderStroke(1.dp, edgeColor()),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     ) {
         Row(
@@ -952,7 +963,14 @@ private fun SyncStatusCard(
                 val bytes = state.lastBytes
                 if (subs != null && groups != null && saved != null && bytes != null) {
                     Text(
-                        stringResource(Res.string.settings_sync_summary_counts, subs, groups, saved, formatByteSize(bytes)),
+                        readTogether(
+                            listOf(
+                                pluralStringResource(Res.plurals.settings_sync_summary_follows, subs, subs),
+                                pluralStringResource(Res.plurals.settings_sync_summary_groups, groups, groups),
+                                pluralStringResource(Res.plurals.settings_sync_summary_saved, saved, saved),
+                                formatByteSize(bytes),
+                            ),
+                        ),
                         style = MaterialTheme.typography.bodySmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -1037,7 +1055,7 @@ internal val WebDavOutcome.said: StringResource
 private fun webDavMessage(result: WebDavResult): String {
     val text = stringResource(result.outcome.said)
     val detail = result.detail?.takeIf { !result.isSuccess && it.isNotEmpty() }
-    return if (detail == null) text else "$text ($detail)"
+    return if (detail == null) text else stringResource(Res.string.pattern_label_count, text, detail)
 }
 
 // ---- Diagnostics (diagnostics_screen.dart) ----
@@ -1132,7 +1150,7 @@ internal fun DiagnosticsSettings(title: String, vm: SettingsViewModel, onBack: (
 @Composable
 private fun RecentReads(lines: List<String>, shown: Boolean, onToggle: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onToggle).padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).foldToggle(shown, onToggle).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(stringResource(Res.string.settings_diagnostics_recent_reads), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))

@@ -10,6 +10,7 @@ import coil3.PlatformContext
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
 import com.aimdi.xtanative.core.net.AppProxy
+import com.aimdi.xtanative.core.x.http.CredentialGuard
 import com.aimdi.xtanative.data.AppGraph
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.data.LocalPostCache
@@ -120,9 +121,11 @@ fun appImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(
  * The pictures' client: [AppProxy]'s, built when the first picture loads. Nearly every picture of a feed comes
  * from one host, where OkHttp's default of 5 calls at once left a screen of thumbnails and avatars queued behind
  * each other; a few more at once (still a handful of streams on one HTTP/2 connection) fill a screen sooner.
+ * A picture asked for with a site's cookies is sent on without them when it redirects to another site
+ * ([CredentialGuard]): E-Hentai's originals move on to image servers volunteers run.
  */
-private val pictureClient by lazy {
-    AppProxy.client.newBuilder().dispatcher(Dispatcher().apply { maxRequestsPerHost = PICTURES_PER_HOST }).build()
+internal val pictureClient by lazy {
+    CredentialGuard.on(AppProxy.client.newBuilder().dispatcher(Dispatcher().apply { maxRequestsPerHost = PICTURES_PER_HOST }).build())
 }
 
 /** How many pictures load from one host at once. */

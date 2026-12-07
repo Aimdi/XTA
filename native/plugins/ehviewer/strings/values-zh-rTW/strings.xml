@@ -26,7 +26,7 @@
     <string name="empty_comments">尚無留言</string>
     <string name="error_network">無法連線到 E-Hentai</string>
     <string name="error_unauthorized">存取遭拒 — 請檢查 Cookie 與 ExHentai 開關</string>
-    <string name="error_not_configured">EH is not ready — check settings</string>
+    <string name="error_not_configured">EH 尚未就緒 — 請檢查設定</string>
     <string name="error_rate_limited">網站正在限制請求 — 請稍後再試</string>
     <string name="error_not_found">找不到這個圖庫</string>
     <string name="error_response">網站傳回了非預期的內容</string>
@@ -117,7 +117,9 @@
     <string name="keep_screen_on">閱讀時保持螢幕常亮</string>
     <string name="keep_screen_on_description">避免閱讀器裡螢幕熄滅</string>
     <string name="test_connection">測試連線</string>
-    <string name="test_ok">網站已回應（%1$d 個圖庫）</string>
+    <plurals name="test_ok">
+        <item quantity="other">網站已回應（%1$d 個圖庫）</item>
+    </plurals>
     <string name="test_failed">EH 測試失敗：%1$s</string>
     <string name="settings_title">EH 設定</string>
     <string name="show_tab">顯示 EH 分頁</string>

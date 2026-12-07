@@ -23,10 +23,11 @@
     <string name="keys_text_size">Større, mindre eller normal tekst</string>
     <string name="keys_interface_size">Større, mindre eller normalt grensesnitt</string>
     <string name="keys_full_screen">Fullskjerm</string>
-    <string name="keys_video">Video i fullskjerm: spill av eller sett på pause, hopp 10 sekunder</string>
-    <string name="keys_video_more">Video i fullskjerm: demp, start på nytt, gå ut</string>
-    <string name="keys_video_speed">Video i fullskjerm: saktere eller raskere</string>
-    <string name="keys_video_jump">Video i fullskjerm: hopp til 0 til 90 prosent, eller til slutten</string>
+    <string name="keys_video">Video: spill av eller sett på pause, hopp 10 sekunder</string>
+    <string name="keys_video_more">Video: demp, gå til fullskjerm eller ut av den</string>
+    <string name="keys_video_speed">Video: saktere eller raskere</string>
+    <string name="keys_video_jump">Video: hopp til 0 til 90 prosent</string>
+    <string name="keys_video_full_screen">Video i fullskjerm: hopp 10 sekunder, start på nytt, gå til slutten</string>
     <string name="keys_photo_zoom">Zoom et bilde inn, ut eller vis hele</string>
     <string name="keys_photo_move">Flytt rundt i et forstørret bilde</string>
     <string name="keys_quit">Avslutt XTA</string>
@@ -59,9 +60,13 @@
     <string name="keys_post_window">Åpne det innlegget i nytt vindu</string>
     <string name="keys_post_media">Åpne det første bildet eller videoen i det innlegget</string>
     <string name="keys_post_translate">Oversett det innlegget, eller vis originalen</string>
+    <string name="keys_feed_steps">I et innlegg åpnet fra en strøm: forrige eller neste innlegg i strømmen</string>
     <string name="keys_quick_switch">Gå til en skjerm, tidslinje, gruppe eller innstilling</string>
     <string name="keys_reopen_window">Åpne det sist lukkede vinduet igjen</string>
     <string name="keys_command_palette">Åpne kommandopalett</string>
+    <string name="keys_viewer_pages">Forrige, neste, første eller siste bilde eller video</string>
+    <string name="keys_viewer_menu">Åpne menyen for bildet eller videoen som vises</string>
+    <string name="keys_note_save">Lagre notatet du skriver</string>
     <string name="palette_hint">Gå til en side, @konto eller &gt; kommando</string>
     <string name="palette_mode_all">Alle</string>
     <string name="palette_mode_commands">Kommandoer</string>
@@ -74,9 +79,15 @@
     <string name="palette_action_clear_image_cache">Tøm bildebuffer</string>
     <string name="palette_state_on">På</string>
     <string name="palette_state_off">Av</string>
-    <string name="palette_accounts_resting">%1$d hviler</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d hviler</item>
+        <item quantity="other">%1$d hviler</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Alle friske</string>
-    <string name="palette_accounts_retried">Prøver %1$d X-kontoer på nytt</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Prøver %1$d X-konto på nytt</item>
+        <item quantity="other">Prøver %1$d X-kontoer på nytt</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Bildebuffer tømt</string>
     <string name="palette_theme_set">Tema: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

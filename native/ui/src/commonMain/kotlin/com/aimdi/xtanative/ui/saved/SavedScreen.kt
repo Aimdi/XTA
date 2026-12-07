@@ -41,8 +41,6 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.core.x.model.XPost
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.VerticalDivider
@@ -50,6 +48,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -68,8 +67,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.aimdi.xtanative.ui.common.SteadyWidth
-import com.aimdi.xtanative.ui.common.FilterIcons
+import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.saved.LocalPost
 import com.aimdi.xtanative.store.saved.LocalPosts
@@ -79,12 +77,19 @@ import com.aimdi.xtanative.store.saved.SavedSource
 import com.aimdi.xtanative.store.saved.SavedTabs
 import com.aimdi.xtanative.ui.common.ActionsInTopBar
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.ConfirmDialog
+import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.SearchField
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.ReadingColumn
+import com.aimdi.xtanative.ui.common.Scaffold
+import com.aimdi.xtanative.ui.common.SearchField
+import com.aimdi.xtanative.ui.common.SteadyWidth
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.edgeFade
+import com.aimdi.xtanative.ui.common.menuChoice
+import com.aimdi.xtanative.ui.common.menuToggle
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.wheelScrollsSideways
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -131,7 +136,9 @@ import com.aimdi.xtanative.ui.generated.resources.settings
 import com.aimdi.xtanative.ui.home.CreatesWithKeys
 import com.aimdi.xtanative.ui.home.FindsWithKeys
 import com.aimdi.xtanative.ui.home.SelectsWithKeys
+import com.aimdi.xtanative.ui.home.TabRetaps
 import com.aimdi.xtanative.ui.home.foundWithKeys
+import com.aimdi.xtanative.ui.home.opensMenuByKey
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.takesPostDrops
 import com.aimdi.xtanative.ui.theme.edgeColor
@@ -187,6 +194,8 @@ fun SavedScreen(actions: PostActions, links: SavedLinks, onBack: (() -> Unit)? =
     val state by vm.ui.collectAsStateWithLifecycle()
     var dialog by remember { mutableStateOf<SavedDialog?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
+    // How often the open tab's chip was tapped again ([retapsToTop]), which takes its list back to the top.
+    var chipRetaps by rememberSaveable { mutableIntStateOf(0) }
     val view = state.view
     // While selecting, the search is put away with the rest of the bar: Ctrl+F and / leave the selection be, rather than leave Saved.
     if (view.selecting) FindsWithKeys {}
@@ -257,13 +266,16 @@ fun SavedScreen(actions: PostActions, links: SavedLinks, onBack: (() -> Unit)? =
                     likesByGroup = view.likesByGroup,
                     source = view.source.takeIf { view.tab != SavedTabs.NOTES },
                     onSource = vm::pickSource,
-                    onSelect = vm::select,
+                    onSelect = { tab ->
+                        if (view.retapsToTop(tab)) chipRetaps++
+                        vm.select(tab)
+                    },
                     onFolderMenu = { dialog = SavedDialog.FolderMenu(it) },
                     onNewFolder = { dialog = SavedDialog.EditFolder(null) },
                 )
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                if (state.loaded) {
+                if (state.loaded) TabRetaps(chipRetaps) {
                     SavedBodyView(
                         state = state,
                         actions = actions,
@@ -325,6 +337,7 @@ fun SavedScreen(actions: PostActions, links: SavedLinks, onBack: (() -> Unit)? =
             title = stringResource(Res.string.saved_are_you_sure),
             text = stringResource(Res.string.saved_note_delete_confirm),
             confirm = stringResource(Res.string.saved_delete),
+            destructive = true,
             onDismiss = { dialog = null },
         ) {
             vm.deleteNote(open.note.id)
@@ -383,7 +396,7 @@ private fun SavedMenu(searchable: Boolean, onMenu: (SavedMenuAction) -> Unit) {
             @Composable
             fun item(action: SavedMenuAction, icon: ImageVector, label: String) =
                 DropdownMenuItem(text = { Text(label) }, leadingIcon = { Icon(icon, null) }, onClick = { open = false; onMenu(action) })
-            if (searchable) item(SavedMenuAction.SEARCH_LIBRARY, SavedIcons.ManageSearch, stringResource(Res.string.saved_search_library))
+            if (searchable) item(SavedMenuAction.SEARCH_LIBRARY, MirroredIcons.ManageSearch, stringResource(Res.string.saved_search_library))
             item(SavedMenuAction.CREATE_FOLDER, SavedIcons.NewFolder, stringResource(Res.string.saved_new_folder))
             item(SavedMenuAction.MANAGE_FOLDERS, SavedIcons.Folder, stringResource(Res.string.saved_manage_folders))
             item(SavedMenuAction.DOWNLOADS, SavedIcons.Download, stringResource(Res.string.downloads_title))
@@ -444,17 +457,21 @@ private fun FilterButton(menu: SavedFilterMenu, sort: SavedSort, mediaOnly: Bool
         } }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             @Composable
-            fun checked(action: SavedFilterAction, label: String, on: Boolean) = DropdownMenuItem(
+            fun checked(action: SavedFilterAction, label: String, on: Boolean, reader: Modifier) = DropdownMenuItem(
                 text = { Text(label) },
                 leadingIcon = { if (on) Icon(Icons.Filled.Check, null) else Spacer(Modifier.size(24.dp)) },
                 onClick = { open = false; onFilter(action) },
+                modifier = reader,
             )
+
+            @Composable
+            fun order(action: SavedFilterAction, label: String, chosen: Boolean) = checked(action, label, chosen, Modifier.menuChoice(chosen))
             if (menu.sortable) {
-                checked(SavedFilterAction.SORT_NEWEST, stringResource(Res.string.saved_sort_newest), sort == SavedSort.NEWEST)
-                checked(SavedFilterAction.SORT_OLDEST, stringResource(Res.string.saved_sort_oldest), sort == SavedSort.OLDEST)
+                order(SavedFilterAction.SORT_NEWEST, stringResource(Res.string.saved_sort_newest), sort == SavedSort.NEWEST)
+                order(SavedFilterAction.SORT_OLDEST, stringResource(Res.string.saved_sort_oldest), sort == SavedSort.OLDEST)
             }
             if (menu.sortable && menu.showMedia) HorizontalDivider()
-            if (menu.showMedia) checked(SavedFilterAction.MEDIA_ONLY, stringResource(Res.string.saved_media_only), mediaOnly)
+            if (menu.showMedia) checked(SavedFilterAction.MEDIA_ONLY, stringResource(Res.string.saved_media_only), mediaOnly, Modifier.menuToggle(mediaOnly))
             if (menu.sortable) {
                 HorizontalDivider()
                 DropdownMenuItem(
@@ -546,7 +563,7 @@ private fun TabChip(label: String, selected: Boolean, trailing: ImageVector?, on
             .then(onPost?.let { Modifier.takesPostDrops(it) } ?: Modifier)
             .border(1.dp, if (selected) accent else edgeColor(), shape)
             // A right-click opens what a long press does, as a desktop opens a thing's menu.
-            .then(onLongClick?.let { Modifier.onSecondaryClick(it) } ?: Modifier)
+            .then(onLongClick?.let { Modifier.onSecondaryClick(it).opensMenuByKey(it) } ?: Modifier)
             .combinedClickable(role = Role.Tab, onClick = onClick, onLongClick = onLongClick)
             .semantics { this.selected = selected }
             .padding(horizontal = 10.dp, vertical = 6.dp),
@@ -598,6 +615,7 @@ private fun SourcePicker(selected: SavedSource, onPick: (SavedSource) -> Unit) {
                     leadingIcon = { SourceMark(source, 20) },
                     trailingIcon = { if (source == selected) Icon(Icons.Filled.Check, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp)) },
                     onClick = { open = false; onPick(source) },
+                    modifier = Modifier.menuChoice(source == selected),
                 )
             }
         }

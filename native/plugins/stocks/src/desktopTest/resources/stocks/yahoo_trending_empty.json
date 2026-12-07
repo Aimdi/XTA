@@ -1,0 +1,13 @@
+{
+  "finance": {
+    "result": [
+      {
+        "count": 0,
+        "quotes": [],
+        "jobTimestamp": 1764685800000,
+        "startInterval": 202512021400
+      }
+    ],
+    "error": null
+  }
+}

@@ -16,8 +16,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.AlertDialog
@@ -40,7 +43,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.substack.SubstackBodySearch
@@ -73,13 +78,20 @@ internal fun LibraryPane(app: SubstackApp, controls: HomeControls, frame: Plugin
     val query = controls.libraryQuery
     var passages by remember { mutableStateOf<Map<String, String>>(emptyMap()) }
     LaunchedEffect(query, saved, liked) { passages = bodies.search(query, saved + liked) }
+    val keyboard = LocalSoftwareKeyboardController.current
     Column(Modifier.fillMaxSize()) {
         OutlinedTextField(
             value = query,
             onValueChange = { controls.libraryQuery = it },
             placeholder = { Text(pluginString(Strings.library_search)) },
             leadingIcon = { Icon(Icons.Default.Search, null) },
+            trailingIcon = if (query.isEmpty()) null else {
+                { IconTip(pluginString(Strings.clear_search)) { IconButton(onClick = { controls.libraryQuery = "" }) { Icon(Icons.Default.Close, contentDescription = pluginString(Strings.clear_search)) } } }
+            },
             singleLine = true,
+            // It filters as it is typed: the key under the thumb only puts the keyboard away.
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
             modifier = Modifier.fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = 8.dp),
         )
         Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

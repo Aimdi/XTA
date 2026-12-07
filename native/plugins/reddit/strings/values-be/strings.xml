@@ -4,7 +4,7 @@
     <string name="plugin_description">Чытайце сабрэдыты без акаўнта і без уваходу</string>
     <string name="about_community">Пра гэту супольнасць</string>
     <string name="add">Дадаць сабрэдыт</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">ID кліента</string>
     <string name="client_id_help">Неабавязкова. Плагін працуе і без яго. Калі створыце \"installed app\" на reddit.com/prefs/apps, ідэнтыфікатар дасць вышэйшыя ліміты і патрэбны перад уваходам. Нікуды больш нічога не адпраўляецца.</string>
     <string name="redirect_uri_help">Пазначце redirect URI дадатку: %1$s</string>
     <string name="communities">Вашы суполкі</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Закрываць медыя NSFW, пакуль вы не пстрыкнеце</string>
     <string name="nsfw_show">Заўсёды паказваць</string>
     <string name="nsfw_show_description">Паказваць медыя NSFW без закрыцця</string>
-    <string name="online_now">зараз анлайн</string>
+    <string name="online_count">%1$s зараз анлайн</string>
     <string name="saved_empty">Пакуль няма захаваных публікацый Reddit</string>
     <string name="search_hint">Пошук у Reddit</string>
     <string name="search_subreddits">Сабрэдыты</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">Працягнуць абмеркаванне</string>
     <string name="saved">Захаванае</string>
     <string name="subscriptions">Падпіскі</string>
-    <string name="settings">Налады</string>
+    <string name="menu_settings">Налады Reddit</string>
     <string name="accounts">Уліковыя запісы</string>
     <string name="feed">Стужка</string>
     <string name="subscribe">Чытаць</string>

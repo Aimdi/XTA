@@ -9,8 +9,7 @@
     <string name="discover_delete">حذف</string>
     <string name="discover_settings">الإعدادات</string>
     <string name="discover_no_results">لا نتائج</string>
-    <string name="discover_go_to">الانتقال إلى @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
+    <string name="discover_go_to">الانتقال إلى ‎@%1$s</string>
     <string name="discover_popular">الشائعة</string>
     <string name="discover_recent">الأحدث</string>
     <string name="discover_media">الوسائط</string>
@@ -39,7 +38,7 @@
     <string name="discover_all">الكل</string>
     <string name="discover_photos">صور</string>
     <string name="discover_videos">مقاطع فيديو</string>
-    <string name="discover_only_media">عرض التغريدات التي تحتوي على وسائط فقط</string>
+    <string name="discover_only_media">عرض المنشورات التي تحتوي على وسائط فقط</string>
     <string name="discover_include_replies">تضمين الردود</string>
     <string name="discover_only_replies">الردود فقط</string>
     <string name="discover_hide_replies">إخفاء الردود</string>
@@ -47,11 +46,11 @@
     <string name="discover_only_links">الروابط فقط</string>
     <string name="discover_hide_links">إخفاء الروابط</string>
     <string name="discover_include_reposts">تضمين إعادات التغاريد</string>
-    <string name="discover_hide_retweets">إخفاء إعادات التغريد</string>
+    <string name="discover_hide_retweets">إخفاء إعادات النشر</string>
     <string name="discover_filters">المرشحات</string>
     <string name="discover_minimum_replies">الحد الأدنى من الردود</string>
     <string name="discover_minimum_likes">الحد الأدنى من الإعجابات</string>
-    <string name="discover_minimum_reposts">الحد الأدنى من إعادات التغريد</string>
+    <string name="discover_minimum_reposts">الحد الأدنى من إعادات النشر</string>
     <string name="discover_since">منذ</string>
     <string name="discover_until">حتى</string>
     <string name="discover_not_set">لم يتم تعيينه</string>
@@ -63,12 +62,12 @@
     <string name="discover_trends_empty">لا توجد مواضيع رائجة هنا بعد. ابحث أعلاه أو أضف مكانًا آخر.</string>
     <string name="discover_plugin_empty">ابحث في %1$s عن المنشورات والأشخاص والمجتمعات.</string>
     <plurals name="discover_trend_posts">
-        <item quantity="zero">%1$s تغريدة</item>
-        <item quantity="one">%1$s تغريدة</item>
-        <item quantity="two">%1$s تغريدة</item>
-        <item quantity="few">%1$s تغريدات</item>
-        <item quantity="many">%1$s تغريدة</item>
-        <item quantity="other">%1$s تغريدة</item>
+        <item quantity="zero">%1$s منشور</item>
+        <item quantity="one">%1$s منشور</item>
+        <item quantity="two">%1$s منشور</item>
+        <item quantity="few">%1$s منشورات</item>
+        <item quantity="many">%1$s منشورًا</item>
+        <item quantity="other">%1$s منشور</item>
     </plurals>
     <string name="discover_community_about">حول</string>
     <string name="discover_community_rules">القواعد</string>
@@ -82,20 +81,10 @@
         <item quantity="many">%1$s عضوًا</item>
         <item quantity="other">%1$s عضو</item>
     </plurals>
-    <string name="discover_list_import_title">استيراد قائمة X كمجموعة</string>
-    <string name="discover_list_import_intro">لاستيراد قائمة X كمجموعة اشتراكات، أدخل رابط القائمة أو معرّفها أدناه</string>
-    <string name="discover_list_import_rate_limited">يرجى ملاحظة أن طريقة استيراد أعضاء القائمة مقيّدة بشدة من قبل تويتر، لذا قد يفشل الاستيراد إذا كانت القائمة تضم الكثير من الأعضاء</string>
-    <string name="discover_list_label">رابط القائمة أو معرّفها</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">لا يبدو هذا رابط قائمة أو معرّف قائمة</string>
-    <string name="discover_list_not_found">لم يتم العثور على القائمة. ربما حُذفت أو أنها خاصة.</string>
-    <string name="discover_list_unable">غير قادر على الاستيراد</string>
-    <string name="discover_list_progress">%1$s المستخدمين المستوردون حتى الآن</string>
-    <string name="discover_list_finished">تم الانتهاء بـ%1$s مستخدم</string>
-    <string name="discover_import">استيراد</string>
     <string name="discover_antennas">الهوائيات</string>
     <string name="discover_antenna_new">هوائي جديد</string>
     <string name="discover_antenna_empty">لا توجد هوائيات بعد</string>
+    <string name="discover_antenna_save_failed">تعذّر حفظ الهوائي. تحقّق من وجود مساحة فارغة على الجهاز ثم أعد المحاولة.</string>
     <string name="discover_antenna_name">الاسم</string>
     <string name="discover_antenna_include">الكلمات المضمّنة</string>
     <string name="discover_antenna_exclude">الكلمات المستبعدة</string>
@@ -108,5 +97,4 @@
     <string name="discover_no_posts_match">لا توجد منشورات مطابقة لبحثك</string>
     <string name="discover_trends_unable">غير قادر على تحميل الترندات لـ%1$s</string>
     <string name="discover_trends_worldwide">حول العالم</string>
-    <string name="discover_trends_none">لم يتم إرجاع أي ترند. هذا غير متوقع! رجائاً أبلغ عن خطأ، إذا كان ممكناً.</string>
 </resources>

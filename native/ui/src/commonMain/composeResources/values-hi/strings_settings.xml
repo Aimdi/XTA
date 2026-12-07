@@ -19,8 +19,8 @@
     <string name="settings_speech_description">लेख सुनने के लिए आवाज़, इंजन और गति, डिवाइस पर Sherpa TTS सहित</string>
     <string name="settings_account">खाते</string>
     <string name="settings_account_hint">इस डिवाइस पर X खाते</string>
-    <string name="settings_plugin_store">Plugin store</string>
-    <string name="settings_plugin_store_description">Browse and manage optional plugins</string>
+    <string name="settings_plugin_store">प्लगइन स्टोर</string>
+    <string name="settings_plugin_store_description">वैकल्पिक प्लगइन देखें और प्रबंधित करें</string>
     <string name="settings_data">डेटा</string>
     <string name="settings_data_hint">आयात, निर्यात और सिंक</string>
     <string name="settings_ai">एआई प्रदाता</string>
@@ -67,7 +67,7 @@
     <string name="settings_absolute_timestamp_description">पोस्ट में पूर्ण टाइमस्टैम्प दिखाएं</string>
     <string name="settings_hide_sensitive">संवेदनशील पोस्ट छुपाएं</string>
     <string name="settings_hide_sensitive_description">संवेदनशील के रूप में चिह्नित पोस्ट छुपाएं या नहीं</string>
-    <string name="settings_always_show_sensitive">Always show sensitive media</string>
+    <string name="settings_always_show_sensitive">संवेदनशील मीडिया हमेशा दिखाएँ</string>
     <string name="settings_full_contents">हमेशा पूर्ण पोस्ट सामग्री दिखाएं</string>
     <string name="settings_full_contents_description">बिना काटे पोस्ट की पूर्ण सामग्री हमेशा दिखाएं</string>
     <string name="settings_non_confirmation">पुष्टि पूर्वाग्रह रहित मोड सक्रिय करें</string>
@@ -92,20 +92,20 @@
     <string name="settings_threaded_replies_description">खुली हुई पोस्ट के जवाब एक इंडेंटेड ट्री के रूप में दिखाएँ, जहाँ हर जवाब उसी के नीचे नेस्ट हो जिसका वह उत्तर है।</string>
     <string name="settings_collapse_boosts">रीपोस्ट की लड़ी को समूह में रखें</string>
     <string name="settings_collapse_boosts_description">लगातार आने वाली रीपोस्ट एक पंक्ति बन जाती हैं जिसे आप खोल सकते हैं, टाइमलाइन भरने के बजाय.</string>
-    <string name="settings_calm_mode">Calm mode</string>
-    <string name="settings_calm_mode_description">Hide likes, reposts, views, and reply counts. Text and media stay.</string>
+    <string name="settings_calm_mode">शांत मोड</string>
+    <string name="settings_calm_mode_description">लाइक, रीपोस्ट, व्यू और जवाबों की गिनती छिपाएँ। टेक्स्ट और मीडिया बने रहते हैं।</string>
     <string name="settings_zen_page_cap">ज़ेन मोड में फ़ीड की लंबाई</string>
     <string name="settings_zen_page_cap_description">ज़ेन मोड में रुकने से पहले फ़ीड कितने पेज लोड करेगी।</string>
     <string name="settings_reading_position">पढ़ने की स्थिति याद रखें</string>
     <string name="settings_reading_position_description">हर फ़ीड वहीं से खोलती है जहाँ आपने छोड़ा था, नई और पहले देखी गई पोस्ट के बीच "आप अप-टू-डेट हैं" विभाजक के साथ। केवल कालानुक्रमिक फ़ीड के लिए।</string>
-    <string name="settings_language_filter">Language filter</string>
-    <string name="settings_language_filter_description">Only keep posts in languages you choose. Unknown languages stay visible.</string>
+    <string name="settings_language_filter">भाषा फ़िल्टर</string>
+    <string name="settings_language_filter_description">केवल आपकी चुनी हुई भाषाओं की पोस्ट रखें। अज्ञात भाषाएँ दिखती रहती हैं।</string>
     <string name="settings_language_filter_languages">भाषाएँ</string>
     <string name="settings_language_filter_none">कोई नहीं</string>
-    <string name="settings_language_filter_off">Show all</string>
-    <string name="settings_language_filter_hide">Hide</string>
-    <string name="settings_language_filter_fold">Fold</string>
-    <string name="settings_language_filter_action">Posts in other languages</string>
+    <string name="settings_language_filter_off">सब दिखाएँ</string>
+    <string name="settings_language_filter_hide">छिपाएँ</string>
+    <string name="settings_language_filter_fold">समेटें</string>
+    <string name="settings_language_filter_action">अन्य भाषाओं की पोस्ट</string>
     <string name="settings_image_quality">छवि गुणवत्ता</string>
     <string name="settings_load_manually">मीडिया मैन्युअल रूप से लोड करें</string>
     <string name="settings_load_manually_description">मोबाइल डेटा बचाने के लिए छवियाँ और वीडियो तब तक लोड नहीं होंगे जब तक आप उन्हें टैप न करें।</string>
@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">जिस पोस्ट को आप वापस खींचते हैं, वह आपकी उंगली के चारों ओर घूमती है और आपकी गति के साथ झूलती है।</string>
     <string name="settings_swipe_back_tilt_description_desktop">जिस पोस्ट को आप वापस खींचते हैं, वह पॉइंटर के चारों ओर घूमती है और आपकी गति के साथ झूलती है।</string>
     <string name="settings_accounts_empty">आपके लिए लोड करने हेतु खाता जोड़ें।</string>
-    <string name="settings_accounts_description">केवल दर सीमाओं के लिए रखे अतिरिक्त खाते बंद करें। आपके लिए चालू खातों की होम टाइमलाइन मिलाता है; फ़ॉलोइंग स्थानीय सदस्यताएँ इस्तेमाल करता है, पर बंद खातों से नहीं लाता। टिप्पणियाँ और प्रोफ़ाइल ज़रूरत पर किसी भी खाते का उपयोग कर सकते हैं।</string>
+    <string name="settings_accounts_description">जिन खातों को आप 'आपके लिए' या फ़ॉलोइंग में नहीं देखना चाहते, उन्हें बंद करें। बंद खाते आपकी फ़ीड से छिपे रहते हैं, पर अपने सभी अनुरोध और दर सीमा का पूरा कोटा देते रहते हैं।</string>
     <string name="settings_account_delete_confirm">@%1$s से साइन आउट करें? XTA इस उपकरण पर उसका सत्र भूल जाएगा, और इसे वापस नहीं लाया जा सकता।</string>
     <string name="settings_delete">हटाएं</string>
     <string name="settings_unknown_username">अज्ञात उपयोगकर्ता नाम</string>
@@ -236,8 +236,8 @@
     <string name="settings_import_read_positions">पढ़ने की स्थितियाँ पुनर्स्थापित करें</string>
     <string name="settings_import_read_positions_description">डिफ़ॉल्ट रूप से बंद: दूसरे उपकरण की स्थिति उन पोस्ट को भी पढ़ा हुआ मान लेती है जिन्हें आपने देखा ही नहीं।</string>
     <string name="settings_cat_subreddits">सबरेडिट</string>
-    <string name="settings_cat_booru_tags">Booru tags</string>
-    <string name="settings_cat_eh_favorites">Favorites</string>
+    <string name="settings_cat_booru_tags">Booru टैग</string>
+    <string name="settings_cat_eh_favorites">पसंदीदा</string>
     <string name="settings_cat_eh_history">इतिहास</string>
     <string name="settings_cat_tiktok_accounts">खाते</string>
     <string name="settings_cat_instagram_accounts">खाते</string>
@@ -250,8 +250,8 @@
     <string name="settings_cat_upvotes">अपवोट</string>
     <string name="settings_cat_threads_likes">पसंद किए गए</string>
     <string name="settings_cat_bluesky_likes">पसंद किए गए</string>
-    <string name="settings_cat_profile_notes">Private note</string>
-    <string name="settings_cat_antennas">Antennas</string>
+    <string name="settings_cat_profile_notes">निजी नोट</string>
+    <string name="settings_cat_antennas">एंटेना</string>
     <string name="settings_cat_local_notes">नोट्स</string>
     <string name="settings_cat_plugins">प्लगइन</string>
     <string name="settings_net_threads">Threads</string>
@@ -280,7 +280,7 @@
     <string name="settings_bluesky_instance_hint">उदाहरण https://public.api.bsky.app</string>
     <string name="settings_mastodon_instance">होम इंस्टेंस</string>
     <string name="settings_mastodon_instance_hint">उदाहरण https://mastodon.social</string>
-    <string name="settings_booru_host">Host URL</string>
+    <string name="settings_booru_host">होस्ट URL</string>
     <string name="settings_booru_host_hint">https://rule34.xxx</string>
     <string name="settings_karakeep_server">सर्वर पता</string>
     <string name="settings_karakeep_server_hint">उदाहरण के लिए karakeep.example.com</string>
@@ -368,10 +368,11 @@
     <string name="intro_looks">थीम और एक्सेंट रंग के विकल्प</string>
     <string name="intro_sources_label">होम के लिए टाइमलाइन चुनें</string>
     <string name="settings_crash_title">क्रैश रिपोर्ट</string>
-    <string name="settings_crash_keep">क्रैश रिपोर्ट इस डिवाइस पर रखें</string>
-    <string name="settings_crash_keep_description">जब XTA Native किसी त्रुटि से रुक जाता है, तो उसकी रिपोर्ट इसी डिवाइस पर लिखी जाती है और कहीं नहीं भेजी जाती। डिफ़ॉल्ट रूप से बंद।</string>
     <string name="settings_crash_none">कोई क्रैश रिपोर्ट सहेजी नहीं गई</string>
-    <string name="settings_image_cache_size">इस डिवाइस पर %1$s। %2$d दिन से पुरानी तस्वीरें अपने-आप हट जाती हैं।</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">इस डिवाइस पर %1$s। %2$d दिन से पुरानी तस्वीरें अपने-आप हट जाती हैं।</item>
+        <item quantity="other">इस डिवाइस पर %1$s। %2$d दिन से पुरानी तस्वीरें अपने-आप हट जाती हैं।</item>
+    </plurals>
     <string name="settings_move_up">ऊपर ले जाएँ</string>
     <string name="settings_move_down">नीचे ले जाएँ</string>
     <string name="intro_device_footnote">क्रैश रिपोर्ट तब तक बंद रहती हैं जब तक आप सेटिंग में अपना GitHub टोकन नहीं जोड़ते।</string>
@@ -450,7 +451,18 @@
     <string name="settings_sync_conflict_merge">मर्ज और सिंक करें</string>
     <string name="settings_sync_conflict_overwrite">सर्वर ओवरराइट करें</string>
     <string name="settings_sync_activity">हाल की सिंक गतिविधि</string>
-    <string name="settings_sync_summary_counts">%1$d फ़ॉलो · %2$d समूह · %3$d सहेजे गए · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d फ़ॉलो</item>
+        <item quantity="other">%1$d फ़ॉलो</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d समूह</item>
+        <item quantity="other">%1$d समूह</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d सहेजा गया</item>
+        <item quantity="other">%1$d सहेजे गए</item>
+    </plurals>
     <string name="settings_sync_failed_short">सिंक विफल: %1$s</string>
     <string name="settings_sync_auto_on">ऑटो-सिंक चालू</string>
     <string name="settings_design_preview_author">XTA डिज़ाइन</string>

@@ -19,6 +19,9 @@ import okhttp3.HttpUrl
  * own carrying Retry-After, so the plugin's own throttle handling runs and
  * nothing is sent into the limit; and refusals reach the log, host and code
  * only, once a minute each. XTA's own X client does not go through it.
+ * Past [MAX_HOSTS] hosts asked, those idle and done resting are forgotten,
+ * so a plugin reading from many hosts over a long session (a feed reader's
+ * articles, a federated network's servers) keeps nothing for each.
  */
 class PluginHttpGuard(
     private val network: XHttp,
@@ -45,11 +48,22 @@ class PluginHttpGuard(
     private suspend fun send(id: String, url: HttpUrl, call: suspend () -> XResponse): XResponse {
         val host = url.host.lowercase()
         resting(host)?.let { return it }
+        if (gates.size > MAX_HOSTS || restingUntil.size > MAX_HOSTS) forgetIdle()
         return gates.getOrPut(host) { Semaphore(perHost) }.withPermit {
             // A request that queued while the host was refused is not sent into it either.
             resting(host) ?: call().also { answer -> heard(id, host, answer) }
         }
     }
+
+    /** Hosts with no request under way and no rest left; one asked again meanwhile only gets a gate anew. */
+    private fun forgetIdle() {
+        val now = clock()
+        gates.entries.removeIf { it.value.availablePermits == perHost }
+        restingUntil.entries.removeIf { it.value <= now }
+    }
+
+    /** How many hosts a gate or a rest is kept for (tests). */
+    internal val hostsKept: Int get() = maxOf(gates.size, restingUntil.size)
 
     /** The guard's own 429 while [host] rests, or null when it may be asked. */
     private fun resting(host: String): XResponse? {
@@ -87,6 +101,9 @@ class PluginHttpGuard(
         const val DEFAULT_REST_MILLIS = 60_000L
         private const val LOG_EVERY_MILLIS = 60_000L
         private const val LOG_KEYS = 1_000
+
+        /** More hosts than plugins ask at once, past which the idle ones are forgotten. */
+        const val MAX_HOSTS = 256
 
         /** The header that marks a 429 as the guard's own, not the host's. */
         const val GUARD_HEADER = "X-XTA-Resting"

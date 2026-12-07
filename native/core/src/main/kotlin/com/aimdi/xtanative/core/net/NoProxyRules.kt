@@ -65,14 +65,21 @@ class NoProxyRules private constructor(private val all: Boolean, private val nam
         fun normalized(host: String): String = host.trim().removePrefix("[").removeSuffix("]").trimEnd('.').lowercase()
 
         private val IPV4 = Regex("""\d{1,3}(\.\d{1,3}){3}""")
-        private val IPV6 = Regex("""[0-9a-f:.]+""")
+        private val IPV6 = Regex("""[0-9a-f:][0-9a-f:.]*""")
 
         /** [host] as an IP address's bytes when it is written as one; null for a name, without asking DNS. */
         internal fun literal(host: String): ByteArray? = when {
             IPV4.matches(host) -> host.split('.').map { it.toInt() }.takeIf { parts -> parts.all { it in 0..255 } }?.map { it.toByte() }?.toByteArray()
-            // With a colon, Java reads the text as an IPv6 address and never as a name to look up.
-            ':' in host && IPV6.matches(host) -> runCatching { InetAddress.getByName(host).address }.getOrNull()
+            readsAsIpv6(host) -> runCatching { InetAddress.getByName(host).address }.getOrNull()
             else -> null
         }
+
+        /**
+         * Whether Java reads [host] as an IPv6 address and never as a name to
+         * look up: a colon in it, only hex digits, colons and dots, and a hex
+         * digit or a colon first. Java looks up one starting with a dot
+         * (`.:1`, `.cafe:`, typed in the bypass list) as a name.
+         */
+        internal fun readsAsIpv6(host: String): Boolean = ':' in host && IPV6.matches(host)
     }
 }

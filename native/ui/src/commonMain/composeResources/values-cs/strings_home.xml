@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Přidat timeline</string>
     <string name="home_unread">Nepřečteno</string>
     <string name="home_refresh">Obnovit</string>
-    <string name="home_open_group">Otevřít skupinu</string>
     <string name="home_more_options">Další možnosti</string>
         <string name="home_pin_to_bar_hint">Připnuté položky se zobrazí vedle sekcí, kdykoli je na liště místo. Vše zůstává i v této nabídce.</string>
     <string name="home_keep_controls_visible">Vždy zobrazovat ovládací prvky</string>
@@ -51,8 +50,8 @@
 
     <string name="home_feed_accounts">Účty hlavní chronologie</string>
     <string name="home_filter_accounts">Účty</string>
-    <string name="home_filter_accounts_explained">Vypněte náhradní účty, které držíte jen kvůli limitům. Pro vás sloučí časové osy zapnutých účtů; Sledování dál používá místní odběry, ale při načítání přeskočí vypnuté. Komentáře a profily můžou v případě potřeby použít kterýkoli účet.</string>
-    <string name="home_filter_groups_explained">Vypněte skupinu, aby se její členové skryli ze Sledování. Karta skupiny zůstane. Jejich příspěvky zmizí i z Pro vás.</string>
+    <string name="home_filter_accounts_explained">Vypněte účty, které nechcete vidět v Pro tebe ani ve Sledování. Vypnuté účty zůstanou ve vašich feedech skryté, ale dál plně přispívají všemi svými požadavky i kvótou limitů.</string>
+    <string name="home_filter_groups_explained">Vypněte skupinu, aby se její členové skryli ze Sledování. Karta skupiny zůstane. Jejich příspěvky zmizí i z Pro tebe.</string>
     <string name="home_filter_only_hint">Dlouhým stisknutím položky necháte zapnutou jen ji.</string>
     <string name="home_filter_only_hint_desktop">Kliknutím pravým tlačítkem na položku necháte zapnutou jen ji.</string>
     <string name="home_filter_keep_one">Alespoň jeden účet musí zůstat zapnutý</string>
@@ -63,8 +62,6 @@
     <string name="home_filter_apply">Použít</string>
 
     <string name="home_for_you_empty">Příspěvky zdroje se nepodařilo načíst</string>
-    <string name="home_for_you_no_account">Chcete-li načíst Pro vás, importujte zálohu XTA i s jejími účty.</string>
-    <string name="home_import">Importovat zálohu XTA</string>
 
     <string name="home_home">Domů</string>
     <string name="home_networks">Sítě</string>
@@ -73,8 +70,9 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Seskupit mikroblogovací služby</string>
     <string name="home_alt_microblogging_group_detail">Zobrazit Mastodon, Bluesky a Threads v jedné sekci na hlavní obrazovce. Vypnutím je znovu oddělíte. Data a nastavení zůstanou zachována.</string>
-    <string name="home_posts">Tweety</string>
+    <string name="home_posts">Příspěvky</string>
     <string name="home_media">Média</string>
+    <string name="home_wall_at_start">Otevřít Média při spuštění XTA</string>
     <string name="home_missing_page">Chybějící stránka</string>
     <string name="home_two_pages_required">Musíte mít alespoň 2 stránky domovské obrazovky.</string>
     <string name="home_choose_pages">Vybrat stránky</string>
@@ -85,13 +83,16 @@
     <string name="home_switcher_recent">Nedávno použité</string>
     <string name="home_manage_plugins">Spravovat pluginy</string>
     <string name="home_xta_settings">Nastavení XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Řazení a filtry</string>
     <string name="home_sort_filter_on">Řazení a filtry, změněno</string>
     <string name="home_sort_reset">Obnovit</string>
-    <string name="home_plugin_settings">Nastavení %1$s</string>
     <string name="home_switch_account">Přepnout účet</string>
-    <string name="home_unread_count">Nepřečteno: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Nepřečteno: %1$d</item>
+        <item quantity="few">Nepřečteno: %1$d</item>
+        <item quantity="many">Nepřečteno: %1$d</item>
+        <item quantity="other">Nepřečteno: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Označit vše jako přečtené</string>
     <string name="home_deck_width_same">Stejná jako ostatní sloupce</string>
     <string name="home_deck_show_unread">Zobrazit počet nepřečtených</string>
@@ -110,6 +111,11 @@
     <string name="home_deck_scroll_top_all">Posunout vše nahoru</string>
     <string name="home_deck_auto_refresh">Automatické obnovení</string>
     <string name="home_deck_auto_refresh_off">Vyp.</string>
-    <string name="home_deck_auto_refresh_minutes">Každých %1$d min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Každou %1$d min</item>
+        <item quantity="few">Každé %1$d min</item>
+        <item quantity="many">Každých %1$d min</item>
+        <item quantity="other">Každých %1$d min</item>
+    </plurals>
     <string name="home_deck_clear_all">Vymazat všechny sloupce</string>
 </resources>

@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Beğeniler: %1$s</string>
     <string name="reader_link_replies">Yanıtlar: %1$s</string>
     <string name="reader_link_reposts">Yeniden paylaşımlar: %1$s</string>
-    <string name="reader_link_share_post">Tweet bağlantısını paylaş</string>
+    <string name="reader_link_share_post">Gönderi bağlantısını paylaş</string>
     <string name="reader_link_unable">Bağlantı açılamıyor</string>
     <string name="reader_link_opened_outside">Bu sayfa tarayıcıda açıldı.</string>
     <string name="reader_links_open_in">Bağlantıları şurada aç</string>
@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Sherpa TTS'i al</string>
     <string name="reader_speech_use_sherpa">Sherpa kullan</string>
     <string name="reader_speech_title">Sesli oku</string>
-    <string name="reader_speech_description">Makaleleri dinlemek için ses, motor ve hız; cihazda Sherpa TTS dahil</string>
     <string name="reader_speech_engine">Konuşma motoru</string>
     <string name="reader_speech_default">Sistem varsayılanı</string>
     <string name="reader_speech_sherpa">Sherpa (cihazda)</string>
@@ -89,6 +88,7 @@
     <string name="reader_voice_engine_delete_description">Siz yeniden indirene kadar indirilen sesler sesli okuyamaz.</string>
     <string name="reader_voice_engine_note">Ses motoru, ilk sesinizle birlikte GitHub'daki XTA sürümlerinden indirilir.</string>
     <string name="reader_media">Medya</string>
+    <string name="reader_media_numbered">Medya %1$d/%2$d</string>
     <string name="reader_media_unknown">Bilinmeyen</string>
     <string name="reader_media_previous">Önceki sayfa</string>
     <string name="reader_media_next">Sonraki sayfa</string>

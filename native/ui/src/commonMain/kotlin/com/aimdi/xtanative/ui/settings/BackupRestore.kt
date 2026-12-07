@@ -3,9 +3,11 @@ package com.aimdi.xtanative.ui.settings
 import com.aimdi.xtanative.core.backup.FollowGroup
 import com.aimdi.xtanative.core.backup.FollowedAccount
 import com.aimdi.xtanative.core.feed.FeedKeys
+import com.aimdi.xtanative.core.feed.FeedSettings
 import com.aimdi.xtanative.core.feed.ReadPosition
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.session.DeckColumn
+import com.aimdi.xtanative.core.session.DeckColumnOptions
 import com.aimdi.xtanative.core.session.SavedSearch
 import com.aimdi.xtanative.core.session.Session
 import com.aimdi.xtanative.core.x.XAccount
@@ -88,7 +90,7 @@ object BackupRestore {
     ): Session {
         val signedIn = withAccounts(session, document, keepsSignIns)
         val restored = listOf(::withFollows, ::withSearches, ::withGroups).fold(signedIn) { current, step -> step(current, document) }
-        return withCatchUp(withHomeGroups(withMembers(restored, document, accounts), document), document)
+        return withCatchUp(withFeeds(withHomeGroups(withMembers(restored, document, accounts), document), document), document)
     }
 
     /**
@@ -183,7 +185,7 @@ object BackupRestore {
                 icon = row.icon,
                 markStyle = row.markStyle,
                 createdAt = millis(row.createdAt),
-                position = known[row.id]?.position,
+                position = row.position ?: known[row.id]?.position,
             )
         }
         val grouped = session.copy(groups = session.groups.filterNot { it.id in incoming } + groups)
@@ -227,18 +229,49 @@ object BackupRestore {
     /**
      * The groups kept out of the home feeds and the deck's columns: XTA keeps
      * them in its preferences, which the session holds for XTA Native's feeds.
+     * The columns' own choices ([DECK_OPTIONS]) come with them, for the
+     * columns the deck then has; a file without them leaves the device's.
      */
     private fun withHomeGroups(session: Session, document: BackupDocument): Session {
         val settings = document.settings ?: return session
         val groupIds = session.groups.mapTo(HashSet()) { it.id }
         val off = settings[HomePrefs.followingHiddenGroupIds.key]?.let(::stringList)
-        val deck = (settings[HomePrefs.deckGroupIds.key] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        val columns = text(settings[HomePrefs.deckGroupIds.key])
             ?.split(',')?.map(String::trim)?.filter(String::isNotEmpty)
+            ?.filter { it in groupIds || DeckColumn.isTimeline(it) }?.distinct()
+        val options = text(settings[DECK_OPTIONS])?.let(J::parse)?.takeIf { it.raw is JsonObject }
+            ?.let { node -> node.keys.mapNotNull { id -> DeckColumnOptions.of(node[id])?.let { id to it } }.toMap() }
+        val deck = columns ?: session.deck
         return session.copy(
             offFollowing = off?.filterTo(LinkedHashSet()) { it in groupIds } ?: session.offFollowing,
-            deck = deck?.filter { it in groupIds || DeckColumn.isTimeline(it) }?.distinct() ?: session.deck,
+            deck = deck,
+            deckOptions = when {
+                options != null -> options.filterKeys { it in deck }
+                columns != null -> session.deckOptions.filterKeys { it in deck }
+                else -> session.deckOptions
+            },
         )
     }
+
+    /**
+     * Each feed's own choices (its replies, reposts, order and rules), which
+     * XTA's backup never carried and XTA Native's carries under
+     * [FEED_SETTINGS_PREFIX]: for Following and the groups this device has. A
+     * feed the file names no key for keeps its own; its catch-up mode then
+     * follows XTA's own key ([withCatchUp]).
+     */
+    private fun withFeeds(session: Session, document: BackupDocument): Session {
+        val settings = document.settings ?: return session
+        val groupIds = session.groups.mapTo(HashSet()) { it.id }
+        return settings.entries.fold(session) { current, (key, value) ->
+            val id = key.removePrefix(FEED_SETTINGS_PREFIX).takeIf { key.startsWith(FEED_SETTINGS_PREFIX) } ?: return@fold current
+            val feed = catchUpFeed(id)?.takeIf { it == FeedKeys.FOLLOWING || it in groupIds } ?: return@fold current
+            val choices = text(value)?.let(J::parse)?.takeIf { it.raw is JsonObject } ?: return@fold current
+            current.withSettings(feed, FeedSettings.of(choices))
+        }
+    }
+
+    private fun text(element: JsonElement?): String? = (element as? JsonPrimitive)?.takeIf { it.isString }?.content
 
     /**
      * Each feed's catch-up mode, which XTA keeps in its preferences
@@ -258,6 +291,24 @@ object BackupRestore {
 
     /** XTA's preference key prefix for a feed's catch-up mode. */
     val CATCH_UP_PREFIX: String = FeedKeys.catchUpPreference("")
+
+    /** XTA Native's own key prefix in a backup's settings for a feed's own choices, as JSON text ([FeedSettings.json]); XTA reads past it. */
+    const val FEED_SETTINGS_PREFIX: String = "feed.settings."
+
+    /** XTA Native's own key in a backup's settings for the deck's columns' own choices, a JSON object by column id; XTA reads past it. */
+    const val DECK_OPTIONS: String = "home.deck_column_options"
+
+    /** Whether a backup's settings key is XTA Native's own for what the session holds: a restore gives it to the session alone. */
+    private fun sessionOnly(key: String): Boolean = key.startsWith(FEED_SETTINGS_PREFIX) || key == DECK_OPTIONS
+
+    /**
+     * Whether a backup's settings key is one the session holds: what an
+     * export writes from the session over any copy the settings kept.
+     */
+    fun heldBySession(key: String): Boolean = key.startsWith(CATCH_UP_PREFIX) || sessionOnly(key)
+
+    /** The preferences a restore gives the settings: XTA Native's own keys for the session left to it ([withFeeds], [withHomeGroups]). */
+    fun preferences(settings: Map<String, JsonElement>): Map<String, JsonElement> = settings.filterKeys { !sessionOnly(it) }
 
     /** The feed a catch-up preference's id names: XTA's `-1` (or `following`) is Following. */
     private fun catchUpFeed(id: String): String? = when {
@@ -360,6 +411,19 @@ object BackupRestore {
             val key = FeedKeys.readPositionKey(row.groupId)
             if (key == FeedKeys.FOLLOWING || key == FeedKeys.FOR_YOU || key in groupIds) key to ReadPosition(row.chainId, XtaTime.parse(row.chainCreatedAt)) else null
         }.distinctBy { it.first }.toMap()
+
+    /**
+     * Whether [incoming], a backup's read position, moves a feed's mark on
+     * from [local]: a restore, a sync's above all, never takes the reader
+     * back to posts read since, as it never does in an article. Where either
+     * time is not known (from the post, else from its id), the backup's is
+     * taken, as XTA's import takes it.
+     */
+    fun movesOn(local: ReadPosition?, incoming: ReadPosition): Boolean {
+        val mine = local?.let { ReadMarks.timeOf(markedThread(it)) } ?: return true
+        val theirs = ReadMarks.timeOf(markedThread(incoming)) ?: return true
+        return theirs > mine
+    }
 
     /** The article places in the backup's settings; null when it carries none. */
     fun journal(document: BackupDocument): Map<String, ArticleReadPoint>? =

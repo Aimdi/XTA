@@ -24,7 +24,12 @@
     <string name="groups_combine_clear">Aufheben</string>
     <string name="groups_combine_hint">Halte eine Gruppe gedrückt, um sie zusammen mit dieser zu lesen</string>
     <string name="groups_combine_hint_desktop">Rechtsklick auf eine Gruppe, um sie zusammen mit dieser zu lesen</string>
-    <string name="groups_combined_count">%1$d weitere werden mitgelesen</string>
+    <string name="groups_combine_add">Zusammen lesen</string>
+    <string name="groups_combine_remove">Nicht mehr zusammen lesen</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">%1$d weitere wird mitgelesen</item>
+        <item quantity="other">%1$d weitere werden mitgelesen</item>
+    </plurals>
     <string name="groups_compact">Kompakt</string>
     <string name="groups_content_default">Standard</string>
     <string name="groups_content_filter">Inhaltsfilter</string>
@@ -58,7 +63,10 @@
     <string name="groups_filters">Filter</string>
     <string name="groups_find_broken">Defekte Abos finden</string>
     <string name="groups_finish">Fertig</string>
-    <string name="groups_finished_with">Beendet mit insgesamt %1$s Nutzern</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Beendet mit insgesamt %1$d Nutzer</item>
+        <item quantity="other">Beendet mit insgesamt %1$d Nutzern</item>
+    </plurals>
     <string name="groups_fold_hide_again">Wieder ausblenden</string>
     <string name="groups_fold_matched">Treffer: %1$s</string>
     <string name="groups_groups">Gruppen</string>
@@ -73,10 +81,13 @@
     <string name="groups_import_list">X-Liste als Gruppe importieren</string>
     <string name="groups_import_list_help">Um eine X-Liste als Abo-Gruppe zu importieren, gib unten den Link zur Liste oder ihre ID ein</string>
     <string name="groups_import_list_note">Beachte, dass die Methode zum Importieren der Listenmitglieder von Twitter stark ratenlimitiert ist – bei Listen mit vielen Mitgliedern kann der Import fehlschlagen</string>
-    <string name="groups_import_note">Bitte beachte, dass XTA zum Importieren der Abonnements eine von Twitter stark durchsatzratenbegrenzte Methode verwendet. Der Import schlägt möglicherweise fehl, wenn du vielen Accounts folgst.</string>
+    <string name="groups_import_note">Bitte beachte, dass X die Methode, mit der XTA Abonnements importiert, stark drosselt. Der Import schlägt möglicherweise fehl, wenn du vielen Accounts folgst.</string>
     <string name="groups_import_sort">Neue Abos in Gruppen sortieren</string>
     <string name="groups_import_subscriptions">Abonnements importieren</string>
-    <string name="groups_imported_so_far">%1$s bisher importierte Benutzer</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">%1$d bisher importierter Benutzer</item>
+        <item quantity="other">%1$d bisher importierte Benutzer</item>
+    </plurals>
     <string name="groups_in_following">In „Folge ich“ und „Für dich“ einbeziehen</string>
     <string name="groups_include_replies">Antworten anzeigen</string>
     <string name="groups_include_reposts">Reposts anzeigen</string>
@@ -123,7 +134,10 @@
     <string name="groups_pack_export">Paket exportieren</string>
     <string name="groups_pack_exported">Abo-Paket zum Teilen bereit</string>
     <string name="groups_pack_import">Paket importieren</string>
-    <string name="groups_pack_imported">„%1$s“ importiert (%2$d Mitglieder)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">„%1$s“ importiert (%2$d Mitglied)</item>
+        <item quantity="other">„%1$s“ importiert (%2$d Mitglieder)</item>
+    </plurals>
     <string name="groups_pack_invalid">Diese Datei ist kein gültiges Abo-Paket</string>
     <string name="groups_pick_color">Wähle eine Farbe!</string>
     <string name="groups_pin">Anheften</string>
@@ -208,6 +222,7 @@
     </plurals>
 
     <string name="groups_discover">Entdecken</string>
+    <string name="groups_discover_title">Entdecken · %1$s</string>
     <string name="groups_media">Medien</string>
     <string name="groups_media_empty">Keine Beiträge mit Medien aus den letzten 7 Tagen gefunden!</string>
     <string name="groups_discovery_scan_more">Mehr scannen</string>
@@ -240,9 +255,9 @@
     <string name="groups_discovery_mentioned_by">Erwähnt von %1$s</string>
     <string name="groups_discovery_suggested_for">%1$s schlägt dies für %2$s vor</string>
     <string name="groups_discovery_related_to">Ähnlich zu Werken von %1$s</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="one">und 1 weiteren</item>
-        <item quantity="other">und %1$d weiteren</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="one">%2$s und 1 weiteren</item>
+        <item quantity="other">%2$s und %1$d weiteren</item>
     </plurals>
     <string name="groups_changes_saved">Änderungen gespeichert</string>
     <string name="groups_undo_failed">Rückgängig machen nicht möglich. Die Daten wurden möglicherweise geändert.</string>

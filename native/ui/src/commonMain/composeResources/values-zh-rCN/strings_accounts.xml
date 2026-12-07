@@ -18,9 +18,18 @@
     <string name="account_requests_only">在信息流中隐藏 · 仅用于请求</string>
     <string name="home_notice_locked">%1$s 在 X 上似乎已被锁定 — 请在 X 上查看或稍后再试</string>
     <string name="account_recheck_pending">等待重新检查 — 重试以立即测试</string>
-    <string name="account_summary_pool">%1$d 个账号 · %2$d 个正常</string>
-    <string name="account_summary_attention">%1$d 个需要注意</string>
-    <string name="account_summary_rate_limited">%1$d 个限流中</string>
+    <plurals name="account_summary_accounts">
+        <item quantity="other">%1$d 个账号</item>
+    </plurals>
+    <plurals name="account_summary_healthy">
+        <item quantity="other">%1$d 个正常</item>
+    </plurals>
+    <plurals name="account_summary_attention">
+        <item quantity="other">%1$d 个需要注意</item>
+    </plurals>
+    <plurals name="account_summary_rate_limited">
+        <item quantity="other">%1$d 个限流中</item>
+    </plurals>
     <string name="account_retry_all">全部重试</string>
     <string name="account_resign_in">重新登录</string>
     <string name="account_filter_all">全部</string>

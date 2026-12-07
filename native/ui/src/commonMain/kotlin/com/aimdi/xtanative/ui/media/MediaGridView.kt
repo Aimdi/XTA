@@ -29,6 +29,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateMapOf
@@ -42,6 +43,7 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -66,12 +68,15 @@ import com.aimdi.xtanative.ui.common.datePattern
 import com.aimdi.xtanative.ui.common.mediaShown
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_comma_value
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_value
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_broadcasts
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_photos
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_videos
 import com.aimdi.xtanative.ui.generated.resources.posts_open_post
 import com.aimdi.xtanative.ui.generated.resources.posts_spaces
 import com.aimdi.xtanative.ui.generated.resources.reader_media
+import com.aimdi.xtanative.ui.home.opensMenuByKey
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.post.loadsManually
@@ -96,8 +101,13 @@ val LocalGalleryOpener = staticCompositionLocalOf<((MediaGallery, Int) -> Unit)?
 fun rememberPhotoSize(): PhotoSize {
     val store = LocalSettingsStore.current
     val shared = sharedSettings(store.state)
-    val settings = if (shared != null) shared.value else store.state.collectAsState().value
-    return DataSaving.photoSize(MediaFiles.viewerSize(settings?.get(MediaPrefs.imageQuality) ?: MediaQuality.MEDIUM), savesMobileData())
+    // From the settings every card follows, only the image quality redraws a picture: another setting's write leaves every tile on screen alone.
+    val quality = if (shared != null) {
+        remember(shared) { derivedStateOf { shared.value?.get(MediaPrefs.imageQuality) } }.value
+    } else {
+        store.state.collectAsState().value?.get(MediaPrefs.imageQuality)
+    }
+    return DataSaving.photoSize(MediaFiles.viewerSize(quality ?: MediaQuality.MEDIUM), savesMobileData())
 }
 
 /** The grid Settings › Media asks for: its layout and columns. */
@@ -251,8 +261,8 @@ private fun BroadcastSlice(grid: MediaGridRows, slice: MasonrySlice) {
 @Composable
 private fun dateText(then: Instant): String {
     val locale = currentLocale()
-    val pattern = remember(locale) { datePattern(locale, "yMMMd") }
-    return DateTimeFormatter.ofPattern(pattern, locale).format(then.atZone(ZoneId.systemDefault()))
+    val formatter = remember(locale) { DateTimeFormatter.ofPattern(datePattern(locale, "yMMMd"), locale) }
+    return formatter.format(then.atZone(ZoneId.systemDefault()))
 }
 
 /**
@@ -291,6 +301,21 @@ private fun MasonrySliceView(grid: MediaGridRows, slice: MasonrySlice) {
 }
 
 /**
+ * The size [item]'s photo loads at in [plan]'s grid: the smallest that covers
+ * its tile ([PhotoFit.gridTile]), smaller while data is saved on a metered
+ * network. Read from the window's width as it is laid out, so a resize redraws
+ * a tile only when its size changes.
+ */
+@Composable
+private fun rememberTilePhotoSize(item: MediaGridItem, plan: MediaGridPlan): PhotoSize {
+    val window = LocalWindowInfo.current
+    val fit by remember(item, plan, window) {
+        derivedStateOf { PhotoFit.gridTile(window.containerSize.width, plan.masonry.columns, plan.look.aspectOf(item), item.aspectRatio) }
+    }
+    return DataSaving.photoSize(fit, savesMobileData())
+}
+
+/**
  * One tile (media_grid.dart's _MediaGridTile): the picture or the video's
  * poster with its badge, or "Tap to show …" while media loads manually.
  * [read] says whether a screen reader reads it here: a tile cut by a stripe
@@ -301,10 +326,10 @@ private fun MasonrySliceView(grid: MediaGridRows, slice: MasonrySlice) {
 internal fun GridTile(item: MediaGridItem, index: Int, grid: MediaGridRows, modifier: Modifier, read: Boolean) {
     val shape = RoundedCornerShape(grid.plan.look.radius.dp)
     val type = typeLabel(item)
-    val url = item.thumbnailUrl?.let { photoUrl(it, PhotoSize.MEDIUM) }
+    val url = item.thumbnailUrl?.let { photoUrl(it, rememberTilePhotoSize(item, grid.plan)) }
     val reveal = { grid.state.revealed[item.key] = true }
     val shown = !loadsManually() || mediaShown(url, grid.state.revealed[item.key] == true, reveal)
-    val label = stringResource(Res.string.reader_media) + ": " + type + ", " + (index + 1) + "/" + grid.plan.items.size
+    val label = stringResource(Res.string.pattern_label_value, stringResource(Res.string.reader_media), stringResource(Res.string.pattern_label_comma_value, type, "${index + 1}/${grid.plan.items.size}"))
     Box(
         modifier
             .clip(shape)
@@ -320,8 +345,8 @@ internal fun GridTile(item: MediaGridItem, index: Int, grid: MediaGridRows, modi
         Box(
             Modifier
                 .fillMaxSize()
-                // A right-click does what a long press does (Saved's: remove the picture).
-                .then(long?.let { Modifier.onSecondaryClick { it(item) } } ?: Modifier)
+                // A right-click and the Menu key do what a long press does (Saved's: ask whether to remove the picture).
+                .then(long?.let { Modifier.onSecondaryClick { it(item) }.opensMenuByKey { it(item) } } ?: Modifier)
                 .combinedClickable(role = Role.Button, onClick = { grid.onOpen(item) }, onLongClick = long?.let { { it(item) } })
                 .semantics { contentDescription = label },
         ) {
@@ -340,7 +365,9 @@ private fun TileMarks(item: MediaGridItem, type: String) {
             MediaGridItem.Kind.GIF -> MediaBadge(Modifier.align(Alignment.BottomStart).padding(8.dp), icon = MediaIcons.GifBoxOutlined, description = type)
             MediaGridItem.Kind.VIDEO -> {
                 PlaySign(Modifier.align(Alignment.Center))
-                MediaBadge(Modifier.align(Alignment.BottomStart).padding(8.dp), icon = MediaIcons.VideocamOutlined, description = type)
+                // How long it runs, where X says, as Folo's video cards do; read out as its kind.
+                val length = item.media?.durationMs?.takeIf { it > 0 }?.let(VideoRules::timeText)
+                MediaBadge(Modifier.align(Alignment.BottomStart).padding(8.dp), label = length, icon = MediaIcons.VideocamOutlined, description = type)
             }
             MediaGridItem.Kind.BROADCAST -> {
                 PlaySign(Modifier.align(Alignment.Center))

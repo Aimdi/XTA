@@ -163,6 +163,7 @@
     <plurals name="tag_count">
         <item quantity="other">%1$d 帖</item>
     </plurals>
+    <string name="tag_description">%1$s，%2$s</string>
     <string name="tag_long_press_hint">显示标签操作</string>
     <string name="tag_meta">元数据</string>
     <string name="tag_sort">排序标签</string>
@@ -174,7 +175,9 @@
     <string name="tags">标签</string>
     <string name="test_connection">测试连接</string>
     <string name="test_failed">Booru 测试失败：%1$s</string>
-    <string name="test_ok">站点已响应（样例 %1$d）</string>
+    <plurals name="test_ok">
+        <item quantity="other">站点已响应（样例 %1$d）</item>
+    </plurals>
     <string name="tile_details">缩略图下方显示详情</string>
     <string name="tile_details_description">在网格中每个帖子下方显示站点、前几个标签和分数</string>
     <string name="tile_label">帖子：%1$s</string>
@@ -187,7 +190,12 @@
     <string name="updated_on">更新于 %1$s</string>
     <string name="uploaded_by">上传者：%1$s</string>
     <string name="video">视频</string>
-    <string name="votes">%1$d 票赞同，%2$d 票反对</string>
+    <plurals name="votes">
+        <item quantity="other">%1$d 票赞同，%2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="other">%1$d 票反对</item>
+    </plurals>
     <string name="wiki">维基</string>
     <string name="wiki_empty">此标签没有维基页面</string>
     <string name="settings_title">Booru 设置</string>
@@ -196,4 +204,6 @@
     <string name="in_home_feed">显示在主页时间线</string>
     <string name="in_home_feed_description">将已关注标签的帖子混入「正在关注」和「为你推荐」</string>
     <string name="save_to_folder">保存到文件夹…</string>
+    <string name="move_up">上移</string>
+    <string name="move_down">下移</string>
 </resources>

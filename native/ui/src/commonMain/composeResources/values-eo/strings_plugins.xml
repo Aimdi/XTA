@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Ankoraŭ neniu kromprogramo estas proponata.</string>
     <string name="plugin_catalogue_unavailable">Ne eblis akiri la liston de kromprogramoj</string>
     <string name="plugin_catalogue_cached">Montriĝas la lasta ricevita listo</string>
-    <string name="plugin_installed">Instalitaj</string>
+    <string name="plugin_installed_named">%1$s estas instalita</string>
     <string name="plugin_available">Disponeblaj</string>
     <string name="plugin_install">Instali</string>
     <string name="plugin_update">Ĝisdatigi</string>
@@ -23,7 +23,10 @@
     <string name="plugin_not_started">Instalita, sed ne eblis lanĉi ĝin.</string>
     <string name="plugin_not_running">Ĉi tiu kromprogramo ne funkcias. La vendejo de kromprogramoj instalas ĝin.</string>
     <string name="plugin_storage_empty">Ankoraŭ nenio konservita</string>
-    <string name="plugin_storage_used">%1$d eroj · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d ero · %2$s</item>
+        <item quantity="other">%1$d eroj · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Ĉi tiu kromprogramo ne plu estas proponata.</string>
     <string name="plugin_failed_newer_plugin">Ĉi tiu versio ne plu funkcias kun ĉi tiu aplikaĵo. Ĝia ĝisdatigo funkcios.</string>
     <string name="plugin_failed_download">La elŝuto malsukcesis (%1$d). Reprovu.</string>
@@ -48,6 +51,12 @@
     <string name="plugin_stat_replies">Respondoj</string>
     <string name="plugin_problem_no_account">%1$s bezonas konton, kaj neniu estas agordita.</string>
     <string name="plugin_problem_rate_limited">%1$s nun limigas legadon. Reprovu post kelkaj minutoj.</string>
+    <string name="plugin_problem_limiting">%1$s nun limigas legadon.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Reprovu post %1$d minuto.</item>
+        <item quantity="other">Reprovu post %1$d minutoj.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Reprovu post %1$s.</string>
     <string name="plugin_problem_offline">Neniu konekto al %1$s.</string>
     <string name="plugin_problem_refused">%1$s rifuzis la peton (%2$d).</string>
     <string name="plugin_problem_other">Io misfunkciis dum legado de %1$s.</string>
@@ -55,5 +64,4 @@
     <string name="plugin_store_no_results">Ne rezultoj</string>
     <string name="plugin_open_client">Malfermi %1$s</string>
     <string name="plugin_installed_count">Instalitaj · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d ero · %2$s</string>
 </resources>

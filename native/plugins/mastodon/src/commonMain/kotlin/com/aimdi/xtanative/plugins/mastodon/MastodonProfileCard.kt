@@ -36,6 +36,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -45,10 +48,10 @@ import com.aimdi.xtanative.networks.mastodon.MastodonFollow
 import com.aimdi.xtanative.networks.mastodon.MastodonPost
 import com.aimdi.xtanative.networks.mastodon.MastodonProfile
 import com.aimdi.xtanative.networks.mastodon.MastodonUrls
-import com.aimdi.xtanative.ui.plugins.PluginAvatar
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.monthText
 import com.aimdi.xtanative.ui.plugins.LinkedText
+import com.aimdi.xtanative.ui.plugins.PluginAvatar
 import com.aimdi.xtanative.ui.plugins.PluginCounts
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberOpenOutside
@@ -116,7 +119,7 @@ private fun Names(profile: MastodonProfile) {
         PluginAvatar(MastodonUrls.web(profile.avatarUrl), profile.displayName, profile.acct, 64.dp)
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
-            Text(profile.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+            Text(profile.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
             SelectionContainer { Text("@" + profile.acct, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             val marks = listOfNotNull(Strings.bot.takeIf { profile.bot }, Strings.locked.takeIf { profile.locked }).map { pluginString(it) }
             if (marks.isNotEmpty()) {
@@ -144,7 +147,7 @@ private fun FieldRow(field: MastodonField) {
             .fillMaxWidth()
             .padding(bottom = 6.dp)
             .clip(shape)
-            .let { if (url != null) it.clickable { openOutside(url) } else it }
+            .let { if (url != null) it.clickable(role = Role.Button) { openOutside(url) } else it }
             .padding(vertical = 6.dp),
         verticalAlignment = Alignment.Top,
     ) {
@@ -184,14 +187,14 @@ private fun MediaTile(app: MastodonApp, post: MastodonPost, modifier: Modifier) 
     val hidden = post.sensitive || post.hasSpoiler
     var describing by remember { mutableStateOf(false) }
     val open = { if (hidden || first.isVideo) app.openThread(post) else app.host.openMedia(post.media.map { it.toMediaItem(post.url) }, 0) { app.openThread(post) } }
-    Box(modifier.clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).clickable(onClick = open)) {
+    Box(modifier.clip(RoundedCornerShape(6.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).clickable(role = Role.Button, onClick = open)) {
         if (hidden) {
             Column(Modifier.align(Alignment.Center).padding(8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 Icon(PostIcons.VisibilityOff, contentDescription = null)
                 Text(pluginString(Strings.content_warning), style = MaterialTheme.typography.labelSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         } else {
-            AsyncImage(model = first.url, contentDescription = first.description, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+            AsyncImage(model = first.url, contentDescription = first.description?.takeIf { it.isNotBlank() } ?: pluginString(Strings.content_media), contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             if (first.isVideo) PlayBadge(Modifier.align(Alignment.Center))
             if (!first.description.isNullOrBlank()) {
                 TextButton(onClick = { describing = true }, modifier = Modifier.align(Alignment.BottomStart)) {

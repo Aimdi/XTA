@@ -5,10 +5,10 @@
     <string name="account_hint">Uživatelské jméno, bez @</string>
     <string name="accounts">Účty</string>
     <plurals name="accounts_pending">
-        <item quantity="one">Zbývá načíst ještě 1 účet — přetažením obnovíš</item>
-        <item quantity="few">Zbývá načíst ještě %1$d účty — přetažením obnovíš</item>
-        <item quantity="many">Zbývá načíst ještě %1$d účtu — přetažením obnovíš</item>
-        <item quantity="other">Zbývá načíst ještě %1$d účtů — přetažením obnovíš</item>
+        <item quantity="one">Zbývá načíst ještě 1 účet — přetažením obnovíte</item>
+        <item quantity="few">Zbývá načíst ještě %1$d účty — přetažením obnovíte</item>
+        <item quantity="many">Zbývá načíst ještě %1$d účtu — přetažením obnovíte</item>
+        <item quantity="other">Zbývá načíst ještě %1$d účtů — přetažením obnovíte</item>
     </plurals>
     <string name="add_account">Přidat účet</string>
     <string name="all">Vše</string>
@@ -23,6 +23,7 @@
     <string name="cancel">Zrušit</string>
     <string name="clear">Vymazat hledání</string>
     <string name="delete">Odstranit</string>
+    <string name="delete_search">Odstranit %1$s</string>
     <string name="direct_bearer">Bearer token (volitelné)</string>
     <string name="direct_bearer_hint">IGT:2:… z relace aplikace Instagram/Threads</string>
     <string name="direct_clear">Vymazat relaci</string>
@@ -47,6 +48,7 @@
     <string name="follow">Sledovat</string>
     <string name="followers">Sledující</string>
     <string name="following">Sledování</string>
+    <string name="following_count">Sledování (%1$d)</string>
     <string name="from_feed">Lidé v tomto kanálu</string>
     <string name="guest_card">Veřejné čtení — bez přihlášení</string>
     <string name="guest_card_body">Sledujte @handly a čtěte jejich veřejné příspěvky. Meta váš účet neuvidí.</string>
@@ -63,7 +65,6 @@
     <string name="link_copied">Odkaz zkopírován</string>
     <string name="links">Odkazy</string>
     <string name="media">Média</string>
-    <string name="more_info">Více informací</string>
     <string name="more_options">Další možnosti</string>
     <plurals name="more_replies">
         <item quantity="one">Zobrazit 1 další odpověď</item>
@@ -84,12 +85,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Příspěvky</string>
     <string name="profile_private">Tento profil je soukromý – veřejné je jen to, co o sobě uvádí.</string>
+    <string name="verified_account">Ověřený účet</string>
+    <string name="private_profile">Soukromý profil</string>
     <string name="profile_replies">Odpovědi</string>
     <string name="recent">Nejnovější</string>
     <string name="recent_searches">Nedávná hledání</string>
     <string name="replies">Odpovědi</string>
     <string name="replies_empty">Na veřejné stránce nejsou žádné odpovědi</string>
-    <string name="replying_to">Odpověď uživateli</string>
     <string name="reposted">%1$s přeposlal(a)</string>
     <string name="reset_filters">Obnovit filtry</string>
     <string name="saved">Uloženo</string>
@@ -143,11 +145,13 @@
     <string name="author">Autor</string>
     <string name="search_people">Lidé</string>
     <string name="search_topics">Témata</string>
+    <string name="search_topics_count">Témata (%1$d)</string>
     <string name="people_in_results">Lidé v těchto výsledcích</string>
     <string name="topics_in_results">Témata v těchto výsledcích</string>
     <string name="topic_posts">Příspěvky zařazené pod toto téma</string>
     <string name="profile_note_add">Přidat soukromou poznámku</string>
     <string name="profile_note_title">Soukromá poznámka</string>
+    <string name="profile_note_value">Soukromá poznámka: %1$s</string>
     <string name="profile_note_hint">Jen v tomto zařízení — nikdy se nesynchronizuje</string>
     <string name="profile_note_save">Uložit poznámku</string>
     <string name="profile_guest_end">Threads ukazuje hostovi jen nejnovější příspěvky účtu</string>
@@ -230,6 +234,7 @@
     <string name="edited">Upraveno</string>
     <string name="continue_thread">Pokračovat ve vlákně</string>
     <string name="music">Hudba</string>
+    <string name="music_value">Hudba: %1$s</string>
     <string name="replies_limited_followed">Odpovídat mohou jen účty, které autor sleduje</string>
     <string name="replies_limited_followers">Odpovídat mohou jen sledující autora</string>
     <string name="replies_limited_mentioned">Odpovídat mohou jen účty zmíněné v příspěvku</string>
@@ -243,6 +248,7 @@
     <string name="translating">Překládání…</string>
     <string name="translation_failed">Threads tento příspěvek nedokázal přeložit</string>
     <string name="attached_text">Přiložený text</string>
+    <string name="attached_text_value">Přiložený text: %1$s</string>
     <string name="views">Zobrazení</string>
     <string name="ghost_post">Příspěvek duch</string>
     <plurals name="ghost_post_hours">
@@ -316,7 +322,12 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Tuto skladbu teď nelze přehrát</string>
     <string name="import_follows">Importovat sledované z Threads</string>
-    <string name="imported_follows">Importováno účtů: %1$d</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Importováno účtů: %1$d</item>
+        <item quantity="few">Importováno účtů: %1$d</item>
+        <item quantity="many">Importováno účtů: %1$d</item>
+        <item quantity="other">Importováno účtů: %1$d</item>
+    </plurals>
     <string name="imported_follows_none">Žádné nové účty k importu</string>
     <string name="max_posts_per_account">Max. příspěvků na účet</string>
     <string name="max_posts_per_account_description">Zabrání jednomu účtu zaplnit hlavní přehled.</string>
@@ -336,6 +347,7 @@
     <string name="article_read_time">%1$d min čtení</string>
     <plurals name="article_posts">
         <item quantity="one">%1$d příspěvek</item>
+        <item quantity="few">%1$d příspěvky</item>
         <item quantity="other">%1$d příspěvků</item>
     </plurals>
     <string name="clear_all">Vymazat vše</string>
@@ -344,9 +356,15 @@
     <string name="retry_all">Zkusit vše znovu</string>
     <string name="search_replies_hint">Hledat v odpovědích</string>
     <string name="copy_handles">Kopírovat uživatelská jména</string>
-    <string name="handles_copied">Zkopírováno účtů: %1$d</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Zkopírováno účtů: %1$d</item>
+        <item quantity="few">Zkopírováno účtů: %1$d</item>
+        <item quantity="many">Zkopírováno účtů: %1$d</item>
+        <item quantity="other">Zkopírováno účtů: %1$d</item>
+    </plurals>
     <string name="clear_cache">Vymazat mezipaměť</string>
     <string name="clear_cache_description">Vymaže uložené přehledy Threads, aby příští obnovení načetlo čerstvé příspěvky. Sledované účty, lajky, témata, poznámky ani relace se neztratí.</string>
     <string name="cache_cleared">Mezipaměť Threads vymazána</string>
     <string name="not_followed_only">Nesledované</string>
+    <string name="replying_to_handle">Odpověď uživateli %1$s</string>
 </resources>

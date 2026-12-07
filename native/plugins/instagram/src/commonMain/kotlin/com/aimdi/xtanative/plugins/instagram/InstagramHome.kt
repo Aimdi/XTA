@@ -50,6 +50,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -63,6 +67,7 @@ import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.swipeTabs
 import com.aimdi.xtanative.ui.plugins.EmptyPane
+import com.aimdi.xtanative.ui.plugins.LocalHomeReading
 import com.aimdi.xtanative.ui.plugins.LocalPluginClientBar
 import com.aimdi.xtanative.ui.plugins.NoticeHost
 import com.aimdi.xtanative.ui.plugins.PagedItems
@@ -125,12 +130,18 @@ internal fun InstagramHome(app: InstagramApp, frame: PluginFrame) {
     if (searching) InstagramSearchSheet(app, initial = null) { searching = false }
 }
 
-/** Instagram in the app's shell (the unified plugin shell): its tabs as the feed row, its search alone on the bar, its settings in the plugin sheet. */
+/**
+ * Instagram in the app's shell (the unified plugin shell): its tabs as the
+ * feed row, its search alone on the bar, and its settings in its menu where
+ * nothing around it offers them.
+ */
 @Composable
 private fun ShellBar(app: InstagramApp, tab: InstagramTab, onTab: (InstagramTab) -> Unit, onSearch: () -> Unit) {
     PluginHomeTabs(emptyList()) {
         IconTip(pluginString(Strings.search)) { IconButton(onClick = onSearch) { Icon(Icons.Filled.Search, contentDescription = pluginString(Strings.search)) } }
-        ShellMenuButton { close ->
+        // On Home's Feed the plugin sheet has Settings already (a gear by the name, a row that pins it); opened on its
+        // own or in a deck column this menu is the only way to them.
+        if (LocalHomeReading.current == null) ShellMenuButton { close ->
             DropdownMenuItem(text = { Text(pluginString(Strings.settings)) }, onClick = {
                 close()
                 app.host.openSettings()
@@ -150,6 +161,7 @@ private fun HomeBar(app: InstagramApp, tab: InstagramTab, onTab: (InstagramTab) 
                     onClick = { onTab(option) },
                     label = { Text(pluginString(option.label)) },
                     leadingIcon = { Icon(tabIcon(option), contentDescription = null, modifier = Modifier.size(18.dp)) },
+                    modifier = Modifier.semantics { role = Role.Tab },
                 )
             }
         }
@@ -213,7 +225,7 @@ private fun GuestNote(text: PluginText) {
 @Composable
 private fun PeopleStrip(app: InstagramApp, people: List<InstagramAuthor>) {
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, top = 12.dp, bottom = 8.dp)) {
-        Text(pluginString(Strings.from_feed), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold)
+        Text(pluginString(Strings.from_feed), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, modifier = Modifier.semantics { heading() })
         LazyRow(Modifier.padding(top = 8.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(people, key = { it.username }) { person -> PersonCard(app, person) }
             item(key = "end") { Spacer(Modifier.width(4.dp)) }

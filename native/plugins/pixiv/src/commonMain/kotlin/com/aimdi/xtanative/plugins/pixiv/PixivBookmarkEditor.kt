@@ -36,6 +36,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -133,7 +135,7 @@ internal fun BookmarkEditor(sheet: PixivSheet.EditWork, sheets: PixivSheets) {
 private fun EditorTitle(title: String, bookmarked: Boolean, enabled: Boolean, onRemove: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) {
-            Text(pluginString(if (bookmarked) Strings.bookmark_edit else Strings.bookmark_add), style = MaterialTheme.typography.titleMedium)
+            Text(pluginString(if (bookmarked) Strings.bookmark_edit else Strings.bookmark_add), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             if (title.isNotEmpty()) Text(title, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (bookmarked) {
@@ -146,7 +148,7 @@ private fun EditorTitle(title: String, bookmarked: Boolean, enabled: Boolean, on
 @Composable
 private fun TagsHeader(draft: PixivBookmarkDraft, onToggleAll: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp).heightIn(min = 40.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(pluginString(Strings.bookmark_tags), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f))
+        Text(pluginString(Strings.bookmark_tags), style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(1f).semantics { heading() })
         if (draft.tags.isNotEmpty()) {
             TextButton(onClick = onToggleAll) { Text(pluginString(if (draft.allChecked) Strings.bookmark_clear_all else Strings.bookmark_select_all)) }
         }

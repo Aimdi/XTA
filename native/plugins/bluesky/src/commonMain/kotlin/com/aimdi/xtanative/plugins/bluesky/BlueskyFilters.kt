@@ -36,6 +36,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.bluesky.BlueskyReaderFilter
 import com.aimdi.xtanative.networks.bluesky.BlueskyReading
@@ -106,11 +108,11 @@ internal fun FiltersSheet(filter: BlueskyReaderFilter, onChange: (BlueskyReaderF
     PluginSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(pluginString(Strings.filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(pluginString(Strings.filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
                 IconTip(pluginString(Strings.close)) { IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, pluginString(Strings.close)) } }
             }
             NoteText(pluginString(Strings.loaded_controls))
-            Text(pluginString(Strings.sort_posts), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp))
+            Text(pluginString(Strings.sort_posts), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 12.dp).semantics { heading() })
             ChipRow(BlueskyReaderFilter.Order.entries, filter.order, { it.label }) { onChange(filter.copy(order = it)) }
             OutlinedTextField(
                 value = filter.query,

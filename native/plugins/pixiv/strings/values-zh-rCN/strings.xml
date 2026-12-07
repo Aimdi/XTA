@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Pixiv 的登录页面会在浏览器中打开。登录后，浏览器会询问是否打开 XTA：允许即可在这里登录。</string>
     <string name="sign_in_expired">此次登录已过期。请重新打开 Pixiv 登录页面。</string>
     <string name="sign_in_failed">无法登录 Pixiv</string>
+    <string name="sign_in_failed_reason">无法登录 Pixiv：%1$s</string>
     <string name="sign_in_no_code">其中没有登录代码</string>
     <string name="sign_in_open_browser">打开 Pixiv 登录页面</string>
     <string name="sign_in_paste_hint">粘贴 pixiv://… 地址或代码</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">横向滚动到列表中的下一个作品。多页作品中，越过第一页或最后一页继续滚动。</string>
     <string name="reader_right_to_left_description_desktop">漫画按日式翻页：下一页从左侧出现，← 向前翻</string>
     <string name="save_to_folder">保存到文件夹…</string>
+    <string name="move_up">上移</string>
+    <string name="move_down">下移</string>
 </resources>

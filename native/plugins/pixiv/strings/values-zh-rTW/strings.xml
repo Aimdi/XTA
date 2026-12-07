@@ -190,7 +190,7 @@
     <string name="more_account">帳號</string>
     <string name="more_actions">更多操作</string>
     <string name="more_by">%1$s 的更多作品</string>
-    <string name="more_mute">屏蔽設定</string>
+    <string name="more_mute">封鎖設定</string>
     <string name="more_preferences">偏好設定</string>
     <string name="mute_author">封鎖作者</string>
     <string name="mute_comments">留言</string>
@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Pixiv 的登入頁面會在瀏覽器中開啟。登入後，瀏覽器會詢問是否開啟 XTA：允許即可在這裡登入。</string>
     <string name="sign_in_expired">此次登入已過期。請重新開啟 Pixiv 登入頁面。</string>
     <string name="sign_in_failed">無法登入 Pixiv</string>
+    <string name="sign_in_failed_reason">無法登入 Pixiv：%1$s</string>
     <string name="sign_in_no_code">其中沒有登入代碼</string>
     <string name="sign_in_open_browser">開啟 Pixiv 登入頁面</string>
     <string name="sign_in_paste_hint">貼上 pixiv://… 網址或代碼</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">橫向捲動到清單中的下一個作品。多頁作品中，越過第一頁或最後一頁繼續捲動。</string>
     <string name="reader_right_to_left_description_desktop">漫畫依日式翻頁：下一頁從左側出現，← 向前翻</string>
     <string name="save_to_folder">儲存到資料夾…</string>
+    <string name="move_up">上移</string>
+    <string name="move_down">下移</string>
 </resources>

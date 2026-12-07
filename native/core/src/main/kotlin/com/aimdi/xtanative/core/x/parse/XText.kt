@@ -90,7 +90,7 @@ object XText {
         val points = text.codePoints().toArray()
         val runs = ArrayList<XRun>()
         var cursor = start
-        for (entity in entities.filter { it.start >= start && it.end <= end }.sortedBy { it.start }) {
+        for (entity in entities.filter { it.start >= start && it.end <= end && it.start <= it.end }.sortedBy { it.start }) {
             if (entity.start < cursor) continue
             slice(points, cursor, entity.start)?.let { runs.add(XRun.Text(it)) }
             val piece = slice(points, entity.start, entity.end).orEmpty()

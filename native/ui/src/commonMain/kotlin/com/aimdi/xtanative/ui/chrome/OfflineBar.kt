@@ -13,7 +13,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBars
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -36,6 +36,7 @@ import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.chrome_offline_bar
 import com.aimdi.xtanative.ui.home.QuickSwitchHost
 import com.aimdi.xtanative.ui.settings.isDesktop
+import com.aimdi.xtanative.ui.theme.readableOn
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -65,8 +66,10 @@ internal fun OfflineFrame(content: @Composable () -> Unit) {
 /** The bar itself: one line, quiet colors, read out once by a screen reader. */
 @Composable
 private fun OfflineBar() {
-    Surface(color = MaterialTheme.colorScheme.surfaceVariant, contentColor = MaterialTheme.colorScheme.onSurfaceVariant) {
-        Box(Modifier.fillMaxWidth().statusBarsPadding().height(28.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
+    val colors = MaterialTheme.colorScheme
+    // The bar's fill is a chip's, which secondary text is not drawn for: its grey, moved until it reads there.
+    Surface(color = colors.surfaceVariant, contentColor = colors.onSurfaceVariant.readableOn(colors.surfaceVariant)) {
+        Box(Modifier.fillMaxWidth().statusBarsPadding().heightIn(min = 28.dp).padding(horizontal = 16.dp), contentAlignment = Alignment.Center) {
             Text(
                 stringResource(Res.string.chrome_offline_bar),
                 style = MaterialTheme.typography.labelMedium,

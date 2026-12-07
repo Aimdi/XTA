@@ -42,7 +42,7 @@
     <string name="open_in_browser">在瀏覽器中開啟</string>
     <string name="plugin_description">自選、即時行情與 cashtag 貼文 — 無需帳號</string>
     <string name="plugin_name">股票</string>
-    <string name="posts">推文</string>
+    <string name="posts">貼文</string>
     <string name="posts_empty">沒有符合搜尋的貼文</string>
     <string name="posts_followed">你追蹤的帳號</string>
     <string name="posts_others">其他帳號</string>
@@ -59,7 +59,6 @@
     <string name="retry">重試</string>
     <string name="search">搜尋代碼或公司</string>
     <string name="section_indices">指數</string>
-    <string name="settings_title">股票設定</string>
     <plurals name="signal_group">
         <item quantity="other">可能是訊號群：Telegram 邀請和 %1$d 個 cashtag</item>
     </plurals>
@@ -92,4 +91,8 @@
     <string name="all_tickers">全部</string>
     <string name="live_tickers">即時 · 代號 %1$d 個</string>
     <string name="prices_under_posts">在貼文下方顯示價格</string>
+    <string name="removed_from_watchlist">已移出自選</string>
+    <string name="undo">復原</string>
+    <string name="move_up">上移</string>
+    <string name="move_down">下移</string>
 </resources>

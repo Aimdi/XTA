@@ -49,7 +49,7 @@
     <string name="error_forbidden">Site-ul a refuzat accesul — poate fi nevoie de autentificare sau de o verificare în browser</string>
     <string name="error_needs_key">Acest site necesită un nume de utilizator și o cheie API — adaugă-le în setări</string>
     <string name="error_network">Site-ul booru nu a putut fi accesat</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Alege mai întâi o gazdă Booru în setări</string>
     <string name="error_not_found">Pagina nu a fost găsită pe site</string>
     <string name="error_rate_limited">Site-ul limitează cererile — încearcă mai târziu</string>
     <string name="error_response">Site-ul a răspuns cu ceva neașteptat</string>
@@ -167,6 +167,7 @@
         <item quantity="few">%1$d postări</item>
         <item quantity="other">%1$d de postări</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">afișează acțiunile etichetei</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Sortează etichetele</string>
@@ -178,7 +179,11 @@
     <string name="tags">Etichete</string>
     <string name="test_connection">Testează conexiunea</string>
     <string name="test_failed">Testul booru a eșuat: %1$s</string>
-    <string name="test_ok">Site-ul a răspuns (eșantion de %1$d)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Site-ul a răspuns (eșantion de %1$d)</item>
+        <item quantity="few">Site-ul a răspuns (eșantion de %1$d)</item>
+        <item quantity="other">Site-ul a răspuns (eșantion de %1$d)</item>
+    </plurals>
     <string name="tile_details">Detalii sub miniaturi</string>
     <string name="tile_details_description">Site-ul, primele etichete și scorul sub fiecare postare din grilă</string>
     <string name="tile_label">Postare: %1$s</string>
@@ -191,7 +196,16 @@
     <string name="updated_on">Actualizat pe %1$s</string>
     <string name="uploaded_by">Încărcat de %1$s</string>
     <string name="video">Videoclip</string>
-    <string name="votes">Voturi pozitive: %1$d, negative: %2$d</string>
+    <plurals name="votes">
+        <item quantity="one">Voturi pozitive: %1$d, %2$s</item>
+        <item quantity="few">Voturi pozitive: %1$d, %2$s</item>
+        <item quantity="other">Voturi pozitive: %1$d, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">negative: %1$d</item>
+        <item quantity="few">negative: %1$d</item>
+        <item quantity="other">negative: %1$d</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Această etichetă nu are pagină wiki</string>
     <string name="settings_title">Setări Booru</string>
@@ -200,4 +214,6 @@
     <string name="in_home_feed">Afișează în cronologia principală</string>
     <string name="in_home_feed_description">Adaugă postările etichetelor urmărite în „Urmăriți” și „Pentru tine”</string>
     <string name="save_to_folder">Salvează în dosar…</string>
+    <string name="move_up">Mută în sus</string>
+    <string name="move_down">Mută în jos</string>
 </resources>

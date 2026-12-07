@@ -1,8 +1,11 @@
 package com.aimdi.xtanative.store.antenna
 
 import com.aimdi.xtanative.store.StoreDir
+import com.aimdi.xtanative.store.StepIo
+import com.aimdi.xtanative.store.cancelWhileWriting
 import java.io.File
 import java.nio.file.Files
+import java.nio.file.attribute.PosixFilePermissions
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -64,8 +67,53 @@ class AntennaStoreTest {
         val store = store()
         assertEquals(emptyList(), store.load())
         store.save("Tech", listOf("flutter"))
-        assertEquals("""{"v": 9}""", File(root, "antennas.json.unreadable").readText())
+        assertEquals(listOf("""{"v": 9}"""), asides())
         assertEquals(listOf("Tech"), store().load().map { it.name })
+    }
+
+    private fun asides(): List<String> =
+        root.listFiles { f -> f.name.startsWith("antennas.json.unreadable-") }.orEmpty().sortedBy { it.name.substringAfterLast('-').toLong() }.map { it.readText() }
+
+    @Test
+    fun aSecondDamagedFileNeverReplacesTheCopyOfTheFirst() = runBlocking {
+        store().save("Tech", listOf("flutter"))
+        store().save("News", listOf("news"))
+        val file = File(root, "antennas.json")
+        val whole = file.readText()
+        file.writeText(whole.take(whole.length - 10))
+        assertEquals(emptyList(), store().load(), "a truncated file reads as none, and the screen still opens")
+        store().save("After the crash", listOf("x"))
+        file.writeText("")
+        assertEquals(emptyList(), store().load())
+        file.writeBytes(ByteArray(300) { (it * 31).toByte() })
+        assertEquals(emptyList(), store().load())
+        assertTrue(listOf(whole.take(whole.length - 10), "", String(file.readBytes())) == asides(), "each copy keeps a name of its own")
+    }
+
+    @Test
+    fun rowsOfTheWrongKindAreSkippedAndTheRestRead() = runBlocking {
+        File(root, "antennas.json").writeText(
+            """{"v":1,"newer":true,"antennas":[5,{"id":7,"name":"x"},{"id":"a","name":3,"include":["one",2,null],"exclude":"no","scope":9,"createdAt":"12"}]}""",
+        )
+        val read = store().load().single()
+        assertEquals(Antenna("a", "", listOf("one"), emptyList(), AntennaScope.of(null), 12), read)
+    }
+
+    @Test
+    fun aFileThatCannotBeOpenedIsNotWrittenOverAndNothingThrows() = runBlocking {
+        store().save("Tech", listOf("flutter"))
+        val file = File(root, "antennas.json")
+        val before = file.readText()
+        Files.setPosixFilePermissions(file.toPath(), PosixFilePermissions.fromString("---------"))
+        try {
+            if (file.canRead()) return@runBlocking // run as root: nothing to test
+            val shut = store()
+            assertNull(shut.save("News", listOf("news")), "the editor stays open")
+            assertFalse(shut.delete("id1"))
+        } finally {
+            Files.setPosixFilePermissions(file.toPath(), PosixFilePermissions.fromString("rw-------"))
+        }
+        assertEquals(before, file.readText())
     }
 
     @Test
@@ -82,5 +130,19 @@ class AntennaStoreTest {
         store.merge(listOf(Antenna("r1", "Restored", listOf("kotlin"), createdAt = 2_000)))
         assertFalse("antennas.json" in dir.unreadable.value, "merge clears unreadable flag")
         assertEquals(listOf("Restored", "Tech"), store().load().map { it.name })
+    }
+
+    @Test
+    fun anAntennaSavedAsItsEditorClosesIsListedAndNotWrittenOverByTheNext() = runBlocking {
+        val io = StepIo()
+        val store = AntennaStore(StoreDir(root, io), clock = { now }, newId = { "id${++ids}" })
+        store.save("Tech", listOf("dart"))
+        val file = File(root, AntennaStore.FILE)
+        now = 2_000
+        cancelWhileWriting(io, { "News" in file.readText() }) { store.save("News", listOf("news")) }
+        assertEquals(listOf("News", "Tech"), store.load().map { it.name }, "listed as the disk holds it")
+        now = 3_000
+        store.save("Sport", listOf("goal"))
+        assertEquals(listOf("Sport", "News", "Tech"), store().load().map { it.name })
     }
 }

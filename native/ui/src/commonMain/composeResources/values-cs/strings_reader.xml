@@ -21,7 +21,7 @@
     <string name="reader_link_likes">To se mi líbí: %1$s</string>
     <string name="reader_link_replies">Odpovědi: %1$s</string>
     <string name="reader_link_reposts">Sdílení: %1$s</string>
-    <string name="reader_link_share_post">Sdílet odkaz na tweet</string>
+    <string name="reader_link_share_post">Sdílet odkaz na příspěvek</string>
     <string name="reader_link_unable">Nelze otevřít odkaz</string>
     <string name="reader_link_opened_outside">Tato stránka se otevřela v prohlížeči.</string>
     <string name="reader_links_open_in">Otevírat odkazy v</string>
@@ -61,7 +61,6 @@
     <string name="reader_speech_get_sherpa">Získat Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Použít Sherpa</string>
     <string name="reader_speech_title">Číst nahlas</string>
-    <string name="reader_speech_description">Hlas, engine a rychlost pro poslech článků, včetně Sherpa TTS v zařízení</string>
     <string name="reader_speech_engine">Hlasový modul</string>
     <string name="reader_speech_default">Výchozí systému</string>
     <string name="reader_speech_sherpa">Sherpa (v zařízení)</string>
@@ -91,6 +90,7 @@
     <string name="reader_voice_engine_delete_description">Stažené hlasy nebudou moci předčítat, dokud ho znovu nestáhnete.</string>
     <string name="reader_voice_engine_note">Hlasový modul se stáhne s prvním hlasem, z vydání XTA na GitHubu.</string>
     <string name="reader_media">Média</string>
+    <string name="reader_media_numbered">Média %1$d/%2$d</string>
     <string name="reader_media_unknown">Neznámé</string>
     <string name="reader_media_previous">Předchozí stránka</string>
     <string name="reader_media_next">Další stránka</string>

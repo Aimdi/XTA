@@ -11,7 +11,8 @@
     <string name="add_account">新增帳號</string>
     <string name="settings">設定</string>
     <string name="saved">已儲存</string>
-    <string name="pinned_post">已釘選的推文</string>
+    <string name="pinned_post">已釘選的貼文</string>
+    <string name="pinned_post_problem">已釘選的貼文：%1$s</string>
     <string name="handle_hint">帳號或 DID，不含 @</string>
     <string name="invalid_handle">這不是 Bluesky 帳號</string>
     <string name="cancel">取消</string>
@@ -81,7 +82,7 @@
     <string name="sort_recent">最新</string>
     <string name="sort_oldest">最早</string>
     <string name="sort_most_liked">最多喜歡</string>
-    <string name="profile_posts">推文</string>
+    <string name="profile_posts">貼文</string>
     <string name="profile_replies">回覆</string>
     <string name="profile_media">媒體</string>
     <string name="profile_likes">喜歡</string>
@@ -119,9 +120,14 @@
     <string name="import_starter_intro">貼上公開入門包網址。其中的名單會變成本機追蹤，不會寫入 Bluesky。</string>
     <string name="invalid_starter">這不是 Bluesky 入門包網址</string>
     <string name="import_action">匯入</string>
-    <string name="imported_so_far">已匯入 %1$s 位使用者</string>
-    <string name="import_finished">已完成，共 %1$s 位使用者</string>
+    <plurals name="imported_so_far">
+        <item quantity="other">已匯入 %1$d 位使用者</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="other">已完成，共 %1$d 位使用者</item>
+    </plurals>
     <string name="unable_to_import">無法匯入</string>
+    <string name="unable_to_import_reason">無法匯入：%1$s</string>
     <string name="settings_intro">無需設定即可閱讀 — 公共 AppView 已填好。只有自建時才改。不需要登入 Bluesky。</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">例如 https://public.api.bsky.app</string>

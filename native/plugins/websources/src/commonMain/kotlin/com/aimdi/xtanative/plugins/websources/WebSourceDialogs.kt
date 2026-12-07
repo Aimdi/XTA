@@ -18,6 +18,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.websources.WebSourceDefinition
 import com.aimdi.xtanative.networks.websources.WebSourceFile
@@ -40,7 +42,7 @@ internal fun ConsentDialog(source: WebSourceDefinition, origin: String?, update:
                 if (source.description.isNotEmpty()) Text(source.description)
                 origin?.let { Text(pluginString(Strings.consent_from, it), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp)) }
                 Spacer(Modifier.height(16.dp))
-                Text(pluginString(Strings.consent_sites), style = MaterialTheme.typography.titleSmall)
+                Text(pluginString(Strings.consent_sites), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
                 source.hosts.forEach { host ->
                     Row(Modifier.padding(top = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(WebSourcesIcons.Public, null, Modifier.size(18.dp))

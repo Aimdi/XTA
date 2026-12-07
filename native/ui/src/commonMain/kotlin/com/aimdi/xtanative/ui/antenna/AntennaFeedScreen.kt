@@ -22,6 +22,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.DeviceProblemView
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.Scaffold
@@ -51,6 +52,7 @@ fun AntennaFeedScreen(id: String, actions: PostActions, onBack: () -> Unit) {
     val vm: AntennaFeedViewModel = viewModel { AntennaFeedViewModel(graph, id) }
     val antenna by vm.antenna.collectAsStateWithLifecycle()
     val loaded by vm.loaded.collectAsStateWithLifecycle()
+    val failed by vm.failed.collectAsStateWithLifecycle()
     val posts by vm.posts.state.collectAsStateWithLifecycle()
     val list = rememberLazyListState()
     LoadMoreNearEnd(list, posts, vm::more)
@@ -69,6 +71,7 @@ fun AntennaFeedScreen(id: String, actions: PostActions, onBack: () -> Unit) {
         },
     ) { padding ->
         when {
+            failed -> DeviceProblemView(vm::open, Modifier.padding(top = padding.calculateTopPadding()))
             !loaded -> LoadingRow(Modifier.padding(top = padding.calculateTopPadding()))
             // Deleted since it was opened.
             antenna == null -> EmptyNote(stringResource(Res.string.discover_no_results), modifier = Modifier.padding(top = padding.calculateTopPadding()))

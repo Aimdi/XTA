@@ -26,6 +26,16 @@ object RssFeeds {
 
     fun unfollowed(feeds: List<RssFeed>, id: String): List<RssFeed> = feeds.filter { it.id != id }
 
+    /** What unfollowing [id] takes out of [feeds], for its Undo; null when it is not followed. */
+    fun unfollowing(feeds: List<RssFeed>, id: String): RssUnfollowed? =
+        feeds.indexOfFirst { it.id == id }.takeIf { it >= 0 }?.let { RssUnfollowed(feeds[it], it) }
+
+    /** [taken] followed again where it stood (at the end when the list is shorter now); once, if it was followed again meanwhile. */
+    fun refollowed(feeds: List<RssFeed>, taken: RssUnfollowed): List<RssFeed> = when {
+        feeds.any { it.id == taken.feed.id } -> feeds
+        else -> feeds.take(taken.index) + taken.feed + feeds.drop(taken.index)
+    }
+
     /**
      * What a backup's rows ([rows]) leave followed: the feeds they name,
      * those followed already in their place, the others after them in the
@@ -61,6 +71,9 @@ object RssFeeds {
         put("description", feed.description)
     }
 }
+
+/** A feed unfollowed and its place in the list, so Undo puts it back there. */
+data class RssUnfollowed(val feed: RssFeed, val index: Int)
 
 /** Each feed's tags, as XTA keeps them in `plugin.rss.tags`: `{"<feed id>": ["News", "Blogs"]}`. */
 object RssTags {

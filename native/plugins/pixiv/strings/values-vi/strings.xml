@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Trang đăng nhập của Pixiv sẽ mở trong trình duyệt. Sau khi đăng nhập, trình duyệt sẽ hỏi có mở XTA không: hãy cho phép, và bạn sẽ được đăng nhập tại đây.</string>
     <string name="sign_in_expired">Lần đăng nhập này đã hết hạn. Hãy mở lại trang đăng nhập của Pixiv.</string>
     <string name="sign_in_failed">Không thể đăng nhập Pixiv</string>
+    <string name="sign_in_failed_reason">Không thể đăng nhập Pixiv: %1$s</string>
     <string name="sign_in_no_code">Trong đó không có mã đăng nhập</string>
     <string name="sign_in_open_browser">Mở trang đăng nhập của Pixiv</string>
     <string name="sign_in_paste_hint">Dán địa chỉ pixiv://… hoặc mã</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">Cuộn ngang tới tác phẩm tiếp theo trong danh sách. Với tác phẩm nhiều trang, tiếp tục cuộn qua trang đầu hoặc trang cuối.</string>
     <string name="reader_right_to_left_description_desktop">Trang manga lật theo kiểu Nhật: trang tiếp theo đến từ bên trái, và ← đi tiếp</string>
     <string name="save_to_folder">Lưu vào thư mục…</string>
+    <string name="move_up">Di chuyển lên</string>
+    <string name="move_down">Di chuyển xuống</string>
 </resources>

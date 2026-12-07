@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">아직 제공되는 플러그인이 없습니다.</string>
     <string name="plugin_catalogue_unavailable">플러그인 목록을 가져오지 못했습니다</string>
     <string name="plugin_catalogue_cached">마지막으로 받은 목록을 표시합니다</string>
-    <string name="plugin_installed">설치됨</string>
+    <string name="plugin_installed_named">%1$s을(를) 설치했습니다</string>
     <string name="plugin_available">사용 가능</string>
     <string name="plugin_install">설치</string>
     <string name="plugin_update">업데이트</string>
@@ -23,7 +23,9 @@
     <string name="plugin_not_started">설치했지만 시작하지 못했습니다.</string>
     <string name="plugin_not_running">이 플러그인은 실행 중이 아닙니다. 플러그인 스토어에서 설치합니다.</string>
     <string name="plugin_storage_empty">아직 저장된 항목이 없습니다</string>
-    <string name="plugin_storage_used">%1$d개 · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="other">%1$d개 · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">이 플러그인은 더 이상 제공되지 않습니다.</string>
     <string name="plugin_failed_newer_plugin">이 버전은 이 앱에서 더 이상 작동하지 않습니다. 업데이트하면 작동합니다.</string>
     <string name="plugin_failed_download">다운로드에 실패했습니다(%1$d). 다시 시도하세요.</string>
@@ -48,6 +50,11 @@
     <string name="plugin_stat_replies">답글</string>
     <string name="plugin_problem_no_account">%1$s에는 계정이 필요하지만 설정된 계정이 없습니다.</string>
     <string name="plugin_problem_rate_limited">%1$s에서 현재 읽기를 제한하고 있습니다. 몇 분 뒤에 다시 시도하세요.</string>
+    <string name="plugin_problem_limiting">%1$s에서 현재 읽기를 제한하고 있습니다.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="other">%1$d분 뒤에 다시 시도하세요.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">%1$s 이후에 다시 시도하세요.</string>
     <string name="plugin_problem_offline">%1$s에 연결할 수 없습니다.</string>
     <string name="plugin_problem_refused">%1$s에서 요청을 거부했습니다(%2$d).</string>
     <string name="plugin_problem_other">%1$s을(를) 읽는 중 문제가 발생했습니다.</string>
@@ -55,5 +62,4 @@
     <string name="plugin_store_no_results">결과 없음</string>
     <string name="plugin_open_client">%1$s 열기</string>
     <string name="plugin_installed_count">설치됨 · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d개 · %2$s</string>
 </resources>

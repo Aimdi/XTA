@@ -35,6 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.SpanStyle
@@ -100,7 +103,8 @@ private fun CommentTile(comment: PixivComment, kind: PixivKind, workId: Long, pi
     val hidden = comment.linksOutsidePixiv && comment.id !in revealed
     Row(Modifier.fillMaxWidth().padding(start = if (reply) 22.dp else 10.dp, end = 4.dp, top = 8.dp, bottom = 8.dp)) {
         val user = comment.user
-        Box(Modifier.size(48.dp).clip(RoundedCornerShape(50)).clickable(enabled = user != null) { user?.let { runtime.openUser(it.id) } }, contentAlignment = Alignment.Center) {
+        val opens = user?.let { Modifier.clickable(role = Role.Button) { runtime.openUser(it.id) }.semantics { contentDescription = comment.authorName ?: it.name } } ?: Modifier
+        Box(Modifier.size(48.dp).clip(RoundedCornerShape(50)).then(opens), contentAlignment = Alignment.Center) {
             PixivAvatar(user?.avatarUrl, comment.authorName.orEmpty(), size = 36.dp)
         }
         Spacer(Modifier.width(6.dp))

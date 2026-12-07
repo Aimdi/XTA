@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Нравится: %1$s</string>
     <string name="reader_link_replies">Ответы: %1$s</string>
     <string name="reader_link_reposts">Репосты: %1$s</string>
-    <string name="reader_link_share_post">Поделиться ссылкой на твит</string>
+    <string name="reader_link_share_post">Поделиться ссылкой на пост</string>
     <string name="reader_link_unable">Не удаётся открыть ссылку</string>
     <string name="reader_link_opened_outside">Эта страница открылась в браузере.</string>
     <string name="reader_links_open_in">Открывать ссылки в</string>
@@ -61,7 +61,6 @@
     <string name="reader_speech_get_sherpa">Установить Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Использовать Sherpa</string>
     <string name="reader_speech_title">Чтение вслух</string>
-    <string name="reader_speech_description">Голос, движок и скорость для прослушивания статей, в том числе Sherpa TTS на устройстве</string>
     <string name="reader_speech_engine">Синтезатор речи</string>
     <string name="reader_speech_default">Системный по умолчанию</string>
     <string name="reader_speech_sherpa">Sherpa (на устройстве)</string>
@@ -91,6 +90,7 @@
     <string name="reader_voice_engine_delete_description">Загруженные голоса не смогут читать вслух, пока вы не скачаете его снова.</string>
     <string name="reader_voice_engine_note">Голосовой движок загружается вместе с первым голосом из релизов XTA на GitHub.</string>
     <string name="reader_media">Медиа</string>
+    <string name="reader_media_numbered">Медиа %1$d/%2$d</string>
     <string name="reader_media_unknown">Неизвестный</string>
     <string name="reader_media_previous">Предыдущая страница</string>
     <string name="reader_media_next">Следующая страница</string>

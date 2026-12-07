@@ -49,7 +49,7 @@
     <string name="error_forbidden">رفض الموقع الوصول — قد يتطلب تسجيل الدخول أو تحققًا عبر المتصفح</string>
     <string name="error_needs_key">يتطلب هذا الموقع اسم مستخدم ومفتاح API — أضفهما في الإعدادات</string>
     <string name="error_network">تعذّر الوصول إلى موقع البورو</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">اختر أولًا خادم Booru من الإعدادات</string>
     <string name="error_not_found">لم يُعثر على هذه الصفحة على الموقع</string>
     <string name="error_rate_limited">الموقع يحدّ من عدد الطلبات — حاول مرة أخرى لاحقًا</string>
     <string name="error_response">أعاد الموقع ردًّا غير متوقع</string>
@@ -69,7 +69,7 @@
         <item quantity="other">في مفضلة %1$d مستخدم</item>
     </plurals>
     <string name="file_name_template">اسم ملف التنزيل</string>
-    <string name="file_name_template_help">اتركه فارغًا للإبقاء على اسم الملف من الموقع. يمكنك استخدام %1$s.</string>
+    <string name="file_name_template_help">اتركه فارغًا للإبقاء على اسم الملف من الموقع. يمكنك استخدام ‎%1$s‎.</string>
     <string name="follow_tag">متابعة الوسم</string>
     <string name="following_partial">تعذّر تحميل بعض الوسوم التي تتابعها</string>
     <string name="full_screen">فتح في ملء الشاشة</string>
@@ -173,6 +173,7 @@
         <item quantity="many">%1$d منشورًا</item>
         <item quantity="other">%1$d منشور</item>
     </plurals>
+    <string name="tag_description">%1$s، %2$s</string>
     <string name="tag_long_press_hint">إظهار إجراءات الوسم</string>
     <string name="tag_meta">ميتا</string>
     <string name="tag_sort">ترتيب الوسوم</string>
@@ -184,7 +185,14 @@
     <string name="tags">الوسوم</string>
     <string name="test_connection">اختبار الاتصال</string>
     <string name="test_failed">فشل اختبار البورو: %1$s</string>
-    <string name="test_ok">استجاب الموقع (عيّنة من %1$d)</string>
+    <plurals name="test_ok">
+        <item quantity="zero">استجاب الموقع (عيّنة من %1$d)</item>
+        <item quantity="one">استجاب الموقع (عيّنة من %1$d)</item>
+        <item quantity="two">استجاب الموقع (عيّنة من %1$d)</item>
+        <item quantity="few">استجاب الموقع (عيّنة من %1$d)</item>
+        <item quantity="many">استجاب الموقع (عيّنة من %1$d)</item>
+        <item quantity="other">استجاب الموقع (عيّنة من %1$d)</item>
+    </plurals>
     <string name="tile_details">تفاصيل أسفل الصور المصغّرة</string>
     <string name="tile_details_description">الموقع وأول الوسوم والنقاط أسفل كل منشور في الشبكة</string>
     <string name="tile_label">منشور: %1$s</string>
@@ -197,7 +205,22 @@
     <string name="updated_on">حُدِّث في %1$s</string>
     <string name="uploaded_by">رفعه %1$s</string>
     <string name="video">فيديو</string>
-    <string name="votes">أصوات مؤيدة: %1$d، معارضة: %2$d</string>
+    <plurals name="votes">
+        <item quantity="zero">أصوات مؤيدة: %1$d، %2$s</item>
+        <item quantity="one">أصوات مؤيدة: %1$d، %2$s</item>
+        <item quantity="two">أصوات مؤيدة: %1$d، %2$s</item>
+        <item quantity="few">أصوات مؤيدة: %1$d، %2$s</item>
+        <item quantity="many">أصوات مؤيدة: %1$d، %2$s</item>
+        <item quantity="other">أصوات مؤيدة: %1$d، %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="zero">معارضة: %1$d</item>
+        <item quantity="one">معارضة: %1$d</item>
+        <item quantity="two">معارضة: %1$d</item>
+        <item quantity="few">معارضة: %1$d</item>
+        <item quantity="many">معارضة: %1$d</item>
+        <item quantity="other">معارضة: %1$d</item>
+    </plurals>
     <string name="wiki">الويكي</string>
     <string name="wiki_empty">لا توجد صفحة ويكي لهذا الوسم</string>
     <string name="settings_title">إعدادات Booru</string>
@@ -206,4 +229,6 @@
     <string name="in_home_feed">إظهار في الصفحة الرئيسية</string>
     <string name="in_home_feed_description">يدمج منشورات الوسوم المتابَعة في \"المتابَعون\" و\"لك\"</string>
     <string name="save_to_folder">الحفظ في مجلد…</string>
+    <string name="move_up">نقل لأعلى</string>
+    <string name="move_down">نقل لأسفل</string>
 </resources>

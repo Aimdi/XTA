@@ -114,13 +114,18 @@ jobs:
       # a pattern with it compiles on the desktop and crashes the app on Android.
       - name: Regular expressions Android compiles
         run: |
-          if grep -rnE '\(\?[a-zA-Z]*U[a-zA-Z]*\)|UNICODE_CHARACTER_CLASS|\\+p\{java' --include='*.kt' native; then
+          if grep -rnE '\(\?[a-zA-Z]*U[a-zA-Z]*\)|UNICODE_CHARACTER_CLASS|\\+p\{java' --include='*.kt' .; then
             echo "::error::Android's ICU regex refuses (?U) and Java's own classes: write [\\s\\p{Z}] and the like"
             exit 1
           fi
 
       - name: Core tests
         run: ./gradlew :core:test :networks:test :store:test :services:test :plugin-host:test :plugins:test :mock-x:test --console=plain
+
+      # JUnit passes over a @Test that returns a value without a word, such as
+      # `fun x() = runBlocking { ... }` ending in assertFailsWith: none may.
+      - name: Every test JUnit was given ran
+        run: python3 -I tool/test_returns.py {core,networks,store,services,plugin-host,tool/mock-x}/build/classes/kotlin/test plugins/*/build/classes/kotlin/desktop/test
 
       - name: Signing key
         env:
@@ -218,7 +223,8 @@ jobs:
   # Live x.com, as XTA's own X check reads it: the request signer derived from
   # x.com's pages with no session, then @X's profile as a guest, and every
   # network's live test. It says whether the app still reaches them; their
-  # moods hold no release back. It runs on every push and, alone, once a day
+  # moods hold no release back, and a read a network does not serve is
+  # inconclusive, not failed. It runs on every push and, alone, once a day
   # (the schedule above): XTA's daily probe. When X's request signing breaks,
   # core/x/signing is repaired by hand; nothing opens a repair by itself.
   live:
@@ -247,11 +253,23 @@ jobs:
         run: |
           # The networks that are plugins test in their own modules. --continue:
           # one network failing must not keep the others from reporting.
+          # --tests and --rerun belong to the task named before them, so each
+          # task has its own: with one --rerun at the end, :core:test and
+          # :networks:test came from the build cache, and x.com went unread.
           plugins=()
           for f in plugins/*/build.gradle.kts; do
-            plugins+=(":plugins:$(basename "$(dirname "$f")"):desktopTest" --tests '*LiveTest*')
+            plugins+=(":plugins:$(basename "$(dirname "$f")"):desktopTest" --tests '*LiveTest*' --rerun)
           done
-          ./gradlew :core:test --tests '*XLiveTest*' :networks:test --tests '*LiveTest*' "${plugins[@]}" --rerun --continue --console=plain
+          ./gradlew :core:test --tests '*XLiveTest*' --rerun :networks:test --tests '*LiveTest*' --rerun "${plugins[@]}" \
+            --continue --console=plain
+
+      # A probe a network did not serve (a rate limit, an outage or challenge
+      # page, no answer) is skipped as inconclusive, never failed. Each is
+      # listed on the run's summary and as a warning on its page, so a network
+      # that goes unread day after day is seen.
+      - name: Name the inconclusive probes
+        if: always()
+        run: python3 -I tool/live_summary.py .
 
   # Every screen on an emulator, against the stand-in for X
   # (native/tool/mock-x): no account, no live request. Fails
@@ -449,6 +467,10 @@ jobs:
       # graph: the step towards a module of its own (tool/plugin_api_reach.py).
       - name: The plugin API stays off the app graph
         run: python3 -I native/tool/plugin_api_reach.py --edges 0 --check
+
+      # As the build job checks the other modules' tests (tool/test_returns.py).
+      - name: Every screen test JUnit was given ran
+        run: python3 -I native/tool/test_returns.py native/ui/build/classes/kotlin/desktop/test
 
       - uses: actions/upload-artifact@v4
         with:

@@ -45,6 +45,30 @@ class DeckAddsTest {
     }
 
     @Test
+    fun inARightToLeftLanguageTheDeckRunsFromTheRight() {
+        // a first, at the right; b to its left.
+        val spans = listOf(Triple("a", 400f, 700f), Triple("b", 100f, 400f))
+        assertEquals("a", DeckDrops.before(680f, spans, rtl = true))
+        assertEquals("b", DeckDrops.before(500f, spans, rtl = true), "past a's middle, leftwards")
+        assertEquals("b", DeckDrops.before(300f, spans, rtl = true))
+        assertNull(DeckDrops.before(200f, spans, rtl = true), "past the last column's middle: last")
+        assertEquals(400f, DeckDrops.lineAt("b", spans, rtl = true), "the line stands at the right edge of the column it goes before")
+        assertEquals(100f, DeckDrops.lineAt(null, spans, rtl = true), "or at the last one's left edge")
+    }
+
+    @Test
+    fun moveLeftAndRightGoTheWayTheySayInEitherDirection() {
+        assertEquals(-1, ColumnMoves.step(left = true, rtl = false))
+        assertEquals(1, ColumnMoves.step(left = false, rtl = false))
+        assertEquals(1, ColumnMoves.step(left = true, rtl = true), "the deck's next column stands to the left")
+        assertEquals(-1, ColumnMoves.step(left = false, rtl = true))
+        val first = ColumnPlace(first = true, last = false)
+        assertEquals(false, ColumnMoves.can(-1, first))
+        assertEquals(true, ColumnMoves.can(1, first))
+        assertEquals(false, ColumnMoves.can(1, ColumnPlace(first = false, last = true)))
+    }
+
+    @Test
     fun addColumnListsEveryTimelineInSectionsTheColumnsThereMarked() {
         val entries = AddColumnList.of(listOf(DeckColumn.Network("reddit"), DeckColumn.Group("g2")), names)
         val columns = entries.mapNotNull { (it.choice as? AddChoice.Column)?.column }

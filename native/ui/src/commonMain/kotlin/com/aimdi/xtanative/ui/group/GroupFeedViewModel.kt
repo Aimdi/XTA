@@ -28,6 +28,7 @@ import com.aimdi.xtanative.store.settings.PostsPrefs
 import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.store.settings.SubscriptionPrefs
 import com.aimdi.xtanative.ui.feed.FeedSources
+import com.aimdi.xtanative.ui.feed.FeedTrail
 import com.aimdi.xtanative.ui.feed.HiddenPosts
 import com.aimdi.xtanative.ui.feed.MixedSources
 import com.aimdi.xtanative.ui.feed.PluginFeeds
@@ -485,15 +486,22 @@ class GroupFeedViewModel(
 
     fun loadMore() = loadMore(retry = false)
 
+    /**
+     * The next page now, though the feed is out of sight: a post opened from
+     * it walks on to its next one ([com.aimdi.xtanative.ui.feed.FeedTrail]),
+     * which the reader asked for, while the feed's own list waits until seen.
+     */
+    fun loadMoreUnseen() = loadMore(retry = false, unseen = true)
+
     /** Retries loading the next page after a failure, re-reading failed chunks that pagination marked exhausted. */
     fun retryMore() = loadMore(retry = true)
 
-    private fun loadMore(retry: Boolean) {
+    private fun loadMore(retry: Boolean, unseen: Boolean = false) {
         val feed = current.value ?: return
         val now = run.value
         val retrying = retry && now.moreProblem != null
         if ((!now.shown.canLoadMore && !retrying) || now.loadingMore || now.refreshing || now.fromCache) return
-        if (!visible) {
+        if (!visible && !unseen) {
             moreWhenVisible = true
             return
         }
@@ -651,6 +659,9 @@ class GroupFeedViewModel(
     }
 
     fun jumped() = run.update { it.copy(jump = null) }
+
+    /** Puts the reader at the thread showing post [id] when the list shows again: the post a walk through the feed from an opened one ended on. */
+    fun showOnReturn(id: String) = run.update { now -> FeedTrail.threadOf(now.shown.threads, id)?.let { now.copy(jump = FeedJump(it, 0, ++jumps)) } ?: now }
 
     fun dismissStale() = run.update { it.copy(stale = null) }
 

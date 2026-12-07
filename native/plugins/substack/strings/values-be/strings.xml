@@ -136,6 +136,7 @@
     <string name="search_partial">У некаторых выданнях не ўдалося выканаць пошук. Паўтарыце спробу, каб уключыць іх.</string>
     <string name="search_publication">Шукаць у гэтым выданні</string>
     <string name="search_publications">Выданні</string>
+    <string name="settings">Налады</string>
     <string name="share_link">Падзяліцца спасылкай</string>
     <string name="show">Паказаць</string>
     <string name="show_less">Згарнуць</string>
@@ -154,6 +155,7 @@
     <string name="unknown">Невядомы</string>
     <string name="unlike">Прыбраць лайк</string>
     <string name="favorites">Упадабанае</string>
+    <string name="favorites_count">Упадабанае: %1$d</string>
     <string name="unpin">Адмацаваць</string>
     <string name="unsave">Прыбраць з захаваных</string>
     <string name="videos">Відэа</string>
@@ -161,9 +163,14 @@
     <string name="search_posts_hint">Пошук артыкулаў у выданнях, на якія вы падпісаны</string>
     <string name="native_reader">Убудаваны чытальнік (папярэдні прагляд)</string>
     <string name="native_reader_description">Паказваць артыкулы без вэб-прагляду: тэкст можна вылучаць і капіяваць, а ўбудаваныя прайгравальнікі адкрываюцца ў браўзеры. Некаторыя макеты могуць выглядаць інакш.</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">Чытаць уголас адсюль</string>
     <string name="turned_away">Праверка Substack на ботаў не прапусціла гэта злучэнне. Адкрыйце ў браўзеры або паспрабуйце пазней.</string>
     <string name="image_view">Глядзець на ўвесь экран</string>
     <string name="feed_subscriptions">Падпіскі</string>
-    <string name="unread_count">Непрачытаныя: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Непрачытаныя: %1$d</item>
+        <item quantity="few">Непрачытаныя: %1$d</item>
+        <item quantity="many">Непрачытаныя: %1$d</item>
+        <item quantity="other">Непрачытаныя: %1$d</item>
+    </plurals>
 </resources>

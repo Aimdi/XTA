@@ -10,8 +10,12 @@ import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
+import okhttp3.ResponseBody.Companion.asResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
+import okio.Source
+import okio.Timeout
+import okio.buffer
 
 class PixivSauceNaoTest {
     @Test
@@ -72,6 +76,25 @@ class PixivSauceNaoTest {
         assertEquals(PixivFailure.RATE_LIMITED, PixivFailure.of(limited!!))
         val refused = runCatching { PixivSauceNao.search(byteArrayOf(1), saucenao(403, "", mutableListOf())) }.exceptionOrNull()
         assertEquals(PixivFailure.BAD_RESPONSE, PixivFailure.of(refused!!), "a refusal of SauceNAO's says nothing of the Pixiv account")
+    }
+
+    @Test
+    fun anAnswerWithoutEndIsGivenUpAsAnAnswerOfNoUse(): Unit = runBlocking {
+        var sent = 0L
+        val endless = object : Source {
+            override fun read(sink: Buffer, byteCount: Long): Long = byteCount.also { sink.write(ByteArray(it.toInt())); sent += it }
+
+            override fun timeout() = Timeout.NONE
+
+            override fun close() = Unit
+        }
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            Response.Builder().request(chain.request()).protocol(Protocol.HTTP_1_1).code(200).message("answer")
+                .body(endless.buffer().asResponseBody("text/html".toMediaType(), -1)).build()
+        }.build()
+        val failure = runCatching { PixivSauceNao.search(byteArrayOf(1), client) }.exceptionOrNull()
+        assertEquals(PixivFailure.BAD_RESPONSE, PixivFailure.of(failure!!))
+        assertTrue(sent <= PixivSauceNao.MAX_ANSWER_BYTES + 64 * 1024, "read $sent bytes")
     }
 
     @Test

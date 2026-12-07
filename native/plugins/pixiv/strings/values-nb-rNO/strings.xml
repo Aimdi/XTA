@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Pixivs påloggingsside åpnes i nettleseren din. Når du har logget på, spør nettleseren om å åpne XTA: tillat det, så er du logget på her.</string>
     <string name="sign_in_expired">Denne påloggingen er utløpt. Åpne Pixivs påloggingsside på nytt.</string>
     <string name="sign_in_failed">Kunne ikke logge inn på Pixiv</string>
+    <string name="sign_in_failed_reason">Kunne ikke logge inn på Pixiv: %1$s</string>
     <string name="sign_in_no_code">Det inneholder ingen påloggingskode</string>
     <string name="sign_in_open_browser">Åpne Pixivs påloggingsside</string>
     <string name="sign_in_paste_hint">Lim inn pixiv://…-adressen eller koden</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">Rull sidelengs til neste verk i lista. I verk med flere sider ruller du videre forbi første eller siste side.</string>
     <string name="reader_right_to_left_description_desktop">Mangasider blas på japansk vis: neste side kommer fra venstre, og ← går videre</string>
     <string name="save_to_folder">Lagre i mappe…</string>
+    <string name="move_up">Flytt opp</string>
+    <string name="move_down">Flytt ned</string>
 </resources>

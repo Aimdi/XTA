@@ -48,12 +48,33 @@ class WatchlistRowsTest {
     }
 
     @Test
+    fun anUndoneRemovalPutsTheRowBackWhereItStoodAndOnce() {
+        val rows = listOf(StockSubscriptionRow("aapl", "AAPL", createdAt = "2026-01-01 00:00:00"), StockSubscriptionRow(pepe.id, pepe.encode()), StockSubscriptionRow("tsla", "TSLA"))
+        val ticker = WatchlistRows.removal(rows, "AAPL")!!
+        val token = WatchlistRows.removal(rows, pepe.id)!!
+
+        assertEquals(WatchlistRemoval(rows[0], 0), ticker, "a ticker is found by its symbol, its row kept whole")
+        assertEquals(WatchlistRemoval(rows[1], 1), token)
+        assertEquals(rows, WatchlistRows.restored(WatchlistRows.removed(rows, "AAPL"), ticker))
+        assertEquals(rows, WatchlistRows.restored(WatchlistRows.removed(rows, pepe.id), token))
+        assertEquals(listOf(rows[0], rows[1]), WatchlistRows.restored(listOf(rows[0]), token), "fewer rows now take it at their end")
+        assertEquals(rows, WatchlistRows.restored(rows, token), "one watched again meanwhile stays once")
+        assertNull(WatchlistRows.removal(rows, "MSFT"))
+    }
+
+    @Test
     fun theStarAsksByUpperCaseAndADraggedRowMoves() {
         assertTrue(WatchlistRows.watches(listOf("AAPL"), "aapl"))
         assertFalse(WatchlistRows.watches(listOf("AAPL"), "TSLA"))
         assertEquals(listOf("b", "c", "a"), WatchlistRows.moved(listOf("a", "b", "c"), 0, 2))
         assertEquals(listOf("c", "a", "b"), WatchlistRows.moved(listOf("a", "b", "c"), 2, 0))
         assertEquals(listOf("a", "b"), WatchlistRows.moved(listOf("a", "b"), 5, 0))
+        assertEquals(0, WatchlistRows.step(3, 1, up = true))
+        assertEquals(2, WatchlistRows.step(3, 1, up = false))
+        assertNull(WatchlistRows.step(3, 0, up = true), "the first row goes no higher")
+        assertNull(WatchlistRows.step(3, 2, up = false), "the last no lower")
+        assertNull(WatchlistRows.step(1, 0, up = false), "a list of one")
+        assertNull(WatchlistRows.step(3, 5, up = true), "a row not there")
     }
 
     @Test

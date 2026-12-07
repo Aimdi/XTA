@@ -21,7 +21,7 @@
     <string name="reader_link_likes">M'agrada: %1$s</string>
     <string name="reader_link_replies">Respostes: %1$s</string>
     <string name="reader_link_reposts">Republicacions: %1$s</string>
-    <string name="reader_link_share_post">Compartir l'enllaç del tuit</string>
+    <string name="reader_link_share_post">Compartir l'enllaç de la publicació</string>
     <string name="reader_link_unable">No es pot obrir l'enllaç</string>
     <string name="reader_link_opened_outside">Aquesta pàgina s'ha obert al navegador.</string>
     <string name="reader_links_open_in">Obre els enllaços a</string>
@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Obtén Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Fes servir Sherpa</string>
     <string name="reader_speech_title">Llegeix en veu alta</string>
-    <string name="reader_speech_description">Veu, motor i velocitat per escoltar articles, incloent-hi Sherpa TTS al dispositiu</string>
     <string name="reader_speech_engine">Motor de veu</string>
     <string name="reader_speech_default">Predeterminat del sistema</string>
     <string name="reader_speech_sherpa">Sherpa (al dispositiu)</string>
@@ -89,6 +88,7 @@
     <string name="reader_voice_engine_delete_description">Les veus descarregades no podran llegir en veu alta fins que el tornis a descarregar.</string>
     <string name="reader_voice_engine_note">El motor de veu es descarrega amb la primera veu, des de les versions de l'XTA a GitHub.</string>
     <string name="reader_media">Mèdia</string>
+    <string name="reader_media_numbered">Mèdia %1$d/%2$d</string>
     <string name="reader_media_unknown">Desconegut</string>
     <string name="reader_media_previous">Pàgina anterior</string>
     <string name="reader_media_next">Pàgina següent</string>

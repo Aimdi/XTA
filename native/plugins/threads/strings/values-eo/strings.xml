@@ -21,6 +21,7 @@
     <string name="cancel">Rezigni</string>
     <string name="clear">Forviŝi serĉon</string>
     <string name="delete">Forigi</string>
+    <string name="delete_search">Forigi %1$s</string>
     <string name="direct_bearer">Bearer-ĵetono (nedeviga)</string>
     <string name="direct_bearer_hint">IGT:2:… el la seanco de la aplikaĵo Instagram/Threads</string>
     <string name="direct_clear">Viŝi seancon</string>
@@ -45,6 +46,7 @@
     <string name="follow">Sekvi</string>
     <string name="followers">Abonantoj</string>
     <string name="following">Abonoj</string>
+    <string name="following_count">Abonoj (%1$d)</string>
     <string name="from_feed">Homoj en ĉi tiu fluo</string>
     <string name="guest_card">Publika legado — sen ensaluto</string>
     <string name="guest_card_body">Sekvu @tenilojn por legi iliajn publikajn afiŝojn. Meta neniam vidas vian konton.</string>
@@ -61,7 +63,6 @@
     <string name="link_copied">Ligilo kopiita</string>
     <string name="links">Ligiloj</string>
     <string name="media">Plurmedio</string>
-    <string name="more_info">Pli da informoj</string>
     <string name="more_options">Pliaj agoj</string>
     <plurals name="more_replies">
         <item quantity="one">Montri 1 plian respondon</item>
@@ -80,12 +81,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Afiŝoj</string>
     <string name="profile_private">Ĉi tiu profilo estas privata; publika estas nur kion ĝi diras pri si mem.</string>
+    <string name="verified_account">Kontrolita konto</string>
+    <string name="private_profile">Profilo privata</string>
     <string name="profile_replies">Respondoj</string>
     <string name="recent">Lastatempaj</string>
     <string name="recent_searches">Lastatempaj serĉoj</string>
     <string name="replies">Respondoj</string>
     <string name="replies_empty">Neniuj respondoj sur la publika paĝo</string>
-    <string name="replying_to">Respondas al</string>
     <string name="reposted">%1$s reafiŝis</string>
     <string name="reset_filters">Restarigi filtrilojn</string>
     <string name="saved">Konservitaĵoj</string>
@@ -135,11 +137,13 @@
     <string name="author">Aŭtoro</string>
     <string name="search_people">Homoj</string>
     <string name="search_topics">Temoj</string>
+    <string name="search_topics_count">Temoj (%1$d)</string>
     <string name="people_in_results">Homoj en ĉi tiuj rezultoj</string>
     <string name="topics_in_results">Temoj en ĉi tiuj rezultoj</string>
     <string name="topic_posts">Afiŝoj sub ĉi tiu temo</string>
     <string name="profile_note_add">Aldoni privatan noton</string>
     <string name="profile_note_title">Privata noto</string>
+    <string name="profile_note_value">Privata noto: %1$s</string>
     <string name="profile_note_hint">Nur en ĉi tiu aparato — neniam sinkronigata</string>
     <string name="profile_note_save">Konservi noton</string>
     <string name="profile_guest_end">Threads montras al gasto nur la plej novajn afiŝojn de konto</string>
@@ -220,6 +224,7 @@
     <string name="edited">Redaktita</string>
     <string name="continue_thread">Daŭrigi ĉi tiun fadenon</string>
     <string name="music">Muziko</string>
+    <string name="music_value">Muziko: %1$s</string>
     <string name="replies_limited_followed">Nur kontoj, kiujn la aŭtoro sekvas, povas respondi</string>
     <string name="replies_limited_followers">Nur la abonantoj de la aŭtoro povas respondi</string>
     <string name="replies_limited_mentioned">Nur kontoj menciitaj en la afiŝo povas respondi</string>
@@ -233,6 +238,7 @@
     <string name="translating">Tradukante…</string>
     <string name="translation_failed">Threads ne povis traduki ĉi tiun afiŝon</string>
     <string name="attached_text">Aldonita teksto</string>
+    <string name="attached_text_value">Aldonita teksto: %1$s</string>
     <string name="views">Vidoj</string>
     <string name="ghost_post">Fantoma afiŝo</string>
     <plurals name="ghost_post_hours">
@@ -302,7 +308,10 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Ĉi tiu kanto nun ne ludeblas</string>
     <string name="import_follows">Importi sekvatojn el Threads</string>
-    <string name="imported_follows">Importis %1$d kontojn</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Importis %1$d konton</item>
+        <item quantity="other">Importis %1$d kontojn</item>
+    </plurals>
     <string name="imported_follows_none">Neniuj novaj kontoj por importi</string>
     <string name="max_posts_per_account">Maks. afiŝoj por konto</string>
     <string name="max_posts_per_account_description">Malhelpas, ke unu konto plenigu la ĉefan fluon.</string>
@@ -330,9 +339,13 @@
     <string name="retry_all">Reprovi ĉion</string>
     <string name="search_replies_hint">Serĉi en respondoj</string>
     <string name="copy_handles">Kopii nomojn</string>
-    <string name="handles_copied">Kopiis %1$d nomojn</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Kopiis %1$d nomon</item>
+        <item quantity="other">Kopiis %1$d nomojn</item>
+    </plurals>
     <string name="clear_cache">Malplenigi kaŝmemoron</string>
     <string name="clear_cache_description">Forigas kaŝmemoritajn fluojn de Threads por ke la sekva refreŝigo ŝargu freŝajn afiŝojn. Sekvatoj, ŝatoj, temoj, notoj kaj via seanco restas netuŝitaj.</string>
     <string name="cache_cleared">Kaŝmemoro de Threads malplenigita</string>
     <string name="not_followed_only">Ne sekvataj</string>
+    <string name="replying_to_handle">Respondo al %1$s</string>
 </resources>

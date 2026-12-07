@@ -12,6 +12,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -304,9 +306,9 @@ class DownloadQueue(
             if (!isCurrent()) return
             val now = find(entry.id) ?: entry
             finish(now.copy(status = if (savedUri == null) DownloadStatus.CANCELLED else DownloadStatus.COMPLETED, savedUri = savedUri))
-        } catch (e: CancellationException) {
-            throw e
         } catch (e: Exception) {
+            // The queue's own cancellation goes on; one from inside the transfer (a time-out there) is a failed download.
+            if (e is CancellationException) currentCoroutineContext().ensureActive()
             if (!isCurrent()) return
             val now = find(entry.id) ?: entry
             val refused = !token.cancelled

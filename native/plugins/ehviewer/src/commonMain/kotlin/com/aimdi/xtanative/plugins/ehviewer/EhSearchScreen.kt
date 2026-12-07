@@ -56,6 +56,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
@@ -75,6 +76,7 @@ import com.aimdi.xtanative.ui.plugins.MessageText
 import com.aimdi.xtanative.ui.plugins.NoticeHost
 import com.aimdi.xtanative.ui.plugins.PluginFilterChip
 import com.aimdi.xtanative.ui.plugins.PluginFrame
+import com.aimdi.xtanative.ui.plugins.PluginGridSkeleton
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginSearch
 import com.aimdi.xtanative.ui.plugins.WithSettings
@@ -278,7 +280,7 @@ private fun SearchHistory(app: EhApp, settings: Settings, onRun: (String) -> Uni
         if (queries.isNotEmpty()) {
             item(key = "title") {
                 ListItem(
-                    headlineContent = { Text(pluginString(Strings.tab_history), style = MaterialTheme.typography.titleSmall) },
+                    headlineContent = { Text(pluginString(Strings.tab_history), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() }) },
                     trailingContent = { IconTip(pluginString(Strings.clear_history)) { IconButton(onClick = app::clearSearches) { Icon(DiscoverIcons.DeleteSweep, pluginString(Strings.clear_history)) } } },
                     colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
                 )
@@ -305,7 +307,7 @@ private fun SearchResults(app: EhApp, page: EhSearchPage, feed: EhFeed, padding:
     when {
         error != null && !state.loading -> EhProblem(error, { page.refresh(feed) })
         // A first page not read yet still has its more to come.
-        state.galleries.isEmpty() && (state.loading || state.hasMore) -> LoadingRow()
+        state.galleries.isEmpty() && (state.loading || state.hasMore) -> PluginGridSkeleton(Modifier.padding(padding))
         state.galleries.isEmpty() -> MessageText(pluginString(Strings.empty_search))
         else -> GalleryGrid(
             app,

@@ -39,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.Page
@@ -206,7 +207,7 @@ private fun ActivityRow(app: ThreadsApp, line: ThreadsActivityItem) {
             }
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = if (opens != null) Modifier.clickable { app.host.open(opens) } else Modifier,
+        modifier = if (opens != null) Modifier.clickable(role = Role.Button) { app.host.open(opens) } else Modifier,
     )
     HorizontalDivider()
 }

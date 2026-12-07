@@ -5,10 +5,10 @@
     <string name="account_hint">Ім\'я користувача, без @</string>
     <string name="accounts">Акаунти</string>
     <plurals name="accounts_pending">
-        <item quantity="one">Лишився ще 1 обліковий запис — потягни, щоб оновити</item>
-        <item quantity="few">Лишилося ще %1$d облікові записи — потягни, щоб оновити</item>
-        <item quantity="many">Лишилося ще %1$d облікових записів — потягни, щоб оновити</item>
-        <item quantity="other">Лишилося ще %1$d облікового запису — потягни, щоб оновити</item>
+        <item quantity="one">Лишилося прочитати ще %1$d обліковий запис — потягніть, щоб оновити</item>
+        <item quantity="few">Лишилося прочитати ще %1$d облікові записи — потягніть, щоб оновити</item>
+        <item quantity="many">Лишилося прочитати ще %1$d облікових записів — потягніть, щоб оновити</item>
+        <item quantity="other">Лишилося прочитати ще %1$d облікового запису — потягніть, щоб оновити</item>
     </plurals>
     <string name="add_account">Додати акаунт</string>
     <string name="all">Все</string>
@@ -23,6 +23,7 @@
     <string name="cancel">Скасувати</string>
     <string name="clear">Очистити пошук</string>
     <string name="delete">Видалити</string>
+    <string name="delete_search">Видалити %1$s</string>
     <string name="direct_bearer">Bearer-токен (необов’язково)</string>
     <string name="direct_bearer_hint">IGT:2:… із сесії застосунку Instagram/Threads</string>
     <string name="direct_clear">Очистити сесію</string>
@@ -47,6 +48,7 @@
     <string name="follow">Підписатися</string>
     <string name="followers">Підписники</string>
     <string name="following">Слідкує</string>
+    <string name="following_count">Слідкує (%1$d)</string>
     <string name="from_feed">Люди в цій стрічці</string>
     <string name="guest_card">Публічне читання — без входу</string>
     <string name="guest_card_body">Підпишіться на @ніки, щоб читати публічні дописи. Meta не бачить ваш обліковий запис.</string>
@@ -63,10 +65,9 @@
     <string name="link_copied">Посилання скопійовано</string>
     <string name="links">Посилання</string>
     <string name="media">Медіа</string>
-    <string name="more_info">Детальніше</string>
     <string name="more_options">Інші дії</string>
     <plurals name="more_replies">
-        <item quantity="one">Показати ще 1 відповідь</item>
+        <item quantity="one">Показати ще %1$d відповідь</item>
         <item quantity="few">Показати ще %1$d відповіді</item>
         <item quantity="many">Показати ще %1$d відповідей</item>
         <item quantity="other">Показати ще %1$d відповіді</item>
@@ -84,12 +85,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Дописи</string>
     <string name="profile_private">Цей профіль закритий: публічно лише те, що він каже про себе.</string>
+    <string name="verified_account">Підтверджений акаунт</string>
+    <string name="private_profile">Приватний профіль</string>
     <string name="profile_replies">Відповіді</string>
     <string name="recent">Нещодавні</string>
     <string name="recent_searches">Недавні пошуки</string>
     <string name="replies">Відповіді</string>
     <string name="replies_empty">На публічній сторінці немає відповідей</string>
-    <string name="replying_to">Відповідаючи на</string>
     <string name="reposted">%1$s зробив(ла) репост</string>
     <string name="reset_filters">Скинути фільтри</string>
     <string name="saved">Збережено</string>
@@ -104,7 +106,7 @@
     <string name="share_link">Поділитися посиланням</string>
     <string name="show">Показати</string>
     <plurals name="show_thread">
-        <item quantity="one">Показати ще 1 допис із цієї гілки</item>
+        <item quantity="one">Показати ще %1$d допис із цієї гілки</item>
         <item quantity="few">Показати ще %1$d дописи з цієї гілки</item>
         <item quantity="many">Показати ще %1$d дописів із цієї гілки</item>
         <item quantity="other">Показати ще %1$d допису з цієї гілки</item>
@@ -143,11 +145,13 @@
     <string name="author">Автор</string>
     <string name="search_people">Люди</string>
     <string name="search_topics">Теми</string>
+    <string name="search_topics_count">Теми (%1$d)</string>
     <string name="people_in_results">Люди в цих результатах</string>
     <string name="topics_in_results">Теми в цих результатах</string>
     <string name="topic_posts">Дописи з цією темою</string>
     <string name="profile_note_add">Додати особисту нотатку</string>
     <string name="profile_note_title">Особиста нотатка</string>
+    <string name="profile_note_value">Особиста нотатка: %1$s</string>
     <string name="profile_note_hint">Лише на цьому пристрої — ніколи не синхронізується</string>
     <string name="profile_note_save">Зберегти нотатку</string>
     <string name="profile_guest_end">Threads показує гостю лише найновіші дописи акаунта</string>
@@ -230,6 +234,7 @@
     <string name="edited">Змінено</string>
     <string name="continue_thread">Продовжити цю гілку</string>
     <string name="music">Музика</string>
+    <string name="music_value">Музика: %1$s</string>
     <string name="replies_limited_followed">Відповідати можуть лише ті, на кого підписаний автор</string>
     <string name="replies_limited_followers">Відповідати можуть лише підписники автора</string>
     <string name="replies_limited_mentioned">Відповідати можуть лише згадані в дописі</string>
@@ -243,6 +248,7 @@
     <string name="translating">Перекладаємо…</string>
     <string name="translation_failed">Threads не вдалося перекласти цей допис</string>
     <string name="attached_text">Доданий текст</string>
+    <string name="attached_text_value">Доданий текст: %1$s</string>
     <string name="views">Перегляди</string>
     <string name="ghost_post">Допис-привид</string>
     <plurals name="ghost_post_hours">
@@ -316,7 +322,12 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Цю пісню зараз не можна відтворити</string>
     <string name="import_follows">Імпортувати підписки з Threads</string>
-    <string name="imported_follows">Імпортовано акаунтів: %1$d</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Імпортовано акаунтів: %1$d</item>
+        <item quantity="few">Імпортовано акаунтів: %1$d</item>
+        <item quantity="many">Імпортовано акаунтів: %1$d</item>
+        <item quantity="other">Імпортовано акаунтів: %1$d</item>
+    </plurals>
     <string name="imported_follows_none">Немає нових акаунтів для імпорту</string>
     <string name="max_posts_per_account">Макс. дописів на акаунт</string>
     <string name="max_posts_per_account_description">Не дає одному акаунту заповнити головну стрічку.</string>
@@ -336,7 +347,9 @@
     <string name="article_read_time">%1$d хв читання</string>
     <plurals name="article_posts">
         <item quantity="one">%1$d допис</item>
-        <item quantity="other">%1$d дописів</item>
+        <item quantity="few">%1$d дописи</item>
+        <item quantity="many">%1$d дописів</item>
+        <item quantity="other">%1$d допису</item>
     </plurals>
     <string name="clear_all">Очистити все</string>
     <string name="max_posts_chip">Макс. %1$d / акаунт</string>
@@ -344,9 +357,15 @@
     <string name="retry_all">Повторити всі</string>
     <string name="search_replies_hint">Пошук серед відповідей</string>
     <string name="copy_handles">Копіювати імена</string>
-    <string name="handles_copied">Скопійовано акаунтів: %1$d</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Скопійовано акаунтів: %1$d</item>
+        <item quantity="few">Скопійовано акаунтів: %1$d</item>
+        <item quantity="many">Скопійовано акаунтів: %1$d</item>
+        <item quantity="other">Скопійовано акаунтів: %1$d</item>
+    </plurals>
     <string name="clear_cache">Очистити кеш</string>
     <string name="clear_cache_description">Очищує кешовані стрічки Threads, щоб наступне оновлення завантажило свіжі дописи. Підписки, вподобання, теми, нотатки та сесія залишаться недоторканими.</string>
     <string name="cache_cleared">Кеш Threads очищено</string>
     <string name="not_followed_only">Не відстежувані</string>
+    <string name="replying_to_handle">У відповідь %1$s</string>
 </resources>

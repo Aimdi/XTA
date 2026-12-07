@@ -154,6 +154,15 @@ class KarakeepClientTest {
     }
 
     @Test
+    fun aLimitIsTheServersErrorNotAWrongAddress() {
+        // The app's rest after a 429 answers at once with an empty body and Retry-After, as a proxy's limit page carries no JSON either.
+        val rest = XResponse(429, "", mapOf("Retry-After" to listOf("30"), "X-XTA-Resting" to listOf("1")))
+        val error = failure { KarakeepClient(FakeKarakeep { rest }).saveLink(server(), "https://example.com") }
+        assertEquals(429, (error as NetworkRequestException).code)
+        assertEquals(KarakeepProblem.SERVER, KarakeepProblem.of(error))
+    }
+
+    @Test
     fun aDeadHostIsReportedAsANetworkProblem() {
         val error = failure { KarakeepClient(FakeKarakeep { throw IOException("No route to host") }).saveLink(server(), "https://example.com") }
         assertEquals(KarakeepProblem.NETWORK, KarakeepProblem.of(error))
@@ -175,6 +184,27 @@ class KarakeepClientTest {
         assertEquals("/api/v1/bookmarks", sent.url.encodedPath)
         assertEquals("1", sent.url.queryParameter("limit"))
         assertEquals("Bearer k", sent.headers["Authorization"])
+    }
+
+    @Test
+    fun karakeepsErrorBodyOnASuccessIsAFailureNotASave() {
+        for (code in listOf(200, 201)) {
+            val error = failure { KarakeepClient(FakeKarakeep { json(fixture("error.json"), code) }).saveLink(server(), "https://example.com") }
+            assertEquals(code, (error as NetworkRequestException).code)
+            assertEquals(KarakeepProblem.SERVER, KarakeepProblem.of(error), "HTTP $code")
+        }
+        val plain = failure { KarakeepClient(FakeKarakeep { json("""{"error":"Something went wrong"}""", 200) }).saveLink(server(), "https://example.com") }
+        assertEquals(KarakeepProblem.SERVER, KarakeepProblem.of(plain))
+    }
+
+    @Test
+    fun verifyingWantsKarakeepsListOfBookmarks() = runBlocking {
+        KarakeepClient(FakeKarakeep { json("""{"bookmarks":[],"nextCursor":null}""", 200) }).verify(server())
+        val error = failure { KarakeepClient(FakeKarakeep { json(fixture("error.json"), 200) }).verify(server()) }
+        assertEquals(KarakeepProblem.SERVER, KarakeepProblem.of(error), "Karakeep's own error is its error")
+        val other = failure { KarakeepClient(FakeKarakeep { json("""{"status":"ok","version":"1.0"}""", 200) }).verify(server("other.example.com")) }
+        assertTrue(other is NotKarakeepException, "JSON that is not Karakeep's list is another API")
+        assertEquals(KarakeepProblem.BAD_SERVER, KarakeepProblem.of(other))
     }
 
     @Test

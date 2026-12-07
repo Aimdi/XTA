@@ -60,13 +60,13 @@
     <string name="likes">Lượt thích</string>
     <string name="share_link">Chia sẻ liên kết</string>
     <string name="open_in_browser">Mở trong trình duyệt</string>
-    <string name="alt_text">Image description</string>
+    <string name="alt_text">Mô tả hình ảnh</string>
     <string name="alt_badge">ALT</string>
     <string name="poll_unavailable">Kết quả không có sẵn</string>
     <string name="poll_open">Bình chọn đang mở</string>
     <string name="poll_closed">Bình chọn đã đóng</string>
-    <string name="poll_ends">Ends %1$s</string>
-    <string name="poll_ended">Ended %1$s</string>
+    <string name="poll_ends">Kết thúc lúc %1$s</string>
+    <string name="poll_ended">Đã kết thúc lúc %1$s</string>
     <string name="bot">Bot</string>
     <string name="locked">Đã khóa</string>
     <string name="verified_link">Liên kết đã xác minh</string>

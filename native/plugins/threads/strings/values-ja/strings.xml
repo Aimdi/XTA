@@ -20,6 +20,7 @@
     <string name="cancel">キャンセル</string>
     <string name="clear">検索をクリア</string>
     <string name="delete">削除</string>
+    <string name="delete_search">%1$s を削除</string>
     <string name="direct_bearer">Bearer トークン（任意）</string>
     <string name="direct_bearer_hint">Instagram/Threads アプリのセッション由来の IGT:2:…</string>
     <string name="direct_clear">セッションを消去</string>
@@ -44,6 +45,7 @@
     <string name="follow">フォロー</string>
     <string name="followers">フォロワー</string>
     <string name="following">フォロー</string>
+    <string name="following_count">フォロー（%1$d）</string>
     <string name="from_feed">このフィードの人</string>
     <string name="guest_card">公開の閲覧 — ログイン不要</string>
     <string name="guest_card_body">\@ハンドルをフォローして公開投稿を読みます。Meta にあなたのアカウントは見えません。</string>
@@ -60,7 +62,6 @@
     <string name="link_copied">リンクをコピーしました</string>
     <string name="links">リンク</string>
     <string name="media">メディア</string>
-    <string name="more_info">More info</string>
     <string name="more_options">その他のオプション</string>
     <plurals name="more_replies">
         <item quantity="other">返信をあと %1$d 件表示</item>
@@ -78,12 +79,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">投稿</string>
     <string name="profile_private">このプロフィールは非公開です。公開されているのは自己紹介だけです。</string>
+    <string name="verified_account">認証済みアカウント</string>
+    <string name="private_profile">非公開プロフィール</string>
     <string name="profile_replies">返信</string>
     <string name="recent">最新</string>
     <string name="recent_searches">最近の検索</string>
     <string name="replies">返信</string>
     <string name="replies_empty">公開ページに返信はありません</string>
-    <string name="replying_to">返信：</string>
     <string name="reposted">%1$sさんが再投稿しました</string>
     <string name="reset_filters">フィルターをリセット</string>
     <string name="saved">保存済み</string>
@@ -115,7 +117,7 @@
     <string name="use_session_description">初期値はオフで、それが最も安全です。アカウントが必要なものは、開いたときに自動でアカウントに切り替わります。オンにすると、ホーム、For you、フォロー中のアカウントもあなたとして読み込まれ、リクエストが大幅に増え、Meta がそのアカウントを凍結することがあります。</string>
     <string name="in_home_feed">ホームのタイムラインに表示</string>
     <string name="in_home_feed_description">フォロー中の Threads アカウントの投稿を「フォロー中」と「おすすめ」に混ぜます</string>
-    <string name="for_you">For you</string>
+    <string name="for_you">おすすめ</string>
     <string name="for_you_public">Threadsが全員におすすめする投稿をログインせずに表示しています</string>
     <string name="for_you_sign_in">Threadsは現在、「おすすめ」ページをログイン中のユーザーにのみ表示しています</string>
     <string name="for_you_sign_in_detail">自分のページを読むには設定でセッションを貼り付けるか、アカウントをフォローしてホームを読んでください</string>
@@ -131,11 +133,13 @@
     <string name="author">投稿者</string>
     <string name="search_people">ユーザー</string>
     <string name="search_topics">トピック</string>
+    <string name="search_topics_count">トピック（%1$d）</string>
     <string name="people_in_results">この結果のユーザー</string>
     <string name="topics_in_results">この結果のトピック</string>
     <string name="topic_posts">このトピックの投稿</string>
     <string name="profile_note_add">非公開メモを追加</string>
     <string name="profile_note_title">非公開メモ</string>
+    <string name="profile_note_value">非公開メモ：%1$s</string>
     <string name="profile_note_hint">この端末のみ — 同期しません</string>
     <string name="profile_note_save">メモを保存</string>
     <string name="profile_guest_end">Threads はゲストにアカウントの最新の投稿しか表示しません</string>
@@ -215,6 +219,7 @@
     <string name="edited">編集済み</string>
     <string name="continue_thread">このスレッドの続きを見る</string>
     <string name="music">音楽</string>
+    <string name="music_value">音楽：%1$s</string>
     <string name="replies_limited_followed">投稿者がフォローしているアカウントのみ返信できます</string>
     <string name="replies_limited_followers">投稿者のフォロワーのみ返信できます</string>
     <string name="replies_limited_mentioned">投稿でメンションされたアカウントのみ返信できます</string>
@@ -228,6 +233,7 @@
     <string name="translating">翻訳中…</string>
     <string name="translation_failed">Threadsはこの投稿を翻訳できませんでした</string>
     <string name="attached_text">添付テキスト</string>
+    <string name="attached_text_value">添付テキスト：%1$s</string>
     <string name="views">表示回数</string>
     <string name="ghost_post">ゴースト投稿</string>
     <plurals name="ghost_post_hours">
@@ -295,7 +301,9 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">この曲は現在再生できません</string>
     <string name="import_follows">Threadsからフォロー中をインポート</string>
-    <string name="imported_follows">%1$d件のアカウントをインポートしました</string>
+    <plurals name="imported_follows">
+        <item quantity="other">%1$d件のアカウントをインポートしました</item>
+    </plurals>
     <string name="imported_follows_none">インポートする新しいアカウントはありません</string>
     <string name="max_posts_per_account">アカウントごとの最大投稿数</string>
     <string name="max_posts_per_account_description">1つのアカウントでホームタイムラインが埋まるのを防ぎます。</string>
@@ -314,7 +322,6 @@
     <string name="markdown_copied">Markdownをコピーしました</string>
     <string name="article_read_time">読了目安 %1$d分</string>
     <plurals name="article_posts">
-        <item quantity="one">%1$d件の投稿</item>
         <item quantity="other">%1$d件の投稿</item>
     </plurals>
     <string name="clear_all">すべて消去</string>
@@ -323,9 +330,12 @@
     <string name="retry_all">すべて再試行</string>
     <string name="search_replies_hint">返信を検索</string>
     <string name="copy_handles">ハンドルをコピー</string>
-    <string name="handles_copied">%1$d件のハンドルをコピーしました</string>
+    <plurals name="handles_copied">
+        <item quantity="other">%1$d件のハンドルをコピーしました</item>
+    </plurals>
     <string name="clear_cache">キャッシュをクリア</string>
     <string name="clear_cache_description">キャッシュ済みのThreadsフィードを消去し、次回の更新で最新の投稿を読み込みます。フォロー、いいね、トピック、メモ、セッションは保持されます。</string>
     <string name="cache_cleared">Threadsのキャッシュをクリアしました</string>
     <string name="not_followed_only">未フォロー</string>
+    <string name="replying_to_handle">返信先：%1$s</string>
 </resources>

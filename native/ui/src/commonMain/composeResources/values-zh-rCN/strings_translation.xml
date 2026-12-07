@@ -25,7 +25,9 @@
     <string name="translation_examples_note">你翻译的内容会发送到你选择的服务器。你也可以在自己的电脑或服务器上运行 LibreTranslate。</string>
     <string name="translation_test">测试</string>
     <string name="translation_testing">正在测试…</string>
-    <string name="translation_test_ok">服务器有响应：%1$d 种语言</string>
+    <plurals name="translation_test_ok">
+        <item quantity="other">服务器有响应：%1$d 种语言</item>
+    </plurals>
     <string name="translation_unreachable">服务器没有响应。请检查地址和网络连接。</string>
     <string name="translation_refused">服务器拒绝了请求。可能需要 API 密钥，或者密钥不正确。</string>
     <string name="translation_rate_limited">目前翻译请求过多，请稍后再试。</string>

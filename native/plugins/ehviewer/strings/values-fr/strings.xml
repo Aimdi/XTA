@@ -46,7 +46,7 @@
     <string name="uploader">Mis en ligne par %1$s</string>
     <string name="gallery_never_favorited">Jamais ajoutée aux favoris</string>
     <plurals name="gallery_favorited">
-        <item quantity="one">Ajoutée une fois aux favoris</item>
+        <item quantity="one">Ajoutée %1$d fois aux favoris</item>
         <item quantity="many">Ajoutée %1$d fois aux favoris</item>
         <item quantity="other">Ajoutée %1$d fois aux favoris</item>
     </plurals>
@@ -125,7 +125,11 @@
     <string name="keep_screen_on">Garder l’écran allumé pendant la lecture</string>
     <string name="keep_screen_on_description">Empêche l’écran de s’éteindre dans le lecteur</string>
     <string name="test_connection">Tester la connexion</string>
-    <string name="test_ok">Le site a répondu (%1$d galeries)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Le site a répondu (%1$d galerie)</item>
+        <item quantity="many">Le site a répondu (%1$d de galeries)</item>
+        <item quantity="other">Le site a répondu (%1$d galeries)</item>
+    </plurals>
     <string name="test_failed">Échec du test EH : %1$s</string>
     <string name="settings_title">Réglages EH</string>
     <string name="show_tab">Afficher l’onglet EH</string>

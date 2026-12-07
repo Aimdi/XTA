@@ -117,7 +117,9 @@
     <string name="keep_screen_on">閲覧中は画面をオンのままにする</string>
     <string name="keep_screen_on_description">ビューアで画面が消灯しないようにします</string>
     <string name="test_connection">接続をテスト</string>
-    <string name="test_ok">サイトが応答しました（%1$d件）</string>
+    <plurals name="test_ok">
+        <item quantity="other">サイトが応答しました（%1$d件）</item>
+    </plurals>
     <string name="test_failed">EHのテストに失敗: %1$s</string>
     <string name="settings_title">EHの設定</string>
     <string name="show_tab">EHタブを表示</string>

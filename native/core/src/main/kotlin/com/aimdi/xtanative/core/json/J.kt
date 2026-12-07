@@ -29,7 +29,8 @@ value class J(val raw: JsonElement?) {
     /** A number, or a string holding one (X sends ids and view counts as strings). */
     val long: Long? get() = (raw as? JsonPrimitive)?.let { it.longOrNull ?: it.content.toLongOrNull() }
 
-    val int: Int? get() = long?.toInt()
+    /** A number that fits an `Int`; one past it is null, never wrapped round (4294967298 is not 2). */
+    val int: Int? get() = long?.takeIf { it in Int.MIN_VALUE..Int.MAX_VALUE }?.toInt()
 
     val double: Double? get() = (raw as? JsonPrimitive)?.doubleOrNull
 

@@ -11,7 +11,8 @@
     <string name="add_account">Tambah akun</string>
     <string name="settings">Pengaturan</string>
     <string name="saved">Disimpan</string>
-    <string name="pinned_post">Cuitan yang disematkan</string>
+    <string name="pinned_post">Postingan yang disematkan</string>
+    <string name="pinned_post_problem">Postingan yang disematkan: %1$s</string>
     <string name="handle_hint">Handle atau DID, tanpa @</string>
     <string name="invalid_handle">Itu bukan handle Bluesky</string>
     <string name="cancel">Batal</string>
@@ -81,7 +82,7 @@
     <string name="sort_recent">Terbaru</string>
     <string name="sort_oldest">Terlama</string>
     <string name="sort_most_liked">Paling disukai</string>
-    <string name="profile_posts">Cuitan</string>
+    <string name="profile_posts">Postingan</string>
     <string name="profile_replies">Balasan</string>
     <string name="profile_media">Media</string>
     <string name="profile_likes">Suka</string>
@@ -119,9 +120,14 @@
     <string name="import_starter_intro">Tempel URL starter pack publik. Daftarnya menjadi follow lokal — tidak ada yang ditulis ke Bluesky.</string>
     <string name="invalid_starter">Itu bukan URL starter pack Bluesky</string>
     <string name="import_action">Impor</string>
-    <string name="imported_so_far">%1$s pengguna terimpor sejauh ini</string>
-    <string name="import_finished">Selesai dengan %1$s pengguna</string>
+    <plurals name="imported_so_far">
+        <item quantity="other">%1$d pengguna terimpor sejauh ini</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="other">Selesai dengan %1$d pengguna</item>
+    </plurals>
     <string name="unable_to_import">Tidak bisa mengimpor</string>
+    <string name="unable_to_import_reason">Tidak bisa mengimpor: %1$s</string>
     <string name="settings_intro">Membaca langsung jalan — AppView publik sudah terisi. Ubah hanya jika Anda punya sendiri. Login Bluesky tidak diperlukan.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Contoh https://public.api.bsky.app</string>

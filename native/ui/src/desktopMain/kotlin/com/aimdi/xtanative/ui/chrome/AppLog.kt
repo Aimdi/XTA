@@ -156,7 +156,7 @@ object LogsFolder {
         listOfNotNull(folder.parentFile?.takeIf { it.name == "xta-native" }, folder).forEach {
             Files.setPosixFilePermissions(it.toPath(), PosixFilePermissions.fromString("rwx------"))
         }
-        ChildProcess.builder(opener, folder.path).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start()
+        ChildProcess.start(opener, folder.path)
         true
     }.getOrDefault(false)
 }

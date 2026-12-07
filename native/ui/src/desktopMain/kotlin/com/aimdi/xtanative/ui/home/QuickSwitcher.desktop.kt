@@ -7,6 +7,8 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -116,6 +118,7 @@ import com.aimdi.xtanative.ui.generated.resources.palette_state_off
 import com.aimdi.xtanative.ui.generated.resources.palette_state_on
 import com.aimdi.xtanative.ui.generated.resources.palette_theme_set
 import com.aimdi.xtanative.ui.generated.resources.palette_toggle_state
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_count
 import com.aimdi.xtanative.ui.generated.resources.settings
 import com.aimdi.xtanative.ui.generated.resources.settings_design_high_contrast
 import com.aimdi.xtanative.ui.generated.resources.settings_dim
@@ -160,7 +163,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -267,13 +272,12 @@ internal fun QuickSwitcher(
                         }
                     }
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.6f))
+                    // Wraps rather than cuts: with large text or long words the last keys would be lost to an ellipsis.
                     Text(
                         stringResource(Res.string.palette_footer_hints),
                         Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
                     )
                 }
             }
@@ -281,12 +285,14 @@ internal fun QuickSwitcher(
     }
 }
 
+/** The three modes as chips, the last ones going onto a line of their own where the row cannot hold them whole (long names, large text). */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun ModeChips(selected: QuickMode, onSelect: (QuickMode) -> Unit) {
-    Row(
+    FlowRow(
         Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 2.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+        itemVerticalAlignment = Alignment.CenterVertically,
     ) {
         FilterChip(
             selected = selected == QuickMode.ALL,
@@ -320,7 +326,7 @@ private fun QuickRow(target: QuickTarget, chosen: Boolean, recent: Boolean, rece
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
-            imageVector = if (recent) DiscoverIcons.History else kindIcon(target.kind),
+            imageVector = if (recent) DiscoverIcons.History else rowIcon(target),
             contentDescription = null,
             tint = muted,
             modifier = Modifier.size(18.dp),
@@ -350,6 +356,25 @@ private fun QuickRow(target: QuickTarget, chosen: Boolean, recent: Boolean, rece
             Text(label, style = MaterialTheme.typography.labelMedium, color = muted, maxLines = 1)
         }
     }
+}
+
+/** A row's icon: a screen shows the icon the window's side column gives it, so the screens are told apart; every other row its kind's. */
+private fun rowIcon(target: QuickTarget): ImageVector {
+    val destination = HomeDestination.entries.firstOrNull { "screen:" + it.route == target.id }
+    return when {
+        target.id == "home" -> HomeBarIcons.Home
+        target.id == "screen:signin" -> DiscoverIcons.PersonAdd
+        destination != null -> barIcon(destination) ?: menuIcon(destination, selected = false)
+        else -> kindIcon(target.kind)
+    }
+}
+
+/** The outline a bar page has in the side column ([BarPageIcon]); null for a screen that is no bar page. */
+private fun barIcon(destination: HomeDestination): ImageVector? = when (destination.barPage) {
+    HomeBar.SUBSCRIPTIONS -> HomeBarIcons.Subscriptions
+    HomeBar.TRENDING -> HomeBarIcons.Discover
+    HomeBar.SAVED -> HomeBarIcons.Saved
+    else -> null
 }
 
 private fun kindIcon(kind: QuickKind): ImageVector = when (kind) {
@@ -471,7 +496,7 @@ internal fun rememberQuickTargets(nav: NavHostController): List<QuickTarget> {
             stringResource(Res.string.palette_action_retry_accounts),
             QuickKind.ACTION,
             QuickGo.Action(QuickAction.RETRY_X_ACCOUNTS),
-            subtitle = if (restingCount > 0) stringResource(Res.string.palette_accounts_resting, restingCount) else stringResource(Res.string.palette_accounts_all_healthy),
+            subtitle = if (restingCount > 0) pluralStringResource(Res.plurals.palette_accounts_resting, restingCount, restingCount) else stringResource(Res.string.palette_accounts_all_healthy),
             keywords = "health signed out locked reset",
         ),
         QuickTarget("action:clear-image-cache", stringResource(Res.string.palette_action_clear_image_cache), QuickKind.ACTION, QuickGo.Action(QuickAction.CLEAR_IMAGE_CACHE), keywords = "storage disk pictures"),
@@ -595,7 +620,7 @@ private fun runQuickAction(
                 withContext(Dispatchers.IO) {
                     resting.forEach { graph.accountHealth.write(it.id, XAccountHealth()) }
                 }
-                KeepNotices.say(getString(Res.string.palette_accounts_retried, resting.size))
+                KeepNotices.say(getPluralString(Res.plurals.palette_accounts_retried, resting.size, resting.size))
             }
         }
         QuickAction.CLEAR_IMAGE_CACHE -> scope.launch {
@@ -682,7 +707,7 @@ internal fun syncFailureDetail(failed: SmartSyncResult.Failed): String? {
 private suspend fun syncFailureReason(failed: SmartSyncResult.Failed): String {
     val text = getString(syncFailureResource(failed))
     val detail = syncFailureDetail(failed)
-    return if (detail == null) text else "$text ($detail)"
+    return if (detail == null) text else getString(Res.string.pattern_label_count, text, detail)
 }
 
 private fun setTheme(graph: AppGraph, scope: CoroutineScope, background: ThemeBackground) {

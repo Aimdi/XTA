@@ -197,7 +197,14 @@ class TikTokClient(
             "secUid" to secUid,
             "type" to "1",
         )
-        return json(get(url, referer = "$WEB/"), url, TikTokParser::itemList)
+        return json(get(url, referer = "$WEB/"), url) { answer ->
+            // TikTok's own answer always carries its statusCode, and leaves an empty itemList out; one with
+            // neither (a proxy's or a gateway's {"error": …}, a reshaped API) could not be used.
+            if (answer["statusCode"].raw == null && answer["itemList"].raw !is JsonArray) {
+                throw refusal(UNREADABLE, "TikTok's answer to ${url.encodedPath} is no video list")
+            }
+            TikTokParser.itemList(answer)
+        }
     }
 
     private fun checked(list: TikTokItemList, secUid: String): TikTokItemList = when {

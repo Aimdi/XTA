@@ -4,7 +4,7 @@
     <string name="plugin_description">اقرأ السبريديت دون حساب ودون تسجيل دخول</string>
     <string name="about_community">حول هذا المجتمع</string>
     <string name="add">إضافة سبريديت</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">معرّف العميل</string>
     <string name="client_id_help">اختياري. يعمل المكوّن دون أي معرّف. إن أنشأت \"installed app\" على reddit.com/prefs/apps فسيمنحك المعرّف حدود استخدام أعلى، وهو مطلوب قبل تسجيل الدخول. لا يُرسل شيء إلى أي جهة أخرى.</string>
     <string name="redirect_uri_help">اضبط عنوان إعادة التوجيه للتطبيق على %1$s</string>
     <string name="communities">مجتمعاتك</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">تغطية وسائط NSFW حتى تنقر عليها</string>
     <string name="nsfw_show">إظهار دائمًا</string>
     <string name="nsfw_show_description">عرض وسائط NSFW دون غطاء</string>
-    <string name="online_now">متصلون الآن</string>
+    <string name="online_count">%1$s متصلون الآن</string>
     <string name="saved_empty">لا توجد منشورات Reddit محفوظة بعد</string>
     <string name="search_hint">ابحث في Reddit</string>
     <string name="search_subreddits">سابريديتس</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">متابعة النقاش</string>
     <string name="saved">المحفوظ</string>
     <string name="subscriptions">الإشتراكات</string>
-    <string name="settings">الإعدادات</string>
+    <string name="menu_settings">إعدادات Reddit</string>
     <string name="accounts">الحسابات</string>
     <string name="feed">التلقيم</string>
     <string name="subscribe">الاشتراك</string>

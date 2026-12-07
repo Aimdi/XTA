@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Meeldimised: %1$s</string>
     <string name="reader_link_replies">Vastused: %1$s</string>
     <string name="reader_link_reposts">Jagamised: %1$s</string>
-    <string name="reader_link_share_post">Jaga säutsu linki</string>
+    <string name="reader_link_share_post">Jaga postituse linki</string>
     <string name="reader_link_unable">Linki ei saa avada</string>
     <string name="reader_link_opened_outside">See leht avati brauseris.</string>
     <string name="reader_links_open_in">Ava lingid siin</string>
@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Hangi Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Kasuta Sherpat</string>
     <string name="reader_speech_title">Loe ette</string>
-    <string name="reader_speech_description">Hääl, mootor ja kiirus artiklite kuulamiseks, sh Sherpa TTS seadmes</string>
     <string name="reader_speech_engine">Kõnemootor</string>
     <string name="reader_speech_default">Süsteemi vaikeväärtus</string>
     <string name="reader_speech_sherpa">Sherpa (seadmes)</string>
@@ -89,6 +88,7 @@
     <string name="reader_voice_engine_delete_description">Allalaaditud hääled ei saa ette lugeda enne, kui laadid selle uuesti alla.</string>
     <string name="reader_voice_engine_note">Häälemootor laaditakse alla koos sinu esimese häälega, XTA väljalasetest GitHubis.</string>
     <string name="reader_media">Meedia</string>
+    <string name="reader_media_numbered">Meedia %1$d/%2$d</string>
     <string name="reader_media_unknown">Teadmata</string>
     <string name="reader_media_previous">Eelmine leht</string>
     <string name="reader_media_next">Järgmine leht</string>

@@ -29,6 +29,8 @@
     <string name="stat_videos">Vídeos</string>
     <string name="stat_likes">Gostos</string>
     <string name="profile_private">Os vídeos públicos desta conta não estão disponíveis sem iniciar sessão no TikTok.</string>
+    <string name="verified_account">Conta verificada</string>
+    <string name="private_profile">Perfil privado</string>
     <string name="empty_posts">Não há vídeos públicos neste perfil</string>
     <string name="open_on_site">Abrir no TikTok</string>
     <string name="error_network">Não foi possível contactar o TikTok</string>
@@ -56,4 +58,5 @@
     <string name="show_tab_description">Adiciona o TikTok à navegação inferior quando o extra está ativo</string>
     <string name="more_options">Mais opções</string>
     <string name="following_failed">Contas não carregadas: %1$d</string>
+    <string name="play_video">Reproduzir o vídeo</string>
 </resources>

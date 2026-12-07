@@ -202,4 +202,16 @@ class PluginHttpGuardTest {
 
     private fun rest(code: Int, vararg headers: Pair<String, String>): Long? =
         PluginHttpGuard.restOf(XResponse(code, "", headers.associate { it.first to listOf(it.second) }), now)
+
+    @Test
+    fun hostsAskedOverALongSessionAreForgottenOnceIdleButARestStands() {
+        val guard = guard { host -> if (host == "busy.example") XResponse(429, "", mapOf("Retry-After" to listOf("600"))) else XResponse(200, "") }
+        val http = guard.of("rss")
+        assertEquals(429, http.read("https://busy.example/feed").code)
+        repeat(PluginHttpGuard.MAX_HOSTS * 4) { http.read("https://site$it.example/feed") }
+        assertTrue(guard.hostsKept <= PluginHttpGuard.MAX_HOSTS + 1, "kept ${guard.hostsKept}")
+        val before = sent.size
+        assertEquals("1", http.read("https://busy.example/again").header(PluginHttpGuard.GUARD_HEADER))
+        assertEquals(before, sent.size)
+    }
 }

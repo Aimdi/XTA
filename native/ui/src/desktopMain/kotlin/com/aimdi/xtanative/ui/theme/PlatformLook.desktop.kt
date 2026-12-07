@@ -3,7 +3,10 @@ package com.aimdi.xtanative.ui.theme
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.LocalContextMenuRepresentation
 import androidx.compose.foundation.LocalIndication
+import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.text.LocalTextContextMenu
 import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -16,6 +19,9 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.ui.common.RowIndication
 import com.aimdi.xtanative.ui.common.SelectingTextMenu
 import com.aimdi.xtanative.ui.post.AppContextMenu
@@ -91,6 +97,18 @@ internal actual fun systemPrefersDark(): Boolean {
     LaunchedEffect(scheme) { scheme.start() }
     val portal = scheme.dark.collectAsState().value
     return portal ?: isSystemInDarkTheme()
+}
+
+/**
+ * What a window shows while the app starts, before the screens and the reader's settings are there: the background
+ * [XtaTheme] gives until the settings are read (the defaults: System, in the desktop's dark or light), so on the
+ * default look the screens come in on the colour the window already has. No words: nothing to translate or read out.
+ */
+@Composable
+fun StartingBackground() {
+    val dark = systemPrefersDark()
+    val background = remember(dark) { Color(XLook.tokens(Settings(), dark).background) }
+    Box(Modifier.fillMaxSize().background(background))
 }
 
 /** Whether the desktop's own settings turn animations off, as its settings portal says, followed as it changes. */

@@ -11,7 +11,8 @@
     <string name="add_account">Přidat účet</string>
     <string name="settings">Nastavení</string>
     <string name="saved">Uloženo</string>
-    <string name="pinned_post">Připnutý tweet</string>
+    <string name="pinned_post">Připnutý příspěvek</string>
+    <string name="pinned_post_problem">Připnutý příspěvek: %1$s</string>
     <string name="handle_hint">Handle nebo DID, bez @</string>
     <string name="invalid_handle">To není handle Bluesky</string>
     <string name="cancel">Zrušit</string>
@@ -81,7 +82,7 @@
     <string name="sort_recent">Nejnovější</string>
     <string name="sort_oldest">Nejstarší</string>
     <string name="sort_most_liked">Nejvíc lajků</string>
-    <string name="profile_posts">Tweety</string>
+    <string name="profile_posts">Příspěvky</string>
     <string name="profile_replies">Odpovědi</string>
     <string name="profile_media">Média</string>
     <string name="profile_likes">To se mi líbí</string>
@@ -119,9 +120,20 @@
     <string name="import_starter_intro">Vložte adresu veřejného startovacího balíčku. Jeho seznam se zkopíruje do místních sledování — na Bluesky se nic nezapisuje.</string>
     <string name="invalid_starter">To není adresa startovacího balíčku Bluesky</string>
     <string name="import_action">Importovat</string>
-    <string name="imported_so_far">Zatím importováno %1$s uživatelů</string>
-    <string name="import_finished">Dokončeno s %1$s uživateli</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">Zatím importován %1$d uživatel</item>
+        <item quantity="few">Zatím importováni %1$d uživatelé</item>
+        <item quantity="many">Zatím importováno %1$d uživatelů</item>
+        <item quantity="other">Zatím importováno %1$d uživatelů</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Dokončeno s %1$d uživatelem</item>
+        <item quantity="few">Dokončeno s %1$d uživateli</item>
+        <item quantity="many">Dokončeno s %1$d uživateli</item>
+        <item quantity="other">Dokončeno s %1$d uživateli</item>
+    </plurals>
     <string name="unable_to_import">Import se nezdařil</string>
+    <string name="unable_to_import_reason">Import se nezdařil: %1$s</string>
     <string name="settings_intro">Čtení funguje bez nastavení — veřejný AppView je už vyplněný. Měňte ho jen při vlastním. Bluesky účet není potřeba.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Například https://public.api.bsky.app</string>

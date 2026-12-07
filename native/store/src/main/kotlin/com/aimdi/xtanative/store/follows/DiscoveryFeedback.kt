@@ -24,16 +24,24 @@ data class Judgement(val action: Int, val terms: List<String>) {
 /**
  * What the reader said of a group's suggestions (XTA's `discovery:<group>`
  * store), by the account's key, one file per group under `discovery/`:
- * kept until they reset it.
+ * kept until they reset it. A file that cannot be read gives no feedback;
+ * one that cannot be understood (damaged, or a newer build's) is copied
+ * aside to `<group>.json.unreadable-<millis>` before anything replaces it.
+ * On this device alone: XTA's backup never carried it, and neither does this one.
  */
 class DiscoveryFeedbackStore(private val dir: StoreDir) {
     suspend fun of(groupId: String): Map<String, Judgement> {
         val text = runCatching { dir.file(fileName(groupId)).read() }.getOrNull() ?: return emptyMap()
-        return decode(J.parse(text))
+        return decode(J.parse(text)).orEmpty()
     }
 
+    /** Replaces [groupId]'s feedback with [feedback]; nothing is written over a file that cannot be read, or copied aside. */
     suspend fun set(groupId: String, feedback: Map<String, Judgement>) {
-        runCatching { dir.file(fileName(groupId)).write(encode(feedback).toString()) }
+        val file = dir.file(fileName(groupId))
+        runCatching {
+            file.read()?.let { text -> if (decode(J.parse(text)) == null) file.keepUnreadable() }
+            file.write(encode(feedback).toString())
+        }
     }
 
     private companion object {
@@ -56,8 +64,9 @@ class DiscoveryFeedbackStore(private val dir: StoreDir) {
             )
         }
 
-        fun decode(root: J): Map<String, Judgement> {
-            if (root["v"].int != VERSION) return emptyMap()
+        /** The feedback in [root]; null when it is not this file as this build writes it. */
+        fun decode(root: J): Map<String, Judgement>? {
+            if (root["v"].int != VERSION) return null
             val accounts = root["accounts"]
             return accounts.keys.mapNotNull { key ->
                 val entry = accounts[key]

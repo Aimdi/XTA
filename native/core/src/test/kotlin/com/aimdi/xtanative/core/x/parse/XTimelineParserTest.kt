@@ -249,4 +249,13 @@ class XTimelineParserTest {
         val page = XParser.entries(mangled)
         assertEquals(XParser.entries(entries).threads.map(XThread::id), page.threads.map(XThread::id))
     }
+
+    @Test
+    fun aPostUnderTweetResultIsReadOutsideAModuleAsInsideOne() {
+        val recorded = fixture("user_tweets_add_entries.json")
+        val renamed = J.parse(recorded.raw.toString().replace("\"tweet_results\"", "\"tweetResult\""))
+        val ids = XParser.entries(recorded["entries"].list).threads.map(XThread::id)
+        assertTrue(ids.isNotEmpty())
+        assertEquals(ids, XParser.entries(renamed["entries"].list).threads.map(XThread::id))
+    }
 }

@@ -14,7 +14,6 @@
 
     <string name="pinned">Fijado</string>
     <string name="reposted_by">%1$s republicó</string>
-    <string name="replying_to">Respondiendo a</string>
     <string name="stat_reposts">Republicaciones</string>
     <string name="stat_quotes">Citas</string>
     <string name="stat_likes">Me gusta</string>
@@ -57,4 +56,10 @@
     <string name="problem_x_suspended">Cuenta suspendida</string>
     <string name="problem_x_forbidden">X dice que el acceso a esto está prohibido</string>
     <string name="problem_x_guest">X ha invalidado nuestro token de acceso. ¡Por favor, intenta reabrir XTA!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
+    <string name="pattern_sentences">%1$s %2$s</string>
 </resources>

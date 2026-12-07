@@ -1,11 +1,9 @@
 package com.aimdi.xtanative.ui.pluginstore
 
-import com.aimdi.xtanative.ui.common.destructiveTextColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -14,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -30,7 +29,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -62,6 +60,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalDensity
@@ -87,14 +86,18 @@ import com.aimdi.xtanative.pluginhost.PluginState
 import com.aimdi.xtanative.pluginhost.PluginStatus
 import com.aimdi.xtanative.pluginhost.PluginStoreState
 import com.aimdi.xtanative.store.settings.Settings
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.RowSkeleton
 import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.currentLocale
-import com.aimdi.xtanative.ui.common.dialogDefault
+import com.aimdi.xtanative.ui.common.labelAtStart
+import com.aimdi.xtanative.ui.common.menuToggle
 import com.aimdi.xtanative.ui.feed.ProvenanceColors
+import com.aimdi.xtanative.ui.feed.brandMarkColor
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.cancel
 import com.aimdi.xtanative.ui.generated.resources.home_alt_microblogging
@@ -132,12 +135,10 @@ import com.aimdi.xtanative.ui.generated.resources.plugin_open
 import com.aimdi.xtanative.ui.generated.resources.plugin_pin
 import com.aimdi.xtanative.ui.generated.resources.plugin_storage_empty
 import com.aimdi.xtanative.ui.generated.resources.plugin_storage_used
-import com.aimdi.xtanative.ui.generated.resources.plugin_storage_used_one
 import com.aimdi.xtanative.ui.generated.resources.plugin_store
 import com.aimdi.xtanative.ui.generated.resources.plugin_store_empty
 import com.aimdi.xtanative.ui.generated.resources.plugin_store_no_results
 import com.aimdi.xtanative.ui.generated.resources.plugin_store_search
-import com.aimdi.xtanative.ui.generated.resources.saved_clear_search
 import com.aimdi.xtanative.ui.generated.resources.plugin_store_show_private
 import com.aimdi.xtanative.ui.generated.resources.plugin_uninstall
 import com.aimdi.xtanative.ui.generated.resources.plugin_uninstall_confirm
@@ -146,16 +147,17 @@ import com.aimdi.xtanative.ui.generated.resources.plugin_update
 import com.aimdi.xtanative.ui.generated.resources.plugin_update_to
 import com.aimdi.xtanative.ui.generated.resources.plugin_version
 import com.aimdi.xtanative.ui.generated.resources.retry
+import com.aimdi.xtanative.ui.generated.resources.saved_clear_search
 import com.aimdi.xtanative.ui.generated.resources.settings
 import com.aimdi.xtanative.ui.generated.resources.settings_show_as_tab
 import com.aimdi.xtanative.ui.home.FindsWithKeys
-import com.aimdi.xtanative.ui.post.KeyedMenuRows
 import com.aimdi.xtanative.ui.home.MicroblogGroupingRow
 import com.aimdi.xtanative.ui.home.isFrameRoot
 import com.aimdi.xtanative.ui.home.rememberLeaveField
 import com.aimdi.xtanative.ui.plugins.MessageText
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.currentLanguage
+import com.aimdi.xtanative.ui.post.KeyedMenuRows
 import com.aimdi.xtanative.ui.saved.KeepNotice
 import com.aimdi.xtanative.ui.saved.KeepNotices
 import com.aimdi.xtanative.ui.settings.SETTINGS_MAX_WIDTH
@@ -169,6 +171,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -454,7 +457,7 @@ private fun InstalledBox(shown: InstalledPlugin, plugins: AppPlugins, locale: Lo
     val info = listOfNotNull(installedStatus(state.status, null, use, locale).takeIf { it.isNotEmpty() }, use?.let { footprint(it, locale) })
     Row(
         modifier
-            .height(52.dp)
+            .heightIn(min = 52.dp)
             .clip(RoundedCornerShape(16.dp))
             .clickable(enabled = onClick != null) { onClick?.invoke() }
             .padding(start = 12.dp),
@@ -462,7 +465,7 @@ private fun InstalledBox(shown: InstalledPlugin, plugins: AppPlugins, locale: Lo
     ) {
         StoreMark(shown.running, name)
         Spacer(Modifier.width(10.dp))
-        TipText(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        TipText(name, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).labelAtStart())
         val home = plugin?.homeTab != null
         InstalledMenu(
             pinned = shown.marks.pinned.takeIf { home },
@@ -649,12 +652,11 @@ private fun Footprint(use: PluginUse, locale: Locale) {
     Text(footprint(use, locale), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
 }
 
-/** [Footprint]'s words; one item is said in the singular ("1 item"), not "1 items". */
+/** [Footprint]'s words: how many items, in the form the reader's language gives that count, and their size. */
 @Composable
 private fun footprint(use: PluginUse, locale: Locale): String = when {
     use.items == 0 && use.dataBytes == 0L -> stringResource(Res.string.plugin_storage_empty)
-    use.items == 1 -> stringResource(Res.string.plugin_storage_used_one, use.items, size(use.dataBytes, locale))
-    else -> stringResource(Res.string.plugin_storage_used, use.items, size(use.dataBytes, locale))
+    else -> pluralStringResource(Res.plurals.plugin_storage_used, use.items, use.items, size(use.dataBytes, locale))
 }
 
 /** The download's progress under its row. */
@@ -682,15 +684,16 @@ internal fun PluginMark(running: RunningPlugin?, name: String, size: Dp, shape: 
     val scheme = MaterialTheme.colorScheme
     val dark = scheme.background.luminance() < 0.5f
     val brand = (running?.plugin?.brandColor?.toArgb() ?: known?.color?.toInt())?.let { Color(ProvenanceColors.brandOn(it, dark)) }
+    val tile = brand?.copy(alpha = if (dark) 0.22f else 0.14f)?.compositeOver(scheme.background)
     Box(
         Modifier
             .size(size)
             .clip(shape)
-            .background(brand?.copy(alpha = if (dark) 0.22f else 0.14f) ?: scheme.surfaceVariant),
+            .background(tile ?: scheme.surfaceVariant),
         contentAlignment = Alignment.Center,
     ) {
         if (icon != null && brand != null) {
-            Icon(icon, contentDescription = null, tint = if (brand == scheme.onSurface) scheme.primary else brand, modifier = Modifier.size(size * 0.6f))
+            Icon(icon, contentDescription = null, tint = if (brand == scheme.onSurface) scheme.primary else brandMarkColor(brand, tile ?: scheme.background), modifier = Modifier.size(size * 0.6f))
         } else {
             Text(name.take(1).uppercase(), style = if (size < 40.dp) MaterialTheme.typography.labelLarge else MaterialTheme.typography.titleMedium, color = scheme.onSurfaceVariant)
         }
@@ -748,6 +751,7 @@ private fun InstalledMenu(
                         onTab(!tab)
                     },
                     trailingIcon = { Checkbox(checked = tab, onCheckedChange = null) },
+                    modifier = Modifier.menuToggle(tab),
                 )
             }
             if (pinned != null) {
@@ -758,6 +762,7 @@ private fun InstalledMenu(
                         onPin(!pinned)
                     },
                     trailingIcon = { Checkbox(checked = pinned, onCheckedChange = null) },
+                    modifier = Modifier.menuToggle(pinned),
                 )
             }
             DropdownMenuItem(
@@ -784,6 +789,7 @@ private fun ShowPrivateMenu(showPrivate: Boolean, onChange: (Boolean) -> Unit) {
                     onChange(!showPrivate)
                 },
                 trailingIcon = { Checkbox(checked = showPrivate, onCheckedChange = null) },
+                modifier = Modifier.menuToggle(showPrivate),
             )
         } }
     }
@@ -805,14 +811,13 @@ private fun PrivateHidden(nothingInstalled: Boolean, onShow: () -> Unit) {
 /** XTA's confirm: what goes with the plugin, and that it can come back. */
 @Composable
 private fun UninstallDialog(name: String, onConfirm: () -> Unit, onDismiss: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(stringResource(Res.string.plugin_uninstall_confirm, name)) },
-        text = { Text(stringResource(Res.string.plugin_uninstall_confirm_detail)) },
-        confirmButton = {
-            TextButton(onClick = onConfirm, colors = destructiveTextColors()) { Text(stringResource(Res.string.plugin_uninstall)) }
-        },
-        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.cancel)) } },
+    ConfirmDialog(
+        stringResource(Res.string.plugin_uninstall_confirm, name),
+        stringResource(Res.string.plugin_uninstall_confirm_detail),
+        stringResource(Res.string.plugin_uninstall),
+        destructive = true,
+        onDismiss = onDismiss,
+        onConfirm = onConfirm,
     )
 }
 

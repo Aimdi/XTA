@@ -42,7 +42,7 @@
     <string name="open_in_browser">Otevřít v prohlížeči</string>
     <string name="plugin_description">Watchlist, živé trhy a příspěvky s cashtagy — bez účtu</string>
     <string name="plugin_name">Akcie</string>
-    <string name="posts">Tweety</string>
+    <string name="posts">Příspěvky</string>
     <string name="posts_empty">Vašemu hledání neodpovídají žádné příspěvky</string>
     <string name="posts_followed">Účty, které sledujete</string>
     <string name="posts_others">Všichni ostatní</string>
@@ -59,7 +59,6 @@
     <string name="retry">Zkusit znovu</string>
     <string name="search">Hledat ticker nebo společnost</string>
     <string name="section_indices">Indexy</string>
-    <string name="settings_title">Nastavení akcií</string>
     <plurals name="signal_group">
         <item quantity="one">Možná signální skupina: pozvánka do Telegramu a %1$d cashtag</item>
         <item quantity="few">Možná signální skupina: pozvánka do Telegramu a %1$d cashtagy</item>
@@ -96,4 +95,8 @@
     <string name="all_tickers">Vše</string>
     <string name="live_tickers">Živě · tickery: %1$d</string>
     <string name="prices_under_posts">Zobrazovat ceny pod příspěvky</string>
+    <string name="removed_from_watchlist">Odebráno z watchlistu</string>
+    <string name="undo">Zpět</string>
+    <string name="move_up">Posunout nahoru</string>
+    <string name="move_down">Posunout dolů</string>
 </resources>

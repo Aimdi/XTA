@@ -10,6 +10,7 @@ import com.aimdi.xtanative.store.StoreDir
 import com.aimdi.xtanative.store.settings.SettingsStore
 import com.aimdi.xtanative.store.settings.SpeechPrefs
 import java.nio.file.Files
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -22,16 +23,30 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 
+/**
+ * The app's reading runs on [Dispatchers.Default], as it does in the app, so
+ * the test waits for what it checks to have happened (a state, a notice, a
+ * chunk the engine was handed) rather than for time to pass or a state that
+ * may still be the previous reading's.
+ */
 class AppSpeechTest {
-    private class Engine(var ready: Boolean = true) : SpeechEngine {
-        val spoken = ArrayList<String>()
-        val choices = ArrayList<TtsChoice>()
+    /** Plays an engine, from any thread: records what it is handed, and holds an utterance while [hold] is set. */
+    private class Engine(@Volatile var ready: Boolean = true) : SpeechEngine {
+        private val said = MutableStateFlow<List<String>>(emptyList())
+        val spoken: StateFlow<List<String>> = said
+        val choices = CopyOnWriteArrayList<TtsChoice>()
+
+        @Volatile
         var hold: CompletableDeferred<Unit>? = null
+
+        @Volatile
         private var current: CompletableDeferred<UtteranceOutcome>? = null
         override val maxChunkChars = 3500
 
@@ -40,26 +55,28 @@ class AppSpeechTest {
             return ready
         }
 
+        /** A held [chunk] shows in [spoken] only once [stop] can cut it short. */
         override suspend fun say(chunk: String): UtteranceOutcome {
-            spoken += chunk
-            val held = hold ?: return UtteranceOutcome.COMPLETED
+            val held = hold ?: return UtteranceOutcome.COMPLETED.also { said.update { it + chunk } }
             val utterance = CompletableDeferred<UtteranceOutcome>().also { current = it }
             held.invokeOnCompletion { utterance.complete(UtteranceOutcome.COMPLETED) }
+            said.update { it + chunk }
             return utterance.await()
         }
 
         override suspend fun stop() {
             current?.complete(UtteranceOutcome.CANCELLED)
         }
+
+        /** Waits until [chunk] is being said. */
+        suspend fun saying(chunk: String) {
+            spoken.first { chunk in it }
+        }
     }
 
     private fun settings() = SettingsStore(StoreDir(Files.createTempDirectory("speech-test").toFile()))
 
     private fun timed(block: suspend CoroutineScope.() -> Unit): Unit = runBlocking { withTimeout(30_000) { block() } }
-
-    private suspend fun until(condition: () -> Boolean) {
-        while (!condition()) delay(5)
-    }
 
     @Test
     fun readsWithTheVoiceSettingsAndShowsTheTitleWhileReading(): Unit = timed {
@@ -71,13 +88,15 @@ class AppSpeechTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val speech = AppSpeech(SpeechReader(listOf(engine)), store, scope, hasEngine = true)
         speech.speak("Maya", "Hallo, wie geht es dir heute?")
-        until { speech.playback.value.speaking }
+        engine.saying("Hallo, wie geht es dir heute?")
+        assertTrue(speech.playback.value.speaking)
         assertTrue(speech.isReading("Maya"))
         assertFalse(speech.isReading("Someone else"))
         assertEquals(TtsChoice(voiceName = "de-de-x-nfh", voiceLocale = "de-DE", rate = 0.7), engine.choices.first())
         speech.toggle("Maya", "ignored")
-        until { !speech.playback.value.speaking }
+        speech.playback.first { !it.speaking }
         assertNull(speech.notice.value)
+        assertEquals(listOf("Hallo, wie geht es dir heute?"), engine.spoken.value)
         scope.cancel()
     }
 
@@ -87,13 +106,17 @@ class AppSpeechTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val speech = AppSpeech(SpeechReader(listOf(engine)), settings(), scope, hasEngine = true)
         speech.speak("Maya", "The first post.")
-        until { speech.playback.value.speaking }
+        engine.saying("The first post.")
         assertTrue(speech.isReading("Maya", "The first post."))
         assertFalse(speech.isReading("Maya", "The second post."))
         speech.toggleExactly("Maya", "The second post.")
-        until { speech.isReading("Maya", "The second post.") }
+        // Not the first reading's state, which still names Maya until the second takes its place.
+        engine.saying("The second post.")
+        assertTrue(speech.isReading("Maya", "The second post."))
+        assertFalse(speech.isReading("Maya", "The first post."))
         speech.toggleExactly("Maya", "The second post.")
-        until { !speech.playback.value.speaking }
+        speech.playback.first { !it.speaking }
+        assertEquals(listOf("The first post.", "The second post."), engine.spoken.value)
         scope.cancel()
     }
 
@@ -104,14 +127,13 @@ class AppSpeechTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val speech = AppSpeech(SpeechReader(listOf(engine)), store, scope, hasEngine = true)
         speech.speak("Article", "Some words to read.")
-        until { speech.notice.value != null }
-        assertEquals(SpeechNotice.Failed(TtsFailureAction.USE_SHERPA), speech.notice.value)
+        assertEquals(SpeechNotice.Failed(TtsFailureAction.USE_SHERPA), speech.notice.first { it != null })
         engine.ready = true
         speech.useSherpa()
-        until { engine.spoken.isNotEmpty() }
+        engine.saying("Some words to read.")
         assertEquals(Tts.SHERPA_ENGINE, store.get(SpeechPrefs.engine))
         assertEquals(Tts.SHERPA_ENGINE, engine.choices.last().engine)
-        assertEquals(listOf("Some words to read."), engine.spoken)
+        assertEquals(listOf("Some words to read."), engine.spoken.value)
         scope.cancel()
     }
 
@@ -122,8 +144,7 @@ class AppSpeechTest {
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         val speech = AppSpeech(SpeechReader(listOf(Engine(ready = false))), store, scope, hasEngine = true)
         speech.speak("Article", "Words.")
-        until { speech.notice.value != null }
-        assertEquals(SpeechNotice.Failed(TtsFailureAction.INSTALL_SHERPA), speech.notice.value)
+        assertEquals(SpeechNotice.Failed(TtsFailureAction.INSTALL_SHERPA), speech.notice.first { it != null })
         speech.dismiss(SpeechNotice.NothingToRead)
         assertEquals(SpeechNotice.Failed(TtsFailureAction.INSTALL_SHERPA), speech.notice.value)
         speech.dismiss(speech.notice.value)
@@ -137,8 +158,7 @@ class AppSpeechTest {
         val speech = AppSpeech(SpeechReader(listOf(Engine(ready = false))), settings(), scope, hasEngine = true, voicesOnly = true)
         val asked = async(start = CoroutineStart.UNDISPATCHED) { speech.voiceSettingsAsked.first() }
         speech.speak("Article", "Some words to read.")
-        until { speech.notice.value != null }
-        assertEquals(SpeechNotice.NeedsVoice, speech.notice.value)
+        assertEquals(SpeechNotice.NeedsVoice, speech.notice.first { it != null })
         speech.openVoiceSettings(speech.notice.value)
         asked.await()
         assertNull(speech.notice.value)
@@ -155,7 +175,7 @@ class AppSpeechTest {
         val speech = AppSpeech(SpeechReader(listOf(engine)), settings(), scope, hasEngine = true)
         speech.speak("Post", "   ")
         assertEquals(SpeechNotice.NothingToRead, speech.notice.value)
-        assertTrue(engine.spoken.isEmpty())
+        assertTrue(engine.spoken.value.isEmpty())
         scope.cancel()
     }
 }

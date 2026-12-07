@@ -25,7 +25,12 @@
     <string name="translation_examples_note">To, co překládáte, se odešle na vybraný server. LibreTranslate si můžete spustit i na vlastním počítači nebo serveru.</string>
     <string name="translation_test">Vyzkoušet</string>
     <string name="translation_testing">Zkouší se…</string>
-    <string name="translation_test_ok">Server odpovídá: jazyků %1$d</string>
+    <plurals name="translation_test_ok">
+        <item quantity="one">Server odpovídá: jazyků %1$d</item>
+        <item quantity="few">Server odpovídá: jazyků %1$d</item>
+        <item quantity="many">Server odpovídá: jazyků %1$d</item>
+        <item quantity="other">Server odpovídá: jazyků %1$d</item>
+    </plurals>
     <string name="translation_unreachable">Server neodpověděl. Zkontrolujte adresu a připojení.</string>
     <string name="translation_refused">Server odmítl. Možná potřebuje klíč API, nebo je klíč chybný.</string>
     <string name="translation_rate_limited">Příliš mnoho překladů najednou. Zkuste to později.</string>

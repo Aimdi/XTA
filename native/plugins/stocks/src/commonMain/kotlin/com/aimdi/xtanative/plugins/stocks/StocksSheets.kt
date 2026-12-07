@@ -29,6 +29,7 @@ import androidx.compose.material3.ListItem
 import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -190,42 +191,43 @@ private fun TokenHit(market: CryptoMarket, onTap: () -> Unit) {
 /**
  * The watchlist to tidy (the manage sheet of stocks_screen.dart): each entry
  * by its label, a token over its network and cut contract, a long press
- * copying that contract whole; the bin takes it off the watchlist, a tap
- * opens its page. [say] tells the reader what a long press did.
+ * copying that contract whole; the bin takes it off the watchlist through
+ * [onRemove], whose Undo [undo] shows over the sheet's foot, a tap opens its
+ * page. [say] tells the reader what a long press did.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable
-internal fun StocksManageSheet(app: StocksApp, onDismiss: () -> Unit, onRemoved: (String) -> Unit, say: (String) -> Unit) {
+internal fun StocksManageSheet(app: StocksApp, undo: SnackbarHostState, onDismiss: () -> Unit, onRemove: (String) -> Unit, say: (String) -> Unit) {
     val entries by app.watchlist.state.collectAsState()
     val copy = rememberCopyContract(say)
     val shown = entries ?: return
     PluginSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDismiss) {
         val closeSheet = rememberSheetClose()
-        LazyColumn(Modifier.fillMaxWidth().navigationBarsPadding()) {
-            item {
-                ListItem(headlineContent = { Text(pluginString(Strings.manage_watchlist)) }, supportingContent = { Text(pluginString(if (PluginPlatform.isDesktop) Strings.feed_hint_desktop else Strings.feed_hint)) }, colors = ListItemDefaults.colors(containerColor = Color.Transparent))
-            }
-            items(shown.ids, key = { it }) { symbol ->
-                val asset = shown.assets[symbol]
-                val copyAddress = asset?.let { { copy(it.address) } }
-                ListItem(
-                    headlineContent = { Text(shown.label(symbol)) },
-                    supportingContent = if (asset == null) null else ({ Text(asset.subtitle) }),
-                    trailingContent = {
-                        IconTip(pluginString(Strings.unsubscribe)) { IconButton(onClick = {
-                            app.launch { app.watchlist.remove(symbol) }
-                            onRemoved(symbol)
-                        }) { Icon(Icons.Outlined.Delete, pluginString(Strings.unsubscribe)) } }
-                    },
-                    modifier = Modifier.then(copyAddress?.let { Modifier.onContextClick(it) } ?: Modifier).combinedClickable(
-                        onClick = {
-                            closeSheet { app.open(symbol) }
+        Box {
+            LazyColumn(Modifier.fillMaxWidth().navigationBarsPadding()) {
+                item {
+                    ListItem(headlineContent = { Text(pluginString(Strings.manage_watchlist)) }, supportingContent = { Text(pluginString(if (PluginPlatform.isDesktop) Strings.feed_hint_desktop else Strings.feed_hint)) }, colors = ListItemDefaults.colors(containerColor = Color.Transparent))
+                }
+                items(shown.ids, key = { it }) { symbol ->
+                    val asset = shown.assets[symbol]
+                    val copyAddress = asset?.let { { copy(it.address) } }
+                    ListItem(
+                        headlineContent = { Text(shown.label(symbol)) },
+                        supportingContent = if (asset == null) null else ({ Text(asset.subtitle) }),
+                        trailingContent = {
+                            IconTip(pluginString(Strings.unsubscribe)) { IconButton(onClick = { onRemove(symbol) }) { Icon(Icons.Outlined.Delete, pluginString(Strings.unsubscribe)) } }
                         },
-                        onLongClick = copyAddress,
-                    ),
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                )
+                        modifier = Modifier.then(copyAddress?.let { Modifier.onContextClick(it) } ?: Modifier).combinedClickable(
+                            onClick = {
+                                closeSheet { app.open(symbol) }
+                            },
+                            onLongClick = copyAddress,
+                        ),
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    )
+                }
             }
+            UndoHost(undo)
         }
     }
 }

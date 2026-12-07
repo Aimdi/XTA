@@ -28,7 +28,9 @@ object XCommunityParser {
             topic = result["primary_community_topic"]["topic_name"].string,
             createdAt = result["created_at"].long?.let(Instant::ofEpochMilli),
             rules = result["rules"].list.mapNotNull { it["name"].string },
-            memberAvatarUrls = result["members_facepile_results"].list.mapNotNull { it["result"]["avatar"]["image_url"].string },
+            memberAvatarUrls = result["members_facepile_results"].list.mapNotNull { face ->
+                face["result"]["avatar"]["image_url"].string ?: face["result"]["legacy"]["profile_image_url_https"].string
+            },
         )
     }
 
@@ -39,13 +41,16 @@ object XCommunityParser {
     fun posts(body: J): XTimelinePage =
         XParser.conversations(XParser.timelineOf(body["data"]["communityResults"]["result"]["ranked_community_timeline"]["timeline"]["instructions"]))
 
-    /** One page of `membersSliceTimeline_Query`. A member without a handle could not be opened, so it is left out. */
+    /**
+     * One page of `membersSliceTimeline_Query`. A member without a handle
+     * (in `core`, or in `legacy` on an older result) could not be opened, so
+     * it is left out.
+     */
     fun members(body: J): XUserPage {
         val slice = body["data"]["communityResults"]["result"]["members_slice"]
         val users = slice["items_results"].list
-            .map { it["result"] }
-            .filter { it["rest_id"].exists && it["core"]["screen_name"].exists }
-            .mapNotNull(XParser::user)
+            .mapNotNull { XParser.user(it["result"]) }
+            .filter { it.screenName.isNotEmpty() }
         return XUserPage(users, slice["slice_info"]["next_cursor"].string)
     }
 

@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Aggiungi timeline</string>
     <string name="home_unread">Non letto</string>
     <string name="home_refresh">Aggiorna</string>
-    <string name="home_open_group">Apri il gruppo</string>
     <string name="home_more_options">Altre opzioni</string>
         <string name="home_pin_to_bar_hint">Gli elementi fissati compaiono accanto alle sezioni quando la barra ha spazio. Tutto resta anche in questo menu.</string>
     <string name="home_keep_controls_visible">Mantieni visibili i controlli</string>
@@ -49,7 +48,7 @@
 
     <string name="home_feed_accounts">Account della home</string>
     <string name="home_filter_accounts">Account</string>
-    <string name="home_filter_accounts_explained">Disattiva gli account di riserva tenuti solo per i limiti di frequenza. Per te unisce le timeline degli account lasciati attivi; Seguiti usa ancora i tuoi abbonamenti locali ma salta gli account disattivati in fase di recupero. Commenti e profili possono ancora usare qualsiasi account se serve.</string>
+    <string name="home_filter_accounts_explained">Disattiva gli account che non vuoi vedere in Per te o Seguiti. Gli account disattivati restano nascosti dai tuoi feed, ma continuano a contribuire con tutte le loro richieste e l’intera quota dei limiti di frequenza.</string>
     <string name="home_filter_groups_explained">Disattiva un gruppo per nasconderne i membri da Seguiti. La scheda del gruppo resta. I loro post vengono tolti anche da Per te.</string>
     <string name="home_filter_only_hint">Tieni premuto un elemento per lasciare attivo solo quello.</string>
     <string name="home_filter_only_hint_desktop">Fai clic destro su un elemento per lasciare attivo solo quello.</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Applica</string>
 
     <string name="home_for_you_empty">Impossibile caricare i post del feed</string>
-    <string name="home_for_you_no_account">Importa il backup di XTA con i suoi account per caricare Per te.</string>
-    <string name="home_import">Importa un backup di XTA</string>
 
     <string name="home_home">Home</string>
     <string name="home_networks">Reti</string>
@@ -71,8 +68,9 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Raggruppa i servizi di microblogging</string>
     <string name="home_alt_microblogging_group_detail">Mostra Mastodon, Bluesky e Threads in una sola sezione della Home. Disattiva per separarli. I dati e le impostazioni restano invariati.</string>
-    <string name="home_posts">Tweet</string>
+    <string name="home_posts">Post</string>
     <string name="home_media">Contenuti</string>
+    <string name="home_wall_at_start">Apri Contenuti all'avvio di XTA</string>
     <string name="home_missing_page">Pagina mancante</string>
     <string name="home_two_pages_required">È necessario avere almeno due pagine nella home.</string>
     <string name="home_choose_pages">Scegli le pagine</string>
@@ -83,13 +81,15 @@
     <string name="home_switcher_recent">Usati di recente</string>
     <string name="home_manage_plugins">Gestisci plugin</string>
     <string name="home_xta_settings">Impostazioni di XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Ordina e filtra</string>
     <string name="home_sort_filter_on">Ordina e filtra, modificato</string>
     <string name="home_sort_reset">Ripristina</string>
-    <string name="home_plugin_settings">Impostazioni di %1$s</string>
     <string name="home_switch_account">Cambia account</string>
-    <string name="home_unread_count">Da leggere: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Da leggere: %1$d</item>
+        <item quantity="many">Da leggere: %1$d</item>
+        <item quantity="other">Da leggere: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Segna tutto come letto</string>
     <string name="home_deck_width_same">Come le altre colonne</string>
     <string name="home_deck_show_unread">Mostra il numero di non letti</string>
@@ -108,6 +108,10 @@
     <string name="home_deck_scroll_top_all">Torna in cima in tutte le colonne</string>
     <string name="home_deck_auto_refresh">Aggiornamento automatico</string>
     <string name="home_deck_auto_refresh_off">Disattivo</string>
-    <string name="home_deck_auto_refresh_minutes">Ogni %1$d min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Ogni %1$d min</item>
+        <item quantity="many">Ogni %1$d min</item>
+        <item quantity="other">Ogni %1$d min</item>
+    </plurals>
     <string name="home_deck_clear_all">Svuota tutte le colonne</string>
 </resources>

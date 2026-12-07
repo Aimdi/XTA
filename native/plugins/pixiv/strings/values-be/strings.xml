@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Старонка ўваходу Pixiv адкрыецца ў браўзеры. Пасля ўваходу браўзер спытае, ці адкрыць XTA: дазвольце, і вы ўвойдзеце тут.</string>
     <string name="sign_in_expired">Тэрмін гэтага ўваходу скончыўся. Адкрыйце старонку ўваходу Pixiv яшчэ раз.</string>
     <string name="sign_in_failed">Не ўдалося ўвайсці ў Pixiv</string>
+    <string name="sign_in_failed_reason">Не ўдалося ўвайсці ў Pixiv: %1$s</string>
     <string name="sign_in_no_code">Тут няма кода ўваходу</string>
     <string name="sign_in_open_browser">Адкрыць старонку ўваходу Pixiv</string>
     <string name="sign_in_paste_hint">Устаўце адрас pixiv://… або код</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">Пракручвайце ўбок да наступнай працы ў спісе. У працах з некалькімі старонкамі працягвайце пракручваць за першую або апошнюю старонку.</string>
     <string name="reader_right_to_left_description_desktop">Старонкі мангі гартаюцца па-японску: наступная старонка з’яўляецца злева, і ← вядзе далей</string>
     <string name="save_to_folder">Захаваць у тэчку…</string>
+    <string name="move_up">Перамясціць вышэй</string>
+    <string name="move_down">Перамясціць ніжэй</string>
 </resources>

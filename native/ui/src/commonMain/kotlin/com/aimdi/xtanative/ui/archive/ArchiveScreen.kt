@@ -35,6 +35,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -48,9 +51,11 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.saved.ArchiveNotesStore
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.EmptyState
 import com.aimdi.xtanative.ui.common.FindBlock
 import com.aimdi.xtanative.ui.common.FlatFilterChip
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.ReadingPage
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
@@ -63,6 +68,7 @@ import com.aimdi.xtanative.ui.generated.resources.archive_highlight
 import com.aimdi.xtanative.ui.generated.resources.archive_tags
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.cancel
+import com.aimdi.xtanative.ui.generated.resources.offline_unavailable
 import com.aimdi.xtanative.ui.generated.resources.saved_delete
 import com.aimdi.xtanative.ui.generated.resources.saved_ok
 import com.aimdi.xtanative.ui.home.FindInPage
@@ -103,53 +109,57 @@ fun ArchiveScreen(id: String, onBack: () -> Unit) {
             )
         },
     ) { padding ->
-        ReadingPage(padding, PaddingValues(16.dp)) {
-            Text(stringResource(Res.string.archive_tags), style = MaterialTheme.typography.titleMedium)
-            FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                state.tags.forEach { tag ->
-                    FlatFilterChip(selected = tag in state.annotation.tags, onClick = { vm.toggleTag(tag) }, label = { Text(tag) })
+        when (state.shows) {
+            ArchiveShows.LOADING -> LoadingRow(Modifier.padding(top = padding.calculateTopPadding()))
+            ArchiveShows.MISSING -> EmptyState(SavedIcons.OfflinePinOutline, stringResource(Res.string.offline_unavailable), Modifier.padding(padding))
+            ArchiveShows.DOCUMENT -> ReadingPage(padding, PaddingValues(16.dp)) {
+                Text(stringResource(Res.string.archive_tags), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
+                FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                    state.tags.forEach { tag ->
+                        FlatFilterChip(selected = tag in state.annotation.tags, onClick = { vm.toggleTag(tag) }, label = { Text(tag) })
+                    }
                 }
-            }
-            if (state.ai != null) {
-                TextButton(onClick = { confirming = true }, enabled = !state.extracting) {
-                    if (state.extracting) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
-                    else Icon(SavedIcons.Scan, contentDescription = null, modifier = Modifier.size(18.dp))
-                    Spacer(Modifier.width(8.dp))
-                    Text(stringResource(Res.string.archive_extract))
+                if (state.ai != null) {
+                    TextButton(onClick = { confirming = true }, enabled = !state.extracting) {
+                        if (state.extracting) CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        else Icon(SavedIcons.Scan, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(Res.string.archive_extract))
+                    }
                 }
-            }
-            state.annotation.highlights.forEach { (quote, note) ->
-                ListItem(
-                    headlineContent = { Text(quote) },
-                    supportingContent = { Text(note) },
-                    trailingContent = {
-                        IconTip(stringResource(Res.string.saved_delete)) { IconButton(onClick = {
-                            vm.removeHighlight(quote)
-                            SavedUndo.offer(quote to note) { (taken, words) ->
-                                vm.highlight(taken, words)
-                                true
-                            }
-                        }) { Icon(Icons.Filled.Close, stringResource(Res.string.saved_delete)) } }
-                    },
-                    colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                    modifier = Modifier.fillMaxWidth().clickable { highlighting = quote },
-                )
-                HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-            }
-            Spacer(Modifier.size(12.dp))
-            // Read-only, so its text can be selected but not changed: the selection's menu copies it, or highlights it with a note.
-            HighlightMenu(stringResource(Res.string.archive_highlight), passage?.let { { highlighting = it } }) {
-                val found = foundIn(TEXT_KEY, remember(state.text) { AnnotatedString(state.text) })
-                BasicTextField(
-                    value = selection,
-                    onValueChange = { selection = it.copy(text = state.text, selection = clamp(it.selection, state.text.length)) },
-                    readOnly = true,
-                    textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = MaterialTheme.typography.bodyLarge.fontSize, lineHeight = MaterialTheme.typography.bodyLarge.lineHeight),
-                    // The find bar's matches marked on the text, every character where it was.
-                    visualTransformation = { TransformedText(found.text, OffsetMapping.Identity) },
-                    onTextLayout = found.laidOut,
-                    modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp).then(found.modifier),
-                )
+                state.annotation.highlights.forEach { (quote, note) ->
+                    ListItem(
+                        headlineContent = { Text(quote) },
+                        supportingContent = { Text(note) },
+                        trailingContent = {
+                            IconTip(stringResource(Res.string.saved_delete)) { IconButton(onClick = {
+                                vm.removeHighlight(quote)
+                                SavedUndo.offer(quote to note) { (taken, words) ->
+                                    vm.highlight(taken, words)
+                                    true
+                                }
+                            }) { Icon(Icons.Filled.Close, stringResource(Res.string.saved_delete)) } }
+                        },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { highlighting = quote },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
+                }
+                Spacer(Modifier.size(12.dp))
+                // Read-only, so its text can be selected but not changed: the selection's menu copies it, or highlights it with a note.
+                HighlightMenu(stringResource(Res.string.archive_highlight), passage?.let { { highlighting = it } }) {
+                    val found = foundIn(TEXT_KEY, remember(state.text) { AnnotatedString(state.text) })
+                    BasicTextField(
+                        value = selection,
+                        onValueChange = { selection = it.copy(text = state.text, selection = clamp(it.selection, state.text.length)) },
+                        readOnly = true,
+                        textStyle = TextStyle(color = MaterialTheme.colorScheme.onSurface, fontSize = MaterialTheme.typography.bodyLarge.fontSize, lineHeight = MaterialTheme.typography.bodyLarge.lineHeight),
+                        // The find bar's matches marked on the text, every character where it was.
+                        visualTransformation = { TransformedText(found.text, OffsetMapping.Identity) },
+                        onTextLayout = found.laidOut,
+                        modifier = Modifier.fillMaxWidth().padding(bottom = 24.dp).then(found.modifier),
+                    )
+                }
             }
         }
     }

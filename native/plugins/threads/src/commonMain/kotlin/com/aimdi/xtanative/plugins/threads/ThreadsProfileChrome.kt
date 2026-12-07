@@ -23,7 +23,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
@@ -62,10 +61,10 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -147,8 +146,8 @@ internal fun ThreadsProfileCard(app: ThreadsApp, profile: ThreadsProfile, onFilt
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false),
                 )
-                if (profile.isVerified) Icon(XIcons.Verified, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.padding(start = 6.dp).size(20.dp))
-                if (profile.isPrivate) Icon(Icons.Filled.Lock, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 6.dp).size(18.dp))
+                if (profile.isVerified) Icon(XIcons.Verified, contentDescription = pluginString(Strings.verified_account), tint = Color.Unspecified, modifier = Modifier.padding(start = 6.dp).size(20.dp))
+                if (profile.isPrivate) Icon(Icons.Filled.Lock, contentDescription = pluginString(Strings.private_profile), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 6.dp).size(18.dp))
             }
             ProfileHandleLine(app, profile.username)
             profile.biography.trim().takeIf { it.isNotEmpty() || profile.facts.bioFragments.any { run -> run.isSticker } }?.let { bio ->
@@ -267,7 +266,7 @@ internal fun ProfileHandleLine(app: ThreadsApp, handle: String) {
     val style = MaterialTheme.typography.bodyLarge.copy(fontSize = 15.sp)
     val empty = note.isNullOrEmpty()
     val color = if (empty) muted else MaterialTheme.colorScheme.primary
-    val label = if (empty) pluginString(Strings.profile_note_add) else pluginString(Strings.profile_note_title) + ": " + note
+    val label = if (empty) pluginString(Strings.profile_note_add) else pluginString(Strings.profile_note_value, note.orEmpty())
     Row(Modifier.padding(top = 2.dp), verticalAlignment = Alignment.CenterVertically) {
         Text(
             "@$handle",
@@ -337,7 +336,7 @@ internal fun ProfileSearchField(query: String, onChange: (String) -> Unit) {
             singleLine = true,
             textStyle = style,
             cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+            keyboardOptions = ThreadsFilterKeys.options,
             keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() }),
             modifier = Modifier.fillMaxWidth().focusRequester(focus).semantics { contentDescription = hint },
         )
@@ -463,7 +462,7 @@ internal fun ProfileFiltersSheet(
     PluginSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDismiss) {
         val closeSheet = rememberSheetClose()
         Column(Modifier.navigationBarsPadding().padding(bottom = 16.dp)) {
-            Text(pluginString(Strings.filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
+            Text(pluginString(Strings.filters), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp).semantics { heading() })
             ProfileJoined(app, profile.username)
             FlowRow(Modifier.padding(horizontal = 24.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 options.forEach { option ->

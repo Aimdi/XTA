@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Dadać stužku</string>
     <string name="home_unread">Niepračytanaje</string>
     <string name="home_refresh">Abnavić</string>
-    <string name="home_open_group">Adkryć hrupu</string>
     <string name="home_more_options">Inšyja parametry</string>
         <string name="home_pin_to_bar_hint">Zamacavanyja punkty zjaŭlajucca pobač z razdzielami, kali na paneli chapaje miesca. Usie jany zastajucca i ŭ hetym mieniu.</string>
     <string name="home_keep_controls_visible">Zaŭsiody pakazvać elementy kiravannia</string>
@@ -51,7 +50,7 @@
 
     <string name="home_feed_accounts">Akaŭnty hałoŭnaj stužki</string>
     <string name="home_filter_accounts">Akaunty</string>
-    <string name="home_filter_accounts_explained">Adkliučajcie zapasnyja akaŭnty, jakija trymajecie tolki dziela limitaŭ. «Dla vas» abjadnoŭvaje stužki ŭklučanych akaŭntaŭ; «Čytaju» dalej vykarystoŭvaje lakalnyja padpiski, ale pry zahruzcy prapuskaje adklučanyja. Kamentary i profili pry patrebie mohuć vykarystać luby akaŭnt.</string>
+    <string name="home_filter_accounts_explained">Adkliučajcie akaŭnty, jakich nie chočacie bačyć u «Dla vas» ci «Čytaju». Adklučanyja akaŭnty zastajucca schavanymi ŭ stužkach, ale pa-raniejšamu całkam vykarystoŭvajucca dla zapytaŭ i dadajuć svaje limity.</string>
     <string name="home_filter_groups_explained">Vyklučycie hrupu, kab schavać jaje ŭdzielnikaŭ z «Čytaju». Układka hrupy zastajecca. Ich dopisy taksama znikajuć z «Dla vas».</string>
     <string name="home_filter_only_hint">Doŭha nacisnicie na punkt, kab pakinuć uklučanym tolki jaho.</string>
     <string name="home_filter_only_hint_desktop">Nacisnicie na punkt pravaj knopkaj myšy, kab pakinuć uklučanym tolki jaho.</string>
@@ -63,8 +62,6 @@
     <string name="home_filter_apply">Užyć</string>
 
     <string name="home_for_you_empty">Nie atrymlivajecca zahruzić dopisy stužki</string>
-    <string name="home_for_you_no_account">Kab zahruzić «Dla vas», impartujcie rezervovuju kopiju XTA z jaje akaŭntami.</string>
-    <string name="home_import">Impartavać rezervovuju kopiju XTA</string>
 
     <string name="home_home">Hałoŭnaja</string>
     <string name="home_networks">Sietki</string>
@@ -73,8 +70,9 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Abjadnać servisy mikrabłohaŭ</string>
     <string name="home_alt_microblogging_group_detail">Pakazvać Mastodon, Bluesky i Threads u adnym razdziele hałoŭnaha ekrana. Vyklučycie, kab pakazvać ich asobna. Danyja i nalady zastanucca biez zmien.</string>
-    <string name="home_posts">Tvity</string>
+    <string name="home_posts">Dopisy</string>
     <string name="home_media">Medyja</string>
+    <string name="home_wall_at_start">Adkryvać Medyja pry zapusku XTA</string>
     <string name="home_missing_page">Staronka adsutničaje</string>
     <string name="home_two_pages_required">Patrabujecca nie mienš za dzvie hałoŭnych staronki</string>
     <string name="home_choose_pages">Vybierycie staronki</string>
@@ -85,13 +83,16 @@
     <string name="home_switcher_recent">Niadaŭnija</string>
     <string name="home_manage_plugins">Kiravać plahinami</string>
     <string name="home_xta_settings">Nalady XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sartavannie i filtry</string>
     <string name="home_sort_filter_on">Sartavannie i filtry, zmieniena</string>
     <string name="home_sort_reset">Skinuć</string>
-    <string name="home_plugin_settings">Nalady %1$s</string>
     <string name="home_switch_account">Zmianić ulikovy zapis</string>
-    <string name="home_unread_count">Niepračytanyja: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Niepračytanyja: %1$d</item>
+        <item quantity="few">Niepračytanyja: %1$d</item>
+        <item quantity="many">Niepračytanyja: %1$d</item>
+        <item quantity="other">Niepračytanyja: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Paznačyć usio jak pračytanaje</string>
     <string name="home_deck_width_same">Jak u inšych kałonak</string>
     <string name="home_deck_show_unread">Pakazvać kolkasć niepračytanaha</string>
@@ -110,6 +111,11 @@
     <string name="home_deck_scroll_top_all">Prakrucić usie ŭvierch</string>
     <string name="home_deck_auto_refresh">Aŭtaabnaŭleńnie</string>
     <string name="home_deck_auto_refresh_off">Vykł.</string>
-    <string name="home_deck_auto_refresh_minutes">Kožnyja %1$d chv</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Kožnuju %1$d chv</item>
+        <item quantity="few">Kožnyja %1$d chv</item>
+        <item quantity="many">Kožnyja %1$d chv</item>
+        <item quantity="other">Kožnyja %1$d chv</item>
+    </plurals>
     <string name="home_deck_clear_all">Ačyścić usie słupki</string>
 </resources>

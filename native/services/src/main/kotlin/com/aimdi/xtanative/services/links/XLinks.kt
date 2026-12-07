@@ -51,7 +51,8 @@ object XLinks {
     /** Share ids X appends to copied links; stripped on X hosts only, where they cannot change the page. */
     private val xTrackingParams = setOf("s", "t", "ref_src", "ref_url")
 
-    private fun xLink(url: String?): WebLink? = url?.let(WebLink::parse)?.takeIf { it.host in HOSTS }
+    /** [url] when it is a web link on one of X's [HOSTS]; a `javascript:` or `file:` link naming x.com is none. */
+    private fun xLink(url: String?): WebLink? = url?.let(WebLink::parse)?.takeIf { it.isWeb && it.host in HOSTS }
 
     /**
      * The search an `x.com/search?q=…` link asks for (its words; "" for the
@@ -146,11 +147,15 @@ object XLinks {
     /** The screen name an X profile link points at, without resolving anything; null for posts, lists, other hosts. */
     fun profileScreenName(url: String?): String? = xLink(url)?.segments?.let(::profile)?.screenName
 
-    /** An X list id from what the reader typed: a bare number or a list URL. */
+    /**
+     * An X list id from what the reader typed: a bare number or a list URL.
+     * A link of another scheme than the web's (`javascript:`, `file:`)
+     * names no list, whatever its path says.
+     */
     fun listId(input: String): String? {
         val text = input.trim()
         if (digits.matches(text)) return text
-        return WebLink.parse(text)?.segments?.let(::list)?.id
+        return WebLink.parse(text)?.takeIf { it.scheme.isEmpty() || it.isWeb }?.segments?.let(::list)?.id
     }
 
     /**
@@ -176,10 +181,12 @@ object XLinks {
     /**
      * What [url] points at on X, as `parseUri` reads it without resolving
      * t.co: a list, community, broadcast or Space, Grok share, profile or
-     * post, in that order.
+     * post, in that order. A link of a scheme other than http(s)
+     * (`javascript:`, `file:`, `intent:`) points at nothing on X, whatever
+     * its host and path say.
      */
     fun parse(url: String): XLink {
-        val link = WebLink.parse(url.trim()) ?: return XLink.Unknown
+        val link = WebLink.parse(url.trim())?.takeIf { it.scheme.isEmpty() || it.isWeb } ?: return XLink.Unknown
         val segments = link.segments
         return list(segments)
             ?: community(segments)
@@ -266,9 +273,10 @@ object XLinks {
     private fun liveLink(url: String?): LiveLink? {
         var text = url?.trim()?.ifEmpty { null } ?: return null
         if (text.contains('…') || text.lowercase().contains("%e2%80%a6") || text.contains("...")) return null
-        text = text.replace(Regex("[.,);]+$"), "")
+        // Trimmed character by character: a regular expression anchored at the end tried a long run of them once from each.
+        text = text.trimEnd { it in ".,);" }
         if (!text.contains("://")) text = "https://$text"
-        val link = WebLink.parse(text) ?: return null
+        val link = WebLink.parse(text)?.takeIf { it.isWeb } ?: return null
         val parts = link.segments
         if (link.host in pscpHosts) {
             return if (parts.size >= 2 && parts[0] == "w") LiveLink(parts[1], "pscp", pscp = true) else null

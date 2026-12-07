@@ -1,0 +1,25 @@
+{
+  "explains": [],
+  "count": 2,
+  "quotes": [],
+  "news": [
+    {
+      "uuid": "4b1e5c3a-6f0e-3d0b-9a5e-2f6a7d1c9e01",
+      "title": "Nvidia's next chip ships early",
+      "publisher": "Reuters",
+      "link": "https://finance.yahoo.com/news/nvidia-next-chip-ships-early-120000123.html",
+      "providerPublishTime": 1764685800,
+      "type": "STORY",
+      "relatedTickers": ["NVDA"]
+    },
+    {
+      "uuid": "9d2c7e44-1a3b-3f6e-8c0d-5b4a3e2f1d02",
+      "title": "  Chipmakers rally  ",
+      "type": "STORY"
+    }
+  ],
+  "nav": [],
+  "lists": [],
+  "researchReports": [],
+  "totalTime": 21
+}

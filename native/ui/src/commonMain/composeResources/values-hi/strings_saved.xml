@@ -33,12 +33,12 @@
     <string name="saved_are_you_sure">क्या आप सुनिश्चित हैं?</string>
     <string name="saved_delete_selected_title">चुनी गई पोस्ट हटाएँ?</string>
     <plurals name="saved_delete_selected">
-        <item quantity="one">इससे इस डिवाइस से 1 सहेजी गई पोस्ट हट जाएगी।</item>
+        <item quantity="one">इससे इस डिवाइस से %1$d सहेजी गई पोस्ट हट जाएगी।</item>
         <item quantity="other">इससे इस डिवाइस से %1$d सहेजी गई पोस्ट हट जाएँगी।</item>
     </plurals>
     <string name="saved_none_selected">कोई पोस्ट नहीं चुनी गई</string>
     <plurals name="saved_selected">
-        <item quantity="one">1 पोस्ट चुनी गई</item>
+        <item quantity="one">%1$d पोस्ट चुनी गई</item>
         <item quantity="other">%1$d पोस्ट चुनी गईं</item>
     </plurals>
     <string name="saved_clear_selection">चयन हटाएँ</string>
@@ -116,9 +116,6 @@
     <string name="saved_save_here">इस डिवाइस पर सहेजें</string>
     <string name="saved_save_to_folder">फ़ोल्डर में सहेजें…</string>
     <string name="saved_unsave">इस डिवाइस से हटाएँ</string>
-    <string name="saved_bookmarks">बुकमार्क</string>
-    <string name="saved_sensitive_profile">इस प्रोफ़ाइल में संभावित रूप से संवेदनशील छवियाँ, भाषा या अन्य सामग्री हो सकती है। क्या आप फिर भी इसे देखना चाहते हैं?</string>
-    <string name="saved_download">डाउनलोड</string>
     <string name="saved_no_media_file">डाउनलोड नहीं किया जा सकता। यह मीडिया केवल स्ट्रीम के रूप में उपलब्ध हो सकता है, जिसे XTA अभी तक डाउनलोड नहीं कर सकता।</string>
     <string name="saved_open_in_browser">ब्राउज़र में खोलें</string>
     <string name="saved_ok">ठीक है</string>

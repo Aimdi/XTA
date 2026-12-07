@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Adicionar timeline</string>
     <string name="home_unread">Não lido</string>
     <string name="home_refresh">Atualizar</string>
-    <string name="home_open_group">Abrir grupo</string>
     <string name="home_more_options">Mais opções</string>
         <string name="home_pin_to_bar_hint">Os itens fixados aparecem ao lado das seções sempre que a barra tem espaço. Tudo continua também neste menu.</string>
     <string name="home_keep_controls_visible">Manter os controles visíveis</string>
@@ -49,7 +48,7 @@
 
     <string name="home_feed_accounts">Contas do início</string>
     <string name="home_filter_accounts">Contas</string>
-    <string name="home_filter_accounts_explained">Desative contas extras que você só mantém por limites de taxa. Para você mescla as timelines das contas ligadas; Seguindo ainda usa suas assinaturas locais, mas pula contas desligadas ao buscar. Comentários e perfis ainda podem usar qualquer conta se precisar.</string>
+    <string name="home_filter_accounts_explained">Desative as contas que você não quer ver em Para você ou Seguindo. As contas desativadas ficam ocultas nos seus feeds, mas continuam contribuindo com todas as suas requisições e toda a sua cota de limite de taxa.</string>
     <string name="home_filter_groups_explained">Desative um grupo para ocultar os membros em Seguindo. A aba do grupo permanece. As publicações deles também saem de Para você.</string>
     <string name="home_filter_only_hint">Toque e segure um item para deixar só ele ativado.</string>
     <string name="home_filter_only_hint_desktop">Clique com o botão direito em um item para deixar só ele ativado.</string>
@@ -60,9 +59,7 @@
     <string name="home_filter_reset">Redefinir filtros</string>
     <string name="home_filter_apply">Aplicar</string>
 
-    <string name="home_for_you_empty">Não foi possível carregar os posts do feed</string>
-    <string name="home_for_you_no_account">Importe o backup do XTA com as contas dele para carregar Para você.</string>
-    <string name="home_import">Importar um backup do XTA</string>
+    <string name="home_for_you_empty">Não foi possível carregar as publicações do feed</string>
 
     <string name="home_home">Início</string>
     <string name="home_networks">Redes</string>
@@ -71,8 +68,9 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Agrupar serviços de microblog</string>
     <string name="home_alt_microblogging_group_detail">Mostrar Mastodon, Bluesky e Threads em uma única seção na tela inicial. Desative para separá-los. Seus dados e configurações são mantidos.</string>
-    <string name="home_posts">Tweets</string>
+    <string name="home_posts">Publicações</string>
     <string name="home_media">Mídia</string>
+    <string name="home_wall_at_start">Abrir Mídia ao iniciar o XTA</string>
     <string name="home_missing_page">Página ausente</string>
     <string name="home_two_pages_required">Você precisa ter pelo menos 2 páginas iniciais.</string>
     <string name="home_choose_pages">Escolha as páginas</string>
@@ -83,17 +81,19 @@
     <string name="home_switcher_recent">Usados recentemente</string>
     <string name="home_manage_plugins">Gerenciar plugins</string>
     <string name="home_xta_settings">Configurações do XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Ordenar e filtrar</string>
     <string name="home_sort_filter_on">Ordenar e filtrar, alterado</string>
     <string name="home_sort_reset">Redefinir</string>
-    <string name="home_plugin_settings">Configurações de %1$s</string>
     <string name="home_switch_account">Trocar de conta</string>
-    <string name="home_unread_count">Não lidas: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Não lidas: %1$d</item>
+        <item quantity="many">Não lidas: %1$d</item>
+        <item quantity="other">Não lidas: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Marcar tudo como lido</string>
     <string name="home_deck_width_same">Igual às outras colunas</string>
     <string name="home_deck_show_unread">Mostrar número de não lidos</string>
-    <string name="home_deck_profile">Posts de uma conta</string>
+    <string name="home_deck_profile">Publicações de uma conta</string>
     <string name="home_deck_add_to">Adicionar ao Deck</string>
     <string name="home_deck_show_in">Mostrar no Deck</string>
     <string name="home_deck_added">Adicionado ao Deck</string>
@@ -108,6 +108,10 @@
     <string name="home_deck_scroll_top_all">Rolar todas para o topo</string>
     <string name="home_deck_auto_refresh">Atualização automática</string>
     <string name="home_deck_auto_refresh_off">Desativada</string>
-    <string name="home_deck_auto_refresh_minutes">A cada %1$d min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">A cada %1$d min</item>
+        <item quantity="many">A cada %1$d min</item>
+        <item quantity="other">A cada %1$d min</item>
+    </plurals>
     <string name="home_deck_clear_all">Limpar todas as colunas</string>
 </resources>

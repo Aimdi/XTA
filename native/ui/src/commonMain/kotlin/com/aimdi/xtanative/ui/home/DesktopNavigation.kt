@@ -612,6 +612,16 @@ class DesktopActions(
     /** The chosen column while the page still shows it; one removed since (its menu's Remove) counts as none, so the keys never go dead. */
     internal fun chosen(): Any? = chosenColumn?.takeIf { it in columnOrder() }
 
+    /**
+     * The column the reading keys go to now ([ReadColumn]): the chosen one,
+     * else the one just opened ([readOpened]) even before its list is shown,
+     * else that of the place or list the pointer was last over; null where
+     * they go to no column. The Deck's detail turns its post with ← and →
+     * only while it is the one read.
+     */
+    internal fun readColumn(): Any? =
+        chosen() ?: opened?.takeIf { it in columnOrder() } ?: ownKeysPlace()?.column ?: readList()?.let { listColumns[it] }
+
     /** A chosen column no longer on the page is forgotten, so one coming back (added again, turned back to) is not chosen by itself. */
     internal fun forgetGoneColumn() {
         if (chosenColumn != null && chosen() == null) chosenColumn = null

@@ -6,21 +6,33 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 /** Android allows 255 bytes for a name; this leaves room for the extension and the " (1)" it adds when the name is taken. */
 const val MAX_DOWNLOAD_STEM_BYTES = 180
 
-private val unsafeNameCharacters = Regex("[\\x00-\\x1f<>:\"|?*]")
+/** The most a whole name, or one folder of a path, takes in UTF-8: Linux and Android refuse one past 255 bytes. */
+private const val MAX_NAME_BYTES = 240
+
+/**
+ * What no name keeps, past what file systems refuse: half of a character
+ * whose other half is missing, which no file system can be handed, and the
+ * marks that turn text right to left or back, which would show a name's end
+ * (its extension) other than it is.
+ */
+private const val UNNAMEABLE = "\\x{D800}-\\x{DFFF}\\u202A-\\u202E\\u2066-\\u2069"
+
+private val unsafeNameCharacters = Regex("[\\x00-\\x1f<>:\"|?*$UNNAMEABLE]")
 
 /** Characters no file system accepts in a name. */
-private val illegalFileNameCharacters = Regex("[\\x00-\\x1f/\\\\:*?\"<>|]")
+private val illegalFileNameCharacters = Regex("[\\x00-\\x1f/\\\\:*?\"<>|$UNNAMEABLE]")
 
 /**
  * [value] as a file name that cannot leave the folder it is saved in: only
  * its last part, without a query, characters file systems refuse made `_`;
- * `xta-media` when nothing usable is left.
+ * a name too long for one keeps its end (its extension), cut between
+ * characters. `xta-media` when nothing usable is left.
  */
 fun safeDownloadName(value: String): String {
     val path = value.replace('\\', '/').substringBefore('?').trimEnd('/')
     val name = path.substringAfterLast('/').replace(unsafeNameCharacters, "_")
     if (name.isEmpty() || name == "." || name == "..") return "xta-media"
-    return if (name.length > 240) name.takeLast(240) else name
+    return lastUtf8Bytes(name, MAX_NAME_BYTES)
 }
 
 /**
@@ -36,8 +48,25 @@ fun safeDownloadFolder(value: String): String? =
         .takeIf { it.isNotEmpty() }
         ?.joinToString("/")
 
-/** Dots and spaces at either end go: some card file systems refuse them at the end, and Android hides a dot folder from the gallery. */
-private fun folderPart(part: String): String = part.take(120).replace(Regex("^[.\\s]+|[.\\s]+$"), "")
+/** At most 120 characters, cut between them and fit to a name's bytes; dots and spaces at either end go: some card file systems refuse them at the end, and Android hides a dot folder from the gallery. */
+private fun folderPart(part: String): String = fitUtf8Bytes(takeWhole(part, 120), MAX_NAME_BYTES).replace(Regex("^[.\\s]+|[.\\s]+$"), "")
+
+/** The first [count] characters of [value], one fewer where the cut would leave half of an emoji. */
+private fun takeWhole(value: String, count: Int): String =
+    if (value.length <= count) value else value.substring(0, if (Character.isHighSurrogate(value[count - 1])) count - 1 else count)
+
+/** The longest end of [value] whose UTF-8 fits [limit] bytes, cut between characters. */
+private fun lastUtf8Bytes(value: String, limit: Int): String {
+    var used = 0
+    var start = value.length
+    while (start > 0) {
+        val codePoint = value.codePointBefore(start)
+        used += String(Character.toChars(codePoint)).toByteArray(Charsets.UTF_8).size
+        if (used > limit) break
+        start -= Character.charCount(codePoint)
+    }
+    return value.substring(start)
+}
 
 /** The longest start of [value] whose UTF-8 fits [limit] bytes, cut between characters so no emoji is split. */
 fun fitUtf8Bytes(value: String, limit: Int): String {

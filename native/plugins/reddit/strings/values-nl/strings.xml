@@ -4,7 +4,7 @@
     <string name="plugin_description">Lees subreddits zonder account of inloggen</string>
     <string name="about_community">Over deze community</string>
     <string name="add">Subreddit toevoegen</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">Client-ID</string>
     <string name="client_id_help">Optioneel: de plug-in werkt ook zonder. Maak je een \"installed app\" op reddit.com/prefs/apps, dan geeft de client-ID hogere limieten en is hij nodig om in te loggen. Er gaat niets naar elders.</string>
     <string name="redirect_uri_help">Stel de redirect-URI van de app in op %1$s</string>
     <string name="communities">Jouw community\'s</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Bedek NSFW-media tot je erop klikt</string>
     <string name="nsfw_show">Altijd tonen</string>
     <string name="nsfw_show_description">Toon NSFW-media zonder afdekking</string>
-    <string name="online_now">nu online</string>
+    <string name="online_count">%1$s nu online</string>
     <string name="saved_empty">Nog geen opgeslagen Reddit-posts</string>
     <string name="search_hint">Zoeken op Reddit</string>
     <string name="search_subreddits">Subreddits</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">Draad verder lezen</string>
     <string name="saved">Opgeslagen</string>
     <string name="subscriptions">Abonnementen</string>
-    <string name="settings">Instellingen</string>
+    <string name="menu_settings">Reddit-instellingen</string>
     <string name="accounts">Accounts</string>
     <string name="feed">Feed</string>
     <string name="subscribe">Abonneer</string>

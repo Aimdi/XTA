@@ -26,7 +26,7 @@
     <string name="empty_comments">Neniuj komentoj</string>
     <string name="error_network">Ne eblis atingi E-Hentai</string>
     <string name="error_unauthorized">Aliro rifuzita — kontrolu la kuketojn kaj la ŝaltilon de ExHentai</string>
-    <string name="error_not_configured">EH is not ready — check settings</string>
+    <string name="error_not_configured">EH ne estas preta — kontrolu la agordojn</string>
     <string name="error_rate_limited">La retejo limigas petojn — reprovu poste</string>
     <string name="error_not_found">Tiu galerio ne troviĝis</string>
     <string name="error_response">La retejo respondis ion neatenditan</string>
@@ -121,7 +121,10 @@
     <string name="keep_screen_on">Teni la ekranon ŝaltita dum legado</string>
     <string name="keep_screen_on_description">Malhelpas ke la ekrano malŝaltiĝu en la legilo</string>
     <string name="test_connection">Testi la konekton</string>
-    <string name="test_ok">La retejo respondis (%1$d galerioj)</string>
+    <plurals name="test_ok">
+        <item quantity="one">La retejo respondis (%1$d galerio)</item>
+        <item quantity="other">La retejo respondis (%1$d galerioj)</item>
+    </plurals>
     <string name="test_failed">La testo de EH malsukcesis: %1$s</string>
     <string name="settings_title">Agordoj de EH</string>
     <string name="show_tab">Montri langeton EH</string>

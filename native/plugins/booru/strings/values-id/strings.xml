@@ -49,7 +49,7 @@
     <string name="error_forbidden">Situs menolak akses — mungkin perlu login atau verifikasi di browser</string>
     <string name="error_needs_key">Situs ini memerlukan login dan kunci API — tambahkan di pengaturan</string>
     <string name="error_network">Tidak dapat menjangkau situs booru</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Pilih host Booru di pengaturan terlebih dahulu</string>
     <string name="error_not_found">Halaman itu tidak ditemukan di situs</string>
     <string name="error_rate_limited">Situs membatasi permintaan — coba lagi nanti</string>
     <string name="error_response">Situs mengembalikan sesuatu yang tidak terduga</string>
@@ -163,6 +163,7 @@
     <plurals name="tag_count">
         <item quantity="other">%1$d postingan</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">tampilkan tindakan tag</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Urutkan tag</string>
@@ -174,7 +175,9 @@
     <string name="tags">Tag</string>
     <string name="test_connection">Uji koneksi</string>
     <string name="test_failed">Uji booru gagal: %1$s</string>
-    <string name="test_ok">Situs menjawab (%1$d sampel)</string>
+    <plurals name="test_ok">
+        <item quantity="other">Situs menjawab (%1$d sampel)</item>
+    </plurals>
     <string name="tile_details">Detail di bawah thumbnail</string>
     <string name="tile_details_description">Host, tag pertama, dan skor di bawah setiap postingan di kisi</string>
     <string name="tile_label">Postingan: %1$s</string>
@@ -187,7 +190,12 @@
     <string name="updated_on">Diperbarui pada %1$s</string>
     <string name="uploaded_by">Diunggah oleh %1$s</string>
     <string name="video">Video</string>
-    <string name="votes">%1$d vote positif, %2$d vote negatif</string>
+    <plurals name="votes">
+        <item quantity="other">%1$d vote positif, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="other">%1$d vote negatif</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Tag ini tidak punya halaman wiki</string>
     <string name="settings_title">Pengaturan Booru</string>
@@ -196,4 +204,6 @@
     <string name="in_home_feed">Tampilkan di lini masa beranda</string>
     <string name="in_home_feed_description">Menggabungkan kiriman dari tag yang diikuti ke Mengikuti dan Untuk Anda</string>
     <string name="save_to_folder">Simpan ke folder…</string>
+    <string name="move_up">Pindahkan ke atas</string>
+    <string name="move_down">Pindahkan ke bawah</string>
 </resources>

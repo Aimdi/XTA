@@ -24,7 +24,11 @@
     <string name="groups_combine_clear">清除</string>
     <string name="groups_combine_hint">长按分组即可与当前分组一起阅读</string>
     <string name="groups_combine_hint_desktop">右键点击分组即可与当前分组一起阅读</string>
-    <string name="groups_combined_count">正在一起阅读另外 %1$d 个</string>
+    <string name="groups_combine_add">一起阅读</string>
+    <string name="groups_combine_remove">不再一起阅读</string>
+    <plurals name="groups_combined_count">
+        <item quantity="other">正在一起阅读另外 %1$d 个</item>
+    </plurals>
     <string name="groups_compact">紧凑</string>
     <string name="groups_content_default">默认</string>
     <string name="groups_content_filter">内容过滤</string>
@@ -36,9 +40,9 @@
     <string name="groups_custom">自定义</string>
     <string name="groups_date_created">创建日期</string>
     <string name="groups_date_subscribed">订阅日期</string>
-    <string name="groups_deck">Deck</string>
-    <string name="groups_deck_pin">固定到 Deck</string>
-    <string name="groups_deck_unpin">从 Deck 取消固定</string>
+    <string name="groups_deck">多栏</string>
+    <string name="groups_deck_pin">固定到多栏</string>
+    <string name="groups_deck_unpin">从多栏取消固定</string>
     <string name="groups_delete">删除</string>
     <string name="groups_edit">编辑分组</string>
     <string name="groups_delete_confirm">您确定要删除订阅组 %1$s 吗？</string>
@@ -49,7 +53,7 @@
     <string name="groups_expire_month">1 个月后过期</string>
     <string name="groups_expire_never">永不过期</string>
     <string name="groups_expire_week">1 周后过期</string>
-    <string name="groups_feed_empty">找不到过去 7 天的任何推文！</string>
+    <string name="groups_feed_empty">找不到过去 7 天的任何帖子！</string>
     <string name="groups_feed_issue">检测到信息流问题</string>
     <string name="groups_feed_unrelated">您的信息流似乎包含您未关注的人的帖子</string>
     <string name="groups_filter_fold">折叠</string>
@@ -58,7 +62,9 @@
     <string name="groups_filters">过滤器</string>
     <string name="groups_find_broken">查找失效的订阅</string>
     <string name="groups_finish">完毕</string>
-    <string name="groups_finished_with">%1$s 个用户已导入完成</string>
+    <plurals name="groups_finished_with">
+        <item quantity="other">%1$d 个用户已导入完成</item>
+    </plurals>
     <string name="groups_fold_hide_again">再次隐藏</string>
     <string name="groups_fold_matched">匹配：%1$s</string>
     <string name="groups_groups">订阅组</string>
@@ -73,13 +79,15 @@
     <string name="groups_import_list">将 X 列表导入为分组</string>
     <string name="groups_import_list_help">要将 X 列表导入为订阅分组，请在下方输入列表链接或其 ID</string>
     <string name="groups_import_list_note">请注意，导入列表成员的方式受到 Twitter 的严格速率限制，如果列表成员很多，导入可能会失败</string>
-    <string name="groups_import_note">请注意，XTA 用于导入订阅的方法受到 Twitter 严格的速率限制，因此如果您有很多关注账号，这可能会失败。</string>
+    <string name="groups_import_note">请注意，XTA 用于导入订阅的方法受到 X 严格的速率限制，因此如果您有很多关注账号，这可能会失败。</string>
     <string name="groups_import_sort">把新订阅分到分组</string>
     <string name="groups_import_subscriptions">导入订阅</string>
-    <string name="groups_imported_so_far">已导入 %1$s 名用户</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="other">已导入 %1$d 名用户</item>
+    </plurals>
     <string name="groups_in_following">纳入“正在关注”和“推荐”</string>
     <string name="groups_include_replies">包括回复</string>
-    <string name="groups_include_reposts">包括转推</string>
+    <string name="groups_include_reposts">包括转帖</string>
     <string name="groups_invalid_list">这看起来不像列表链接或列表 ID</string>
     <string name="groups_language_action">其他语言的帖子</string>
     <string name="groups_language_filter">语言筛选</string>
@@ -117,19 +125,21 @@
     <string name="groups_none_description">分组可以把订阅组成自定义时间线。长按分组可编辑。</string>
     <string name="groups_none_description_desktop">分组可以把订阅组成自定义时间线。右键点击分组可编辑。</string>
     <string name="groups_none_yet">还没有分组</string>
-    <string name="groups_not_all_posts">注：由于 Twitter 的限制，可能不会包含所有推文</string>
+    <string name="groups_not_all_posts">注：由于 X 的限制，可能不会包含所有帖子</string>
     <string name="groups_ok">确定</string>
     <string name="groups_open_profile">打开个人资料</string>
     <string name="groups_pack_export">导出订阅包</string>
     <string name="groups_pack_exported">订阅包已可分享</string>
     <string name="groups_pack_import">导入订阅包</string>
-    <string name="groups_pack_imported">已导入“%1$s”（%2$d 个成员）</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="other">已导入“%1$s”（%2$d 个成员）</item>
+    </plurals>
     <string name="groups_pack_invalid">该文件不是有效的订阅包</string>
     <string name="groups_pick_color">挑一种颜色吧！</string>
     <string name="groups_pin">置顶</string>
     <string name="groups_please_enter_a_name">请输入订阅组名称</string>
     <string name="groups_popular">热门</string>
-    <string name="groups_popular_description">优先显示最热门的推文而不是最新的</string>
+    <string name="groups_popular_description">优先显示最热门的帖子而不是最新的</string>
     <string name="groups_quiet_account">每次加载最多帖子数</string>
     <string name="groups_quiet_account_description">限制该账号在分组时间线中出现的帖子数。关闭表示不限制。</string>
     <string name="groups_quiet_account_off">关闭</string>
@@ -204,8 +214,9 @@
     </plurals>
 
     <string name="groups_discover">发现</string>
+    <string name="groups_discover_title">发现 · %1$s</string>
     <string name="groups_media">媒体</string>
-    <string name="groups_media_empty">找不到过去 7 天内包含媒体的任何推文！</string>
+    <string name="groups_media_empty">找不到过去 7 天内包含媒体的任何帖子！</string>
     <string name="groups_discovery_scan_more">继续扫描</string>
     <string name="groups_discovery_empty">尚未发现你未关注的相似账号。请在群组成员分享更多帖子后重试。</string>
     <string name="groups_discovery_partial">部分来源无法加载。下拉重试。</string>
@@ -234,8 +245,8 @@
     <string name="groups_discovery_mentioned_by">%1$s 提及</string>
     <string name="groups_discovery_suggested_for">%1$s 为 %2$s 推荐</string>
     <string name="groups_discovery_related_to">与 %1$s 的作品相似</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="other">及其他 %1$d 位</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="other">%2$s 及其他 %1$d 位</item>
     </plurals>
     <string name="groups_changes_saved">更改已保存</string>
     <string name="groups_undo_failed">无法撤销。数据可能已更改。</string>

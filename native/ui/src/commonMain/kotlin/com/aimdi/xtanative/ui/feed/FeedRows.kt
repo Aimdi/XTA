@@ -1,6 +1,5 @@
 package com.aimdi.xtanative.ui.feed
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -37,6 +36,7 @@ import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.ProblemRow
+import com.aimdi.xtanative.ui.common.foldToggle
 import com.aimdi.xtanative.ui.common.resizing
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.groups_fold_hide_again
@@ -59,7 +59,7 @@ internal fun FoldedThread(thread: XThread, reason: String, actions: PostActions)
     var open by rememberSaveable(thread.id) { mutableStateOf(false) }
     Column(Modifier.resizing(LocalReducedMotion.current)) {
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable { open = !open }.padding(horizontal = 16.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().heightIn(min = 48.dp).foldToggle(open) { open = !open }.padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val accent = if (open) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
@@ -131,6 +131,47 @@ internal class MediaReads {
 }
 
 /**
+ * A media grid's [MediaReads], reading on by itself: each time the grid
+ * stops loading it looks at how the read ended, and asks [onMore] for the
+ * next while its end is in sight ([nearEnd]) and it does not rest.
+ */
+@Composable
+internal fun rememberMediaReads(nearEnd: Boolean, threads: Int, tiles: Int, canLoadMore: Boolean, foot: MediaFoot, onMore: () -> Unit): MediaReads {
+    val reads = remember { MediaReads() }
+    LaunchedEffect(nearEnd, threads, canLoadMore, foot.loading) {
+        if (foot.loading) return@LaunchedEffect
+        reads.idle(tiles)
+        if (nearEnd && canLoadMore && !reads.rests) {
+            reads.asked(tiles)
+            onMore()
+        }
+    }
+    return reads
+}
+
+/**
+ * A media grid's foot: the read under way, why it failed, a way on while
+ * [reads] rests (which reads the next page) or the feed paused itself, that
+ * a grid of no [tiles] with nothing more to read has no media, or room.
+ */
+@Composable
+internal fun MediaFootRow(foot: MediaFoot, canLoadMore: Boolean, reads: MediaReads, tiles: Int, onMore: () -> Unit) {
+    val problem = foot.problem
+    when {
+        foot.loading -> LoadingRow()
+        problem != null -> ProblemRow(problem, foot.onRetry)
+        canLoadMore && reads.rests -> MoreMediaButton {
+            reads.goOn()
+            reads.asked(tiles)
+            onMore()
+        }
+        !canLoadMore && foot.onContinue != null -> MoreMediaButton(foot.onContinue)
+        tiles == 0 && !canLoadMore -> MediaEmpty()
+        else -> Box(Modifier.padding(bottom = 48.dp))
+    }
+}
+
+/**
  * A feed's media alone (XTA's group media page): the photos and videos of the
  * posts it has read, in its order, read on as the grid nears its end; a page
  * that brings no media reads the next. A tap opens the viewer over all of
@@ -162,33 +203,11 @@ internal fun FeedMediaGrid(
             info.totalItemsCount > 0 && (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 4
         }
     }
-    val reads = remember { MediaReads() }
-    LaunchedEffect(nearEnd, threads.size, canLoadMore, foot.loading) {
-        if (foot.loading) return@LaunchedEffect
-        reads.idle(tiles.size)
-        if (nearEnd && canLoadMore && !reads.rests) {
-            reads.asked(tiles.size)
-            onMore()
-        }
-    }
+    val reads = rememberMediaReads(nearEnd, threads.size, tiles.size, canLoadMore, foot, onMore)
     LazyColumn(state = list, contentPadding = contentPadding, modifier = Modifier.fillMaxSize()) {
         mediaGrid(grid)
-        item(key = "media-foot", contentType = "footer") {
-            val problem = foot.problem
-            when {
-                foot.loading -> LoadingRow()
-                problem != null -> ProblemRow(problem, foot.onRetry)
-                // Resting after pages without media, or paused by the feed itself: a way on, as the list's own pause has.
-                canLoadMore && reads.rests -> MoreMediaButton {
-                    reads.goOn()
-                    reads.asked(tiles.size)
-                    onMore()
-                }
-                !canLoadMore && foot.onContinue != null -> MoreMediaButton(foot.onContinue)
-                tiles.isEmpty() && !canLoadMore -> MediaEmpty()
-                else -> Box(Modifier.padding(bottom = 48.dp))
-            }
-        }
+        // Resting after pages without media, or paused by the feed itself: a way on, as the list's own pause has.
+        item(key = "media-foot", contentType = "footer") { MediaFootRow(foot, canLoadMore, reads, tiles.size, onMore) }
     }
 }
 

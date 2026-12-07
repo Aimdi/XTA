@@ -12,6 +12,7 @@
     <string name="settings">Configuración</string>
     <string name="saved">Guardado</string>
     <string name="pinned_post">Publicación fijada</string>
+    <string name="pinned_post_problem">Publicación fijada: %1$s</string>
     <string name="handle_hint">Identificador o DID, sin la @</string>
     <string name="invalid_handle">Eso no es un identificador de Bluesky</string>
     <string name="cancel">Cancelar</string>
@@ -119,9 +120,18 @@
     <string name="import_starter_intro">Pega la URL de un starter pack público. Su lista pasa a tus follows locales — no se escribe nada en Bluesky.</string>
     <string name="invalid_starter">Eso no es una URL de starter pack de Bluesky</string>
     <string name="import_action">Importar</string>
-    <string name="imported_so_far">%1$s usuarios importados hasta ahora</string>
-    <string name="import_finished">Finalizado con %1$s usuarios</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">%1$d usuario importado hasta ahora</item>
+        <item quantity="many">%1$d de usuarios importados hasta ahora</item>
+        <item quantity="other">%1$d usuarios importados hasta ahora</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Finalizado con %1$d usuario</item>
+        <item quantity="many">Finalizado con %1$d de usuarios</item>
+        <item quantity="other">Finalizado con %1$d usuarios</item>
+    </plurals>
     <string name="unable_to_import">No se puede importar</string>
+    <string name="unable_to_import_reason">No se puede importar: %1$s</string>
     <string name="settings_intro">La lectura funciona sin configuración: el AppView público ya está rellenado. Cámbialo solo si tienes uno propio. No hace falta cuenta de Bluesky.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Por ejemplo https://public.api.bsky.app</string>

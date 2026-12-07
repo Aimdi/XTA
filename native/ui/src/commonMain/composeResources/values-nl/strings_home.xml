@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Tijdlijn toevoegen</string>
     <string name="home_unread">Ongelezen</string>
     <string name="home_refresh">Vernieuwen</string>
-    <string name="home_open_group">Groep openen</string>
     <string name="home_more_options">Meer opties</string>
         <string name="home_pin_to_bar_hint">Vastgezette items staan naast de secties zodra de balk ruimte heeft. Alles blijft ook in dit menu staan.</string>
     <string name="home_keep_controls_visible">Bedieningselementen zichtbaar houden</string>
@@ -49,7 +48,7 @@
 
     <string name="home_feed_accounts">Accounts voor de starttijdlijn</string>
     <string name="home_filter_accounts">Accounts</string>
-    <string name="home_filter_accounts_explained">Zet reserve-accounts uit die je alleen voor hogere limieten aanhoudt. Voor jou voegt timelines van ingeschakelde accounts samen; Volgend gebruikt nog je lokale abonnementen, maar slaat uitgeschakelde accounts over bij ophalen. Reacties en profielen kunnen desnoods nog elk account gebruiken.</string>
+    <string name="home_filter_accounts_explained">Zet accounts uit die je niet in Voor jou of Volgend wilt zien. Uitgeschakelde accounts blijven verborgen in je feeds, maar leveren nog steeds al hun verzoeken en hun volledige limietquotum.</string>
     <string name="home_filter_groups_explained">Zet een groep uit om de leden in Volgend te verbergen. Het tabblad van de groep blijft. Hun berichten verdwijnen ook uit Voor jou.</string>
     <string name="home_filter_only_hint">Houd er een ingedrukt om alleen die aan te laten.</string>
     <string name="home_filter_only_hint_desktop">Klik er met de rechtermuisknop op om alleen die aan te laten.</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Toepassen</string>
 
     <string name="home_for_you_empty">Kan de berichten voor de feed niet laden</string>
-    <string name="home_for_you_no_account">Importeer de back-up van XTA met de accounts erin om Voor jou te laden.</string>
-    <string name="home_import">Een XTA-back-up importeren</string>
 
     <string name="home_home">Startpagina</string>
     <string name="home_networks">Netwerken</string>
@@ -73,6 +70,7 @@
     <string name="home_alt_microblogging_group_detail">Toon Mastodon, Bluesky en Threads in één onderdeel op Start. Schakel dit uit om ze apart te tonen. Je gegevens en instellingen blijven behouden.</string>
     <string name="home_posts">Berichten</string>
     <string name="home_media">Media</string>
+    <string name="home_wall_at_start">Media openen wanneer XTA start</string>
     <string name="home_missing_page">Ontbrekende pagina</string>
     <string name="home_two_pages_required">Je moet minimaal 2 startschermpagina's hebben.</string>
     <string name="home_choose_pages">Pagina's kiezen</string>
@@ -83,13 +81,14 @@
     <string name="home_switcher_recent">Recent gebruikt</string>
     <string name="home_manage_plugins">Plug-ins beheren</string>
     <string name="home_xta_settings">XTA-instellingen</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sorteren en filteren</string>
     <string name="home_sort_filter_on">Sorteren en filteren, gewijzigd</string>
     <string name="home_sort_reset">Herstellen</string>
-    <string name="home_plugin_settings">%1$s-instellingen</string>
     <string name="home_switch_account">Account wisselen</string>
-    <string name="home_unread_count">%1$d ongelezen</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">%1$d ongelezen</item>
+        <item quantity="other">%1$d ongelezen</item>
+    </plurals>
     <string name="home_mark_all_read">Alles als gelezen markeren</string>
     <string name="home_deck_width_same">Zoals de andere kolommen</string>
     <string name="home_deck_show_unread">Aantal ongelezen tonen</string>
@@ -108,6 +107,9 @@
     <string name="home_deck_scroll_top_all">Alle kolommen naar boven</string>
     <string name="home_deck_auto_refresh">Automatisch vernieuwen</string>
     <string name="home_deck_auto_refresh_off">Uit</string>
-    <string name="home_deck_auto_refresh_minutes">Elke %1$d min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Elke minuut</item>
+        <item quantity="other">Elke %1$d min</item>
+    </plurals>
     <string name="home_deck_clear_all">Alle kolommen wissen</string>
 </resources>

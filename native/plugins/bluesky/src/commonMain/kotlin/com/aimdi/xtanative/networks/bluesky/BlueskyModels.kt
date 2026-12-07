@@ -14,8 +14,24 @@ data class BlueskyMedia(
     val videoUrl: String? = null,
     /** A video Bluesky presents as a GIF: silent and looping. */
     val isGif: Boolean = false,
+    /** The AppView's smaller reading of a picture (`thumb`), for a tile; null for a video, or when it gives no other. */
+    val thumbUrl: String? = null,
 ) {
     val isPlayable: Boolean get() = isVideo && !videoUrl.isNullOrEmpty()
+
+    /**
+     * What a small square tile shows: [thumbUrl] where it covers the square,
+     * else [url]. A picture far wider or taller than it is square is cropped
+     * to its short side, which in the thumbnail may be fewer pixels than the
+     * tile has; one of unknown shape keeps [url].
+     */
+    val tileUrl: String
+        get() = thumbUrl?.takeIf { aspectRatio != null && aspectRatio in TILE_THUMB_ASPECTS } ?: url
+
+    private companion object {
+        /** The shapes, width over height, whose thumbnail still fills a square tile. */
+        val TILE_THUMB_ASPECTS = 0.5..2.0
+    }
 }
 
 /** The link preview of an `app.bsky.embed.external`. */

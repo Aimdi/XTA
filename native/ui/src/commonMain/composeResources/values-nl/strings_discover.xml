@@ -10,7 +10,6 @@
     <string name="discover_settings">Instellingen</string>
     <string name="discover_no_results">Geen resultaten</string>
     <string name="discover_go_to">Ga naar @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Populair</string>
     <string name="discover_recent">Recent</string>
     <string name="discover_media">Media</string>
@@ -39,7 +38,7 @@
     <string name="discover_all">Alles</string>
     <string name="discover_photos">Foto's</string>
     <string name="discover_videos">Video's</string>
-    <string name="discover_only_media">Alleen tweets met media tonen</string>
+    <string name="discover_only_media">Alleen berichten met media tonen</string>
     <string name="discover_include_replies">Reacties toevoegen</string>
     <string name="discover_only_replies">Alleen reacties</string>
     <string name="discover_hide_replies">Reacties verbergen</string>
@@ -47,11 +46,11 @@
     <string name="discover_only_links">Alleen met links</string>
     <string name="discover_hide_links">Links verbergen</string>
     <string name="discover_include_reposts">Reposts opnemen</string>
-    <string name="discover_hide_retweets">Retweets verbergen</string>
+    <string name="discover_hide_retweets">Reposts verbergen</string>
     <string name="discover_filters">Filters</string>
     <string name="discover_minimum_replies">Minimaal aantal reacties</string>
     <string name="discover_minimum_likes">Minimaal aantal vind-ik-leuks</string>
-    <string name="discover_minimum_reposts">Minimaal aantal retweets</string>
+    <string name="discover_minimum_reposts">Minimaal aantal reposts</string>
     <string name="discover_since">Vanaf</string>
     <string name="discover_until">Tot</string>
     <string name="discover_not_set">Niet ingesteld</string>
@@ -74,20 +73,10 @@
         <item quantity="one">%1$s lid</item>
         <item quantity="other">%1$s leden</item>
     </plurals>
-    <string name="discover_list_import_title">Een X-lijst importeren als groep</string>
-    <string name="discover_list_import_intro">Voer hieronder de link of het ID van de X-lijst in om deze als abonnementengroep te importeren</string>
-    <string name="discover_list_import_rate_limited">Let op: de methode om lijstleden te importeren wordt door Twitter sterk beperkt, dus dit kan mislukken als de lijst veel leden heeft</string>
-    <string name="discover_list_label">Lijstlink of ID</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Dit ziet er niet uit als een lijstlink of lijst-ID</string>
-    <string name="discover_list_not_found">Lijst niet gevonden. Mogelijk is deze verwijderd of privé.</string>
-    <string name="discover_list_unable">Kan niet importeren</string>
-    <string name="discover_list_progress">%1$s gebruikers tot nu toe geïmporteerd</string>
-    <string name="discover_list_finished">Klaar met %1$s gebruikers</string>
-    <string name="discover_import">Importeren</string>
     <string name="discover_antennas">Antennes</string>
     <string name="discover_antenna_new">Nieuwe antenne</string>
     <string name="discover_antenna_empty">Nog geen antennes</string>
+    <string name="discover_antenna_save_failed">De antenne kon niet worden opgeslagen. Controleer of het apparaat nog vrije ruimte heeft en probeer het opnieuw.</string>
     <string name="discover_antenna_name">Naam</string>
     <string name="discover_antenna_include">Woorden opnemen</string>
     <string name="discover_antenna_exclude">Woorden uitsluiten</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">Geen berichten komen overeen met je zoekopdracht</string>
     <string name="discover_trends_unable">Kan de trends voor %1$s niet laden</string>
     <string name="discover_trends_worldwide">Wereldwijd</string>
-    <string name="discover_trends_none">Er werden geen trends geretourneerd. Dit is onverwacht! Meld dit als een bug indien mogelijk.</string>
 </resources>

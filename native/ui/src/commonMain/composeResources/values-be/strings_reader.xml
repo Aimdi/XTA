@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Упадабанні: %1$s</string>
     <string name="reader_link_replies">Адказы: %1$s</string>
     <string name="reader_link_reposts">Рэпосты: %1$s</string>
-    <string name="reader_link_share_post">Падзяліцца спасылкай на твіт</string>
+    <string name="reader_link_share_post">Падзяліцца спасылкай на допіс</string>
     <string name="reader_link_unable">Немагчыма адкрыць спасылку</string>
     <string name="reader_link_opened_outside">Гэтая старонка адкрылася ў браўзеры.</string>
     <string name="reader_links_open_in">Адкрываць спасылкі ў</string>
@@ -61,7 +61,6 @@
     <string name="reader_speech_get_sherpa">Атрымаць Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Выкарыстоўваць Sherpa</string>
     <string name="reader_speech_title">Чытаць уголас</string>
-    <string name="reader_speech_description">Голас, рухавік і хуткасць для праслухоўвання артыкулаў, у тым ліку Sherpa TTS на прыладзе</string>
     <string name="reader_speech_engine">Рухавік маўлення</string>
     <string name="reader_speech_default">Сістэмны</string>
     <string name="reader_speech_sherpa">Sherpa (на прыладзе)</string>
@@ -91,6 +90,7 @@
     <string name="reader_voice_engine_delete_description">Спампаваныя галасы не змогуць чытаць уголас, пакуль вы не спампуеце яго зноў.</string>
     <string name="reader_voice_engine_note">Галасавы рухавік спампоўваецца разам з першым голасам, з рэлізаў XTA на GitHub.</string>
     <string name="reader_media">Медыя</string>
+    <string name="reader_media_numbered">Медыя %1$d/%2$d</string>
     <string name="reader_media_unknown">Невядомы</string>
     <string name="reader_media_previous">Папярэдняя старонка</string>
     <string name="reader_media_next">Наступная старонка</string>

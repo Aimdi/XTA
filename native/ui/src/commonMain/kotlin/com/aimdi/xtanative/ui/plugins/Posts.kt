@@ -1,19 +1,19 @@
 package com.aimdi.xtanative.ui.plugins
 
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.indication
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.indication
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -37,7 +37,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.takeOrElse
+import androidx.compose.ui.graphics.isSpecified
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
@@ -51,6 +51,7 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
@@ -60,7 +61,6 @@ import androidx.compose.ui.unit.sp
 import com.aimdi.xtanative.core.x.model.XCard
 import com.aimdi.xtanative.data.plugins.keepable
 import com.aimdi.xtanative.ui.common.Avatar
-import com.aimdi.xtanative.ui.common.framedClickable
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.HitArea
 import com.aimdi.xtanative.ui.common.RingedFocus
@@ -69,12 +69,14 @@ import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.agoText
 import com.aimdi.xtanative.ui.common.countText
+import com.aimdi.xtanative.ui.common.framedClickable
 import com.aimdi.xtanative.ui.common.fullTimeText
 import com.aimdi.xtanative.ui.common.keyboardFocusRing
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.onSecondaryClickIf
 import com.aimdi.xtanative.ui.common.pointerOnlyFocus
 import com.aimdi.xtanative.ui.common.rememberBehindIndication
+import com.aimdi.xtanative.ui.feed.brandMarkColor
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.groups_open_profile
 import com.aimdi.xtanative.ui.generated.resources.pinned
@@ -82,7 +84,7 @@ import com.aimdi.xtanative.ui.generated.resources.plugin_more_options
 import com.aimdi.xtanative.ui.generated.resources.plugin_post_hide
 import com.aimdi.xtanative.ui.generated.resources.plugin_post_show
 import com.aimdi.xtanative.ui.generated.resources.plugin_stat_replies
-import com.aimdi.xtanative.ui.generated.resources.replying_to
+import com.aimdi.xtanative.ui.generated.resources.posts_replying_to_handle
 import com.aimdi.xtanative.ui.generated.resources.reposted_by
 import com.aimdi.xtanative.ui.generated.resources.saved_save_here
 import com.aimdi.xtanative.ui.generated.resources.saved_unsave
@@ -94,10 +96,10 @@ import com.aimdi.xtanative.ui.post.AuthorLine
 import com.aimdi.xtanative.ui.post.CardView
 import com.aimdi.xtanative.ui.post.linkStyles
 import com.aimdi.xtanative.ui.saved.KeepableSaveButton
-import com.aimdi.xtanative.ui.theme.edgeColor
 import com.aimdi.xtanative.ui.saved.Keeping
 import com.aimdi.xtanative.ui.saved.LocalKeeper
 import com.aimdi.xtanative.ui.saved.savedHere
+import com.aimdi.xtanative.ui.theme.edgeColor
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -277,7 +279,7 @@ fun NetworkPostCard(
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.Top) {
-                    AuthorLine(post.authorName, post.authorHandle, PostLines.time(agoText(post.createdAt), extras.timeNote), verified = false, modifier = Modifier.weight(1f))
+                    TimedAuthorLine(post, extras.timeNote, Modifier.weight(1f))
                     extras.trailing?.invoke()
                 }
                 post.replyingTo?.let { handle -> ReplyLine(handle) { actions.openMention(handle) } }
@@ -292,6 +294,16 @@ fun NetworkPostCard(
             }
         }
     }
+}
+
+/**
+ * [post]'s author line, its time ("5m") with the network's [timeNote] after
+ * it. The time moves on at each whole minute ([agoText]): read here, a tick
+ * redraws this line alone, not the card around it, its text, media and counts.
+ */
+@Composable
+private fun TimedAuthorLine(post: NetworkPost, timeNote: String?, modifier: Modifier) {
+    AuthorLine(post.authorName, post.authorHandle, PostLines.time(agoText(post.createdAt), timeNote), verified = false, modifier = modifier)
 }
 
 /**
@@ -351,7 +363,7 @@ internal fun MarkedAvatar(url: String?, mark: ImageVector?, color: Color, size: 
             Icon(
                 mark,
                 contentDescription = label,
-                tint = color.takeOrElse { MaterialTheme.colorScheme.primary },
+                tint = if (color.isSpecified) brandMarkColor(color) else MaterialTheme.colorScheme.primary,
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .offset(x = 4.dp, y = 4.dp)
@@ -397,7 +409,7 @@ fun NetworkFocalPost(post: NetworkPost, actions: NetworkPostActions, modifier: M
         if (!post.textCovered(revealed)) {
             // Selectable, as the app's opened X post is.
             SelectionContainer(Modifier.padding(top = 12.dp).pointerOnlyFocus()) {
-                LinkedText(post.text, actions.openMention, actions.openTag, style = TextStyle(fontSize = 17.sp, lineHeight = 24.sp))
+                LinkedText(post.text, actions.openMention, actions.openTag, style = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, textDirection = TextDirection.Content))
             }
         }
         // The opened post is the screen under the browser: going back to it is closing the browser.
@@ -555,20 +567,26 @@ private fun ContextLine(icon: ImageVector, text: String, onClick: (() -> Unit)? 
     }
 }
 
-/** "Replying to @handle", the handle leading to its profile. */
+/** "Replying to @handle" in the reader's language's own order, the handle coloured and the line leading to its profile. */
 @Composable
 private fun ReplyLine(handle: String, onClick: () -> Unit) {
-    Row(Modifier.padding(top = 2.dp)) {
-        Text(stringResource(Res.string.replying_to) + " ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        TipText(
-            "@$handle",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.clickable(onClick = onClick),
-        )
+    val at = "@$handle"
+    val line = stringResource(Res.string.posts_replying_to_handle, at)
+    val accent = MaterialTheme.colorScheme.primary
+    val text = remember(line, at, accent) {
+        buildAnnotatedString {
+            append(line)
+            line.indexOf(at).takeIf { it >= 0 }?.let { start -> addStyle(SpanStyle(color = accent), start, start + at.length) }
+        }
     }
+    TipText(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = 2.dp).clickable(role = Role.Button, onClick = onClick),
+    )
 }
 
 /**
@@ -579,7 +597,7 @@ private fun ReplyLine(handle: String, onClick: () -> Unit) {
 @Composable
 private fun CountsLine(post: NetworkPost, archive: PluginPostArchive?) {
     Row(
-        Modifier.fillMaxWidth().padding(top = 10.dp, end = if (archive == null) 24.dp else 0.dp).height(if (archive == null) 20.dp else 40.dp),
+        Modifier.fillMaxWidth().padding(top = 10.dp, end = if (archive == null) 24.dp else 0.dp).heightIn(min = if (archive == null) 20.dp else 40.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically,
     ) {

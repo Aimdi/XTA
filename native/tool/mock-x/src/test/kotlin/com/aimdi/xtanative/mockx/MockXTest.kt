@@ -1,7 +1,5 @@
 package com.aimdi.xtanative.mockx
 
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.jsonObject
 import java.net.HttpURLConnection
 import java.net.URI
 import java.net.URLEncoder
@@ -9,8 +7,11 @@ import kotlin.test.Test
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.jsonObject
 
 /** The stand-in's answers, as XTA's mock_x_test.dart held its Dart original to them. */
 class MockXTest {
@@ -58,7 +59,8 @@ class MockXTest {
 
     @Test
     fun everyRouteAnswersWithItsRecording() {
-        MockX.ROUTES.forEach { (operation, route) ->
+        // A route that reads its answer's name from several variables is held by MockXReadsTest and the test below.
+        MockX.ROUTES.filterValues { it.named == null }.forEach { (operation, route) ->
             route.fixtures.forEach { (value, path) ->
                 val variables = if (route.key == null) "{}" else """{"${route.key}":"$value"}"""
                 val answer = mock.answer("GET", graphql(operation, variables, host = "api.x.com", prefix = ""))
@@ -66,6 +68,44 @@ class MockXTest {
                 val recorded = Json.parseToJsonElement(MockX::class.java.getResource("/fixtures/$path")!!.readText())
                 assertEquals(recorded, Json.parseToJsonElement(answer.body), "$operation answers $path as recorded")
             }
+        }
+    }
+
+    @Test
+    fun aSearchIsAnsweredByItsTabAndItsQuery() {
+        fun searched(query: String, product: String, cursor: String? = null) = mock.answer(
+            "GET",
+            graphql("SearchTimeline", """{"rawQuery":"$query","product":"$product"${cursor?.let { ""","cursor":"$it"""" }.orEmpty()}}"""),
+        ).fixture
+        assertEquals("SearchTimeline/posts.json", searched("kotlin", "Top"))
+        assertEquals("SearchTimeline/posts.json", searched("kotlin", "Latest"))
+        assertEquals("SearchTimeline/media.json", searched("kotlin", "Media"))
+        assertEquals("SearchTimeline/people.json", searched("kotlin", "People"))
+        assertEquals("SearchTimeline/feed.json", searched("(from:quax_tests OR from:quax_tests_2) include:nativeretweets", "Latest"))
+        assertEquals("SearchTimeline/nothing.json", searched("quoted_tweet_id:1", "Latest"))
+        listOf("Top", "Latest", "Media", "People").forEach { assertEquals("SearchTimeline/nothing.json", searched(" NothingToFind ", it), it) }
+        assertEquals("SearchTimeline/posts_page2.json", searched("kotlin", "Top", cursor = "MOCK-SEARCH-PAGE-2"))
+        // A cursor pages the list it came from alone.
+        assertEquals("SearchTimeline/media.json", searched("kotlin", "Media", cursor = "MOCK-MEDIA-END"))
+        assertEquals("TweetDetail/conversation_more.json", mock.answer("GET", graphql("TweetDetail", """{"focalTweetId":"${MockX.MOCK_CONVERSATION}","cursor":"MOCK-REPLIES-MORE"}""")).fixture)
+    }
+
+    @Test
+    fun everyRecordingIsNamedByARouteAndReadsAsJson() {
+        val named = MockX.ROUTES.values.flatMap { it.fixtures.values + it.pages.values } + MockX.REST.values
+        named.distinct().forEach { path ->
+            val stream = assertNotNull(MockX::class.java.getResourceAsStream("/fixtures/$path"), path)
+            Json.parseToJsonElement(stream.use { it.readBytes().decodeToString() })
+        }
+    }
+
+    @Test
+    fun answersTheTrendsAsRestReadsAndNoWriteAtAll() {
+        assertEquals("trends/available.json", mock.answer("GET", XRequest.of("/api.twitter.com/1.1/trends/available.json", null)).fixture)
+        assertEquals("trends/place.json", mock.answer("GET", XRequest.of("/api.twitter.com/1.1/trends/place.json", "id=1")).fixture)
+        assertEquals(501, mock.answer("POST", XRequest.of("/api.twitter.com/1.1/trends/place.json", "id=1")).status)
+        listOf("/x.com/i/api/1.1/friendships/create.json", "/x.com/i/api/graphql/someId/CreateTweet", "/x.com/i/api/graphql/someId/FavoriteTweet").forEach {
+            assertEquals(501, mock.answer("POST", XRequest.of(it, null)).status, it)
         }
     }
 
@@ -82,16 +122,18 @@ class MockXTest {
 
     @Test
     fun saysWhatItHasInsteadOfGuessing() {
-        val other = mock.answer("GET", graphql("HomeTimeline", "{}"))
+        val other = mock.answer("GET", graphql("AudioSpaceById", "{}"))
         assertEquals(501, other.status)
         assertNull(other.fixture)
-        assertTrue(other.body.startsWith("The stand-in for X has no answer for GET https://x.com/i/api/graphql/someId/HomeTimeline?variables="))
+        assertTrue(other.body.startsWith("The stand-in for X has no answer for GET https://x.com/i/api/graphql/someId/AudioSpaceById?variables="))
         assertTrue(
             other.body.endsWith(
                 "It answers UserByScreenName, UserByRestId, UserOriginalsTimeline, UserTweetsAndReplies, UserRepostsTimeline, UserMedia, " +
-                    "Following, Followers, TweetDetail, CommunityQuery, CommunityTweetsTimeline, membersSliceTimeline_Query, " +
-                    "CommunitiesSearchQuery, ListByRestId, ListMembers, the guest token.",
+                    "Following, Followers, TweetDetail, Retweeters, SearchTimeline, HomeTimeline, CommunityQuery, CommunityTweetsTimeline, " +
+                    "membersSliceTimeline_Query, CommunitiesSearchQuery, ListByRestId, ListMembers, /1.1/trends/available.json, " +
+                    "/1.1/trends/place.json, the guest token.",
             ),
+            other.body,
         )
         val elsewhere = mock.answer("GET", graphql("CommunityTweetsTimeline", """{"communityId":"2"}"""))
         assertEquals(MockAnswer(501, "No CommunityTweetsTimeline recorded for communityId \"2\": only 1472249315724771329."), elsewhere)

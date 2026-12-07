@@ -10,8 +10,9 @@
     <string name="more_options">その他のオプション</string>
     <string name="add_account">アカウントを追加</string>
     <string name="settings">設定</string>
-    <string name="saved">保存ツイート</string>
-    <string name="pinned_post">固定ツイート</string>
+    <string name="saved">保存済み</string>
+    <string name="pinned_post">固定された投稿</string>
+    <string name="pinned_post_problem">固定された投稿：%1$s</string>
     <string name="handle_hint">ハンドルまたは DID（@ なし）</string>
     <string name="invalid_handle">Bluesky のハンドルではありません</string>
     <string name="cancel">キャンセル</string>
@@ -81,7 +82,7 @@
     <string name="sort_recent">最新</string>
     <string name="sort_oldest">古い順</string>
     <string name="sort_most_liked">いいねが多い順</string>
-    <string name="profile_posts">ツイート</string>
+    <string name="profile_posts">投稿</string>
     <string name="profile_replies">返信</string>
     <string name="profile_media">メディア</string>
     <string name="profile_likes">いいね</string>
@@ -119,9 +120,14 @@
     <string name="import_starter_intro">公開スターターパックのURLを貼り付けます。そのリストが端末上のフォローになります。Blueskyには何も書き込みません。</string>
     <string name="invalid_starter">BlueskyのスターターパックURLではありません</string>
     <string name="import_action">インポート</string>
-    <string name="imported_so_far">%1$sユーザーがインポートされました</string>
-    <string name="import_finished">%1$sユーザーのインポートが完了しました</string>
+    <plurals name="imported_so_far">
+        <item quantity="other">%1$dユーザーがインポートされました</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="other">%1$dユーザーのインポートが完了しました</item>
+    </plurals>
     <string name="unable_to_import">インポートできませんでした</string>
+    <string name="unable_to_import_reason">インポートできませんでした：%1$s</string>
     <string name="settings_intro">設定なしで読めます — 公開 AppView が最初から入っています。自前のときだけ変えてください。Bluesky ログインは不要です。</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">例: https://public.api.bsky.app</string>

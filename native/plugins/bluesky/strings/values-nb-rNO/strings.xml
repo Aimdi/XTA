@@ -11,7 +11,8 @@
     <string name="add_account">Legg til konto</string>
     <string name="settings">Innstillinger</string>
     <string name="saved">Lagret</string>
-    <string name="pinned_post">Festet tvitring</string>
+    <string name="pinned_post">Festet innlegg</string>
+    <string name="pinned_post_problem">Festet innlegg: %1$s</string>
     <string name="handle_hint">Handle eller DID, uten @</string>
     <string name="invalid_handle">Det er ikke et Bluesky-handle</string>
     <string name="cancel">Avbryt</string>
@@ -81,7 +82,7 @@
     <string name="sort_recent">Nylige</string>
     <string name="sort_oldest">Eldste</string>
     <string name="sort_most_liked">Flest liker-klikk</string>
-    <string name="profile_posts">Tvitringer</string>
+    <string name="profile_posts">Innlegg</string>
     <string name="profile_replies">Svar</string>
     <string name="profile_media">Media</string>
     <string name="profile_likes">Liker</string>
@@ -119,9 +120,16 @@
     <string name="import_starter_intro">Lim inn URL-en til en offentlig startpakke. Listen blir lokale følger — ingenting skrives til Bluesky.</string>
     <string name="invalid_starter">Det er ikke en Bluesky-startpakke-URL</string>
     <string name="import_action">Importer</string>
-    <string name="imported_so_far">%1$s brukere importert så langt</string>
-    <string name="import_finished">Fullført med %1$s brukere</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">%1$d bruker importert så langt</item>
+        <item quantity="other">%1$d brukere importert så langt</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Fullført med %1$d bruker</item>
+        <item quantity="other">Fullført med %1$d brukere</item>
+    </plurals>
     <string name="unable_to_import">Kan ikke importere</string>
+    <string name="unable_to_import_reason">Kan ikke importere: %1$s</string>
     <string name="settings_intro">Lesing fungerer uten oppsett — den offentlige AppView er allerede fylt inn. Endre bare hvis du har din egen. Bluesky-innlogging trengs ikke.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">For eksempel https://public.api.bsky.app</string>

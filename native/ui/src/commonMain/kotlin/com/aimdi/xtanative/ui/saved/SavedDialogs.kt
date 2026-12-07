@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.ui.saved
 
+import androidx.compose.foundation.selection.toggleable
 import com.aimdi.xtanative.ui.common.BulkPace
 import com.aimdi.xtanative.ui.common.destructiveTextColors
 import androidx.compose.foundation.clickable
@@ -49,6 +50,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.core.x.model.XConversation
 import com.aimdi.xtanative.store.saved.SavedFolder
 import com.aimdi.xtanative.store.saved.SavedPost
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.LocalXClient
@@ -58,6 +60,7 @@ import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.cancel
 import com.aimdi.xtanative.ui.generated.resources.close
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_count
 import com.aimdi.xtanative.ui.generated.resources.saved_auto_download
 import com.aimdi.xtanative.ui.generated.resources.saved_auto_download_description
 import com.aimdi.xtanative.ui.generated.resources.saved_checking
@@ -89,18 +92,6 @@ import com.aimdi.xtanative.ui.pluginstore.LocalPlugins
 import com.aimdi.xtanative.ui.theme.xSwitchColors
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-
-/** A question with one way to go on, [confirm] (a removal: Cancel is the default button), and Cancel. */
-@Composable
-fun ConfirmDialog(title: String, text: String?, confirm: String, onDismiss: () -> Unit, onConfirm: () -> Unit) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = text?.let { { Text(it) } },
-        confirmButton = { TextButton(onClick = onConfirm, colors = destructiveTextColors()) { Text(confirm) } },
-        dismissButton = { TextButton(onClick = onDismiss, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.cancel)) } },
-    )
-}
 
 /**
  * A new folder, or [existing] renamed (folder_picker.dart): its name,
@@ -162,7 +153,7 @@ private class FolderOptionText(val title: String, val description: String)
 @Composable
 private fun FolderSwitch(title: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(top = 8.dp).clickable(role = Role.Switch) { onChange(!checked) }.padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(top = 8.dp).toggleable(value = checked, role = Role.Switch, onValueChange = onChange).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
@@ -180,6 +171,7 @@ fun DeleteFolderDialog(onDismiss: () -> Unit, onDelete: () -> Unit) {
         title = stringResource(Res.string.saved_delete_folder),
         text = stringResource(Res.string.saved_delete_folder_description),
         confirm = stringResource(Res.string.saved_delete),
+        destructive = true,
         onDismiss = onDismiss,
         onConfirm = onDelete,
     )
@@ -204,7 +196,7 @@ private fun SheetRow(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
     ListItem(
         headlineContent = { Text(label) },
         leadingContent = { Icon(icon, contentDescription = null) },
-        modifier = Modifier.clickable(onClick = LocalSheetCloser.current.closing(onClick)).padding(horizontal = 8.dp),
+        modifier = Modifier.clickable(role = Role.Button, onClick = LocalSheetCloser.current.closing(onClick)).padding(horizontal = 8.dp),
     )
 }
 
@@ -239,6 +231,7 @@ internal fun RemoveSelectedDialog(count: Int, onDismiss: () -> Unit, onRemove: (
         title = stringResource(Res.string.saved_delete_selected_title),
         text = pluralStringResource(Res.plurals.saved_delete_selected, count, count),
         confirm = stringResource(Res.string.saved_delete),
+        destructive = true,
         onDismiss = onDismiss,
         onConfirm = onRemove,
     )
@@ -274,7 +267,7 @@ internal fun CleanupDialog(posts: List<SavedPost>, onDismiss: () -> Unit) {
                 if (!done) {
                     LinearProgressIndicator(progress = { scan.fraction }, modifier = Modifier.fillMaxWidth())
                     Spacer(Modifier.size(16.dp))
-                    Text("${stringResource(Res.string.saved_checking)} (${scan.checked} / ${scan.total})")
+                    Text(stringResource(Res.string.pattern_label_count, stringResource(Res.string.saved_checking), "${scan.checked} / ${scan.total}"))
                 } else {
                     Text(stringResource(if (scan.broken.isEmpty()) Res.string.saved_none_deleted else Res.string.saved_deleted_found))
                     scan.broken.forEach { post ->
@@ -297,7 +290,7 @@ internal fun CleanupDialog(posts: List<SavedPost>, onDismiss: () -> Unit) {
                     val ids = scan.broken.map { it.id }
                     keeper.keep { SavedUndo.offer(keeper.saved.removeTaking(ids), keeper.saved::putBack) }
                     onDismiss()
-                }, colors = destructiveTextColors()) { Text("${stringResource(Res.string.saved_delete)} (${scan.broken.size})") }
+                }, colors = destructiveTextColors()) { Text(stringResource(Res.string.pattern_label_count, stringResource(Res.string.saved_delete), "${scan.broken.size}")) }
             } else {
                 TextButton(onClick = onDismiss) { Text(stringResource(if (done) Res.string.close else Res.string.cancel)) }
             }

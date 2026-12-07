@@ -47,7 +47,7 @@
     <string name="saved_write_note">Scrivi una nota</string>
     <string name="saved_note_delete_confirm">Eliminare questa nota?</string>
     <string name="saved_likes_ungrouped">Senza gruppo</string>
-    <string name="saved_no_media">Impossibile trovare tweet con contenuti multimediali negli ultimi 7 giorni!</string>
+    <string name="saved_no_media">Impossibile trovare post con contenuti multimediali negli ultimi 7 giorni!</string>
     <string name="saved_empty_search">Nessun post corrisponde alla tua ricerca</string>
     <string name="saved_empty_likes">Nessun post piaciuto per ora — i cuori restano su questo dispositivo</string>
     <string name="saved_empty_saved">Nessun post salvato — i segnalibri restano su questo dispositivo</string>
@@ -57,7 +57,7 @@
     <string name="saved_add_note">Aggiungi una nota a questo post</string>
     <string name="saved_edit_note">Modifica nota</string>
     <string name="saved_new_note">Nuova nota</string>
-    <string name="saved_too_large">Non è stato possibile visualizzare questo tweet salvato, poiché è troppo grande per essere caricato. Si prega di segnalarlo agli sviluppatori.</string>
+    <string name="saved_too_large">Non è stato possibile visualizzare questo post salvato, poiché è troppo grande per essere caricato. Si prega di segnalarlo agli sviluppatori.</string>
     <string name="saved_hide">Nascondi</string>
     <string name="saved_show">Mostra</string>
     <plurals name="saved_folder_count">
@@ -116,9 +116,6 @@
     <string name="saved_save_here">Salva su questo dispositivo</string>
     <string name="saved_save_to_folder">Salva in una cartella…</string>
     <string name="saved_unsave">Rimuovi da questo dispositivo</string>
-    <string name="saved_bookmarks">Segnalibri</string>
-    <string name="saved_sensitive_profile">Questo profilo può includere immagini, linguaggio o altri contenuti potenzialmente sensibili. Desideri comunque vederlo?</string>
-    <string name="saved_download">Scarica</string>
     <string name="saved_no_media_file">Impossibile effettuare il download. Questo contenuto potrebbe essere disponibile soltanto come stream, che XTA non è ancora in grado di scaricare.</string>
     <string name="saved_open_in_browser">Apri nel browser</string>
     <string name="saved_ok">Ok</string>
@@ -167,7 +164,7 @@
     <string name="downloads_saving">Salvataggio del file…</string>
     <string name="downloads_completed">Salvato</string>
     <string name="downloads_failed">Download non riuscito</string>
-    <string name="saved_media_status">Impossibile salvare il contenuto. Twitter ha restituito uno stato di %1$d</string>
+    <string name="saved_media_status">Impossibile salvare il contenuto. X ha restituito uno stato di %1$d</string>
     <string name="downloads_cancelled">Annullato</string>
     <string name="downloads_interrupted">Interrotto · Riprova per continuare</string>
     <string name="downloads_interrupted_desktop">Interrotto · Fai clic su Riprova per continuare</string>

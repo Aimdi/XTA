@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Timeline hinzufügen</string>
     <string name="home_unread">Ungelesen</string>
     <string name="home_refresh">Aktualisieren</string>
-    <string name="home_open_group">Gruppe öffnen</string>
     <string name="home_more_options">Weitere Optionen</string>
         <string name="home_pin_to_bar_hint">Angeheftete Einträge erscheinen neben den Bereichen, sobald die Leiste Platz hat. Alles bleibt auch in diesem Menü.</string>
     <string name="home_keep_controls_visible">Bedienelemente immer anzeigen</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Übernehmen</string>
 
     <string name="home_for_you_empty">Die Beiträge für den Feed lassen sich nicht laden</string>
-    <string name="home_for_you_no_account">Importiere XTAs Sicherung mit ihren Konten, um „Für dich“ zu laden.</string>
-    <string name="home_import">XTA-Sicherung importieren</string>
 
     <string name="home_home">Start</string>
     <string name="home_networks">Netzwerke</string>
@@ -73,6 +70,7 @@
     <string name="home_alt_microblogging_group_detail">Mastodon, Bluesky und Threads in einem Bereich auf der Startseite anzeigen. Ausschalten, um sie wieder einzeln anzuzeigen. Daten und Einstellungen bleiben erhalten.</string>
     <string name="home_posts">Beiträge</string>
     <string name="home_media">Medien</string>
+    <string name="home_wall_at_start">Medien beim Start von XTA öffnen</string>
     <string name="home_missing_page">Fehlende Seite</string>
     <string name="home_two_pages_required">Du musst mindestens 2 Tabs auf der Startseite haben.</string>
     <string name="home_choose_pages">Wähle Seiten</string>
@@ -83,13 +81,14 @@
     <string name="home_switcher_recent">Zuletzt verwendet</string>
     <string name="home_manage_plugins">Plugins verwalten</string>
     <string name="home_xta_settings">XTA-Einstellungen</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sortieren &amp; Filtern</string>
     <string name="home_sort_filter_on">Sortieren &amp; Filtern, geändert</string>
     <string name="home_sort_reset">Zurücksetzen</string>
-    <string name="home_plugin_settings">%1$s-Einstellungen</string>
     <string name="home_switch_account">Konto wechseln</string>
-    <string name="home_unread_count">%1$d ungelesen</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">%1$d ungelesen</item>
+        <item quantity="other">%1$d ungelesen</item>
+    </plurals>
     <string name="home_mark_all_read">Alles als gelesen markieren</string>
     <string name="home_deck_width_same">Wie die anderen Spalten</string>
     <string name="home_deck_show_unread">Anzahl ungelesener anzeigen</string>
@@ -108,6 +107,9 @@
     <string name="home_deck_scroll_top_all">Alle nach oben scrollen</string>
     <string name="home_deck_auto_refresh">Auto-Aktualisierung</string>
     <string name="home_deck_auto_refresh_off">Aus</string>
-    <string name="home_deck_auto_refresh_minutes">Alle %1$d Min.</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Jede Minute</item>
+        <item quantity="other">Alle %1$d Min.</item>
+    </plurals>
     <string name="home_deck_clear_all">Alle Spalten leeren</string>
 </resources>

@@ -41,15 +41,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.core.backup.FollowGroup
+import com.aimdi.xtanative.ui.common.FilterKeys
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalProblemActions
 import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.menuToggle
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -71,11 +75,13 @@ import com.aimdi.xtanative.ui.generated.resources.home_filter_reset
 import com.aimdi.xtanative.ui.generated.resources.home_group_members
 import com.aimdi.xtanative.ui.generated.resources.home_groups
 import com.aimdi.xtanative.ui.generated.resources.home_no_results
+import com.aimdi.xtanative.ui.generated.resources.pattern_sentences
 import com.aimdi.xtanative.ui.generated.resources.search
 import com.aimdi.xtanative.ui.generated.resources.signin_add_account
+import com.aimdi.xtanative.ui.settings.isDesktop
+import com.aimdi.xtanative.ui.subscriptions.GroupMark
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.aimdi.xtanative.ui.settings.isDesktop
 
 /**
  * Home feed accounts (XTA's home filter sheet): which X accounts For you
@@ -100,7 +106,7 @@ internal fun HomeFilterSheet(ui: HomeUi, onApply: (HomeFilterDraft) -> Unit, onD
         val closer = LocalSheetCloser.current
         Column(Modifier.fillMaxWidth().fillMaxHeight(0.9f)) {
             Row(Modifier.padding(start = 20.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(stringResource(Res.string.home_feed_accounts), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+                Text(stringResource(Res.string.home_feed_accounts), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
                 IconTip(stringResource(Res.string.close)) { IconButton(onClick = { closer.close() }) { Icon(Icons.Filled.Close, stringResource(Res.string.close)) } }
             }
             TabRow(selectedTabIndex = if (groupsShown) 1 else 0, containerColor = Color.Transparent) {
@@ -113,11 +119,16 @@ internal fun HomeFilterSheet(ui: HomeUi, onApply: (HomeFilterDraft) -> Unit, onD
                 placeholder = { Text(stringResource(Res.string.search)) },
                 leadingIcon = { Icon(Icons.Filled.Search, contentDescription = null) },
                 singleLine = true,
+                keyboardOptions = FilterKeys.options,
+                keyboardActions = FilterKeys.actions(),
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 12.dp),
             )
             Text(
-                stringResource(if (groupsShown) Res.string.home_filter_groups_explained else Res.string.home_filter_accounts_explained) +
-                    " " + stringResource(if (isDesktop) Res.string.home_filter_only_hint_desktop else Res.string.home_filter_only_hint),
+                stringResource(
+                    Res.string.pattern_sentences,
+                    stringResource(if (groupsShown) Res.string.home_filter_groups_explained else Res.string.home_filter_accounts_explained),
+                    stringResource(if (isDesktop) Res.string.home_filter_only_hint_desktop else Res.string.home_filter_only_hint),
+                ),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(horizontal = 20.dp),
@@ -230,7 +241,10 @@ private fun FilterRow(
             .fillMaxWidth()
             .heightIn(min = 56.dp)
             .onSecondaryClick(onOnly)
+            .opensMenuByKey(onOnly)
             .combinedClickable(role = Role.Checkbox, onLongClick = onOnly, onClick = { onToggle(!on) })
+            // The check box at the end is drawn only: the row says whether it is on.
+            .menuToggle(on)
             .padding(start = 20.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(16.dp),
@@ -239,7 +253,7 @@ private fun FilterRow(
         Column(Modifier.weight(1f)) {
             TipText(title, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (subtitle != null) {
-                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         Checkbox(checked = on, onCheckedChange = null)

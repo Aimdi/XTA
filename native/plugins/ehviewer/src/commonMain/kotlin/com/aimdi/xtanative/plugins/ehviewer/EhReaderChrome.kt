@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -51,6 +52,8 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextRange
@@ -151,7 +154,7 @@ internal fun ModeSheet(current: EhReadingMode, onDismiss: () -> Unit, onPick: (E
                 headlineContent = { Text(pluginString(EhText.readingMode(mode))) },
                 leadingContent = { Icon(modeIcon(mode), contentDescription = null) },
                 trailingContent = if (mode == current) ({ Icon(Icons.Filled.Check, contentDescription = null) }) else null,
-                modifier = Modifier.clickable { onPick(mode) },
+                modifier = Modifier.selectable(selected = mode == current, role = Role.RadioButton) { onPick(mode) },
                 colors = ListItemDefaults.colors(containerColor = Color.Transparent),
             )
         }
@@ -201,7 +204,7 @@ internal fun PageActions(app: EhApp, open: EhOpenReader, page: Int, onDismiss: (
 
 @Composable
 private fun SheetTitle(text: String) {
-    Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
+    Text(text, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp).semantics { heading() })
 }
 
 @Composable

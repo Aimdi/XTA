@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">La ensaluta paĝo de Pixiv malfermiĝas en via retumilo. Post ensaluto la retumilo petas malfermi XTA: permesu, kaj vi estos ensalutinta ĉi tie.</string>
     <string name="sign_in_expired">Ĉi tiu ensaluto eksvalidiĝis. Malfermu denove la ensalutan paĝon de Pixiv.</string>
     <string name="sign_in_failed">Ensaluto al Pixiv malsukcesis</string>
+    <string name="sign_in_failed_reason">Ensaluto al Pixiv malsukcesis: %1$s</string>
     <string name="sign_in_no_code">Tio enhavas neniun ensalutan kodon</string>
     <string name="sign_in_open_browser">Malfermi la ensalutan paĝon de Pixiv</string>
     <string name="sign_in_paste_hint">Algluu la adreson pixiv://… aŭ la kodon</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">Rulumu flanken al la sekva verko en la listo. Ĉe verkoj kun pluraj paĝoj, daŭre rulumu preter la unuan aŭ lastan paĝon.</string>
     <string name="reader_right_to_left_description_desktop">Mangaaj paĝoj turniĝas laŭ japana maniero: la sekva paĝo venas de maldekstre, kaj ← iras pluen</string>
     <string name="save_to_folder">Konservi en dosierujo…</string>
+    <string name="move_up">Movi supren</string>
+    <string name="move_down">Movi malsupren</string>
 </resources>

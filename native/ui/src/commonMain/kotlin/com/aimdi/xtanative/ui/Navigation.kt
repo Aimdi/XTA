@@ -20,6 +20,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -28,9 +29,11 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavBackStackEntry
@@ -44,6 +47,7 @@ import androidx.savedstate.read
 import com.aimdi.xtanative.core.session.DeckGroups
 import com.aimdi.xtanative.core.x.model.XLive
 import com.aimdi.xtanative.data.LocalGraph
+import com.aimdi.xtanative.store.settings.WallPrefs
 import com.aimdi.xtanative.ui.antenna.AntennaFeedScreen
 import com.aimdi.xtanative.ui.antenna.AntennasScreen
 import com.aimdi.xtanative.ui.archive.ArchiveScreen
@@ -55,6 +59,7 @@ import com.aimdi.xtanative.ui.chrome.OfflineFrame
 import com.aimdi.xtanative.ui.chrome.SwipeBackCard
 import com.aimdi.xtanative.ui.chrome.UpdateCheck
 import com.aimdi.xtanative.ui.chrome.push
+import com.aimdi.xtanative.ui.chrome.swap
 import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.CenteredPage
 import com.aimdi.xtanative.ui.common.LocalProblemActions
@@ -64,6 +69,12 @@ import com.aimdi.xtanative.ui.common.ProblemActions
 import com.aimdi.xtanative.ui.community.CommunityMembersScreen
 import com.aimdi.xtanative.ui.community.CommunityScreen
 import com.aimdi.xtanative.ui.downloads.DownloadsScreen
+import com.aimdi.xtanative.ui.feed.FEED_STEPS_HEIGHT
+import com.aimdi.xtanative.ui.feed.FeedStepButtons
+import com.aimdi.xtanative.ui.feed.FeedTrail
+import com.aimdi.xtanative.ui.feed.FeedTrails
+import com.aimdi.xtanative.ui.feed.LocalFeedTrailOpener
+import com.aimdi.xtanative.ui.feed.rememberFeedPlace
 import com.aimdi.xtanative.ui.group.GroupDiscoveryScreen
 import com.aimdi.xtanative.ui.group.GroupFeedScreen
 import com.aimdi.xtanative.ui.history.HistoryScreen
@@ -92,6 +103,8 @@ import com.aimdi.xtanative.ui.home.PageEnd
 import com.aimdi.xtanative.ui.home.PageStart
 import com.aimdi.xtanative.ui.home.RailMenu
 import com.aimdi.xtanative.ui.home.ReachedByF6
+import com.aimdi.xtanative.ui.home.RetapCounts
+import com.aimdi.xtanative.ui.home.TabRetaps
 import com.aimdi.xtanative.ui.home.WallScreen
 import com.aimdi.xtanative.ui.home.WideFrame
 import com.aimdi.xtanative.ui.home.frameNavigation
@@ -125,6 +138,7 @@ import com.aimdi.xtanative.ui.pluginstore.PluginCards
 import com.aimdi.xtanative.ui.pluginstore.PluginRoutes
 import com.aimdi.xtanative.ui.pluginstore.PluginSheetHost
 import com.aimdi.xtanative.ui.pluginstore.pluginScreens
+import com.aimdi.xtanative.ui.post.LocalPostEndRoom
 import com.aimdi.xtanative.ui.post.LocalWindowOpens
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.PostScreen
@@ -176,7 +190,7 @@ internal object Routes {
     const val HOME = "home"
     const val DECK = "deck"
     const val WALL = "wall"
-    const val POST = "post/{id}?media={media}"
+    const val POST = "post/{id}?media={media}&from={from}"
     const val PROFILE = "profile/{screenName}?id={id}&tab={tab}"
     const val MEDIA = "media/{postId}/{index}"
     const val GALLERY = "gallery/{key}/{index}?post={post}&at={at}"
@@ -219,8 +233,15 @@ internal object Routes {
     const val LIBRARY = "library?q={q}"
     const val LIVE = "live?broadcast={broadcast}&space={space}&key={key}&image={image}&ratio={ratio}"
 
-    /** Post [id], its media's row at picture [media]: the one a grid's viewer was on. */
-    fun post(id: String, media: Int = 0) = "post/" + encoded(id) + if (media > 0) "?media=$media" else ""
+    /**
+     * Post [id], its media's row at picture [media]: the one a grid's viewer
+     * was on; [from] names the feed it was opened from ([FeedTrails]), whose
+     * previous and next post it leads to.
+     */
+    fun post(id: String, media: Int = 0, from: String? = null): String {
+        val params = listOfNotNull("media=$media".takeIf { media > 0 }, from?.let { "from=" + encoded(it) })
+        return "post/" + encoded(id) + if (params.isEmpty()) "" else "?" + params.joinToString("&")
+    }
     /**
      * [screenName]'s profile, read by [id] when known, opening on [tab] when one is named.
      * An account X sent without a handle goes by its id: the route needs a name.
@@ -277,8 +298,8 @@ internal object Routes {
         return "live?" + params.joinToString("&")
     }
 
-    /** The screen a result of the library search opens in. */
-    fun of(target: LibraryTarget): String = when (target) {
+    /** The screen a result of the library search opens in; none for a plugin's account, which its plugin opens. */
+    fun of(target: LibraryTarget): String? = when (target) {
         is LibraryTarget.XPost -> post(target.id)
         LibraryTarget.Saved -> SAVED
         is LibraryTarget.NoteThread -> noteThread(target.rootId)
@@ -287,6 +308,7 @@ internal object Routes {
         is LibraryTarget.Group -> group(target.id)
         is LibraryTarget.Article -> archive(target.id)
         is LibraryTarget.OfflineMedia -> offlineMedia(target.id)
+        is LibraryTarget.PluginAccount -> null
     }
 
     /** [text] escaped for a route, which is matched as a URI: a space as %20, which every platform decodes. */
@@ -409,6 +431,8 @@ fun XtaNativeRoot() {
         mutableStateOf(secondary == null && SignInReminder.launch.ask(loaded.accounts.isNotEmpty(), onIntro = start == Routes.INTRO))
     }
     val nav = rememberNavController()
+    // The wall over Home as the app starts, where the reader pinned it there; once, not on a window restored.
+    var wallOpened by rememberSaveable { mutableStateOf(secondary != null || start != Routes.HOME || !prefs[WallPrefs.atStart]) }
     val links = LocalLinks.current
     val backs = remember { CardBacks() }
     val opening = rememberCoroutineScope()
@@ -473,6 +497,12 @@ fun XtaNativeRoot() {
         nav.currentBackStackEntryFlow.first()
         value = true
     }
+    // Only once the screens are up (the desktop's wide frame sets the graph as it measures, after the first effects),
+    // and before a link handed in at the start, which then opens over it.
+    if (screensUp && !wallOpened) LaunchedEffect(Unit) {
+        wallOpened = true
+        if (nav.currentDestination?.route == Routes.HOME) nav.push(Routes.WALL)
+    }
     if (screensUp) BindLinkScreens(linkScreens)
     if (secondary == null) {
         // Where a plugin asks to go lands here too (PLUGINS.md).
@@ -499,8 +529,15 @@ fun XtaNativeRoot() {
     val problems = remember(nav) {
         ProblemActions(addAccount = { nav.push(Routes.SIGN_IN) }, diagnostics = { nav.push(SettingsRoutes.of(SettingsSection.DIAGNOSTICS)) })
     }
+    // A home feed's post opens on the feed's trail, which its card walks on through ([FeedTrails]).
+    val trails = remember(nav) {
+        { id: String, trail: FeedTrail ->
+            backs.open(opening) { nav.push(Routes.post(id)) { Routes.post(id, from = FeedTrails.put(trail)) } }
+        }
+    }
     CompositionLocalProvider(
         LocalGalleryOpener provides galleries,
+        LocalFeedTrailOpener provides trails,
         LocalProblemActions provides problems,
         LocalLivePlayer provides livePlayer,
         LocalWindowOpens provides postWindows,
@@ -710,15 +747,35 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
         }
         composable(
             Routes.POST,
-            arguments = listOf(navArgument("id") { type = NavType.StringType }, navArgument("media") { type = NavType.IntType; defaultValue = 0 }),
+            arguments = listOf(
+                navArgument("id") { type = NavType.StringType },
+                navArgument("media") { type = NavType.IntType; defaultValue = 0 },
+                navArgument("from") { type = NavType.StringType; nullable = true; defaultValue = null },
+            ),
             enterTransition = motion.cardEnter,
             popExitTransition = motion.cardExit,
         ) { entry ->
             val canLeave = remember(entry.id) { nav.previousBackStackEntry != null }
             // The post a window of its own was opened on: its back arrow closes that window.
             val closeWindow = LocalSecondaryWindow.current?.close?.takeIf { !canLeave }
-            SwipeBackCard(all.backs.claim(entry), canLeave, leave = { nav.popIfOn(entry) }, readsOpen = true) { back ->
-                PostScreen(entry.text("id").orEmpty(), actions, onBack = closeWindow ?: back, startMedia = entry.arguments?.read { getIntOrNull("media") } ?: 0)
+            val id = entry.text("id").orEmpty()
+            // Opened from a home feed still kept, the card walks on to the feed's previous and next post, taking its place.
+            val from = entry.text("from")?.takeIf { canLeave }
+            val trail = remember(entry.id) { from?.let(FeedTrails::get) }
+            val place = trail?.let { rememberFeedPlace(it, id) }
+            // A key steps on each press; the buttons' steps share one name, so a double-tap takes one step, not two.
+            val step = { to: String, opening: String? ->
+                val route = Routes.post(to, from = from)
+                all.backs.handOver(entry.id) { nav.swap(entry, route, opening ?: route).also { if (it) trail?.reached(to) } }
+            }
+            SwipeBackCard(all.backs.claim(entry), canLeave, leave = { nav.popIfOn(entry) }, readsOpen = true, turn = { by -> place?.step(by)?.let { step(it, null) } }) { back ->
+                Box(Modifier.fillMaxSize()) {
+                    // The steps float over the replies' end: the list keeps room under its last reply for them.
+                    CompositionLocalProvider(LocalPostEndRoom provides if (place != null) FEED_STEPS_HEIGHT else 0.dp) {
+                        PostScreen(id, actions, onBack = closeWindow ?: back, startMedia = entry.arguments?.read { getIntOrNull("media") } ?: 0)
+                    }
+                    if (place != null) FeedStepButtons(place, { to -> step(to, "feed-step") }, Modifier.align(Alignment.BottomEnd))
+                }
             }
         }
         composable(
@@ -784,8 +841,8 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
             // Its search field, tabs and rows in one column in a wide window, as Discover.
             CenteredPage { SearchScreen(entry.text("q"), SearchTab.of(entry.text("tab")), actions, searchActions, onBack = { nav.popBackStack() }, focusOnOpen = entry.text("focus") == "1") }
         }
-        composable(Routes.TRENDS) {
-            TrendsScreen(trendsActions, onBack = { nav.popBackStack() })
+        composable(Routes.TRENDS) { entry ->
+            FrameRetapped(entry) { TrendsScreen(trendsActions, onBack = { nav.popBackStack() }) }
         }
         composable(Routes.COMMUNITY, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
             CommunityScreen(entry.text("id").orEmpty(), about = false, actions, openMembers = { id -> nav.push(Routes.communityMembers(id)) }, onBack = { nav.popBackStack() })
@@ -839,20 +896,20 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
                 onStartOver = { nav.startOver(Routes.IMPORT) },
             )
         }
-        composable(Routes.SAVED) {
-            SavedScreen(actions, savedLinks(nav), onBack = { nav.popBackStack() })
+        composable(Routes.SAVED) { entry ->
+            FrameRetapped(entry) { SavedScreen(actions, savedLinks(nav), onBack = { nav.popBackStack() }) }
         }
         composable(Routes.LIBRARY, arguments = listOf(navArgument("q") { type = NavType.StringType; nullable = true; defaultValue = null })) { entry ->
             CenteredPage {
                 LibrarySearchScreen(
                     entry.text("q"),
-                    open = { target -> if (target is LibraryTarget.XPost) actions.openPost(target.id) else nav.push(Routes.of(target)) },
+                    open = { target -> if (target is LibraryTarget.XPost) actions.openPost(target.id) else Routes.of(target)?.let { nav.push(it) } },
                     onBack = { nav.popBackStack() },
                 )
             }
         }
-        composable(Routes.SUBSCRIPTIONS) {
-            SubscriptionsScreen(subscriptionsNavigation(nav, actions), onBack = { nav.popBackStack() })
+        composable(Routes.SUBSCRIPTIONS) { entry ->
+            FrameRetapped(entry) { SubscriptionsScreen(subscriptionsNavigation(nav, actions), onBack = { nav.popBackStack() }) }
         }
         composable(Routes.SAVED_FOLDERS) { SavedFoldersScreen(onBack = { nav.popBackStack() }) }
         composable(
@@ -862,7 +919,7 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
             NoteThreadScreen(entry.text("root").orEmpty(), actions, onBack = { nav.popBackStack() })
         }
         composable(Routes.DOWNLOADS) { DownloadsScreen(onBack = { nav.popBackStack() }) }
-        composable(Routes.HISTORY) { HistoryScreen(actions, onBack = { nav.popBackStack() }) }
+        composable(Routes.HISTORY) { entry -> FrameRetapped(entry) { HistoryScreen(actions, onBack = { nav.popBackStack() }) } }
         composable(Routes.OFFLINE) {
             val plugins = LocalPlugins.current
             OfflineLibraryScreen(
@@ -944,10 +1001,12 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
             )
         }
         composable(Routes.GROUP, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
-            GroupFeedScreen(entry.text("id").orEmpty(), actions, onBack = { nav.popBackStack() }, onFeed = { tabKey ->
-                HomeRequests.show(tabKey)
-                nav.backToHome()
-            })
+            FrameRetapped(entry) {
+                GroupFeedScreen(entry.text("id").orEmpty(), actions, onBack = { nav.popBackStack() }, onFeed = { tabKey ->
+                    HomeRequests.show(tabKey)
+                    nav.backToHome()
+                })
+            }
         }
         composable(Routes.GROUP_DISCOVER, arguments = listOf(navArgument("id") { type = NavType.StringType })) { entry ->
             GroupDiscoveryScreen(entry.text("id").orEmpty(), actions, onBack = { nav.popBackStack() })
@@ -989,6 +1048,19 @@ private fun ScreenHost(nav: NavHostController, start: String, all: ScreenActions
     }
 }
 
+/** How often the wide frame's row of each screen was tapped again while it was shown, by the screen's place in the navigation; empty where there is no frame. */
+private val LocalFrameRetaps = compositionLocalOf { emptyMap<String, Int>() }
+
+/**
+ * [content], the screen at [entry], told its row of the wide frame's column
+ * was tapped again while it was shown, as a page of Home's bar is told its
+ * place on the bar was ([TabRetaps]): its lists go back to the top.
+ */
+@Composable
+private fun FrameRetapped(entry: NavBackStackEntry, content: @Composable () -> Unit) {
+    TabRetaps(LocalFrameRetaps.current[entry.id] ?: 0, content)
+}
+
 /** The screens over the whole window, the wide frame's column included: the media viewers ([FullWindow]). */
 private val FULL_WINDOW = setOf(Routes.MEDIA, Routes.GALLERY, Routes.IMAGE, PluginRoutes.MEDIA)
 
@@ -1022,14 +1094,20 @@ private fun WideFramed(nav: NavHostController, routes: HomeRoutes, opens: FrameO
         val deckFits = DeckGroups.fits(maxWidth.value, minOf(maxWidth, maxHeight).value)
         val screens = stack.map { entry -> FrameRoute(entry.destination.route, entry.text("id")?.takeIf { entry.destination.route == Routes.GROUP }, pluginOf(entry)) }
         val opened = remember { FrameRoots() }
-        val calls = remember(nav, frame, routes, leaveRow) { frameCalls(nav, frame, routes, leaveRow, opened) }
+        // How often each screen's row was tapped again while it was shown, by its place in the navigation ([FrameRetapped]).
+        val retaps = rememberSaveable(saver = RetapCounts.saver) { mutableStateOf(emptyMap<String, Int>()) }
+        val calls = remember(nav, frame, routes, leaveRow, retaps) {
+            frameCalls(nav, frame, routes, leaveRow, opened) { id -> retaps.value = RetapCounts.tapped(retaps.value, id) }
+        }
         val railMenu = menu && kind == FrameKind.RAIL
         SideEffect {
             frame.inset = HomeWide.inset(kind)
             frame.openMenu = if (kind == FrameKind.RAIL) ({ menu = true }) else null
             opens.screen = calls.screen.takeIf { kind != FrameKind.NONE }
             // Read now, not as collected: a place the column has just opened is in the navigation already.
-            opened.keep((nav.currentBackStack.value + nav.visibleEntries.value).map { it.id })
+            val live = (nav.currentBackStack.value + nav.visibleEntries.value).map { it.id }
+            opened.keep(live)
+            retaps.value = RetapCounts.kept(retaps.value, live)
         }
         DisposableEffect(opens) { onDispose { opens.screen = null } }
         // A menu open over a rail is closed once the window has the column, or nothing beside its screens.
@@ -1055,7 +1133,12 @@ private fun WideFramed(nav: NavHostController, routes: HomeRoutes, opens: FrameO
                     val ids = opened.among(shown.map { it.id })
                     shown.filterTo(HashSet<Any>()) { it.id in ids }
                 }
-                CompositionLocalProvider(LocalWideFrame provides frame.takeIf { kind != FrameKind.NONE }, LocalFrameRoots provides roots, content = content)
+                CompositionLocalProvider(
+                    LocalWideFrame provides frame.takeIf { kind != FrameKind.NONE },
+                    LocalFrameRoots provides roots,
+                    LocalFrameRetaps provides retaps.value,
+                    content = content,
+                )
                 PageEnd(focus)
             }
         }
@@ -1093,9 +1176,18 @@ private fun WindowRooted(nav: NavHostController, content: @Composable () -> Unit
  * What the column's rows do: a page of Home's bar turns Home to it (Home's
  * own tap on Home, else back to Home on that page); a screen of the menu or
  * a group opens over Home, what was open over Home closed, as a desktop
- * app's sidebar leads from one place to the next; the one shown stays.
+ * app's sidebar leads from one place to the next; the one shown stays, and
+ * is [retapped] (its place in the navigation), as a page of Home's bar
+ * tapped again goes back to the top.
  */
-private fun frameCalls(nav: NavHostController, frame: WideFrame, routes: HomeRoutes, leaveRow: () -> Unit, opened: FrameRoots) = FrameCalls(
+private fun frameCalls(
+    nav: NavHostController,
+    frame: WideFrame,
+    routes: HomeRoutes,
+    leaveRow: () -> Unit,
+    opened: FrameRoots,
+    retapped: (String) -> Unit,
+) = FrameCalls(
     page = { index, page ->
         leaveRow()
         val tap = frame.homeTap
@@ -1113,15 +1205,20 @@ private fun frameCalls(nav: NavHostController, frame: WideFrame, routes: HomeRou
             val under = nav.currentBackStackEntry?.id
             // The screen the column opens has no Back beside it ([FrameRoots]); one opened any other way keeps it.
             if (routes.openIfExists(route)) nav.currentBackStackEntry?.id?.takeIf { it != under }?.let(opened::open)
-        } else if (nav.previousBackStackEntry?.destination?.route == Routes.HOME) {
-            // Shown already, right over Home (Settings by Ctrl+comma): the column's own from now on.
-            nav.currentBackStackEntry?.id?.let(opened::open)
+        } else {
+            nav.currentBackStackEntry?.id?.let { id ->
+                retapped(id)
+                // Shown already, right over Home (Settings by Ctrl+comma): the column's own from now on.
+                if (nav.previousBackStackEntry?.destination?.route == Routes.HOME) opened.open(id)
+            }
         }
     },
     group = { group ->
         leaveRow()
         val shown = nav.currentDestination?.route == Routes.GROUP && nav.currentBackStackEntry?.text("id") == group.id
-        if (!shown) {
+        if (shown) {
+            nav.currentBackStackEntry?.id?.let(retapped)
+        } else {
             nav.popBackStack(Routes.HOME, inclusive = false)
             routes.openGroup(group.id)
         }

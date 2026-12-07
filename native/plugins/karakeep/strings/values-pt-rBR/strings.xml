@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plugin_name">Karakeep</string>
-    <string name="plugin_description">Salve posts e links no seu próprio servidor Karakeep com um toque</string>
+    <string name="plugin_description">Salve publicações e links no seu próprio servidor Karakeep com um toque</string>
     <string name="settings_intro">O Karakeep é um serviço de favoritos auto-hospedado. Informe o endereço da sua instância e uma chave de API em “Configurações &gt; Chaves de API” no Karakeep.</string>
     <string name="server_url">Endereço do servidor</string>
     <string name="server_url_hint">Por exemplo karakeep.example.com</string>

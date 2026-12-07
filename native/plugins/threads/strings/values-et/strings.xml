@@ -21,6 +21,7 @@
     <string name="cancel">Katkesta</string>
     <string name="clear">Tühjenda otsing</string>
     <string name="delete">Kustuta</string>
+    <string name="delete_search">Kustuta %1$s</string>
     <string name="direct_bearer">Bearer-märk (valikuline)</string>
     <string name="direct_bearer_hint">IGT:2:… Instagrami/Threadsi rakenduse seansist</string>
     <string name="direct_clear">Tühjenda seanss</string>
@@ -45,6 +46,7 @@
     <string name="follow">Jälgi</string>
     <string name="followers">Jälgijaid</string>
     <string name="following">Jälgitavaid</string>
+    <string name="following_count">Jälgitavaid (%1$d)</string>
     <string name="from_feed">Inimesed selles voos</string>
     <string name="guest_card">Avalik lugemine — ilma sisselogimiseta</string>
     <string name="guest_card_body">Jälgi @kasutajanimesid, et lugeda nende avalikke postitusi. Meta ei näe sinu kontot.</string>
@@ -61,7 +63,6 @@
     <string name="link_copied">Link kopeeritud</string>
     <string name="links">Lingid</string>
     <string name="media">Meedia</string>
-    <string name="more_info">Lisateave</string>
     <string name="more_options">Rohkem valikuid</string>
     <plurals name="more_replies">
         <item quantity="one">Näita veel 1 vastust</item>
@@ -80,12 +81,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Postitused</string>
     <string name="profile_private">See profiil on privaatne; avalik on vaid see, mida ta enda kohta ütleb.</string>
+    <string name="verified_account">Kinnitatud konto</string>
+    <string name="private_profile">Privaatne profiil</string>
     <string name="profile_replies">Vastused</string>
     <string name="recent">Hiljutised</string>
     <string name="recent_searches">Hiljutised otsingud</string>
     <string name="replies">Vastused</string>
     <string name="replies_empty">Avalikul lehel pole vastuseid</string>
-    <string name="replying_to">Vastusena</string>
     <string name="reposted">%1$s postitas uuesti</string>
     <string name="reset_filters">Lähtesta filtrid</string>
     <string name="saved">Salvestatud</string>
@@ -135,11 +137,13 @@
     <string name="author">Autor</string>
     <string name="search_people">Inimesed</string>
     <string name="search_topics">Teemad</string>
+    <string name="search_topics_count">Teemad (%1$d)</string>
     <string name="people_in_results">Inimesed nendes tulemustes</string>
     <string name="topics_in_results">Teemad nendes tulemustes</string>
     <string name="topic_posts">Selle teema alla pandud postitused</string>
     <string name="profile_note_add">Lisa privaatne märkus</string>
     <string name="profile_note_title">Privaatne märkus</string>
+    <string name="profile_note_value">Privaatne märkus: %1$s</string>
     <string name="profile_note_hint">Ainult selles seadmes — ei sünkroonita kunagi</string>
     <string name="profile_note_save">Salvesta märkus</string>
     <string name="profile_guest_end">Threads näitab külalisele ainult konto uusimaid postitusi</string>
@@ -220,6 +224,7 @@
     <string name="edited">Muudetud</string>
     <string name="continue_thread">Jätka seda lõime</string>
     <string name="music">Muusika</string>
+    <string name="music_value">Muusika: %1$s</string>
     <string name="replies_limited_followed">Vastata saavad ainult kontod, keda autor jälgib</string>
     <string name="replies_limited_followers">Vastata saavad ainult autori jälgijad</string>
     <string name="replies_limited_mentioned">Vastata saavad ainult postituses mainitud kontod</string>
@@ -233,6 +238,7 @@
     <string name="translating">Tõlgin…</string>
     <string name="translation_failed">Threads ei saanud seda postitust tõlkida</string>
     <string name="attached_text">Lisatud tekst</string>
+    <string name="attached_text_value">Lisatud tekst: %1$s</string>
     <string name="views">Vaatamised</string>
     <string name="ghost_post">Kummituspostitus</string>
     <plurals name="ghost_post_hours">
@@ -302,7 +308,10 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Seda lugu ei saa praegu esitada</string>
     <string name="import_follows">Impordi jälgitavad Threadsist</string>
-    <string name="imported_follows">Imporditi %1$d kontot</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Imporditi %1$d konto</item>
+        <item quantity="other">Imporditi %1$d kontot</item>
+    </plurals>
     <string name="imported_follows_none">Uusi kontosid pole importida</string>
     <string name="max_posts_per_account">Max postitusi konto kohta</string>
     <string name="max_posts_per_account_description">Hoiab ära, et üks konto ujutaks avalehe voo üle.</string>
@@ -330,9 +339,13 @@
     <string name="retry_all">Proovi kõiki uuesti</string>
     <string name="search_replies_hint">Otsi vastustest</string>
     <string name="copy_handles">Kopeeri kasutajanimed</string>
-    <string name="handles_copied">Kopeeriti %1$d kasutajanime</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Kopeeriti %1$d kasutajanimi</item>
+        <item quantity="other">Kopeeriti %1$d kasutajanime</item>
+    </plurals>
     <string name="clear_cache">Tühjenda vahemälu</string>
     <string name="clear_cache_description">Kustutab vahemällu salvestatud Threadsi vood, et järgmine värskendus laeks uued postitused. Jälgitavad, meeldimised, teemad, märkmed ja seanss jäävad alles.</string>
     <string name="cache_cleared">Threadsi vahemälu tühjendatud</string>
     <string name="not_followed_only">Ei jälgi</string>
+    <string name="replying_to_handle">Vastus kasutajale %1$s</string>
 </resources>

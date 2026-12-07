@@ -36,6 +36,8 @@
     <string name="plugin_description">Exploreu perfils públics d’Instagram en privat: els seguiments es queden en aquest dispositiu</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Les publicacions públiques d’aquest compte no estan disponibles sense iniciar sessió a Instagram.</string>
+    <string name="verified_account">Compte verificat</string>
+    <string name="private_profile">Perfil privat</string>
     <string name="recent_searches">Cerques recents</string>
     <string name="retry">Reintentar</string>
     <string name="search">Cerca</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Sessió</string>
     <string name="session_cleared">S’han esborrat les galetes d’Instagram</string>
     <string name="settings">Configuració</string>
-    <string name="share_link">Compartir l\'enllaç del tuit</string>
+    <string name="share_link">Compartir l'enllaç de la publicació</string>
     <string name="show">Mostra</string>
     <string name="stat_followers">Seguidors</string>
     <string name="stat_following">Seguint</string>
@@ -70,4 +72,5 @@
         <item quantity="many">No s’han pogut llegir %1$d comptes</item>
         <item quantity="other">No s’han pogut llegir %1$d comptes</item>
     </plurals>
+    <string name="image_view">Mostra a pantalla completa</string>
 </resources>

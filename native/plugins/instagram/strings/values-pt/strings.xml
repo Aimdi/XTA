@@ -36,6 +36,8 @@
     <string name="plugin_description">Explore perfis públicos do Instagram em privado — as seguidas ficam neste dispositivo</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">As publicações públicas desta conta não estão disponíveis sem iniciar sessão no Instagram.</string>
+    <string name="verified_account">Conta verificada</string>
+    <string name="private_profile">Perfil privado</string>
     <string name="recent_searches">Pesquisas recentes</string>
     <string name="retry">Tentar novamente</string>
     <string name="search">Pesquisar</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Sessão</string>
     <string name="session_cleared">Cookies do Instagram limpos</string>
     <string name="settings">Definições</string>
-    <string name="share_link">Compartilhar ligação do tweet</string>
+    <string name="share_link">Compartilhar ligação da publicação</string>
     <string name="show">Mostrar</string>
     <string name="stat_followers">Seguidores</string>
     <string name="stat_following">A seguir</string>
@@ -70,4 +72,5 @@
         <item quantity="many">Não foi possível ler %1$d contas</item>
         <item quantity="other">Não foi possível ler %1$d contas</item>
     </plurals>
+    <string name="image_view">Ver em ecrã inteiro</string>
 </resources>

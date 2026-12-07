@@ -368,10 +368,11 @@
     <string name="intro_looks">Theme and accent choices</string>
     <string name="intro_sources_label">Choose timelines for Home</string>
     <string name="settings_crash_title">Crash reports</string>
-    <string name="settings_crash_keep">Keep crash reports on this device</string>
-    <string name="settings_crash_keep_description">When XTA Native stops on an error, a report of it is written down on this device and sent nowhere. Off by default.</string>
     <string name="settings_crash_none">No crash report kept</string>
-    <string name="settings_image_cache_size">%1$s on this device. Pictures older than %2$d days are removed on their own.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s on this device. Pictures older than %2$d day are removed on their own.</item>
+        <item quantity="other">%1$s on this device. Pictures older than %2$d days are removed on their own.</item>
+    </plurals>
     <string name="settings_move_up">Move up</string>
     <string name="settings_move_down">Move down</string>
     <string name="intro_device_footnote">Crash reports stay off until you add your own GitHub token in Settings.</string>
@@ -450,7 +451,18 @@
     <string name="settings_sync_conflict_merge">Merge &amp; sync</string>
     <string name="settings_sync_conflict_overwrite">Overwrite server</string>
     <string name="settings_sync_activity">Recent sync activity</string>
-    <string name="settings_sync_summary_counts">%1$d follows · %2$d groups · %3$d saved · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d follow</item>
+        <item quantity="other">%1$d follows</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d group</item>
+        <item quantity="other">%1$d groups</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d saved</item>
+        <item quantity="other">%1$d saved</item>
+    </plurals>
     <string name="settings_sync_failed_short">Sync failed: %1$s</string>
     <string name="settings_sync_auto_on">Auto-sync on</string>
     <string name="settings_design_preview_author">XTA Design</string>

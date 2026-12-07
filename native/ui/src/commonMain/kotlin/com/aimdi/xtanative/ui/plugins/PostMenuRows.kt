@@ -7,6 +7,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.vector.ImageVector
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.groups_open_profile
@@ -111,5 +112,5 @@ internal fun PostMenuRows(
     menu.quotes?.let { open -> row(PostIcons.Quote, stringResource(Res.string.posts_quotes), then(open)) }
     MenuGroupDivider()
     newWindow?.let { open -> row(NewWindowIcon, stringResource(Res.string.posts_open_in_new_window), then(open)) }
-    row(PostIcons.OpenInNew, stringResource(Res.string.posts_open_in_browser), then { outside(menu.url) })
+    row(MirroredIcons.OpenInNew, stringResource(Res.string.posts_open_in_browser), then { outside(menu.url) })
 }

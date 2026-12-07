@@ -26,7 +26,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
@@ -46,6 +45,7 @@ import com.aimdi.xtanative.ui.common.LocalSettingsStore
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.countFormat
 import com.aimdi.xtanative.ui.common.currentLocale
+import com.aimdi.xtanative.ui.feed.brandMarkColor
 import com.aimdi.xtanative.ui.feed.rememberRunningPlugins
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.reader_link_back_to_post
@@ -142,10 +142,11 @@ private fun BarCountItem(icon: ImageVector, shown: String) {
 @Composable
 private fun BarAvatar(post: LinkPostContext) {
     Box(
-        Modifier.size(AvatarSize).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.85f)),
+        Modifier.size(AvatarSize).clip(CircleShape).background(MaterialTheme.colorScheme.primary),
         contentAlignment = Alignment.Center,
     ) {
-        Text(LinkPostBar.monogram(post), color = Color.White, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
+        // The accent's own fill and its own ink: white at 85% over the page was 1.4:1 on Dim's yellow.
+        Text(LinkPostBar.monogram(post), color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Bold)
         val url = post.avatarUrl?.trim().orEmpty()
         if (url.isNotEmpty()) {
             AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.size(AvatarSize).clip(CircleShape))
@@ -160,7 +161,7 @@ private fun NetworkMark(network: String) {
     when {
         network == LinkPostContext.X ->
             Icon(ReaderIcons.XMark, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.padding(end = 14.dp).size(22.dp))
-        plugin != null -> Icon(plugin.icon, contentDescription = null, tint = plugin.brandColor, modifier = Modifier.padding(end = 14.dp).size(22.dp))
+        plugin != null -> Icon(plugin.icon, contentDescription = null, tint = brandMarkColor(plugin.brandColor, MaterialTheme.colorScheme.surface), modifier = Modifier.padding(end = 14.dp).size(22.dp))
         else -> Spacer(Modifier.width(12.dp))
     }
 }

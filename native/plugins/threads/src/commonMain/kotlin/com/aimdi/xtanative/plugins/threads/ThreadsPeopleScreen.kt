@@ -13,7 +13,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
@@ -41,13 +40,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.Page
-import com.aimdi.xtanative.networks.threads.ThreadsLinks
 import com.aimdi.xtanative.networks.threads.ThreadsGuardLimits
+import com.aimdi.xtanative.networks.threads.ThreadsLinks
 import com.aimdi.xtanative.networks.threads.ThreadsMore
 import com.aimdi.xtanative.networks.threads.ThreadsPaging
 import com.aimdi.xtanative.networks.threads.ThreadsPeopleList
@@ -240,7 +239,8 @@ private fun SearchBox(typed: String, onType: (String) -> Unit) {
         trailingIcon = if (typed.isEmpty()) null else {
             { IconTip(pluginString(Strings.clear)) { IconButton(onClick = { onType("") }) { Icon(Icons.Filled.Close, contentDescription = pluginString(Strings.clear)) } } }
         },
-        keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+        keyboardOptions = ThreadsFilterKeys.options,
+        keyboardActions = ThreadsFilterKeys.actions(),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
     )
 }
@@ -277,7 +277,7 @@ internal fun ThreadsPersonRow(app: ThreadsApp, user: ThreadsProfile, onOpen: (St
         headlineContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(user.username, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
-                if (user.isVerified) Icon(XIcons.Verified, contentDescription = null, tint = Color.Unspecified, modifier = Modifier.padding(start = 4.dp).size(16.dp))
+                if (user.isVerified) Icon(XIcons.Verified, contentDescription = pluginString(Strings.verified_account), tint = Color.Unspecified, modifier = Modifier.padding(start = 4.dp).size(16.dp))
             }
         },
         supportingContent = user.fullName.trim().takeIf { it.isNotEmpty() }?.let { name -> { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
@@ -287,7 +287,7 @@ internal fun ThreadsPersonRow(app: ThreadsApp, user: ThreadsProfile, onOpen: (St
             }
         },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable { onOpen(handle) },
+        modifier = Modifier.clickable(role = Role.Button) { onOpen(handle) },
     )
     HorizontalDivider()
 }

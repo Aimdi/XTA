@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Přihlašovací stránka Pixivu se otevře v prohlížeči. Po přihlášení se prohlížeč zeptá, zda smí otevřít XTA: povolte to a budete přihlášeni i tady.</string>
     <string name="sign_in_expired">Toto přihlášení vypršelo. Otevřete přihlašovací stránku Pixivu znovu.</string>
     <string name="sign_in_failed">Nepodařilo se přihlásit k Pixiv</string>
+    <string name="sign_in_failed_reason">Nepodařilo se přihlásit k Pixiv: %1$s</string>
     <string name="sign_in_no_code">Není v tom žádný přihlašovací kód</string>
     <string name="sign_in_open_browser">Otevřít přihlašovací stránku Pixivu</string>
     <string name="sign_in_paste_hint">Vložte adresu pixiv://… nebo kód</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">Posouvejte do strany na další dílo v seznamu. U děl s více stránkami pokračujte za první nebo poslední stránku.</string>
     <string name="reader_right_to_left_description_desktop">Stránky mangy se otáčejí japonsky: další stránka přichází zleva a ← jde dál</string>
     <string name="save_to_folder">Uložit do složky…</string>
+    <string name="move_up">Posunout nahoru</string>
+    <string name="move_down">Posunout dolů</string>
 </resources>

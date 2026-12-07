@@ -4,7 +4,7 @@
     <string name="plugin_description">Hesap ve giriş olmadan subreddit okuyun</string>
     <string name="about_community">Bu topluluk hakkında</string>
     <string name="add">Subreddit ekle</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">İstemci kimliği</string>
     <string name="client_id_help">İsteğe bağlı — eklenti onsuz da çalışır. reddit.com/prefs/apps adresinde bir \"installed app\" oluşturursanız, istemci kimliği daha yüksek istek sınırı sağlar ve oturum açmadan önce gerekir. Başka hiçbir yere bir şey gönderilmez.</string>
     <string name="redirect_uri_help">Uygulamanın yönlendirme URI’sini %1$s olarak ayarlayın</string>
     <string name="communities">Toplulukların</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Tıklayana kadar NSFW medyayı kapat</string>
     <string name="nsfw_show">Her zaman göster</string>
     <string name="nsfw_show_description">NSFW medyayı kapak olmadan göster</string>
-    <string name="online_now">şu an çevrimiçi</string>
+    <string name="online_count">%1$s şu an çevrimiçi</string>
     <string name="saved_empty">Henüz kaydedilmiş Reddit gönderisi yok</string>
     <string name="search_hint">Reddit\'te ara</string>
     <string name="search_subreddits">Subredditler</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">Konunun devamı</string>
     <string name="saved">Kaydedilmiş</string>
     <string name="subscriptions">Abonelikler</string>
-    <string name="settings">Ayarlar</string>
+    <string name="menu_settings">Reddit ayarları</string>
     <string name="accounts">Hesaplar</string>
     <string name="feed">Akış</string>
     <string name="subscribe">Abone ol</string>

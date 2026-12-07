@@ -33,6 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -242,7 +244,7 @@ private fun TickerStats(quote: TickerQuote, modifier: Modifier) {
 @Composable
 private fun TickerNews(items: List<TickerNewsItem>, open: (String) -> Unit) {
     Column(Modifier.fillMaxWidth().padding(start = 8.dp, end = 8.dp, top = 4.dp, bottom = 8.dp)) {
-        Text(pluginString(Strings.news), Modifier.padding(horizontal = 8.dp, vertical = 4.dp), style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
+        Text(pluginString(Strings.news), Modifier.padding(horizontal = 8.dp, vertical = 4.dp).semantics { heading() }, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold)
         items.take(4).forEach { item ->
             val url = item.url
             val publisher = item.publisher

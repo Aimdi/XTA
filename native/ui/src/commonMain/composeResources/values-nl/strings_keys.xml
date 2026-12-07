@@ -23,10 +23,11 @@
     <string name="keys_text_size">Grotere, kleinere of normale tekst</string>
     <string name="keys_interface_size">Grotere, kleinere of normale interface</string>
     <string name="keys_full_screen">Volledig scherm</string>
-    <string name="keys_video">Video op volledig scherm: afspelen of pauzeren, 10 seconden verspringen</string>
-    <string name="keys_video_more">Video op volledig scherm: dempen, opnieuw beginnen, verlaten</string>
-    <string name="keys_video_speed">Video op volledig scherm: langzamer of sneller</string>
-    <string name="keys_video_jump">Video op volledig scherm: naar 0 tot 90 procent springen, of naar het einde</string>
+    <string name="keys_video">Video: afspelen of pauzeren, 10 seconden verspringen</string>
+    <string name="keys_video_more">Video: dempen, volledig scherm openen of verlaten</string>
+    <string name="keys_video_speed">Video: langzamer of sneller</string>
+    <string name="keys_video_jump">Video: naar 0 tot 90 procent springen</string>
+    <string name="keys_video_full_screen">Video op volledig scherm: 10 seconden verspringen, opnieuw beginnen, naar het einde</string>
     <string name="keys_photo_zoom">Foto in- of uitzoomen of helemaal tonen</string>
     <string name="keys_photo_move">Door een ingezoomde foto bewegen</string>
     <string name="keys_quit">XTA afsluiten</string>
@@ -59,9 +60,13 @@
     <string name="keys_post_window">Die post in een nieuw venster openen</string>
     <string name="keys_post_media">De eerste afbeelding of video van die post openen</string>
     <string name="keys_post_translate">Die post vertalen, of het origineel tonen</string>
+    <string name="keys_feed_steps">Bij een post geopend vanuit een feed: de vorige of volgende post van de feed</string>
     <string name="keys_quick_switch">Naar een scherm, tijdlijn, groep of instelling gaan</string>
     <string name="keys_reopen_window">Het laatst gesloten venster opnieuw openen</string>
     <string name="keys_command_palette">Opdrachtenpalet openen</string>
+    <string name="keys_viewer_pages">Vorige, volgende, eerste of laatste foto of video</string>
+    <string name="keys_viewer_menu">Het menu van de getoonde foto of video openen</string>
+    <string name="keys_note_save">De notitie die je schrijft opslaan</string>
     <string name="palette_hint">Ga naar pagina, @account of &gt; opdracht</string>
     <string name="palette_mode_all">Alles</string>
     <string name="palette_mode_commands">Opdrachten</string>
@@ -74,9 +79,15 @@
     <string name="palette_action_clear_image_cache">Afbeeldingscache wissen</string>
     <string name="palette_state_on">Aan</string>
     <string name="palette_state_off">Uit</string>
-    <string name="palette_accounts_resting">%1$d gepauzeerd</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d gepauzeerd</item>
+        <item quantity="other">%1$d gepauzeerd</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Allemaal actief</string>
-    <string name="palette_accounts_retried">%1$d X-accounts opnieuw proberen</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">%1$d X-account opnieuw proberen</item>
+        <item quantity="other">%1$d X-accounts opnieuw proberen</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Afbeeldingscache gewist</string>
     <string name="palette_theme_set">Thema: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

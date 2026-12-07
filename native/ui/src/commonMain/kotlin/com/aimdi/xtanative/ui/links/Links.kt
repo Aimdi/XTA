@@ -49,13 +49,6 @@ import org.jetbrains.compose.resources.stringResource
  */
 val LocalLinks = staticCompositionLocalOf<LinkOpener?> { null }
 
-/** [LocalLinks]'s [LinkOpener.open], for a screen that only opens links. */
-@Composable
-fun rememberOpenLink(): (String) -> Unit {
-    val links = LocalLinks.current
-    return remember(links) { { url -> links?.open(url) } }
-}
-
 /** What the platform does with links that leave the app: Custom Tabs and browsers on Android, the system browser on the desktop. */
 @Composable
 internal expect fun rememberLinkPlatform(): LinkPlatform

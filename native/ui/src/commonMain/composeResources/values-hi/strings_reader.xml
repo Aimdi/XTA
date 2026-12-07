@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Sherpa TTS पाएँ</string>
     <string name="reader_speech_use_sherpa">Sherpa इस्तेमाल करें</string>
     <string name="reader_speech_title">ज़ोर से पढ़ें</string>
-    <string name="reader_speech_description">लेख सुनने के लिए आवाज़, इंजन और गति, डिवाइस पर Sherpa TTS सहित</string>
     <string name="reader_speech_engine">वाक् इंजन</string>
     <string name="reader_speech_default">सिस्टम डिफ़ॉल्ट</string>
     <string name="reader_speech_sherpa">Sherpa (डिवाइस पर)</string>
@@ -89,6 +88,7 @@
     <string name="reader_voice_engine_delete_description">जब तक आप इसे फिर से डाउनलोड नहीं करते, डाउनलोड की गई आवाज़ें पढ़कर नहीं सुना पाएँगी।</string>
     <string name="reader_voice_engine_note">वॉइस इंजन आपकी पहली आवाज़ के साथ GitHub पर XTA के रिलीज़ से डाउनलोड होता है।</string>
     <string name="reader_media">मीडिया</string>
+    <string name="reader_media_numbered">मीडिया %1$d/%2$d</string>
     <string name="reader_media_unknown">अज्ञात</string>
     <string name="reader_media_previous">पिछला पेज</string>
     <string name="reader_media_next">अगला पेज</string>

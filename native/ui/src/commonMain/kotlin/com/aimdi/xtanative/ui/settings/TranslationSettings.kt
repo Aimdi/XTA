@@ -38,11 +38,12 @@ import com.aimdi.xtanative.services.translation.TranslationConfig
 import com.aimdi.xtanative.services.translation.TranslationException
 import com.aimdi.xtanative.services.translation.TranslationFailure
 import com.aimdi.xtanative.services.translation.TranslationService
-import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.*
+import com.aimdi.xtanative.ui.generated.resources.Res
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -169,7 +170,7 @@ private fun ServerFields(form: TranslationForm, onChange: (TranslationForm) -> U
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
                     Text(stringResource(Res.string.translation_testing), style = MaterialTheme.typography.bodySmall)
                 }
-                is TranslationTest.Reached -> Text(stringResource(Res.string.translation_test_ok, test.languages), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+                is TranslationTest.Reached -> Text(pluralStringResource(Res.plurals.translation_test_ok, test.languages, test.languages), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
                 is TranslationTest.Failed -> Text(stringResource(translationFailureText(test.failure)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                 null -> Unit
             }

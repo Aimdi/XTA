@@ -25,6 +25,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.core.x.model.XThread
@@ -36,6 +37,7 @@ import com.aimdi.xtanative.ui.generated.resources.posts_boosts
 import com.aimdi.xtanative.ui.generated.resources.posts_collapse
 import com.aimdi.xtanative.ui.generated.resources.posts_expand
 import org.jetbrains.compose.resources.stringResource
+import com.aimdi.xtanative.ui.common.holdingText
 
 /**
  * A run of reposts as one row, when "collapse reposts" is on
@@ -69,7 +71,7 @@ fun BoostRunRow(run: BoostRuns.Item.Run, actions: PostActions) {
             LazyRow(
                 contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
-                modifier = Modifier.height(88.dp),
+                modifier = Modifier.height(88.dp.holdingText(CARD_TEXT, 36.dp)),
             ) {
                 items(run.threads, key = { it.id }) { thread -> BoostCard(thread, actions) }
             }
@@ -77,6 +79,9 @@ fun BoostRunRow(run: BoostRuns.Item.Run, actions: PostActions) {
         }
     }
 }
+
+/** A card's lines at the normal text size: the name's 20 dp and two of the preview's 16 dp. The card and its row grow once a large text size needs more. */
+private val CARD_TEXT = 52.dp
 
 @Composable
 private fun BoostCard(thread: XThread, actions: PostActions) {
@@ -86,9 +91,9 @@ private fun BoostCard(thread: XThread, actions: PostActions) {
     Row(
         Modifier
             .width(200.dp)
-            .height(72.dp)
+            .height(72.dp.holdingText(CARD_TEXT, 20.dp))
             .clip(RoundedCornerShape(12.dp))
-            .clickable { actions.openPost(shown.id) }
+            .clickable(role = Role.Button) { actions.openPost(shown.id) }
             .padding(10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

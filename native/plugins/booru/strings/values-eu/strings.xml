@@ -49,7 +49,7 @@
     <string name="error_forbidden">Guneak sarbidea ukatu du — baliteke saioa hasi edo nabigatzailean egiaztatu behar izatea</string>
     <string name="error_needs_key">Gune honek erabiltzaile-izena eta API gakoa behar ditu — gehitu ezarpenetan</string>
     <string name="error_network">Ezin izan da booru gunera konektatu</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Lehenik, aukeratu Booru ostalari bat ezarpenetan</string>
     <string name="error_not_found">Orri hori ez da aurkitu gunean</string>
     <string name="error_rate_limited">Guneak eskaerak mugatzen ditu — saiatu berriro geroago</string>
     <string name="error_response">Guneak ustekabeko zerbait itzuli du</string>
@@ -165,6 +165,7 @@
         <item quantity="one">%1$d argitalpen</item>
         <item quantity="other">%1$d argitalpen</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">erakutsi etiketaren ekintzak</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Ordenatu etiketak</string>
@@ -176,7 +177,10 @@
     <string name="tags">Etiketak</string>
     <string name="test_connection">Probatu konexioa</string>
     <string name="test_failed">Booru probak huts egin du: %1$s</string>
-    <string name="test_ok">Guneak erantzun du (%1$d lagin)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Guneak erantzun du (%1$d lagin)</item>
+        <item quantity="other">Guneak erantzun du (%1$d lagin)</item>
+    </plurals>
     <string name="tile_details">Xehetasunak miniaturen azpian</string>
     <string name="tile_details_description">Ostalaria, lehen etiketak eta puntuazioa saretako argitalpen bakoitzaren azpian</string>
     <string name="tile_label">Argitalpena: %1$s</string>
@@ -189,7 +193,14 @@
     <string name="updated_on">Eguneratze-data: %1$s</string>
     <string name="uploaded_by">%1$s erabiltzaileak igoa</string>
     <string name="video">Bideoa</string>
-    <string name="votes">%1$d aldeko, %2$d aurkako</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d aldeko, %2$s</item>
+        <item quantity="other">%1$d aldeko, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d aurkako</item>
+        <item quantity="other">%1$d aurkako</item>
+    </plurals>
     <string name="wiki">Wikia</string>
     <string name="wiki_empty">Etiketa honek ez du wiki-orririk</string>
     <string name="settings_title">Booru ezarpenak</string>
@@ -198,4 +209,6 @@
     <string name="in_home_feed">Erakutsi hasierako denbora-lerroan</string>
     <string name="in_home_feed_description">Jarraitzen dituzun etiketen bidalketak «Jarraitzen» eta «Zuretzat» ataletan tartekatzen ditu</string>
     <string name="save_to_folder">Gorde karpeta batean…</string>
+    <string name="move_up">Eraman gora</string>
+    <string name="move_down">Eraman behera</string>
 </resources>

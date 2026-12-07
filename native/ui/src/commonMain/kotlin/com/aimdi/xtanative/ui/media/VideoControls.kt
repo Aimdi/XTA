@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -39,6 +40,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconToggleButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
@@ -77,7 +79,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
@@ -86,6 +87,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -95,6 +97,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.RingedFocus
 import com.aimdi.xtanative.ui.common.keyboardFocusRing
+import com.aimdi.xtanative.ui.common.menuToggle
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.close
 import com.aimdi.xtanative.ui.generated.resources.reader_download
@@ -121,6 +124,7 @@ import com.aimdi.xtanative.ui.post.MenuRowMetrics
 import com.aimdi.xtanative.ui.theme.keyboardFocusShown
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
+import com.aimdi.xtanative.ui.common.holdingText
 
 private enum class VideoSheet { MORE, SPEED, QUALITY }
 
@@ -462,7 +466,11 @@ private fun PlayPauseButton(state: VideoState, modifier: Modifier, onClick: () -
     }
 }
 
-/** "0:12 / 1:30": where the video is, in bold, over how long it is. */
+/**
+ * "0:12 / 1:30": where the video is, in bold, over how long it is. Read left
+ * to right in every language, as the seek bar below it runs: in a
+ * right-to-left one the bidirectional order would otherwise put the length first.
+ */
 @Composable
 private fun PositionText(state: VideoState) {
     Text(
@@ -471,6 +479,7 @@ private fun PositionText(state: VideoState) {
             withStyle(SpanStyle(color = Color.White.copy(alpha = 0.75f))) { append("/ " + VideoRules.timeText(state.durationMs)) }
         },
         fontSize = 14.sp,
+        style = LocalTextStyle.current.copy(textDirection = TextDirection.Ltr),
     )
 }
 
@@ -489,6 +498,7 @@ private fun SeekBar(state: VideoState, modifier: Modifier, onTouch: () -> Unit, 
     val played = dragged ?: VideoRules.fraction(state.positionMs, state.durationMs)
     val buffered = VideoRules.fraction(state.bufferedMs, state.durationMs)
     val position = VideoRules.timeText(state.positionMs) + " / " + VideoRules.timeText(state.durationMs)
+    val rise = SEEK_TIME_RISE.holdingText(SEEK_TIME_LINE, 2.dp)
     Box(
         modifier
             .fillMaxWidth()
@@ -545,9 +555,10 @@ private fun SeekBar(state: VideoState, modifier: Modifier, onTouch: () -> Unit, 
                 color = Color.White,
                 fontSize = 12.sp,
                 maxLines = 1,
+                // From the bar's left edge, as the bar is drawn and touched, in a right-to-left language too.
                 modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .offset { IntOffset(SeekTime.left(at, barWidth, timeWidth), -SEEK_TIME_RISE.roundToPx()) }
+                    .align(AbsoluteAlignment.TopLeft)
+                    .absoluteOffset { IntOffset(SeekTime.left(at, barWidth, timeWidth), -rise.roundToPx()) }
                     .onSizeChanged { timeWidth = it.width }
                     .clip(RoundedCornerShape(6.dp))
                     .background(Color.Black.copy(alpha = 0.7f))
@@ -559,6 +570,9 @@ private fun SeekBar(state: VideoState, modifier: Modifier, onTouch: () -> Unit, 
 
 /** How far above the bar's top the time being sought stands, clear of the finger. */
 private val SEEK_TIME_RISE = 22.dp
+
+/** The time's line at the normal text size: it rises further once a large text size makes it taller, so it stays off the bar. */
+private val SEEK_TIME_LINE = 20.dp
 
 /** Where the time being sought stands along the seek bar. */
 internal object SeekTime {
@@ -674,12 +688,13 @@ private fun MoreRows(state: VideoState, playback: VideoPlayback, chrome: VideoCh
 }
 
 @Composable
-private fun SheetRow(icon: ImageVector, label: String, checked: Boolean = false, onClick: () -> Unit) {
+private fun SheetRow(icon: ImageVector, label: String, checked: Boolean? = null, onClick: () -> Unit) {
     val look = VideoMenuRowLook.of(LocalMenuRowMetrics.current)
-    Row(look.row(onClick).semantics { if (checked) selected = true }, verticalAlignment = Alignment.CenterVertically) {
+    // A row that switches something (subtitles) says on or off, as a check box does; the others are buttons.
+    Row((checked?.let { Modifier.menuToggle(it) } ?: Modifier).then(look.row(onClick)), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(look.icon))
         Text(label, style = look.text(), modifier = Modifier.weight(1f).padding(start = look.gap))
-        if (checked) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(look.icon))
+        if (checked == true) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(look.icon))
     }
 }
 
@@ -695,7 +710,7 @@ private fun CheckRow(label: String, selected: Boolean, onClick: () -> Unit) {
 /** A row of the video's menu: a sheet's roomy one, or a pointer menu's denser one ([MenuRowMetrics.Pointer]). */
 private class VideoMenuRowLook(val vertical: Dp, val icon: Dp, val gap: Dp, val minHeight: Dp, val pointer: Boolean) {
     fun row(onClick: () -> Unit): Modifier =
-        Modifier.fillMaxWidth().heightIn(min = minHeight).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = vertical)
+        Modifier.fillMaxWidth().heightIn(min = minHeight).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = vertical)
 
     /** [row] for one of a set of choices, said as the chosen one or not. */
     fun choice(selected: Boolean, onClick: () -> Unit): Modifier =

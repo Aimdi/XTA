@@ -24,6 +24,13 @@ import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
+import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.settings_move_down
+import com.aimdi.xtanative.ui.generated.resources.settings_move_up
+import org.jetbrains.compose.resources.stringResource
 
 /** Where Alt+↑ and Alt+↓ take a row of a list otherwise reordered by dragging. */
 object RowSteps {
@@ -48,6 +55,16 @@ object RowSteps {
         val from = keys.indexOf(key)
         return target(from, up, keys.indices)?.let { to -> from to to }
     }
+
+    /**
+     * The ways the row at [index] can move a place within [within], as a
+     * screen reader offers them: up (true), then down (false); one way at an
+     * end, none in a list of one or for a row no longer there.
+     */
+    fun ways(index: Int, within: IntRange): List<Boolean> = listOf(true, false).filter { up -> target(index, up, within) != null }
+
+    /** The ways the row of [key] among [keys] can move a place ([ways]). */
+    fun <K> ways(keys: List<K>, key: K): List<Boolean> = ways(keys.indexOf(key), keys.indices)
 
     /** Up for Alt+↑, down (false) for Alt+↓, null for any other key or with Ctrl, Shift or Meta held too. */
     fun direction(key: Key, alt: Boolean, ctrl: Boolean, shift: Boolean, meta: Boolean): Boolean? = when {
@@ -154,6 +171,21 @@ private fun moveFor(event: KeyEvent, moves: RowKeyMoves, key: Any): Boolean =
     RowSteps.direction(event.key, event.isAltPressed, event.isCtrlPressed, event.isShiftPressed, event.isMetaPressed)
         ?.let { up -> moves.moveRow(key, up); true }
         ?: false
+
+/**
+ * The row of [key] in a list of [moves] as a screen reader offers it: Move
+ * up and Move down among its actions, those of [ways] (true for up), each
+ * moving it a place as Alt+↑ and Alt+↓ do, so a list reordered by dragging
+ * is reordered without one too. It goes on the row's own clickable node, the
+ * one spoken; an end of the list offers only the way it can go.
+ */
+@Composable
+fun Modifier.rowMovedBySpokenActions(moves: RowKeyMoves, key: Any, ways: List<Boolean>): Modifier {
+    val up = stringResource(Res.string.settings_move_up)
+    val down = stringResource(Res.string.settings_move_down)
+    if (ways.isEmpty()) return this
+    return semantics { customActions = ways.map { way -> CustomAccessibilityAction(if (way) up else down) { moves.moveRow(key, way) } } }
+}
 
 /**
  * The whole of a list of [moves] where the window's keys do not reach (a

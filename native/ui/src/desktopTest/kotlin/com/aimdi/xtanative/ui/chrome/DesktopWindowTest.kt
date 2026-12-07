@@ -246,6 +246,26 @@ class DesktopWindowTest {
     }
 
     @Test
+    fun aStartOnAFolderThatCannotBeLockedStillHandsOverToTheCopyRunning() {
+        val folder = Files.createTempDirectory("xta-instance").toFile()
+        // A lock file that cannot be opened, as in a folder that cannot be written or under a lock file not the reader's.
+        File(folder, "instance.lock").mkdir()
+        val first = assertNotNull(claim(folder), "the first start runs without the lock")
+        val heard = LinkedBlockingQueue<InstanceMessage>()
+        first.listen(heard::add)
+        try {
+            assertNull(claim(folder, InstanceMessage.Open("https://x.com/jack")), "a later start hands over and ends")
+            assertEquals(InstanceMessage.Open("https://x.com/jack"), heard.poll(5, TimeUnit.SECONDS))
+        } finally {
+            first.close()
+        }
+        val started = System.currentTimeMillis()
+        val next = assertNotNull(claim(folder), "once it has ended, the next start runs")
+        next.close()
+        assertTrue(System.currentTimeMillis() - started < 2_000, "at once: no copy to wait for without a lock")
+    }
+
+    @Test
     fun copiesOnTwoDataFoldersKeepTheirOwnSockets() {
         val one = Files.createTempDirectory("xta-instance").toFile()
         val other = Files.createTempDirectory("xta-instance").toFile()

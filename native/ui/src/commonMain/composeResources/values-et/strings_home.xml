@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Lisa ajajoon</string>
     <string name="home_unread">Lugemata</string>
     <string name="home_refresh">Värskenda</string>
-    <string name="home_open_group">Ava grupp</string>
     <string name="home_more_options">Rohkem valikuid</string>
         <string name="home_pin_to_bar_hint">Kinnitatud kirjed on jaotiste kõrval alati, kui ribal on ruumi. Kõik jääb ka sellesse menüüsse alles.</string>
     <string name="home_keep_controls_visible">Hoia juhtnupud nähtaval</string>
@@ -49,7 +48,7 @@
 
     <string name="home_feed_accounts">Avakuva kontod</string>
     <string name="home_filter_accounts">Kontod</string>
-    <string name="home_filter_accounts_explained">Lülita välja varukontod, mida hoiad vaid limiitide pärast. Sinu jaoks ühendab sisselülitatud kontode avalehe ajajooned; Jälgin kasutab endiselt kohalikke tellimusi, kuid jätab väljalülitatud kontod laadimisel vahele. Kommentaarid ja profiilid võivad vajadusel kasutada ükskõik millist kontot.</string>
+    <string name="home_filter_accounts_explained">Lülita välja kontod, mida sa ei taha näha voogudes Sinu jaoks ja Jälgin. Väljalülitatud kontod on voogudes peidetud, kuid kõik nende päringud ja kogu limiidikvoot on endiselt kasutusel.</string>
     <string name="home_filter_groups_explained">Lülita grupp välja, et peita selle liikmed voost Jälgin. Grupi vahekaart jääb. Nende postitused kaovad ka voost Sinu jaoks.</string>
     <string name="home_filter_only_hint">Vajuta pikalt, et jätta sisse ainult see.</string>
     <string name="home_filter_only_hint_desktop">Tee paremklõps, et jätta sisse ainult see.</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Rakenda</string>
 
     <string name="home_for_you_empty">Voo postitusi ei õnnestu laadida</string>
-    <string name="home_for_you_no_account">Voo Sinu jaoks laadimiseks impordi XTA varukoopia koos selle kontodega.</string>
-    <string name="home_import">Impordi XTA varukoopia</string>
 
     <string name="home_home">Koduleht</string>
     <string name="home_networks">Võrgustikud</string>
@@ -71,8 +68,9 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Rühmita mikroblogiteenused</string>
     <string name="home_alt_microblogging_group_detail">Kuva Mastodon, Bluesky ja Threads avakuval ühes jaotises. Eraldi kuvamiseks lülita see välja. Andmed ja seaded jäävad alles.</string>
-    <string name="home_posts">Säutsud</string>
+    <string name="home_posts">Postitused</string>
     <string name="home_media">Meedia</string>
+    <string name="home_wall_at_start">Ava Meedia XTA käivitamisel</string>
     <string name="home_missing_page">Puuduv lehekülg</string>
     <string name="home_two_pages_required">Sul peab olema vähemalt 2 avalehte.</string>
     <string name="home_choose_pages">Vali lehed</string>
@@ -83,13 +81,14 @@
     <string name="home_switcher_recent">Hiljuti kasutatud</string>
     <string name="home_manage_plugins">Halda pistikprogramme</string>
     <string name="home_xta_settings">XTA seaded</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sortimine ja filtrid</string>
     <string name="home_sort_filter_on">Sortimine ja filtrid, muudetud</string>
     <string name="home_sort_reset">Lähtesta</string>
-    <string name="home_plugin_settings">%1$s seaded</string>
     <string name="home_switch_account">Vaheta kontot</string>
-    <string name="home_unread_count">Lugemata: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Lugemata: %1$d</item>
+        <item quantity="other">Lugemata: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Märgi kõik loetuks</string>
     <string name="home_deck_width_same">Sama mis teistel veergudel</string>
     <string name="home_deck_show_unread">Näita lugemata arvu</string>
@@ -108,6 +107,9 @@
     <string name="home_deck_scroll_top_all">Keri kõik üles</string>
     <string name="home_deck_auto_refresh">Automaatne värskendamine</string>
     <string name="home_deck_auto_refresh_off">Väljas</string>
-    <string name="home_deck_auto_refresh_minutes">Iga %1$d min järel</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Iga %1$d min järel</item>
+        <item quantity="other">Iga %1$d min järel</item>
+    </plurals>
     <string name="home_deck_clear_all">Tühjenda kõik veerud</string>
 </resources>

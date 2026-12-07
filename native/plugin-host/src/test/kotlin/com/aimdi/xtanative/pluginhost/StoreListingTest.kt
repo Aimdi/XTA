@@ -151,4 +151,15 @@ class StoreListingTest {
         assertEquals(PluginFailure.NeedsNewerApp(4), app.refusal(4))
         assertEquals(PluginFailure.NeedsNewerPlugin(1), app.refusal(1))
     }
+
+    @Test
+    fun aVersionPastLongIsComparedByItsNumberSoADowngradeIsNoUpdate() {
+        assertTrue(PluginVersions.compare("10000000000000000000", "9") > 0)
+        assertTrue(PluginVersions.compare("1.99999999999999999999", "1.5") > 0)
+        assertEquals(0, PluginVersions.compare("1.0010", "1.10"), "leading zeros write the same number")
+        assertTrue(PluginVersions.compare("1.beta", "1.0") < 0, "no number comes before any")
+        val offered = entry("reddit", version = "1.0.3")
+        assertEquals(false, isUpdate(offered, installed("reddit", version = "99999999999999999999"), desktop, api), "1.0.3 is older")
+        assertEquals(true, isUpdate(offered, installed("reddit", version = "1.0.2"), desktop, api))
+    }
 }

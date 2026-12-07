@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -63,6 +64,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -78,6 +80,7 @@ import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.foldToggle
 import com.aimdi.xtanative.ui.common.onSecondaryClickIf
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -101,9 +104,20 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.unit.Dp
+import com.aimdi.xtanative.ui.common.holdingText
+import com.aimdi.xtanative.ui.common.labelAtStart
 
 /** The bar's height above the system's gesture area, with or without labels (kHomeNavigationHeight). */
 private val BAR_HEIGHT = 64.dp
+
+/** A label's line, and what stands with it in the bar: the 26 dp icon, the label's 2 dp and a margin. */
+private val LABEL_LINE = 20.dp
+private val BESIDE_LABEL = 36.dp
+
+/** The bar's height: [BAR_HEIGHT], taller where its [labels] would not fit it at a large text size. */
+@Composable
+private fun barHeight(labels: Boolean): Dp = if (labels) BAR_HEIGHT.holdingText(LABEL_LINE, BESIDE_LABEL) else BAR_HEIGHT
 
 /** How much of the page's colour the bar is drawn in (kHomeNavigationBarOpacity). */
 private const val BAR_OPACITY = 0.88f
@@ -242,7 +256,7 @@ internal fun HomeBottomBar(
             .barSwipe(page, ui.bar.size, onPage),
     ) {
         Hairline()
-        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(BAR_HEIGHT)) {
+        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(barHeight(ui.navigationLabels))) {
             slots.forEachIndexed { index, slot ->
                 when (slot) {
                     BarSlot.Networks -> BarItem(stringResource(Res.string.home_networks), index == selected, ui.navigationLabels, onClick = onNetworks) { on ->
@@ -279,7 +293,7 @@ internal fun NetworkSectionsBar(ui: HomeUi, state: HomeBarsState, takeover: Netw
             .background(MaterialTheme.colorScheme.background.copy(alpha = BAR_OPACITY)),
     ) {
         Hairline()
-        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(BAR_HEIGHT), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.navigationBars).height(barHeight(ui.navigationLabels && takeover.house)), verticalAlignment = Alignment.CenterVertically) {
             if (takeover.house) {
                 BarItem(stringResource(Res.string.home_home), selected = false, labels = ui.navigationLabels, onClick = takeover.onHome ?: onHome) {
                     Icon(HomeBarIcons.Home, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(26.dp))
@@ -361,6 +375,7 @@ private fun BarItemBody(
     Column(
         modifier
             .onSecondaryClickIf(onHold)
+            .then(onHold?.let { Modifier.opensMenuByKey(it) } ?: Modifier)
             .combinedClickable(role = Role.Tab, onClick = onClick, onLongClick = onHold)
             .semantics(mergeDescendants = true) {
                 this.selected = selected
@@ -429,13 +444,13 @@ internal fun NetworksSheet(ui: HomeUi, networks: HomeNetworks, current: String?,
         val sheet = NetworkRows(ui, networks, current, AltMicroblogging.members(onBar), closer.closing(onPick))
         LazyColumn(Modifier.padding(bottom = 16.dp), state = rememberSheetList()) {
             item(key = "title") {
-                Text(stringResource(Res.string.home_networks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 4.dp))
+                Text(stringResource(Res.string.home_networks), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() }.padding(start = 16.dp, end = 16.dp, bottom = 4.dp))
             }
             networkSection("recent", recent, Res.string.home_networks_recent, sheet)
             networkSection("all", rest, Res.string.home_networks_all, sheet)
             item(key = "add") {
                 HorizontalDivider()
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = closer.closing(onAdd)).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = closer.closing(onAdd)).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Add, contentDescription = null)
                     Text(stringResource(Res.string.home_add_timeline), modifier = Modifier.padding(start = 16.dp))
                 }
@@ -450,7 +465,7 @@ private class NetworkRows(val ui: HomeUi, val networks: HomeNetworks, val curren
 private fun LazyListScope.networkSection(key: String, ids: List<String>, title: StringResource, rows: NetworkRows) {
     if (ids.isEmpty()) return
     item(key = "section-$key") {
-        Text(stringResource(title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp))
+        Text(stringResource(title), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() }.padding(horizontal = 16.dp, vertical = 12.dp))
     }
     items(ids, key = { "$key-$it" }) { id ->
         if (id == AltMicroblogging.SECTION) MicroblogsEntry(rows) else NetworkRow(id, rows)
@@ -463,8 +478,7 @@ private fun NetworkRow(id: String, rows: NetworkRows, indent: Boolean = false) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clickable { rows.onPick(id) }
-            .semantics { selected = id == rows.current }
+            .selectable(selected = id == rows.current, role = Role.RadioButton) { rows.onPick(id) }
             .padding(start = if (indent) 32.dp else 16.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -473,7 +487,7 @@ private fun NetworkRow(id: String, rows: NetworkRows, indent: Boolean = false) {
             rows.ui.networks.firstOrNull { it.id == id }?.title ?: id,
             maxLines = 2,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).padding(horizontal = 16.dp),
+            modifier = Modifier.weight(1f).padding(horizontal = 16.dp).labelAtStart(),
         )
         if (id == rows.current) Icon(Icons.Filled.Check, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
     }
@@ -484,7 +498,7 @@ private fun NetworkRow(id: String, rows: NetworkRows, indent: Boolean = false) {
 private fun MicroblogsEntry(rows: NetworkRows) {
     var open by rememberSaveable { mutableStateOf(rows.current in rows.microblogs) }
     Column {
-        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { open = !open }.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).foldToggle(open) { open = !open }.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             MicroblogMark(rows.networks, 28.dp)
             TipText(stringResource(Res.string.home_alt_microblogging), maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 16.dp))
             Icon(if (open) GroupIcons.ExpandLess else GroupIcons.ExpandMore, contentDescription = null)

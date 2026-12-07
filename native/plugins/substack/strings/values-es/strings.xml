@@ -130,6 +130,7 @@
     <string name="search_partial">No se pudo buscar en algunas publicaciones. Vuelve a intentarlo para incluirlas.</string>
     <string name="search_publication">Buscar en esta publicación</string>
     <string name="search_publications">Publicaciones</string>
+    <string name="settings">Configuración</string>
     <string name="share_link">Compartir enlace</string>
     <string name="show">Mostrar</string>
     <string name="show_less">Contraer</string>
@@ -148,6 +149,7 @@
     <string name="unknown">Desconocido</string>
     <string name="unlike">Ya no me gusta</string>
     <string name="favorites">Me gusta</string>
+    <string name="favorites_count">Me gusta: %1$d</string>
     <string name="unpin">Dejar de fijar</string>
     <string name="unsave">Quitar de guardados</string>
     <string name="videos">Vídeos</string>
@@ -155,9 +157,13 @@
     <string name="search_posts_hint">Busca artículos en publicaciones que sigues</string>
     <string name="native_reader">Lector nativo (vista previa)</string>
     <string name="native_reader_description">Muestra los artículos sin vista web: el texto se puede seleccionar y copiar, y los reproductores insertados se abren en el navegador. Algunos diseños pueden verse distintos.</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">Leer en voz alta desde aquí</string>
     <string name="turned_away">La comprobación antibots de Substack ha rechazado esta conexión. Ábrelo en el navegador o inténtalo más tarde.</string>
     <string name="image_view">Ver a pantalla completa</string>
     <string name="feed_subscriptions">Suscripciones</string>
-    <string name="unread_count">Sin leer: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Sin leer: %1$d</item>
+        <item quantity="many">Sin leer: %1$d</item>
+        <item quantity="other">Sin leer: %1$d</item>
+    </plurals>
 </resources>

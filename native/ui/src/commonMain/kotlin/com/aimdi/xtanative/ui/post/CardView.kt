@@ -27,11 +27,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -48,6 +50,7 @@ import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.common.rememberPictureIndication
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.card_from
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_comma_value
 import com.aimdi.xtanative.ui.generated.resources.poll_ended_days
 import com.aimdi.xtanative.ui.generated.resources.poll_ended_hours
 import com.aimdi.xtanative.ui.generated.resources.poll_ended_minutes
@@ -71,6 +74,7 @@ import com.aimdi.xtanative.ui.media.rememberPhotoSize
 import com.aimdi.xtanative.ui.theme.edgeColor
 import java.time.Instant
 import java.util.Locale
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -144,18 +148,21 @@ private val CardShape = RoundedCornerShape(16.dp)
 private fun LargeLinkCard(card: XCard.Link, onOpen: () -> Unit, modifier: Modifier) {
     val picture = card.imageAt(rememberPhotoSize())
     val ratio = picture?.aspectRatio ?: 1.91f
+    val said = cardSaid(card)
     Column(modifier.fillMaxWidth()) {
         Box(
             Modifier
                 .fillMaxWidth()
                 .clip(CardShape)
                 .border(Dp.Hairline, edgeColor(), CardShape)
-                .clickable(interactionSource = null, indication = rememberPictureIndication(), onClick = onOpen),
+                .clickable(interactionSource = null, indication = rememberPictureIndication(), role = Role.Button, onClick = onOpen)
+                // One button for a screen reader, its title and its site; the two lines drawn are left out.
+                .said(said),
         ) {
             LinkCardPicture(picture?.url, ratio.coerceIn(1f, 2.2f))
-            TitleOverPicture(card.title, Modifier.align(Alignment.BottomStart))
+            TitleOverPicture(card.title, Modifier.align(Alignment.BottomStart).clearAndSetSemantics {})
         }
-        CardSite(card.domain)
+        CardSite(card.domain, said = said == null)
     }
 }
 
@@ -174,21 +181,24 @@ private fun MediaCard(card: XCard.Link, post: XPost?, onOpen: () -> Unit, modifi
     val gallery = remember(card, username, postId) { MediaGallery.of(ViewerMedia.of(card.media, username, postId).pages) }
     val openMedia: (Int) -> Unit = { index -> if (card.media[index].kind != XMedia.Kind.VIDEO && galleries != null) galleries(gallery, index) else onOpen() }
     val several = card.media.size > 1
+    val titled = card.title.isNotBlank()
+    // The title and the site lead to the same page: one button for a screen reader, on the title, saying both.
+    val page = Modifier.clickable(role = Role.Button, onClick = onOpen).said(cardSaid(card))
     Column(modifier.fillMaxWidth()) {
         Box {
             MediaGrid(card.media, openMedia, username = username, postId = postId)
-            if (!several && card.title.isNotBlank()) TitleOverPicture(card.title, Modifier.align(Alignment.BottomStart).clickable(onClick = onOpen))
+            if (!several && titled) TitleOverPicture(card.title, Modifier.align(Alignment.BottomStart).then(page))
         }
-        if (several && card.title.isNotBlank()) {
+        if (several && titled) {
             TipText(
                 card.title,
                 style = MaterialTheme.typography.titleSmall,
                 maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(top = 8.dp),
+                modifier = Modifier.fillMaxWidth().then(page).padding(top = 8.dp),
             )
         }
-        CardSite(card.domain, onOpen)
+        CardSite(card.domain, onOpen, said = !titled)
     }
 }
 
@@ -208,17 +218,34 @@ private fun TitleOverPicture(title: String, modifier: Modifier) {
     )
 }
 
+/** "From site" under a card, opening its page where [onOpen] is given; not [said] where the card's button says it already. */
 @Composable
-private fun CardSite(domain: String?, onOpen: (() -> Unit)? = null) {
+private fun CardSite(domain: String?, onOpen: (() -> Unit)? = null, said: Boolean = true) {
     domain?.let {
+        val reader = if (said) Modifier else Modifier.clearAndSetSemantics {}
         Text(
             stringResource(Res.string.card_from, it),
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = (if (onOpen != null) Modifier.clickable(onClick = onOpen) else Modifier).padding(top = 4.dp),
+            modifier = reader.then(if (onOpen != null) Modifier.clickable(role = Role.Button, onClick = onOpen) else Modifier).padding(top = 4.dp),
         )
     }
 }
+
+/** What a screen reader hears of a link card's button: its title, then "From site"; null when it has neither. */
+@Composable
+private fun cardSaid(card: XCard.Link): String? {
+    val title = card.title.ifBlank { null }
+    val site = card.domain?.let { stringResource(Res.string.card_from, it) }
+    return when {
+        title == null -> site
+        site == null -> title
+        else -> stringResource(Res.string.pattern_label_comma_value, title, site)
+    }
+}
+
+/** [text] as what a screen reader says of this, in place of the text drawn in it; nothing changes when there is none. */
+private fun Modifier.said(text: String?): Modifier = if (text == null) this else semantics { contentDescription = text }
 
 /**
  * A poll as counted when it was read (poll_results.dart): a bar per choice
@@ -234,9 +261,10 @@ private fun PollCard(poll: XCard.Poll, post: XPost?, modifier: Modifier) {
     val reduced = LocalReducedMotion.current
     val fill = LocalFocalPollFill.current?.takeIf { post != null && post.id == postScope().focalId }
     if (fill != null) LaunchedEffect(fill, reduced) { fill.start(reduced) }
-    val t = if (fill == null || reduced) 1f else fill.progress
+    // Read as the bars are measured, not here: the fill moves at every frame for most of a second, and only the bars' widths follow it.
+    val t: () -> Float = remember(fill, reduced) { if (fill == null || reduced) ({ 1f }) else ({ fill.progress }) }
     Column(modifier.fillMaxWidth()) {
-        poll.choices.forEachIndexed { index, choice -> PollChoiceBar(poll, choice, locale, pictures, PollFill.growth(t, index)) }
+        poll.choices.forEachIndexed { index, choice -> PollChoiceBar(poll, choice, locale, pictures) { PollFill.growth(t(), index) } }
         Text(
             pollLine(poll, locale),
             style = MaterialTheme.typography.bodySmall,
@@ -282,13 +310,13 @@ private fun PollChoiceImage(url: String?) {
 }
 
 /**
- * One choice's bar, filled to its share as far as it has [grown]: its
+ * One choice's bar, filled to its share as far as it has [grown] (read as it is measured): its
  * picture at the start, as far in as from the top, opening them all on a
  * tap; the choice; its share at the end. A screen reader hears it as one,
  * "Media, Yes, 62.5%", a button where it has a picture.
  */
 @Composable
-private fun PollChoiceBar(poll: XCard.Poll, choice: XCard.Poll.Choice, locale: Locale, pictures: PollPictures, grown: Float) {
+private fun PollChoiceBar(poll: XCard.Poll, choice: XCard.Poll.Choice, locale: Locale, pictures: PollPictures, grown: () -> Float) {
     val share = poll.share(choice)
     val ahead = poll.leads(choice)
     val shape = RoundedCornerShape(PollBar.RADIUS.dp)
@@ -315,7 +343,7 @@ private fun PollChoiceBar(poll: XCard.Poll, choice: XCard.Poll.Choice, locale: L
             Box(
                 Modifier
                     .fillMaxHeight()
-                    .fillMaxWidth(PollBar.fill(share, grown))
+                    .fillWidthBy { PollBar.fill(share, grown()) }
                     .clip(shape)
                     .background(if (ahead) MaterialTheme.colorScheme.primary.copy(alpha = 0.35f) else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.12f)),
             )
@@ -336,6 +364,18 @@ private fun PollChoiceBar(poll: XCard.Poll, choice: XCard.Poll.Choice, locale: L
             Text(percent, style = MaterialTheme.typography.bodyMedium, fontWeight = weight)
         }
     }
+}
+
+/**
+ * As wide as [fraction] of the width given, as `fillMaxWidth(fraction)` makes
+ * it, but read as it is measured: a fraction that moves at every frame (an
+ * opened poll filling in) lays the bar out again without composing it again.
+ */
+private fun Modifier.fillWidthBy(fraction: () -> Float): Modifier = layout { measurable, constraints ->
+    val bounded = constraints.hasBoundedWidth
+    val wide = if (bounded) (constraints.maxWidth * fraction()).roundToInt().coerceIn(constraints.minWidth, constraints.maxWidth) else 0
+    val placeable = measurable.measure(if (bounded) constraints.copy(minWidth = wide, maxWidth = wide) else constraints)
+    layout(placeable.width, placeable.height) { placeable.placeRelative(0, 0) }
 }
 
 /** "1,234 votes · Ends in 2 hours", "No votes · Ended 3 days ago": the votes, then when it ends where X says. */

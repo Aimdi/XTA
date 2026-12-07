@@ -85,6 +85,14 @@ data class XLookScheme(
     /** A loading placeholder's block at the darkest of its pulse ([boneHighlight] the other end): seen on the page in every theme. */
     val bone: Long,
     val boneHighlight: Long,
+    /**
+     * Secondary text (handles, times, subtitles: Material's onSurfaceVariant):
+     * [XLookTokens.secondary], lightened or darkened until it reads at 4.5:1
+     * on the page and on what floats, and as an icon at 3:1 on a chip's or a
+     * disc's fill ([surfaceContainerHighest]). Lights out's own grey was
+     * 3.9:1 on a menu.
+     */
+    val secondaryText: Long,
 )
 
 /** The theme the settings ask for (main.dart, x_look_theme.dart). */
@@ -107,6 +115,14 @@ object XLook {
 
     /** How much of the text colour a search field's fill takes over the page. */
     private const val FIELD = 0.08
+
+    /**
+     * The black a panel raised a few dp is washed with: Material's tonal
+     * elevation lays the surface tint, which is transparent here, at about
+     * 8% (3 dp: a desktop menu, the choice and switcher popovers), so black.
+     * With room, for what reads on such a panel ([panelSurface]).
+     */
+    private const val PANEL_TINT = 0.09
 
     /**
      * How much of the text colour a loading placeholder's blocks take, at
@@ -144,7 +160,11 @@ object XLook {
         accentSwatch(accent, systemAccent).map { readable(it, tokens) }
 
     /** [accent] where the app uses it as text and controls on [tokens]' page: darkened or lightened until it reads on the page and on what floats over it. */
-    fun readable(accent: Long, tokens: XLookTokens): Long = Contrast.ensure(Contrast.ensure(accent, tokens.background), floatingSurface(tokens))
+    fun readable(accent: Long, tokens: XLookTokens): Long = onEverySurface(accent, tokens)
+
+    /** [ink] moved until it reads at 4.5:1 on the page, on what floats ([floatingSurface]) and on a raised panel ([panelSurface]). */
+    private fun onEverySurface(ink: Long, tokens: XLookTokens): Long =
+        listOf(tokens.background, floatingSurface(tokens), panelSurface(tokens)).fold(ink) { shade, surface -> Contrast.ensure(shade, surface) }
 
     /**
      * The accents a picker offers: all of them where the system has an accent
@@ -257,6 +277,13 @@ object XLook {
     fun insetSurface(tokens: XLookTokens): Long =
         if (tokens.card == tokens.background) Contrast.alphaBlend(Contrast.withAlpha(tokens.onBackground, 0.06), tokens.card) else tokens.card
 
+    /**
+     * A card raised by Material's tonal elevation ([PANEL_TINT]): a desktop
+     * menu's panel and the popovers on Light's palettes, where it is the
+     * card darkened; Slate's accent was 4.0:1 there.
+     */
+    fun panelSurface(tokens: XLookTokens): Long = Contrast.alphaBlend(Contrast.withAlpha(BLACK, PANEL_TINT), tokens.card)
+
     /** What floats above the page: ten percent lifted where cards are the page. */
     fun floatingSurface(tokens: XLookTokens): Long =
         if (tokens.card == tokens.background) Contrast.alphaBlend(Contrast.withAlpha(tokens.onBackground, 0.10), tokens.card) else tokens.card
@@ -266,10 +293,11 @@ object XLook {
         val inset = insetSurface(tokens)
         val lightsOut = isLightsOut(tokens)
         val readableAccent = readable(tokens.accent, tokens)
-        val error = Contrast.ensure(Contrast.ensure(ERROR_RED, tokens.background), floating)
+        val error = onEverySurface(ERROR_RED, tokens)
         val errorContainer = Contrast.alphaBlend(Contrast.withAlpha(error, 0.14), tokens.background)
         val field = Contrast.alphaBlend(Contrast.withAlpha(tokens.onBackground, FIELD), tokens.background)
         val washed = Contrast.alphaBlend(Contrast.withAlpha(tokens.onBackground, WASH), tokens.background)
+        val chip = if (lightsOut) floating else tokens.border
         return XLookScheme(
             tokens = tokens,
             isLight = Contrast.luminance(tokens.background) > 0.5,
@@ -282,7 +310,7 @@ object XLook {
             surfaceContainer = if (lightsOut) inset else tokens.card,
             // A raised control's fill: the field's where cards are the page (Light, Lights out), so it reads on it.
             surfaceContainerHigh = if (tokens.card == tokens.background) field else tokens.card,
-            surfaceContainerHighest = if (lightsOut) floating else tokens.border,
+            surfaceContainerHighest = chip,
             primaryContainer = Contrast.alphaBlend(Contrast.withAlpha(tokens.accent, 0.14), tokens.card),
             secondaryContainer = Contrast.alphaBlend(Contrast.withAlpha(tokens.onBackground, 0.08), tokens.background),
             floating = floating,
@@ -295,6 +323,7 @@ object XLook {
             onSwitch = if (Contrast.ratio(WHITE, readableAccent) >= NON_TEXT) WHITE else BLACK,
             bone = Contrast.alphaBlend(Contrast.withAlpha(tokens.onBackground, BONE), tokens.background),
             boneHighlight = Contrast.alphaBlend(Contrast.withAlpha(tokens.onBackground, BONE_HIGHLIGHT), tokens.background),
+            secondaryText = Contrast.ensure(onEverySurface(tokens.secondary, tokens), chip, NON_TEXT),
         )
     }
 
@@ -345,6 +374,14 @@ object Contrast {
         }
         return target
     }
+
+    /**
+     * White on [fill] while it stands out there at [minRatio], else black:
+     * the letter or symbol of a mark (a fallback avatar, a group's disc),
+     * bold and large or a graphic, so 3:1. X's white stays on its blue; a
+     * yellow or a green takes black, where white was 1.4:1.
+     */
+    fun onMark(fill: Long, minRatio: Double = XLook.NON_TEXT): Long = if (ratio(0xFFFFFFFF, fill) >= minRatio) 0xFFFFFFFF else 0xFF000000
 
     /** Black or white, whichever reads better on [background]. */
     fun foreground(background: Long): Long =

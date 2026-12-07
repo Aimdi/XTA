@@ -1,6 +1,8 @@
 package com.aimdi.xtanative.networks.rss
 
+import com.aimdi.xtanative.networks.RssChannel
 import com.aimdi.xtanative.networks.RssItem
+import com.aimdi.xtanative.networks.RssParser
 import java.time.Instant
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -17,8 +19,8 @@ data class RssFeed(
     val description: String? = null,
 )
 
-/** Every followed feed's items, newest first, and how many feeds could not be read. */
-data class RssTimeline(val items: List<RssItem>, val failed: Int, val failedIds: Set<String> = emptySet())
+/** Every followed feed's items, newest first, how many feeds could not be read, and why the first of those could not. */
+data class RssTimeline(val items: List<RssItem>, val failed: Int, val failedIds: Set<String> = emptySet(), val problem: Throwable? = null)
 
 /**
  * Why a pasted address could not be turned into a feed: it is no web
@@ -41,6 +43,14 @@ object Rss {
      * web source's (`websources:lobsters`), which reads in the same reader.
      */
     fun isFeedId(feedId: String): Boolean = feedId.startsWith("https://") || feedId.startsWith("http://")
+
+    /**
+     * Whether [body], read as [channel], is no feed at all: it does not open
+     * as one and nothing in it read as a title or an item. A feed that is
+     * merely empty still has its channel's title.
+     */
+    fun unreadable(body: String, channel: RssChannel): Boolean =
+        channel.items.isEmpty() && channel.title.isNullOrBlank() && !RssParser.looksLikeFeed(body)
 
     /** Whether [raw] already names a feed document rather than a site's home page. */
     fun looksLikeFeedUrl(raw: String): Boolean {

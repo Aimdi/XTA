@@ -2,6 +2,7 @@ package com.aimdi.xtanative.networks.reddit
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.networks.Page
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 
 /**
@@ -158,6 +159,9 @@ internal object RedditJson {
         permalink = parentPermalink,
         moreCount = data["count"].integer ?: -1,
     )
+
+    /** Whether [root] is a listing: a `data` object holding its `children` list, empty or not. */
+    fun isListing(root: J): Boolean = root["data"]["children"].raw is JsonArray
 
     /** Posts of a search listing. */
     fun searchPosts(root: J): List<RedditPost> = root["data"]["children"].list.mapNotNull(::post)

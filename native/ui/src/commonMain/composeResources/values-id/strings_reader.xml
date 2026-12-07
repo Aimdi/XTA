@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Suka: %1$s</string>
     <string name="reader_link_replies">Balasan: %1$s</string>
     <string name="reader_link_reposts">Posting ulang: %1$s</string>
-    <string name="reader_link_share_post">Bagi tautan cuitan</string>
+    <string name="reader_link_share_post">Bagi tautan postingan</string>
     <string name="reader_link_unable">Tidak dapat membuka tautan</string>
     <string name="reader_link_opened_outside">Halaman ini dibuka di browser.</string>
     <string name="reader_links_open_in">Buka tautan di</string>
@@ -58,7 +58,6 @@
     <string name="reader_speech_get_sherpa">Dapatkan Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Pakai Sherpa</string>
     <string name="reader_speech_title">Baca nyaring</string>
-    <string name="reader_speech_description">Suara, mesin, dan kecepatan untuk mendengar artikel, termasuk Sherpa TTS di perangkat</string>
     <string name="reader_speech_engine">Mesin suara</string>
     <string name="reader_speech_default">Bawaan sistem</string>
     <string name="reader_speech_sherpa">Sherpa (di perangkat)</string>
@@ -88,6 +87,7 @@
     <string name="reader_voice_engine_delete_description">Suara yang diunduh tidak dapat membacakan teks sampai Anda mengunduhnya lagi.</string>
     <string name="reader_voice_engine_note">Mesin suara diunduh bersama suara pertama Anda, dari rilis XTA di GitHub.</string>
     <string name="reader_media">Media</string>
+    <string name="reader_media_numbered">Media %1$d/%2$d</string>
     <string name="reader_media_unknown">Tidak diketahui</string>
     <string name="reader_media_previous">Halaman sebelumnya</string>
     <string name="reader_media_next">Halaman berikutnya</string>

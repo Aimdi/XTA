@@ -1,6 +1,5 @@
 package com.aimdi.xtanative.ui.speech
 
-import com.aimdi.xtanative.ui.common.destructiveTextColors
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -20,7 +19,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Refresh
-import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -44,6 +42,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -55,10 +55,10 @@ import com.aimdi.xtanative.services.speech.VoiceInstall
 import com.aimdi.xtanative.services.util.formatByteSize
 import com.aimdi.xtanative.ui.common.CenteredPage
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
-import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.reader_back
@@ -140,7 +140,7 @@ fun VoiceSettingsSheet(onDismiss: () -> Unit) {
     val vm = voiceSettingsViewModel()
     KeyedSheet(onDismissRequest = onDismiss, sheetState = rememberSheetState(alwaysFull = true)) {
         Column(Modifier.fillMaxHeight(0.8f)) {
-            Text(stringResource(Res.string.reader_speech_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            Text(stringResource(Res.string.reader_speech_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() }.padding(horizontal = 16.dp, vertical = 8.dp))
             VoiceSettingsList(vm, PaddingValues(bottom = 8.dp), Modifier.weight(1f))
             Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.CenterEnd) {
                 TextButton(onClick = onDismiss) { Text(stringResource(Res.string.reader_ok)) }
@@ -377,18 +377,10 @@ private fun DownloadRow(
         }
     }
     if (confirm) {
-        AlertDialog(
-            onDismissRequest = { confirm = false },
-            title = { Text(deleteQuestion) },
-            text = { Text(deleteDescription) },
-            confirmButton = {
-                TextButton(onClick = {
-                    confirm = false
-                    onDelete()
-                }, colors = destructiveTextColors()) { Text(stringResource(Res.string.reader_delete)) }
-            },
-            dismissButton = { TextButton(onClick = { confirm = false }, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.reader_cancel)) } },
-        )
+        ConfirmDialog(deleteQuestion, deleteDescription, stringResource(Res.string.reader_delete), stringResource(Res.string.reader_cancel), destructive = true, onDismiss = { confirm = false }) {
+            confirm = false
+            onDelete()
+        }
     }
 }
 
@@ -407,7 +399,7 @@ private fun statusText(status: VoiceStatus?, archiveFailure: String): String? = 
 
 @Composable
 private fun Header(text: String) {
-    Text(text, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp))
+    Text(text, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp).semantics { heading() })
 }
 
 @Composable

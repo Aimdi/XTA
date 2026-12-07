@@ -25,9 +25,12 @@ import androidx.compose.runtime.produceState
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.data.XAnswers
 import com.aimdi.xtanative.data.isRateLimit
@@ -150,24 +153,49 @@ fun ProblemView(problem: Problem, onRetry: () -> Unit, modifier: Modifier = Modi
     }
 }
 
+/**
+ * A read of the device's own files that failed (a store, the offline
+ * library), in [ProblemView]'s frame: the warning mark, "Couldn't load
+ * this", [body] saying what could not be read where there are words for it,
+ * and a raised Retry. No account, network or Diagnostics advice: none of
+ * them helps a file on this device.
+ */
+@Composable
+fun DeviceProblemView(onRetry: () -> Unit, modifier: Modifier = Modifier, body: String? = null) {
+    StateFrame(modifier) {
+        ProblemMark(ProblemLook.OTHER)
+        StateTitle(stringResource(Res.string.problem_oops))
+        body?.let { StateBody(it) }
+        StateActions { FilledTonalButton(onClick = onRetry) { Text(stringResource(Res.string.retry)) } }
+    }
+}
+
 /** One row in a list: a failed page under what is already shown; [context] names what failed ("Unable to load the next page of posts"). */
 @Composable
 fun ProblemRow(problem: Problem, onRetry: () -> Unit, modifier: Modifier = Modifier, context: String? = null) {
     Column(modifier.fillMaxWidth().padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (context != null) Text(context, style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center)
-        Text(problemText(problem), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+        Text(
+            problemText(problem),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+            // Said when it appears, as a page that failed to load further is not otherwise heard.
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
         RetryButton(problem, onRetry, raised = false)
     }
 }
 
-/** The failure's mark, as big as an empty page's icon ([STATE_MARK]): its emoji, else the warning sign in the muted colour. */
+/** The failure's mark, as big as an empty page's icon ([STATE_MARK]): its emoji, else the warning sign in the muted colour. The emoji keeps its size at any text size, as the mark's room does, so large text does not cut it. */
 @Composable
 private fun ProblemMark(look: ProblemLook, emoji: String? = look.emoji) {
     val mark = Modifier.padding(bottom = 8.dp).size(STATE_MARK.dp)
     if (emoji == null) {
         Icon(Icons.Outlined.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = mark)
     } else {
-        Box(mark, contentAlignment = Alignment.Center) { Text(emoji, fontSize = 36.sp, textAlign = TextAlign.Center) }
+        // Its look only: the title under it says what went wrong.
+        Box(mark.clearAndSetSemantics {}, contentAlignment = Alignment.Center) { Text(emoji, fontSize = PROBLEM_EMOJI.dp.unscaledSp(), textAlign = TextAlign.Center) }
     }
 }
 
@@ -249,3 +277,6 @@ private fun detailsOf(look: ProblemLook): String = when (look) {
 
 private fun formatPauseUntil(epochMillis: Long, locale: Locale): String =
     DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(locale).withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(epochMillis))
+
+/** How big a failure's emoji is drawn in its [STATE_MARK] room, in dp. */
+private const val PROBLEM_EMOJI = 36

@@ -58,6 +58,17 @@ class XAccountsTest {
     }
 
     @Test
+    fun countsChangingWhileAnAccountIsPickedStillPickOne() {
+        var calls = 0
+        val selector = XAccountSelector(
+            listOf(account("a"), account("b"), account("c")),
+            inFlight = { calls++ % 4 },
+            remaining = { 100 - calls++ % 7 },
+        )
+        repeat(200) { assertTrue(selector.pick(emptySet(), it) != null, "a busy count read twice could leave no account") }
+    }
+
+    @Test
     fun healthyAccountsComeBeforeFlaggedOnes() {
         val selector = XAccountSelector(listOf(account("bad"), account("good")), flagged = { it.id == "bad" })
         assertEquals(setOf("good"), picks(selector))
@@ -321,6 +332,16 @@ class XAccountsTest {
         assertEquals(800, memory.changes.value)
         memory.update("a") { it }
         assertEquals(800, memory.changes.value, "a no-op update does not signal a change")
+
+        // A store that only reads and writes inherits an update that still loses nothing.
+        val plain = object : XAccountHealthStore {
+            @Volatile var kept = XAccountHealth()
+            override fun read(accountId: String) = kept
+            override fun write(accountId: String, health: XAccountHealth) {
+                kept = health
+            }
+        }
+        runConcurrent(plain, threads = 8, perThread = 100)
 
         val dir = Files.createTempDirectory("xta-health-test").toFile()
         try {

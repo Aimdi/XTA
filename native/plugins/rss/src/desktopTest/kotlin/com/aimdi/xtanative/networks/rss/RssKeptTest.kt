@@ -6,6 +6,7 @@ import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class RssKeptTest {
@@ -29,6 +30,19 @@ class RssKeptTest {
     fun aFeedFollowedGoesFirstOnceAndAnUnfollowedOneGoes() {
         assertEquals(listOf(news, blog), RssFeeds.followed(listOf(blog, news), news))
         assertEquals(listOf(blog), RssFeeds.unfollowed(listOf(blog, news), news.id))
+    }
+
+    @Test
+    fun anUndoneUnfollowPutsTheFeedBackWhereItStoodAndOnce() {
+        val other = RssFeed(id = "https://other.example/atom", feedUrl = "https://other.example/atom", name = "Other")
+        val feeds = listOf(blog, news, other)
+        val taken = RssFeeds.unfollowing(feeds, news.id)!!
+
+        assertEquals(RssUnfollowed(news, 1), taken)
+        assertEquals(feeds, RssFeeds.refollowed(RssFeeds.unfollowed(feeds, news.id), taken))
+        assertEquals(listOf(blog, news), RssFeeds.refollowed(listOf(blog), taken), "a list grown shorter takes it at its end")
+        assertEquals(listOf(news, blog), RssFeeds.refollowed(listOf(news, blog), taken), "one followed again meanwhile stays once")
+        assertNull(RssFeeds.unfollowing(feeds, "https://unknown.example/feed"))
     }
 
     @Test

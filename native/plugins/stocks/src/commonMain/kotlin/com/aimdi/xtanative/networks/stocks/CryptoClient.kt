@@ -70,11 +70,19 @@ class CryptoClient(
         }
     }
 
-    /** [url]'s JSON; nothing (`J(null)`) for a status that means [host] has no such token. */
-    private suspend fun get(url: HttpUrl, host: String): J = try {
-        PriceHttp.getJson(http, url, host, userAgent(), timeout)
-    } catch (error: NetworkRequestException) {
-        if (error.code in PriceHosts.notFoundCodes(host)) J(null) else throw error
+    /**
+     * [url]'s JSON; nothing (`J(null)`) for a status that means [host] has no
+     * such token. An answer that is not [host]'s shape (an `{"error": …}`, a
+     * reshaped API) is [TickerErrorKind.BAD_RESPONSE], not "no such token".
+     */
+    private suspend fun get(url: HttpUrl, host: String): J {
+        val json = try {
+            PriceHttp.getJson(http, url, host, userAgent(), timeout)
+        } catch (error: NetworkRequestException) {
+            if (error.code in PriceHosts.notFoundCodes(host)) return J(null) else throw error
+        }
+        val shaped = if (host == PriceHosts.GECKO_TERMINAL) GeckoTerminal.isAnswer(json) else DexScreener.isAnswer(json)
+        return json.takeIf { shaped } ?: throw TickerException(TickerErrorKind.BAD_RESPONSE, "Unexpected answer from ${url.host}${url.encodedPath}")
     }
 
     companion object {

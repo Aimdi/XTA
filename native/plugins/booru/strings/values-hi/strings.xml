@@ -49,7 +49,7 @@
     <string name="error_forbidden">साइट ने एक्सेस देने से मना कर दिया — शायद लॉग इन या ब्राउज़र में जाँच ज़रूरी है</string>
     <string name="error_needs_key">इस साइट के लिए लॉगिन और API कुंजी ज़रूरी है — उन्हें सेटिंग में जोड़ें</string>
     <string name="error_network">बूरू साइट तक नहीं पहुँच सके</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">पहले सेटिंग में कोई Booru होस्ट चुनें</string>
     <string name="error_not_found">यह पेज साइट पर नहीं मिला</string>
     <string name="error_rate_limited">साइट अनुरोधों को सीमित कर रही है — बाद में फिर कोशिश करें</string>
     <string name="error_response">साइट ने कुछ अनपेक्षित लौटाया</string>
@@ -165,6 +165,7 @@
         <item quantity="one">%1$d पोस्ट</item>
         <item quantity="other">%1$d पोस्ट</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">टैग की कार्रवाइयाँ दिखाएँ</string>
     <string name="tag_meta">मेटा</string>
     <string name="tag_sort">टैग का क्रम बदलें</string>
@@ -176,7 +177,10 @@
     <string name="tags">टैग</string>
     <string name="test_connection">कनेक्शन जाँचें</string>
     <string name="test_failed">बूरू जाँच विफल: %1$s</string>
-    <string name="test_ok">साइट ने जवाब दिया (%1$d नमूना)</string>
+    <plurals name="test_ok">
+        <item quantity="one">साइट ने जवाब दिया (%1$d नमूना)</item>
+        <item quantity="other">साइट ने जवाब दिया (%1$d नमूने)</item>
+    </plurals>
     <string name="tile_details">थंबनेल के नीचे विवरण</string>
     <string name="tile_details_description">ग्रिड में हर पोस्ट के नीचे होस्ट, पहले टैग और स्कोर</string>
     <string name="tile_label">पोस्ट: %1$s</string>
@@ -189,7 +193,14 @@
     <string name="updated_on">%1$s को अपडेट किया गया</string>
     <string name="uploaded_by">%1$s द्वारा अपलोड किया गया</string>
     <string name="video">वीडियो</string>
-    <string name="votes">%1$d अपवोट, %2$d डाउनवोट</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d अपवोट, %2$s</item>
+        <item quantity="other">%1$d अपवोट, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d डाउनवोट</item>
+        <item quantity="other">%1$d डाउनवोट</item>
+    </plurals>
     <string name="wiki">विकी</string>
     <string name="wiki_empty">इस टैग का कोई विकी पेज नहीं है</string>
     <string name="settings_title">Booru सेटिंग्स</string>
@@ -198,4 +209,6 @@
     <string name="in_home_feed">होम टाइमलाइन में दिखाएँ</string>
     <string name="in_home_feed_description">फ़ॉलो किए गए टैग की पोस्ट को \"फ़ॉलोइंग\" और \"आपके लिए\" में मिलाता है</string>
     <string name="save_to_folder">फ़ोल्डर में सहेजें…</string>
+    <string name="move_up">ऊपर ले जाएँ</string>
+    <string name="move_down">नीचे ले जाएँ</string>
 </resources>

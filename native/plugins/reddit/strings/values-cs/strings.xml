@@ -4,7 +4,7 @@
     <string name="plugin_description">Čtěte subreddity bez účtu a přihlášení</string>
     <string name="about_community">O této komunitě</string>
     <string name="add">Přidat subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">ID klienta</string>
     <string name="client_id_help">Volitelné. Zásuvný modul funguje i bez něj. Vytvoříte-li \"installed app\" na reddit.com/prefs/apps, ID přinese vyšší limity a je potřeba před přihlášením. Nikam jinam se nic neposílá.</string>
     <string name="redirect_uri_help">Nastavte přesměrovací URI aplikace na %1$s</string>
     <string name="communities">Vaše komunity</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Zakryje média NSFW, dokud na ně nekliknete</string>
     <string name="nsfw_show">Vždy zobrazit</string>
     <string name="nsfw_show_description">Zobrazit média NSFW bez zakrytí</string>
-    <string name="online_now">právě online</string>
+    <string name="online_count">%1$s právě online</string>
     <string name="saved_empty">Zatím žádné uložené příspěvky Redditu</string>
     <string name="search_hint">Hledat na Redditu</string>
     <string name="search_subreddits">Subreddity</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">Pokračovat ve vlákně</string>
     <string name="saved">Uloženo</string>
     <string name="subscriptions">Odběry</string>
-    <string name="settings">Nastavení</string>
+    <string name="menu_settings">Nastavení Redditu</string>
     <string name="accounts">Účty</string>
     <string name="feed">Zdroj</string>
     <string name="subscribe">Odebírat</string>

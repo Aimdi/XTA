@@ -116,9 +116,6 @@
     <string name="saved_save_here">Auf diesem Gerät speichern</string>
     <string name="saved_save_to_folder">In Ordner speichern…</string>
     <string name="saved_unsave">Von diesem Gerät entfernen</string>
-    <string name="saved_bookmarks">Lesezeichen</string>
-    <string name="saved_sensitive_profile">Auf diesem Profil befinden sich potentiell anstößige Bilder, Sprache oder anderes Material. Willst du es wirklich sehen?</string>
-    <string name="saved_download">Herunterladen</string>
     <string name="saved_no_media_file">Download nicht möglich. Diese Datei ist möglicherweise nur als Stream verfügbar, welche XTA noch nicht herunterladen kann.</string>
     <string name="saved_open_in_browser">Im Browser öffnen</string>
     <string name="saved_ok">OK</string>
@@ -167,7 +164,7 @@
     <string name="downloads_saving">Datei wird gespeichert…</string>
     <string name="downloads_completed">Gespeichert</string>
     <string name="downloads_failed">Download fehlgeschlagen</string>
-    <string name="saved_media_status">Medien konnten nicht gespeichert werden. Twitter gab folgenden Statuscode zurück: %1$d</string>
+    <string name="saved_media_status">Medien konnten nicht gespeichert werden. X gab folgenden Statuscode zurück: %1$d</string>
     <string name="downloads_cancelled">Abgebrochen</string>
     <string name="downloads_interrupted">Unterbrochen · Zum Fortfahren erneut versuchen</string>
     <string name="downloads_interrupted_desktop">Unterbrochen · Zum Fortfahren auf „Erneut versuchen“ klicken</string>

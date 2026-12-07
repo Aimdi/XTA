@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Thêm dòng thời gian</string>
     <string name="home_unread">Chưa đọc</string>
     <string name="home_refresh">Làm mới</string>
-    <string name="home_open_group">Mở nhóm</string>
     <string name="home_more_options">Tùy chọn khác</string>
         <string name="home_pin_to_bar_hint">Mục đã ghim hiện cạnh các phần khi thanh còn chỗ. Mọi thứ vẫn nằm trong menu này.</string>
     <string name="home_keep_controls_visible">Luôn hiển thị các nút điều khiển</string>
@@ -48,7 +47,7 @@
 
     <string name="home_feed_accounts">Tài khoản bảng tin chính</string>
     <string name="home_filter_accounts">Tài khoản</string>
-    <string name="home_filter_accounts_explained">Tắt các tài khoản dự phòng bạn chỉ giữ vì giới hạn tốc độ. Dành cho bạn gộp dòng thời gian trang chủ từ các tài khoản còn bật; Đang theo dõi vẫn dùng đăng ký cục bộ nhưng bỏ qua tài khoản đã tắt khi tải. Bình luận và hồ sơ vẫn có thể dùng bất kỳ tài khoản nào nếu cần.</string>
+    <string name="home_filter_accounts_explained">Tắt các tài khoản bạn không muốn thấy trong Dành cho bạn hoặc Đang theo dõi. Tài khoản đã tắt sẽ bị ẩn khỏi bảng tin của bạn, nhưng vẫn đóng góp đầy đủ mọi yêu cầu và hạn mức giới hạn tốc độ của chúng.</string>
     <string name="home_filter_groups_explained">Tắt một nhóm để ẩn thành viên khỏi Đang theo dõi. Tab của nhóm vẫn còn. Bài của họ cũng bị gỡ khỏi Dành cho bạn.</string>
     <string name="home_filter_only_hint">Nhấn giữ một mục để chỉ bật mục đó.</string>
     <string name="home_filter_only_hint_desktop">Nhấp chuột phải vào một mục để chỉ bật mục đó.</string>
@@ -60,8 +59,6 @@
     <string name="home_filter_apply">Áp dụng</string>
 
     <string name="home_for_you_empty">Không thể tải bài viết</string>
-    <string name="home_for_you_no_account">Nhập bản sao lưu của XTA cùng các tài khoản trong đó để tải Dành cho bạn.</string>
-    <string name="home_import">Nhập một bản sao lưu XTA</string>
 
     <string name="home_home">Trang chủ</string>
     <string name="home_networks">Mạng</string>
@@ -72,6 +69,7 @@
     <string name="home_alt_microblogging_group_detail">Hiển thị Mastodon, Bluesky và Threads trong một mục trên Trang chủ. Tắt để hiển thị riêng từng dịch vụ. Dữ liệu và cài đặt của bạn vẫn được giữ nguyên.</string>
     <string name="home_posts">Bài viết</string>
     <string name="home_media">Đa phương tiện</string>
+    <string name="home_wall_at_start">Mở Đa phương tiện khi XTA khởi động</string>
     <string name="home_missing_page">Thiếu trang</string>
     <string name="home_two_pages_required">Bạn phải để ít nhất hai trang trên màn hình chính.</string>
     <string name="home_choose_pages">Chọn trang</string>
@@ -82,13 +80,13 @@
     <string name="home_switcher_recent">Dùng gần đây</string>
     <string name="home_manage_plugins">Quản lý plugin</string>
     <string name="home_xta_settings">Cài đặt XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sắp xếp và lọc</string>
     <string name="home_sort_filter_on">Sắp xếp và lọc, đã thay đổi</string>
     <string name="home_sort_reset">Đặt lại</string>
-    <string name="home_plugin_settings">Cài đặt %1$s</string>
     <string name="home_switch_account">Đổi tài khoản</string>
-    <string name="home_unread_count">%1$d chưa đọc</string>
+    <plurals name="home_unread_count">
+        <item quantity="other">%1$d chưa đọc</item>
+    </plurals>
     <string name="home_mark_all_read">Đánh dấu tất cả đã đọc</string>
     <string name="home_deck_width_same">Giống các cột khác</string>
     <string name="home_deck_show_unread">Hiện số chưa đọc</string>
@@ -107,6 +105,8 @@
     <string name="home_deck_scroll_top_all">Cuộn tất cả lên đầu</string>
     <string name="home_deck_auto_refresh">Tự động làm mới</string>
     <string name="home_deck_auto_refresh_off">Tắt</string>
-    <string name="home_deck_auto_refresh_minutes">Mỗi %1$d phút</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="other">Mỗi %1$d phút</item>
+    </plurals>
     <string name="home_deck_clear_all">Xóa tất cả cột</string>
 </resources>

@@ -36,6 +36,8 @@
     <string name="plugin_description">Herkese açık Instagram profillerine özel bakın — takipler bu cihazda kalır</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Bu hesabın herkese açık gönderileri Instagram girişi olmadan görünmez.</string>
+    <string name="verified_account">Doğrulanmış hesap</string>
+    <string name="private_profile">Gizli profil</string>
     <string name="recent_searches">Son aramalar</string>
     <string name="retry">Yeniden dene</string>
     <string name="search">Ara</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Oturum</string>
     <string name="session_cleared">Instagram çerezleri temizlendi</string>
     <string name="settings">Ayarlar</string>
-    <string name="share_link">Tweet bağlantısını paylaş</string>
+    <string name="share_link">Gönderi bağlantısını paylaş</string>
     <string name="show">Göster</string>
     <string name="stat_followers">Takipçi</string>
     <string name="stat_following">Takip</string>
@@ -69,4 +71,5 @@
         <item quantity="one">1 hesap okunamadı</item>
         <item quantity="other">%1$d hesap okunamadı</item>
     </plurals>
+    <string name="image_view">Tam ekranda görüntüle</string>
 </resources>

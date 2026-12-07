@@ -130,6 +130,7 @@
     <string name="search_partial">Sommige publicaties konden niet worden doorzocht. Probeer opnieuw om ze mee te nemen.</string>
     <string name="search_publication">Zoeken in deze publicatie</string>
     <string name="search_publications">Publicaties</string>
+    <string name="settings">Instellingen</string>
     <string name="share_link">Link delen</string>
     <string name="show">Tonen</string>
     <string name="show_less">Inklappen</string>
@@ -148,6 +149,7 @@
     <string name="unknown">Onbekend</string>
     <string name="unlike">Niet meer leuk</string>
     <string name="favorites">Likes</string>
+    <string name="favorites_count">Likes: %1$d</string>
     <string name="unpin">Losmaken</string>
     <string name="unsave">Verwijderen uit opgeslagen</string>
     <string name="videos">Video\'s</string>
@@ -155,9 +157,12 @@
     <string name="search_posts_hint">Zoek artikelen in publicaties die je volgt</string>
     <string name="native_reader">Native lezer (voorproef)</string>
     <string name="native_reader_description">Toon artikelen zonder webweergave: tekst kan worden geselecteerd en gekopieerd, en ingesloten spelers openen in de browser. Sommige opmaak kan er anders uitzien.</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">Vanaf hier voorlezen</string>
     <string name="turned_away">De botcontrole van Substack heeft deze verbinding geweigerd. Open het in je browser of probeer het later opnieuw.</string>
     <string name="image_view">Volledig scherm bekijken</string>
     <string name="feed_subscriptions">Abonnementen</string>
-    <string name="unread_count">%1$d ongelezen</string>
+    <plurals name="unread_count">
+        <item quantity="one">%1$d ongelezen</item>
+        <item quantity="other">%1$d ongelezen</item>
+    </plurals>
 </resources>

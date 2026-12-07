@@ -10,7 +10,6 @@
     <string name="discover_settings">Configuració</string>
     <string name="discover_no_results">Sense resultats</string>
     <string name="discover_go_to">Ves a @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Populars</string>
     <string name="discover_recent">Recents</string>
     <string name="discover_media">Mèdia</string>
@@ -39,19 +38,19 @@
     <string name="discover_all">Tot</string>
     <string name="discover_photos">Fotos</string>
     <string name="discover_videos">Vídeos</string>
-    <string name="discover_only_media">Mostra només els tuits amb multimèdia</string>
+    <string name="discover_only_media">Mostra només les publicacions amb multimèdia</string>
     <string name="discover_include_replies">Incloure respostes</string>
     <string name="discover_only_replies">Només respostes</string>
     <string name="discover_hide_replies">Amaga les respostes</string>
     <string name="discover_include_links">Incloure enllaços</string>
     <string name="discover_only_links">Només amb enllaços</string>
     <string name="discover_hide_links">Amaga els enllaços</string>
-    <string name="discover_include_reposts">Incloure retuits</string>
-    <string name="discover_hide_retweets">Amaga els retuits</string>
+    <string name="discover_include_reposts">Incloure republicacions</string>
+    <string name="discover_hide_retweets">Amaga les republicacions</string>
     <string name="discover_filters">Filtres</string>
     <string name="discover_minimum_replies">Mínim de respostes</string>
     <string name="discover_minimum_likes">Mínim de m'agrada</string>
-    <string name="discover_minimum_reposts">Mínim de retuits</string>
+    <string name="discover_minimum_reposts">Mínim de republicacions</string>
     <string name="discover_since">Des de</string>
     <string name="discover_until">Fins a</string>
     <string name="discover_not_set">No establert</string>
@@ -63,8 +62,8 @@
     <string name="discover_trends_empty">Encara no hi ha tendències en aquest lloc. Cerca a dalt o afegeix una altra ubicació.</string>
     <string name="discover_plugin_empty">Cerca a %1$s publicacions, persones i comunitats.</string>
     <plurals name="discover_trend_posts">
-        <item quantity="one">%1$s tuit</item>
-        <item quantity="other">%1$s tuits</item>
+        <item quantity="one">%1$s publicació</item>
+        <item quantity="other">%1$s publicacions</item>
     </plurals>
     <string name="discover_community_about">Quant a</string>
     <string name="discover_community_rules">Normes</string>
@@ -74,20 +73,10 @@
         <item quantity="one">%1$s membre</item>
         <item quantity="other">%1$s membres</item>
     </plurals>
-    <string name="discover_list_import_title">Importa una llista d'X com a grup</string>
-    <string name="discover_list_import_intro">Per importar una llista d'X com a grup de subscripcions, introdueix a sota l'enllaç de la llista o el seu ID</string>
-    <string name="discover_list_import_rate_limited">Tingues en compte que el mètode per importar els membres de la llista està molt limitat per Twitter, així que pot fallar si la llista té molts membres</string>
-    <string name="discover_list_label">Enllaç o ID de la llista</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Això no sembla un enllaç ni un ID de llista</string>
-    <string name="discover_list_not_found">No s'ha trobat la llista. Pot ser que s'hagi suprimit o que sigui privada.</string>
-    <string name="discover_list_unable">No s'ha pogut importar</string>
-    <string name="discover_list_progress">%1$s usuaris importats per ara</string>
-    <string name="discover_list_finished">Finalitzat amb %1$s usuaris</string>
-    <string name="discover_import">Importar</string>
     <string name="discover_antennas">Antenes</string>
     <string name="discover_antenna_new">Antena nova</string>
     <string name="discover_antenna_empty">Encara no hi ha antenes</string>
+    <string name="discover_antenna_save_failed">No s’ha pogut desar l’antena. Comprova que el dispositiu tingui espai lliure i torna-ho a provar.</string>
     <string name="discover_antenna_name">Nom</string>
     <string name="discover_antenna_include">Termes inclosos</string>
     <string name="discover_antenna_exclude">Termes exclosos</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">Cap publicació coincideix amb la cerca</string>
     <string name="discover_trends_unable">No s\'han pogut carregar les tendències per %1$s</string>
     <string name="discover_trends_worldwide">Arreu del món</string>
-    <string name="discover_trends_none">No s\'han retornat les tendències. Això és inesperat! Si us plau, informeu-ho com a error, si és possible.</string>
 </resources>

@@ -61,7 +61,6 @@
     <string name="reader_speech_get_sherpa">Отримати Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Використовувати Sherpa</string>
     <string name="reader_speech_title">Читати вголос</string>
-    <string name="reader_speech_description">Голос, рушій і швидкість для прослуховування статей, зокрема Sherpa TTS на пристрої</string>
     <string name="reader_speech_engine">Синтезатор мовлення</string>
     <string name="reader_speech_default">Системний за умовчанням</string>
     <string name="reader_speech_sherpa">Sherpa (на пристрої)</string>
@@ -91,6 +90,7 @@
     <string name="reader_voice_engine_delete_description">Завантажені голоси не зможуть читати вголос, доки ви не завантажите його знову.</string>
     <string name="reader_voice_engine_note">Голосовий рушій завантажується разом із першим голосом з релізів XTA на GitHub.</string>
     <string name="reader_media">Медіа</string>
+    <string name="reader_media_numbered">Медіа %1$d/%2$d</string>
     <string name="reader_media_unknown">Невідомо</string>
     <string name="reader_media_previous">Попередня сторінка</string>
     <string name="reader_media_next">Наступна сторінка</string>

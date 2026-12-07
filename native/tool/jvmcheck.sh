@@ -46,8 +46,11 @@ deps_of() {
 
 compile "$out/core" "$cp" "" "$here/core/src/main/kotlin"
 classes="$out/core"
+# core/src/sharedTest is what every module's tests share (the reshaped answers of JsonMutants and
+# MarkupMutants), compiled with each module's tests as Gradle's srcDir adds it.
+shared="$here/core/src/sharedTest/kotlin"
 if [ "$module" = core ]; then
-  compile "$out/test" "$cp:$classes:$testlibs" "$out/core" "$here/core/src/test/kotlin"
+  compile "$out/test" "$cp:$classes:$testlibs" "$out/core" "$here/core/src/test/kotlin" "$shared"
   cp -r "$here/core/src/test/resources/." "$out/test/" 2> /dev/null || true
 elif [ "${module#plugins/}" != "$module" ]; then
   # A plugin (plugins/<id>): its reading layer, the plain Kotlin under
@@ -78,7 +81,10 @@ elif [ "${module#plugins/}" != "$module" ]; then
   fi
   compile "$out/plugin" "$cp:$classes" "" "$here/$module/src/commonMain/kotlin/com/aimdi/xtanative/networks/$id"
   classes="$classes:$out/plugin"
-  compile "$out/test" "$cp:$classes:$testlibs" "$out/plugin" "$here/$module/src/desktopTest/kotlin/com/aimdi/xtanative/networks/$id"
+  # With what every network's tests share (live probes, a network's typed failure) and every module's
+  # (reshaped answers), as plugins/build.gradle.kts adds them.
+  compile "$out/test" "$cp:$classes:$testlibs" "$out/plugin" "$here/$module/src/desktopTest/kotlin/com/aimdi/xtanative/networks/$id" \
+    "$here/networks/src/sharedTest/kotlin" "$shared"
   cp -r "$here/$module/src/desktopTest/resources/." "$out/test/" 2> /dev/null || true
 else
   for dep in $(deps_of "$module"); do
@@ -86,8 +92,11 @@ else
     classes="$classes:$out/$dep"
   done
   compile "$out/$module" "$cp:$classes" "" "$here/$module/src/main/kotlin"
+  # What a module reads from its own classpath (mock-x's recorded answers).
+  cp -r "$here/$module/src/main/resources/." "$out/$module/" 2> /dev/null || true
   classes="$classes:$out/$module"
-  compile "$out/test" "$cp:$classes:$testlibs" "$out/$module" "$here/$module/src/test/kotlin"
+  # src/sharedTest is what a module's tests share with the plugins' (:networks'), compiled with its tests as Gradle does.
+  compile "$out/test" "$cp:$classes:$testlibs" "$out/$module" "$here/$module/src/test/kotlin" "$here/$module/src/sharedTest/kotlin" "$shared"
   cp -r "$here/$module/src/test/resources/." "$out/test/" 2> /dev/null || true
 fi
 

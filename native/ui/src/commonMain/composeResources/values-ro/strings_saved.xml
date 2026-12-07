@@ -49,7 +49,7 @@
     <string name="saved_write_note">Scrie o notiță</string>
     <string name="saved_note_delete_confirm">Ștergi această notiță?</string>
     <string name="saved_likes_ungrouped">Fără grup</string>
-    <string name="saved_no_media">Nu am putut găsi niciun tweet cu conținut media din ultimele 7 zile!</string>
+    <string name="saved_no_media">Nu am putut găsi nicio postare cu conținut media din ultimele 7 zile!</string>
     <string name="saved_empty_search">Nicio postare nu corespunde căutării tale</string>
     <string name="saved_empty_likes">Încă nu există postări apreciate — inimile rămân pe acest dispozitiv</string>
     <string name="saved_empty_saved">Nimic salvat încă — semnele de carte rămân pe acest dispozitiv</string>
@@ -119,9 +119,6 @@
     <string name="saved_save_here">Salvează pe acest dispozitiv</string>
     <string name="saved_save_to_folder">Salvează în dosar…</string>
     <string name="saved_unsave">Elimină de pe acest dispozitiv</string>
-    <string name="saved_bookmarks">Marcaje</string>
-    <string name="saved_sensitive_profile">Acest profil poate include imagini, limbaj sau alt conținut posibil sensibil. Doriți totuși să îl vizualizați?</string>
-    <string name="saved_download">Descarcă</string>
     <string name="saved_no_media_file">Nu se poate descărca. Această media poate fi disponibilă doar ca flux, pe care XTA nu îl poate descărca încă.</string>
     <string name="saved_open_in_browser">Deschide în browser</string>
     <string name="saved_ok">OK</string>

@@ -5,7 +5,7 @@
     <string name="settings_search">Serĉi agordojn</string>
     <string name="settings_general">Ĝenerala</string>
     <string name="settings_general_hint">Lingvo, ĝisdatigoj kaj kundivido</string>
-    <string name="settings_posts">Pepoj</string>
+    <string name="settings_posts">Afiŝoj</string>
     <string name="settings_posts_hint">Tempomarkoj, sentemaj afiŝoj kaj fokuso</string>
     <string name="settings_media">Plurmedio</string>
     <string name="settings_media_hint">Bilda kaj video-kvalito</string>
@@ -19,8 +19,8 @@
     <string name="settings_speech_description">Voĉo, motoro kaj rapido por aŭskulti artikolojn, inkluzive de Sherpa TTS sur la aparato</string>
     <string name="settings_account">Kontoj</string>
     <string name="settings_account_hint">X-kontoj sur ĉi tiu aparato</string>
-    <string name="settings_plugin_store">Plugin store</string>
-    <string name="settings_plugin_store_description">Browse and manage optional plugins</string>
+    <string name="settings_plugin_store">Kromprogramejo</string>
+    <string name="settings_plugin_store_description">Foliumi kaj administri malneprajn kromprogramojn</string>
     <string name="settings_data">Datumoj</string>
     <string name="settings_data_hint">Importo, eksportado kaj sinkronigo</string>
     <string name="settings_ai">AI-provizanto</string>
@@ -65,19 +65,19 @@
     <string name="settings_profile_replies">Respondoj</string>
     <string name="settings_absolute_timestamp">Absoluta tempstampo</string>
     <string name="settings_absolute_timestamp_description">Montri absolutan tempstampon en afiŝoj</string>
-    <string name="settings_hide_sensitive">Kaŝi sentemajn pepojn</string>
-    <string name="settings_hide_sensitive_description">Ĉu kaŝi pepojn markite kiel sentemaj</string>
-    <string name="settings_always_show_sensitive">Always show sensitive media</string>
+    <string name="settings_hide_sensitive">Kaŝi sentemajn afiŝojn</string>
+    <string name="settings_hide_sensitive_description">Ĉu kaŝi afiŝojn markitajn kiel sentemaj</string>
+    <string name="settings_always_show_sensitive">Ĉiam montri sentemajn aŭdvidaĵojn</string>
     <string name="settings_full_contents">Ĉiam montri la plenan enhavon de afiŝo</string>
     <string name="settings_full_contents_description">Ĉiam montri la plenan enhavon de afiŝoj sen trunkado</string>
     <string name="settings_non_confirmation">Ŝalti reĝimon de biaso de nekonfirmo</string>
-    <string name="settings_non_confirmation_description">Kaŝi aŭtorojn de pepoj. Eviti biason de konfirmo bazite de argumentoj aŭtoritataj.</string>
+    <string name="settings_non_confirmation_description">Kaŝi aŭtorojn de afiŝoj. Eviti konfirman biason bazitan sur aŭtoritataj argumentoj.</string>
     <string name="settings_unrelated_warnings">Malŝalti avertojn por nerilaj afiŝoj en fluo</string>
     <string name="settings_unrelated_warnings_description">Malŝaltas la avertan ŝprucfenestron de XTA kiam nerilaj afiŝoj aperas en la fluo</string>
     <string name="settings_subscribe_badge">Montri abonbutonon sur profilbildoj</string>
     <string name="settings_subscribe_badge_description">Montras +-butonon sur la profilbildoj de aŭtoroj, kiujn vi ne abonas</string>
     <string name="settings_include_replies">Ampleksi respondojn</string>
-    <string name="settings_include_reposts">Ampleksi repepojn</string>
+    <string name="settings_include_reposts">Ampleksi reafiŝojn</string>
     <string name="settings_feed_default_description">Validas por ĉiu fluo. Ŝanĝo nuligas la propran elekton de ĉiu fluo.</string>
     <string name="settings_apply_all">Apliki defaŭltojn al ĉiuj fluoj</string>
     <string name="settings_apply_all_description">Forigas la propran agordon de respondoj kaj reafiŝoj de ĉiu fluo, por ke la supraj defaŭltoj validu ĉie.</string>
@@ -92,20 +92,20 @@
     <string name="settings_threaded_replies_description">Montri respondojn sub malfermita afiŝo kiel deŝovitan arbon, kie ĉiu respondo estas ingita sub tiu, al kiu ĝi respondas.</string>
     <string name="settings_collapse_boosts">Grupigi seriojn de reafiŝoj</string>
     <string name="settings_collapse_boosts_description">Sinsekvaj reafiŝoj fariĝas unu vico, kiun vi povas malfaldi, anstataŭ plenigi la tempolinion.</string>
-    <string name="settings_calm_mode">Calm mode</string>
-    <string name="settings_calm_mode_description">Hide likes, reposts, views, and reply counts. Text and media stay.</string>
+    <string name="settings_calm_mode">Trankvila reĝimo</string>
+    <string name="settings_calm_mode_description">Kaŝas la nombrojn de ŝatoj, reafiŝoj, vidoj kaj respondoj. Teksto kaj aŭdvidaĵoj restas.</string>
     <string name="settings_zen_page_cap">Longo de la fluo en zena reĝimo</string>
     <string name="settings_zen_page_cap_description">Kiom da paĝoj la fluo ŝargas en zena reĝimo antaŭ ol paŭzi.</string>
     <string name="settings_reading_position">Memori la legpozicion</string>
     <string name="settings_reading_position_description">Remalfermas ĉiun fluon kie vi ĉesis, kun apartigilo «Vi estas ĝisdata» inter novaj kaj jam viditaj afiŝoj. Nur por kronologiaj fluoj.</string>
-    <string name="settings_language_filter">Language filter</string>
-    <string name="settings_language_filter_description">Only keep posts in languages you choose. Unknown languages stay visible.</string>
+    <string name="settings_language_filter">Lingva filtrilo</string>
+    <string name="settings_language_filter_description">Konservas nur afiŝojn en la lingvoj, kiujn vi elektas. Nekonataj lingvoj restas videblaj.</string>
     <string name="settings_language_filter_languages">Lingvoj</string>
     <string name="settings_language_filter_none">Neniu</string>
-    <string name="settings_language_filter_off">Show all</string>
-    <string name="settings_language_filter_hide">Hide</string>
-    <string name="settings_language_filter_fold">Fold</string>
-    <string name="settings_language_filter_action">Posts in other languages</string>
+    <string name="settings_language_filter_off">Montri ĉion</string>
+    <string name="settings_language_filter_hide">Kaŝi</string>
+    <string name="settings_language_filter_fold">Faldi</string>
+    <string name="settings_language_filter_action">Afiŝoj en aliaj lingvoj</string>
     <string name="settings_image_quality">Kvalito de bildoj</string>
     <string name="settings_load_manually">Ŝargi aŭdvidaĵojn permane</string>
     <string name="settings_load_manually_description">Bildoj kaj videoj ne ŝargiĝos ĝis vi tuŝos ilin, por ŝpari moldatumojn.</string>
@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Afiŝo, kiun vi trenas reen, turniĝas ĉirkaŭ via fingro kaj balanciĝas laŭ via rapido.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Afiŝo, kiun vi trenas reen, turniĝas ĉirkaŭ la musmontrilo kaj balanciĝas laŭ via rapido.</string>
     <string name="settings_accounts_empty">Aldonu konton por ŝargi Por vi.</string>
-    <string name="settings_accounts_description">Malŝaltu rezervajn kontojn, kiujn vi tenas nur pro limoj. Por vi kunfandas hejmajn templiniojn de ŝaltitaj kontoj; Sekvataj ankoraŭ uzas viajn lokajn abonojn, sed preterpasas malŝaltitajn kontojn dum lego. Komentoj kaj profiloj ankoraŭ povas uzi iun ajn konton se necese.</string>
+    <string name="settings_accounts_description">Malŝaltu kontojn, kiujn vi ne volas vidi en Por vi aŭ Abonoj. Malŝaltitaj kontoj restas kaŝitaj en viaj fluoj, sed daŭre kontribuas ĉiujn siajn petojn kaj sian tutan kvoton de limoj.</string>
     <string name="settings_account_delete_confirm">Ĉu elsaluti el @%1$s? XTA forgesos ĝian seancon en ĉi tiu aparato, kaj tion oni ne povas malfari.</string>
     <string name="settings_delete">Forigi</string>
     <string name="settings_unknown_username">Nekonata uzantnomo</string>
@@ -224,7 +224,7 @@
     <string name="settings_export_subscriptions">Ĉu eksporti la abonojn?</string>
     <string name="settings_export_groups">Ĉu eksporti la grupojn de abonoj?</string>
     <string name="settings_export_group_members">Ĉu eksporti la membrojn de grupo de abonoj?</string>
-    <string name="settings_export_posts">Ĉu eksporti pepojn?</string>
+    <string name="settings_export_posts">Ĉu eksporti afiŝojn?</string>
     <string name="settings_export_annotations">Emfazoj, etikedoj kaj notoj de artikoloj</string>
     <string name="settings_export_folders">Ĉu eksporti konservitajn dosierujojn?</string>
     <string name="settings_export_likes">Ĉu eksporti ŝatitajn afiŝojn?</string>
@@ -236,8 +236,8 @@
     <string name="settings_import_read_positions">Restarigi la legpoziciojn</string>
     <string name="settings_import_read_positions_description">Defaŭlte malŝaltita: pozicio de alia aparato markas kiel viditajn afiŝojn, kiujn vi neniam legis.</string>
     <string name="settings_cat_subreddits">Subredditoj</string>
-    <string name="settings_cat_booru_tags">Booru tags</string>
-    <string name="settings_cat_eh_favorites">Favorites</string>
+    <string name="settings_cat_booru_tags">Booru-etikedoj</string>
+    <string name="settings_cat_eh_favorites">Preferataj</string>
     <string name="settings_cat_eh_history">Historio</string>
     <string name="settings_cat_tiktok_accounts">Kontoj</string>
     <string name="settings_cat_instagram_accounts">Kontoj</string>
@@ -250,8 +250,8 @@
     <string name="settings_cat_upvotes">Pozitivaj voĉdonoj</string>
     <string name="settings_cat_threads_likes">Ŝatitaj</string>
     <string name="settings_cat_bluesky_likes">Ŝatitaj</string>
-    <string name="settings_cat_profile_notes">Private note</string>
-    <string name="settings_cat_antennas">Antennas</string>
+    <string name="settings_cat_profile_notes">Privataj notoj</string>
+    <string name="settings_cat_antennas">Antenoj</string>
     <string name="settings_cat_local_notes">Notoj</string>
     <string name="settings_cat_plugins">Kromprogramoj</string>
     <string name="settings_net_threads">Threads</string>
@@ -280,7 +280,7 @@
     <string name="settings_bluesky_instance_hint">Ekzemple https://public.api.bsky.app</string>
     <string name="settings_mastodon_instance">Hejma servilo</string>
     <string name="settings_mastodon_instance_hint">Ekzemple https://mastodon.social</string>
-    <string name="settings_booru_host">Host URL</string>
+    <string name="settings_booru_host">URL de la gastiganto</string>
     <string name="settings_booru_host_hint">https://rule34.xxx</string>
     <string name="settings_karakeep_server">Servila adreso</string>
     <string name="settings_karakeep_server_hint">Ekzemple karakeep.example.com</string>
@@ -368,10 +368,11 @@
     <string name="intro_looks">Elektoj de etoso kaj akcenta koloro</string>
     <string name="intro_sources_label">Elekti templiniojn por Hejmo</string>
     <string name="settings_crash_title">Raportoj pri paneoj</string>
-    <string name="settings_crash_keep">Konservi raportojn pri paneoj en ĉi tiu aparato</string>
-    <string name="settings_crash_keep_description">Kiam XTA Native haltas pro eraro, raporto pri ĝi estas skribita en ĉi tiu aparato kaj sendata nenien. Malŝaltita defaŭlte.</string>
     <string name="settings_crash_none">Neniu konservita raporto pri paneo</string>
-    <string name="settings_image_cache_size">%1$s en ĉi tiu aparato. Bildoj pli malnovaj ol %2$d tagoj foriĝas memstare.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s en ĉi tiu aparato. Bildoj pli malnovaj ol %2$d tago foriĝas memstare.</item>
+        <item quantity="other">%1$s en ĉi tiu aparato. Bildoj pli malnovaj ol %2$d tagoj foriĝas memstare.</item>
+    </plurals>
     <string name="settings_move_up">Movi supren</string>
     <string name="settings_move_down">Movi malsupren</string>
     <string name="intro_device_footnote">Raportoj pri paneoj restas malŝaltitaj ĝis vi aldonas vian propran GitHub-ĵetonon en la agordoj.</string>
@@ -450,7 +451,18 @@
     <string name="settings_sync_conflict_merge">Kunfandi kaj sinkronigi</string>
     <string name="settings_sync_conflict_overwrite">Anstataŭigi servilon</string>
     <string name="settings_sync_activity">Freŝa sinkroniga agado</string>
-    <string name="settings_sync_summary_counts">%1$d sekvatoj · %2$d grupoj · %3$d konservitaj · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d sekvato</item>
+        <item quantity="other">%1$d sekvatoj</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d grupo</item>
+        <item quantity="other">%1$d grupoj</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d konservita</item>
+        <item quantity="other">%1$d konservitaj</item>
+    </plurals>
     <string name="settings_sync_failed_short">Sinkronigo malsukcesis: %1$s</string>
     <string name="settings_sync_auto_on">Aŭtomata sinkronigo ŝaltita</string>
     <string name="settings_design_preview_author">XTA-Dezajno</string>

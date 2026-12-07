@@ -97,13 +97,6 @@ fun PostKeep.NoteAbout(post: XPost, onDismiss: () -> Unit) {
     NoteEditorDialog(NoteTarget.Note(quotedId = shown.id, quoted = quoted), onDismiss, onSaved = { KeepNotices.show(KeepNotice.NoteSaved) })
 }
 
-/** What the media viewer's and the media menu's Download call: the media at an index of a post, saved where the setting says. */
-@Composable
-fun PostKeep.rememberDownload(): (post: XPost, index: Int) -> Unit {
-    val keeper = LocalKeeper.current
-    return remember(keeper) { { post, index -> download(keeper, post, index) } }
-}
-
 /** Whether [postId] is saved on this device, as that changes. */
 @Composable
 fun PostKeep.isSaved(postId: String): Boolean = savedHere(postId)

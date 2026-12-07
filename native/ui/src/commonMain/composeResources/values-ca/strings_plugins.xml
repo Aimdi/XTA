@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Encara no s'ofereix cap connector.</string>
     <string name="plugin_catalogue_unavailable">No s'ha pogut obtenir la llista de connectors</string>
     <string name="plugin_catalogue_cached">Es mostra la darrera llista rebuda</string>
-    <string name="plugin_installed">Instal·lats</string>
+    <string name="plugin_installed_named">S'ha instal·lat %1$s</string>
     <string name="plugin_available">Disponibles</string>
     <string name="plugin_install">Instal·la</string>
     <string name="plugin_update">Actualitza</string>
@@ -23,7 +23,11 @@
     <string name="plugin_not_started">S'ha instal·lat, però no s'ha pogut iniciar.</string>
     <string name="plugin_not_running">Aquest connector no s'està executant. La botiga de connectors l'instal·la.</string>
     <string name="plugin_storage_empty">Encara no hi ha res desat</string>
-    <string name="plugin_storage_used">%1$d elements · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d element · %2$s</item>
+        <item quantity="many">%1$d d'elements · %2$s</item>
+        <item quantity="other">%1$d elements · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Aquest connector ja no s'ofereix.</string>
     <string name="plugin_failed_newer_plugin">Aquesta versió ja no funciona amb aquesta aplicació. La seva actualització sí que ho farà.</string>
     <string name="plugin_failed_download">La baixada ha fallat (%1$d). Torna-ho a provar.</string>
@@ -48,6 +52,12 @@
     <string name="plugin_stat_replies">Respostes</string>
     <string name="plugin_problem_no_account">%1$s necessita un compte, i no n'hi ha cap de configurat.</string>
     <string name="plugin_problem_rate_limited">%1$s limita les lectures ara mateix. Torna-ho a provar d'aquí a uns minuts.</string>
+    <string name="plugin_problem_limiting">%1$s limita les lectures ara mateix.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Torna-ho a provar d'aquí a %1$d minut.</item>
+        <item quantity="other">Torna-ho a provar d'aquí a %1$d minuts.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Torna-ho a provar a partir de %1$s.</string>
     <string name="plugin_problem_offline">No hi ha connexió amb %1$s.</string>
     <string name="plugin_problem_refused">%1$s ha rebutjat la sol·licitud (%2$d).</string>
     <string name="plugin_problem_other">Alguna cosa ha anat malament en llegir %1$s.</string>
@@ -55,5 +65,4 @@
     <string name="plugin_store_no_results">Sense resultats</string>
     <string name="plugin_open_client">Obre %1$s</string>
     <string name="plugin_installed_count">Instal·lats · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d element · %2$s</string>
 </resources>

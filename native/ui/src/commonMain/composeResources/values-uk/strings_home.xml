@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Додати стрічку</string>
     <string name="home_unread">Непрочитане</string>
     <string name="home_refresh">Оновити</string>
-    <string name="home_open_group">Відкрити групу</string>
     <string name="home_more_options">Інші параметри</string>
         <string name="home_pin_to_bar_hint">Закріплені пункти з\'являються поруч із розділами, коли на панелі є місце. Усе залишається і в цьому меню.</string>
     <string name="home_keep_controls_visible">Завжди показувати елементи керування</string>
@@ -51,7 +50,7 @@
 
     <string name="home_feed_accounts">Облікові записи головної стрічки</string>
     <string name="home_filter_accounts">Облікові записи</string>
-    <string name="home_filter_accounts_explained">Вимикайте запасні акаунти, які тримаєте лише заради лімітів. «Для вас» об’єднує стрічки увімкнених акаунтів; «Стежу» й далі використовує локальні підписки, але під час завантаження пропускає вимкнені. Коментарі й профілі за потреби можуть використати будь-який акаунт.</string>
+    <string name="home_filter_accounts_explained">Вимикайте акаунти, які не хочете бачити в «Для вас» чи «Стежу». Вимкнені акаунти лишаються прихованими у ваших стрічках, але й далі повністю використовуються для запитів і додають свою квоту лімітів.</string>
     <string name="home_filter_groups_explained">Вимкніть групу, щоб сховати її учасників зі «Стежу». Вкладка групи лишається. Їхні дописи також зникають з «Для вас».</string>
     <string name="home_filter_only_hint">Довге натискання залишить увімкненим лише цей пункт.</string>
     <string name="home_filter_only_hint_desktop">Клацання правою кнопкою миші залишить увімкненим лише цей пункт.</string>
@@ -63,8 +62,6 @@
     <string name="home_filter_apply">Застосувати</string>
 
     <string name="home_for_you_empty">Не вдається завантажити дописи стрічки</string>
-    <string name="home_for_you_no_account">Щоб завантажити «Для вас», імпортуйте резервну копію XTA з її обліковими записами.</string>
-    <string name="home_import">Імпортувати резервну копію XTA</string>
 
     <string name="home_home">Головна</string>
     <string name="home_networks">Мережі</string>
@@ -73,8 +70,9 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Об’єднати сервіси мікроблогів</string>
     <string name="home_alt_microblogging_group_detail">Показувати Mastodon, Bluesky і Threads в одному розділі головного екрана. Вимкніть, щоб знову показувати їх окремо. Дані та налаштування збережуться.</string>
-    <string name="home_posts">Твіти</string>
+    <string name="home_posts">Дописи</string>
     <string name="home_media">Медіа</string>
+    <string name="home_wall_at_start">Відкривати Медіа під час запуску XTA</string>
     <string name="home_missing_page">Відсутня сторінка</string>
     <string name="home_two_pages_required">Вам потрібно мати щонайменше 2 сторінки головного екрана.</string>
     <string name="home_choose_pages">Вибрати сторінки</string>
@@ -85,13 +83,16 @@
     <string name="home_switcher_recent">Нещодавні</string>
     <string name="home_manage_plugins">Керувати плагінами</string>
     <string name="home_xta_settings">Налаштування XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Сортування й фільтри</string>
     <string name="home_sort_filter_on">Сортування й фільтри, змінено</string>
     <string name="home_sort_reset">Скинути</string>
-    <string name="home_plugin_settings">Налаштування %1$s</string>
     <string name="home_switch_account">Змінити обліковий запис</string>
-    <string name="home_unread_count">Непрочитані: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Непрочитані: %1$d</item>
+        <item quantity="few">Непрочитані: %1$d</item>
+        <item quantity="many">Непрочитані: %1$d</item>
+        <item quantity="other">Непрочитані: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Позначити все як прочитане</string>
     <string name="home_deck_width_same">Як в інших колонок</string>
     <string name="home_deck_show_unread">Показувати кількість непрочитаних</string>
@@ -110,6 +111,11 @@
     <string name="home_deck_scroll_top_all">Прокрутити всі догори</string>
     <string name="home_deck_auto_refresh">Автооновлення</string>
     <string name="home_deck_auto_refresh_off">Вимк.</string>
-    <string name="home_deck_auto_refresh_minutes">Кожні %1$d хв</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Кожну %1$d хв</item>
+        <item quantity="few">Кожні %1$d хв</item>
+        <item quantity="many">Кожні %1$d хв</item>
+        <item quantity="other">Кожні %1$d хв</item>
+    </plurals>
     <string name="home_deck_clear_all">Очистити всі стовпці</string>
 </resources>

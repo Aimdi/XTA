@@ -11,6 +11,8 @@ kotlin {
     compilerOptions {
         jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
     }
+    // The reshaped answers and documents every module's readers must survive (core/src/sharedTest).
+    sourceSets.getByName("test").kotlin.srcDir(rootProject.file("core/src/sharedTest/kotlin"))
 }
 
 // Downloadable plugins: the catalogue, downloading, verifying, keeping and

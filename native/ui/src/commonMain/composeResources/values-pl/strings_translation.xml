@@ -25,7 +25,12 @@
     <string name="translation_examples_note">To, co tłumaczysz, trafia na wybrany serwer. LibreTranslate możesz też uruchomić na własnym komputerze lub serwerze.</string>
     <string name="translation_test">Sprawdź</string>
     <string name="translation_testing">Sprawdzanie…</string>
-    <string name="translation_test_ok">Serwer odpowiada: języki – %1$d</string>
+    <plurals name="translation_test_ok">
+        <item quantity="one">Serwer odpowiada: języki – %1$d</item>
+        <item quantity="few">Serwer odpowiada: języki – %1$d</item>
+        <item quantity="many">Serwer odpowiada: języki – %1$d</item>
+        <item quantity="other">Serwer odpowiada: języki – %1$d</item>
+    </plurals>
     <string name="translation_unreachable">Serwer nie odpowiedział. Sprawdź adres i połączenie.</string>
     <string name="translation_refused">Serwer odmówił. Może potrzebny jest klucz API albo klucz jest błędny.</string>
     <string name="translation_rate_limited">Za dużo tłumaczeń naraz. Spróbuj później.</string>

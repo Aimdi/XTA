@@ -49,7 +49,7 @@
     <string name="error_forbidden">網站拒絕存取，可能需要登入或在瀏覽器中驗證</string>
     <string name="error_needs_key">此網站需要登入名稱和 API 金鑰，請在設定中新增</string>
     <string name="error_network">無法連線到 booru 網站</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">請先在設定中選擇 Booru 網站</string>
     <string name="error_not_found">在網站上找不到該頁面</string>
     <string name="error_rate_limited">網站正在限制請求次數，請稍後再試</string>
     <string name="error_response">網站傳回了非預期的內容</string>
@@ -163,6 +163,7 @@
     <plurals name="tag_count">
         <item quantity="other">%1$d 則貼文</item>
     </plurals>
+    <string name="tag_description">%1$s，%2$s</string>
     <string name="tag_long_press_hint">顯示標籤操作</string>
     <string name="tag_meta">中繼資料</string>
     <string name="tag_sort">排序標籤</string>
@@ -174,7 +175,9 @@
     <string name="tags">標籤</string>
     <string name="test_connection">測試連線</string>
     <string name="test_failed">Booru 測試失敗：%1$s</string>
-    <string name="test_ok">網站已回應（樣本 %1$d 則）</string>
+    <plurals name="test_ok">
+        <item quantity="other">網站已回應（樣本 %1$d 則）</item>
+    </plurals>
     <string name="tile_details">縮圖下方顯示詳細資訊</string>
     <string name="tile_details_description">在網格中每則貼文下方顯示站點、前幾個標籤和分數</string>
     <string name="tile_label">貼文：%1$s</string>
@@ -187,7 +190,12 @@
     <string name="updated_on">更新於 %1$s</string>
     <string name="uploaded_by">上傳者：%1$s</string>
     <string name="video">影片</string>
-    <string name="votes">%1$d 票贊同，%2$d 票反對</string>
+    <plurals name="votes">
+        <item quantity="other">%1$d 票贊同，%2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="other">%1$d 票反對</item>
+    </plurals>
     <string name="wiki">維基</string>
     <string name="wiki_empty">此標籤沒有維基頁面</string>
     <string name="settings_title">Booru 設定</string>
@@ -196,4 +204,6 @@
     <string name="in_home_feed">顯示在主時間軸中</string>
     <string name="in_home_feed_description">將已追蹤標籤的貼文混入「追蹤中」和「為你推薦」</string>
     <string name="save_to_folder">儲存到資料夾…</string>
+    <string name="move_up">上移</string>
+    <string name="move_down">下移</string>
 </resources>

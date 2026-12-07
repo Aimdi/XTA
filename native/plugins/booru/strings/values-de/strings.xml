@@ -165,6 +165,7 @@
         <item quantity="one">%1$d Beitrag</item>
         <item quantity="other">%1$d Beiträge</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">Tag-Aktionen anzeigen</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Tags sortieren</string>
@@ -176,7 +177,10 @@
     <string name="tags">Tags</string>
     <string name="test_connection">Verbindung testen</string>
     <string name="test_failed">Booru-Test fehlgeschlagen: %1$s</string>
-    <string name="test_ok">Host hat geantwortet (%1$d Probe)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Host hat geantwortet (%1$d Probe)</item>
+        <item quantity="other">Host hat geantwortet (%1$d Proben)</item>
+    </plurals>
     <string name="tile_details">Details unter Vorschaubildern</string>
     <string name="tile_details_description">Host, erste Tags und Score unter jedem Beitrag im Raster</string>
     <string name="tile_label">Beitrag: %1$s</string>
@@ -189,7 +193,14 @@
     <string name="updated_on">Aktualisiert am %1$s</string>
     <string name="uploaded_by">Hochgeladen von %1$s</string>
     <string name="video">Video</string>
-    <string name="votes">%1$d dafür, %2$d dagegen</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d dafür, %2$s</item>
+        <item quantity="other">%1$d dafür, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d dagegen</item>
+        <item quantity="other">%1$d dagegen</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Zu diesem Tag gibt es keine Wiki-Seite</string>
     <string name="settings_title">Booru-Einstellungen</string>
@@ -198,4 +209,6 @@
     <string name="in_home_feed">In der Start-Timeline anzeigen</string>
     <string name="in_home_feed_description">Mischt Beiträge gefolgter Tags in Following und Für dich</string>
     <string name="save_to_folder">In Ordner speichern…</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
 </resources>

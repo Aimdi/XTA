@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Zakryvać medyja NSFW, pakul vy nie pstrykniecie</string>
     <string name="nsfw_show">Zaŭsiody pakazvać</string>
     <string name="nsfw_show_description">Pakazvać medyja NSFW biez zakryccia</string>
-    <string name="online_now">zaraz anlajn</string>
+    <string name="online_count">%1$s zaraz anlajn</string>
     <string name="saved_empty">Pakul niama zachavanych publikacyj Reddit</string>
     <string name="search_hint">Pošuk u Reddit</string>
     <string name="search_subreddits">Sabredyty</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">Praciahnuć abmierkavannie</string>
     <string name="saved">Zachavanaje</string>
     <string name="subscriptions">Padpiski</string>
-    <string name="settings">Nalady</string>
+    <string name="menu_settings">Nalady Reddit</string>
     <string name="accounts">Akaunty</string>
     <string name="feed">Stužka</string>
     <string name="subscribe">Padpisacca</string>

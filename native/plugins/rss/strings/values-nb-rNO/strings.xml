@@ -8,7 +8,6 @@
     <string name="add_to_group">Legg til i en gruppe</string>
     <string name="all">Alle</string>
     <string name="cancel">Avbryt</string>
-    <string name="close">Lukk</string>
     <string name="data_exported_to">Data eksportert til %1$s</string>
     <string name="empty">Følg en strøm for å se innleggene her</string>
     <string name="empty_filter">Ingen elementer samsvarer med filtrene</string>
@@ -27,7 +26,10 @@
     <string name="opml_import_description_desktop">Følger hver strøm i filen; de du allerede følger, forblir som de er. Du kan også slippe en OPML-fil på denne skjermen.</string>
     <string name="opml_importing">Importerer %1$d av %2$d</string>
     <string name="opml_result">Lagt til: %1$d · Fulgt fra før: %2$d · Mislyktes: %3$d</string>
-    <string name="partial_error">Kunne ikke laste inn %1$d kilder</string>
+    <plurals name="partial_error">
+        <item quantity="one">Kunne ikke laste inn %1$d kilde</item>
+        <item quantity="other">Kunne ikke laste inn %1$d kilder</item>
+    </plurals>
     <string name="plugin_description">Følg offentlige RSS- og Atom-strømmer. Ulest blir på denne enheten.</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">Ingenting å lese ennå</string>
@@ -44,4 +46,6 @@
     <string name="in_home_feed_description">Vis nye innlegg fra fulgte strømmer i tidslinjen Følger.</string>
     <string name="add_not_a_url">Det er ikke en nettadresse.</string>
     <string name="add_no_feed">Fant ingen RSS- eller Atom-strøm der, verken på siden eller på de vanlige adressene.</string>
+    <string name="unfollowed">Du følger ikke lenger strømmen</string>
+    <string name="undo">Angre</string>
 </resources>

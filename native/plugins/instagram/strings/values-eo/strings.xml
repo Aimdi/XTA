@@ -36,6 +36,8 @@
     <string name="plugin_description">Rigardu publikajn Instagram-profilojn private — sekvoj restas sur ĉi tiu aparato</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Publikaj afiŝoj de ĉi tiu konto ne haveblas sen ensaluto al Instagram.</string>
+    <string name="verified_account">Kontrolita konto</string>
+    <string name="private_profile">Profilo privata</string>
     <string name="recent_searches">Lastaj serĉoj</string>
     <string name="retry">Reprovi</string>
     <string name="search">Serĉi</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Seanco</string>
     <string name="session_cleared">Kuketoj de Instagram viŝitaj</string>
     <string name="settings">Agordoj</string>
-    <string name="share_link">Kunhavigi la ligilon de la pepo</string>
+    <string name="share_link">Kunhavigi la ligilon de la afiŝo</string>
     <string name="show">Montri</string>
     <string name="stat_followers">Sekvantoj</string>
     <string name="stat_following">Sekvataj</string>
@@ -69,4 +71,5 @@
         <item quantity="one">1 konto ne legeblis</item>
         <item quantity="other">%1$d kontoj ne legeblis</item>
     </plurals>
+    <string name="image_view">Vidi tutekrane</string>
 </resources>

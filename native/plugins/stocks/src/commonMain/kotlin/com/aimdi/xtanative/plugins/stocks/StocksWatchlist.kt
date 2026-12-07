@@ -3,6 +3,7 @@ package com.aimdi.xtanative.plugins.stocks
 import com.aimdi.xtanative.networks.stocks.CryptoAsset
 import com.aimdi.xtanative.networks.stocks.Watchlist
 import com.aimdi.xtanative.networks.stocks.WatchlistEntries
+import com.aimdi.xtanative.networks.stocks.WatchlistRemoval
 import com.aimdi.xtanative.networks.stocks.WatchlistRows
 import com.aimdi.xtanative.store.StoreFile
 import com.aimdi.xtanative.store.backup.StockSubscriptionRow
@@ -13,6 +14,7 @@ import com.aimdi.xtanative.ui.plugins.set
 import java.io.IOException
 import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -21,6 +23,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * The tickers and tokens the reader watches, as XTA's StocksWatchlistStore
@@ -49,8 +52,28 @@ internal class StocksWatchlist(private val file: StoreFile, private val settings
     /** [entered], a ticker as typed or a token as encoded, watched. */
     suspend fun add(entered: String) = change { WatchlistRows.added(it, entered, Instant.now()) }
 
-    /** [symbol], a ticker or a token's id, no longer watched. */
-    suspend fun remove(symbol: String) = change { WatchlistRows.removed(it, symbol) }
+    /** [symbol], a ticker or a token's id, no longer watched: answers what was taken, for [restore]. */
+    suspend fun remove(symbol: String): WatchlistRemoval? {
+        var taken: WatchlistRemoval? = null
+        change {
+            taken = WatchlistRows.removal(it, symbol)
+            WatchlistRows.removed(it, symbol)
+        }
+        return taken
+    }
+
+    /** What [remove] took, watched again where it stood: its Undo. */
+    suspend fun restore(taken: WatchlistRemoval) = change { WatchlistRows.restored(it, taken) }
+
+    /**
+     * [symbol] no longer watched, with an Undo: [offer] shows it and answers
+     * whether it was pressed, which puts it back where it stood. Neither
+     * write is left half done when the screen that offered it goes.
+     */
+    suspend fun removeWithUndo(symbol: String, offer: suspend () -> Boolean) {
+        val taken = withContext(NonCancellable) { remove(symbol) } ?: return
+        if (offer()) withContext(NonCancellable) { restore(taken) }
+    }
 
     suspend fun setIncludeCashtag(asset: CryptoAsset, include: Boolean) = change { WatchlistRows.withCashtag(it, asset, include) }
 

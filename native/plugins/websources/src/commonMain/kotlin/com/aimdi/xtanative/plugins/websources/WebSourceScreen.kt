@@ -86,7 +86,7 @@ internal fun WebSourceScreen(app: WebSourcesApp, source: WebSourceDefinition, li
                         indicator = { tabs -> TabRowDefaults.SecondaryIndicator(Modifier.tabIndicatorOffset(tabs[pager.currentPage]), color = sourceColor(source)) },
                     ) {
                         source.feeds.forEachIndexed { index, list ->
-                            Tab(selected = pager.currentPage == index, onClick = { scope.launch { pager.animateScrollToPage(index) } }, text = { Text(list.name) })
+                            Tab(selected = pager.currentPage == index, onClick = { scope.launch { pager.animateScrollToPage(index) } }, text = { Text(list.name, maxLines = 1, overflow = TextOverflow.Ellipsis) })
                         }
                     }
                 }

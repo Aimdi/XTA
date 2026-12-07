@@ -14,7 +14,6 @@
 
     <string name="pinned">Закріплено</string>
     <string name="reposted_by">%1$s поширює</string>
-    <string name="replying_to">Відповідаючи на</string>
     <string name="stat_reposts">Поширення</string>
     <string name="stat_quotes">Цитати</string>
     <string name="stat_likes">Вподобання</string>
@@ -61,4 +60,10 @@
     <string name="problem_x_suspended">Акаунт призупинено</string>
     <string name="problem_x_forbidden">X повідомляє, що доступ до цього заборонено</string>
     <string name="problem_x_guest">X анулював наш токен доступу. Будь ласка, спробуйте перезапустити XTA!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
+    <string name="pattern_sentences">%1$s %2$s</string>
 </resources>

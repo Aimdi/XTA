@@ -47,7 +47,7 @@
     <string name="saved_write_note">Escribir una nota</string>
     <string name="saved_note_delete_confirm">¿Borrar esta nota?</string>
     <string name="saved_likes_ungrouped">Sin grupo</string>
-    <string name="saved_no_media">No pude encontrar ningún tweet con multimedia de los últimos 7 días!</string>
+    <string name="saved_no_media">¡No pude encontrar ninguna publicación con multimedia de los últimos 7 días!</string>
     <string name="saved_empty_search">Ninguna publicación coincide con tu búsqueda</string>
     <string name="saved_empty_likes">Aún no hay publicaciones con me gusta — los corazones se quedan en este dispositivo</string>
     <string name="saved_empty_saved">Aún no hay guardados: los marcadores se quedan en este dispositivo</string>
@@ -116,9 +116,6 @@
     <string name="saved_save_here">Guardar en este dispositivo</string>
     <string name="saved_save_to_folder">Guardar en una carpeta…</string>
     <string name="saved_unsave">Quitar de este dispositivo</string>
-    <string name="saved_bookmarks">Marcadores</string>
-    <string name="saved_sensitive_profile">Este perfil puede incluir imágenes, lenguaje u otro contenido posiblemente sensible. ¿Aún deseas verlo?</string>
-    <string name="saved_download">Descargar</string>
     <string name="saved_no_media_file">No se puede descargar. Este contenido puede estar disponible solo como transmisión, que XTA no puede descargar todavía.</string>
     <string name="saved_open_in_browser">Abrir en el navegador</string>
     <string name="saved_ok">OK</string>

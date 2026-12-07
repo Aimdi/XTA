@@ -5,6 +5,9 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 class LikesStoreTest {
@@ -23,6 +26,20 @@ class LikesStoreTest {
         likes.unlike("1")
         assertFalse(likes.isLiked("1"))
         assertTrue(LikesStore(dir).isLiked("2"), "kept for the next launch")
+    }
+
+    @Test
+    fun aToggleLikesOrTakesBackInOneStepHoweverFastTheTapsCome() = timed {
+        val likes = LikesStore(dir) { time++ }
+        assertTrue(likes.toggle("1", "u1", json("""{"id_str":"1"}""")))
+        assertEquals(json("""{"id_str":"1"}"""), likes.contentOf("1"))
+        assertFalse(likes.toggle("1", "u1", null))
+        assertFalse(likes.isLiked("1"))
+        // Taps that race each other: an even number leaves the heart as it was, an odd one turns it.
+        (0 until 6).map { launch(Dispatchers.Default) { likes.toggle("2", null, null) } }.joinAll()
+        assertFalse(likes.isLiked("2"))
+        (0 until 5).map { launch(Dispatchers.Default) { likes.toggle("2", null, null) } }.joinAll()
+        assertTrue(likes.isLiked("2"))
     }
 
     @Test

@@ -36,6 +36,8 @@
     <string name="plugin_description">Bekijk openbare Instagram-profielen privé — volgen blijft op dit apparaat</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Openbare berichten van dit account zijn niet beschikbaar zonder Instagram-login.</string>
+    <string name="verified_account">Geverifieerd account</string>
+    <string name="private_profile">Privé profiel</string>
     <string name="recent_searches">Recente zoekopdrachten</string>
     <string name="retry">Opnieuw</string>
     <string name="search">Zoeken</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Sessie</string>
     <string name="session_cleared">Instagram-cookies gewist</string>
     <string name="settings">Instellingen</string>
-    <string name="share_link">Deel link naar tweet</string>
+    <string name="share_link">Deel link naar bericht</string>
     <string name="show">Tonen</string>
     <string name="stat_followers">Volgers</string>
     <string name="stat_following">Volgend</string>
@@ -69,4 +71,5 @@
         <item quantity="one">1 account kon niet worden gelezen</item>
         <item quantity="other">%1$d accounts konden niet worden gelezen</item>
     </plurals>
+    <string name="image_view">Volledig scherm bekijken</string>
 </resources>

@@ -14,6 +14,9 @@ internal actual fun shortcutKey(event: KeyEvent): Key {
     return if (code == awt.keyCode) event.key else Key(code)
 }
 
+/** [event]'s key as the app's shortcuts read it on any layout ([LayoutKeys]): for the window keys the desktop's shell takes itself (Ctrl+Shift+T). */
+fun layoutKey(event: KeyEvent): Key = shortcutKey(event)
+
 /**
  * Shortcuts on any keyboard layout, as GTK and the browsers find them. A key
  * whose layout gives a Latin letter or digit, or one of the punctuation keys

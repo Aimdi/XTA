@@ -108,9 +108,22 @@ class TrayTest {
     @Test
     fun theThemedIconIsNamedOnlyWhereItIsInstalled() {
         val data = Files.createTempDirectory("xta-share").toFile()
-        assertEquals("", TrayService.installedIconName(data.path))
+        val nobody = Files.createTempDirectory("xta-home").toFile().path
+        assertEquals("", TrayService.installedIconName(data.path, dataHome = null, home = nobody))
         File(data, "icons/hicolor/scalable/apps").apply { mkdirs() }.resolve("${StatusNotifier.ICON_NAME}.svg").writeText("<svg/>")
-        assertEquals(StatusNotifier.ICON_NAME, TrayService.installedIconName("/nowhere:${data.path}"))
+        assertEquals(StatusNotifier.ICON_NAME, TrayService.installedIconName("/nowhere:${data.path}", dataHome = null, home = nobody))
+    }
+
+    @Test
+    fun theIconInstallShPutsInTheUsersOwnDataIsFound() {
+        val home = Files.createTempDirectory("xta-home").toFile()
+        val ownData = File(home, ".local/share")
+        assertEquals("", TrayService.installedIconName("/nowhere", dataHome = "", home = home.path))
+        File(ownData, "icons/hicolor/scalable/apps").apply { mkdirs() }.resolve("${StatusNotifier.ICON_NAME}.svg").writeText("<svg/>")
+        // ~/.local/share where $XDG_DATA_HOME is not set, and $XDG_DATA_HOME where it is.
+        assertEquals(StatusNotifier.ICON_NAME, TrayService.installedIconName("/nowhere", dataHome = "", home = home.path))
+        assertEquals(StatusNotifier.ICON_NAME, TrayService.installedIconName("/nowhere", dataHome = ownData.path, home = "/nowhere"))
+        assertEquals("", TrayService.installedIconName("/nowhere", dataHome = "/nowhere", home = home.path))
     }
 
     /** A bus of the test's own (never the desktop's session bus), when dbus-daemon is installed. */

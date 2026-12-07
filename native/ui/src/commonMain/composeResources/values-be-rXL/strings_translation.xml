@@ -25,7 +25,12 @@
     <string name="translation_examples_note">Toje, što vy pierakładajecie, adpraŭlajecca na vybrany vami server. Možna taksama zapuscić LibreTranslate na svaim kampjutary ci servery.</string>
     <string name="translation_test">Pravieryć</string>
     <string name="translation_testing">Pravierka…</string>
-    <string name="translation_test_ok">Server adkazvaje: moŭ — %1$d</string>
+    <plurals name="translation_test_ok">
+        <item quantity="one">Server adkazvaje: moŭ — %1$d</item>
+        <item quantity="few">Server adkazvaje: moŭ — %1$d</item>
+        <item quantity="many">Server adkazvaje: moŭ — %1$d</item>
+        <item quantity="other">Server adkazvaje: moŭ — %1$d</item>
+    </plurals>
     <string name="translation_unreachable">Server nie adkazaŭ. Praviercie adras i złučennie.</string>
     <string name="translation_refused">Server admoviŭ. Mahčyma, patrebny kluč API abo kluč niapravilny.</string>
     <string name="translation_rate_limited">Zašmat pierakładaŭ. Pasprabujcie paźniej.</string>

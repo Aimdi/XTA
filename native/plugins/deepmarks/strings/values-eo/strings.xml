@@ -3,7 +3,7 @@
     <string name="plugin_name">Deepmarks</string>
     <string name="plugin_description">Konservu afiŝojn en Deepmarks, la legosigna servo sur Nostr</string>
     <string name="settings_intro">Deepmarks konservas legosignojn kiel subskribitajn Nostr-eventojn. Via subskriba ŝlosilo neniam forlasas ĉi tiun aparaton: la afiŝo estas subskribita ĉi tie kaj nur la finita evento estas sendita.</string>
-    <string name="lifetime_notice">API-alirо postulas dumvivan membrecon en Deepmarks.</string>
+    <string name="lifetime_notice">API-aliro postulas dumvivan membrecon en Deepmarks.</string>
     <string name="api_key">API-ŝlosilo</string>
     <string name="api_key_hint">Komencas per dmk_live_, el «api access» en la agordoj de Deepmarks</string>
     <string name="identity">Subskriba identeco</string>

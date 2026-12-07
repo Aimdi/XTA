@@ -33,14 +33,21 @@ object SharedLinks {
         "fxtwitter.com", "www.fxtwitter.com", "vxtwitter.com", "www.vxtwitter.com", "fixupx.com", "www.fixupx.com",
     )
     private val links = Regex("""(?:https?|pixiv)://[^\s<>"​]+""", RegexOption.IGNORE_CASE)
-    private val trailing = Regex("""[)\]}>.,!?;:'"]+$""")
+
+    /**
+     * What a link in a caption ends with that belongs to the sentence around
+     * it. Trimmed character by character: as a regular expression anchored
+     * at the end, a long run of them inside a link was tried once from each
+     * of its characters.
+     */
+    private const val TRAILING = ")]}>.,!?;:'\""
 
     /** X caps a search query at 500 characters. */
     private const val MAX_QUERY = 500
 
     /** Every web or Pixiv app link in [text], in order, trailing punctuation trimmed. */
     private fun sharedLinks(text: String): Sequence<WebLink> =
-        links.findAll(text).mapNotNull { WebLink.parse(it.value.replace(trailing, "")) }
+        links.findAll(text).mapNotNull { WebLink.parse(it.value.trimEnd { c -> c in TRAILING }) }
 
     /** Every http(s) link in shared text, in order. */
     fun urls(text: String): List<String> = sharedLinks(text).filter { it.scheme == "http" || it.scheme == "https" }.map { it.text }.toList()
@@ -71,9 +78,14 @@ object SharedLinks {
      * only a link on X's hosts (or a mirror's, a short link's, Periscope's)
      * should, as X's reader looks at the path alone and would take
      * `pixiv.net/en/` for the profile `@en`, or any page dropped on the
-     * desktop window for a profile; those go to the browser instead.
+     * desktop window for a profile; those go to the browser instead. A link
+     * of another scheme (Pixiv's app links, `javascript:`, `file:`) is never
+     * X's, whatever its host.
      */
-    fun readsAsXLink(url: String): Boolean = WebLink.parse(url)?.let { link -> link.scheme != "pixiv" && readsAsX(link.host) } ?: true
+    fun readsAsXLink(url: String): Boolean {
+        if (WebLink.schemeOf(url) !in setOf("", "http", "https")) return false
+        return WebLink.parse(url)?.let { link -> readsAsX(link.host) } ?: true
+    }
 
     /** X's own hosts, its short links', Periscope's, and those of the mirrors (fxtwitter, vxtwitter, fixupx) with their subdomains. */
     private fun readsAsX(host: String): Boolean =
@@ -99,7 +111,7 @@ object SharedLinks {
 
     private fun supported(link: WebLink, pixiv: Boolean): Boolean {
         val web = link.scheme == "https" || link.scheme == "http"
-        return (web || link.scheme == "pixiv") && link.userInfo == null && link.port == -1 &&
+        return (web || link.scheme == "pixiv") && link.userInfo == null && !link.hasPort &&
             ((web && link.host in shareHosts) || (pixiv && isPixivShare(link)))
     }
 

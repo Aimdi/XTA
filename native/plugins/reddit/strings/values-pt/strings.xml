@@ -4,7 +4,7 @@
     <string name="plugin_description">Leia subreddits sem conta nem sessão</string>
     <string name="about_community">Sobre esta comunidade</string>
     <string name="add">Adicionar subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">ID de cliente</string>
     <string name="client_id_help">Opcional — a extensão funciona sem. Se criar uma \"installed app\" em reddit.com/prefs/apps, o ID dá limites mais altos e é preciso antes de iniciar sessão. Nada é enviado para outro lado.</string>
     <string name="redirect_uri_help">Defina o URI de redirecionamento da app como %1$s</string>
     <string name="communities">As tuas comunidades</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Cobre multimédia NSFW até clicar</string>
     <string name="nsfw_show">Mostrar sempre</string>
     <string name="nsfw_show_description">Mostra multimédia NSFW sem cobertura</string>
-    <string name="online_now">online agora</string>
+    <string name="online_count">%1$s online agora</string>
     <string name="saved_empty">Ainda não há publicações do Reddit guardadas</string>
     <string name="search_hint">Pesquisar no Reddit</string>
     <string name="search_subreddits">Subreddits</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">Continuar o tópico</string>
     <string name="saved">Salvo</string>
     <string name="subscriptions">Inscrições</string>
-    <string name="settings">Definições</string>
+    <string name="menu_settings">Definições do Reddit</string>
     <string name="accounts">Contas</string>
     <string name="feed">Feed</string>
     <string name="subscribe">Inscrever-se</string>
@@ -97,7 +97,7 @@
     <string name="delete">Apagar</string>
     <string name="end_of_list">Por agora é tudo</string>
     <string name="possibly_sensitive">Potencialmente sensível</string>
-    <string name="media">Mídia</string>
+    <string name="media">Multimédia</string>
     <string name="photos">Fotos</string>
     <string name="unsave_post">Remover dos guardados</string>
     <string name="save_on_device">Guardar neste dispositivo</string>

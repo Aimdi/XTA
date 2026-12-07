@@ -105,6 +105,22 @@ class CardBacksTest {
     }
 
     @Test
+    fun aFeedsNextPostTakesThePictureOfThePostItReplaces() {
+        val held = Held()
+        val scope = CoroutineScope(held + Job())
+        val backs = CardBacks()
+        val picture = Picture()
+        backs.pictured = { picture }
+        backs.open(scope) { true }
+        held.runAll()
+        assertSame(picture, backs.take("post"))
+        backs.handOver("post") { true }
+        assertSame(picture, backs.take("next post"), "the feed is still behind the card")
+        backs.handOver("next post") { false }
+        assertNull(backs.take("a post opened later"), "a step that opened nothing leaves no picture waiting")
+    }
+
+    @Test
     fun noPictureIsTakenOfScreensThatWereNeverDrawn() {
         val held = Held()
         val scope = CoroutineScope(held + Job())

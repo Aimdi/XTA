@@ -5,6 +5,7 @@ import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.networks.NetworkRequestException
 import java.net.MalformedURLException
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -106,7 +107,7 @@ class DeepmarksClient(private val http: XHttp) {
     suspend fun publishBookmark(account: DeepmarksAccount, event: NostrEvent): DeepmarksPublishResult {
         val response = http.post(account.endpoint("bookmarks"), headers(account), event.toJson().toString(), JSON)
         val answer = J.parse(response.body)
-        if (response.code != 200 || !looksLikeJson(response) || answer.raw !is JsonObject) throw failureOf(response)
+        if (response.code != 200 || !looksLikeJson(response) || answer.raw !is JsonObject || answer["error"].exists) throw failureOf(response)
         return DeepmarksPublishResult(
             eventId = answer["eventId"].string ?: event.id,
             publishedTo = answer["publishedTo"].list.mapNotNull { it.string },
@@ -117,12 +118,14 @@ class DeepmarksClient(private val http: XHttp) {
     /**
      * Checks the API key, and gives the pubkey Deepmarks has for it when its
      * newest bookmark tells. The API has no "who am I", so an account without
-     * a public bookmark gives null: "cannot tell", not "mismatch".
+     * a public bookmark gives null: "cannot tell", not "mismatch". An answer
+     * without its `bookmarks` list (Deepmarks' `{"error": …}`, another API) is
+     * a failure: checking it would otherwise pass.
      */
     suspend fun verify(account: DeepmarksAccount): String? {
         val response = http.get(account.endpoint("bookmarks", "limit" to "1"), headers(account), followRedirects = true)
         val answer = J.parse(response.body)
-        if (response.code != 200 || !looksLikeJson(response) || answer.raw !is JsonObject) throw failureOf(response)
+        if (response.code != 200 || !looksLikeJson(response) || answer["bookmarks"].raw !is JsonArray) throw failureOf(response)
         return answer["bookmarks"][0]["pubkey"].string
     }
 

@@ -3,8 +3,13 @@ package com.aimdi.xtanative.networks.websources
 import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.RssItem
 
-/** What went wrong reading a page, as XTA tells the reader: off the source's sites, an error, too large, or no answer. */
-enum class WebSourceFailureKind { BLOCKED, STATUS, TOO_LARGE, UNREACHABLE }
+/**
+ * What went wrong reading a page, as XTA tells the reader: off the source's
+ * sites, an error, too large, or no answer; and, as the plugins' shared lists
+ * say them, a site limiting reads (429, the app's rest after one included)
+ * and an answer that is not what the source reads.
+ */
+enum class WebSourceFailureKind { BLOCKED, STATUS, TOO_LARGE, UNREACHABLE, RATE_LIMITED, UNREADABLE }
 
 /** How a tapped post opens, as XTA's openWebSourceItem decides it. */
 sealed interface WebSourceOpening {
@@ -78,7 +83,11 @@ object WebSourceReading {
     /** What a failed read says, as XTA's webSourceFailureMessage chooses it, and the status when a site answered with one. */
     fun failure(error: Throwable?): Pair<WebSourceFailureKind, Int?> = when (error) {
         is WebSourceLimitException -> (if (error.kind == WebSourceLimitException.Kind.BLOCKED) WebSourceFailureKind.BLOCKED else WebSourceFailureKind.TOO_LARGE) to null
-        is NetworkRequestException -> WebSourceFailureKind.STATUS to error.code
+        is NetworkRequestException -> when (error.code) {
+            429 -> WebSourceFailureKind.RATE_LIMITED to null
+            200 -> WebSourceFailureKind.UNREADABLE to null
+            else -> WebSourceFailureKind.STATUS to error.code
+        }
         else -> WebSourceFailureKind.UNREACHABLE to null
     }
 }

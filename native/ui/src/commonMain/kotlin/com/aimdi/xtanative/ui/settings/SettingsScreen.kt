@@ -1,6 +1,5 @@
 package com.aimdi.xtanative.ui.settings
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -16,7 +15,6 @@ import androidx.compose.material.icons.automirrored.outlined.List
 import androidx.compose.material.icons.outlined.AccountCircle
 import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.Close
-import androidx.compose.material.icons.outlined.Done
 import androidx.compose.material.icons.outlined.FavoriteBorder
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.KeyboardArrowDown
@@ -54,6 +52,7 @@ import com.aimdi.xtanative.store.settings.ThemePrefs
 import com.aimdi.xtanative.ui.common.ColumnScrollbar
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.SearchField
+import com.aimdi.xtanative.ui.common.foldToggle
 import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -62,6 +61,7 @@ import com.aimdi.xtanative.ui.generated.resources.settings_proxy
 import com.aimdi.xtanative.ui.generated.resources.settings_proxy_description
 import com.aimdi.xtanative.ui.generated.resources.settings_start_at_login
 import com.aimdi.xtanative.ui.generated.resources.settings_start_at_login_description
+import com.aimdi.xtanative.ui.home.HomeIcons
 import com.aimdi.xtanative.ui.home.LocalWideFrame
 import com.aimdi.xtanative.ui.home.foundWithKeys
 import com.aimdi.xtanative.ui.home.verticalScrollByKeys
@@ -191,7 +191,7 @@ private fun SettingsHome(onOpen: (String) -> Unit, onIntroAgain: () -> Unit, sna
         SettingsSection.advanced.forEach { SectionRow(it, onOpen) }
     } else {
         Row(
-            Modifier.fillMaxWidth().clickable { advanced = !advanced }.padding(horizontal = 16.dp, vertical = 16.dp),
+            Modifier.fillMaxWidth().foldToggle(advanced) { advanced = !advanced }.padding(horizontal = 16.dp, vertical = 16.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(Icons.Outlined.Build, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -227,6 +227,15 @@ internal fun sectionIcon(section: SettingsSection): ImageVector = when (section)
     SettingsSection.AI -> GroupIcons.AutoAwesomeOutlined
     SettingsSection.DIAGNOSTICS -> GroupIcons.CheckCircleOutline
 }
+
+/** The icon of the page [target] leads to, as its own row in Settings draws it: a section's, the plugin store's, Downloads' or Offline collection's. */
+private fun pageIcon(target: String): ImageVector =
+    SettingsSection.entries.firstOrNull { SettingsRoutes.of(it) == target }?.let(::sectionIcon) ?: when (target) {
+        SettingsRoutes.PLUGINS -> SettingsIcons.ExtensionOutlined
+        SettingsRoutes.DOWNLOADS -> HomeIcons.DownloadOutlined
+        SettingsRoutes.OFFLINE -> SettingsIcons.OfflinePinOutlined
+        else -> Icons.Outlined.Settings
+    }
 
 /** Settings › App info (_about.dart): the version, where XTA lives, its licences, and the first-launch cards again. */
 @Composable
@@ -290,7 +299,7 @@ internal fun SearchResults(query: String, onOpen: (String) -> Unit) {
         SettingsEntry(SettingsRoutes.OFFLINE, stringResource(Res.string.settings_offline), stringResource(Res.string.settings_saved)),
     )
     val found = SettingsSearch.entries(entries, query)
-    found.forEach { entry -> NavigationRow(entry.title, entry.description, Icons.Outlined.Done) { onOpen(entry.target) } }
+    found.forEach { entry -> NavigationRow(entry.title, entry.description, pageIcon(entry.target)) { onOpen(entry.target) } }
     if (controls.isEmpty() && found.isEmpty()) {
         Text(
             stringResource(Res.string.settings_no_results),

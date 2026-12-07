@@ -26,7 +26,7 @@
     <string name="empty_comments">No hay comentarios</string>
     <string name="error_network">No se pudo conectar con E-Hentai</string>
     <string name="error_unauthorized">Acceso denegado: revisa las cookies y la opción de ExHentai</string>
-    <string name="error_not_configured">EH is not ready — check settings</string>
+    <string name="error_not_configured">EH no está listo — revisa los ajustes</string>
     <string name="error_rate_limited">El sitio está limitando las solicitudes: inténtalo más tarde</string>
     <string name="error_not_found">No se encontró esa galería</string>
     <string name="error_response">El sitio devolvió algo inesperado</string>
@@ -125,7 +125,11 @@
     <string name="keep_screen_on">Mantener la pantalla encendida al leer</string>
     <string name="keep_screen_on_description">Evita que la pantalla se apague en el lector</string>
     <string name="test_connection">Probar conexión</string>
-    <string name="test_ok">El sitio respondió (%1$d galerías)</string>
+    <plurals name="test_ok">
+        <item quantity="one">El sitio respondió (%1$d galería)</item>
+        <item quantity="many">El sitio respondió (%1$d de galerías)</item>
+        <item quantity="other">El sitio respondió (%1$d galerías)</item>
+    </plurals>
     <string name="test_failed">La prueba de EH falló: %1$s</string>
     <string name="settings_title">Ajustes de EH</string>
     <string name="show_tab">Mostrar pestaña de EH</string>

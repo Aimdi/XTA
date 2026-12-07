@@ -60,7 +60,7 @@
     <string name="likes">Liker</string>
     <string name="share_link">Del lenke</string>
     <string name="open_in_browser">Åpne i nettleser</string>
-    <string name="alt_text">Image description</string>
+    <string name="alt_text">Bildebeskrivelse</string>
     <string name="alt_badge">ALT</string>
     <string name="poll_unavailable">Resultatene er ikke tilgjengelige</string>
     <string name="poll_open">Avstemningen er åpen</string>

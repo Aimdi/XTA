@@ -33,6 +33,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -44,7 +46,6 @@ import com.aimdi.xtanative.ui.plugins.addToGroupText
 import com.aimdi.xtanative.ui.plugins.NetworkProblemView
 import com.aimdi.xtanative.ui.plugins.networkProblemText
 import com.aimdi.xtanative.ui.plugins.pluginString
-import com.aimdi.xtanative.ui.plugins.problemOf
 import com.aimdi.xtanative.ui.plugins.rememberOpenOutside
 import com.aimdi.xtanative.ui.post.PostIcons
 import kotlinx.coroutines.CoroutineScope
@@ -126,7 +127,7 @@ internal fun FailureRow(error: Throwable, onRetry: () -> Unit, modifier: Modifie
 /** In place of a list or a post, why it could not be read, Retry, and (when Substack's check turned the read away) [page] in the browser. */
 @Composable
 internal fun FailurePane(error: Throwable, onRetry: () -> Unit, page: String? = null) {
-    if (!SubstackFailures.turnedAway(error)) return NetworkProblemView(problemOf(error), NETWORK, onRetry)
+    if (!SubstackFailures.turnedAway(error)) return NetworkProblemView(SubstackFailures.problem(error), NETWORK, onRetry)
     Column(
         Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 40.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -140,7 +141,7 @@ internal fun FailurePane(error: Throwable, onRetry: () -> Unit, page: String? = 
 /** Why [error] happened, in a line: Substack's check by its own words, anything else as every network says it. */
 @Composable
 internal fun problemText(error: Throwable): String =
-    if (SubstackFailures.turnedAway(error)) pluginString(Strings.turned_away) else networkProblemText(problemOf(error), NETWORK)
+    if (SubstackFailures.turnedAway(error)) pluginString(Strings.turned_away) else networkProblemText(SubstackFailures.problem(error), NETWORK)
 
 @Composable
 private fun FailureActions(error: Throwable, onRetry: () -> Unit, page: String?) {
@@ -173,7 +174,7 @@ internal fun LoadMoreRow(loading: Boolean, error: Throwable?, canLoadMore: Boole
 @Composable
 internal fun SheetHeading(title: String, onClose: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+        Text(title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
         IconTip(pluginString(Strings.close)) { IconButton(onClick = onClose) { Icon(Icons.Default.Close, pluginString(Strings.close)) } }
     }
 }

@@ -8,7 +8,6 @@
     <string name="add_to_group">Afegeix a un grup</string>
     <string name="all">Tot</string>
     <string name="cancel">Cancelar</string>
-    <string name="close">Tanca</string>
     <string name="data_exported_to">Dades exportades a %1$s</string>
     <string name="empty">Segueix una font per veure’n les publicacions aquí</string>
     <string name="empty_filter">No hi ha contingut que coincideixi amb aquests filtres</string>
@@ -27,7 +26,11 @@
     <string name="opml_import_description_desktop">Segueix cada font del fitxer; les que ja segueixes queden igual. També pots deixar anar un fitxer OPML en aquesta pantalla.</string>
     <string name="opml_importing">S’està important: %1$d de %2$d</string>
     <string name="opml_result">Afegides: %1$d · Ja seguides: %2$d · Errors: %3$d</string>
-    <string name="partial_error">No s’han pogut carregar %1$d fonts</string>
+    <plurals name="partial_error">
+        <item quantity="one">No s’ha pogut carregar %1$d font</item>
+        <item quantity="many">No s’han pogut carregar %1$d de fonts</item>
+        <item quantity="other">No s’han pogut carregar %1$d fonts</item>
+    </plurals>
     <string name="plugin_description">Segueix fonts RSS i Atom públiques. El no llegit es queda en aquest dispositiu.</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">Encara no hi ha res per llegir</string>
@@ -44,4 +47,6 @@
     <string name="in_home_feed_description">Mostra elements nous de les fonts seguides a la cronologia Seguint.</string>
     <string name="add_not_a_url">Això no és una adreça web.</string>
     <string name="add_no_feed">No s\'hi ha trobat cap canal RSS o Atom, ni a la pàgina ni a les adreces habituals.</string>
+    <string name="unfollowed">Has deixat de seguir la font</string>
+    <string name="undo">Desfés</string>
 </resources>

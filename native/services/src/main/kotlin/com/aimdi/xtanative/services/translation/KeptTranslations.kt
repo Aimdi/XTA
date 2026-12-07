@@ -2,6 +2,7 @@ package com.aimdi.xtanative.services.translation
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.services.ai.TranslationCache
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.buildJsonObject
@@ -55,8 +56,10 @@ class KeptTranslations(
 
     private suspend fun loadOnce() {
         if (loaded) return
+        // A load cancelled halfway is no empty file: taken for one, the next write would replace every translation kept.
+        val text = runCatching { load() }.getOrElse { if (it is CancellationException) throw it else null }
         loaded = true
-        val root = J.parse(runCatching { load() }.getOrNull().orEmpty())
+        val root = J.parse(text.orEmpty())
         if (root["version"].int != 1) return
         val now = clock()
         root["entries"].keys.forEach { key ->

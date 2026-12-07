@@ -10,7 +10,6 @@
     <string name="discover_settings">Agordoj</string>
     <string name="discover_no_results">Ne rezultoj</string>
     <string name="discover_go_to">Iri al @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Popularaj</string>
     <string name="discover_recent">Lastatempaj</string>
     <string name="discover_media">Plurmedio</string>
@@ -39,19 +38,19 @@
     <string name="discover_all">Ĉio</string>
     <string name="discover_photos">Fotoj</string>
     <string name="discover_videos">Videoj</string>
-    <string name="discover_only_media">Montri nur pepojn kun plurmedioj</string>
+    <string name="discover_only_media">Montri nur afiŝojn kun plurmedioj</string>
     <string name="discover_include_replies">Ampleksi respondojn</string>
     <string name="discover_only_replies">Nur respondoj</string>
     <string name="discover_hide_replies">Kaŝi respondojn</string>
     <string name="discover_include_links">Ampleksi ligilojn</string>
     <string name="discover_only_links">Nur kun ligiloj</string>
     <string name="discover_hide_links">Kaŝi ligilojn</string>
-    <string name="discover_include_reposts">Ampleksi repepojn</string>
-    <string name="discover_hide_retweets">Kaŝi repepojn</string>
+    <string name="discover_include_reposts">Ampleksi reafiŝojn</string>
+    <string name="discover_hide_retweets">Kaŝi reafiŝojn</string>
     <string name="discover_filters">Filtriloj</string>
     <string name="discover_minimum_replies">Minimumo da respondoj</string>
     <string name="discover_minimum_likes">Minimumo da ŝatoj</string>
-    <string name="discover_minimum_reposts">Minimumo da repepoj</string>
+    <string name="discover_minimum_reposts">Minimumo da reafiŝoj</string>
     <string name="discover_since">Ekde</string>
     <string name="discover_until">Ĝis</string>
     <string name="discover_not_set">Ne agordita</string>
@@ -63,8 +62,8 @@
     <string name="discover_trends_empty">Ankoraŭ neniuj tendencoj por ĉi tiu loko. Serĉu supre, aŭ aldonu alian lokon.</string>
     <string name="discover_plugin_empty">Serĉu ĉe %1$s afiŝojn, homojn kaj komunumojn.</string>
     <plurals name="discover_trend_posts">
-        <item quantity="one">%1$s pepo</item>
-        <item quantity="other">%1$s pepoj</item>
+        <item quantity="one">%1$s afiŝo</item>
+        <item quantity="other">%1$s afiŝoj</item>
     </plurals>
     <string name="discover_community_about">Pri</string>
     <string name="discover_community_rules">Reguloj</string>
@@ -74,20 +73,10 @@
         <item quantity="one">%1$s membro</item>
         <item quantity="other">%1$s membroj</item>
     </plurals>
-    <string name="discover_list_import_title">Importi X-liston kiel grupon</string>
-    <string name="discover_list_import_intro">Por importi X-liston kiel abongrupon, entajpu sube la ligilon de la listo aŭ ĝian identigilon</string>
-    <string name="discover_list_import_rate_limited">Bonvolu noti, ke la metodo por importi listanojn estas forte limigita de Twitter, do ĉi tio povas malsukcesi se la listo havas multajn anojn</string>
-    <string name="discover_list_label">Ligilo aŭ identigilo de la listo</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Ĉi tio ne aspektas kiel ligilo aŭ identigilo de listo</string>
-    <string name="discover_list_not_found">La listo ne troviĝis. Eble ĝi estis forigita, aŭ ĝi estas privata.</string>
-    <string name="discover_list_unable">Ne eblas importi</string>
-    <string name="discover_list_progress">%1$s uzantoj importiĝis ĝis nun</string>
-    <string name="discover_list_finished">Finiĝis kun %1$s uzantoj</string>
-    <string name="discover_import">Importi</string>
     <string name="discover_antennas">Antenoj</string>
     <string name="discover_antenna_new">Nova anteno</string>
     <string name="discover_antenna_empty">Ankoraŭ neniuj antenoj</string>
+    <string name="discover_antenna_save_failed">Ne eblis konservi la antenon. Kontrolu, ĉu la aparato havas liberan spacon, kaj reprovu.</string>
     <string name="discover_antenna_name">Nomo</string>
     <string name="discover_antenna_include">Enhavotaj vortoj</string>
     <string name="discover_antenna_exclude">Ekskludotaj vortoj</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">Neniu afiŝo kongruas kun via serĉo</string>
     <string name="discover_trends_unable">Ne eblas ŝarĝi la tendencaĵojn el %1$s</string>
     <string name="discover_trends_worldwide">Tutmonde</string>
-    <string name="discover_trends_none">Ne tendencaĵoj revenis. Estas ne atendite! Bonvolu raporti kiel cimo, se eble.</string>
 </resources>

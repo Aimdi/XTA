@@ -47,10 +47,10 @@ account.)
 ## Plugins
 
 Every network but X is a plugin you add from **Settings → Plugin store**, and
-remove there just as easily: **Bluesky, Mastodon, Threads, Instagram, Reddit,
-Hacker News, Pixiv, Substack, Booru, RSS, the web sources and Stocks**.
-**EhViewer and TikTok** are listed once **Show private plugins** is on, in the
-store's menu. **Karakeep and Deepmarks** add "Save to …" to a post's sheets,
+remove there just as easily: **Bluesky, Mastodon, Threads, Reddit,
+Hacker News, Substack, Booru, RSS, the web sources and Stocks**.
+**Instagram, Pixiv, EhViewer and TikTok** are listed once **Show private
+plugins** is on, in the store's menu. **Karakeep and Deepmarks** add "Save to …" to a post's sheets,
 and **Immich** uploads a Saved folder, to servers of your own.
 
 Plugins are downloaded from this repository's `native-plugins` release and

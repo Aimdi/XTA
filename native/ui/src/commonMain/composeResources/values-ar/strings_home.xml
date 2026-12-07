@@ -9,7 +9,6 @@
     <string name="home_add_timeline">إضافة موجز</string>
     <string name="home_unread">غير مقروء</string>
     <string name="home_refresh">تحديث</string>
-    <string name="home_open_group">فتح المجموعة</string>
     <string name="home_more_options">خيارات أخرى</string>
         <string name="home_pin_to_bar_hint">تظهر العناصر المثبتة بجوار الأقسام كلما اتسع الشريط لها، وتبقى كلها في هذه القائمة أيضًا.</string>
     <string name="home_keep_controls_visible">إبقاء عناصر التحكم ظاهرة</string>
@@ -53,7 +52,7 @@
 
     <string name="home_feed_accounts">حسابات الخلاصة الرئيسية</string>
     <string name="home_filter_accounts">الحسابات</string>
-    <string name="home_filter_accounts_explained">عطّل الحسابات الاحتياطية التي تبقيها فقط لحدود المعدّل. «لك» يدمج الجداول الزمنية للحسابات المفعّلة؛ «المتابَعون» ما زال يستخدم اشتراكاتك المحلية لكنه يتجاوز الحسابات المعطّلة عند الجلب. يمكن للتعليقات والملفات الشخصية استخدام أي حساب عند الحاجة.</string>
+    <string name="home_filter_accounts_explained">عطّل الحسابات التي لا تريد رؤيتها في «لك» أو «المتابَعون». تبقى الحسابات المعطّلة مخفية من خلاصاتك، لكنها تواصل الإسهام بكل طلباتها وحصتها من حدود المعدّل.</string>
     <string name="home_filter_groups_explained">أوقف مجموعة لإخفاء أعضائها من المتابَعين. تبقى علامة تبويب المجموعة. وتُحذف منشوراتهم من «لك» أيضًا.</string>
     <string name="home_filter_only_hint">اضغط مطولًا على عنصر لإبقائه وحده مفعّلًا.</string>
     <string name="home_filter_only_hint_desktop">انقر بزر الفأرة الأيمن على عنصر لإبقائه وحده مفعّلًا.</string>
@@ -65,8 +64,6 @@
     <string name="home_filter_apply">تطبيق</string>
 
     <string name="home_for_you_empty">تعذّر تحميل منشورات الموجز</string>
-    <string name="home_for_you_no_account">استورد النسخة الاحتياطية من XTA مع حساباتها لتحميل «لك».</string>
-    <string name="home_import">استيراد نسخة XTA الاحتياطية</string>
 
     <string name="home_home">الرئيسية</string>
     <string name="home_networks">الشبكات</string>
@@ -75,8 +72,9 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">تجميع خدمات التدوين المصغّر</string>
     <string name="home_alt_microblogging_group_detail">اعرض Mastodon وBluesky وThreads في قسم واحد على الصفحة الرئيسية. أوقف هذا الخيار لفصلها. تبقى بياناتك وإعداداتك كما هي.</string>
-    <string name="home_posts">التغريدات</string>
+    <string name="home_posts">المنشورات</string>
     <string name="home_media">الوسائط</string>
+    <string name="home_wall_at_start">افتح الوسائط عند بدء XTA</string>
     <string name="home_missing_page">صفحة مفقودة</string>
     <string name="home_two_pages_required">تحتاج إلى صفحتان على الأقل من صفحات الشاشة الرئيسية.</string>
     <string name="home_choose_pages">اختيار الصفحات</string>
@@ -87,13 +85,18 @@
     <string name="home_switcher_recent">المستخدمة مؤخرًا</string>
     <string name="home_manage_plugins">إدارة الإضافات</string>
     <string name="home_xta_settings">إعدادات XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">الترتيب والتصفية</string>
     <string name="home_sort_filter_on">الترتيب والتصفية، مُعدَّل</string>
     <string name="home_sort_reset">إعادة الضبط</string>
-    <string name="home_plugin_settings">إعدادات %1$s</string>
     <string name="home_switch_account">تبديل الحساب</string>
-    <string name="home_unread_count">غير المقروءة: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="zero">غير المقروءة: %1$d</item>
+        <item quantity="one">غير المقروءة: %1$d</item>
+        <item quantity="two">غير المقروءة: %1$d</item>
+        <item quantity="few">غير المقروءة: %1$d</item>
+        <item quantity="many">غير المقروءة: %1$d</item>
+        <item quantity="other">غير المقروءة: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">تعليم الكل كمقروء</string>
     <string name="home_deck_width_same">مثل باقي الأعمدة</string>
     <string name="home_deck_show_unread">إظهار عدد غير المقروء</string>
@@ -112,6 +115,13 @@
     <string name="home_deck_scroll_top_all">التمرير لأعلى في كل الأعمدة</string>
     <string name="home_deck_auto_refresh">تحديث تلقائي</string>
     <string name="home_deck_auto_refresh_off">إيقاف</string>
-    <string name="home_deck_auto_refresh_minutes">كل %1$d دقيقة</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="zero">كل %1$d دقيقة</item>
+        <item quantity="one">كل دقيقة</item>
+        <item quantity="two">كل دقيقتين</item>
+        <item quantity="few">كل %1$d دقائق</item>
+        <item quantity="many">كل %1$d دقيقة</item>
+        <item quantity="other">كل %1$d دقيقة</item>
+    </plurals>
     <string name="home_deck_clear_all">مسح كل الأعمدة</string>
 </resources>

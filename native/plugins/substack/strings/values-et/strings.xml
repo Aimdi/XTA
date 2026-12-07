@@ -130,6 +130,7 @@
     <string name="search_partial">Mõnest väljaandest ei saanud otsida. Nende kaasamiseks proovi uuesti.</string>
     <string name="search_publication">Otsi sellest väljaandest</string>
     <string name="search_publications">Väljaanded</string>
+    <string name="settings">Seaded</string>
     <string name="share_link">Jaga linki</string>
     <string name="show">Näita</string>
     <string name="show_less">Ahenda</string>
@@ -148,6 +149,7 @@
     <string name="unknown">Teadmata</string>
     <string name="unlike">Eemalda meeldimine</string>
     <string name="favorites">Meeldimised</string>
+    <string name="favorites_count">Meeldimised: %1$d</string>
     <string name="unpin">Eemalda kinnitus</string>
     <string name="unsave">Eemalda salvestatutest</string>
     <string name="videos">Videod</string>
@@ -155,9 +157,12 @@
     <string name="search_posts_hint">Otsi artikleid väljaannetest, mida jälgid</string>
     <string name="native_reader">Omalugeja (eelvaade)</string>
     <string name="native_reader_description">Näita artikleid ilma veebivaateta: teksti saab valida ja kopeerida ning manustatud mängijad avanevad brauseris. Mõni paigutus võib välja näha teistmoodi.</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">Loe ette siit alates</string>
     <string name="turned_away">Substacki robotikontroll lükkas selle ühenduse tagasi. Ava see brauseris või proovi hiljem uuesti.</string>
     <string name="image_view">Vaata täisekraanil</string>
     <string name="feed_subscriptions">Tellimused</string>
-    <string name="unread_count">Lugemata: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Lugemata: %1$d</item>
+        <item quantity="other">Lugemata: %1$d</item>
+    </plurals>
 </resources>

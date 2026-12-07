@@ -281,7 +281,12 @@ internal object RedditHomeChrome {
 
     val actions: List<Action> = listOf(Action.SEARCH, Action.SORT, Action.MENU)
 
-    val menu: List<MenuItem> = MenuItem.entries
+    /**
+     * The menu's entries, Reddit's settings last unless [settingsAround]: on
+     * Home's Feed the entries are in the plugin sheet, which has the
+     * settings already.
+     */
+    fun menu(settingsAround: Boolean): List<MenuItem> = MenuItem.entries.filter { it != MenuItem.SETTINGS || !settingsAround }
 
     /** Whether [item] carries the check: the route in force. */
     fun checked(item: MenuItem, choices: RedditChoices): Boolean = when (item) {

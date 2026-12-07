@@ -60,12 +60,12 @@
     <string name="likes">Упадабанае</string>
     <string name="share_link">Падзяліцца спасылкай</string>
     <string name="open_in_browser">Адкрыць у браўзеры</string>
-    <string name="alt_text">Image description</string>
+    <string name="alt_text">Апісанне выявы</string>
     <string name="alt_badge">ALT</string>
     <string name="poll_unavailable">Вынікі недаступныя</string>
     <string name="poll_open">Апытанне адкрыта</string>
     <string name="poll_closed">Апытанне закрыта</string>
-    <string name="poll_ends">Завершыцца праз %1$s</string>
+    <string name="poll_ends">Завершыцца %1$s</string>
     <string name="poll_ended">Завершана %1$s</string>
     <string name="bot">Бот</string>
     <string name="locked">Закрыты</string>

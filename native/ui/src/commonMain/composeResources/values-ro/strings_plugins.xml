@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Încă nu se oferă niciun plugin.</string>
     <string name="plugin_catalogue_unavailable">Lista de pluginuri nu a putut fi preluată</string>
     <string name="plugin_catalogue_cached">Se afișează ultima listă primită</string>
-    <string name="plugin_installed">Instalate</string>
+    <string name="plugin_installed_named">%1$s a fost instalat</string>
     <string name="plugin_available">Disponibile</string>
     <string name="plugin_install">Instalează</string>
     <string name="plugin_update">Actualizează</string>
@@ -23,7 +23,11 @@
     <string name="plugin_not_started">Instalat, dar nu a putut fi pornit.</string>
     <string name="plugin_not_running">Acest plugin nu rulează. Magazinul de pluginuri îl instalează.</string>
     <string name="plugin_storage_empty">Nu s-a salvat nimic încă</string>
-    <string name="plugin_storage_used">%1$d elemente · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d element · %2$s</item>
+        <item quantity="few">%1$d elemente · %2$s</item>
+        <item quantity="other">%1$d de elemente · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Acest plugin nu mai este oferit.</string>
     <string name="plugin_failed_newer_plugin">Această versiune nu mai funcționează cu această aplicație. Actualizarea ei va funcționa.</string>
     <string name="plugin_failed_download">Descărcarea a eșuat (%1$d). Încercați din nou.</string>
@@ -48,6 +52,13 @@
     <string name="plugin_stat_replies">Răspunsuri</string>
     <string name="plugin_problem_no_account">%1$s are nevoie de un cont și niciunul nu este configurat.</string>
     <string name="plugin_problem_rate_limited">%1$s limitează citirile deocamdată. Încercați din nou peste câteva minute.</string>
+    <string name="plugin_problem_limiting">%1$s limitează citirile deocamdată.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Încercați din nou peste %1$d minut.</item>
+        <item quantity="few">Încercați din nou peste %1$d minute.</item>
+        <item quantity="other">Încercați din nou peste %1$d de minute.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Încercați din nou după %1$s.</string>
     <string name="plugin_problem_offline">Nicio conexiune la %1$s.</string>
     <string name="plugin_problem_refused">%1$s a refuzat cererea (%2$d).</string>
     <string name="plugin_problem_other">Ceva nu a mers bine la citirea din %1$s.</string>
@@ -55,5 +66,4 @@
     <string name="plugin_store_no_results">Niciun rezultat</string>
     <string name="plugin_open_client">Deschide %1$s</string>
     <string name="plugin_installed_count">Instalate · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d element · %2$s</string>
 </resources>

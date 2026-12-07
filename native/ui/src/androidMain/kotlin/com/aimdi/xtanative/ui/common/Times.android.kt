@@ -9,6 +9,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import java.math.BigDecimal
 import java.time.Instant
+import java.time.ZoneId
 import java.util.Date
 import java.util.Locale
 
@@ -21,9 +22,11 @@ internal actual fun datePattern(locale: Locale, skeleton: String): String = Date
 @Composable
 internal actual fun timeOfDayText(then: Instant, locale: Locale): String {
     val context = LocalContext.current
-    // One format per screen and locale, not one per post: the 12- or 24-hour setting is read as it is made.
-    val format = remember(context, locale) { DateFormat.getTimeFormat(context) }
-    return format.format(Date.from(then))
+    val zone = ZoneId.systemDefault()
+    // One format per screen, locale and zone (a zone changed while the screen is open makes a new one), not one per post: the 12- or 24-hour setting is read as it is made.
+    val format = remember(context, locale, zone) { DateFormat.getTimeFormat(context) }
+    // Written once per time: a feed card's author line is drawn again at each minute its "5m" moves on.
+    return remember(format, then, zone) { format.format(Date.from(then)) }
 }
 
 /**

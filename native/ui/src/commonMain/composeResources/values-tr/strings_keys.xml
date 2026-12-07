@@ -23,10 +23,11 @@
     <string name="keys_text_size">Daha büyük, daha küçük veya normal yazı</string>
     <string name="keys_interface_size">Daha büyük, daha küçük veya normal arayüz</string>
     <string name="keys_full_screen">Tam ekran</string>
-    <string name="keys_video">Tam ekran video: oynat veya duraklat, 10 saniye atla</string>
-    <string name="keys_video_more">Tam ekran video: sesi kapat, baştan başlat, çık</string>
-    <string name="keys_video_speed">Tam ekran video: daha yavaş veya daha hızlı</string>
-    <string name="keys_video_jump">Tam ekran video: yüzde 0 ile 90 arasına veya sona atla</string>
+    <string name="keys_video">Video: oynat veya duraklat, 10 saniye atla</string>
+    <string name="keys_video_more">Video: sesi kapat, tam ekrana geç veya çık</string>
+    <string name="keys_video_speed">Video: daha yavaş veya daha hızlı</string>
+    <string name="keys_video_jump">Video: yüzde 0 ile 90 arasına atla</string>
+    <string name="keys_video_full_screen">Tam ekran video: 10 saniye atla, baştan başlat, sona git</string>
     <string name="keys_photo_zoom">Fotoğrafı yakınlaştır, uzaklaştır veya tamamını göster</string>
     <string name="keys_photo_move">Yakınlaştırılmış fotoğrafta gezin</string>
     <string name="keys_quit">XTA'dan çık</string>
@@ -59,9 +60,13 @@
     <string name="keys_post_window">O gönderiyi yeni pencerede aç</string>
     <string name="keys_post_media">O gönderinin ilk resmini veya videosunu aç</string>
     <string name="keys_post_translate">O gönderiyi çevir veya özgününü göster</string>
+    <string name="keys_feed_steps">Bir akıştan açılan gönderide: akıştaki önceki veya sonraki gönderi</string>
     <string name="keys_quick_switch">Bir ekrana, zaman akışına, gruba veya ayara git</string>
     <string name="keys_reopen_window">Son kapatılan pencereyi yeniden aç</string>
     <string name="keys_command_palette">Komut paletini aç</string>
+    <string name="keys_viewer_pages">Önceki, sonraki, ilk veya son görsel ya da video</string>
+    <string name="keys_viewer_menu">Gösterilen görselin veya videonun menüsünü aç</string>
+    <string name="keys_note_save">Yazdığınız notu kaydet</string>
     <string name="palette_hint">Bir sayfaya, @hesaba veya &gt; komuta git</string>
     <string name="palette_mode_all">Tümü</string>
     <string name="palette_mode_commands">Komutlar</string>
@@ -74,9 +79,15 @@
     <string name="palette_action_clear_image_cache">Görsel önbelleğini temizle</string>
     <string name="palette_state_on">Açık</string>
     <string name="palette_state_off">Kapalı</string>
-    <string name="palette_accounts_resting">%1$d bekliyor</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d bekliyor</item>
+        <item quantity="other">%1$d bekliyor</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Tümü sağlıklı</string>
-    <string name="palette_accounts_retried">%1$d X hesabı yeniden deneniyor</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">%1$d X hesabı yeniden deneniyor</item>
+        <item quantity="other">%1$d X hesabı yeniden deneniyor</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Görsel önbelleği temizlendi</string>
     <string name="palette_theme_set">Tema: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

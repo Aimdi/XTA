@@ -29,7 +29,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -39,6 +41,7 @@ import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.labelAtStart
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.home_add_timeline
@@ -87,7 +90,7 @@ internal fun StripSheet(
         LazyColumn(state = list, modifier = Modifier.fillMaxWidth().movedByKeys(list).hoveredRowMovedByKeys(moves).padding(bottom = 16.dp)) {
             item(key = "title") {
                 Column {
-                    Text(stringResource(Res.string.home_strip_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp))
+                    Text(stringResource(Res.string.home_strip_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() }.padding(horizontal = 24.dp))
                     Text(
                         stringResource(Res.string.home_strip_intro),
                         style = MaterialTheme.typography.bodyMedium,
@@ -108,7 +111,7 @@ internal fun StripSheet(
                 val network = byId[key] ?: return@items
                 val dragged = drag.key == key
                 Box(Modifier.rowMovedByKeys(moves, key).graphicsLayer { translationY = if (dragged) drag.offset else 0f }.let { if (dragged) it.background(MaterialTheme.colorScheme.surfaceContainerHigh) else it }) {
-                    NetworkRow(network, networks, onClick = { closer.close { onOpen(network.id) } }) {
+                    NetworkRow(network, networks, onClick = { closer.close { onOpen(network.id) } }, spoken = Modifier.rowMovedBySpokenActions(moves, key, RowSteps.ways(keys, key))) {
                         IconTip(stringResource(Res.string.home_strip_remove)) { IconButton(onClick = { onUnpin(network.id) }) { Icon(HomeIcons.RemoveCircle, stringResource(Res.string.home_strip_remove)) } }
                         DragHandle(
                             Modifier.pointerInput(key, keys) {
@@ -163,19 +166,19 @@ private fun Section(title: String) {
         title,
         style = MaterialTheme.typography.labelLarge,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
+        modifier = Modifier.semantics { heading() }.padding(horizontal = 24.dp, vertical = 8.dp),
     )
 }
 
 @Composable
-private fun NetworkRow(network: StripNetwork, networks: HomeNetworks, onClick: () -> Unit, controls: @Composable () -> Unit) {
+private fun NetworkRow(network: StripNetwork, networks: HomeNetworks, onClick: () -> Unit, spoken: Modifier = Modifier, controls: @Composable () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(start = 24.dp, end = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).then(spoken).padding(start = 24.dp, end = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) { networks.Mark(network.id, 24.dp) }
         Spacer(Modifier.width(16.dp))
-        TipText(network.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        TipText(network.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).labelAtStart())
         controls()
     }
 }

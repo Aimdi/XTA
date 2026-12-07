@@ -133,6 +133,7 @@
     <string name="search_partial">V některých publikacích se nepodařilo vyhledat. Zkuste to znovu, aby byly zahrnuty.</string>
     <string name="search_publication">Hledat v této publikaci</string>
     <string name="search_publications">Publikace</string>
+    <string name="settings">Nastavení</string>
     <string name="share_link">Sdílet odkaz</string>
     <string name="show">Zobrazit</string>
     <string name="show_less">Sbalit</string>
@@ -151,6 +152,7 @@
     <string name="unknown">Neznámé</string>
     <string name="unlike">Už se mi nelíbí</string>
     <string name="favorites">To se mi líbí</string>
+    <string name="favorites_count">To se mi líbí: %1$d</string>
     <string name="unpin">Odepnout</string>
     <string name="unsave">Odebrat z uložených</string>
     <string name="videos">Videa</string>
@@ -158,9 +160,14 @@
     <string name="search_posts_hint">Hledat články v publikacích, které sledujete</string>
     <string name="native_reader">Nativní čtečka (náhled)</string>
     <string name="native_reader_description">Zobrazovat články bez webového zobrazení: text lze označit a kopírovat a vložené přehrávače se otevřou v prohlížeči. Některá rozvržení mohou vypadat jinak.</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">Číst nahlas odsud</string>
     <string name="turned_away">Kontrola botů na Substacku toto připojení odmítla. Otevřete to v prohlížeči, nebo to zkuste později.</string>
     <string name="image_view">Zobrazit na celou obrazovku</string>
     <string name="feed_subscriptions">Odběry</string>
-    <string name="unread_count">Nepřečteno: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Nepřečteno: %1$d</item>
+        <item quantity="few">Nepřečteno: %1$d</item>
+        <item quantity="many">Nepřečteno: %1$d</item>
+        <item quantity="other">Nepřečteno: %1$d</item>
+    </plurals>
 </resources>

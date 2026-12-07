@@ -30,6 +30,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -39,16 +41,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.core.backup.FollowGroup
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.settings.HomePrefs
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.KeyedSheet
 import com.aimdi.xtanative.ui.common.LocalSheetCloser
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.following
+import com.aimdi.xtanative.ui.generated.resources.groups_combine_add
 import com.aimdi.xtanative.ui.generated.resources.groups_combine_clear
 import com.aimdi.xtanative.ui.generated.resources.groups_combine_hint
 import com.aimdi.xtanative.ui.generated.resources.groups_combine_hint_desktop
+import com.aimdi.xtanative.ui.generated.resources.groups_combine_remove
 import com.aimdi.xtanative.ui.generated.resources.groups_combined_count
 import com.aimdi.xtanative.ui.generated.resources.groups_create
 import com.aimdi.xtanative.ui.generated.resources.groups_groups
@@ -56,35 +62,55 @@ import com.aimdi.xtanative.ui.generated.resources.groups_member_count
 import com.aimdi.xtanative.ui.generated.resources.groups_none_yet
 import com.aimdi.xtanative.ui.generated.resources.groups_switch_group
 import com.aimdi.xtanative.ui.generated.resources.home_x
+import com.aimdi.xtanative.ui.generated.resources.pinned
 import com.aimdi.xtanative.ui.home.HomeNetworks
 import com.aimdi.xtanative.ui.home.HomeStrip
 import com.aimdi.xtanative.ui.home.HomeTab
 import com.aimdi.xtanative.ui.home.LocalHomeNetworks
 import com.aimdi.xtanative.ui.home.StripNetwork
+import com.aimdi.xtanative.ui.home.opensMenuByKey
 import com.aimdi.xtanative.ui.home.rememberSheetList
+import com.aimdi.xtanative.ui.settings.isDesktop
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import com.aimdi.xtanative.ui.subscriptions.GroupLook
 import com.aimdi.xtanative.ui.subscriptions.GroupMark
 import com.aimdi.xtanative.ui.subscriptions.groupColor
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
-import com.aimdi.xtanative.ui.settings.isDesktop
+
+/**
+ * Whether a group's title shows the group's mark: only where its name keeps
+ * room beside it, at the reader's text size. A narrow window's bar, full of
+ * the feed's buttons, would otherwise leave the name no letter at all.
+ */
+internal object GroupTitleRoom {
+    /** The mark, the space after it and the title's own padding, dp. */
+    const val MARK = 60f
+
+    /** The room a short name and its arrow take at the normal text size, dp. */
+    const val NAME = 88f
+
+    /** Whether a title [width] dp wide, at text scale [fontScale], shows the mark beside the name. */
+    fun showsMark(width: Float, fontScale: Float): Boolean = width >= MARK + NAME * fontScale
+}
 
 /**
  * A group feed's title (group_feed_title.dart, group_switcher.dart): the
- * group's mark, its name and how many accounts the feed reads, with how many
- * groups are read alongside, as a button that opens the switcher; without
- * [onClick], a page of Home's bar, it is the title alone.
+ * group's mark (where there is room, [GroupTitleRoom]), its name and how
+ * many accounts the feed reads, with how many groups are read alongside, as
+ * a button that opens the switcher; without [onClick], a page of Home's bar,
+ * it is the title alone.
  */
 @Composable
-fun GroupFeedTitle(state: GroupFeedUi, onClick: (() -> Unit)?) {
+fun GroupFeedTitle(state: GroupFeedUi, onClick: (() -> Unit)?) = BoxWithConstraints {
     val group = state.group
     val switchLabel = stringResource(Res.string.groups_switch_group)
+    val marked = GroupTitleRoom.showsMark(maxWidth.value, LocalDensity.current.fontScale)
     Row(
         Modifier.clip(RoundedCornerShape(50)).let { if (onClick != null) it.clickable(onClickLabel = switchLabel, onClick = onClick) else it }.padding(horizontal = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (group != null) {
+        if (group != null && marked) {
             GroupMark(group, 32.dp)
             Spacer(Modifier.width(12.dp))
         }
@@ -139,7 +165,7 @@ fun GroupSwitcherSheet(
             }
             item(key = "create") {
                 HorizontalDivider()
-                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = closer.closing(onCreate)).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = closer.closing(onCreate)).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
                     Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                     Text(stringResource(Res.string.groups_create), color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp))
                 }
@@ -161,7 +187,7 @@ private fun CombineHint(count: Int, onClear: () -> Unit) {
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         Icon(GroupIcons.PlaylistAddCheck, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-        Text(stringResource(Res.string.groups_combined_count, count), color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp).weight(1f))
+        Text(pluralStringResource(Res.plurals.groups_combined_count, count, count), color = MaterialTheme.colorScheme.primary, modifier = Modifier.padding(start = 16.dp).weight(1f))
         TextButton(onClick = onClear) { Text(stringResource(Res.string.groups_combine_clear)) }
     }
 }
@@ -171,12 +197,15 @@ private fun CombineHint(count: Int, onClear: () -> Unit) {
 private fun SwitcherRow(group: FollowGroup, current: Boolean, combined: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
     // Groups read together wear their own colour: which ones are combined is the thing worth seeing.
     val tint = if (current || combined) groupColor(GroupLook.seedColor(group)) else MaterialTheme.colorScheme.onSurface
+    // What a long press does, for a screen reader; nothing on the group shown.
+    val held = stringResource(if (combined) Res.string.groups_combine_remove else Res.string.groups_combine_add).takeUnless { current }
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .onSecondaryClick(onLongClick)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .opensMenuByKey(onLongClick)
+            .combinedClickable(role = Role.Button, onClick = onClick, onLongClickLabel = held, onLongClick = onLongClick)
             // The check at the end, for a screen reader: the group shown, or one of those read together.
             .semantics { selected = current || combined }
             .padding(horizontal = 16.dp),
@@ -194,7 +223,7 @@ private fun SwitcherRow(group: FollowGroup, current: Boolean, combined: Boolean,
         when {
             current -> Icon(Icons.Filled.Check, contentDescription = null, tint = tint)
             combined -> Icon(GroupIcons.PlaylistAddCheck, contentDescription = null, tint = tint)
-            group.pinned -> Icon(GroupIcons.PushPin, contentDescription = null, modifier = Modifier.size(16.dp))
+            group.pinned -> Icon(GroupIcons.PushPin, contentDescription = stringResource(Res.string.pinned), modifier = Modifier.size(16.dp))
         }
     }
 }
@@ -232,7 +261,7 @@ fun FeedSwitcherMenu(
         DropdownMenuItem(
             text = { Text(stringResource(Res.string.groups_groups)) },
             leadingIcon = { Icon(GroupIcons.FolderOutlined, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
-            trailingIcon = { Icon(GroupIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
+            trailingIcon = { Icon(MirroredIcons.ChevronRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant) },
             onClick = onAllGroups,
         )
     }

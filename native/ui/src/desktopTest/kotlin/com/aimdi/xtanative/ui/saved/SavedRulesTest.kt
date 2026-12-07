@@ -41,6 +41,18 @@ class SavedRulesTest {
     }
 
     @Test
+    fun theOpenChipTappedAgainGoesBackToTheTopButLikesRegroupsInstead() {
+        assertTrue(SavedView(tab = SavedTabs.ALL).retapsToTop(SavedTabs.ALL))
+        assertTrue(SavedView(tab = "later").retapsToTop("later"))
+        assertTrue(SavedView(tab = SavedTabs.NOTES).retapsToTop(SavedTabs.NOTES))
+        assertFalse(SavedView(tab = SavedTabs.ALL).retapsToTop("later"))
+        assertFalse(SavedView(tab = SavedTabs.FAVORITES).retapsToTop(SavedTabs.FAVORITES))
+        assertFalse(SavedView(tab = SavedTabs.ALL).retapsToTop(SavedTabs.FAVORITES))
+        // In the media grid Likes is one grid either way, so its second tap goes back to the top as the others' do.
+        assertTrue(SavedView(tab = SavedTabs.FAVORITES, mediaOnly = true).retapsToTop(SavedTabs.FAVORITES))
+    }
+
+    @Test
     fun selectEndsMediaOnlyAndTheOrderTurnsAround() {
         val selecting = SavedView(mediaOnly = true).after(SavedFilterAction.SELECT)
         assertTrue(selecting.selecting)

@@ -28,8 +28,8 @@
     <string name="problem_unable_to_load_the_members">Não foi possível carregar os membros</string>
     <string name="problem_unable_to_load_the_list_of_follows">Não foi possível carregar a lista de seguidores</string>
     <string name="problem_unable_to_load_the_next_page_of_follows">Não foi possível carregar a próxima página de seguidores</string>
-    <string name="problem_unable_to_load_the_next_page_of_tweets">Não foi possível carregar a próxima página de tweets</string>
-    <string name="problem_unable_to_load_the_tweets">Não foi possível carregar os tweets</string>
+    <string name="problem_unable_to_load_the_next_page_of_tweets">Não foi possível carregar a próxima página de publicações</string>
+    <string name="problem_unable_to_load_the_tweets">Não foi possível carregar as publicações</string>
     <string name="problem_connection_failed">Falha na ligação</string>
     <string name="problem_sign_in_needed">Inicie sessão novamente para continuar</string>
     <string name="problem_rate_limit_hint">Esta fonte limita os pedidos. Tente mais tarde.</string>

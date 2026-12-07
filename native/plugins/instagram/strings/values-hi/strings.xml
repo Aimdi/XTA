@@ -36,6 +36,8 @@
     <string name="plugin_description">सार्वजनिक Instagram प्रोफ़ाइल निजी तौर पर देखें — फ़ॉलो इसी डिवाइस पर रहते हैं</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">इस खाते की सार्वजनिक पोस्ट Instagram लॉगिन के बिना उपलब्ध नहीं हैं।</string>
+    <string name="verified_account">सत्यापित खाता</string>
+    <string name="private_profile">निजी प्रोफ़ाइल</string>
     <string name="recent_searches">हाल की खोजें</string>
     <string name="retry">पुनः प्रयास करें</string>
     <string name="search">खोजें</string>
@@ -66,7 +68,8 @@
     <string name="show_tab_description">प्लगिन चालू होने पर Instagram को निचले नेविगेशन में जोड़ता है</string>
     <string name="error_hidden">Instagram ने आपके नेटवर्क से आए अतिथि को यह प्रोफ़ाइल नहीं दिखाई। कुकीज़ चिपकाएँ या Threads से कॉपी करें, या बाद में फिर कोशिश करें।</string>
     <plurals name="accounts_failed">
-        <item quantity="one">1 खाता पढ़ा नहीं जा सका</item>
+        <item quantity="one">%1$d खाता पढ़ा नहीं जा सका</item>
         <item quantity="other">%1$d खाते पढ़े नहीं जा सके</item>
     </plurals>
+    <string name="image_view">पूर्ण स्क्रीन पर देखें</string>
 </resources>

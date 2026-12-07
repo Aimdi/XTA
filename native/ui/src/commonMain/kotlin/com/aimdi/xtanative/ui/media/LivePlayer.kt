@@ -35,6 +35,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -47,6 +50,7 @@ import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_broadcasts
 import com.aimdi.xtanative.ui.generated.resources.posts_open_in_browser
 import com.aimdi.xtanative.ui.generated.resources.posts_spaces
+import com.aimdi.xtanative.ui.generated.resources.reader_media_play
 import com.aimdi.xtanative.ui.generated.resources.reader_video_failed
 import com.aimdi.xtanative.ui.generated.resources.reader_video_restart
 import com.aimdi.xtanative.ui.links.LocalLinks
@@ -140,7 +144,8 @@ private fun LiveVideo(url: String, live: XLive, poster: @Composable () -> Unit) 
     val players = rememberVideoPlayers()
     if (players == null) {
         val links = LocalLinks.current
-        Box(Modifier.fillMaxSize().clickable { links?.openOutside(url) }, contentAlignment = Alignment.Center) {
+        val play = stringResource(Res.string.reader_media_play)
+        Box(Modifier.fillMaxSize().clickable(role = Role.Button) { links?.openOutside(url) }.semantics { contentDescription = play }, contentAlignment = Alignment.Center) {
             poster()
             PlayBadge(Modifier)
         }

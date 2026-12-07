@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">La pagina di accesso di Pixiv si apre nel browser. Dopo l'accesso, il browser chiede di aprire XTA: consentilo e sarai connesso qui.</string>
     <string name="sign_in_expired">Questo accesso è scaduto. Riapri la pagina di accesso di Pixiv.</string>
     <string name="sign_in_failed">Impossibile accedere a Pixiv</string>
+    <string name="sign_in_failed_reason">Impossibile accedere a Pixiv: %1$s</string>
     <string name="sign_in_no_code">Non contiene alcun codice di accesso</string>
     <string name="sign_in_open_browser">Apri la pagina di accesso di Pixiv</string>
     <string name="sign_in_paste_hint">Incolla l'indirizzo pixiv://… o il codice</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">Scorri di lato fino all’opera successiva della lista. Nelle opere con più pagine, continua oltre la prima o l’ultima pagina.</string>
     <string name="reader_right_to_left_description_desktop">Le pagine dei manga si girano alla giapponese: la successiva arriva da sinistra e ← va avanti</string>
     <string name="save_to_folder">Salva in una cartella…</string>
+    <string name="move_up">Sposta su</string>
+    <string name="move_down">Sposta giù</string>
 </resources>

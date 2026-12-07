@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Pluginaid veel ei pakuta.</string>
     <string name="plugin_catalogue_unavailable">Pluginate loendit ei õnnestunud hankida</string>
     <string name="plugin_catalogue_cached">Kuvatakse viimane saabunud loend</string>
-    <string name="plugin_installed">Installitud</string>
+    <string name="plugin_installed_named">%1$s on installitud</string>
     <string name="plugin_available">Saadaval</string>
     <string name="plugin_install">Installi</string>
     <string name="plugin_update">Uuenda</string>
@@ -23,7 +23,10 @@
     <string name="plugin_not_started">Installitud, kuid seda ei õnnestunud käivitada.</string>
     <string name="plugin_not_running">See plugin ei tööta. Pluginapood installib selle.</string>
     <string name="plugin_storage_empty">Midagi pole veel salvestatud</string>
-    <string name="plugin_storage_used">%1$d üksust · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d üksus · %2$s</item>
+        <item quantity="other">%1$d üksust · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Seda pluginat enam ei pakuta.</string>
     <string name="plugin_failed_newer_plugin">See versioon ei tööta enam selle rakendusega. Selle uuendus töötab.</string>
     <string name="plugin_failed_download">Allalaadimine ebaõnnestus (%1$d). Proovi uuesti.</string>
@@ -48,6 +51,12 @@
     <string name="plugin_stat_replies">Vastused</string>
     <string name="plugin_problem_no_account">%1$s vajab kontot, kuid ühtegi pole seadistatud.</string>
     <string name="plugin_problem_rate_limited">%1$s piirab praegu lugemist. Proovi mõne minuti pärast uuesti.</string>
+    <string name="plugin_problem_limiting">%1$s piirab praegu lugemist.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Proovi %1$d minuti pärast uuesti.</item>
+        <item quantity="other">Proovi %1$d minuti pärast uuesti.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Proovi uuesti pärast %1$s.</string>
     <string name="plugin_problem_offline">Ühendus %1$s puudub.</string>
     <string name="plugin_problem_refused">%1$s keeldus päringust (%2$d).</string>
     <string name="plugin_problem_other">%1$s lugemisel läks midagi valesti.</string>
@@ -55,5 +64,4 @@
     <string name="plugin_store_no_results">Tulemusi pole</string>
     <string name="plugin_open_client">Ava %1$s</string>
     <string name="plugin_installed_count">Installitud · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d üksus · %2$s</string>
 </resources>

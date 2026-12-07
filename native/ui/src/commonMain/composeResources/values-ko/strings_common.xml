@@ -28,8 +28,8 @@
     <string name="problem_unable_to_load_the_members">멤버를 불러올 수 없습니다</string>
     <string name="problem_unable_to_load_the_list_of_follows">팔로우 목록을 불러올 수 없습니다</string>
     <string name="problem_unable_to_load_the_next_page_of_follows">다음 페이지 팔로우 목록을 불러올 수 없습니다</string>
-    <string name="problem_unable_to_load_the_next_page_of_tweets">다음 페이지 트윗을 불러올 수 없습니다</string>
-    <string name="problem_unable_to_load_the_tweets">트윗을 불러올 수 없습니다</string>
+    <string name="problem_unable_to_load_the_next_page_of_tweets">다음 페이지의 게시물을 불러올 수 없습니다</string>
+    <string name="problem_unable_to_load_the_tweets">게시물을 불러올 수 없습니다</string>
     <string name="problem_connection_failed">연결 실패</string>
     <string name="problem_sign_in_needed">계속하려면 다시 로그인하세요</string>
     <string name="problem_rate_limit_hint">이 소스가 요청을 제한하고 있습니다. 나중에 다시 시도하세요.</string>

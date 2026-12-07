@@ -16,6 +16,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -23,6 +24,7 @@ import com.aimdi.xtanative.ui.generated.resources.keys_ctrl
 import com.aimdi.xtanative.ui.generated.resources.keys_shift
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * Where a post's ⋯ menu shows its entries ([content]): on a phone, a sheet
@@ -102,7 +104,7 @@ internal fun MenuGroupDivider() {
 internal fun HintedMenuRow(icon: ImageVector, label: String, hint: MenuHint, onClick: () -> Unit) {
     val metrics = LocalMenuRowMetrics.current
     Row(
-        Modifier.fillMaxWidth().heightIn(min = metrics.minHeight).clickable(onClick = onClick).padding(horizontal = metrics.padding, vertical = metrics.verticalPadding),
+        Modifier.fillMaxWidth().heightIn(min = metrics.minHeight).clickable(role = Role.Button, onClick = onClick).padding(horizontal = metrics.padding, vertical = metrics.verticalPadding),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(metrics.iconSize))
@@ -113,6 +115,7 @@ internal fun HintedMenuRow(icon: ImageVector, label: String, hint: MenuHint, onC
                 style = MaterialTheme.typography.labelMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(start = HINT_GAP),
             )
         }

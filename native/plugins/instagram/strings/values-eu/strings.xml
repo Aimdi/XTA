@@ -36,6 +36,8 @@
     <string name="plugin_description">Arakatu Instagrameko profil publikoak pribatuan — jarraipenak gailu honetan geratzen dira</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Kontu honen argitalpen publikoak ez daude eskuragarri Instagramen saioa hasi gabe.</string>
+    <string name="verified_account">Egiaztatutako kontua</string>
+    <string name="private_profile">Profil pribatua</string>
     <string name="recent_searches">Azken bilaketak</string>
     <string name="retry">Saiatu berriro</string>
     <string name="search">Bilatu</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Saioa</string>
     <string name="session_cleared">Instagram cookieak garbitu dira</string>
     <string name="settings">Ezarpenak</string>
-    <string name="share_link">Partekatu txioaren esteka</string>
+    <string name="share_link">Partekatu argitalpenaren esteka</string>
     <string name="show">Erakutsi</string>
     <string name="stat_followers">Jarraitzaileak</string>
     <string name="stat_following">Jarraitzen</string>
@@ -69,4 +71,5 @@
         <item quantity="one">Ezin izan da kontu 1 irakurri</item>
         <item quantity="other">Ezin izan dira %1$d kontu irakurri</item>
     </plurals>
+    <string name="image_view">Ikusi pantaila osoan</string>
 </resources>

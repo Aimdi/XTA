@@ -7,7 +7,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.border
-import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
@@ -23,14 +22,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.AbsoluteAlignment
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.Motion
 import java.io.ByteArrayOutputStream
@@ -79,14 +81,22 @@ internal object LinkHovers {
     enum class Corner { LEFT, RIGHT }
 
     /**
-     * Bottom left, as a browser's; bottom right while the [pointer] is where
-     * the pill at the left would be (it then covers nothing the reader points
-     * at). [margin] is the pill's gap to the window's edges.
+     * Bottom left, as a browser's (bottom right in a [rtl] language, as a
+     * browser's there); the other bottom corner while the [pointer] is where
+     * the pill would be (it then covers nothing the reader points at).
+     * [margin] is the pill's gap to the window's edges.
      */
-    fun corner(pointer: Offset?, frame: IntSize, pill: IntSize, margin: Float): Corner {
-        pointer ?: return Corner.LEFT
-        val overLeft = pointer.x <= pill.width + margin * 2 && pointer.y >= frame.height - pill.height - margin * 2
-        return if (overLeft) Corner.RIGHT else Corner.LEFT
+    fun corner(pointer: Offset?, frame: IntSize, pill: IntSize, margin: Float, rtl: Boolean = false): Corner {
+        val home = if (rtl) Corner.RIGHT else Corner.LEFT
+        pointer ?: return home
+        val reach = pill.width + margin * 2
+        val acrossHome = if (rtl) pointer.x >= frame.width - reach else pointer.x <= reach
+        val overHome = acrossHome && pointer.y >= frame.height - pill.height - margin * 2
+        return when {
+            !overHome -> home
+            rtl -> Corner.LEFT
+            else -> Corner.RIGHT
+        }
     }
 
     /**
@@ -270,7 +280,8 @@ internal fun LinkHoverPill(hover: LinkHover) {
     val margin = with(density) { PILL_MARGIN.toPx() }
     var pill by remember { mutableStateOf(IntSize.Zero) }
     var frame by remember { mutableStateOf(IntSize.Zero) }
-    val corner by remember(hover) { derivedStateOf { LinkHovers.corner(hover.pointer, frame, pill, margin) } }
+    val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
+    val corner by remember(hover, rtl) { derivedStateOf { LinkHovers.corner(hover.pointer, frame, pill, margin, rtl) } }
     var lastShown by remember { mutableStateOf("") }
     hover.shown?.let { lastShown = it }
     BoxWithConstraints(Modifier.fillMaxSize().onSizeChanged { frame = it }) {

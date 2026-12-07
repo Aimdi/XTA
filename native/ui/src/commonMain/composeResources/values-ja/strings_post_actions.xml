@@ -2,13 +2,13 @@
 <!-- An X post's footer, its share and ⋯ sheets and menus, its poll's line, and the contract addresses in its text (ui.post): XTA's words where XTA has them. -->
 <resources>
     <string name="posts_share">投稿を共有</string>
-    <string name="posts_share_content">ツイート内容を共有</string>
+    <string name="posts_share_content">ポストの内容を共有</string>
     <string name="posts_share_article_link">記事リンクを共有</string>
-    <string name="posts_share_content_and_link">ツイート内容とリンクを共有</string>
+    <string name="posts_share_content_and_link">ポストの内容とリンクを共有</string>
     <string name="posts_share_image">投稿を画像として共有</string>
     <string name="posts_share_article_image">記事を画像として共有</string>
     <string name="posts_copied">クリップボードにコピーしました</string>
-    <string name="posts_reply_not_found">返信ツイートが見つかりませんでした！</string>
+    <string name="posts_reply_not_found">返信先のポストが見つかりませんでした！</string>
     <string name="posts_subscribe">登録する</string>
     <string name="contract_address_copied">コントラクトアドレスをコピーしました</string>
     <string name="poll_no_votes">0票</string>

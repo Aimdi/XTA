@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.services.links
 
+import com.aimdi.xtanative.core.mutants.Survival
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.core.x.model.XUser
 import com.aimdi.xtanative.services.FakeHttp
@@ -139,6 +140,14 @@ class XLinksTest {
     }
 
     @Test
+    fun aListIdIsReadFromWebLinksOnly() {
+        assertEquals("42", XLinks.listId("HTTPS://x.com/i/lists/42"))
+        assertEquals("42", XLinks.listId("/i/lists/42"))
+        listOf("javascript:/i/lists/42", "javascript://x.com/i/lists/42", "file:///i/lists/42", "intent://x.com/i/lists/42", "content://x.com/i/lists/42", "data:/i/lists/42")
+            .forEach { assertNull(XLinks.listId(it), it) }
+    }
+
+    @Test
     fun xLinksAreReadAsListsProfilesAndPosts() {
         assertEquals(XLink.XList("123"), XLinks.parse("https://x.com/i/lists/123"))
         assertEquals(XLink.Profile("DogsTrust"), XLinks.parse("https://x.com/DogsTrust"))
@@ -209,6 +218,25 @@ class XLinksTest {
         assertEquals("https://web.archive.org/web/*/twitter.com/jack/status/20*", XLinks.waybackUrl("jack", "20"))
         assertNull(XLinks.waybackUrl("not a handle", "20"))
         assertNull(XLinks.waybackUrl("jack", "20x"))
+    }
+
+    @Test
+    fun aLinkOfAnotherSchemePointsAtNothingOnXWhateverItsHost() {
+        listOf("javascript://x.com/jack", "file://x.com/jack/status/1", "intent://x.com/i/spaces/1room", "JavaScript://pscp.tv/w/1v").forEach { url ->
+            assertEquals(XLink.Unknown, XLinks.parse(url), url)
+            assertFalse(XLinks.isLiveWatchUrl(url), url)
+        }
+        assertNull(XLinks.articleId("javascript://x.com/i/article/1"))
+        assertEquals(XLink.Post("jack", "1"), XLinks.parse("x.com/jack/status/1".let { "https://$it" }))
+        assertEquals("1room", XLinks.spaceId("x.com/i/spaces/1room"), "a link written without a scheme is still the web's")
+    }
+
+    @Test
+    fun aLiveLinkEndingInThousandsOfPunctuationMarksIsReadInAMoment() {
+        val survival = Survival("a long tail of punctuation", millis = 3_000)
+        survival.case("a Space then commas") { assertEquals("1room", XLinks.spaceId("https://x.com/i/spaces/1room" + ",".repeat(200_000))) }
+        survival.case("commas inside a Space's link") { XLinks.spaceIdInText("x.com/i/spaces/1" + ",".repeat(200_000) + "a") }
+        survival.check()
     }
 
     @Test

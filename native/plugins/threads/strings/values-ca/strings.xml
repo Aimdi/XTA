@@ -22,6 +22,7 @@
     <string name="cancel">Cancelar</string>
     <string name="clear">Esborra la cerca</string>
     <string name="delete">Eliminar</string>
+    <string name="delete_search">Eliminar %1$s</string>
     <string name="direct_bearer">Token Bearer (opcional)</string>
     <string name="direct_bearer_hint">IGT:2:… de la sessió de l\'app Instagram/Threads</string>
     <string name="direct_clear">Esborra la sessió</string>
@@ -46,6 +47,7 @@
     <string name="follow">Segueix</string>
     <string name="followers">Seguidors</string>
     <string name="following">Seguint</string>
+    <string name="following_count">Seguint (%1$d)</string>
     <string name="from_feed">Gent d’aquest fil</string>
     <string name="guest_card">Lectura pública — sense iniciar sessió</string>
     <string name="guest_card_body">Seguiu @identificadors per llegir-ne les publicacions públiques. Meta no veu cap compte vostre.</string>
@@ -62,7 +64,6 @@
     <string name="link_copied">Enllaç copiat</string>
     <string name="links">Enllaços</string>
     <string name="media">Mèdia</string>
-    <string name="more_info">Més informació</string>
     <string name="more_options">Més opcions</string>
     <plurals name="more_replies">
         <item quantity="one">Mostra 1 resposta més</item>
@@ -82,12 +83,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Publicacions</string>
     <string name="profile_private">Aquest perfil és privat; només és públic el que diu de si mateix.</string>
+    <string name="verified_account">Compte verificat</string>
+    <string name="private_profile">Perfil privat</string>
     <string name="profile_replies">Respostes</string>
     <string name="recent">Recents</string>
     <string name="recent_searches">Cerques recents</string>
     <string name="replies">Respostes</string>
     <string name="replies_empty">No hi ha respostes a la pàgina pública</string>
-    <string name="replying_to">Responent a</string>
     <string name="reposted">%1$s ha republicat</string>
     <string name="reset_filters">Restableix els filtres</string>
     <string name="saved">Desat</string>
@@ -138,11 +140,13 @@
     <string name="author">Autor</string>
     <string name="search_people">Persones</string>
     <string name="search_topics">Temes</string>
+    <string name="search_topics_count">Temes (%1$d)</string>
     <string name="people_in_results">Persones en aquests resultats</string>
     <string name="topics_in_results">Temes en aquests resultats</string>
     <string name="topic_posts">Publicacions classificades en aquest tema</string>
     <string name="profile_note_add">Afegir una nota privada</string>
     <string name="profile_note_title">Nota privada</string>
+    <string name="profile_note_value">Nota privada: %1$s</string>
     <string name="profile_note_hint">Només en aquest dispositiu — mai no se sincronitza</string>
     <string name="profile_note_save">Desa la nota</string>
     <string name="profile_guest_end">Threads només mostra a un convidat les publicacions més noves d’un compte</string>
@@ -224,6 +228,7 @@
     <string name="edited">Editat</string>
     <string name="continue_thread">Continua aquest fil</string>
     <string name="music">Música</string>
+    <string name="music_value">Música: %1$s</string>
     <string name="replies_limited_followed">Només hi poden respondre els comptes que l\'autor segueix</string>
     <string name="replies_limited_followers">Només hi poden respondre els seguidors de l\'autor</string>
     <string name="replies_limited_mentioned">Només hi poden respondre els comptes esmentats a la publicació</string>
@@ -237,6 +242,7 @@
     <string name="translating">S’està traduint…</string>
     <string name="translation_failed">Threads no ha pogut traduir aquesta publicació</string>
     <string name="attached_text">Text adjunt</string>
+    <string name="attached_text_value">Text adjunt: %1$s</string>
     <string name="views">Visualitzacions</string>
     <string name="ghost_post">Publicació fantasma</string>
     <plurals name="ghost_post_hours">
@@ -308,7 +314,11 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Ara no es pot reproduir aquesta cançó</string>
     <string name="import_follows">Importa els comptes seguits de Threads</string>
-    <string name="imported_follows">S’han importat %1$d comptes</string>
+    <plurals name="imported_follows">
+        <item quantity="one">S’ha importat %1$d compte</item>
+        <item quantity="many">S’han importat %1$d de comptes</item>
+        <item quantity="other">S’han importat %1$d comptes</item>
+    </plurals>
     <string name="imported_follows_none">No hi ha comptes nous per importar</string>
     <string name="max_posts_per_account">Màxim de publicacions per compte</string>
     <string name="max_posts_per_account_description">Evita que un sol compte ompli la cronologia d’Inici.</string>
@@ -336,9 +346,14 @@
     <string name="retry_all">Reintenta-ho tot</string>
     <string name="search_replies_hint">Cerca a les respostes</string>
     <string name="copy_handles">Copia els noms d’usuari</string>
-    <string name="handles_copied">S’han copiat %1$d noms d’usuari</string>
+    <plurals name="handles_copied">
+        <item quantity="one">S’ha copiat %1$d nom d’usuari</item>
+        <item quantity="many">S’han copiat %1$d de noms d’usuari</item>
+        <item quantity="other">S’han copiat %1$d noms d’usuari</item>
+    </plurals>
     <string name="clear_cache">Esborra la memòria cau</string>
     <string name="clear_cache_description">Esborra els canals de Threads a la memòria cau perquè la propera actualització carregui publicacions noves. Els seguits, m’agrada, temes, notes i la sessió es mantenen intactes.</string>
     <string name="cache_cleared">Memòria cau de Threads esborrada</string>
     <string name="not_followed_only">No seguits</string>
+    <string name="replying_to_handle">En resposta a %1$s</string>
 </resources>

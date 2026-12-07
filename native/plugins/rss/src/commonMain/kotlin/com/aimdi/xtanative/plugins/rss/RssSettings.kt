@@ -1,15 +1,10 @@
 package com.aimdi.xtanative.plugins.rss
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -22,15 +17,14 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.rss.RssOpml
 import com.aimdi.xtanative.networks.rss.RssOpmlImport
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.plugins.HomeTimelineIcon
 import com.aimdi.xtanative.ui.plugins.HomeTimelineSwitch
+import com.aimdi.xtanative.ui.plugins.PluginActionRow
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.PluginPlatform
 import com.aimdi.xtanative.ui.plugins.currentLanguage
@@ -131,34 +125,27 @@ private fun OpmlRows(app: RssApp, importOpml: (read: suspend () -> String?) -> U
     val scope = rememberCoroutineScope()
     val save = rememberTextFileSaver(pluginString(Strings.opml_export), "text/x-opml") { name -> if (name != null) onNotice(Strings.data_exported_to.get(language, name)) }
     val choose = rememberTextFileChooser(pluginString(Strings.opml_import), importOpml)
+    // The kit's action rows, so their icon, gap and lines are those of the switch above them.
     Column {
-        ActionRow(RssIcons.Upload, pluginString(Strings.opml_export), pluginString(Strings.opml_export_description), enabled = importing == null) {
-            scope.launch { save(FILE_NAME, RssOpml.export(app.loadedFeeds(), title)) }
-        }
-        ActionRow(
-            RssIcons.Download,
+        PluginActionRow(
+            pluginString(Strings.opml_export),
+            onClick = { scope.launch { save(FILE_NAME, RssOpml.export(app.loadedFeeds(), title)) } },
+            description = pluginString(Strings.opml_export_description),
+            icon = RssIcons.Upload,
+            enabled = importing == null,
+        )
+        PluginActionRow(
             pluginString(Strings.opml_import),
-            when {
+            onClick = choose,
+            description = when {
                 importing != null -> pluginString(Strings.opml_importing, importing.done, importing.total)
                 PluginPlatform.isDesktop -> pluginString(Strings.opml_import_description_desktop)
                 else -> pluginString(Strings.opml_import_description)
             },
+            icon = RssIcons.Download,
             enabled = importing == null,
-            onClick = choose,
         )
         if (importing != null) LinearProgressIndicator(progress = { importing.done.toFloat() / importing.total.coerceAtLeast(1) }, modifier = Modifier.fillMaxWidth())
-    }
-}
-
-@Composable
-private fun ActionRow(icon: ImageVector, title: String, subtitle: String, enabled: Boolean, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(icon, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        Spacer(Modifier.width(24.dp))
-        Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge)
-            Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
     }
 }
 

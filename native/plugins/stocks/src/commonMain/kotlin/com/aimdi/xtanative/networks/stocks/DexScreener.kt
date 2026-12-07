@@ -3,6 +3,7 @@ package com.aimdi.xtanative.networks.stocks
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.networks.CryptoAddresses
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl
 
 /**
@@ -57,6 +58,12 @@ object DexScreener {
 
     /** [asset]'s market in a token-pairs answer: only a pool it is the base token of prices it. */
     fun marketOf(json: J, asset: CryptoAsset): CryptoMarket? = markets(json).firstOrNull { it.asset.id == asset.id }
+
+    /**
+     * Whether [json] is one of DexScreener's answers: token-pairs' list, or a
+     * search's object naming its `pairs` (a list, or `null` when nothing matched).
+     */
+    fun isAnswer(json: J): Boolean = json.raw is JsonArray || (json.raw as? JsonObject)?.containsKey("pairs") == true
 
     private fun pairsIn(json: J): List<J> = if (json.raw is JsonArray) json.list else json["pairs"].list
 

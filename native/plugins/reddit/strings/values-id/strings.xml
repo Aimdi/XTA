@@ -4,7 +4,7 @@
     <string name="plugin_description">Baca subreddit tanpa akun dan tanpa masuk</string>
     <string name="about_community">Tentang komunitas ini</string>
     <string name="add">Tambah subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">ID klien</string>
     <string name="client_id_help">Opsional — plugin ini bekerja tanpa itu. Jika Anda membuat \"installed app\" di reddit.com/prefs/apps, client ID-nya memberi batas lebih tinggi dan diperlukan sebelum masuk. Tidak ada yang dikirim ke tempat lain.</string>
     <string name="redirect_uri_help">Atur redirect URI aplikasi ke %1$s</string>
     <string name="communities">Komunitas kamu</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Tutupi media NSFW sampai Anda mengekliknya</string>
     <string name="nsfw_show">Selalu tampilkan</string>
     <string name="nsfw_show_description">Tampilkan media NSFW tanpa penutup</string>
-    <string name="online_now">sedang online</string>
+    <string name="online_count">%1$s sedang online</string>
     <string name="saved_empty">Belum ada postingan Reddit yang disimpan</string>
     <string name="search_hint">Cari di Reddit</string>
     <string name="search_subreddits">Subreddit</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">Lanjutkan utas</string>
     <string name="saved">Disimpan</string>
     <string name="subscriptions">Langganan</string>
-    <string name="settings">Pengaturan</string>
+    <string name="menu_settings">Pengaturan Reddit</string>
     <string name="accounts">Akun</string>
     <string name="feed">Umpan</string>
     <string name="subscribe">Langgan</string>

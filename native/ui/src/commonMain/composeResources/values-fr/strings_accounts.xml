@@ -18,9 +18,26 @@
     <string name="account_requests_only">Masqué des fils · utilisé pour les requêtes</string>
     <string name="home_notice_locked">%1$s semble verrouillé sur X — vérifiez sur X ou patientez</string>
     <string name="account_recheck_pending">En attente de nouvelle vérification — réessayez pour tester maintenant</string>
-    <string name="account_summary_pool">%1$d comptes · %2$d sains</string>
-    <string name="account_summary_attention">%1$d à vérifier</string>
-    <string name="account_summary_rate_limited">%1$d limités</string>
+    <plurals name="account_summary_accounts">
+        <item quantity="one">%1$d compte</item>
+        <item quantity="many">%1$d de comptes</item>
+        <item quantity="other">%1$d comptes</item>
+    </plurals>
+    <plurals name="account_summary_healthy">
+        <item quantity="one">%1$d sain</item>
+        <item quantity="many">%1$d sains</item>
+        <item quantity="other">%1$d sains</item>
+    </plurals>
+    <plurals name="account_summary_attention">
+        <item quantity="one">%1$d à vérifier</item>
+        <item quantity="many">%1$d à vérifier</item>
+        <item quantity="other">%1$d à vérifier</item>
+    </plurals>
+    <plurals name="account_summary_rate_limited">
+        <item quantity="one">%1$d limité</item>
+        <item quantity="many">%1$d limités</item>
+        <item quantity="other">%1$d limités</item>
+    </plurals>
     <string name="account_retry_all">Tout réessayer</string>
     <string name="account_resign_in">Se reconnecter</string>
     <string name="account_filter_all">Tous</string>

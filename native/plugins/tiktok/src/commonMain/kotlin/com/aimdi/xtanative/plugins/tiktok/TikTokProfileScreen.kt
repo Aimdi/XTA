@@ -44,6 +44,7 @@ import com.aimdi.xtanative.ui.plugins.MessageText
 import com.aimdi.xtanative.ui.plugins.NoticeHost
 import com.aimdi.xtanative.ui.plugins.PagedItems
 import com.aimdi.xtanative.ui.plugins.PagedState
+import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.ReadsMoreNearEnd
@@ -113,7 +114,7 @@ internal fun TikTokProfileScreen(app: TikTokApp, route: TikTokRoute.Profile) = W
         Box(Modifier.fillMaxSize().padding(padding)) {
             when {
                 profile == null && error != null && !state.loading -> RetryMessage(pluginString(TikTokText.error(error)), { page.read.load() })
-                profile == null -> LoadingRow()
+                profile == null -> PluginFeedSkeleton()
                 else -> PullToRefreshBox(isRefreshing = state.loading, onRefresh = { page.read.load() }, modifier = Modifier.fillMaxSize()) {
                     ProfileList(app, profile, read.posts, settings)
                 }
@@ -140,7 +141,7 @@ private fun LazyListScope.videoRows(app: TikTokApp, paged: PagedState<TikTokPost
     when {
         paged.items.isEmpty() && problem != null -> item(key = "problem") { RetryMessage(pluginString(TikTokText.problem(problem)), posts::refresh) }
         paged.items.isEmpty() && paged.loaded && !paged.loading -> item(key = "empty") { MessageText(pluginString(Strings.empty_posts)) }
-        paged.items.isEmpty() -> item(key = "loading") { LoadingRow() }
+        paged.items.isEmpty() -> item(key = "loading") { PluginFeedSkeleton(count = 3) }
     }
     items(paged.items, key = { it.id }) { post -> TikTokPostCard(app, post, post.id in likes, openAuthor = false) }
     item(key = "more") {
@@ -163,7 +164,7 @@ private fun ProfileHeader(app: TikTokApp, profile: TikTokProfile) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(profile.displayName, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                     if (profile.verified) VerifiedMark(20.dp)
-                    if (profile.privateAccount) Icon(Icons.Filled.Lock, contentDescription = null, tint = muted, modifier = Modifier.padding(start = 6.dp).size(18.dp))
+                    if (profile.privateAccount) Icon(Icons.Filled.Lock, contentDescription = pluginString(Strings.private_profile), tint = muted, modifier = Modifier.padding(start = 6.dp).size(18.dp))
                 }
                 Text("@${profile.uniqueId}", style = MaterialTheme.typography.bodyMedium, color = muted)
             }

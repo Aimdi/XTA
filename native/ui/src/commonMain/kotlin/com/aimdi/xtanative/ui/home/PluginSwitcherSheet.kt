@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -52,6 +51,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -64,9 +64,11 @@ import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.RowHighlight
 import com.aimdi.xtanative.ui.common.SheetCloser
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.edgeFade
 import com.aimdi.xtanative.ui.common.longPressOver
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.rememberSheetState
+import com.aimdi.xtanative.ui.common.wheelScrollsSideways
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.home_add_timeline
 import com.aimdi.xtanative.ui.generated.resources.home_manage_plugins
@@ -248,7 +250,7 @@ private fun SwitcherBody(ui: HomeUi, networks: HomeNetworks, shown: HomeTab?, un
                             var menu by remember { mutableStateOf(false) }
                             // A right click (the Menu key, Shift+F10) offers Add to Deck.
                             Box(Modifier.weight(1f).onSecondaryClick { menu = true }.opensMenuByKey { menu = true }) {
-                                NetworkTile(tab, ui, networks, shown = shown == tab, lit = tab.key in unread, Modifier.fillMaxWidth().height(if (compact) 72.dp else 88.dp)) {
+                                NetworkTile(tab, ui, networks, shown = shown == tab, lit = tab.key in unread, Modifier.fillMaxWidth().heightIn(min = if (compact) 72.dp else 88.dp)) {
                                     if (tab is HomeTab.Network) calls.onNetwork(tab.id) else calls.onTimeline(tab)
                                 }
                                 TimelineRowMenu(menu, deckColumnOfTab(tab), onDismiss = { menu = false })
@@ -296,7 +298,7 @@ private fun HeadActions(plugin: SheetPlugin?, compact: Boolean = false) {
     }
     plugin?.onSwitchAccount?.let { switch ->
         TextButton(onClick = closer.closing(switch), modifier = Modifier.heightIn(min = if (compact) 40.dp else 48.dp)) {
-            Text(stringResource(Res.string.home_switch_account), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 1)
+            Text(stringResource(Res.string.home_switch_account), fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.primary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(GroupIcons.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 4.dp).size(18.dp))
         }
     }
@@ -343,7 +345,8 @@ private fun TimelineWords(ui: HomeUi, shown: HomeTab?, unread: Set<String>, call
     val tally = LocalGraph.current.unread
     val now by tally.now.collectAsState()
     Row(Modifier.padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
+        val words = rememberScrollState()
+        Row(Modifier.weight(1f).wheelScrollsSideways(words).edgeFade(words).horizontalScroll(words)) {
             timelines.forEach { tab -> Word(tabLabel(tab, ui), deckColumnOfTab(tab), picked = tab == shown, lit = tab.key in unread, now.count(tab.key), { tally.markRead(tab) }) { calls.onTimeline(tab) } }
             // Who Following is made of, a tap from the feed it makes; the groups, which are parts of it, come after.
             calls.onSubscriptions?.let { open -> WordRow(stringResource(Res.string.home_subscriptions), picked = false, lit = false, count = null, unread = "", onClick = open) }
@@ -393,6 +396,7 @@ private fun WordRow(label: String, picked: Boolean, lit: Boolean, count: Int?, u
             fontWeight = if (picked) FontWeight.Bold else FontWeight.Medium,
             color = if (picked) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         when {
             !lit -> Unit
@@ -420,7 +424,8 @@ private fun NetworkTile(tab: HomeTab, ui: HomeUi, networks: HomeNetworks, shown:
             },
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // The tile grows to this at a large text size, with the compact tile's margin kept.
+        Column(Modifier.padding(vertical = 4.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.size(36.dp), contentAlignment = Alignment.Center) {
                 TimelineMark(tab, networks, 28.dp)
                 if (lit) {
@@ -443,10 +448,10 @@ private fun NetworkTile(tab: HomeTab, ui: HomeUi, networks: HomeNetworks, shown:
     }
 }
 
-/** A word of the sheet's foot, in the accent. */
+/** A word of the sheet's foot, in the accent: on two lines where its half of the foot is too narrow for one (large text, a narrow window). */
 @Composable
 private fun FootButton(label: String, modifier: Modifier, onClick: () -> Unit) {
     TextButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp)) {
-        TipText(label, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        TipText(label, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
 }

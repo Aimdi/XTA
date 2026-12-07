@@ -42,6 +42,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -52,8 +53,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
@@ -108,7 +114,7 @@ internal fun PostSheet(app: RedditApp, post: RedditPost, onDismiss: () -> Unit) 
                 textAlign = TextAlign.Center,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 16.dp),
+                modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, bottom = 16.dp).semantics { heading() },
             )
             post.author?.let { author -> SheetAction(Icons.Outlined.Person, "u/$author") { close { app.openUser(author) } } }
             SheetAction(RedditGlyphs.TravelExplore, "r/" + post.subreddit) { close { app.openSubreddit(post.subreddit) } }
@@ -172,7 +178,7 @@ internal fun SortSheet(app: RedditApp, subtitle: String? = null, onDismiss: () -
         Text(
             pluginString(if (picked == null) Strings.sort else Strings.time_filter),
             style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp),
+            modifier = Modifier.align(Alignment.CenterHorizontally).padding(bottom = 16.dp).semantics { heading() },
         )
         FlowRow(
             Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp),
@@ -277,7 +283,7 @@ internal fun CommunitiesSheet(app: RedditApp, onDismiss: () -> Unit) {
         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, bottom = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(RedditGlyphs.Forum, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
             Spacer(Modifier.width(12.dp))
-            Text(pluginString(Strings.communities), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Text(pluginString(Strings.communities), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
             if (names.isNotEmpty()) {
                 Text("${names.size}", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.primary)
             }
@@ -292,7 +298,7 @@ internal fun CommunitiesSheet(app: RedditApp, onDismiss: () -> Unit) {
         ListItem(
             headlineContent = { Text(pluginString(Strings.add), color = MaterialTheme.colorScheme.primary) },
             leadingContent = { Icon(Icons.Filled.Add, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-            modifier = Modifier.clickable { adding = true }.padding(bottom = 8.dp),
+            modifier = Modifier.clickable(role = Role.Button) { adding = true }.padding(bottom = 8.dp),
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         )
     }
@@ -310,7 +316,7 @@ private fun CommunityTile(app: RedditApp, name: String, onOpen: () -> Unit) {
         trailingContent = {
             IconTip(pluginString(Strings.delete)) { IconButton(onClick = { app.follow(name, follow = false) }) { Icon(Icons.Outlined.Delete, contentDescription = pluginString(Strings.delete)) } }
         },
-        modifier = Modifier.clickable(onClick = onOpen),
+        modifier = Modifier.clickable(role = Role.Button, onClick = onOpen),
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }
@@ -349,6 +355,9 @@ internal fun AddSubredditDialog(app: RedditApp, onDismiss: () -> Unit) {
             }
         }
     }
+    // The field takes the keys as the dialog opens.
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(pluginString(Strings.add)) },
@@ -365,6 +374,7 @@ internal fun AddSubredditDialog(app: RedditApp, onDismiss: () -> Unit) {
                 supportingText = if (invalid) { { Text(pluginString(Strings.error_not_found)) } } else null,
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { submit() }),
+                modifier = Modifier.focusRequester(focus),
             )
         },
         confirmButton = { TextButton(onClick = submit) { Text(pluginString(Strings.ok)) } },
@@ -405,7 +415,7 @@ private fun AboutContent(app: RedditApp, about: RedditSubredditAbout) {
                 Spacer(Modifier.size(8.dp).background(MaterialTheme.colorScheme.primary, CircleShape))
                 Spacer(Modifier.width(4.dp))
                 Text(
-                    countText(active.toLong()) + " " + pluginString(Strings.online_now),
+                    pluginString(Strings.online_count, countText(active.toLong())),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )

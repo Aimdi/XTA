@@ -1,14 +1,10 @@
 package com.aimdi.xtanative.plugins.threads
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -17,17 +13,12 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -48,7 +39,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
@@ -67,22 +57,18 @@ import com.aimdi.xtanative.networks.threads.ThreadsLinks
 import com.aimdi.xtanative.networks.threads.ThreadsPaging
 import com.aimdi.xtanative.networks.threads.ThreadsPagingState
 import com.aimdi.xtanative.networks.threads.ThreadsPost
-import com.aimdi.xtanative.networks.threads.ThreadsReplyOrder
 import com.aimdi.xtanative.networks.threads.ThreadsReplyRow
 import com.aimdi.xtanative.networks.threads.ThreadsReplyThread
 import com.aimdi.xtanative.networks.threads.ThreadsThreadView
 import com.aimdi.xtanative.networks.threads.attempt
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
-import com.aimdi.xtanative.ui.plugins.Fetch
 import com.aimdi.xtanative.ui.plugins.Fetched
 import com.aimdi.xtanative.ui.plugins.MessageText
 import com.aimdi.xtanative.ui.plugins.NoticeHost
 import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
-import com.aimdi.xtanative.ui.plugins.PluginFilterChip
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
-import com.aimdi.xtanative.ui.plugins.PluginText
 import com.aimdi.xtanative.ui.plugins.RetryMessage
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.plugins.pluginString
@@ -91,27 +77,8 @@ import com.aimdi.xtanative.ui.plugins.rememberOpenOutside
 import com.aimdi.xtanative.ui.plugins.rememberShareText
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.speech.ReadAloudButton
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-
-/**
- * One conversation as it has been read, and what it showed when it was
- * last read, kept on the device, until then; each read is kept for the next
- * time it opens.
- */
-internal class ThreadsConversationModel(app: ThreadsApp, url: String, seed: ThreadsPost, scope: CoroutineScope) {
-    val kept = MutableStateFlow<ThreadsConversation?>(null)
-    val fetch = Fetch(scope, ThreadsConversation.seed(seed)) { force ->
-        app.ready()
-        app.reader.conversation(seed, force).also { if (it.loaded) app.keepConversation(url, it) }
-    }
-
-    init {
-        scope.launch { kept.value = app.keptConversation(url)?.value }
-    }
-}
 
 /**
  * One post in its conversation (threads_thread_screen.dart): what it
@@ -362,6 +329,8 @@ private fun RefreshableConversation(
                                     }
                                 }
                             },
+                            keyboardOptions = ThreadsFilterKeys.options,
+                            keyboardActions = ThreadsFilterKeys.actions(),
                             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp).focusRequester(searchFocus),
                         )
                     }
@@ -482,104 +451,4 @@ private fun NoReplies(url: String?) {
             }
         }
     }
-}
-
-/** "Replies", the author's own replies alone when there are any, the order, and a search toggle for loaded replies. */
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun RepliesHeader(
-    app: ThreadsApp,
-    conversation: ThreadsConversation,
-    view: ThreadsThreadView,
-    onAuthorOnly: () -> Unit,
-    searchingReplies: Boolean,
-    onSearchToggle: () -> Unit,
-) {
-    FlowRow(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-        verticalArrangement = Arrangement.Center,
-    ) {
-        Text(
-            pluginString(Strings.replies),
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.align(Alignment.CenterVertically),
-        )
-        if (conversation.authorReplies.isNotEmpty()) {
-            PluginFilterChip(pluginString(Strings.author_replies), selected = view.authorOnly, onClick = onAuthorOnly)
-        }
-        OrderMenu(view.order) { app.replyOrder.value = it }
-        if (conversation.replyCount >= 4 || searchingReplies || view.query.isNotBlank()) {
-            IconTip(pluginString(Strings.search_replies_hint)) {
-                IconButton(onClick = onSearchToggle) {
-                    Icon(
-                        Icons.Filled.Search,
-                        contentDescription = pluginString(Strings.search_replies_hint),
-                        tint = if (searchingReplies || view.query.isNotBlank()) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** The orders a Threads page's replies offer: Meta's own (Relevant), Recent and Oldest. */
-@Composable
-private fun OrderMenu(order: ThreadsReplyOrder, onOrder: (ThreadsReplyOrder) -> Unit) {
-    var open by remember { mutableStateOf(false) }
-    val color = MaterialTheme.colorScheme.primary
-    Box {
-        TextButton(onClick = { open = true }, modifier = Modifier.heightIn(min = 48.dp)) {
-            Icon(orderIcon(order), contentDescription = null, tint = color, modifier = Modifier.size(18.dp))
-            Text(pluginString(orderLabel(order)), color = color, modifier = Modifier.padding(start = 6.dp))
-            Icon(Icons.Filled.ArrowDropDown, contentDescription = pluginString(Strings.sort_order), tint = color)
-        }
-        DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
-            ThreadsReplyOrder.entries.forEach { option ->
-                DropdownMenuItem(
-                    text = { Text(pluginString(orderLabel(option))) },
-                    leadingIcon = { Icon(orderIcon(option), contentDescription = null) },
-                    trailingIcon = if (option == order) { { Icon(Icons.Filled.Check, contentDescription = null) } } else null,
-                    onClick = {
-                        open = false
-                        if (option != order) onOrder(option)
-                    },
-                )
-            }
-        }
-    }
-}
-
-private fun orderLabel(order: ThreadsReplyOrder): PluginText = when (order) {
-    ThreadsReplyOrder.TOP -> Strings.sort_relevant
-    ThreadsReplyOrder.NEWEST -> Strings.recent
-    ThreadsReplyOrder.OLDEST -> Strings.sort_oldest
-    ThreadsReplyOrder.MOST_LIKED -> Strings.sort_most_liked
-}
-
-private fun orderIcon(order: ThreadsReplyOrder): ImageVector = when (order) {
-    ThreadsReplyOrder.TOP -> PostIcons.Sparkle
-    ThreadsReplyOrder.NEWEST -> PostIcons.Schedule
-    ThreadsReplyOrder.OLDEST -> PostIcons.History
-    ThreadsReplyOrder.MOST_LIKED -> ThreadsHeart.Outlined
-}
-
-/** Which conversation the screen shows while its page is read. */
-internal object ThreadsConversationView {
-    /** The page as read; until then what was kept of it last time; else the tapped card (or the link's stub) alone. */
-    fun shown(read: ThreadsConversation?, kept: ThreadsConversation?, seed: ThreadsPost): ThreadsConversation = when {
-        read?.loaded == true -> read
-        kept != null -> kept
-        else -> read ?: ThreadsConversation.seed(seed)
-    }
-
-    /**
-     * [conversation] without what the reader muted or hid on this device
-     * ([ThreadsFeedOptions.replies]): among its replies and the posts Threads
-     * suggests beside it. The post that was opened, what it answers and its
-     * author's own thread stay whole: the reader asked for them.
-     */
-    fun quieted(conversation: ThreadsConversation, options: ThreadsFeedOptions): ThreadsConversation =
-        if (!options.hidesSome) conversation else conversation.copy(replies = options.replies(conversation.replies), fromAuthor = options.unhidden(conversation.fromAuthor))
 }

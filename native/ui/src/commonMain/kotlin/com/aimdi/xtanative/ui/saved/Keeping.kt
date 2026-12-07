@@ -18,15 +18,17 @@ import kotlinx.coroutines.launch
  * written to its end even when the screen that asked for it goes away.
  */
 object Keeping {
-    /** The bookmark tapped: an unsaved post is saved where a plain tap files, a saved one is removed. */
+    /**
+     * The bookmark tapped: an unsaved post is saved where a plain tap files, a
+     * saved one is removed, in one step, so taps that race each other end
+     * where as many taps in turn would.
+     */
     fun toggleSave(keeper: Keeper, item: Keepable) = keeper.keep {
-        if (keeper.saved.index().isSaved(item.id)) {
-            keeper.saved.remove(item.id)
-        } else {
-            val filing = SavedFiling(keeper.saved, keeper.settings)
-            file(keeper, filing, item, filing.rememberedFolder())
-            if (filing.firstSave()) KeepNotices.show(KeepNotice.FolderHint)
-        }
+        val filing = SavedFiling(keeper.saved, keeper.settings)
+        val folderId = filing.rememberedFolder()
+        val auto = filing.toggle(item.id, item.authorId, item.content, folderId) ?: return@keep
+        filed(keeper, auto, item, folderId)
+        if (filing.firstSave()) KeepNotices.show(KeepNotice.FolderHint)
     }
 
     /** Files [item] in [folderId] from the save sheet, which remembers the pick for plain taps. */
@@ -56,8 +58,14 @@ object Keeping {
         )
     }
 
-    /** The heart tapped: liked on this device, or no longer; the first like says that likes stay here. */
-    fun toggleLike(keeper: Keeper, item: Keepable) = keeper.keep { like(keeper, item, !keeper.likes.isLiked(item.id)) }
+    /**
+     * The heart tapped: liked on this device, or no longer, in one step, so
+     * taps that race each other end where as many taps in turn would; the
+     * first like says that likes stay here.
+     */
+    fun toggleLike(keeper: Keeper, item: Keepable) = keeper.keep {
+        if (keeper.likes.toggle(item.id, item.authorId, item.content)) sayLikesStayHere(keeper)
+    }
 
     /** [item] liked on this device, or no longer, as a network's own like mirrored into the likes is. */
     fun setLiked(keeper: Keeper, item: Keepable, liked: Boolean) = keeper.keep { like(keeper, item, liked) }
@@ -89,8 +97,12 @@ object Keeping {
         if (SavedFiling(keeper.saved, keeper.settings).firstLike()) KeepNotices.show(KeepNotice.LikesStayHere)
     }
 
-    private suspend fun file(keeper: Keeper, filing: SavedFiling, item: Keepable, folderId: String?) {
-        when (val auto = filing.file(item.id, item.authorId, item.content, folderId)) {
+    private suspend fun file(keeper: Keeper, filing: SavedFiling, item: Keepable, folderId: String?) =
+        filed(keeper, filing.file(item.id, item.authorId, item.content, folderId), item, folderId)
+
+    /** What follows [item] filed in [folderId]: the downloads the folder asks for ([auto]), and who hears of its filings. */
+    private suspend fun filed(keeper: Keeper, auto: AutoDownload, item: Keepable, folderId: String?) {
+        when (auto) {
             AutoDownload.None -> Unit
             AutoDownload.NeedsFolder -> KeepNotices.show(KeepNotice.NeedsDownloadFolder)
             is AutoDownload.Start -> keeper.download(auto.requests)

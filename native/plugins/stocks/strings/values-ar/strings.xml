@@ -9,15 +9,15 @@
     <string name="crypto_contract">عنوان العقد</string>
     <string name="crypto_copy_contract">نسخ عنوان العقد</string>
     <string name="crypto_identity_hint">اختر المشروع حسب الشبكة وعنوان العقد. قد تحمل رموز مختلفة الاختصار نفسه.</string>
-    <string name="crypto_include_cashtag">تضمين منشورات %1$s</string>
+    <string name="crypto_include_cashtag">تضمين منشورات ‎%1$s</string>
     <string name="crypto_no_token">لم يُعثر على عملة بعنوان العقد هذا</string>
     <string name="crypto_posts_hint">تُبحث المنشورات باستخدام عنوان العقد هذا. لا تُضمَّن المنشورات التي تذكر الاختصار فقط.</string>
-    <string name="crypto_posts_hint_cashtag">تُبحث المنشورات باستخدام عنوان العقد هذا أو %1$s. قد تستخدم عملات أخرى الرمز نفسه.</string>
+    <string name="crypto_posts_hint_cashtag">تُبحث المنشورات باستخدام عنوان العقد هذا أو ‎%1$s. قد تستخدم عملات أخرى الرمز نفسه.</string>
     <string name="crypto_search">الاسم أو $الرمز أو عنوان العقد</string>
     <string name="data_unavailable">تعذّر تحميل بيانات السوق</string>
     <string name="day_high">أعلى اليوم</string>
     <string name="day_low">أدنى اليوم</string>
-    <string name="empty">أضِف رمزًا لبدء موجز قائمة المراقبة</string>
+    <string name="empty">أضِف رمزًا لبدء موجز قائمة المتابعة</string>
     <string name="error">هذا ليس رمز سهم</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">تظهر المنشورات عن رموزك بالأسفل. المس رمزًا للتصفية؛ اضغط مطولًا لفتح صفحته.</string>
@@ -40,9 +40,9 @@
     <string name="no_results">لا نتائج</string>
     <string name="open">سعر الافتتاح</string>
     <string name="open_in_browser">فتح في المتصفح</string>
-    <string name="plugin_description">قائمة مراقبة وأسواق حية ومنشورات الكاش تاج — دون حساب</string>
+    <string name="plugin_description">قائمة متابعة وأسواق حية ومنشورات الكاش تاج — دون حساب</string>
     <string name="plugin_name">الأسهم</string>
-    <string name="posts">التغريدات</string>
+    <string name="posts">المنشورات</string>
     <string name="posts_empty">لا توجد منشورات مطابقة لبحثك</string>
     <string name="posts_followed">حسابات تتابعها</string>
     <string name="posts_others">الآخرون</string>
@@ -59,7 +59,6 @@
     <string name="retry">إعادة المحاولة</string>
     <string name="search">ابحث عن رمز أو شركة</string>
     <string name="section_indices">المؤشرات</string>
-    <string name="settings_title">إعدادات الأسهم</string>
     <plurals name="signal_group">
         <item quantity="zero">مجموعة إشارات محتملة: دعوة تيليغرام</item>
         <item quantity="one">مجموعة إشارات محتملة: دعوة تيليغرام وكاش تاج واحد</item>
@@ -91,10 +90,10 @@
     <string name="type_index">مؤشر</string>
     <string name="type_stock">سهم</string>
     <string name="unsubscribe">إلغاء الاشتراك</string>
-    <string name="unwatch">إزالة من قائمة المراقبة</string>
+    <string name="unwatch">إزالة من قائمة المتابعة</string>
     <string name="volume">حجم التداول</string>
     <string name="volume_24h">حجم التداول (24 س)</string>
-    <string name="watch">إضافة إلى قائمة المراقبة</string>
+    <string name="watch">إضافة إلى قائمة المتابعة</string>
     <string name="watchlist">قائمة المتابعة</string>
     <string name="window_24h">24 س</string>
     <string name="year_high">أعلى 52 أسبوعًا</string>
@@ -102,4 +101,8 @@
     <string name="all_tickers">الكل</string>
     <string name="live_tickers">مباشر · الرموز: %1$d</string>
     <string name="prices_under_posts">عرض الأسعار أسفل المنشورات</string>
+    <string name="removed_from_watchlist">أُزيل من قائمة المتابعة</string>
+    <string name="undo">تراجع</string>
+    <string name="move_up">نقل لأعلى</string>
+    <string name="move_down">نقل لأسفل</string>
 </resources>

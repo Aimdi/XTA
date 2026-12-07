@@ -3,9 +3,13 @@ package com.aimdi.xtanative.ui.home
 import com.aimdi.xtanative.core.backup.FollowGroup
 import com.aimdi.xtanative.core.session.Session
 import com.aimdi.xtanative.core.x.XAccount
+import com.aimdi.xtanative.data.SessionStore
 import com.aimdi.xtanative.store.settings.AccountPrefs
 import com.aimdi.xtanative.store.settings.HomePrefs
 import com.aimdi.xtanative.store.settings.Settings
+import com.aimdi.xtanative.store.settings.SettingsStore
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
 /**
  * Home feed accounts being edited (XTA's home filter sheet): the X accounts
@@ -58,4 +62,14 @@ object HomeFilter {
     /** [session] with exactly the groups of [draft] kept off the home feeds. */
     fun applied(session: Session, draft: HomeFilterDraft): Session =
         session.groups.fold(session) { next, group -> next.withOffFollowing(group.id, group.id in draft.groupsOff) }
+
+    /**
+     * [draft] applied to the [settings] and then the [sessions], as one step:
+     * once begun, both are written even when Home closes meanwhile, never the
+     * settings alone.
+     */
+    suspend fun apply(settings: SettingsStore, sessions: SessionStore, draft: HomeFilterDraft): Unit = withContext(NonCancellable) {
+        settings.update { applied(it, draft) }
+        sessions.update { applied(it, draft) }
+    }
 }

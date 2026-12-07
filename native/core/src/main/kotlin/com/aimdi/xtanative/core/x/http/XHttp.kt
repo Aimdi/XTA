@@ -19,7 +19,11 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
 
-/** One HTTP answer, read whole: X's pages and JSON are small enough. */
+/**
+ * One HTTP answer, read whole: X's pages and JSON, and the other networks'
+ * feeds, are small enough. [OkHttpXHttp] reads no more than
+ * [OkHttpXHttp.MAX_BODY_BYTES] of it.
+ */
 class XResponse(val code: Int, val body: String, private val headers: Map<String, List<String>> = emptyMap()) {
     val isSuccessful: Boolean get() = code in 200..299
 
@@ -49,7 +53,9 @@ fun interface XHttp {
  * connection pool. A GET that fails before an answer, or that X answers with
  * 502–504, is tried once more, as XTA's getXResponse does; not one that timed
  * out, nor when the read's [XRequestBudget] has no time left for it. Each call
- * waits no longer than what is left of that budget.
+ * waits no longer than what is left of that budget. An answer longer than
+ * [MAX_BODY_BYTES] fails with [ResponseTooLargeException] and is not asked
+ * for again: the same server would send it again.
  */
 class OkHttpXHttp(client: OkHttpClient = defaultClient) : XHttp {
     // A redirect to another site never carries the reader's cookies or tokens there.
@@ -64,6 +70,8 @@ class OkHttpXHttp(client: OkHttpClient = defaultClient) : XHttp {
             val first = caller.send(request, budget)
             if (first.code !in 502..504 || !hasTimeToRetry(budget)) return first
         } catch (error: InterruptedIOException) {
+            throw error
+        } catch (error: ResponseTooLargeException) {
             throw error
         } catch (error: IOException) {
             if (!hasTimeToRetry(budget)) throw error
@@ -109,10 +117,18 @@ class OkHttpXHttp(client: OkHttpClient = defaultClient) : XHttp {
 
     private fun hasTimeToRetry(budget: XRequestBudget?) = budget == null || budget.remainingMillis > RETRY_DELAY_MILLIS
 
-    private fun okhttp3.Response.toXResponse() = XResponse(code, body?.string().orEmpty(), headers.toMultimap())
+    private fun okhttp3.Response.toXResponse() = XResponse(code, body?.textUpTo(MAX_BODY_BYTES).orEmpty(), headers.toMultimap())
 
     companion object {
         private const val RETRY_DELAY_MILLIS = 200L
+
+        /**
+         * The longest answer a read takes, in bytes: far above the longest the
+         * app reads (a page of X's timeline or a booru's JSON is a few MB, a
+         * long podcast's feed some tens), and short of what would exhaust a
+         * phone's memory when a server sends without end.
+         */
+        const val MAX_BODY_BYTES: Long = 64L * 1024 * 1024
 
         /** The client XTA's requests share; it derives from [AppProxy.client], so it takes the proxy the reader set. */
         val defaultClient: OkHttpClient = CredentialGuard.on(

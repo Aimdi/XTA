@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
@@ -51,6 +50,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.core.feed.MuteList
@@ -81,6 +81,7 @@ import com.aimdi.xtanative.store.settings.StocksPrefs
 import com.aimdi.xtanative.store.settings.ThemeAccent
 import com.aimdi.xtanative.store.settings.ThemeBackground
 import com.aimdi.xtanative.store.settings.ThemePrefs
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -100,6 +101,7 @@ import com.aimdi.xtanative.ui.theme.LocalXLook
 import com.aimdi.xtanative.ui.theme.XLook
 import com.aimdi.xtanative.ui.theme.XLookTokens
 import com.aimdi.xtanative.ui.theme.edgeColor
+import com.aimdi.xtanative.ui.theme.readableOn
 import com.aimdi.xtanative.ui.theme.systemAccent
 import com.aimdi.xtanative.ui.theme.systemLocale
 import java.time.Instant
@@ -452,7 +454,7 @@ internal fun MediaSettings(title: String, vm: SettingsViewModel, focus: String?,
                         selected = layout == choice,
                         onClick = { vm.set(MediaPrefs.gridLayout, choice) },
                         shape = SegmentedButtonDefaults.itemShape(index, MediaGridLayout.entries.size),
-                    ) { Text(layoutLabel(choice), maxLines = 1) }
+                    ) { Text(layoutLabel(choice), maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             }
 
@@ -659,6 +661,8 @@ private const val PREVIEW_HANDLE = "@xta"
 private fun DesignPreviewCard() {
     val design = LocalDesignStyle.current
     val shape = RoundedCornerShape(design.cardCorner)
+    // The accent on its own tint (the avatar's letter, the font's chip): moved until it reads there, as on the page.
+    val accentOnContainer = MaterialTheme.colorScheme.run { primary.readableOn(primaryContainer) }
     Surface(
         shape = shape,
         color = MaterialTheme.colorScheme.surface,
@@ -684,7 +688,7 @@ private fun DesignPreviewCard() {
                     .background(MaterialTheme.colorScheme.primaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(stringResource(Res.string.settings_design_preview_author).take(1), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
+                Text(stringResource(Res.string.settings_design_preview_author).take(1), style = MaterialTheme.typography.titleMedium, color = accentOnContainer)
             }
             Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -701,7 +705,7 @@ private fun DesignPreviewCard() {
                         Text(
                             fontLabel(design.font),
                             style = MaterialTheme.typography.labelMedium,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = accentOnContainer,
                             modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
                         )
                     }
@@ -724,7 +728,7 @@ private fun PalettePicker(selected: DesignPalette, modifier: Modifier = Modifier
             val chosen = palette == selected
             val (lightBg, darkBg) = XLook.palettePreview(palette)
             Column(
-                Modifier.width(ACCENT_TILE + 8.dp).clip(RoundedCornerShape(12.dp)).selectable(selected = chosen, role = Role.RadioButton) { onSelect(palette) }.padding(4.dp),
+                Modifier.widthIn(min = ACCENT_TILE + 8.dp).clip(RoundedCornerShape(12.dp)).selectable(selected = chosen, role = Role.RadioButton) { onSelect(palette) }.padding(4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
@@ -742,7 +746,7 @@ private fun PalettePicker(selected: DesignPalette, modifier: Modifier = Modifier
                         )
                     }
                 }
-                Text(paletteLabel(palette), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.padding(top = 4.dp))
+                Text(paletteLabel(palette), style = MaterialTheme.typography.bodySmall, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp))
             }
         }
     }
@@ -759,7 +763,7 @@ internal fun BackgroundPicker(selected: ThemeBackground, modifier: Modifier = Mo
         ThemeBackground.entries.forEach { background ->
             val chosen = background == selected
             Column(
-                Modifier.weight(1f, fill = false).widthIn(max = BACKGROUND_TILE).fillMaxWidth().clip(RoundedCornerShape(12.dp)).selectable(selected = chosen, role = Role.RadioButton) { onSelect(background) }.padding(4.dp),
+                Modifier.weight(1f, fill = false).widthIn(min = BACKGROUND_TILE).clip(RoundedCornerShape(12.dp)).selectable(selected = chosen, role = Role.RadioButton) { onSelect(background) }.padding(4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
@@ -810,7 +814,7 @@ internal fun AccentPicker(
             val argb = XLook.readable(XLook.accentArgb(accent, desktopAccent), tokens)
             val swatch = XLook.accentSwatch(accent, desktopAccent, tokens).map(::Color)
             Column(
-                Modifier.width(ACCENT_TILE).clip(RoundedCornerShape(12.dp)).selectable(selected = chosen, role = Role.RadioButton) { onSelect(accent) }.padding(vertical = 6.dp),
+                Modifier.widthIn(min = ACCENT_TILE).clip(RoundedCornerShape(12.dp)).selectable(selected = chosen, role = Role.RadioButton) { onSelect(accent) }.padding(vertical = 6.dp, horizontal = 4.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
             ) {
                 Box(
@@ -821,7 +825,7 @@ internal fun AccentPicker(
                 ) {
                     if (chosen) Icon(Icons.Outlined.Check, null, tint = Color(Contrast.foreground(argb)), modifier = Modifier.size(18.dp))
                 }
-                Text(accentLabel(accent), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp), maxLines = 1)
+                Text(accentLabel(accent), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         if (onSelectCustom != null) {
@@ -829,7 +833,7 @@ internal fun AccentPicker(
                 val chosen = normalizedCustom == preset.hex
                 val argb = XLook.readable(preset.argb, tokens)
                 Column(
-                    Modifier.width(ACCENT_TILE).clip(RoundedCornerShape(12.dp)).selectable(selected = chosen, role = Role.RadioButton) { onSelectCustom(preset.hex) }.padding(vertical = 6.dp),
+                    Modifier.widthIn(min = ACCENT_TILE).clip(RoundedCornerShape(12.dp)).selectable(selected = chosen, role = Role.RadioButton) { onSelectCustom(preset.hex) }.padding(vertical = 6.dp, horizontal = 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Box(
@@ -840,7 +844,7 @@ internal fun AccentPicker(
                     ) {
                         if (chosen) Icon(Icons.Outlined.Check, null, tint = Color(Contrast.foreground(argb)), modifier = Modifier.size(18.dp))
                     }
-                    Text(extraAccentLabel(index), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp), maxLines = 1)
+                    Text(extraAccentLabel(index), style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
@@ -958,10 +962,10 @@ private val PICKER_EDGE = 12.dp
 /** The space between two of a picker's choices. */
 private val PICKER_GAP = 4.dp
 
-/** The widest a background's choice grows, its page and its name: four of them fill a phone's width. */
+/** How wide a background's choice is at least, its page and its name: wider for a name that needs it (Polish "Przyciemniony") rather than broken mid-word, never past its share of the row, so four still fill a phone's width. */
 private val BACKGROUND_TILE = 88.dp
 
-/** How wide an accent's choice is, its disc and its name. */
+/** How wide an accent's or a palette's choice is at least, its swatch and its name: a longer name (Polish, Estonian, Arabic) widens it rather than being cut short. */
 private val ACCENT_TILE = 64.dp
 
 // ---- Accessibility (_accessibility.dart) ----

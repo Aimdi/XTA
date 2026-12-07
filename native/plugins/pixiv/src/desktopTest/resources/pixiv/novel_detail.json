@@ -1,0 +1,10 @@
+{
+  "novel": {
+    "id": 24000001,
+    "title": "雪の手紙",
+    "user": {"id": 5150, "name": "Ren", "account": "ren_writes"},
+    "restrict": 0,
+    "x_restrict": 0,
+    "visible": true
+  }
+}

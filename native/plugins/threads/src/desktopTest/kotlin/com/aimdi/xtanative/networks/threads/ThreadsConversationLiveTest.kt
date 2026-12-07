@@ -24,11 +24,13 @@ class ThreadsConversationLiveTest {
         assumeTrue(System.getenv("RUN_LIVE") == "true", "Set RUN_LIVE=true to read live threads.com")
         val http = OkHttpXHttp()
         val client = ThreadsDirectClient(http)
-        val post = unlessThrottled("@zuck") { client.guestAccount("zuck").items }.firstNotNullOfOrNull { it.url }
+        val post = servedByThreads("@zuck") { client.guestAccount("zuck").items }.firstNotNullOfOrNull { it.url }
         val reply = runCatching { client.guestReplies("zuck").items.firstNotNullOfOrNull { it.url } }.getOrNull()
         listOfNotNull(post?.let { "post" to it }, reply?.let { "reply" to it }).forEach { (label, url) ->
             delay(GAP_MILLIS)
-            val body = http.get(ThreadsLinks.canonicalPostUrl(url)!!, mapOf("User-Agent" to ThreadsRepairs().webUserAgent, "Accept" to "text/html"), followRedirects = true).body
+            val body = servedByThreads("the $label's page") {
+                http.get(ThreadsLinks.canonicalPostUrl(url)!!, mapOf("User-Agent" to ThreadsRepairs().webUserAgent, "Accept" to "text/html"), followRedirects = true).body
+            }
             log(label, body)
         }
     }

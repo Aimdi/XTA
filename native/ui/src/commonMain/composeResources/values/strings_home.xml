@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Add timeline</string>
     <string name="home_unread">Unread</string>
     <string name="home_refresh">Refresh</string>
-    <string name="home_open_group">Open group</string>
     <string name="home_more_options">More options</string>
     <string name="home_pin_to_bar">Pin to top bar</string>
     <string name="home_pin_to_bar_hint">Pinned entries sit next to the sections whenever the bar has room. Everything stays in this menu too.</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Apply</string>
 
     <string name="home_for_you_empty">Unable to load the posts for the feed</string>
-    <string name="home_for_you_no_account">Import XTA's backup with its accounts to load For you.</string>
-    <string name="home_import">Import an XTA backup</string>
 
     <string name="home_home">Home</string>
     <string name="home_networks">Networks</string>
@@ -73,6 +70,7 @@
     <string name="home_alt_microblogging_group_detail">Show Mastodon, Bluesky and Threads in one Home section. Turn off to separate them. Your data and settings stay unchanged.</string>
     <string name="home_posts">Posts</string>
     <string name="home_media">Media</string>
+    <string name="home_wall_at_start">Open Media when XTA starts</string>
     <string name="home_missing_page">Missing page</string>
     <string name="home_two_pages_required">You need to have at least 2 home screen pages.</string>
     <string name="home_choose_pages">Choose pages</string>
@@ -83,13 +81,14 @@
     <string name="home_switcher_recent">Recently used</string>
     <string name="home_manage_plugins">Manage plugins</string>
     <string name="home_xta_settings">XTA settings</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sort &amp; filter</string>
     <string name="home_sort_filter_on">Sort &amp; filter, changed</string>
     <string name="home_sort_reset">Reset</string>
-    <string name="home_plugin_settings">%1$s settings</string>
     <string name="home_switch_account">Switch account</string>
-    <string name="home_unread_count">%1$d unread</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">%1$d unread</item>
+        <item quantity="other">%1$d unread</item>
+    </plurals>
     <string name="home_mark_all_read">Mark all as read</string>
     <string name="home_deck_width_same">Same as the other columns</string>
     <string name="home_deck_show_unread">Show unread count</string>
@@ -108,6 +107,9 @@
     <string name="home_deck_scroll_top_all">Scroll all to top</string>
     <string name="home_deck_auto_refresh">Auto-refresh</string>
     <string name="home_deck_auto_refresh_off">Off</string>
-    <string name="home_deck_auto_refresh_minutes">Every %1$d min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Every minute</item>
+        <item quantity="other">Every %1$d min</item>
+    </plurals>
     <string name="home_deck_clear_all">Clear all columns</string>
 </resources>

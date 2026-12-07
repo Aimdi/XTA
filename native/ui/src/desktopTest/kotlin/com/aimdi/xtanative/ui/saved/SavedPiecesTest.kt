@@ -5,7 +5,6 @@ import com.aimdi.xtanative.core.x.model.XConversation
 import com.aimdi.xtanative.core.x.model.XMedia
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.core.x.model.XUser
-import com.aimdi.xtanative.store.saved.ArchiveFilter
 import com.aimdi.xtanative.store.saved.SavedContent
 import com.aimdi.xtanative.store.saved.SavedFolder
 import com.aimdi.xtanative.store.saved.SavedLibrary
@@ -15,7 +14,6 @@ import com.aimdi.xtanative.store.settings.SavedPrefs
 import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.runBlocking
@@ -128,7 +126,5 @@ class SavedPiecesTest {
         assertEquals("1", kept.id)
         assertEquals("9", kept.authorId)
         assertEquals("1", SavedContent.of(kept.content).xPost?.id)
-        assertTrue(profileSavedEmptyIsLikes(ArchiveFilter.LIKES))
-        assertFalse(profileSavedEmptyIsLikes(ArchiveFilter.ALL))
     }
 }

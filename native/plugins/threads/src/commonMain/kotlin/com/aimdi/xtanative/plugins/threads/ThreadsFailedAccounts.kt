@@ -33,6 +33,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.threads.ThreadsAccountFailure
@@ -62,7 +65,7 @@ internal fun FailedAccountsRow(app: ThreadsApp) {
         headlineContent = { Text(pluginPlural(Strings.accounts_failed, shown.size, shown.size), style = MaterialTheme.typography.labelLarge) },
         trailingContent = { Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-        modifier = Modifier.clickable { open = true },
+        modifier = Modifier.clickable(role = Role.Button) { open = true },
     )
     if (open) FailedAccountsSheet(app, shown) { open = false }
 }
@@ -86,7 +89,7 @@ private fun FailedAccountsSheet(app: ThreadsApp, failures: List<ThreadsAccountFa
                     Text(
                         pluginPlural(Strings.accounts_failed, failures.size, failures.size),
                         style = MaterialTheme.typography.titleLarge,
-                        modifier = Modifier.weight(1f),
+                        modifier = Modifier.weight(1f).semantics { heading() },
                     )
                     if (retryable.size >= 2) {
                         TextButton(onClick = { app.retryFailedAccounts(retryable) }) {

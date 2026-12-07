@@ -47,7 +47,9 @@ import androidx.compose.ui.semantics.SemanticsPropertyReceiver
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -65,15 +67,15 @@ import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.common.agoText
 import com.aimdi.xtanative.ui.common.countText
 import com.aimdi.xtanative.ui.common.fullTimeText
-import com.aimdi.xtanative.ui.plugins.PluginAvatar
+import com.aimdi.xtanative.ui.links.LinkFrom
 import com.aimdi.xtanative.ui.plugins.NetworkBookmark
+import com.aimdi.xtanative.ui.plugins.PluginAvatar
 import com.aimdi.xtanative.ui.plugins.onContextClick
 import com.aimdi.xtanative.ui.plugins.pluginEdgeColor
 import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberOpenOutside
 import com.aimdi.xtanative.ui.post.AuthorLine
-import com.aimdi.xtanative.ui.links.LinkFrom
 import com.aimdi.xtanative.ui.post.CardView
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.post.PostPrefs
@@ -172,12 +174,12 @@ private fun rememberSummary(post: ThreadsPost, liked: Boolean, byAuthor: Boolean
         pluginString(Strings.author).takeIf { byAuthor },
         post.facts.communityBadge?.let { pluginString(badgeLabel(it)) },
         ghost.takeIf { post.facts.ghost != null },
-        post.facts.attachment?.let { pluginString(Strings.attached_text) + ": " + (it.title ?: it.text.take(SPOKEN_ATTACHMENT)) },
+        post.facts.attachment?.let { pluginString(Strings.attached_text_value, it.title ?: it.text.take(SPOKEN_ATTACHMENT)) },
         pluginString(Strings.ai_info).takeIf { post.facts.aiLabel },
         pluginString(Strings.sharing_friction).takeIf { post.facts.sharingFriction },
         pluginString(Strings.edited).takeIf { post.facts.edited },
         pluginString(Strings.liked_by_author).takeIf { post.facts.likedByAuthor },
-        post.facts.music?.let { pluginString(Strings.music) + ": " + it.line },
+        post.facts.music?.let { pluginString(Strings.music_value, it.line) },
         post.facts.trends.takeIf { it.isNotEmpty() }?.joinToString(", ") { it.title }?.let { pluginString(Strings.post_trend, it) },
         pluginString(Strings.quote_unavailable).takeIf { post.quoted == null && post.facts.quoteUnavailable },
     )
@@ -339,19 +341,26 @@ private fun Body(app: ThreadsApp, post: ThreadsPost, translation: ThreadsTransla
 
 private val FocalStyle = TextStyle(fontSize = 17.sp, lineHeight = 24.sp)
 
+/** "Replying to @handle" in the reader's language's own order, the handle coloured and the line opening its profile. */
 @Composable
 private fun ReplyingTo(app: ThreadsApp, handle: String) {
-    Row(Modifier.padding(top = 2.dp)) {
-        Text(pluginString(Strings.replying_to) + " ", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        Text(
-            "@$handle",
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.primary,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.clickable { app.openProfile(handle) },
-        )
+    val at = "@$handle"
+    val line = pluginString(Strings.replying_to_handle, at)
+    val accent = MaterialTheme.colorScheme.primary
+    val text = remember(line, at, accent) {
+        buildAnnotatedString {
+            append(line)
+            line.indexOf(at).takeIf { it >= 0 }?.let { start -> addStyle(SpanStyle(color = accent), start, start + at.length) }
+        }
     }
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.padding(top = 2.dp).clickable(role = Role.Button) { app.openProfile(handle) },
+    )
 }
 
 /**
@@ -388,7 +397,7 @@ internal fun ThreadsQuote(app: ThreadsApp, quote: ThreadsPost, modifier: Modifie
             .fillMaxWidth()
             .clip(shape)
             .border(Dp.Hairline, pluginEdgeColor(), shape)
-            .clickable { app.openPost(quote) }
+            .clickable(role = Role.Button) { app.openPost(quote) }
             .padding(12.dp),
     ) {
         Row(

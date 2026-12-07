@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.networks.threads
 
 import com.aimdi.xtanative.core.x.http.OkHttpXHttp
+import com.aimdi.xtanative.networks.live.inconclusive
 import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertTrue
@@ -21,13 +22,11 @@ class ThreadsForYouLiveTest {
         val page = try {
             forYou.page()
         } catch (e: ThreadsException) {
-            assumeTrue(false, "Threads refused the front page: ${e.failure} ${e.code}")
-            return@runBlocking
+            inconclusive("Threads refused the front page: ${e.failure} ${e.code}")
         } catch (e: IOException) {
-            assumeTrue(false, "threads.com could not be reached: ${e.javaClass.simpleName}")
-            return@runBlocking
+            inconclusive("threads.com could not be reached: ${e.javaClass.simpleName}")
         }
-        assumeTrue(page.posts.isNotEmpty(), "Threads showed a guest no For you page (its sign-in page instead)")
+        if (page.posts.isEmpty()) inconclusive("Threads showed a guest no For you page (its sign-in page instead)")
 
         assertTrue(page.source == ThreadsForYouSource.GUEST)
         assertTrue(page.posts.all { it.handle.isNotBlank() }, "each recommended post names its author")

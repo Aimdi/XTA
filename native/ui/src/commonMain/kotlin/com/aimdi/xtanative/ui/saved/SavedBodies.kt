@@ -2,7 +2,6 @@ package com.aimdi.xtanative.ui.saved
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,7 +12,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Search
@@ -33,6 +34,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -41,6 +43,8 @@ import com.aimdi.xtanative.store.saved.LocalPost
 import com.aimdi.xtanative.store.saved.SavedContent
 import com.aimdi.xtanative.store.saved.SavedEmptyKind
 import com.aimdi.xtanative.store.saved.SavedPost
+import com.aimdi.xtanative.ui.common.ConfirmDialog
+import com.aimdi.xtanative.ui.common.EmptyState
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.feed.rememberLinkActions
@@ -65,7 +69,6 @@ import com.aimdi.xtanative.ui.plugins.NetworkPostCard
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.PostCard
 import org.jetbrains.compose.resources.stringResource
-import com.aimdi.xtanative.ui.common.EmptyState
 
 /** The open tab: its saved posts, likes or notes in the reading column, the media grid across the page, or why it is empty. */
 @Composable
@@ -83,7 +86,7 @@ internal fun SavedBodyView(
     val list = key(state.body::class) { rememberRetappedList() }
     when (val body = state.body) {
         is SavedBody.Empty -> EmptyPane(body.kind, onWriteNote)
-        is SavedBody.Grid -> MediaGrid(body.tiles, actions, contentPadding, onRemove = vm::removeFromGrid)
+        is SavedBody.Grid -> MediaGrid(body.tiles, actions, list, contentPadding, onRemove = vm::removeFromGrid)
         is SavedBody.Posts -> WithReadingColumn(contentPadding, list) { column -> LazyColumn(Modifier.fillMaxSize(), list, column) {
             items(body.posts, key = { it.id }, contentType = { "saved" }) { post ->
                 SavedRow(post, actions, state.view.selecting, post.id in state.view.selected, vm)
@@ -152,8 +155,9 @@ private fun SavedRow(post: SavedPost, actions: PostActions, selecting: Boolean, 
         }
         if (selecting) {
             // Over the post, so a tap selects rather than opens it.
-            Box(Modifier.matchParentSize().clickable { vm.toggle(post.id) })
-            Checkbox(checked = selected, onCheckedChange = { vm.toggle(post.id) }, modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp))
+            // The whole post is the one check box to a screen reader and the keys; the box in the corner only shows it.
+            Box(Modifier.matchParentSize().toggleable(value = selected, role = Role.Checkbox) { vm.toggle(post.id) })
+            Checkbox(checked = selected, onCheckedChange = null, modifier = Modifier.align(Alignment.TopEnd).padding(top = 8.dp, end = 8.dp))
         }
     }
     if (editing) {
@@ -211,7 +215,7 @@ private fun KeptNetworkPost(content: SavedContent) {
  * press offers to remove its post.
  */
 @Composable
-private fun MediaGrid(tiles: List<SavedMediaTile>, actions: PostActions, contentPadding: PaddingValues, onRemove: (String) -> Unit) {
+private fun MediaGrid(tiles: List<SavedMediaTile>, actions: PostActions, list: LazyListState, contentPadding: PaddingValues, onRemove: (String) -> Unit) {
     val posts = LocalPostCache.current
     var removing by remember { mutableStateOf<String?>(null) }
     if (tiles.isEmpty()) {
@@ -221,13 +225,14 @@ private fun MediaGrid(tiles: List<SavedMediaTile>, actions: PostActions, content
         // "Open post" in the viewer draws the kept post at once.
         LaunchedEffect(items) { items.forEach { posts.remember(it.post) } }
         val grid = rememberMediaGridRows(items, actions, onLongPress = { item -> removing = tiles.firstOrNull { it.item.key == item.key }?.savedId })
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = contentPadding) { mediaGrid(grid) }
+        LazyColumn(Modifier.fillMaxSize(), list, contentPadding) { mediaGrid(grid) }
     }
     removing?.let { id ->
         ConfirmDialog(
             title = stringResource(Res.string.saved_are_you_sure),
             text = null,
             confirm = stringResource(Res.string.saved_delete),
+            destructive = true,
             onDismiss = { removing = null },
         ) {
             onRemove(id)

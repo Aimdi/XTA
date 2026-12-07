@@ -46,6 +46,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -102,7 +104,7 @@ internal fun RecommendedHeader(model: PixivHomeModel) {
 @Composable
 internal fun HeaderPart(title: String, onSeeAll: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(3f))
+        Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.weight(3f).semantics { heading() })
         TextButton(onClick = onSeeAll, modifier = Modifier.weight(2f, fill = false)) { Text(pluginString(Strings.see_all), maxLines = 1, overflow = TextOverflow.Ellipsis) }
     }
 }

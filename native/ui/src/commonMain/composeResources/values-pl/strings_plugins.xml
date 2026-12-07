@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Nie ma jeszcze żadnych wtyczek w ofercie.</string>
     <string name="plugin_catalogue_unavailable">Nie udało się pobrać listy wtyczek</string>
     <string name="plugin_catalogue_cached">Wyświetlana jest ostatnia pobrana lista</string>
-    <string name="plugin_installed">Zainstalowane</string>
+    <string name="plugin_installed_named">Zainstalowano %1$s</string>
     <string name="plugin_available">Dostępne</string>
     <string name="plugin_install">Zainstaluj</string>
     <string name="plugin_update">Aktualizuj</string>
@@ -23,7 +23,12 @@
     <string name="plugin_not_started">Zainstalowano, ale nie udało się uruchomić.</string>
     <string name="plugin_not_running">Ta wtyczka nie działa. Instaluje ją sklep z wtyczkami.</string>
     <string name="plugin_storage_empty">Nic jeszcze nie zapisano</string>
-    <string name="plugin_storage_used">Elementów: %1$d · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d element · %2$s</item>
+        <item quantity="few">%1$d elementy · %2$s</item>
+        <item quantity="many">%1$d elementów · %2$s</item>
+        <item quantity="other">%1$d elementu · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Ta wtyczka nie jest już oferowana.</string>
     <string name="plugin_failed_newer_plugin">Ta wersja nie działa już z tą aplikacją. Jej aktualizacja będzie działać.</string>
     <string name="plugin_failed_download">Pobieranie nie powiodło się (%1$d). Spróbuj ponownie.</string>
@@ -48,6 +53,14 @@
     <string name="plugin_stat_replies">Odpowiedzi</string>
     <string name="plugin_problem_no_account">%1$s wymaga konta, a żadne nie jest skonfigurowane.</string>
     <string name="plugin_problem_rate_limited">%1$s ogranicza teraz odczyty. Spróbuj ponownie za kilka minut.</string>
+    <string name="plugin_problem_limiting">%1$s ogranicza teraz odczyty.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Spróbuj ponownie za %1$d minutę.</item>
+        <item quantity="few">Spróbuj ponownie za %1$d minuty.</item>
+        <item quantity="many">Spróbuj ponownie za %1$d minut.</item>
+        <item quantity="other">Spróbuj ponownie za %1$d minuty.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Spróbuj ponownie po %1$s.</string>
     <string name="plugin_problem_offline">Brak połączenia z %1$s.</string>
     <string name="plugin_problem_refused">%1$s odrzucił żądanie (%2$d).</string>
     <string name="plugin_problem_other">Coś poszło nie tak podczas odczytu z %1$s.</string>
@@ -55,5 +68,4 @@
     <string name="plugin_store_no_results">Brak wyników</string>
     <string name="plugin_open_client">Otwórz %1$s</string>
     <string name="plugin_installed_count">Zainstalowane · %1$d</string>
-    <string name="plugin_storage_used_one">Elementów: %1$d · %2$s</string>
 </resources>

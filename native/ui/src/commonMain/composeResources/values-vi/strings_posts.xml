@@ -5,13 +5,13 @@
     <string name="posts_add_to_group">Thêm vào nhóm</string>
     <string name="posts_copy_text">Sao chép văn bản</string>
     <string name="posts_article_on_x">Bài viết trên X</string>
-    <string name="posts_boosts">Reposts</string>
+    <string name="posts_boosts">Lượt đăng lại</string>
     <string name="posts_collapse">Thu gọn</string>
     <string name="posts_expand">Mở rộng</string>
     <string name="posts_link_more">Bài đăng khác chia sẻ liên kết này: %1$d</string>
     <string name="posts_community">Cộng đồng</string>
     <string name="posts_community_notes">Đã có người dùng thêm ghi chú</string>
-    <string name="posts_continue_thread">Continue thread</string>
+    <string name="posts_continue_thread">Xem tiếp chuỗi</string>
     <string name="posts_filter_all">Tất cả</string>
     <string name="posts_filter_bookmarks">Dấu trang</string>
     <string name="posts_filter_broadcasts">Phát sóng</string>
@@ -23,10 +23,13 @@
     <string name="posts_filters">Bộ lọc</string>
     <string name="posts_follow">Đăng kí</string>
     <string name="posts_followed">Đã đăng kí</string>
+    <string name="posts_followed_hidden">Đã đăng kí, đang ẩn trong trang chủ</string>
     <string name="posts_followed_by_one">Được %1$s theo dõi</string>
     <string name="posts_followed_by_two">Được %1$s và %2$s theo dõi</string>
     <string name="posts_followed_by_three">Được %1$s, %2$s và %3$s theo dõi</string>
     <string name="posts_followed_by_title">Người theo dõi bạn đã đăng kí</string>
+    <string name="posts_profile_picture">Ảnh đại diện</string>
+    <string name="posts_profile_banner">Ảnh bìa hồ sơ</string>
     <string name="posts_followers">Người theo dõi</string>
     <string name="posts_following">Đang theo dõi</string>
     <string name="posts_hide_replies">Ẩn trả lời</string>
@@ -54,26 +57,25 @@
     <string name="posts_private_profile">Trang cá nhân riêng tư</string>
     <string name="posts_profile_note_add">Thêm ghi chú riêng tư</string>
     <string name="posts_profile_note_short">Ghi chú</string>
-    <string name="posts_profile_note_hint">Only on this device — never synced</string>
-    <string name="posts_profile_note_save">Save note</string>
-    <string name="posts_profile_note_title">Private note</string>
+    <string name="posts_profile_note_hint">Chỉ trên thiết bị này — không bao giờ đồng bộ</string>
+    <string name="posts_profile_note_save">Lưu ghi chú</string>
+    <string name="posts_profile_note_title">Ghi chú riêng tư</string>
     <string name="posts_protected_posts">Chỉ những người theo dõi được chấp thuận trên X mới có thể xem bài viết của @%1$s.</string>
-    <string name="posts_quiet_account">Max posts per feed load</string>
-    <string name="posts_quiet_account_description">Limit how many posts from this account appear in a group feed load. Off means no limit.</string>
-    <string name="posts_quiet_account_off">Off</string>
+    <string name="posts_quiet_account">Số bài tối đa mỗi lần tải</string>
+    <string name="posts_quiet_account_description">Giới hạn số bài của tài khoản này xuất hiện trong mỗi lần tải bảng tin nhóm. Tắt nghĩa là không giới hạn.</string>
+    <string name="posts_quiet_account_off">Tắt</string>
     <string name="posts_quotes">Trích dẫn</string>
     <string name="posts_replies_missing">Không thể tải phản hồi</string>
     <string name="posts_no_replies_yet">Chưa có phản hồi nào</string>
-    <string name="posts_replying_to">Đang trả lời</string>
+    <string name="posts_replying_to_handle">Đang trả lời %1$s</string>
     <string name="posts_reposted">%1$s đã đăng lại %2$s</string>
     <string name="posts_reposted_by">Được đăng lại bởi</string>
     <string name="posts_retry">Thử lại</string>
     <string name="posts_scroll_to_top">Cuộn lên đầu</string>
-    <string name="posts_sensitive_always">Always show sensitive media</string>
-    <string name="posts_sensitive_show">Show</string>
+    <string name="posts_sensitive_always">Luôn hiện nội dung nhạy cảm</string>
+    <string name="posts_sensitive_show">Hiện</string>
     <string name="posts_show_additional_replies">Hiển thị thêm phản hồi</string>
-    <string name="posts_show_more"> 
-Bấm để xem thêm</string>
+    <string name="posts_show_more">Bấm để xem thêm</string>
     <string name="posts_show_original">Hiện bài đăng gốc</string>
     <string name="posts_sort_most_followers">Nhiều người theo dõi nhất</string>
     <string name="posts_sort_most_liked">Nhiều lượt thích nhất</string>
@@ -132,4 +134,6 @@ Bấm để xem thêm</string>
     <plurals name="posts_replies_hidden">
         <item quantity="other">Đã ẩn %1$d trả lời</item>
     </plurals>
+    <string name="posts_feed_previous">Bài đăng trước</string>
+    <string name="posts_feed_next">Bài đăng tiếp theo</string>
 </resources>

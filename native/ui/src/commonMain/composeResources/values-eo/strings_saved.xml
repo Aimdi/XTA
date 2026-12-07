@@ -47,7 +47,7 @@
     <string name="saved_write_note">Skribi noton</string>
     <string name="saved_note_delete_confirm">Ĉu forigi ĉi tiun noton?</string>
     <string name="saved_likes_ungrouped">Sen grupo</string>
-    <string name="saved_no_media">Ne eblas trovi iujn ajn pepojn kun plurmedioj de antaŭ 7 tagoj!</string>
+    <string name="saved_no_media">Ne eblas trovi iujn ajn afiŝojn kun plurmedioj de la lastaj 7 tagoj!</string>
     <string name="saved_empty_search">Neniu afiŝo kongruas kun via serĉo</string>
     <string name="saved_empty_likes">Ankoraŭ neniuj ŝatitaj afiŝoj — koroj restas sur ĉi tiu aparato</string>
     <string name="saved_empty_saved">Ankoraŭ neniuj konservitaj — legosignoj restas en ĉi tiu aparato</string>
@@ -57,7 +57,7 @@
     <string name="saved_add_note">Aldoni noton al ĉi tiu afiŝo</string>
     <string name="saved_edit_note">Redakti noton</string>
     <string name="saved_new_note">Nova noto</string>
-    <string name="saved_too_large">Tiu ĉi pepo konservita ne eblas vidiĝi, pro ĝi estas tro granda por ŝarĝi. Bonvolu raporti al la programistoj.</string>
+    <string name="saved_too_large">Tiu ĉi konservita afiŝo ne povas esti montrata, ĉar ĝi estas tro granda por ŝarĝi. Bonvolu raporti tion al la programistoj.</string>
     <string name="saved_hide">Kaŝi</string>
     <string name="saved_show">Montri</string>
     <plurals name="saved_folder_count">
@@ -116,9 +116,6 @@
     <string name="saved_save_here">Konservi en ĉi tiu aparato</string>
     <string name="saved_save_to_folder">Konservi en dosierujo…</string>
     <string name="saved_unsave">Forigi el ĉi tiu aparato</string>
-    <string name="saved_bookmarks">Legosignoj</string>
-    <string name="saved_sensitive_profile">Tiu ĉi profilo eble enhavas eble sentemajn bildojn, idiomon, aŭ alian enhavon. Ĉu vi ankoraŭ deziras vidi ĝin?</string>
-    <string name="saved_download">Elŝuti</string>
     <string name="saved_no_media_file">Ne eblas elŝuti. Tiu ĉi plurmedio eble nur estas disponebla kiel fluo, kiun XTA ne ankoraŭ eblas elŝuti.</string>
     <string name="saved_open_in_browser">Malfermi en retumilo</string>
     <string name="saved_ok">Bone</string>
@@ -167,7 +164,7 @@
     <string name="downloads_saving">Konservante dosieron…</string>
     <string name="downloads_completed">Konservita</string>
     <string name="downloads_failed">Elŝuto malsukcesis</string>
-    <string name="saved_media_status">Ne eblas konservi la plurmedion. Twitter revenigis staton de %1$d</string>
+    <string name="saved_media_status">Ne eblas konservi la plurmedion. X revenigis staton de %1$d</string>
     <string name="downloads_cancelled">Nuligita</string>
     <string name="downloads_interrupted">Interrompita · Reprovu por daŭrigi</string>
     <string name="downloads_interrupted_desktop">Interrompita · Alklaku Reprovi por daŭrigi</string>

@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">अभी कोई प्लगइन उपलब्ध नहीं कराया गया है।</string>
     <string name="plugin_catalogue_unavailable">प्लगइन सूची प्राप्त नहीं की जा सकी</string>
     <string name="plugin_catalogue_cached">पिछली प्राप्त सूची दिखाई जा रही है</string>
-    <string name="plugin_installed">इंस्टॉल किए गए</string>
+    <string name="plugin_installed_named">%1$s इंस्टॉल हो गया</string>
     <string name="plugin_available">उपलब्ध</string>
     <string name="plugin_install">इंस्टॉल करें</string>
     <string name="plugin_update">अपडेट करें</string>
@@ -23,7 +23,10 @@
     <string name="plugin_not_started">इंस्टॉल हो गया, पर शुरू नहीं हो सका।</string>
     <string name="plugin_not_running">यह प्लगइन नहीं चल रहा है। प्लगइन स्टोर इसे इंस्टॉल करता है।</string>
     <string name="plugin_storage_empty">अभी तक कुछ भी सहेजा नहीं गया</string>
-    <string name="plugin_storage_used">%1$d आइटम · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d आइटम · %2$s</item>
+        <item quantity="other">%1$d आइटम · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">यह प्लगइन अब उपलब्ध नहीं है।</string>
     <string name="plugin_failed_newer_plugin">यह संस्करण अब इस ऐप के साथ काम नहीं करता। इसका अपडेट करेगा।</string>
     <string name="plugin_failed_download">डाउनलोड विफल रहा (%1$d)। फिर से कोशिश करें।</string>
@@ -48,6 +51,12 @@
     <string name="plugin_stat_replies">जवाब</string>
     <string name="plugin_problem_no_account">%1$s को एक खाते की ज़रूरत है, और कोई खाता सेट नहीं है।</string>
     <string name="plugin_problem_rate_limited">%1$s अभी पढ़ना सीमित कर रहा है। कुछ मिनट बाद फिर से कोशिश करें।</string>
+    <string name="plugin_problem_limiting">%1$s अभी पढ़ना सीमित कर रहा है।</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">%1$d मिनट बाद फिर से कोशिश करें।</item>
+        <item quantity="other">%1$d मिनट बाद फिर से कोशिश करें।</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">%1$s के बाद फिर से कोशिश करें।</string>
     <string name="plugin_problem_offline">%1$s से कोई कनेक्शन नहीं।</string>
     <string name="plugin_problem_refused">%1$s ने अनुरोध अस्वीकार कर दिया (%2$d)।</string>
     <string name="plugin_problem_other">%1$s पढ़ते समय कुछ गड़बड़ हो गई।</string>
@@ -55,5 +64,4 @@
     <string name="plugin_store_no_results">कोई परिणाम नहीं</string>
     <string name="plugin_open_client">%1$s खोलें</string>
     <string name="plugin_installed_count">इंस्टॉल किए गए · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d आइटम · %2$s</string>
 </resources>

@@ -5,6 +5,7 @@ import org.jsoup.nodes.DataNode
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
+import org.jsoup.select.NodeFilter
 
 /**
  * A post body as XTA's substack_html.dart cleans it. A post is written by
@@ -81,37 +82,52 @@ object SubstackHtml {
 
     /** The speech text of an already sanitized [root]. */
     internal fun plainTextOf(root: Element): String {
+        val speech = Speech()
+        root.childNodes().forEach { it.filter(speech) }
+        return speech.out.toString().replace(Regex("[ \\t]+\\n"), "\n").replace(Regex("\\n{3,}"), "\n\n").trim()
+    }
+
+    /**
+     * The speech text of the nodes jsoup's walk hands it, a node at a time
+     * rather than by recursion, so a body nested thousands deep reads as a
+     * flat one does instead of overflowing the stack.
+     */
+    private class Speech : NodeFilter {
         val out = StringBuilder()
-        fun walk(node: Node) {
+
+        override fun head(node: Node, depth: Int): NodeFilter.FilterResult {
+            if (node is TextNode) SubstackText.collapse(node.wholeText).takeIf { it.isNotBlank() }?.let(out::append)
+            if (node !is Element) return NodeFilter.FilterResult.CONTINUE
+            val name = node.normalName()
             when {
-                node is TextNode -> SubstackText.collapse(node.wholeText).takeIf { it.isNotBlank() }?.let(out::append)
-                node !is Element -> Unit
-                node.normalName() in unspoken -> Unit
                 // A footnote's number read aloud runs into the sentence: "a claim1" (BUG-14).
-                node.normalName() == "a" && (node.hasClass("footnote-anchor") || node.hasClass("footnote-number")) -> Unit
-                node.normalName() == "br" -> out.append('\n')
-                else -> {
-                    val block = node.normalName() in blocks
-                    if (block && out.isNotEmpty() && out.last() != '\n') out.append('\n')
-                    node.childNodes().forEach(::walk)
-                    if (block) out.append('\n')
+                name in unspoken || (name == "a" && (node.hasClass("footnote-anchor") || node.hasClass("footnote-number"))) ->
+                    return NodeFilter.FilterResult.SKIP_ENTIRELY
+                name == "br" -> {
+                    out.append('\n')
+                    return NodeFilter.FilterResult.SKIP_ENTIRELY
                 }
+                name in blocks && out.isNotEmpty() && out.last() != '\n' -> out.append('\n')
             }
+            return NodeFilter.FilterResult.CONTINUE
         }
-        root.childNodes().forEach(::walk)
-        return out.toString().replace(Regex("[ \\t]+\\n"), "\n").replace(Regex("\\n{3,}"), "\n\n").trim()
+
+        override fun tail(node: Node, depth: Int): NodeFilter.FilterResult {
+            if (node is Element && node.normalName() in blocks) out.append('\n')
+            return NodeFilter.FilterResult.CONTINUE
+        }
     }
 
     /** All the text under [node], as the DOM's `textContent` gives it: nothing collapsed, `<br>` not counted. */
     internal fun textOf(node: Node): String = buildString {
-        fun walk(child: Node) {
-            when (child) {
-                is TextNode -> append(child.wholeText)
-                is DataNode -> append(child.wholeData)
-                else -> child.childNodes().forEach(::walk)
+        node.childNodes().forEach { child ->
+            child.traverse { each, _ ->
+                when (each) {
+                    is TextNode -> append(each.wholeText)
+                    is DataNode -> append(each.wholeData)
+                }
             }
         }
-        node.childNodes().forEach(::walk)
     }
 }
 

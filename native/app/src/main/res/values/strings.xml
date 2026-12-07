@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What Android itself shows, which it can only take from here: the launcher's label, the
-     shortcuts under the app's icon (xml/shortcuts.xml) and the entry other apps offer for
+     shortcuts under the app's icon (published by IconShortcuts) and the entry other apps offer for
      selected text (the manifest's PROCESS_TEXT), in the screens' own words. The screens' strings
      are Compose resources in :ui (ui/src/commonMain/composeResources). -->
 <resources>

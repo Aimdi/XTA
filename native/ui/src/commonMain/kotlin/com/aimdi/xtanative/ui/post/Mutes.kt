@@ -1,6 +1,5 @@
 package com.aimdi.xtanative.ui.post
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -31,6 +30,7 @@ import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.plugins.NetworkPost
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
+import com.aimdi.xtanative.ui.common.foldToggle
 import com.aimdi.xtanative.ui.common.resizing
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.groups_fold_hide_again
@@ -106,7 +106,7 @@ internal fun MutedFold(key: String, reason: String, content: @Composable () -> U
     Column(Modifier.fillMaxWidth().resizing(LocalReducedMotion.current)) {
         val muted = MaterialTheme.colorScheme.onSurfaceVariant
         Row(
-            Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable { open = !open }.padding(horizontal = 16.dp, vertical = 6.dp),
+            Modifier.fillMaxWidth().heightIn(min = 40.dp).foldToggle(open) { open = !open }.padding(horizontal = 16.dp, vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Icon(if (open) GroupIcons.ExpandLess else GroupIcons.VisibilityOffOutlined, contentDescription = null, tint = muted, modifier = Modifier.size(18.dp))

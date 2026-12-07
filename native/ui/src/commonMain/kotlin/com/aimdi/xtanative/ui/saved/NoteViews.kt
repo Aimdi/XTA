@@ -41,6 +41,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -122,7 +123,7 @@ fun NoteTile(
                 Row(verticalAlignment = Alignment.Top) {
                     Column(Modifier.weight(1f)) {
                         NoteIdentity()
-                        Text(agoText(Instant.ofEpochMilli(note.updatedAt)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+                        Text(agoText(Instant.ofEpochMilli(note.updatedAt)), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Box {
                         IconTip(stringResource(Res.string.home_more_options)) { IconButton(onClick = { menu = true }) { Icon(SavedIcons.MoreHoriz, contentDescription = stringResource(Res.string.home_more_options)) } }
@@ -139,7 +140,7 @@ fun NoteTile(
                         style = MaterialTheme.typography.bodyLarge.copy(lineHeight = MaterialTheme.typography.bodyLarge.fontSize * 1.4f),
                         maxLines = if (compact) 7 else Int.MAX_VALUE,
                         overflow = if (compact) TextOverflow.Ellipsis else TextOverflow.Clip,
-                        modifier = Modifier.fillMaxWidth().let { if (onOpen != null) it.clickable(onClick = onOpen) else it }.padding(top = 4.dp, bottom = 8.dp),
+                        modifier = Modifier.fillMaxWidth().let { if (onOpen != null) it.clickable(role = Role.Button, onClick = onOpen) else it }.padding(top = 4.dp, bottom = 8.dp),
                     )
                 }
                 if (note.media.isNotEmpty()) NoteMediaBlock(note.id, note.media, Modifier.padding(bottom = 8.dp))
@@ -173,7 +174,7 @@ private fun CompactQuote(text: String, onOpen: (() -> Unit)?) {
             .padding(bottom = 8.dp)
             .clip(shape)
             .border(1.dp, edgeColor(), shape)
-            .let { if (onOpen != null) it.clickable(onClick = onOpen) else it }
+            .let { if (onOpen != null) it.clickable(role = Role.Button, onClick = onOpen) else it }
             .padding(12.dp),
     )
 }
@@ -221,7 +222,7 @@ fun NoteMediaBlock(postId: String, media: List<NoteMedia>, modifier: Modifier = 
         }
         layout.files.forEach { file ->
             Row(
-                Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable {
+                Modifier.fillMaxWidth().heightIn(min = 40.dp).clickable(role = Role.Button) {
                     if (file.isVideo) {
                         viewing = file
                     } else {
@@ -247,7 +248,7 @@ private fun NoteImage(file: File, modifier: Modifier, onClick: () -> Unit) {
         model = file,
         contentDescription = null,
         contentScale = ContentScale.Crop,
-        modifier = modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).clickable(onClick = onClick),
+        modifier = modifier.clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceContainerHighest).clickable(role = Role.Image, onClick = onClick),
     )
 }
 

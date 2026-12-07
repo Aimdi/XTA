@@ -29,6 +29,8 @@
     <string name="stat_videos">Відео</string>
     <string name="stat_likes">Уподобання</string>
     <string name="profile_private">Публічні відео цього облікового запису недоступні без входу в TikTok.</string>
+    <string name="verified_account">Підтверджений акаунт</string>
+    <string name="private_profile">Приватний профіль</string>
     <string name="empty_posts">У цьому профілі немає відкритих відео</string>
     <string name="open_on_site">Відкрити в TikTok</string>
     <string name="error_network">Не вдалося зв’язатися з TikTok</string>
@@ -56,4 +58,5 @@
     <string name="show_tab_description">Додає TikTok до нижньої навігації, коли плагін увімкнено</string>
     <string name="more_options">Інші дії</string>
     <string name="following_failed">Не завантажено акаунтів: %1$d</string>
+    <string name="play_video">Відтворити відео</string>
 </resources>

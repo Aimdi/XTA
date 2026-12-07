@@ -51,7 +51,7 @@ import java.time.Instant
  * them while the market trades. Grey bars while it loads, the close and its
  * day while the market is closed, and a retry beside the reason when there
  * is no data. [choices] go under the row, [warning] in amber in place of its
- * second line.
+ * second line. [spoken] goes on the part tapped, the one a screen reader speaks.
  */
 @Composable
 internal fun StocksQuoteRow(
@@ -66,13 +66,14 @@ internal fun StocksQuoteRow(
     onRetry: (() -> Unit)? = null,
     warning: String? = null,
     choices: (@Composable () -> Unit)? = null,
+    spoken: Modifier = Modifier,
 ) {
     val now = Instant.now()
     val state = QuoteRows.state(quote, failed, now)
     val stale = QuoteRows.stale(quote, failed)
     Column {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.weight(1f).clickable(onClick = onTap).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
+            Box(Modifier.weight(1f).clickable(onClick = onTap).then(spoken).heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp), contentAlignment = Alignment.CenterStart) {
                 BoxWithConstraints {
                     val room = maxWidth
                     val roomy = room >= 280.dp && LocalDensity.current.fontScale * 14 <= 18

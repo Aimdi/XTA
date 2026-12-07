@@ -249,6 +249,11 @@ subprojects {
             provided.forEach { implementation(project(it)) }
             implementation(jsoup)
         }
+        // What every network's tests share (networks/src/sharedTest): a read the network did not serve is
+        // inconclusive, not failed, and a network's typed failure; and what every module's tests share
+        // (core/src/sharedTest): the reshaped answers and documents its readers must survive.
+        sourceSets.getByName("desktopTest").kotlin.srcDir(rootProject.file("networks/src/sharedTest/kotlin"))
+        sourceSets.getByName("desktopTest").kotlin.srcDir(rootProject.file("core/src/sharedTest/kotlin"))
     }
 
     tasks.withType<Test>().configureEach {

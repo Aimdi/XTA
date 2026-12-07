@@ -4,7 +4,7 @@
     <string name="plugin_description">Czytaj subreddity bez konta i logowania</string>
     <string name="about_community">O tej społeczności</string>
     <string name="add">Dodaj subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">Identyfikator klienta</string>
     <string name="client_id_help">Opcjonalne — wtyczka działa i bez tego. Jeśli utworzysz \"installed app\" na reddit.com/prefs/apps, identyfikator daje wyższe limity i jest wymagany przed zalogowaniem. Nic nie trafia nigdzie indziej.</string>
     <string name="redirect_uri_help">Ustaw URI przekierowania aplikacji na %1$s</string>
     <string name="communities">Twoje społeczności</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Zasłoń media NSFW, dopóki ich nie klikniesz</string>
     <string name="nsfw_show">Zawsze pokazuj</string>
     <string name="nsfw_show_description">Pokazuj media NSFW bez zasłony</string>
-    <string name="online_now">teraz online</string>
+    <string name="online_count">%1$s teraz online</string>
     <string name="saved_empty">Brak zapisanych postów z Reddita</string>
     <string name="search_hint">Szukaj na Reddicie</string>
     <string name="search_subreddits">Subreddity</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">Kontynuuj wątek</string>
     <string name="saved">Zapisane</string>
     <string name="subscriptions">Subskrypcje</string>
-    <string name="settings">Ustawienia</string>
+    <string name="menu_settings">Ustawienia Reddita</string>
     <string name="accounts">Konta</string>
     <string name="feed">Główna</string>
     <string name="subscribe">Subskrybuj</string>

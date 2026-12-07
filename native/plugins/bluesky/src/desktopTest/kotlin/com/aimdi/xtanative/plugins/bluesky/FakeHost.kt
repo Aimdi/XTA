@@ -15,7 +15,7 @@ import com.aimdi.xtanative.ui.plugins.PluginPostArchive
 import com.aimdi.xtanative.ui.plugins.PluginPostMenu
 import com.aimdi.xtanative.ui.plugins.PluginSettings
 import java.nio.file.Files
-import java.util.Collections
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +30,7 @@ import okhttp3.HttpUrl
  * rest is never reached by what the tests drive.
  */
 internal class FakeHost(var answer: suspend (HttpUrl) -> XResponse) : PluginHost {
-    val asked: MutableList<HttpUrl> = Collections.synchronizedList(ArrayList())
+    val asked: MutableList<HttpUrl> = CopyOnWriteArrayList()
     val values = MutableStateFlow<Settings?>(Settings())
     val opened = mutableListOf<String>()
 
@@ -73,7 +73,7 @@ internal class FakeHost(var answer: suspend (HttpUrl) -> XResponse) : PluginHost
     override fun openDownloads() = Unit
 
     /** The hosts the reads went to, in order. */
-    val hosts: List<String> get() = synchronized(asked) { asked.map { it.host } }
+    val hosts: List<String> get() = asked.map { it.host }
 }
 
 /** Waits (a few seconds at most) until [done], for what the app's own scope writes. */

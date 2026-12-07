@@ -6,6 +6,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -50,8 +51,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.rss.RssFeed
@@ -69,6 +70,7 @@ import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.RetryMessage
 import com.aimdi.xtanative.ui.plugins.ScrollsToTop
 import com.aimdi.xtanative.ui.plugins.networkProblemText
+import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.problemOf
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -105,7 +107,8 @@ private fun Timeline(app: RssApp, timeline: RssTimelineState, frame: PluginFrame
     val filtered = filter != RssFilter.ALL || tag != null
     val refresh = { app.timeline.refresh(force = true) }
     Column(Modifier.fillMaxSize()) {
-        FilterRow(filter, tag, RssTags.all(tags), timeline.failed, onFilter, onTag, refresh)
+        // Over the items' reading column, not at the pane's edge in a wide window.
+        PluginReadingColumn(PaddingValues()) { column -> FilterRow(filter, tag, RssTags.all(tags), timeline.failed, onFilter, onTag, refresh, Modifier.padding(column)) }
         val list = rememberLazyListState()
         ScrollsToTop(list, frame.toTop)
         if (shown.isEmpty()) {
@@ -126,18 +129,27 @@ private fun Timeline(app: RssApp, timeline: RssTimelineState, frame: PluginFrame
 
 /** The feeds that failed, then All, Unread and each tag, as XTA's filter row: the one chosen shows a check. */
 @Composable
-private fun FilterRow(filter: RssFilter, tag: String?, tags: List<String>, failed: Int, onFilter: (RssFilter) -> Unit, onTag: (String) -> Unit, onRetry: () -> Unit) {
-    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-        if (failed > 0) PartialFailureButton(pluginString(Strings.partial_error, failed), onRetry)
+private fun FilterRow(
+    filter: RssFilter,
+    tag: String?,
+    tags: List<String>,
+    failed: Int,
+    onFilter: (RssFilter) -> Unit,
+    onTag: (String) -> Unit,
+    onRetry: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (failed > 0) PartialFailureButton(pluginPlural(Strings.partial_error, failed, failed), onRetry)
         PluginFilterChip(pluginString(Strings.all), filter == RssFilter.ALL && tag == null, { onFilter(RssFilter.ALL) })
         PluginFilterChip(pluginString(Strings.unread), filter == RssFilter.UNREAD, { onFilter(RssFilter.UNREAD) })
         tags.forEach { each -> PluginFilterChip(each, tag == each, { onTag(each) }) }
     }
 }
 
-/** Feeds: the feeds followed, each opening its items, with its tags and its menu. */
+/** Feeds: the feeds followed, each opening its items, with its tags and its menu; [onUnfollow] offers its Undo. */
 @Composable
-internal fun RssFeedsPane(app: RssApp, feeds: List<RssFeed>, frame: PluginFrame) {
+internal fun RssFeedsPane(app: RssApp, feeds: List<RssFeed>, frame: PluginFrame, onUnfollow: (RssFeed) -> Unit) {
     if (feeds.isEmpty()) return PullableEmpty(RssIcons.Feed, pluginString(Strings.following_empty), frame) { AddButton(app) }
     val tags by app.tags.collectAsState()
     val list = rememberLazyListState()
@@ -145,7 +157,7 @@ internal fun RssFeedsPane(app: RssApp, feeds: List<RssFeed>, frame: PluginFrame)
     var tagging by remember { mutableStateOf<RssFeed?>(null) }
     PluginReadingColumn(frame.padding, list) { column -> LazyColumn(state = list, modifier = Modifier.fillMaxSize(), contentPadding = column) {
         items(feeds, key = { it.id }) { feed ->
-            FeedRow(feed, tags[feed.id].orEmpty(), onOpen = { app.openFeed(feed) }, onTag = { tagging = feed }, onGroup = { app.addToGroup(feed) }, onUnfollow = { app.launch { app.unfollow(feed.id) } })
+            FeedRow(feed, tags[feed.id].orEmpty(), onOpen = { app.openFeed(feed) }, onTag = { tagging = feed }, onGroup = { app.addToGroup(feed) }, onUnfollow = { onUnfollow(feed) })
             Hairline()
         }
     } }
@@ -160,7 +172,7 @@ internal fun RssFeedsPane(app: RssApp, feeds: List<RssFeed>, frame: PluginFrame)
 @Composable
 private fun FeedRow(feed: RssFeed, tags: List<String>, onOpen: () -> Unit, onTag: () -> Unit, onGroup: () -> Unit, onUnfollow: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
-    Row(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(start = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onOpen).padding(start = 16.dp, top = 8.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         FeedMark()
         Column(Modifier.weight(1f).padding(start = 16.dp)) {
             Text(feed.name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)

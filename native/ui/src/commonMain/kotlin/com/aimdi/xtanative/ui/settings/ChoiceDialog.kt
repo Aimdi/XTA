@@ -88,53 +88,11 @@ internal fun <T> ChoiceDialog(
     onDismiss: () -> Unit,
     onSelect: (T) -> Unit,
 ) {
-    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     val labels = options.map { label(it) }
-    var query by remember { mutableStateOf("") }
-    val shown = ChoiceList.matching(labels, query)
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        modifier = if (windowHeight > 0.dp) Modifier.heightIn(max = ChoiceList.maxHeight(windowHeight)) else Modifier,
-        title = { Text(title) },
-        text = {
-            Column {
-                if (ChoiceList.filtered(options.size)) {
-                    // On the desktop the keys go to the filter at once, so typing a name finds it; a phone keeps its keyboard down.
-                    val keys = if (isDesktop) Modifier.dialogDefault() else Modifier
-                    // Enter picks the one option the filter has left.
-                    val pick = { ChoiceList.picked(shown)?.let { onSelect(options[it]) } }
-                    SearchField(query, { query = it }, stringResource(Res.string.search), Modifier.fillMaxWidth().padding(bottom = 8.dp).then(keys), onSearch = { pick() })
-                }
-                val scroll = rememberScrollState()
-                // The scrollbar in the margin the rows reach into, clear of their lit shapes and their text.
-                Box(Modifier.bleed(ROW_BLEED)) {
-                    Column(Modifier.verticalScroll(scroll)) {
-                        if (header != null) {
-                            Text(
-                                header,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(start = ROW_BLEED, end = ROW_BLEED, bottom = 8.dp),
-                            )
-                        }
-                        shown.forEach { index -> ChoiceOption(options[index], labels[index], selected, description, onSelect) }
-                        if (shown.isEmpty()) {
-                            Text(
-                                stringResource(Res.string.settings_no_results),
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                modifier = Modifier.padding(horizontal = ROW_BLEED, vertical = 12.dp),
-                            )
-                        }
-                    }
-                    // As tall as the rows, not the room: the dialog shrinks round a filter's few matches (at most 70% still).
-                    Box(Modifier.matchParentSize()) { ColumnScrollbar(scroll, Modifier.align(Alignment.TopEnd)) }
-                }
-            }
-        },
-        confirmButton = {},
-        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.settings_cancel)) } },
-    )
+    // Enter picks the one option the filter has left.
+    ChoiceListDialog(title, options.size, { ChoiceList.matching(labels, it) }, { onSelect(options[it]) }, onDismiss, header) { shown ->
+        shown.forEach { index -> ChoiceOption(options[index], labels[index], selected, description, onSelect) }
+    }
 }
 
 /**
@@ -155,29 +113,66 @@ internal fun <T> MultiChoiceDialog(
     onDismiss: () -> Unit,
     onConfirm: (List<T>) -> Unit,
 ) {
-    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     val labels = options.map { label(it) }
     val names = options.map { terms(it) }
     var picked by remember { mutableStateOf(chosen) }
-    var query by remember { mutableStateOf("") }
-    val shown = ChoiceList.matchingAny(names, query)
     val toggle = { option: T -> picked = if (option in picked) picked - option else picked + option }
+    ChoiceListDialog(
+        title,
+        options.size,
+        { ChoiceList.matchingAny(names, it) },
+        { toggle(options[it]) },
+        onDismiss,
+        confirmButton = { TextButton(onClick = { onConfirm(picked) }) { Text(confirm) } },
+    ) { shown ->
+        shown.forEach { index -> CheckOption(options[index], labels[index], options[index] in picked, description, toggle) }
+    }
+}
+
+/**
+ * [ChoiceDialog]'s and [MultiChoiceDialog]'s frame: the filter over [count] options (Enter hands [onEnter]
+ * the one index it leaves), the [rows] [matching] it or "No results", and Cancel beside [confirmButton].
+ */
+@Composable
+private fun ChoiceListDialog(
+    title: String,
+    count: Int,
+    matching: (query: String) -> List<Int>,
+    onEnter: (index: Int) -> Unit,
+    onDismiss: () -> Unit,
+    header: String? = null,
+    confirmButton: @Composable () -> Unit = {},
+    rows: @Composable (shown: List<Int>) -> Unit,
+) {
+    var query by remember { mutableStateOf("") }
+    val shown = matching(query)
+    val windowHeight = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() }
     AlertDialog(
         onDismissRequest = onDismiss,
         modifier = if (windowHeight > 0.dp) Modifier.heightIn(max = ChoiceList.maxHeight(windowHeight)) else Modifier,
         title = { Text(title) },
         text = {
             Column {
-                if (ChoiceList.filtered(options.size)) {
+                if (ChoiceList.filtered(count)) {
+                    // On the desktop the keys go to the filter at once, so typing a name finds it; a phone keeps its keyboard down.
                     val keys = if (isDesktop) Modifier.dialogDefault() else Modifier
                     SearchField(query, { query = it }, stringResource(Res.string.search), Modifier.fillMaxWidth().padding(bottom = 8.dp).then(keys), onSearch = {
-                        ChoiceList.picked(shown)?.let { toggle(options[it]) }
+                        ChoiceList.picked(shown)?.let(onEnter)
                     })
                 }
                 val scroll = rememberScrollState()
+                // The scrollbar in the margin the rows reach into, clear of their lit shapes and their text.
                 Box(Modifier.bleed(ROW_BLEED)) {
                     Column(Modifier.verticalScroll(scroll)) {
-                        shown.forEach { index -> CheckOption(options[index], labels[index], options[index] in picked, description, toggle) }
+                        if (header != null) {
+                            Text(
+                                header,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(start = ROW_BLEED, end = ROW_BLEED, bottom = 8.dp),
+                            )
+                        }
+                        rows(shown)
                         if (shown.isEmpty()) {
                             Text(
                                 stringResource(Res.string.settings_no_results),
@@ -187,11 +182,12 @@ internal fun <T> MultiChoiceDialog(
                             )
                         }
                     }
+                    // As tall as the rows, not the room: the dialog shrinks round a filter's few matches (at most 70% still).
                     Box(Modifier.matchParentSize()) { ColumnScrollbar(scroll, Modifier.align(Alignment.TopEnd)) }
                 }
             }
         },
-        confirmButton = { TextButton(onClick = { onConfirm(picked) }) { Text(confirm) } },
+        confirmButton = confirmButton,
         dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(Res.string.settings_cancel)) } },
     )
 }

@@ -12,6 +12,7 @@ import org.jsoup.Jsoup
 import org.jsoup.nodes.Element
 import org.jsoup.nodes.Node
 import org.jsoup.nodes.TextNode
+import org.jsoup.select.NodeFilter
 
 /** A work opened from a list, with the list: Swipe between works pages through it, and [source] pages the list on past its end. */
 internal class PixivWorkHandoff(val works: List<PixivIllust>, val index: Int, val source: PixivList<PixivIllust>?)
@@ -44,21 +45,45 @@ internal data class PixivTextPart(val text: String, val bold: Boolean = false, v
 internal object PixivHtml {
     fun parts(html: String): List<PixivTextPart> {
         if (html.isBlank()) return emptyList()
-        return partsOf(Jsoup.parseBodyFragment(html).body().childNodes(), bold = false, href = null)
+        return Reader().also { Jsoup.parseBodyFragment(html).body().filter(it) }.parts
     }
 
-    private fun partsOf(nodes: List<Node>, bold: Boolean, href: String?): List<PixivTextPart> = nodes.flatMap { partsOf(it, bold, href) }
+    /** How the text under an element is drawn: bold, and where it links. */
+    private data class Style(val bold: Boolean = false, val href: String? = null)
 
-    private fun partsOf(node: Node, bold: Boolean, href: String?): List<PixivTextPart> = when (node) {
-        is TextNode -> node.wholeText.takeIf { it.isNotEmpty() }?.let { listOf(PixivTextPart(it, bold, href)) }.orEmpty()
-        is Element -> when (node.normalName()) {
-            "br" -> listOf(PixivTextPart("\n"))
-            "strong", "b" -> partsOf(node.childNodes(), true, href)
-            "a" -> partsOf(node.childNodes(), bold, href(node.attr("href")) ?: href)
-            "p", "div" -> partsOf(node.childNodes(), bold, href) + PixivTextPart("\n")
-            else -> partsOf(node.childNodes(), bold, href)
+    /**
+     * The parts of the nodes jsoup's walk hands it, a node at a time rather
+     * than by recursion, so a text nested thousands deep reads as a flat one
+     * does instead of overflowing the stack.
+     */
+    private class Reader : NodeFilter {
+        val parts = ArrayList<PixivTextPart>()
+
+        /** The style of each element still open, the innermost last. */
+        private val styles = ArrayDeque(listOf(Style()))
+
+        override fun head(node: Node, depth: Int): NodeFilter.FilterResult {
+            val style = styles.last()
+            if (node is TextNode && node.wholeText.isNotEmpty()) parts += PixivTextPart(node.wholeText, style.bold, style.href)
+            if (node !is Element) return NodeFilter.FilterResult.CONTINUE
+            styles.addLast(styleOf(node, style))
+            if (node.normalName() != "br") return NodeFilter.FilterResult.CONTINUE
+            parts += PixivTextPart("\n")
+            return NodeFilter.FilterResult.SKIP_CHILDREN
         }
-        else -> emptyList()
+
+        override fun tail(node: Node, depth: Int): NodeFilter.FilterResult {
+            if (node !is Element) return NodeFilter.FilterResult.CONTINUE
+            styles.removeLast()
+            if (node.normalName() == "p" || node.normalName() == "div") parts += PixivTextPart("\n")
+            return NodeFilter.FilterResult.CONTINUE
+        }
+
+        private fun styleOf(element: Element, outer: Style): Style = when (element.normalName()) {
+            "strong", "b" -> outer.copy(bold = true)
+            "a" -> outer.copy(href = PixivHtml.href(element.attr("href")) ?: outer.href)
+            else -> outer
+        }
     }
 
     /** A link's own scheme, such as `javascript:` or `mailto:`, which is no page to open. */

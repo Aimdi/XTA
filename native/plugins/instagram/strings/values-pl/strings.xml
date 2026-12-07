@@ -36,6 +36,8 @@
     <string name="plugin_description">Przeglądaj publiczne profile Instagramu prywatnie — obserwacje zostają na tym urządzeniu</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Publiczne posty tego konta są niedostępne bez logowania do Instagrama.</string>
+    <string name="verified_account">Zweryfikowane konto</string>
+    <string name="private_profile">Profil prywatny</string>
     <string name="recent_searches">Ostatnie wyszukiwania</string>
     <string name="retry">Ponów</string>
     <string name="search">Szukaj</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Sesja</string>
     <string name="session_cleared">Wyczyszczono ciasteczka Instagrama</string>
     <string name="settings">Ustawienia</string>
-    <string name="share_link">Udostępnij link do tweeta</string>
+    <string name="share_link">Udostępnij link do wpisu</string>
     <string name="show">Pokaż</string>
     <string name="stat_followers">Obserwujący</string>
     <string name="stat_following">Obserwowani</string>
@@ -71,4 +73,5 @@
         <item quantity="many">Nie udało się odczytać %1$d kont</item>
         <item quantity="other">Nie udało się odczytać %1$d konta</item>
     </plurals>
+    <string name="image_view">Pokaż na pełnym ekranie</string>
 </resources>

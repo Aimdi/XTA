@@ -14,7 +14,6 @@
 
     <string name="pinned">固定</string>
     <string name="reposted_by">%1$sさんがリポスト</string>
-    <string name="replying_to">返信先:</string>
     <string name="stat_reposts">リポスト</string>
     <string name="stat_quotes">引用</string>
     <string name="stat_likes">いいね</string>
@@ -50,9 +49,15 @@
         <item quantity="other">新しいポスト %1$d 件</item>
     </plurals>
     <string name="problem_x_private">非公開プロフィール</string>
-    <string name="problem_x_missing">Twitterはページがないと表示しているが、本当ではないかもしれない</string>
+    <string name="problem_x_missing">X はページが存在しないと表示していますが、正しくない可能性があります</string>
     <string name="problem_x_user_missing">ユーザーが見つかりません</string>
     <string name="problem_x_suspended">凍結済みアカウント</string>
-    <string name="problem_x_forbidden">Twitterによればアクセス禁止</string>
-    <string name="problem_x_guest">X has invalidated our access token. Please try re-opening XTA!</string>
+    <string name="problem_x_forbidden">X によると、アクセスは禁止されています</string>
+    <string name="problem_x_guest">X がアクセストークンを無効にしました。XTA を開き直してください。</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s：%2$s</string>
+    <string name="pattern_label_count">%1$s（%2$s）</string>
+    <string name="pattern_label_comma_value">%1$s、%2$s</string>
+    <string name="pattern_sentences">%1$s%2$s</string>
 </resources>

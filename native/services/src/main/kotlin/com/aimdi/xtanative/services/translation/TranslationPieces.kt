@@ -67,6 +67,7 @@ object TranslationPieces {
         SENTENCE_END.findAll(window).lastOrNull()?.takeIf { it.range.last + 1 > max / 4 }?.let { return start + it.range.last + 1 }
         SPACE.findAll(window).lastOrNull()?.takeIf { it.range.last + 1 > max / 4 }?.let { return start + it.range.last + 1 }
         val end = start + max
-        return if (text[end - 1].isHighSurrogate()) end - 1 else end
+        // A piece of one unit that is half a character still moves on: cut short to nothing, it would be cut there forever.
+        return if (text[end - 1].isHighSurrogate() && end - 1 > start) end - 1 else end
     }
 }

@@ -130,6 +130,7 @@
     <string name="search_partial">Não foi possível pesquisar em algumas publicações. Tente novamente para as incluir.</string>
     <string name="search_publication">Pesquisar nesta publicação</string>
     <string name="search_publications">Publicações</string>
+    <string name="settings">Definições</string>
     <string name="share_link">Partilhar ligação</string>
     <string name="show">Mostrar</string>
     <string name="show_less">Recolher</string>
@@ -148,6 +149,7 @@
     <string name="unknown">Desconhecido</string>
     <string name="unlike">Remover gosto</string>
     <string name="favorites">Gostos</string>
+    <string name="favorites_count">Gostos: %1$d</string>
     <string name="unpin">Desafixar</string>
     <string name="unsave">Remover dos guardados</string>
     <string name="videos">Vídeos</string>
@@ -155,9 +157,13 @@
     <string name="search_posts_hint">Pesquisar artigos nas publicações que segue</string>
     <string name="native_reader">Leitor nativo (pré-visualização)</string>
     <string name="native_reader_description">Mostra os artigos sem vista web: o texto pode ser selecionado e copiado, e os leitores incorporados abrem no navegador. Algumas disposições podem parecer diferentes.</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">Ler em voz alta a partir daqui</string>
     <string name="turned_away">A verificação anti-robôs do Substack recusou esta ligação. Abra no navegador ou tente mais tarde.</string>
     <string name="image_view">Ver em ecrã inteiro</string>
     <string name="feed_subscriptions">Subscrições</string>
-    <string name="unread_count">Por ler: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Por ler: %1$d</item>
+        <item quantity="many">Por ler: %1$d</item>
+        <item quantity="other">Por ler: %1$d</item>
+    </plurals>
 </resources>

@@ -28,8 +28,8 @@
     <string name="problem_unable_to_load_the_members">Не удалось загрузить участников</string>
     <string name="problem_unable_to_load_the_list_of_follows">Не удаётся загрузить список читаемых</string>
     <string name="problem_unable_to_load_the_next_page_of_follows">Не удаётся загрузить следующую страницу читаемых</string>
-    <string name="problem_unable_to_load_the_next_page_of_tweets">Не удаётся загрузить следующую страницу твитов</string>
-    <string name="problem_unable_to_load_the_tweets">Не удаётся загрузить твиты</string>
+    <string name="problem_unable_to_load_the_next_page_of_tweets">Не удаётся загрузить следующую страницу постов</string>
+    <string name="problem_unable_to_load_the_tweets">Не удаётся загрузить посты</string>
     <string name="problem_connection_failed">Ошибка соединения</string>
     <string name="problem_sign_in_needed">Войдите снова, чтобы продолжить</string>
     <string name="problem_rate_limit_hint">Этот источник ограничивает запросы. Повторите позже.</string>

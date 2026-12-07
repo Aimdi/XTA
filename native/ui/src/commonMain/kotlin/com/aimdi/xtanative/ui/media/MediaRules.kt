@@ -127,6 +127,17 @@ object ViewerKeys {
         else -> ViewerKey.NONE
     }
 
+    /**
+     * How many pages ← ([ViewerKey.PREVIOUS]) and → ([ViewerKey.NEXT]) turn:
+     * back and on, the other way round in a [rtl] language, whose pages run
+     * from right to left; 0 for any other key.
+     */
+    fun turnBy(key: ViewerKey, rtl: Boolean): Int = when (key) {
+        ViewerKey.PREVIOUS -> if (rtl) 1 else -1
+        ViewerKey.NEXT -> if (rtl) -1 else 1
+        else -> 0
+    }
+
     private val ZOOM_KEYS = setOf(ViewerKey.ZOOM_IN, ViewerKey.ZOOM_OUT, ViewerKey.ZOOM_RESET)
 }
 
@@ -350,6 +361,9 @@ data class ViewerMedia(val pages: List<ViewerPage>, val asIs: Boolean = false) {
 
     /** The address [media] is shown at: its own, or at [size]. */
     fun shownUrl(media: XMedia, size: PhotoSize): String = if (asIs) media.url else photoUrl(media.url, size)
+
+    /** [media]'s smaller sizes than [size] a tile may have left in memory ([PhotoFit.held]); none for pictures shown as they are. */
+    fun heldUrls(media: XMedia, size: PhotoSize): List<String> = if (asIs) emptyList() else PhotoFit.held(size).map { photoUrl(media.url, it) }
 
     /** What a download of [page] saves, [playingUrl] being the variant a video plays; null when there is nothing to save. */
     fun save(page: ViewerPage, playingUrl: String? = null): MediaSave? = if (asIs) {

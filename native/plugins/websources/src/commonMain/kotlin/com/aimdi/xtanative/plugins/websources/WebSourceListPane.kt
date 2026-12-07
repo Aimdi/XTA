@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.networks.websources.WebSourceFailureKind
 import com.aimdi.xtanative.networks.websources.WebSourceLayout
 import com.aimdi.xtanative.networks.websources.WebSourceReading
@@ -44,6 +45,7 @@ import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.RetryMessage
 import com.aimdi.xtanative.ui.plugins.RetryRow
 import com.aimdi.xtanative.ui.plugins.ScrollsToTop
+import com.aimdi.xtanative.ui.plugins.networkProblemText
 import com.aimdi.xtanative.ui.plugins.pluginString
 
 /**
@@ -59,7 +61,7 @@ internal fun WebSourceListPane(app: WebSourcesApp, feed: WebSourceFeed, padding:
     val actions = rememberItemActions(app, feed.source)
     val error = state.error
     when {
-        state.items.isEmpty() && error != null -> return RetryMessage(failureText(error), feed::refresh)
+        state.items.isEmpty() && error != null -> return RetryMessage(failureText(error, feed.source.name), feed::refresh)
         state.items.isEmpty() && !state.loaded -> return if (feed.source.layout == WebSourceLayout.GALLERY) PluginGridSkeleton(Modifier.padding(padding)) else PluginFeedSkeleton(Modifier.padding(padding))
     }
     PullToRefreshBox(isRefreshing = state.loading && state.loaded, onRefresh = feed::refresh, modifier = Modifier.fillMaxSize()) {
@@ -80,7 +82,7 @@ private fun Posts(app: WebSourcesApp, feed: WebSourceFeed, state: WebSourceFeedS
     ReadsMoreNearEnd(list, items.size, feed::more)
     PluginReadingColumn(padding, list) { column -> LazyColumn(state = list, contentPadding = column, modifier = Modifier.fillMaxSize()) {
         // A refresh that failed says so over what the last one brought.
-        state.error?.let { failed -> item(key = "refresh-failed") { RetryRow(failureText(failed), feed::refresh) } }
+        state.error?.let { failed -> item(key = "refresh-failed") { RetryRow(failureText(failed, feed.source.name), feed::refresh) } }
         items(items, key = { it.key }) { item -> WebSourceItemCard(feed.source, item, actions, read = item.key in read) }
         item(key = "footer") { Foot(feed, state) }
     } }
@@ -92,7 +94,7 @@ private fun Foot(feed: WebSourceFeed, state: WebSourceFeedState) {
     val failed = state.moreError
     when {
         state.loadingMore -> LoadingRow()
-        failed != null -> RetryRow(failureText(failed), feed::retryMore)
+        failed != null -> RetryRow(failureText(failed, feed.source.name), feed::retryMore)
     }
 }
 
@@ -105,6 +107,8 @@ private fun Gallery(app: WebSourcesApp, feed: WebSourceFeed, state: WebSourceFee
     ReadsMoreNearEnd(grid, items.size, feed::more)
     BoxWithConstraints(Modifier.fillMaxSize()) {
         LazyVerticalGrid(GridCells.Fixed(WebSourceReading.columns(maxWidth.value, fontScale)), state = grid, contentPadding = padding, modifier = Modifier.fillMaxSize()) {
+            // A refresh that failed says so over what the last one brought, across the grid.
+            state.error?.let { failed -> item(key = "refresh-failed", span = { GridItemSpan(maxLineSpan) }) { RetryRow(failureText(failed, feed.source.name), feed::refresh) } }
             items(items, key = { it.key }) { item ->
                 WebSourcePictureTile(item, onMore = { app.host.openPostMenu(app.shared.menu(feed.source, item)) }) { galleryPictures(items, item)?.let { (media, start) -> app.host.openMedia(media, start) } }
             }
@@ -131,14 +135,20 @@ private fun Empty() {
     LazyColumn(Modifier.fillMaxSize()) { item { EmptyPane(WebSourcesIcons.Inbox, pluginString(Strings.list_empty)) } }
 }
 
-/** What went wrong reading a page, for the reader, as XTA's webSourceFailureMessage words it. */
+/**
+ * What went wrong reading a page of the source named [name], for the reader,
+ * as XTA's webSourceFailureMessage words it; a limit and an unreadable answer
+ * in the plugins' shared words ([networkProblemText]).
+ */
 @Composable
-internal fun failureText(error: Throwable): String {
+internal fun failureText(error: Throwable, name: String): String {
     val (kind, status) = WebSourceReading.failure(error)
     return when (kind) {
         WebSourceFailureKind.BLOCKED -> pluginString(Strings.failure_blocked)
         WebSourceFailureKind.STATUS -> pluginString(Strings.failure_status, status?.toString().orEmpty())
         WebSourceFailureKind.TOO_LARGE -> pluginString(Strings.failure_too_large)
         WebSourceFailureKind.UNREACHABLE -> pluginString(Strings.failure_unreachable)
+        WebSourceFailureKind.RATE_LIMITED -> networkProblemText(Problem.RateLimited, name)
+        WebSourceFailureKind.UNREADABLE -> networkProblemText(Problem.Other, name)
     }
 }

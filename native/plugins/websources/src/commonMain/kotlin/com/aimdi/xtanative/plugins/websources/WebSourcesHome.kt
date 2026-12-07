@@ -34,6 +34,7 @@ import com.aimdi.xtanative.networks.websources.InstalledWebSource
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.plugins.EmptyPane
+import com.aimdi.xtanative.ui.plugins.LocalHomeReading
 import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.PluginHomeTabs
@@ -57,7 +58,9 @@ internal fun WebSourcesHome(app: WebSourcesApp, frame: PluginFrame) {
         ReadingControlsBar {
             PluginHomeTabs(emptyList()) {
                 IconTip(pluginString(Strings.add)) { IconButton(onClick = app::openAdd) { Icon(Icons.Default.Add, pluginString(Strings.add)) } }
-                ShellMenuButton { close ->
+                // On Home's Feed the plugin sheet has Settings already (a gear by the name, a row that pins it); opened on
+                // its own or in a deck column this menu is the only way to them.
+                if (LocalHomeReading.current == null) ShellMenuButton { close ->
                     DropdownMenuItem(text = { Text(pluginString(Strings.settings)) }, onClick = {
                         close()
                         app.host.openSettings()

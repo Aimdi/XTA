@@ -23,10 +23,11 @@
     <string name="keys_text_size">Větší, menší nebo normální písmo</string>
     <string name="keys_interface_size">Větší, menší nebo normální rozhraní</string>
     <string name="keys_full_screen">Celá obrazovka</string>
-    <string name="keys_video">Video na celou obrazovku: přehrát nebo pozastavit, přeskočit 10 sekund</string>
-    <string name="keys_video_more">Video na celou obrazovku: ztlumit, začít znovu, opustit</string>
-    <string name="keys_video_speed">Video na celou obrazovku: pomaleji nebo rychleji</string>
-    <string name="keys_video_jump">Video na celou obrazovku: skočit na 0 až 90 procent, nebo na konec</string>
+    <string name="keys_video">Video: přehrát nebo pozastavit, přeskočit 10 sekund</string>
+    <string name="keys_video_more">Video: ztlumit, zobrazit na celou obrazovku nebo ji opustit</string>
+    <string name="keys_video_speed">Video: pomaleji nebo rychleji</string>
+    <string name="keys_video_jump">Video: skočit na 0 až 90 procent</string>
+    <string name="keys_video_full_screen">Video na celou obrazovku: přeskočit 10 sekund, začít znovu, skočit na konec</string>
     <string name="keys_photo_zoom">Přiblížit, oddálit nebo zobrazit celou fotku</string>
     <string name="keys_photo_move">Posouvat se po přiblížené fotce</string>
     <string name="keys_quit">Ukončit XTA</string>
@@ -59,9 +60,13 @@
     <string name="keys_post_window">Otevřít příspěvek v novém okně</string>
     <string name="keys_post_media">Otevřít první obrázek nebo video příspěvku</string>
     <string name="keys_post_translate">Přeložit příspěvek, nebo zobrazit původní</string>
+    <string name="keys_feed_steps">U příspěvku otevřeného z kanálu: předchozí nebo další příspěvek kanálu</string>
     <string name="keys_quick_switch">Přejít na obrazovku, časovou osu, skupinu nebo nastavení</string>
     <string name="keys_reopen_window">Znovu otevřít naposledy zavřené okno</string>
     <string name="keys_command_palette">Otevřít paletu příkazů</string>
+    <string name="keys_viewer_pages">Předchozí, další, první nebo poslední fotka či video</string>
+    <string name="keys_viewer_menu">Otevřít nabídku zobrazené fotky či videa</string>
+    <string name="keys_note_save">Uložit poznámku, kterou píšete</string>
     <string name="palette_hint">Přejít na stránku, @účet nebo &gt; příkaz</string>
     <string name="palette_mode_all">Vše</string>
     <string name="palette_mode_commands">Příkazy</string>
@@ -74,9 +79,19 @@
     <string name="palette_action_clear_image_cache">Vymazat mezipaměť obrázků</string>
     <string name="palette_state_on">Zap.</string>
     <string name="palette_state_off">Vyp.</string>
-    <string name="palette_accounts_resting">%1$d pozastaveno</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d pozastaveno</item>
+        <item quantity="few">%1$d pozastaveno</item>
+        <item quantity="many">%1$d pozastaveno</item>
+        <item quantity="other">%1$d pozastaveno</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Vše v pořádku</string>
-    <string name="palette_accounts_retried">Znovu se zkouší %1$d účtů X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Znovu se zkouší %1$d účet X</item>
+        <item quantity="few">Znovu se zkoušejí %1$d účty X</item>
+        <item quantity="many">Znovu se zkouší %1$d účtů X</item>
+        <item quantity="other">Znovu se zkouší %1$d účtů X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Mezipaměť obrázků vymazána</string>
     <string name="palette_theme_set">Motiv: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

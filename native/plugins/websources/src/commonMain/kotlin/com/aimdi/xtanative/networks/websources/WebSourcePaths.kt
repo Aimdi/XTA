@@ -65,6 +65,16 @@ object WebSourcePaths {
     fun jsonValuesAt(root: JsonElement?, path: String): List<JsonElement> =
         jsonPathSteps(path).fold(listOf(root ?: JsonNull)) { values, step -> values.flatMap { stepInto(it, step) } }
 
+    /**
+     * Whether [path] in [root] meets a list on its way to its first `[*]`, or
+     * to its end when it has none: what tells a page with no posts from an
+     * answer without the list, such as an error object where the posts were.
+     */
+    fun reachesList(root: JsonElement, path: String): Boolean =
+        jsonPathSteps(path).takeWhile { it != JsonPathStep.Every }
+            .runningFold(listOf(root)) { values, step -> values.flatMap { stepInto(it, step) } }
+            .any { values -> values.any { it is JsonArray } }
+
     /** A value as text: strings as they are, numbers and booleans as written; anything else (a map, a list, null) none. */
     fun jsonText(value: JsonElement?): String? = when (value) {
         null, JsonNull -> null

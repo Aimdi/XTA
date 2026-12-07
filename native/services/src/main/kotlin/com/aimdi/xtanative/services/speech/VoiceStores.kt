@@ -2,6 +2,7 @@ package com.aimdi.xtanative.services.speech
 
 import java.io.File
 import java.util.concurrent.ConcurrentHashMap
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,15 +50,24 @@ class VoiceEngineStore(
     /** The folder to load the engine from; null to load the one that came with the app. */
     val loadFrom: File? get() = (current.value as? VoiceInstall.Ready)?.path?.takeIf { !bundled }
 
-    /** Reads whether the engine is already on the device, once. Local files only. */
+    /**
+     * Reads whether the engine is already on the device, once. Local files
+     * only. A look cancelled halfway (the screen that asked closed) is taken
+     * again by the next call.
+     */
     suspend fun ensureLoaded() = lock.withLock {
         if (loaded) return@withLock
         loaded = true
-        withContext(Dispatchers.IO) { clearStale() }
-        val engine = engine ?: return@withLock
-        if (bundled) return@withLock
-        if (current.value is VoiceInstall.Absent && withContext(Dispatchers.IO) { VoiceArchives.engineFilesPresent(root, engine) }) {
-            current.value = VoiceInstall.Ready(VoiceEngines.directory(root, engine), engine.installedBytes)
+        try {
+            withContext(Dispatchers.IO) { clearStale() }
+            val engine = engine ?: return@withLock
+            if (bundled) return@withLock
+            if (current.value is VoiceInstall.Absent && withContext(Dispatchers.IO) { VoiceArchives.engineFilesPresent(root, engine) }) {
+                current.value = VoiceInstall.Ready(VoiceEngines.directory(root, engine), engine.installedBytes)
+            }
+        } catch (e: CancellationException) {
+            loaded = false
+            throw e
         }
     }
 
@@ -161,15 +171,24 @@ class VoiceDownloadStore(
 
     fun installOf(id: String): VoiceInstall = current.value[id] ?: VoiceInstall.Absent
 
-    /** Reads which voices, and whether the engine, are already on the device, once. Local files only. */
+    /**
+     * Reads which voices, and whether the engine, are already on the device,
+     * once. Local files only. A look cancelled halfway (the screen that asked
+     * closed) is taken again by the next call.
+     */
     suspend fun ensureLoaded() {
         lock.withLock {
             if (!loaded) {
                 loaded = true
-                val found = withContext(Dispatchers.IO) {
-                    transfer.clearStale(VoiceArchives.thisRunStarted)
-                    VoiceArchives.clearStaleStaging(root, depth = 1)
-                    catalog.mapNotNull { voice -> installed(voice)?.let { voice.id to it } }.toMap()
+                val found = try {
+                    withContext(Dispatchers.IO) {
+                        transfer.clearStale(VoiceArchives.thisRunStarted)
+                        VoiceArchives.clearStaleStaging(root, depth = 1)
+                        catalog.mapNotNull { voice -> installed(voice)?.let { voice.id to it } }.toMap()
+                    }
+                } catch (e: CancellationException) {
+                    loaded = false
+                    throw e
                 }
                 current.update { found + it }
             }

@@ -11,7 +11,8 @@
     <string name="add_account">Afegeix un compte</string>
     <string name="settings">Configuració</string>
     <string name="saved">Desat</string>
-    <string name="pinned_post">Tuit ancorat</string>
+    <string name="pinned_post">Publicació ancorada</string>
+    <string name="pinned_post_problem">Publicació ancorada: %1$s</string>
     <string name="handle_hint">Identificador o DID, sense la @</string>
     <string name="invalid_handle">Això no és un identificador de Bluesky</string>
     <string name="cancel">Cancelar</string>
@@ -81,7 +82,7 @@
     <string name="sort_recent">Recents</string>
     <string name="sort_oldest">Més antics</string>
     <string name="sort_most_liked">Amb més m\'agrada</string>
-    <string name="profile_posts">Tuits</string>
+    <string name="profile_posts">Publicacions</string>
     <string name="profile_replies">Respostes</string>
     <string name="profile_media">Mèdia</string>
     <string name="profile_likes">M\'agrada</string>
@@ -119,9 +120,18 @@
     <string name="import_starter_intro">Enganxa l’URL d’un starter pack públic. La seva llista es copia als teus follows locals — no s’escriu res a Bluesky.</string>
     <string name="invalid_starter">Això no és un URL de starter pack de Bluesky</string>
     <string name="import_action">Importar</string>
-    <string name="imported_so_far">%1$s usuaris importats per ara</string>
-    <string name="import_finished">Finalitzat amb %1$s usuaris</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">%1$d usuari importat per ara</item>
+        <item quantity="many">%1$d d'usuaris importats per ara</item>
+        <item quantity="other">%1$d usuaris importats per ara</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Finalitzat amb %1$d usuari</item>
+        <item quantity="many">Finalitzat amb %1$d d'usuaris</item>
+        <item quantity="other">Finalitzat amb %1$d usuaris</item>
+    </plurals>
     <string name="unable_to_import">No s\'ha pogut importar</string>
+    <string name="unable_to_import_reason">No s\'ha pogut importar: %1$s</string>
     <string name="settings_intro">La lectura funciona sense configuració: l’AppView públic ja està omplert. Canvieu-lo només si en teniu un de propi. No cal cap compte de Bluesky.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Per exemple https://public.api.bsky.app</string>

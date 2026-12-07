@@ -55,6 +55,7 @@ import com.aimdi.xtanative.ui.common.BackHandling
 import com.aimdi.xtanative.ui.common.ColumnScrollbar
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.SearchField
+import com.aimdi.xtanative.ui.common.labelAtStart
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.discover_clear
 import com.aimdi.xtanative.ui.generated.resources.settings_app_info
@@ -239,7 +240,7 @@ private fun SectionList(vm: SettingsViewModel, marked: String, rows: Map<String,
                 title,
                 icon,
                 marked = id == marked,
-                trailing = if (id == SettingsSection.DATA.id) ({ SyncStatusBadge(vm, size = 16.dp) }) else null,
+                trailing = if (id == SettingsSection.DATA.id) ({ SyncStatusBadge(vm, size = 16.dp, spoken = true) }) else null,
                 modifier = Modifier.focusRequester(rows.getValue(id)).onPreviewKeyEvent { keys(id, it) },
             ) { pick(id) }
         }
@@ -264,7 +265,7 @@ private fun PaneRow(
     val colors = MaterialTheme.colorScheme
     NavRowFrame(marked, onClick, modifier.padding(vertical = 1.dp), shape = RoundedCornerShape(12.dp), minHeight = 44.dp) {
         Icon(icon, null, tint = if (marked) colors.primary else colors.onSurfaceVariant, modifier = Modifier.size(22.dp))
-        Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = NavRowLook.weight(marked), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(title, style = MaterialTheme.typography.bodyLarge, fontWeight = NavRowLook.weight(marked), maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).labelAtStart())
         if (trailing != null) trailing()
     }
 }

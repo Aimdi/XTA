@@ -36,6 +36,8 @@
     <string name="plugin_description">Sfoglia i profili Instagram pubblici in privato: i follow restano su questo dispositivo</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">I post pubblici di questo account non sono disponibili senza accedere a Instagram.</string>
+    <string name="verified_account">Account verificato</string>
+    <string name="private_profile">Profilo privato</string>
     <string name="recent_searches">Ricerche recenti</string>
     <string name="retry">Riprova</string>
     <string name="search">Cerca</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Sessione</string>
     <string name="session_cleared">Cookie di Instagram cancellati</string>
     <string name="settings">Impostazioni</string>
-    <string name="share_link">Condividi il link al tweet</string>
+    <string name="share_link">Condividi il link al post</string>
     <string name="show">Mostra</string>
     <string name="stat_followers">Follower</string>
     <string name="stat_following">Seguiti</string>
@@ -70,4 +72,5 @@
         <item quantity="many">Impossibile leggere %1$d account</item>
         <item quantity="other">Impossibile leggere %1$d account</item>
     </plurals>
+    <string name="image_view">Visualizza a schermo intero</string>
 </resources>

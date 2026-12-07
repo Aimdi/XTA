@@ -51,7 +51,7 @@
     <string name="saved_write_note">Напісаць нататку</string>
     <string name="saved_note_delete_confirm">Выдаліць гэтую нататку?</string>
     <string name="saved_likes_ungrouped">Без групы</string>
-    <string name="saved_no_media">Не атрымліваецца знайсці якія-небудзь твіты з медыя за апошнія 7 дзён!</string>
+    <string name="saved_no_media">Не атрымліваецца знайсці якія-небудзь допісы з медыя за апошнія 7 дзён!</string>
     <string name="saved_empty_search">Няма пастоў, якія адпавядаюць вашаму запыту</string>
     <string name="saved_empty_likes">Пакуль няма ўпадабаных допісаў — сэрцайкі застаюцца на гэтай прыладзе</string>
     <string name="saved_empty_saved">Пакуль няма захаваных пастоў — закладкі на гэтай прыладзе</string>
@@ -61,7 +61,7 @@
     <string name="saved_add_note">Дадаць нататку да гэтага допісу</string>
     <string name="saved_edit_note">Рэдагаваць нататку</string>
     <string name="saved_new_note">Новая нататка</string>
-    <string name="saved_too_large">Захаваны твіт занадта вялікі</string>
+    <string name="saved_too_large">Захаваны допіс занадта вялікі</string>
     <string name="saved_hide">Схаваць</string>
     <string name="saved_show">Паказаць</string>
     <plurals name="saved_folder_count">
@@ -122,9 +122,6 @@
     <string name="saved_save_here">Захаваць на гэтай прыладзе</string>
     <string name="saved_save_to_folder">Захаваць у тэчку…</string>
     <string name="saved_unsave">Выдаліць з гэтай прылады</string>
-    <string name="saved_bookmarks">Закладкі</string>
-    <string name="saved_sensitive_profile">Гэты профіль можа змяшчаць патэнцыйна чуллівыя выявы, выказванні або іншае змесціва. Вы ўсё яшчэ хочаце прагледзець яго?</string>
-    <string name="saved_download">Спампаваць</string>
     <string name="saved_no_media_file">Немагчыма загрузіць. Гэта медыя можа быць даступна толькі ў выглядзе патоку, які XTA пакуль не можа загрузіць.</string>
     <string name="saved_open_in_browser">Адкрыць у браўзеры</string>
     <string name="saved_ok">Добра</string>
@@ -173,7 +170,7 @@
     <string name="downloads_saving">Захаванне файла…</string>
     <string name="downloads_completed">Захавана</string>
     <string name="downloads_failed">Не ўдалося спампаваць</string>
-    <string name="saved_media_status">Немагчыма захаваць мэдыяфайл. Twitter вярнуў статус %1$d</string>
+    <string name="saved_media_status">Немагчыма захаваць мэдыяфайл. X вярнуў статус %1$d</string>
     <string name="downloads_cancelled">Скасавана</string>
     <string name="downloads_interrupted">Перапынена · Паўтарыце спробу, каб працягнуць</string>
     <string name="downloads_interrupted_desktop">Перапынена · Пстрыкніце «Паўтарыць», каб працягнуць</string>

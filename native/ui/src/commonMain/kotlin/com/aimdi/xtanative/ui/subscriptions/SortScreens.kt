@@ -40,7 +40,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -58,6 +57,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -68,7 +69,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.DeviceProblemView
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.MirroredIcons
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -149,6 +153,10 @@ fun SortUngroupedScreen(onBack: () -> Unit, onSortOneByOne: (List<String>) -> Un
     ) { padding ->
         if (state.loading) {
             Box(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+            return@Scaffold
+        }
+        if (state.planFailed) {
+            DeviceProblemView({ vm.plan() }, Modifier.padding(padding))
             return@Scaffold
         }
         Column(Modifier.fillMaxSize().padding(padding)) {
@@ -232,7 +240,7 @@ private fun PlanBody(state: SortUi, modifier: Modifier, onSortOneByOne: () -> Un
 
 @Composable
 private fun Section(title: org.jetbrains.compose.resources.StringResource) {
-    Text(stringResource(title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 16.dp))
+    Text(stringResource(title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() }.padding(top = 16.dp))
 }
 
 /**
@@ -281,7 +289,7 @@ fun UngroupedSorterScreen(accountIds: List<String>, openProfile: (String) -> Uni
                 HorizontalDivider()
                 Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp)) {
                     TextButton(onClick = vm::undo, enabled = sorter.choices.isNotEmpty()) {
-                        Icon(GroupIcons.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
+                        Icon(MirroredIcons.Undo, contentDescription = null, modifier = Modifier.size(18.dp))
                         Text(stringResource(Res.string.groups_undo), modifier = Modifier.padding(start = 8.dp))
                     }
                     Spacer(Modifier.weight(1f))
@@ -351,7 +359,7 @@ private fun AccountCard(row: SubscriptionRow, onOpen: () -> Unit) {
         TipText(row.name, style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 12.dp))
         TipText(subscriptionSubtitle(row), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
         TextButton(onClick = onOpen, modifier = Modifier.padding(top = 4.dp)) {
-            Icon(GroupIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
+            Icon(MirroredIcons.OpenInNew, contentDescription = null, modifier = Modifier.size(18.dp))
             Text(stringResource(Res.string.groups_open_profile), modifier = Modifier.padding(start = 8.dp))
         }
     }

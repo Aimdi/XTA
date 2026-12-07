@@ -14,6 +14,7 @@ import com.aimdi.xtanative.ui.plugins.ShellFilter
 import com.aimdi.xtanative.ui.plugins.ShellStatus
 import com.aimdi.xtanative.ui.plugins.ShellSubtitle
 import com.aimdi.xtanative.ui.plugins.ShellUnread
+import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
 
 /**
@@ -46,7 +47,7 @@ internal fun SubstackShellStatus(app: SubstackApp, state: HomeState, followed: L
     ShellUnread(unread)
     when {
         feed.failed -> ShellSubtitle(failureLabel(feed.failedCount, feed.refreshError), ShellStatus.PROBLEM)
-        unread > 0 -> ShellSubtitle(pluginString(Strings.unread_count, unread), ShellStatus.UNREAD)
+        unread > 0 -> ShellSubtitle(pluginPlural(Strings.unread_count, unread, unread), ShellStatus.UNREAD)
         else -> ShellSubtitle(null)
     }
 }

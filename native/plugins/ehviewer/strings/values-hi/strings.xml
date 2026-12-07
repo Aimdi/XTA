@@ -26,7 +26,7 @@
     <string name="empty_comments">कोई टिप्पणी नहीं</string>
     <string name="error_network">E-Hentai तक नहीं पहुँच सके</string>
     <string name="error_unauthorized">पहुँच अस्वीकार — कुकीज़ और ExHentai स्विच जाँचें</string>
-    <string name="error_not_configured">EH is not ready — check settings</string>
+    <string name="error_not_configured">EH तैयार नहीं है — सेटिंग जाँचें</string>
     <string name="error_rate_limited">साइट अनुरोध सीमित कर रही है — बाद में फिर कोशिश करें</string>
     <string name="error_not_found">वह गैलरी नहीं मिली</string>
     <string name="error_response">साइट ने कुछ अनपेक्षित लौटाया</string>
@@ -45,7 +45,7 @@
     <string name="uploader">अपलोडर %1$s</string>
     <string name="gallery_never_favorited">कभी पसंदीदा में नहीं जोड़ा गया</string>
     <plurals name="gallery_favorited">
-        <item quantity="one">एक बार पसंदीदा में जोड़ा गया</item>
+        <item quantity="one">%1$d बार पसंदीदा में जोड़ा गया</item>
         <item quantity="other">%1$d बार पसंदीदा में जोड़ा गया</item>
     </plurals>
     <string name="gallery_file_size">फ़ाइल आकार: %1$s</string>
@@ -121,7 +121,10 @@
     <string name="keep_screen_on">पढ़ते समय स्क्रीन चालू रखें</string>
     <string name="keep_screen_on_description">रीडर में स्क्रीन बंद नहीं होती</string>
     <string name="test_connection">कनेक्शन जाँचें</string>
-    <string name="test_ok">साइट ने जवाब दिया (%1$d गैलरी)</string>
+    <plurals name="test_ok">
+        <item quantity="one">साइट ने जवाब दिया (%1$d गैलरी)</item>
+        <item quantity="other">साइट ने जवाब दिया (%1$d गैलरी)</item>
+    </plurals>
     <string name="test_failed">EH जाँच विफल: %1$s</string>
     <string name="settings_title">EH सेटिंग्स</string>
     <string name="show_tab">EH टैब दिखाएँ</string>

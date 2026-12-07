@@ -23,10 +23,11 @@
     <string name="keys_text_size">Większy, mniejszy lub zwykły tekst</string>
     <string name="keys_interface_size">Większy, mniejszy lub zwykły interfejs</string>
     <string name="keys_full_screen">Pełny ekran</string>
-    <string name="keys_video">Wideo na pełnym ekranie: odtwórz lub wstrzymaj, przeskocz 10 sekund</string>
-    <string name="keys_video_more">Wideo na pełnym ekranie: wycisz, od początku, wyjdź</string>
-    <string name="keys_video_speed">Wideo na pełnym ekranie: wolniej lub szybciej</string>
-    <string name="keys_video_jump">Wideo na pełnym ekranie: skok do 0–90 procent lub na koniec</string>
+    <string name="keys_video">Wideo: odtwórz lub wstrzymaj, przeskocz 10 sekund</string>
+    <string name="keys_video_more">Wideo: wycisz, włącz pełny ekran lub z niego wyjdź</string>
+    <string name="keys_video_speed">Wideo: wolniej lub szybciej</string>
+    <string name="keys_video_jump">Wideo: skok do 0–90 procent</string>
+    <string name="keys_video_full_screen">Wideo na pełnym ekranie: przeskocz 10 sekund, od początku, na koniec</string>
     <string name="keys_photo_zoom">Powiększ, pomniejsz lub pokaż całe zdjęcie</string>
     <string name="keys_photo_move">Przesuwaj powiększone zdjęcie</string>
     <string name="keys_quit">Zamknij XTA</string>
@@ -59,9 +60,13 @@
     <string name="keys_post_window">Otwórz ten wpis w nowym oknie</string>
     <string name="keys_post_media">Otwórz pierwsze zdjęcie lub wideo tego wpisu</string>
     <string name="keys_post_translate">Przetłumacz ten wpis lub pokaż oryginał</string>
+    <string name="keys_feed_steps">We wpisie otwartym z kanału: poprzedni lub następny wpis kanału</string>
     <string name="keys_quick_switch">Przejdź do ekranu, osi czasu, grupy lub ustawienia</string>
     <string name="keys_reopen_window">Otwórz ponownie ostatnio zamknięte okno</string>
     <string name="keys_command_palette">Otwórz paletę poleceń</string>
+    <string name="keys_viewer_pages">Poprzednie, następne, pierwsze lub ostatnie zdjęcie albo wideo</string>
+    <string name="keys_viewer_menu">Otwórz menu pokazanego zdjęcia lub wideo</string>
+    <string name="keys_note_save">Zapisz notatkę, którą piszesz</string>
     <string name="palette_hint">Przejdź do strony, @konta lub &gt; polecenia</string>
     <string name="palette_mode_all">Wszystko</string>
     <string name="palette_mode_commands">Polecenia</string>
@@ -74,9 +79,19 @@
     <string name="palette_action_clear_image_cache">Wyczyść pamięć podręczną obrazów</string>
     <string name="palette_state_on">Wł.</string>
     <string name="palette_state_off">Wył.</string>
-    <string name="palette_accounts_resting">%1$d wstrzymanych</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d wstrzymane</item>
+        <item quantity="few">%1$d wstrzymane</item>
+        <item quantity="many">%1$d wstrzymanych</item>
+        <item quantity="other">%1$d wstrzymanego</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Wszystkie sprawne</string>
-    <string name="palette_accounts_retried">Ponawianie %1$d kont X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Ponawianie %1$d konta X</item>
+        <item quantity="few">Ponawianie %1$d kont X</item>
+        <item quantity="many">Ponawianie %1$d kont X</item>
+        <item quantity="other">Ponawianie %1$d konta X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Wyczyszczono pamięć podręczną obrazów</string>
     <string name="palette_theme_set">Motyw: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

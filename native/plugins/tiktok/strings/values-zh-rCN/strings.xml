@@ -29,6 +29,8 @@
     <string name="stat_videos">视频</string>
     <string name="stat_likes">赞</string>
     <string name="profile_private">未登录 TikTok，无法查看此账号的公开视频。</string>
+    <string name="verified_account">已认证账号</string>
+    <string name="private_profile">私密个人资料</string>
     <string name="empty_posts">此主页没有公开视频</string>
     <string name="open_on_site">在 TikTok 打开</string>
     <string name="error_network">无法连接 TikTok</string>
@@ -56,4 +58,5 @@
     <string name="show_tab_description">启用插件后，将 TikTok 加入底部导航</string>
     <string name="more_options">更多选项</string>
     <string name="following_failed">未能加载的账号：%1$d</string>
+    <string name="play_video">播放视频</string>
 </resources>

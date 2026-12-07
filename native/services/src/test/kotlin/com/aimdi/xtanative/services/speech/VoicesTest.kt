@@ -10,7 +10,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
@@ -383,6 +385,20 @@ class VoicesTest {
         later.delete()
         assertEquals(VoiceInstall.Absent, later.state.value)
         assertFalse(VoiceArchives.engineFilesPresent(engineRoot, fakeEngine()))
+    }
+
+    @Test
+    fun aFirstLookCancelledHalfwayIsTakenAgainByTheNext() = runBlocking {
+        assertTrue(androidEngine(FakeTransfer(mapOf(own to engineArchive()), staging)).download())
+        downloads(FakeTransfer(mapOf(voice.url to soundArchive), staging)).download(voice)
+        val engine = androidEngine(FakeTransfer(emptyMap(), staging))
+        val store = downloads(FakeTransfer(emptyMap(), staging), engine)
+        // The screen that asked closed while each store looked at the device for the first time.
+        launch(start = CoroutineStart.UNDISPATCHED) { store.ensureLoaded() }.cancelAndJoin()
+        launch(start = CoroutineStart.UNDISPATCHED) { engine.ensureLoaded() }.cancelAndJoin()
+        store.ensureLoaded()
+        assertIs<VoiceInstall.Ready>(store.installOf("xx-test"), "the voice on the device is found")
+        assertTrue(engine.usable, "the engine on the device is found")
     }
 
     @Test

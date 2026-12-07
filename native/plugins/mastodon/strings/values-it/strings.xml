@@ -60,7 +60,7 @@
     <string name="likes">Mi piace</string>
     <string name="share_link">Condividi link</string>
     <string name="open_in_browser">Apri nel browser</string>
-    <string name="alt_text">Image description</string>
+    <string name="alt_text">Descrizione dell’immagine</string>
     <string name="alt_badge">ALT</string>
     <string name="poll_unavailable">I risultati non sono disponibili</string>
     <string name="poll_open">Sondaggio aperto</string>

@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Legg til tidslinje</string>
     <string name="home_unread">Ulest</string>
     <string name="home_refresh">Oppdater</string>
-    <string name="home_open_group">Åpne gruppen</string>
     <string name="home_more_options">Flere alternativer</string>
         <string name="home_pin_to_bar_hint">Festede elementer vises ved siden av seksjonene når linjen har plass. Alt blir også værende i denne menyen.</string>
     <string name="home_keep_controls_visible">Hold kontrollene synlige</string>
@@ -49,7 +48,7 @@
 
     <string name="home_feed_accounts">Kontoer for startfeeden</string>
     <string name="home_filter_accounts">Kontoer</string>
-    <string name="home_filter_accounts_explained">Slå av reservekontoer du bare beholder for høyere grenser. For deg slår sammen tidslinjene fra kontoer som er på; Følger bruker fortsatt lokale abonnementer, men hopper over avslåtte kontoer ved henting. Kommentarer og profiler kan fortsatt bruke hvilken som helst konto om nødvendig.</string>
+    <string name="home_filter_accounts_explained">Slå av kontoer du ikke vil se i For deg eller Følger. Avslåtte kontoer forblir skjult i strømmene dine, men bidrar fortsatt fullt med alle forespørslene sine og kvoten sin for hastighetsgrenser.</string>
     <string name="home_filter_groups_explained">Slå av en gruppe for å skjule medlemmene i Følger. Gruppefanen blir. Innleggene deres fjernes også fra For deg.</string>
     <string name="home_filter_only_hint">Trykk lenge på ett for å bare ha det på.</string>
     <string name="home_filter_only_hint_desktop">Høyreklikk på ett for å bare ha det på.</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Bruk</string>
 
     <string name="home_for_you_empty">Kan ikke laste inn innleggene i feeden</string>
-    <string name="home_for_you_no_account">Importer XTA-sikkerhetskopien med kontoene for å laste inn For deg.</string>
-    <string name="home_import">Importer en XTA-sikkerhetskopi</string>
 
     <string name="home_home">Hjem</string>
     <string name="home_networks">Nettverk</string>
@@ -71,8 +68,9 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Samle mikrobloggtjenester</string>
     <string name="home_alt_microblogging_group_detail">Vis Mastodon, Bluesky og Threads i én seksjon på Hjem. Slå av for å vise dem hver for seg. Data og innstillinger beholdes.</string>
-    <string name="home_posts">Tvitringer</string>
+    <string name="home_posts">Innlegg</string>
     <string name="home_media">Media</string>
+    <string name="home_wall_at_start">Åpne Media når XTA starter</string>
     <string name="home_missing_page">Manglende side</string>
     <string name="home_two_pages_required">Du trenger minst 2 startsider</string>
     <string name="home_choose_pages">Velg sider</string>
@@ -83,13 +81,14 @@
     <string name="home_switcher_recent">Nylig brukt</string>
     <string name="home_manage_plugins">Administrer programtillegg</string>
     <string name="home_xta_settings">XTA-innstillinger</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sorter og filtrer</string>
     <string name="home_sort_filter_on">Sorter og filtrer, endret</string>
     <string name="home_sort_reset">Tilbakestill</string>
-    <string name="home_plugin_settings">%1$s-innstillinger</string>
     <string name="home_switch_account">Bytt konto</string>
-    <string name="home_unread_count">%1$d uleste</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">%1$d ulest</item>
+        <item quantity="other">%1$d uleste</item>
+    </plurals>
     <string name="home_mark_all_read">Merk alt som lest</string>
     <string name="home_deck_width_same">Som de andre kolonnene</string>
     <string name="home_deck_show_unread">Vis antall uleste</string>
@@ -108,6 +107,9 @@
     <string name="home_deck_scroll_top_all">Rull alle til toppen</string>
     <string name="home_deck_auto_refresh">Automatisk oppdatering</string>
     <string name="home_deck_auto_refresh_off">Av</string>
-    <string name="home_deck_auto_refresh_minutes">Hvert %1$d. min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Hvert minutt</item>
+        <item quantity="other">Hvert %1$d. min</item>
+    </plurals>
     <string name="home_deck_clear_all">Fjern alle kolonner</string>
 </resources>

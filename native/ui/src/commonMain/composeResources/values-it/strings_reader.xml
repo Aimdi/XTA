@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Mi piace: %1$s</string>
     <string name="reader_link_replies">Risposte: %1$s</string>
     <string name="reader_link_reposts">Repost: %1$s</string>
-    <string name="reader_link_share_post">Condividi il link al tweet</string>
+    <string name="reader_link_share_post">Condividi il link al post</string>
     <string name="reader_link_unable">Impossibile aprire il link</string>
     <string name="reader_link_opened_outside">Questa pagina è stata aperta nel browser.</string>
     <string name="reader_links_open_in">Apri i link in</string>
@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Scarica Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Usa Sherpa</string>
     <string name="reader_speech_title">Leggi ad alta voce</string>
-    <string name="reader_speech_description">Voce, motore e velocità per ascoltare gli articoli, incluso Sherpa TTS sul dispositivo</string>
     <string name="reader_speech_engine">Motore vocale</string>
     <string name="reader_speech_default">Predefinito di sistema</string>
     <string name="reader_speech_sherpa">Sherpa (sul dispositivo)</string>
@@ -89,6 +88,7 @@
     <string name="reader_voice_engine_delete_description">Le voci scaricate non potranno leggere ad alta voce finché non lo scaricherai di nuovo.</string>
     <string name="reader_voice_engine_note">Il motore vocale viene scaricato con la tua prima voce, dalle release di XTA su GitHub.</string>
     <string name="reader_media">Contenuti</string>
+    <string name="reader_media_numbered">Contenuti %1$d/%2$d</string>
     <string name="reader_media_unknown">Sconosciuto</string>
     <string name="reader_media_previous">Pagina precedente</string>
     <string name="reader_media_next">Pagina successiva</string>

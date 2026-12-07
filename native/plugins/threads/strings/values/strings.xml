@@ -23,6 +23,7 @@
     <string name="cancel">Cancel</string>
     <string name="clear">Clear search</string>
     <string name="delete">Delete</string>
+    <string name="delete_search">Delete %1$s</string>
     <string name="direct_bearer">Bearer token (optional)</string>
     <string name="direct_bearer_hint">IGT:2:… from the Instagram/Threads app session</string>
     <string name="direct_clear">Clear session</string>
@@ -47,6 +48,7 @@
     <string name="follow">Follow</string>
     <string name="followers">Followers</string>
     <string name="following">Following</string>
+    <string name="following_count">Following (%1$d)</string>
     <string name="from_feed">People in this feed</string>
     <string name="guest_card">Public reading — no login</string>
     <string name="guest_card_body">Follow @handles to read their public posts. Meta never sees an account of yours.</string>
@@ -63,7 +65,6 @@
     <string name="link_copied">Link copied</string>
     <string name="links">Links</string>
     <string name="media">Media</string>
-    <string name="more_info">More info</string>
     <string name="more_options">More options</string>
     <plurals name="more_replies">
         <item quantity="one">Show 1 more reply</item>
@@ -82,12 +83,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Posts</string>
     <string name="profile_private">This profile is private, so only what it says about itself is public.</string>
+    <string name="verified_account">Verified account</string>
+    <string name="private_profile">Private profile</string>
     <string name="profile_replies">Replies</string>
     <string name="recent">Recent</string>
     <string name="recent_searches">Recent searches</string>
     <string name="replies">Replies</string>
     <string name="replies_empty">No replies on the public page</string>
-    <string name="replying_to">Replying to</string>
     <string name="reposted">%1$s reposted</string>
     <string name="reset_filters">Reset filters</string>
     <string name="saved">Saved</string>
@@ -137,11 +139,13 @@
     <string name="author">Author</string>
     <string name="search_people">People</string>
     <string name="search_topics">Topics</string>
+    <string name="search_topics_count">Topics (%1$d)</string>
     <string name="people_in_results">People in these results</string>
     <string name="topics_in_results">Topics in these results</string>
     <string name="topic_posts">Posts filed under this topic</string>
     <string name="profile_note_add">Add private note</string>
     <string name="profile_note_title">Private note</string>
+    <string name="profile_note_value">Private note: %1$s</string>
     <string name="profile_note_hint">Only on this device — never synced</string>
     <string name="profile_note_save">Save note</string>
     <string name="profile_guest_end">Threads shows a guest only an account’s newest posts</string>
@@ -222,6 +226,7 @@
     <string name="edited">Edited</string>
     <string name="continue_thread">Continue this thread</string>
     <string name="music">Music</string>
+    <string name="music_value">Music: %1$s</string>
     <string name="replies_limited_followed">Only accounts the author follows can reply</string>
     <string name="replies_limited_followers">Only the author\'s followers can reply</string>
     <string name="replies_limited_mentioned">Only accounts mentioned in the post can reply</string>
@@ -235,6 +240,7 @@
     <string name="translating">Translating…</string>
     <string name="translation_failed">Threads could not translate this post</string>
     <string name="attached_text">Attached text</string>
+    <string name="attached_text_value">Attached text: %1$s</string>
     <string name="views">Views</string>
     <string name="ghost_post">Ghost post</string>
     <plurals name="ghost_post_hours">
@@ -304,7 +310,10 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">This song can’t be played right now</string>
     <string name="import_follows">Import follows from Threads</string>
-    <string name="imported_follows">Imported %1$d accounts</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Imported %1$d account</item>
+        <item quantity="other">Imported %1$d accounts</item>
+    </plurals>
     <string name="imported_follows_none">No new accounts to import</string>
     <string name="max_posts_per_account">Max posts per account</string>
     <string name="max_posts_per_account_description">Keep any single account from crowding the Home timeline.</string>
@@ -332,9 +341,13 @@
     <string name="retry_all">Retry all</string>
     <string name="search_replies_hint">Search replies</string>
     <string name="copy_handles">Copy handles</string>
-    <string name="handles_copied">Copied %1$d handles</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Copied %1$d handle</item>
+        <item quantity="other">Copied %1$d handles</item>
+    </plurals>
     <string name="clear_cache">Clear cached data</string>
     <string name="clear_cache_description">Clears cached Threads feeds so the next refresh loads fresh posts. Follows, likes, topics, notes and your session stay untouched.</string>
     <string name="cache_cleared">Threads cache cleared</string>
     <string name="not_followed_only">Not followed</string>
+    <string name="replying_to_handle">Replying to %1$s</string>
 </resources>

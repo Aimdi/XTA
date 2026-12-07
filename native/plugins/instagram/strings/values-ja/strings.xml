@@ -36,6 +36,8 @@
     <string name="plugin_description">公開のInstagramプロフィールを非公開で閲覧 — フォローはこの端末に残ります</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">このアカウントの公開投稿は、Instagramにログインしないと表示できません。</string>
+    <string name="verified_account">認証済みアカウント</string>
+    <string name="private_profile">非公開プロフィール</string>
     <string name="recent_searches">最近の検索</string>
     <string name="retry">再試行</string>
     <string name="search">検索</string>
@@ -45,7 +47,7 @@
     <string name="section_session">セッション</string>
     <string name="session_cleared">InstagramのCookieを消去しました</string>
     <string name="settings">設定</string>
-    <string name="share_link">ツイートリンクを共有</string>
+    <string name="share_link">投稿のリンクを共有</string>
     <string name="show">表示</string>
     <string name="stat_followers">フォロワー</string>
     <string name="stat_following">フォロー中</string>
@@ -68,4 +70,5 @@
     <plurals name="accounts_failed">
         <item quantity="other">%1$d 件のアカウントを読めませんでした</item>
     </plurals>
+    <string name="image_view">全画面で表示</string>
 </resources>

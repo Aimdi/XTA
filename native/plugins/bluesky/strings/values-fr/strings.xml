@@ -11,7 +11,8 @@
     <string name="add_account">Ajouter un compte</string>
     <string name="settings">Paramètres</string>
     <string name="saved">Enregistré</string>
-    <string name="pinned_post">Tweet épinglé</string>
+    <string name="pinned_post">Publication épinglée</string>
+    <string name="pinned_post_problem">Publication épinglée : %1$s</string>
     <string name="handle_hint">Identifiant ou DID, sans le @</string>
     <string name="invalid_handle">Ce n’est pas un identifiant Bluesky</string>
     <string name="cancel">Annuler</string>
@@ -81,7 +82,7 @@
     <string name="sort_recent">Récents</string>
     <string name="sort_oldest">Les plus anciens</string>
     <string name="sort_most_liked">Les plus aimés</string>
-    <string name="profile_posts">Tweets</string>
+    <string name="profile_posts">Publications</string>
     <string name="profile_replies">Réponses</string>
     <string name="profile_media">Médias</string>
     <string name="profile_likes">J\'aime</string>
@@ -119,9 +120,18 @@
     <string name="import_starter_intro">Collez l’URL d’un starter pack public. Sa liste devient vos abonnements locaux — rien n’est écrit sur Bluesky.</string>
     <string name="invalid_starter">Ce n’est pas une URL de starter pack Bluesky</string>
     <string name="import_action">Importer</string>
-    <string name="imported_so_far">%1$s utilisateurs importés jusqu\'à présent</string>
-    <string name="import_finished">Terminé avec %1$s utilisateurs</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">%1$d utilisateur importé jusqu'à présent</item>
+        <item quantity="many">%1$d d'utilisateurs importés jusqu'à présent</item>
+        <item quantity="other">%1$d utilisateurs importés jusqu'à présent</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Terminé avec %1$d utilisateur</item>
+        <item quantity="many">Terminé avec %1$d d'utilisateurs</item>
+        <item quantity="other">Terminé avec %1$d utilisateurs</item>
+    </plurals>
     <string name="unable_to_import">Impossible d\'importer</string>
+    <string name="unable_to_import_reason">Impossible d\'importer : %1$s</string>
     <string name="settings_intro">La lecture fonctionne sans configuration — l’AppView public est déjà renseigné. Ne le changez que si vous en hébergez un. Aucun compte Bluesky n’est requis.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Par exemple https://public.api.bsky.app</string>

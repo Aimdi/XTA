@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.store.backup
 
 import com.aimdi.xtanative.store.StoreDir
+import java.io.IOException
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -52,7 +53,12 @@ data class WebDavSyncState(
     }
 }
 
-/** Persistent device-local store for [WebDavSyncState], kept beside WebDAV baselines. */
+/**
+ * Persistent device-local store for [WebDavSyncState], kept beside WebDAV
+ * baselines. A file that cannot be understood reads as no sync yet; one that
+ * cannot be opened leaves the state in memory and is not written over, and
+ * the next call reads it again.
+ */
 class WebDavSyncStateStore(dir: StoreDir) {
     private val file = dir.file("sync/webdav-state.json")
     private val mutex = Mutex()
@@ -68,14 +74,19 @@ class WebDavSyncStateStore(dir: StoreDir) {
         val after = transform(before)
         if (after != before) {
             current.value = after
-            runCatching { file.write(encode(after)) }
+            if (loaded) runCatching { file.write(encode(after)) }
         }
         after
     }
 
     private suspend fun ensureLoaded(): WebDavSyncState {
         if (loaded) return current.value
-        val decoded = file.read()?.let(::decode) ?: WebDavSyncState()
+        val text = try {
+            file.read()
+        } catch (_: IOException) {
+            return current.value
+        }
+        val decoded = text?.let(::decode) ?: WebDavSyncState()
         current.value = decoded
         loaded = true
         return decoded

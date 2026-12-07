@@ -36,6 +36,8 @@
     <string name="plugin_description">Prohlížejte veřejné profily Instagramu soukromě — sledování zůstává v tomto zařízení</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Veřejné příspěvky tohoto účtu nejsou bez přihlášení k Instagramu dostupné.</string>
+    <string name="verified_account">Ověřený účet</string>
+    <string name="private_profile">Soukromý profil</string>
     <string name="recent_searches">Nedávná hledání</string>
     <string name="retry">Zkusit znovu</string>
     <string name="search">Hledat</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Relace</string>
     <string name="session_cleared">Cookies Instagramu byly vymazány</string>
     <string name="settings">Nastavení</string>
-    <string name="share_link">Sdílet odkaz na tweet</string>
+    <string name="share_link">Sdílet odkaz na příspěvek</string>
     <string name="show">Zobrazit</string>
     <string name="stat_followers">Sledující</string>
     <string name="stat_following">Sledovaní</string>
@@ -71,4 +73,5 @@
         <item quantity="many">%1$d účtu se nepodařilo načíst</item>
         <item quantity="other">%1$d účtů se nepodařilo načíst</item>
     </plurals>
+    <string name="image_view">Zobrazit na celou obrazovku</string>
 </resources>

@@ -49,7 +49,7 @@
     <string name="error_forbidden">Сайт адмовіў у доступе — магчыма, патрэбны ўваход або праверка ў браўзеры</string>
     <string name="error_needs_key">Гэты сайт патрабуе лагін і ключ API — дадайце іх у наладах</string>
     <string name="error_network">Не ўдалося звязацца з сайтам буру</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Спачатку выберыце сайт Booru у наладах</string>
     <string name="error_not_found">Гэтая старонка не знойдзена на сайце</string>
     <string name="error_rate_limited">Сайт абмяжоўвае колькасць запытаў — паспрабуйце пазней</string>
     <string name="error_response">Сайт вярнуў нечаканы адказ</string>
@@ -169,6 +169,7 @@
         <item quantity="many">%1$d допісаў</item>
         <item quantity="other">%1$d допісу</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">паказаць дзеянні з тэгам</string>
     <string name="tag_meta">Метаданыя</string>
     <string name="tag_sort">Сартаваць тэгі</string>
@@ -180,7 +181,12 @@
     <string name="tags">Тэгі</string>
     <string name="test_connection">Праверыць злучэнне</string>
     <string name="test_failed">Праверка буру не ўдалася: %1$s</string>
-    <string name="test_ok">Сайт адказаў (узор: %1$d)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Сайт адказаў (узор: %1$d)</item>
+        <item quantity="few">Сайт адказаў (узор: %1$d)</item>
+        <item quantity="many">Сайт адказаў (узор: %1$d)</item>
+        <item quantity="other">Сайт адказаў (узор: %1$d)</item>
+    </plurals>
     <string name="tile_details">Звесткі пад мініяцюрамі</string>
     <string name="tile_details_description">Сайт, першыя тэгі і ацэнка пад кожным допісам у сетцы</string>
     <string name="tile_label">Допіс: %1$s</string>
@@ -193,7 +199,18 @@
     <string name="updated_on">Абноўлена %1$s</string>
     <string name="uploaded_by">Загружана карыстальнікам %1$s</string>
     <string name="video">Відэа</string>
-    <string name="votes">%1$d за, %2$d супраць</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d за, %2$s</item>
+        <item quantity="few">%1$d за, %2$s</item>
+        <item quantity="many">%1$d за, %2$s</item>
+        <item quantity="other">%1$d за, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d супраць</item>
+        <item quantity="few">%1$d супраць</item>
+        <item quantity="many">%1$d супраць</item>
+        <item quantity="other">%1$d супраць</item>
+    </plurals>
     <string name="wiki">Вікі</string>
     <string name="wiki_empty">У гэтага тэга няма старонкі ў вікі</string>
     <string name="settings_title">Налады Booru</string>
@@ -202,4 +219,6 @@
     <string name="in_home_feed">Паказваць у галоўнай стужцы</string>
     <string name="in_home_feed_description">Дадае запісы з тэгаў, на якія вы падпісаны, у «Падпіскі» і «Для вас»</string>
     <string name="save_to_folder">Захаваць у тэчку…</string>
+    <string name="move_up">Перамясціць вышэй</string>
+    <string name="move_down">Перамясціць ніжэй</string>
 </resources>

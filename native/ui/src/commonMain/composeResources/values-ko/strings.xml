@@ -14,7 +14,6 @@
 
     <string name="pinned">고정됨</string>
     <string name="reposted_by">%1$s님이 재게시함</string>
-    <string name="replying_to">답글 대상:</string>
     <string name="stat_reposts">재게시</string>
     <string name="stat_quotes">인용</string>
     <string name="stat_likes">좋아요</string>
@@ -55,4 +54,10 @@
     <string name="problem_x_suspended">계정 정지됨</string>
     <string name="problem_x_forbidden">X는 이에 대한 접근이 금지되어 있다고 합니다</string>
     <string name="problem_x_guest">X가 액세스 토큰을 무효화했습니다. XTA를 다시 열어 보세요!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
+    <string name="pattern_sentences">%1$s %2$s</string>
 </resources>

@@ -105,6 +105,19 @@ class CardBacks {
         job.invokeOnCompletion { cause -> if (cause != null) abandoned() }
     }
 
+    /**
+     * Runs [navigate], which opens a post in place of the screen [from] (the
+     * next post of a feed): the new screen [claim]s [from]'s picture, so the
+     * card that replaces it still has the page it was opened over behind it.
+     * Nothing while another card is opening; a [navigate] that opens nothing
+     * leaves no picture waiting.
+     */
+    fun handOver(from: String, navigate: () -> Boolean) {
+        if (opening) return
+        pending = kept[from]
+        if (!navigate()) pending = null
+    }
+
     /** The picture under the screen of [entry], forgotten once that screen is gone for good. */
     @Composable
     fun claim(entry: NavBackStackEntry): ImageBitmap? = remember(entry.id) {

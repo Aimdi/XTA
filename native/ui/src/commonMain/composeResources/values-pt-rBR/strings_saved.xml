@@ -33,12 +33,12 @@
     <string name="saved_are_you_sure">Tem certeza?</string>
     <string name="saved_delete_selected_title">Remover as publicações selecionadas?</string>
     <plurals name="saved_delete_selected">
-        <item quantity="one">Isso remove 1 publicação salva deste dispositivo.</item>
+        <item quantity="one">Isso remove %1$d publicação salva deste dispositivo.</item>
         <item quantity="other">Isso remove %1$d publicações salvas deste dispositivo.</item>
     </plurals>
     <string name="saved_none_selected">Nenhuma publicação selecionada</string>
     <plurals name="saved_selected">
-        <item quantity="one">1 publicação selecionada</item>
+        <item quantity="one">%1$d publicação selecionada</item>
         <item quantity="other">%1$d publicações selecionadas</item>
     </plurals>
     <string name="saved_clear_selection">Limpar seleção</string>
@@ -47,9 +47,9 @@
     <string name="saved_write_note">Escrever uma nota</string>
     <string name="saved_note_delete_confirm">Excluir esta nota?</string>
     <string name="saved_likes_ungrouped">Sem grupo</string>
-    <string name="saved_no_media">Não foi possível encontrar nenhum tweet com mídia dos últimos 7 dias!</string>
+    <string name="saved_no_media">Não foi possível encontrar nenhuma publicação com mídia dos últimos 7 dias!</string>
     <string name="saved_empty_search">Nenhuma publicação corresponde à sua pesquisa</string>
-    <string name="saved_empty_likes">Ainda não há posts curtidos — os corações ficam neste dispositivo</string>
+    <string name="saved_empty_likes">Ainda não há publicações curtidas — os corações ficam neste dispositivo</string>
     <string name="saved_empty_saved">Nenhum salvo ainda — os favoritos ficam neste dispositivo</string>
     <string name="saved_empty_folder">Esta pasta está vazia</string>
     <string name="saved_empty_notes">Ainda não há notas. Elas não saem deste dispositivo a menos que você faça backup ou sincronize.</string>
@@ -57,11 +57,11 @@
     <string name="saved_add_note">Adicionar uma nota a esta publicação</string>
     <string name="saved_edit_note">Editar nota</string>
     <string name="saved_new_note">Nova nota</string>
-    <string name="saved_too_large">Este tweet salvo não pôde ser exibido porque é muito grande para carregar. Por favor, denuncie aos desenvolvedores.</string>
+    <string name="saved_too_large">Esta publicação salva não pôde ser exibida porque é muito grande para carregar. Por favor, informe aos desenvolvedores.</string>
     <string name="saved_hide">Ocultar</string>
     <string name="saved_show">Mostrar</string>
     <plurals name="saved_folder_count">
-        <item quantity="one">1 publicação</item>
+        <item quantity="one">%1$d publicação</item>
         <item quantity="other">%1$d publicações</item>
     </plurals>
     <string name="saved_delete_folder">Excluir pasta?</string>
@@ -116,9 +116,6 @@
     <string name="saved_save_here">Salvar neste dispositivo</string>
     <string name="saved_save_to_folder">Salvar em uma pasta…</string>
     <string name="saved_unsave">Remover deste dispositivo</string>
-    <string name="saved_bookmarks">Favoritos</string>
-    <string name="saved_sensitive_profile">Este perfil pode conter imagens, idiomas, ou outros conteúdos potencialmente sensíveis. Você ainda quer vê-lo?</string>
-    <string name="saved_download">Download</string>
     <string name="saved_no_media_file">Incapaz de baixar. Esta mídia pode estar disponível apenas como uma transmissão, que XTA ainda não pode baixar.</string>
     <string name="saved_open_in_browser">Abrir no navegador</string>
     <string name="saved_ok">OK</string>
@@ -167,7 +164,7 @@
     <string name="downloads_saving">Salvando arquivo…</string>
     <string name="downloads_completed">Salvo</string>
     <string name="downloads_failed">Falha no download</string>
-    <string name="saved_media_status">Não foi possível salvar a mídia. O Twitter retornou um status de %1$d</string>
+    <string name="saved_media_status">Não foi possível salvar a mídia. O X retornou um status de %1$d</string>
     <string name="downloads_cancelled">Cancelado</string>
     <string name="downloads_interrupted">Interrompido · Tente novamente para continuar</string>
     <string name="downloads_interrupted_desktop">Interrompido · Clique em Tentar novamente para continuar</string>
@@ -178,9 +175,9 @@
     <string name="history_title">Histórico</string>
     <string name="history_clear">Limpar histórico</string>
     <string name="history_clear_ask">Limpar todo o histórico?</string>
-    <string name="history_empty">Os posts e perfis que você abrir aparecem aqui</string>
+    <string name="history_empty">As publicações e os perfis que você abrir aparecem aqui</string>
     <string name="history_keep">Manter histórico</string>
-    <string name="history_keep_description">Até 500 posts e perfis abertos, só neste dispositivo: nunca vão para backup nem são sincronizados.</string>
+    <string name="history_keep_description">Até 500 publicações e perfis abertos, só neste dispositivo: nunca vão para backup nem são sincronizados.</string>
     <string name="history_remove">Remover do histórico</string>
     <string name="history_search">Pesquisar no histórico</string>
 </resources>

@@ -23,10 +23,11 @@
     <string name="keys_text_size">Крупнее, мельче или обычный текст</string>
     <string name="keys_interface_size">Крупнее, мельче или обычный интерфейс</string>
     <string name="keys_full_screen">Полноэкранный режим</string>
-    <string name="keys_video">Видео на весь экран: воспроизвести или приостановить, перемотать на 10 секунд</string>
-    <string name="keys_video_more">Видео на весь экран: выключить звук, сначала, выйти</string>
-    <string name="keys_video_speed">Видео на весь экран: медленнее или быстрее</string>
-    <string name="keys_video_jump">Видео на весь экран: перейти к 0–90 процентам или в конец</string>
+    <string name="keys_video">Видео: воспроизвести или приостановить, перемотать на 10 секунд</string>
+    <string name="keys_video_more">Видео: выключить звук, развернуть на весь экран или выйти</string>
+    <string name="keys_video_speed">Видео: медленнее или быстрее</string>
+    <string name="keys_video_jump">Видео: перейти к 0–90 процентам</string>
+    <string name="keys_video_full_screen">Видео на весь экран: перемотать на 10 секунд, сначала, в конец</string>
     <string name="keys_photo_zoom">Увеличить, уменьшить или показать фото целиком</string>
     <string name="keys_photo_move">Перемещаться по увеличенному фото</string>
     <string name="keys_quit">Выйти из XTA</string>
@@ -59,9 +60,13 @@
     <string name="keys_post_window">Открыть этот пост в новом окне</string>
     <string name="keys_post_media">Открыть первое фото или видео этого поста</string>
     <string name="keys_post_translate">Перевести этот пост или показать оригинал</string>
+    <string name="keys_feed_steps">В посте, открытом из ленты: предыдущий или следующий пост ленты</string>
     <string name="keys_quick_switch">Перейти к экрану, ленте, группе или настройке</string>
     <string name="keys_reopen_window">Снова открыть последнее закрытое окно</string>
     <string name="keys_command_palette">Открыть палитру команд</string>
+    <string name="keys_viewer_pages">Предыдущее, следующее, первое или последнее фото или видео</string>
+    <string name="keys_viewer_menu">Открыть меню показанного фото или видео</string>
+    <string name="keys_note_save">Сохранить заметку, которую вы пишете</string>
     <string name="palette_hint">Перейти к странице, @аккаунту или &gt; команде</string>
     <string name="palette_mode_all">Все</string>
     <string name="palette_mode_commands">Команды</string>
@@ -74,9 +79,19 @@
     <string name="palette_action_clear_image_cache">Очистить кэш изображений</string>
     <string name="palette_state_on">Вкл.</string>
     <string name="palette_state_off">Выкл.</string>
-    <string name="palette_accounts_resting">%1$d на паузе</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d на паузе</item>
+        <item quantity="few">%1$d на паузе</item>
+        <item quantity="many">%1$d на паузе</item>
+        <item quantity="other">%1$d на паузе</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Все работают</string>
-    <string name="palette_accounts_retried">Повторная проверка %1$d аккаунтов X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Повторная проверка %1$d аккаунта X</item>
+        <item quantity="few">Повторная проверка %1$d аккаунтов X</item>
+        <item quantity="many">Повторная проверка %1$d аккаунтов X</item>
+        <item quantity="other">Повторная проверка %1$d аккаунта X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Кэш изображений очищен</string>
     <string name="palette_theme_set">Тема: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

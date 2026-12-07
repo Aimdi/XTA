@@ -41,6 +41,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -178,7 +180,7 @@ private fun PostBlock(app: RedditApp, state: RedditThreadState.State, onComments
                     post.displayTitle,
                     style = MaterialTheme.typography.titleLarge.copy(fontSize = 21.sp, lineHeight = 27.sp, letterSpacing = (-0.2).sp),
                     fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(top = 10.dp),
+                    modifier = Modifier.padding(top = 10.dp).semantics { heading() },
                 )
             }
             PostMediaView(app, post, choices, Modifier.padding(top = 14.dp), thread = true)

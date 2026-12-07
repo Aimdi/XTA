@@ -17,7 +17,7 @@
     <string name="data_unavailable">Impossible de charger les données de marché</string>
     <string name="day_high">Plus haut du jour</string>
     <string name="day_low">Plus bas du jour</string>
-    <string name="empty">Ajoutez un ticker pour démarrer le fil de votre watchlist</string>
+    <string name="empty">Ajoutez un ticker pour démarrer le fil de votre liste de suivi</string>
     <string name="error">Ce n’est pas un symbole boursier</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Les publications sur vos tickers apparaissent en bas. Touchez un symbole pour filtrer ; appui long pour ouvrir sa page.</string>
@@ -40,9 +40,9 @@
     <string name="no_results">Aucun résultat</string>
     <string name="open">Ouverture</string>
     <string name="open_in_browser">Ouvrir dans le navigateur</string>
-    <string name="plugin_description">Watchlist, marchés en direct et publications cashtag — sans compte</string>
+    <string name="plugin_description">Liste de suivi, marchés en direct et publications cashtag — sans compte</string>
     <string name="plugin_name">Actions</string>
-    <string name="posts">Tweets</string>
+    <string name="posts">Publications</string>
     <string name="posts_empty">Aucune publication ne correspond à votre recherche</string>
     <string name="posts_followed">Comptes que vous suivez</string>
     <string name="posts_others">Tous les autres</string>
@@ -59,7 +59,6 @@
     <string name="retry">Réessayer</string>
     <string name="search">Rechercher un ticker ou une société</string>
     <string name="section_indices">Indices</string>
-    <string name="settings_title">Réglages Actions</string>
     <plurals name="signal_group">
         <item quantity="one">Groupe de signaux possible : invitation Telegram et %1$d cashtag</item>
         <item quantity="many">Groupe de signaux possible : invitation Telegram et %1$d cashtags</item>
@@ -85,10 +84,10 @@
     <string name="type_index">Indice</string>
     <string name="type_stock">Action</string>
     <string name="unsubscribe">Se désabonner</string>
-    <string name="unwatch">Retirer de la watchlist</string>
+    <string name="unwatch">Retirer de la liste de suivi</string>
     <string name="volume">Volume</string>
     <string name="volume_24h">Volume 24 h</string>
-    <string name="watch">Ajouter à la watchlist</string>
+    <string name="watch">Ajouter à la liste de suivi</string>
     <string name="watchlist">Liste de suivi</string>
     <string name="window_24h">24 h</string>
     <string name="year_high">Haut 52 sem.</string>
@@ -96,4 +95,8 @@
     <string name="all_tickers">Tous</string>
     <string name="live_tickers">En direct · tickers : %1$d</string>
     <string name="prices_under_posts">Afficher les cours sous les publications</string>
+    <string name="removed_from_watchlist">Retiré de la liste de suivi</string>
+    <string name="undo">Annuler</string>
+    <string name="move_up">Monter</string>
+    <string name="move_down">Descendre</string>
 </resources>

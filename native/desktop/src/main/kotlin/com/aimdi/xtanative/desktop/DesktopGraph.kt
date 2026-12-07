@@ -59,6 +59,7 @@ internal fun desktopApp(files: File = dataFolder()): DesktopApp {
         mockX = env("XTA_NATIVE_MOCK_X"),
         platformFiles = DesktopFiles(),
     )
+    StartMarks.mark("graph")
     val platform = HostPlatform.desktop(PLUGIN_CERTIFICATE_SHA256)
     val plugins = env("XTA_NATIVE_PLUGIN_CATALOGUE")?.let { AppPlugins(files, graph, platform, it) } ?: AppPlugins(files, graph, platform)
     plugins.openAtStart = when (val open = env("XTA_NATIVE_OPEN")) {
@@ -93,8 +94,11 @@ private fun DesktopApp.seedInterfaceSize() {
  */
 internal fun DesktopApp.start() {
     DesktopProxy.follow(graph.settings)
+    StartMarks.mark("proxy")
     seedInterfaceSize()
+    StartMarks.mark("interface size")
     graph.start()
+    StartMarks.mark("graph started")
     // Home's first posts are read while the window is made, not after its first frame; a start opening a plugin's page reads nothing ahead.
     if (plugins.openAtStart == null) CoroutineScope(Dispatchers.Default).launch { runCatching { EarlyFollowing.read(graph) } }
     plugins.start()
@@ -102,6 +106,7 @@ internal fun DesktopApp.start() {
     if (env("XTA_NATIVE_VOICE_CHECK") != null) VoiceCheck.ask()
     env("XTA_NATIVE_VIDEO_CHECK")?.let(VideoCheck::ask)
     DesktopAttention.follow(graph)
+    StartMarks.mark("app started")
 }
 
 /** Whether there is a connection: the desktop's word, except against XTA's stand-in for X, which is always there. */

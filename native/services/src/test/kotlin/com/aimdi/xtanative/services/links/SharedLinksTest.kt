@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.services.links
 
+import com.aimdi.xtanative.core.mutants.Survival
 import com.aimdi.xtanative.services.FakeHttp
 import com.aimdi.xtanative.services.response
 import kotlin.test.Test
@@ -96,6 +97,30 @@ class SharedLinksTest {
         val query = (SharedLinks.target("😀".repeat(600)) as SharedTarget.Search).query
         assertEquals(500, query.codePointCount(0, query.length))
         assertEquals("😀".repeat(500), query)
+    }
+
+    @Test
+    fun aPortPastEveryPortOrNoNumberIsAPortAndIsRefused() {
+        listOf(
+            "https://x.com:99999999999/jack", "https://x.com:abc/jack", "https://user@x.com:99999999999/jack", "https://x.com:65536/jack",
+        ).forEach { assertNull(SharedLinks.appLink(it), it) }
+        assertEquals("https://x.com:/jack", SharedLinks.appLink("https://x.com:/jack"), "an empty port is no port")
+    }
+
+    @Test
+    fun aLinkOfAnotherSchemeIsNeverReadAsAnXLink() {
+        listOf("javascript://x.com/jack", "file://x.com/jack", "intent://x.com/jack#Intent;end", " JavaScript://t.co/abc", "java\tscript://x.com/a").forEach {
+            assertFalse(SharedLinks.readsAsXLink(it), it)
+        }
+        assertTrue(SharedLinks.readsAsXLink("http://x.com/jack"))
+    }
+
+    @Test
+    fun aLinkEndingInThousandsOfPunctuationMarksIsTrimmedInAMoment() {
+        val survival = Survival("a long tail of punctuation", millis = 3_000)
+        survival.case("a link then commas") { assertEquals(listOf("https://x.com/a"), SharedLinks.urls("https://x.com/a" + ",".repeat(200_000))) }
+        survival.case("commas inside a link") { SharedLinks.urls("https://x.com/" + ",".repeat(200_000) + "a") }
+        survival.check()
     }
 
     @Test

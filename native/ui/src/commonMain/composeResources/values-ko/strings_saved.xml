@@ -45,7 +45,7 @@
     <string name="saved_write_note">메모 쓰기</string>
     <string name="saved_note_delete_confirm">이 메모를 삭제할까요?</string>
     <string name="saved_likes_ungrouped">그룹 없음</string>
-    <string name="saved_no_media">지난 7일간 미디어가 있는 트윗을 찾을 수 없습니다!</string>
+    <string name="saved_no_media">지난 7일간 미디어가 있는 게시물을 찾을 수 없습니다!</string>
     <string name="saved_empty_search">검색과 일치하는 게시물이 없습니다</string>
     <string name="saved_empty_likes">아직 좋아요한 게시물이 없습니다 — 하트는 이 기기에만 저장됩니다</string>
     <string name="saved_empty_saved">아직 저장된 글이 없습니다 — 북마크는 이 기기에 남습니다</string>
@@ -113,9 +113,6 @@
     <string name="saved_save_here">이 기기에 저장</string>
     <string name="saved_save_to_folder">폴더에 저장…</string>
     <string name="saved_unsave">이 기기에서 삭제</string>
-    <string name="saved_bookmarks">북마크</string>
-    <string name="saved_sensitive_profile">이 프로필에는 민감한 이미지, 언어 또는 기타 콘텐츠가 포함될 수 있습니다. 그래도 보시겠습니까?</string>
-    <string name="saved_download">다운로드</string>
     <string name="saved_no_media_file">다운로드할 수 없습니다. 이 미디어는 스트림으로만 사용 가능하며, XTA는 아직 다운로드할 수 없습니다.</string>
     <string name="saved_open_in_browser">브라우저에서 열기</string>
     <string name="saved_ok">확인</string>

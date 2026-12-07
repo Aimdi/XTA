@@ -136,6 +136,7 @@
     <string name="search_partial">U niekatorych vydanniach nie ŭdałosia vykanać pošuk. Paŭtarycie sprobu, kab uklučyć ich.</string>
     <string name="search_publication">Šukać u hetym vydanni</string>
     <string name="search_publications">Vydanni</string>
+    <string name="settings">Nalady</string>
     <string name="share_link">Padzialicca spasyłkaj</string>
     <string name="show">Pakazać</string>
     <string name="show_less">Zharnuć</string>
@@ -154,6 +155,7 @@
     <string name="unknown">Nieviadomy</string>
     <string name="unlike">Prybrać lajk</string>
     <string name="favorites">Upadabanaje</string>
+    <string name="favorites_count">Upadabanaje: %1$d</string>
     <string name="unpin">Admacavać</string>
     <string name="unsave">Prybrać z zachavanych</string>
     <string name="videos">Videa</string>
@@ -161,9 +163,14 @@
     <string name="search_posts_hint">Pošuk artykułaŭ u vydanniach, na jakija vy padpisany</string>
     <string name="native_reader">Ubudavany čytalnik (papiaredni prahliad)</string>
     <string name="native_reader_description">Pakazvać artykuły biez veb-prahliadu: tekst možna vyłučać i kapijavać, a ŭbudavanyja prajhravalniki adkryvajucca ŭ braŭzery. Niekatoryja makiety mohuć vyhladać inakš.</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">Čytać uhołas adsul</string>
     <string name="turned_away">Pravierka Substack na botaŭ nie prapusciła heta złučennie. Adkryjcie ŭ braŭzery abo pasprabujcie paźniej.</string>
     <string name="image_view">Hladzieć na ŭvieś ekran</string>
     <string name="feed_subscriptions">Padpiski</string>
-    <string name="unread_count">Niepračytanyja: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Niepračytanyja: %1$d</item>
+        <item quantity="few">Niepračytanyja: %1$d</item>
+        <item quantity="many">Niepračytanyja: %1$d</item>
+        <item quantity="other">Niepračytanyja: %1$d</item>
+    </plurals>
 </resources>

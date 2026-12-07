@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">لا توجد إضافات معروضة بعد.</string>
     <string name="plugin_catalogue_unavailable">تعذّر جلب قائمة الإضافات</string>
     <string name="plugin_catalogue_cached">يتم عرض آخر قائمة تم جلبها</string>
-    <string name="plugin_installed">مثبَّتة</string>
+    <string name="plugin_installed_named">تم تثبيت %1$s</string>
     <string name="plugin_available">متاحة</string>
     <string name="plugin_install">تثبيت</string>
     <string name="plugin_update">تحديث</string>
@@ -23,7 +23,14 @@
     <string name="plugin_not_started">ثُبّتت، لكن تعذّر تشغيلها.</string>
     <string name="plugin_not_running">هذه الإضافة لا تعمل. يثبّتها متجر الإضافات.</string>
     <string name="plugin_storage_empty">لم يُخزَّن أي شيء بعد</string>
-    <string name="plugin_storage_used">%1$d عنصر · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="zero">لا عناصر · %2$s</item>
+        <item quantity="one">عنصر واحد · %2$s</item>
+        <item quantity="two">عنصران · %2$s</item>
+        <item quantity="few">%1$d عناصر · %2$s</item>
+        <item quantity="many">%1$d عنصرًا · %2$s</item>
+        <item quantity="other">%1$d عنصر · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">لم تعد هذه الإضافة معروضة.</string>
     <string name="plugin_failed_newer_plugin">لم يعد هذا الإصدار يعمل مع هذا التطبيق. سيعمل تحديثه.</string>
     <string name="plugin_failed_download">فشل التنزيل (%1$d). حاول مجددًا.</string>
@@ -48,6 +55,16 @@
     <string name="plugin_stat_replies">الردود</string>
     <string name="plugin_problem_no_account">يحتاج %1$s إلى حساب، ولا يوجد حساب مُعدّ.</string>
     <string name="plugin_problem_rate_limited">يحدّ %1$s من القراءة حاليًا. حاول مجددًا بعد بضع دقائق.</string>
+    <string name="plugin_problem_limiting">يحدّ %1$s من القراءة حاليًا.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="zero">حاول مجددًا بعد %1$d دقيقة.</item>
+        <item quantity="one">حاول مجددًا بعد دقيقة واحدة.</item>
+        <item quantity="two">حاول مجددًا بعد دقيقتين.</item>
+        <item quantity="few">حاول مجددًا بعد %1$d دقائق.</item>
+        <item quantity="many">حاول مجددًا بعد %1$d دقيقة.</item>
+        <item quantity="other">حاول مجددًا بعد %1$d دقيقة.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">حاول مجددًا بعد %1$s.</string>
     <string name="plugin_problem_offline">لا يوجد اتصال بـ %1$s.</string>
     <string name="plugin_problem_refused">رفض %1$s الطلب (%2$d).</string>
     <string name="plugin_problem_other">حدث خطأ أثناء القراءة من %1$s.</string>
@@ -55,5 +72,4 @@
     <string name="plugin_store_no_results">لا نتائج</string>
     <string name="plugin_open_client">فتح %1$s</string>
     <string name="plugin_installed_count">مثبَّتة · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d عنصر · %2$s</string>
 </resources>

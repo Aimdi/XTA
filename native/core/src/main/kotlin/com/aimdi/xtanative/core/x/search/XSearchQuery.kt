@@ -80,7 +80,7 @@ internal object XSearchQuery {
     private class Reading(val control: Control, val apply: (XAdvancedSearch) -> XAdvancedSearch)
 
     private val operator = Regex("""^(-?)(\w+):(\S+)$""")
-    private val accountGroup = Regex("""^\((from|to):\w{1,50}( OR \1:\w{1,50})+\)$""")
+    private val accountOperators = setOf("from", "to")
     private val langCode = Regex("""^[a-z]{2,3}(-[a-z]{2,4})?$""")
     private val account = Regex("""^\w{1,50}$""")
     private val count = Regex("""^[1-9]\d{0,8}$""")
@@ -127,15 +127,26 @@ internal object XSearchQuery {
         !(index > 0 && tokens[index - 1] in booleanWords) && !(index + 1 < tokens.size && tokens[index + 1] in booleanWords)
 
     private fun readToken(token: String): Reading? {
-        accountGroup.matchEntire(token)?.let { return readAccountGroup(it.groupValues[1], token) }
+        readAccountGroup(token)?.let { return it }
         val match = operator.matchEntire(token) ?: return null
         val (sign, name, value) = match.destructured
         return readOperator(sign == "-", name, value)
     }
 
-    /** `(from:alice OR from:bob)`, as the form writes several accounts. */
-    private fun readAccountGroup(operator: String, group: String): Reading {
-        val accounts = group.substring(1, group.length - 1).split(" OR ").joinToString(" ") { it.substring(operator.length + 1) }
+    /**
+     * `(from:alice OR from:bob)`, as the form writes several accounts: two or
+     * more, one operator for all, each account's letters alone. Read part by
+     * part, never as one pattern: a pattern's repeated group goes a level
+     * deeper for each account, and a group of a thousand accounts (a list's
+     * members pasted in the form) ran out of stack.
+     */
+    private fun readAccountGroup(token: String): Reading? {
+        if (token.length < 2 || token.first() != '(' || token.last() != ')') return null
+        val parts = token.substring(1, token.length - 1).split(" OR ")
+        val operator = parts.first().substringBefore(':')
+        if (parts.size < 2 || operator !in accountOperators) return null
+        val names = parts.map { part -> part.removePrefix("$operator:").takeIf { part.startsWith("$operator:") && account.matches(it) } ?: return null }
+        val accounts = names.joinToString(" ")
         return if (operator == "from") Reading(Control.FROM) { it.copy(fromAccounts = accounts) } else Reading(Control.TO) { it.copy(toAccounts = accounts) }
     }
 

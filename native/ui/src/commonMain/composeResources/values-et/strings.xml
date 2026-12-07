@@ -14,7 +14,6 @@
 
     <string name="pinned">Kinnitatud</string>
     <string name="reposted_by">%1$s jagas uuesti</string>
-    <string name="replying_to">Vastus kasutajale</string>
     <string name="stat_reposts">Uuesti jagamised</string>
     <string name="stat_quotes">Tsitaadid</string>
     <string name="stat_likes">Meeldimised</string>
@@ -52,9 +51,15 @@
         <item quantity="other">%1$d uut postitust</item>
     </plurals>
     <string name="problem_x_private">Privaatne profiil</string>
-    <string name="problem_x_missing">Twitter ütleb, et lehte pole olemas, kuid see ei pruugi tõsi olla</string>
+    <string name="problem_x_missing">X ütleb, et lehte pole olemas, kuid see ei pruugi tõsi olla</string>
     <string name="problem_x_user_missing">Kasutajat ei leidu</string>
     <string name="problem_x_suspended">Kasutajakonto on ajutiselt peatatud</string>
-    <string name="problem_x_forbidden">Twitter ütleb, et juurdepääs sellele sisule on keelatud</string>
-    <string name="problem_x_guest">Twitter on meie juurdepääsutunnuse kehtetuks tunnistanud. Palun proovi uuesti avada XTA!</string>
+    <string name="problem_x_forbidden">X ütleb, et juurdepääs sellele sisule on keelatud</string>
+    <string name="problem_x_guest">X on meie juurdepääsutunnuse kehtetuks tunnistanud. Palun proovi uuesti avada XTA!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
+    <string name="pattern_sentences">%1$s %2$s</string>
 </resources>

@@ -7,7 +7,9 @@ import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -89,9 +91,9 @@ class OfflineSpeechEngine(
         return try {
             loading.withLock { loadVoice(installed) }
             true
-        } catch (error: CancellationException) {
-            throw error
-        } catch (_: Exception) {
+        } catch (error: Exception) {
+            // A cancellation that is not the caller's (a load that gave up, [scope] ending) is a voice that did not load.
+            if (error is CancellationException) currentCoroutineContext().ensureActive()
             loading.withLock { unload() }
             false
         } finally {
@@ -132,7 +134,8 @@ class OfflineSpeechEngine(
         val loaded = synthesizer
         voiceId = null
         synthesizer = null
-        withContext(NonCancellable) { loaded?.await()?.getOrNull()?.let { runCatching { it.dispose() } } }
+        // A load that was cancelled left nothing to let go of.
+        withContext(NonCancellable) { runCatching { loaded?.await()?.getOrNull()?.dispose() } }
     }
 
     override fun upcoming(chunk: String) {
@@ -145,7 +148,13 @@ class OfflineSpeechEngine(
         stopResting()
         try {
             val mine = epoch.get()
-            val path = clipFor(chunk).await()
+            val path = try {
+                clipFor(chunk).await()
+            } catch (error: CancellationException) {
+                // The clip's cancellation, not the caller's: this chunk failed, and the next engine reads it.
+                currentCoroutineContext().ensureActive()
+                null
+            }
             if (mine != epoch.get()) {
                 path?.let { discard(it) }
                 return UtteranceOutcome.CANCELLED

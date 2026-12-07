@@ -26,6 +26,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -33,6 +34,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -45,10 +49,11 @@ import com.aimdi.xtanative.core.x.model.XLive
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.core.x.parse.XText
 import com.aimdi.xtanative.ui.common.Avatar
-import com.aimdi.xtanative.ui.common.framedClickable
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.framedClickable
 import com.aimdi.xtanative.ui.generated.resources.Res
+import com.aimdi.xtanative.ui.generated.resources.groups_open_profile
 import com.aimdi.xtanative.ui.generated.resources.posts_article_on_x
 import com.aimdi.xtanative.ui.generated.resources.posts_community_notes
 import com.aimdi.xtanative.ui.generated.resources.posts_filter_broadcasts
@@ -172,7 +177,8 @@ internal fun CommunityNoteBlock(note: XCommunityNote, actions: PostActions, modi
                     modifier = Modifier.padding(start = 6.dp),
                 )
             }
-            RunsText(XText.note(note), actions)
+            // Kept by note: made afresh, the note was parsed again at each drawing, and a new list never let its text skip.
+            RunsText(remember(note) { XText.note(note) }, actions)
         }
     }
 }
@@ -273,6 +279,7 @@ internal fun GrokShareCard(share: XGrokShare, post: XPost, actions: PostActions,
                 )
             }
             if (share.answer.isNotEmpty()) {
+                val openProfile = stringResource(Res.string.groups_open_profile)
                 Row(Modifier.padding(top = 12.dp)) {
                     val image = share.grokImageUrl
                     if (image != null) {
@@ -280,7 +287,8 @@ internal fun GrokShareCard(share: XGrokShare, post: XPost, actions: PostActions,
                     } else {
                         Box(
                             Modifier.size(32.dp).clip(CircleShape).background(MaterialTheme.colorScheme.tertiaryContainer)
-                                .clickable { actions.openProfile(share.grokScreenName) },
+                                .clickable(role = Role.Button) { actions.openProfile(share.grokScreenName) }
+                                .semantics { contentDescription = openProfile },
                             contentAlignment = Alignment.Center,
                         ) {
                             Icon(PostIcons.Sparkle, null, tint = MaterialTheme.colorScheme.onTertiaryContainer, modifier = Modifier.size(18.dp))
@@ -300,7 +308,7 @@ internal fun ContextRow(icon: ImageVector, text: String, onClick: (() -> Unit)? 
     Row(
         Modifier
             .padding(start = 24.dp, bottom = 4.dp)
-            .let { if (onClick != null) it.clickable(onClick = onClick) else it },
+            .let { if (onClick != null) it.clickable(role = Role.Button, onClick = onClick) else it },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))

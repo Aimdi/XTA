@@ -132,6 +132,15 @@ class RotationTest {
     }
 
     @Test
+    fun membersAskedWhileTheyAreOrderedAreOrderedByOneLookEach() {
+        val before = mapOf("a" to 5L, "c" to 3L)
+        val looked = HashSet<String>()
+        // A parallel read asks each member as soon as this one has looked at it: a second look finds it just asked.
+        val ordered = Rotation.prioritizeByAttempt(listOf("a", "b", "c", "d", "e", "f")) { key -> if (looked.add(key)) before[key] else now }
+        assertEquals(listOf("b", "d", "e", "f", "c", "a"), ordered)
+    }
+
+    @Test
     fun aRotatingReadWalksThroughTheMembersAndAsksTwiceAsManyForMore() = runBlocking {
         val members = cache()
         val asked = ArrayList<String>()

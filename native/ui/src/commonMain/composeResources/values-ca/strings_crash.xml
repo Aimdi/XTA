@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Crash reports and the screens shown when something breaks: XTA's own wording (lib/l10n), placeholders positional. -->
 <resources>
-    <string name="crash_reports_auth_failed">GitHub rejected the token (check permissions)</string>
-    <string name="crash_reports_disabled_toast">Enable crash reports first</string>
-    <string name="crash_reports_duplicate">This crash was already reported</string>
-    <string name="crash_reports_enabled">Send crash reports to GitHub</string>
-    <string name="crash_reports_enabled_description">When enabled, uncaught crashes open a GitHub issue in your repo. Off by default. Requires a personal access token with Issues write access. Never embeds a token in the app.</string>
-    <string name="crash_reports_invalid_repo">Repository must look like owner/name</string>
-    <string name="crash_reports_missing_token">Add a GitHub access token first</string>
-    <string name="crash_reports_rate_limited">Too many crash reports were sent recently</string>
-    <string name="crash_reports_repo">GitHub repository</string>
-    <string name="crash_reports_repo_description">owner/name of the repository that should receive crash issues</string>
-    <string name="crash_reports_send_test">Send test crash report</string>
-    <string name="crash_reports_send_test_description">Creates a sample GitHub issue to verify the token and repository</string>
-    <string name="crash_reports_test_failed">Could not send the crash report</string>
-    <string name="crash_reports_test_sent">Test crash report sent</string>
-    <string name="crash_reports_token">GitHub access token</string>
-    <string name="crash_reports_token_description">Fine-grained or classic PAT with permission to create issues. Stored only on this device and excluded from backups.</string>
-    <string name="crash_reports_token_hint">ghp_… or github_pat_…</string>
+    <string name="crash_reports_auth_failed">GitHub ha rebutjat el token (comprova’n els permisos)</string>
+    <string name="crash_reports_disabled_toast">Primer activa els informes d’errors</string>
+    <string name="crash_reports_duplicate">Aquest error ja s’ha informat</string>
+    <string name="crash_reports_enabled">Envia informes d’errors a GitHub</string>
+    <string name="crash_reports_enabled_description">Si s’activa, els errors no gestionats obren una incidència de GitHub al teu repositori. Desactivat per defecte. Cal un token d’accés personal amb permís d’escriptura a Issues. L’app no porta mai cap token incrustat.</string>
+    <string name="crash_reports_invalid_repo">El repositori ha de tenir la forma propietari/nom</string>
+    <string name="crash_reports_missing_token">Primer afegeix un token d’accés de GitHub</string>
+    <string name="crash_reports_rate_limited">S’han enviat massa informes d’errors fa poc</string>
+    <string name="crash_reports_repo">Repositori de GitHub</string>
+    <string name="crash_reports_repo_description">propietari/nom del repositori que ha de rebre les incidències d’errors</string>
+    <string name="crash_reports_send_test">Envia un informe d’error de prova</string>
+    <string name="crash_reports_send_test_description">Crea una incidència de mostra a GitHub per comprovar el token i el repositori</string>
+    <string name="crash_reports_test_failed">No s’ha pogut enviar l’informe d’error</string>
+    <string name="crash_reports_test_sent">S’ha enviat l’informe d’error de prova</string>
+    <string name="crash_reports_token">Token d’accés de GitHub</string>
+    <string name="crash_reports_token_description">PAT detallat o clàssic amb permís per crear incidències. Només es desa en aquest dispositiu i no s’inclou a les còpies de seguretat.</string>
+    <string name="crash_reports_token_hint">ghp_… o github_pat_…</string>
     <string name="crash_something_broke">S'ha trencat alguna cosa a XTA.</string>
     <string name="crash_start_failed">No s'han pogut executar les migracions de la base de dades</string>
 </resources>

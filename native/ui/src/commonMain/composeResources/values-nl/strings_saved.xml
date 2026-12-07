@@ -47,7 +47,7 @@
     <string name="saved_write_note">Notitie schrijven</string>
     <string name="saved_note_delete_confirm">Deze notitie verwijderen?</string>
     <string name="saved_likes_ungrouped">Zonder groep</string>
-    <string name="saved_no_media">Kon geen tweets met media van de laatste 7 dagen vinden!</string>
+    <string name="saved_no_media">Kon geen berichten met media van de laatste 7 dagen vinden!</string>
     <string name="saved_empty_search">Geen berichten komen overeen met je zoekopdracht</string>
     <string name="saved_empty_likes">Nog geen gelikete berichten — hartjes blijven op dit apparaat</string>
     <string name="saved_empty_saved">Nog niets opgeslagen — bladwijzers blijven op dit apparaat</string>
@@ -116,9 +116,6 @@
     <string name="saved_save_here">Opslaan op dit apparaat</string>
     <string name="saved_save_to_folder">Opslaan in map…</string>
     <string name="saved_unsave">Van dit apparaat verwijderen</string>
-    <string name="saved_bookmarks">Bladwijzers</string>
-    <string name="saved_sensitive_profile">Dit profiel kan mogelijk gevoelige afbeeldingen, taal of andere inhoud bevatten. Wil je het toch bekijken?</string>
-    <string name="saved_download">Downloaden</string>
     <string name="saved_no_media_file">Kan niet downloaden. Deze media is mogelijk alleen beschikbaar als stream, die XTA nog niet kan downloaden.</string>
     <string name="saved_open_in_browser">Openen in browser</string>
     <string name="saved_ok">OK</string>

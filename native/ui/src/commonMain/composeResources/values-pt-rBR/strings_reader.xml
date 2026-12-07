@@ -7,7 +7,7 @@
     <string name="reader_cancel">Cancelar</string>
     <string name="reader_retry">Tentar novamente</string>
     <string name="reader_delete">Excluir</string>
-    <string name="reader_download">Download</string>
+    <string name="reader_download">Baixar</string>
     <string name="reader_more_options">Mais opções</string>
     <string name="reader_link_open_in_browser">Abrir no navegador</string>
     <string name="reader_link_copy">Copiar link</string>
@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Curtidas: %1$s</string>
     <string name="reader_link_replies">Respostas: %1$s</string>
     <string name="reader_link_reposts">Republicações: %1$s</string>
-    <string name="reader_link_share_post">Compartilhar link do tweet</string>
+    <string name="reader_link_share_post">Compartilhar link da publicação</string>
     <string name="reader_link_unable">Não é possível abrir o link</string>
     <string name="reader_link_opened_outside">Esta página foi aberta no navegador.</string>
     <string name="reader_links_open_in">Abrir links em</string>
@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Baixar Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Usar Sherpa</string>
     <string name="reader_speech_title">Ler em voz alta</string>
-    <string name="reader_speech_description">Voz, mecanismo e velocidade para ouvir artigos, incluindo o Sherpa TTS no dispositivo</string>
     <string name="reader_speech_engine">Mecanismo de voz</string>
     <string name="reader_speech_default">Padrão do sistema</string>
     <string name="reader_speech_sherpa">Sherpa (no dispositivo)</string>
@@ -89,6 +88,7 @@
     <string name="reader_voice_engine_delete_description">As vozes baixadas não poderão ler em voz alta até você baixá-lo de novo.</string>
     <string name="reader_voice_engine_note">O mecanismo de voz é baixado junto com a sua primeira voz, das versões do XTA no GitHub.</string>
     <string name="reader_media">Mídia</string>
+    <string name="reader_media_numbered">Mídia %1$d/%2$d</string>
     <string name="reader_media_unknown">Desconhecido</string>
     <string name="reader_media_previous">Página anterior</string>
     <string name="reader_media_next">Próxima página</string>

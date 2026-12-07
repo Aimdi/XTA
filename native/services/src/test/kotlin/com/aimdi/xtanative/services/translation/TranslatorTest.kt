@@ -1,9 +1,11 @@
 package com.aimdi.xtanative.services.translation
 
 import com.aimdi.xtanative.core.json.J
+import com.aimdi.xtanative.core.mutants.Survival
 import com.aimdi.xtanative.services.FakeHttp
 import com.aimdi.xtanative.services.ai.AiConfig
 import com.aimdi.xtanative.services.ai.AiProvider
+import com.aimdi.xtanative.services.ai.TranslationCache
 import com.aimdi.xtanative.services.response
 import java.io.IOException
 import kotlin.test.Test
@@ -12,6 +14,10 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 class TranslatorTest {
@@ -103,6 +109,18 @@ class TranslatorTest {
     }
 
     @Test
+    fun aTranslationCancelledWhileTheCacheIsReadAsksNoServer() = runBlocking {
+        val http = libreServer()
+        val slow = object : TranslationCache {
+            override suspend fun read(key: String): String? = awaitCancellation()
+
+            override suspend fun write(key: String, value: String, ttlMillis: Long) = Unit
+        }
+        launch(start = CoroutineStart.UNDISPATCHED) { Translator(http, slow).translate("Hallo Welt", libre, "en") }.cancelAndJoin()
+        assertTrue(http.asked.isEmpty(), "a cancelled read of the cache is not a miss")
+    }
+
+    @Test
     fun deeplTakesItsHostFromTheKeyAndItsCodes() = runBlocking {
         val http = FakeHttp { response(200, """{"translations":[{"detected_source_language":"DE","text":"Hello"}]}""") }
         val result = Translator(http).translate("Hallo", TranslationConfig(TranslationService.DEEPL, apiKey = "abc:fx"), "pt_BR")
@@ -169,6 +187,16 @@ class TranslationConfigTest {
     }
 
     @Test
+    fun aTargetOfThousandsOfPartsIsNoLanguageAndOverflowsNothing() {
+        val endless = "ab" + "-aa".repeat(4_000)
+        assertEquals(false, TranslationConfig(TranslationService.LIBRE, "https://lt.example.org", target = endless + "!").isValid)
+        assertEquals(true, TranslationConfig(TranslationService.LIBRE, "https://lt.example.org", target = endless).isValid, "as long as it is, it is written as a tag is")
+        assertEquals(TranslationService.LIBRE, TranslationConfig.read("""{"version":1,"provider":"libre","endpoint":"https://lt.example.org","target":"$endless"}""", "", AiConfig()).service)
+        listOf("de", "pt_BR", "zh-Hant-TW", "be_XL", "sr-Latn-RS").forEach { assertTrue(TranslationConfig(target = it).isValid, it) }
+        listOf("d", "deutsch", "pt_", "pt_B", "-de", "de-", "zh-Hant1234567", "1de", "dé").forEach { assertEquals(false, TranslationConfig(target = it).isValid, it) }
+    }
+
+    @Test
     fun eachServiceNamesALanguageItsOwnWay() {
         assertEquals("EN-US", TranslationLanguages.deepl("en"))
         assertEquals("ZH-HANT", TranslationLanguages.deepl("zh_Hant"))
@@ -199,6 +227,18 @@ class TranslationPiecesTest {
         assertEquals(emoji, cut.joinToString("") { it.text })
         assertTrue(cut.none { it.text.last().isHighSurrogate() })
     }
+
+    @Test
+    fun aPieceOfOneUnitMovesOnPastHalfACharacter() {
+        val text = "\ud83d\ude00\ud83d\ude00"
+        // Bounded: cut short to nothing at the half, the cut was made there forever.
+        val survival = Survival("pieces of one unit", millis = 3_000)
+        survival.case("two emoji in pieces of 1") {
+            assertEquals(listOf("\ud83d", "\ude00", "\ud83d", "\ude00"), TranslationPieces.of(text, max = 1).map { it.text })
+        }
+        survival.check()
+        assertEquals(listOf(text.take(2), text.drop(2)), TranslationPieces.of(text, max = 3).map { it.text }, "a pair is kept whole where it fits")
+    }
 }
 
 class KeptTranslationsTest {
@@ -219,5 +259,16 @@ class KeptTranslationsTest {
         assertNull(again.read("c"), "past its time")
         val damaged = KeptTranslations(load = { "{" }, save = {})
         assertNull(damaged.read("a"))
+    }
+
+    @Test
+    fun aReadCancelledWhileTheFileLoadsLosesNothingKept() = runBlocking {
+        var file: String? = null
+        KeptTranslations(load = { file }, save = { file = it }, clock = { 0L }).write("a", "1", 100)
+        var loads = 0
+        val kept = KeptTranslations(load = { if (loads++ == 0) awaitCancellation() else file }, save = { file = it }, clock = { 0L })
+        launch(start = CoroutineStart.UNDISPATCHED) { kept.read("b") }.cancelAndJoin()
+        kept.write("b", "2", 100)
+        assertEquals("1", KeptTranslations(load = { file }, save = {}, clock = { 0L }).read("a"), "the file still holds what was kept before")
     }
 }

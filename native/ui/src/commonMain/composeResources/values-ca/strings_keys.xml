@@ -23,10 +23,11 @@
     <string name="keys_text_size">Text més gran, més petit o normal</string>
     <string name="keys_interface_size">Interfície més gran, més petita o normal</string>
     <string name="keys_full_screen">Pantalla completa</string>
-    <string name="keys_video">Vídeo a pantalla completa: reprodueix o posa en pausa, salta 10 segons</string>
-    <string name="keys_video_more">Vídeo a pantalla completa: silencia, torna a començar, surt</string>
-    <string name="keys_video_speed">Vídeo a pantalla completa: més lent o més ràpid</string>
-    <string name="keys_video_jump">Vídeo a pantalla completa: salta del 0 al 90 per cent, o al final</string>
+    <string name="keys_video">Vídeo: reprodueix o posa en pausa, salta 10 segons</string>
+    <string name="keys_video_more">Vídeo: silencia, passa a pantalla completa o en surt</string>
+    <string name="keys_video_speed">Vídeo: més lent o més ràpid</string>
+    <string name="keys_video_jump">Vídeo: salta del 0 al 90 per cent</string>
+    <string name="keys_video_full_screen">Vídeo a pantalla completa: salta 10 segons, torna a començar, ves al final</string>
     <string name="keys_photo_zoom">Amplia, redueix o mostra sencera una foto</string>
     <string name="keys_photo_move">Desplaça’t per una foto ampliada</string>
     <string name="keys_quit">Surt de l’XTA</string>
@@ -59,9 +60,13 @@
     <string name="keys_post_window">Obre aquesta publicació en una finestra nova</string>
     <string name="keys_post_media">Obre la primera imatge o el primer vídeo d'aquesta publicació</string>
     <string name="keys_post_translate">Tradueix aquesta publicació o mostra l'original</string>
+    <string name="keys_feed_steps">En una publicació oberta des d'un feed: la publicació anterior o següent del feed</string>
     <string name="keys_quick_switch">Ves a una pantalla, cronologia, grup o opció</string>
     <string name="keys_reopen_window">Torna a obrir l'última finestra tancada</string>
     <string name="keys_command_palette">Obre la paleta d'ordres</string>
+    <string name="keys_viewer_pages">Foto o vídeo anterior, següent, primer o últim</string>
+    <string name="keys_viewer_menu">Obre el menú de la foto o el vídeo que es mostra</string>
+    <string name="keys_note_save">Desa la nota que estàs escrivint</string>
     <string name="palette_hint">Ves a una pàgina, @compte o &gt; ordre</string>
     <string name="palette_mode_all">Tot</string>
     <string name="palette_mode_commands">Ordres</string>
@@ -74,9 +79,17 @@
     <string name="palette_action_clear_image_cache">Buida la memòria cau d'imatges</string>
     <string name="palette_state_on">Activat</string>
     <string name="palette_state_off">Desactivat</string>
-    <string name="palette_accounts_resting">%1$d en pausa</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d en pausa</item>
+        <item quantity="many">%1$d en pausa</item>
+        <item quantity="other">%1$d en pausa</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Tots actius</string>
-    <string name="palette_accounts_retried">Tornant a provar %1$d comptes d'X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Tornant a provar %1$d compte d'X</item>
+        <item quantity="many">Tornant a provar %1$d de comptes d'X</item>
+        <item quantity="other">Tornant a provar %1$d comptes d'X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Memòria cau d'imatges buidada</string>
     <string name="palette_theme_set">Tema: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

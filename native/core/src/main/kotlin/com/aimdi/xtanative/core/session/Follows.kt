@@ -65,12 +65,18 @@ data class ImportedList(val id: String, val name: String, val members: List<XUse
 /** Importing an X list as a group (XTA's list import): read only; nothing is followed on X. */
 object ListImport {
     private val digits = Regex("^\\d+$")
+    private val webSchemes = setOf("http", "https")
 
-    /** The id in what the reader typed: a bare id, or an `x.com/i/lists/<id>` link. */
+    /**
+     * The id in what the reader typed: a bare id, or an `x.com/i/lists/<id>`
+     * link. A link of another scheme than the web's (`javascript:`, `file:`,
+     * `data:`) names no list, whatever its path says.
+     */
     fun listId(input: String): String? {
         val trimmed = input.trim()
         if (digits.matches(trimmed)) return trimmed
-        val path = runCatching { URI(trimmed).path }.getOrNull() ?: return null
+        val link = runCatching { URI(trimmed) }.getOrNull()?.takeIf { it.scheme == null || it.scheme.lowercase() in webSchemes } ?: return null
+        val path = link.path ?: return null
         val parts = path.split('/').filter { it.isNotEmpty() }
         return parts.takeIf { it.size == 3 && it[0] == "i" && it[1] == "lists" && digits.matches(it[2]) }?.get(2)
     }

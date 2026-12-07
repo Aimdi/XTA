@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.ui.settings
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -15,7 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -62,6 +63,9 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -77,14 +81,17 @@ import com.aimdi.xtanative.store.settings.AccountPrefs
 import com.aimdi.xtanative.store.settings.AiPrefs
 import com.aimdi.xtanative.store.settings.HomePrefs
 import com.aimdi.xtanative.store.settings.NetworkPrefs
+import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.currentLocale
+import com.aimdi.xtanative.ui.common.labelAtStart
 import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.discover_clear
 import com.aimdi.xtanative.ui.generated.resources.groups_undo
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_count
 import com.aimdi.xtanative.ui.generated.resources.settings_saved
 import com.aimdi.xtanative.ui.home.AccountMark
 import com.aimdi.xtanative.ui.home.RowSteps
@@ -96,9 +103,11 @@ import com.aimdi.xtanative.ui.home.slotDragHandle
 import com.aimdi.xtanative.ui.home.slotViewport
 import com.aimdi.xtanative.ui.saved.KeepNotices
 import com.aimdi.xtanative.ui.signin.forgetWebSessions
+import com.aimdi.xtanative.ui.theme.edgeColor
 import java.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 // ---- Home (_home.dart) ----
@@ -159,17 +168,21 @@ internal fun HomeSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
                             .padding(start = 4.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        Checkbox(checked = page.selected, onCheckedChange = { on ->
+                        // The box carries the page's name for a screen reader; the name beside it is the mouse's drag handle.
+                        val label = homePageLabel(page.id) { group -> session.groups.firstOrNull { it.id == group }?.name }
+                        Checkbox(checked = page.selected, modifier = Modifier.semantics { contentDescription = label }, onCheckedChange = { on ->
                             val next = HomePages.toggled(pages, page.id, on)
                             if (next == null) scope.launch { snackbar.showSnackbar(minimum) } else save(next)
                         })
                         Text(
-                            homePageLabel(page.id) { group -> session.groups.firstOrNull { it.id == group }?.name },
+                            label,
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier
                                 .weight(1f)
+                                .semantics { hideFromAccessibility() }
                                 .slotDragHandle(slots, page.id, ids, mouseOnly = true) { from, to -> save(HomePages.moved(pages, from, to)) }
-                                .padding(vertical = 12.dp),
+                                .padding(vertical = 12.dp)
+                                .labelAtStart(),
                         )
                         IconTip(stringResource(Res.string.settings_move_up)) { IconButton(onClick = { save(HomePages.moved(pages, index, index - 1)) }, enabled = index > 0) {
                             Icon(Icons.Outlined.KeyboardArrowUp, stringResource(Res.string.settings_move_up))
@@ -216,7 +229,7 @@ internal fun AccountSettings(title: String, vm: SettingsViewModel, onBack: () ->
         tick++
     }
     val visible = remember(items, filter, query) { AccountHub.filter(items, filter, query) }
-    val retriedTemplate = stringResource(Res.string.palette_accounts_retried, summary.attention)
+    val retriedTemplate = pluralStringResource(Res.plurals.palette_accounts_retried, summary.attention, summary.attention)
     SettingsPage(
         title,
         onBack,
@@ -346,7 +359,7 @@ internal fun AccountSettings(title: String, vm: SettingsViewModel, onBack: () ->
 @Composable
 private fun AvatarRow(account: XAccount?, revision: Int, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AccountMark(account, 40.dp)
@@ -366,9 +379,12 @@ private fun AvatarRow(account: XAccount?, revision: Int, onClick: () -> Unit) {
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun AccountHealthCard(summary: AccountHealthSummary, onRetryAll: (() -> Unit)?, onDiagnostics: () -> Unit) {
+    // A card with the hairline round it, as a quoted post: Light and Lights out draw cards in the page's own colour,
+    // where a fill alone would leave its rows indented under nothing.
     Surface(
         shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerLow,
+        color = MaterialTheme.colorScheme.surface,
+        border = BorderStroke(1.dp, edgeColor()),
         modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 10.dp),
     ) {
         Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -382,16 +398,21 @@ private fun AccountHealthCard(summary: AccountHealthSummary, onRetryAll: (() -> 
                 )
                 Column(Modifier.weight(1f)) {
                     Text(
-                        stringResource(Res.string.account_summary_pool, summary.total, summary.healthy),
+                        readTogether(
+                            listOf(
+                                pluralStringResource(Res.plurals.account_summary_accounts, summary.total, summary.total),
+                                pluralStringResource(Res.plurals.account_summary_healthy, summary.healthy, summary.healthy),
+                            ),
+                        ),
                         style = MaterialTheme.typography.titleSmall,
                     )
                     val extras = buildList {
-                        if (summary.attention > 0) add(stringResource(Res.string.account_summary_attention, summary.attention))
-                        if (summary.rateLimited > 0) add(stringResource(Res.string.account_summary_rate_limited, summary.rateLimited))
+                        if (summary.attention > 0) add(pluralStringResource(Res.plurals.account_summary_attention, summary.attention, summary.attention))
+                        if (summary.rateLimited > 0) add(pluralStringResource(Res.plurals.account_summary_rate_limited, summary.rateLimited, summary.rateLimited))
                     }
                     if (extras.isNotEmpty()) {
                         Text(
-                            extras.joinToString(" · "),
+                            readTogether(extras),
                             style = MaterialTheme.typography.bodySmall,
                             color = if (summary.attention > 0) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                         )
@@ -427,13 +448,13 @@ private fun AccountFilterRow(summary: AccountHealthSummary, selected: AccountFil
         FilterChip(
             selected = selected == AccountFilter.ALL,
             onClick = { onSelect(AccountFilter.ALL) },
-            label = { Text("${stringResource(Res.string.account_filter_all)} (${summary.total})") },
+            label = { Text(stringResource(Res.string.pattern_label_count, stringResource(Res.string.account_filter_all), "${summary.total}")) },
         )
         if (summary.attention > 0 || selected == AccountFilter.ATTENTION) {
             FilterChip(
                 selected = selected == AccountFilter.ATTENTION,
                 onClick = { onSelect(AccountFilter.ATTENTION) },
-                label = { Text("${stringResource(Res.string.account_filter_attention)} (${summary.attention})") },
+                label = { Text(stringResource(Res.string.pattern_label_count, stringResource(Res.string.account_filter_attention), "${summary.attention}")) },
             )
         }
         val inFeeds = summary.total - summary.hidden
@@ -441,14 +462,14 @@ private fun AccountFilterRow(summary: AccountHealthSummary, selected: AccountFil
             FilterChip(
                 selected = selected == AccountFilter.IN_FEEDS,
                 onClick = { onSelect(AccountFilter.IN_FEEDS) },
-                label = { Text("${stringResource(Res.string.account_filter_in_feeds)} ($inFeeds)") },
+                label = { Text(stringResource(Res.string.pattern_label_count, stringResource(Res.string.account_filter_in_feeds), "$inFeeds")) },
             )
         }
         if (summary.hidden > 0 || selected == AccountFilter.HIDDEN) {
             FilterChip(
                 selected = selected == AccountFilter.HIDDEN,
                 onClick = { onSelect(AccountFilter.HIDDEN) },
-                label = { Text("${stringResource(Res.string.account_filter_hidden)} (${summary.hidden})") },
+                label = { Text(stringResource(Res.string.pattern_label_count, stringResource(Res.string.account_filter_hidden), "${summary.hidden}")) },
             )
         }
     }
@@ -484,7 +505,7 @@ private fun AccountRow(
     }
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp)
-            .selectable(selected = on, enabled = !locked, role = Role.Checkbox) { onToggle(!on) }
+            .toggleable(value = on, enabled = !locked, role = Role.Checkbox, onValueChange = onToggle)
             .padding(start = 16.dp, end = 4.dp, top = 4.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

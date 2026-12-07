@@ -63,6 +63,7 @@ import com.aimdi.xtanative.ui.common.FeedSkeleton
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.swipeTabs
+import com.aimdi.xtanative.ui.plugins.LocalHomeReading
 import com.aimdi.xtanative.ui.plugins.LocalPluginClientBar
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.PluginHomeTab
@@ -199,15 +200,18 @@ private fun railLabel(mode: RedditFeedMode): PluginText = when (mode) {
  * How Reddit is read, read when the menu opens so it answers what is in
  * force: the posts saved here, the communities followed, the route (the best
  * credential there is, or the account-free one even with a sign-in), and
- * Reddit's settings.
+ * Reddit's settings where nothing around the menu offers them.
  */
 @Composable
 private fun HomeMenu(app: RedditApp, choices: RedditChoices, account: String? = null) {
     var communities by remember { mutableStateOf(false) }
+    // On Home's Feed these entries are in the plugin sheet, which has Settings already (a gear by the name, a row
+    // that pins it); opened on its own or in a deck column this menu is the only way to them.
+    val menu = RedditHomeChrome.menu(settingsAround = LocalHomeReading.current != null)
     ShellMenuButton { close ->
         // The signed-in reader's own profile, read like anyone's: posts and comments, nothing sent.
         if (account != null) MenuRow(Icons.Outlined.Person, pluginString(Strings.your_profile)) { close(); app.host.open(RedditRoutes.user(account)) }
-        RedditHomeChrome.menu.forEach { item ->
+        menu.forEach { item ->
             when (item) {
                 RedditHomeChrome.MenuItem.SAVED -> MenuRow(RedditGlyphs.BookmarkBorder, pluginString(Strings.saved)) { close(); app.host.open(RedditRoutes.SAVED) }
                 RedditHomeChrome.MenuItem.SUBSCRIPTIONS -> MenuRow(Icons.AutoMirrored.Filled.List, pluginString(Strings.subscriptions)) { close(); communities = true }
@@ -218,7 +222,7 @@ private fun HomeMenu(app: RedditApp, choices: RedditChoices, account: String? = 
                 RedditHomeChrome.MenuItem.SOURCE_PUBLIC -> SourceRow(app, item, Strings.source_public, Strings.source_public_description, RedditHomeChrome.checked(item, choices), close)
                 RedditHomeChrome.MenuItem.SETTINGS -> {
                     HorizontalDivider()
-                    MenuRow(RedditGlyphs.Forum, pluginString(Strings.plugin_name) + " · " + pluginString(Strings.settings)) { close(); app.host.openSettings() }
+                    MenuRow(RedditGlyphs.Forum, pluginString(Strings.menu_settings)) { close(); app.host.openSettings() }
                 }
             }
         }

@@ -36,6 +36,8 @@
     <string name="plugin_description">Hladzicie publičnyja profili Instagram pryvatna — padpiski zastajucca na hetaj pryladzie</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Publičnyja dopisy hetaha akaŭnta niedastupnyja biez uvachodu ŭ Instagram.</string>
+    <string name="verified_account">Paćvierdžany ŭlikovy zapis</string>
+    <string name="private_profile">Pryvatny profil</string>
     <string name="recent_searches">Niadaŭnija pošuki</string>
     <string name="retry">Paŭtaryć</string>
     <string name="search">Pošuk</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Sesija</string>
     <string name="session_cleared">Cookies Instagram ačyščany</string>
     <string name="settings">Nalady</string>
-    <string name="share_link">Padzialicca spasyłkaj na tvit</string>
+    <string name="share_link">Padzialicca spasyłkaj na dopis</string>
     <string name="show">Pakazać</string>
     <string name="stat_followers">Padpisčyki</string>
     <string name="stat_following">Padpiski</string>
@@ -71,4 +73,5 @@
         <item quantity="many">Nie ŭdałosia pračytać %1$d akaŭntaŭ</item>
         <item quantity="other">Nie ŭdałosia pračytać %1$d akaŭnta</item>
     </plurals>
+    <string name="image_view">Hladzieć na ŭvieś ekran</string>
 </resources>

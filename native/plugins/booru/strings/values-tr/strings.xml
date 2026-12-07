@@ -49,7 +49,7 @@
     <string name="error_forbidden">Site erişimi reddetti — giriş yapmanız ya da tarayıcıda doğrulama gerekebilir</string>
     <string name="error_needs_key">Bu site için kullanıcı adı ve API anahtarı gerekiyor — bunları ayarlardan ekleyin</string>
     <string name="error_network">Booru sitesine ulaşılamadı</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Önce ayarlardan bir Booru sunucusu seç</string>
     <string name="error_not_found">Bu sayfa sitede bulunamadı</string>
     <string name="error_rate_limited">Site istekleri sınırlıyor — daha sonra yeniden deneyin</string>
     <string name="error_response">Site beklenmedik bir yanıt verdi</string>
@@ -165,6 +165,7 @@
         <item quantity="one">%1$d gönderi</item>
         <item quantity="other">%1$d gönderi</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">etiket işlemlerini göster</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Etiketleri sırala</string>
@@ -176,7 +177,10 @@
     <string name="tags">Etiketler</string>
     <string name="test_connection">Bağlantıyı test et</string>
     <string name="test_failed">Booru testi başarısız: %1$s</string>
-    <string name="test_ok">Site yanıt verdi (%1$d örnek)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Site yanıt verdi (%1$d örnek)</item>
+        <item quantity="other">Site yanıt verdi (%1$d örnek)</item>
+    </plurals>
     <string name="tile_details">Küçük resimlerin altında ayrıntılar</string>
     <string name="tile_details_description">Izgaradaki her gönderinin altında site, ilk etiketler ve puan</string>
     <string name="tile_label">Gönderi: %1$s</string>
@@ -189,7 +193,14 @@
     <string name="updated_on">%1$s tarihinde güncellendi</string>
     <string name="uploaded_by">Yükleyen: %1$s</string>
     <string name="video">Video</string>
-    <string name="votes">%1$d olumlu, %2$d olumsuz</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d olumlu, %2$s</item>
+        <item quantity="other">%1$d olumlu, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d olumsuz</item>
+        <item quantity="other">%1$d olumsuz</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Bu etiketin wiki sayfası yok</string>
     <string name="settings_title">Booru ayarları</string>
@@ -198,4 +209,6 @@
     <string name="in_home_feed">Ana akışta göster</string>
     <string name="in_home_feed_description">Takip ettiğin etiketlerin gönderilerini Takip ve Sana Özel akışlarına karıştırır</string>
     <string name="save_to_folder">Klasöre kaydet…</string>
+    <string name="move_up">Yukarı taşı</string>
+    <string name="move_down">Aşağı taşı</string>
 </resources>

@@ -147,7 +147,9 @@ fun groupFeedViewModel(groupId: String?): GroupFeedViewModel {
  * (group_media_page.dart). Every group feed is drawn so: a group's screen,
  * Home's Following, a page of the bar and the deck's columns. [toTop] grows
  * when the reader asks for the top; a deck column leaves out the threads
- * [keep] does not keep ([ShapedFeed]).
+ * [keep] does not keep ([ShapedFeed]). Without [keepsPlace] (the wall, a
+ * deck column of media, whose [list] is never on view) the feed's kept
+ * place and its "at the top" are left as the list read keeps them.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -160,6 +162,7 @@ fun GroupFeedBody(
     mediaOnly: Boolean,
     toTop: Int = 0,
     keep: ((XThread) -> Boolean)? = null,
+    keepsPlace: Boolean = true,
 ) {
     com.aimdi.xtanative.ui.StartSteps.reached("group feed")
     // Also for the place kept as the feed goes, which maps back to the feed's own threads.
@@ -181,15 +184,18 @@ fun GroupFeedBody(
         list.scrollToItem(row, offset)
         vm.jumped()
     }
-    LaunchedEffect(list) {
+    // Where the list is matters only where it is the one read: a list never shown would say "at the top" for good.
+    LaunchedEffect(list, keepsPlace) {
+        if (!keepsPlace) return@LaunchedEffect
         snapshotFlow { list.firstVisibleItemIndex == 0 && list.firstVisibleItemScrollOffset <= 8 }.distinctUntilChanged().collect { vm.atTop(it) }
     }
     val keepPlace = {
         val (thread, offset) = rows.threadOf(list.firstVisibleItemIndex, list.firstVisibleItemScrollOffset, list.layoutInfo.visibleItemsInfo.firstOrNull()?.size ?: 0)
         vm.keepPlace(shaped.original(thread), offset)
     }
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { keepPlace() }
-    DisposableEffect(Unit) { onDispose { keepPlace() } }
+    val keeps by rememberUpdatedState(keepsPlace)
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (keeps) keepPlace() }
+    DisposableEffect(Unit) { onDispose { if (keeps) keepPlace() } }
     val inline = rememberInlinePlayer()
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { inline?.pause() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { inline?.resume() }
@@ -231,7 +237,9 @@ fun GroupFeedBody(
                 updates = remember(vm) { vm.ui.map { it.run.shown.threads }.distinctUntilChanged() },
             )
             FeedShows.POSTS -> CompositionLocalProvider(LocalInlinePlayer provides inline) {
-                FeedList(state, vm, actions, list, contentPadding, FeedPlugins(buckets, plugin.shown, plugins))
+                // Kept while its parts are, so the list is not drawn again each time a plugin's progress changes.
+                val mixed = remember(buckets, plugin.shown, plugins) { FeedPlugins(buckets, plugin.shown, plugins) }
+                FeedList(state, vm, actions, list, contentPadding, mixed)
             }
         }
         val progress = state.progress

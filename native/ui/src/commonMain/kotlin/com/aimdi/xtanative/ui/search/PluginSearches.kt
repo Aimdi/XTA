@@ -8,9 +8,10 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.aimdi.xtanative.ui.pluginstore.LocalPlugins
+import com.aimdi.xtanative.ui.feed.brandMarkColor
 import com.aimdi.xtanative.ui.plugins.PluginSearch
 import com.aimdi.xtanative.ui.plugins.XtaPlugin
+import com.aimdi.xtanative.ui.pluginstore.LocalPlugins
 
 /** A running plugin that searches its network: Discover's chips and the library search offer it. */
 class SearchablePlugin(val plugin: XtaPlugin, val search: PluginSearch) {
@@ -38,5 +39,5 @@ fun searchablePlugins(): List<SearchablePlugin> {
 /** A searching plugin's mark, in its colour, as a chip's icon. */
 @Composable
 fun PluginChipMark(plugin: SearchablePlugin) {
-    Icon(plugin.plugin.icon, contentDescription = null, tint = plugin.plugin.brandColor, modifier = Modifier.size(18.dp))
+    Icon(plugin.plugin.icon, contentDescription = null, tint = brandMarkColor(plugin.plugin.brandColor), modifier = Modifier.size(18.dp))
 }

@@ -14,7 +14,6 @@
 
     <string name="pinned">Angeheftet</string>
     <string name="reposted_by">%1$s hat repostet</string>
-    <string name="replying_to">Antwort an</string>
     <string name="stat_reposts">Reposts</string>
     <string name="stat_quotes">Zitate</string>
     <string name="stat_likes">Gefällt mir</string>
@@ -52,9 +51,15 @@
         <item quantity="other">%1$d neue Beiträge</item>
     </plurals>
     <string name="problem_x_private">Privates Profil</string>
-    <string name="problem_x_missing">Twitter behauptet diese Seite existiere nicht</string>
+    <string name="problem_x_missing">X behauptet, diese Seite existiere nicht, aber das muss nicht stimmen</string>
     <string name="problem_x_user_missing">Nutzer wurde nicht gefunden</string>
     <string name="problem_x_suspended">Nutzerkonto gesperrt</string>
-    <string name="problem_x_forbidden">Zugang zu diesem Inhalt laut Twitter nicht gestattet</string>
+    <string name="problem_x_forbidden">Zugang zu diesem Inhalt laut X nicht gestattet</string>
     <string name="problem_x_guest">Der Zugangs-Token ist nicht mehr gültig. Versuche XTA erneut zu öffnen!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
+    <string name="pattern_sentences">%1$s %2$s</string>
 </resources>

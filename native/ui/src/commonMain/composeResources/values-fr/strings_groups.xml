@@ -24,7 +24,13 @@
     <string name="groups_combine_clear">Effacer</string>
     <string name="groups_combine_hint">Maintenez un groupe pour le lire avec celui-ci</string>
     <string name="groups_combine_hint_desktop">Clic droit sur un groupe pour le lire avec celui-ci</string>
-    <string name="groups_combined_count">%1$d autres lus en même temps</string>
+    <string name="groups_combine_add">Lire ensemble</string>
+    <string name="groups_combine_remove">Ne plus lire ensemble</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">%1$d autre lu en même temps</item>
+        <item quantity="many">%1$d autres lus en même temps</item>
+        <item quantity="other">%1$d autres lus en même temps</item>
+    </plurals>
     <string name="groups_compact">Compact</string>
     <string name="groups_content_default">Par défaut</string>
     <string name="groups_content_filter">Filtre de contenu</string>
@@ -49,7 +55,7 @@
     <string name="groups_expire_month">Expire dans 1 mois</string>
     <string name="groups_expire_never">N’expire jamais</string>
     <string name="groups_expire_week">Expire dans 1 semaine</string>
-    <string name="groups_feed_empty">Impossible de trouver des tweets des 7 derniers jours !</string>
+    <string name="groups_feed_empty">Impossible de trouver des publications des 7 derniers jours !</string>
     <string name="groups_feed_issue">Problème détecté avec votre fil</string>
     <string name="groups_feed_unrelated">Votre fil semble contenir des posts d'utilisateurs que vous ne suivez pas.\n\nIl s'agit d'un problème connu provenant de X directement.\n\nPour résoudre ce problème, essayez de vous déconnecter de votre compte X et de vous reconnecter avec un autre compte.</string>
     <string name="groups_filter_fold">Replier</string>
@@ -58,7 +64,11 @@
     <string name="groups_filters">Filtres</string>
     <string name="groups_find_broken">Rechercher les abonnements rompus</string>
     <string name="groups_finish">Terminer</string>
-    <string name="groups_finished_with">Terminé avec %1$s utilisateurs</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Terminé avec %1$d utilisateur</item>
+        <item quantity="many">Terminé avec %1$d d'utilisateurs</item>
+        <item quantity="other">Terminé avec %1$d utilisateurs</item>
+    </plurals>
     <string name="groups_fold_hide_again">Masquer à nouveau</string>
     <string name="groups_fold_matched">Correspondance : %1$s</string>
     <string name="groups_groups">Groupes</string>
@@ -73,13 +83,17 @@
     <string name="groups_import_list">Importer une liste X comme groupe</string>
     <string name="groups_import_list_help">Pour importer une liste X comme groupe d'abonnements, saisissez ci-dessous le lien de la liste ou son identifiant</string>
     <string name="groups_import_list_note">Veuillez noter que la méthode utilisée pour importer les membres de la liste est fortement limitée par Twitter ; l'import peut donc échouer si la liste compte beaucoup de membres</string>
-    <string name="groups_import_note">Veuillez noter que la méthode utilisée par XTA pour importer les abonnements est fortement limitée par Twitter. Cela peut donc échouer si vous avez beaucoup de comptes suivis.</string>
+    <string name="groups_import_note">Veuillez noter que la méthode utilisée par XTA pour importer les abonnements est fortement limitée par X. Cela peut donc échouer si vous avez beaucoup de comptes suivis.</string>
     <string name="groups_import_sort">Ranger les nouveaux abonnements dans des groupes</string>
     <string name="groups_import_subscriptions">Importer les abonnements</string>
-    <string name="groups_imported_so_far">%1$s utilisateurs importés jusqu'à présent</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">%1$d utilisateur importé jusqu'à présent</item>
+        <item quantity="many">%1$d d'utilisateurs importés jusqu'à présent</item>
+        <item quantity="other">%1$d utilisateurs importés jusqu'à présent</item>
+    </plurals>
     <string name="groups_in_following">Inclure dans Abonnements et Pour vous</string>
     <string name="groups_include_replies">Inclure les réponses</string>
-    <string name="groups_include_reposts">Inclure les retweets</string>
+    <string name="groups_include_reposts">Inclure les republications</string>
     <string name="groups_invalid_list">Ceci ne ressemble pas à un lien ou à un identifiant de liste</string>
     <string name="groups_language_action">Posts dans d’autres langues</string>
     <string name="groups_language_filter">Filtre de langue</string>
@@ -117,19 +131,23 @@
     <string name="groups_none_description">Les groupes mélangent des abonnements en fils personnalisés. Appui long pour modifier un groupe.</string>
     <string name="groups_none_description_desktop">Les groupes mélangent des abonnements en fils personnalisés. Clic droit sur un groupe pour le modifier.</string>
     <string name="groups_none_yet">Aucun groupe pour l’instant</string>
-    <string name="groups_not_all_posts">Remarque : en raison d'une limitation de Twitter, tous les tweets peuvent ne pas être inclus</string>
+    <string name="groups_not_all_posts">Remarque : en raison d'une limitation de X, toutes les publications peuvent ne pas être incluses</string>
     <string name="groups_ok">OK</string>
     <string name="groups_open_profile">Ouvrir le profil</string>
     <string name="groups_pack_export">Exporter le pack</string>
     <string name="groups_pack_exported">Pack d’abonnements prêt à partager</string>
     <string name="groups_pack_import">Importer un pack</string>
-    <string name="groups_pack_imported">« %1$s » importé (%2$d membres)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">« %1$s » importé (%2$d membre)</item>
+        <item quantity="many">« %1$s » importé (%2$d de membres)</item>
+        <item quantity="other">« %1$s » importé (%2$d membres)</item>
+    </plurals>
     <string name="groups_pack_invalid">Ce fichier n’est pas un pack d’abonnements valide</string>
     <string name="groups_pick_color">Choisissez une couleur !</string>
     <string name="groups_pin">Épingler</string>
     <string name="groups_please_enter_a_name">Veuillez saisir un nom</string>
     <string name="groups_popular">Populaire</string>
-    <string name="groups_popular_description">Affiche les tweets les plus populaires en premier plutôt que les plus récents</string>
+    <string name="groups_popular_description">Affiche les publications les plus populaires en premier plutôt que les plus récentes</string>
     <string name="groups_quiet_account">Max. de posts par chargement</string>
     <string name="groups_quiet_account_description">Limite le nombre de posts de ce compte dans un fil de groupe. Désactivé = pas de limite.</string>
     <string name="groups_quiet_account_off">Désactivé</string>
@@ -208,8 +226,9 @@
     </plurals>
 
     <string name="groups_discover">Découvrir</string>
+    <string name="groups_discover_title">Découvrir · %1$s</string>
     <string name="groups_media">Médias</string>
-    <string name="groups_media_empty">Impossible de trouver des tweets avec médias des 7 derniers jours !</string>
+    <string name="groups_media_empty">Impossible de trouver des publications avec médias des 7 derniers jours !</string>
     <string name="groups_discovery_scan_more">Analyser plus</string>
     <string name="groups_discovery_empty">Aucun compte similaire que vous ne suivez pas n’a encore été trouvé. Réessayez lorsque les membres auront partagé d’autres publications.</string>
     <string name="groups_discovery_partial">Certaines sources n’ont pas pu être chargées. Tirez vers le bas pour réessayer.</string>
@@ -240,9 +259,9 @@
     <string name="groups_discovery_mentioned_by">Mentionné par %1$s</string>
     <string name="groups_discovery_suggested_for">Suggéré par %1$s pour %2$s</string>
     <string name="groups_discovery_related_to">Proche des œuvres de %1$s</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="one">et 1 autre</item>
-        <item quantity="other">et %1$d autres</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="one">%2$s et %1$d autre</item>
+        <item quantity="other">%2$s et %1$d autres</item>
     </plurals>
     <string name="groups_changes_saved">Modifications enregistrées</string>
     <string name="groups_undo_failed">Impossible d’annuler. Les données ont peut-être changé.</string>

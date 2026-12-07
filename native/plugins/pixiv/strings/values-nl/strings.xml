@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">De aanmeldpagina van Pixiv opent in je browser. Na het aanmelden vraagt de browser om XTA te openen: sta dat toe, dan ben je hier aangemeld.</string>
     <string name="sign_in_expired">Deze aanmelding is verlopen. Open de aanmeldpagina van Pixiv opnieuw.</string>
     <string name="sign_in_failed">Aanmelden bij Pixiv mislukt</string>
+    <string name="sign_in_failed_reason">Aanmelden bij Pixiv mislukt: %1$s</string>
     <string name="sign_in_no_code">Daar staat geen aanmeldcode in</string>
     <string name="sign_in_open_browser">Aanmeldpagina van Pixiv openen</string>
     <string name="sign_in_paste_hint">Plak het pixiv://…-adres of de code</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">Scrol opzij naar het volgende werk in de lijst. Bij werken met meerdere pagina’s scrol je door voorbij de eerste of laatste pagina.</string>
     <string name="reader_right_to_left_description_desktop">Mangapagina’s slaan op zijn Japans om: de volgende pagina komt van links, en ← gaat verder</string>
     <string name="save_to_folder">Opslaan in map…</string>
+    <string name="move_up">Omhoog</string>
+    <string name="move_down">Omlaag</string>
 </resources>

@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Henüz sunulan bir eklenti yok.</string>
     <string name="plugin_catalogue_unavailable">Eklenti listesi alınamadı</string>
     <string name="plugin_catalogue_cached">Alınabilen son liste gösteriliyor</string>
-    <string name="plugin_installed">Yüklü</string>
+    <string name="plugin_installed_named">%1$s yüklendi</string>
     <string name="plugin_available">Kullanılabilir</string>
     <string name="plugin_install">Yükle</string>
     <string name="plugin_update">Güncelle</string>
@@ -23,7 +23,10 @@
     <string name="plugin_not_started">Yüklendi ama başlatılamadı.</string>
     <string name="plugin_not_running">Bu eklenti çalışmıyor. Eklenti mağazası onu yükler.</string>
     <string name="plugin_storage_empty">Henüz bir şey saklanmadı</string>
-    <string name="plugin_storage_used">%1$d öğe · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d öğe · %2$s</item>
+        <item quantity="other">%1$d öğe · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Bu eklenti artık sunulmuyor.</string>
     <string name="plugin_failed_newer_plugin">Bu sürüm artık bu uygulamayla çalışmıyor. Güncellemesi çalışacak.</string>
     <string name="plugin_failed_download">İndirme başarısız oldu (%1$d). Tekrar deneyin.</string>
@@ -48,6 +51,12 @@
     <string name="plugin_stat_replies">Yanıtlar</string>
     <string name="plugin_problem_no_account">%1$s bir hesap gerektiriyor ve hiçbiri ayarlanmamış.</string>
     <string name="plugin_problem_rate_limited">%1$s şu anda okumaları sınırlıyor. Birkaç dakika sonra tekrar deneyin.</string>
+    <string name="plugin_problem_limiting">%1$s şu anda okumaları sınırlıyor.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">%1$d dakika sonra tekrar deneyin.</item>
+        <item quantity="other">%1$d dakika sonra tekrar deneyin.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">%1$s sonrasında tekrar deneyin.</string>
     <string name="plugin_problem_offline">%1$s ile bağlantı yok.</string>
     <string name="plugin_problem_refused">%1$s isteği reddetti (%2$d).</string>
     <string name="plugin_problem_other">%1$s okunurken bir sorun oluştu.</string>
@@ -55,5 +64,4 @@
     <string name="plugin_store_no_results">Sonuç yok</string>
     <string name="plugin_open_client">%1$s aç</string>
     <string name="plugin_installed_count">Yüklü · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d öğe · %2$s</string>
 </resources>

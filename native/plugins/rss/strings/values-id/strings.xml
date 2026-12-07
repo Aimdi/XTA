@@ -8,7 +8,6 @@
     <string name="add_to_group">Tambahkan ke grup</string>
     <string name="all">Semua</string>
     <string name="cancel">Batal</string>
-    <string name="close">Tutup</string>
     <string name="data_exported_to">Data diekspor ke %1$s</string>
     <string name="empty">Ikuti umpan untuk melihat kirimannya di sini</string>
     <string name="empty_filter">Tidak ada konten yang sesuai dengan filter ini</string>
@@ -27,7 +26,9 @@
     <string name="opml_import_description_desktop">Mengikuti setiap umpan di file; yang sudah Anda ikuti tetap seperti semula. Anda juga bisa meletakkan file OPML di layar ini.</string>
     <string name="opml_importing">Mengimpor %1$d dari %2$d</string>
     <string name="opml_result">Ditambahkan: %1$d · Sudah diikuti: %2$d · Gagal: %3$d</string>
-    <string name="partial_error">Tidak dapat memuat %1$d sumber</string>
+    <plurals name="partial_error">
+        <item quantity="other">Tidak dapat memuat %1$d sumber</item>
+    </plurals>
     <string name="plugin_description">Ikuti umpan RSS dan Atom publik. Yang belum dibaca tetap di perangkat ini.</string>
     <string name="plugin_name">RSS</string>
     <string name="reader_empty">Belum ada yang bisa dibaca</string>
@@ -44,4 +45,6 @@
     <string name="in_home_feed_description">Tampilkan item baru dari umpan yang diikuti di linimasa Mengikuti.</string>
     <string name="add_not_a_url">Itu bukan alamat web.</string>
     <string name="add_no_feed">Tidak ada feed RSS atau Atom di sana, baik di halaman maupun di alamat yang biasa.</string>
+    <string name="unfollowed">Tidak lagi mengikuti umpan</string>
+    <string name="undo">Urungkan</string>
 </resources>

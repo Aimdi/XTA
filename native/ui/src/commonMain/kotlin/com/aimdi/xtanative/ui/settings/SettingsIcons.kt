@@ -39,6 +39,14 @@ internal object SettingsIcons {
     val FolderOutlined: ImageVector by lazy {
         icon("FolderOutlined", "M9.17 6l2 2H20v10H4V6h5.17M10 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8l-2-2z")
     }
+    /** Offline collection's: a pin in a ring, as XTA's offline_pin_outlined. */
+    val OfflinePinOutlined: ImageVector by lazy {
+        icon(
+            "OfflinePinOutlined",
+            "M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10 10-4.5 10-10S17.5 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-5-5h10v2H7z" +
+                "m3.3-3.8L8.4 9.3 7 10.7l3.3 3.3L17 7.3l-1.4-1.4z",
+        )
+    }
     val Sync: ImageVector by lazy {
         icon(
             "Sync",

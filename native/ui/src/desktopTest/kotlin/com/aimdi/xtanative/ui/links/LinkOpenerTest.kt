@@ -13,6 +13,9 @@ import com.aimdi.xtanative.store.settings.Settings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -332,6 +335,80 @@ class LinkOpenerTest {
         assertFalse(LinkSteps.claimedByApp("https://example.com"))
         assertFalse(LinkSteps.claimedByApp("not a link"))
         assertNull(LinkSteps.hostOf("mailto:someone@example.com"))
+    }
+
+    @Test
+    fun theAppClaimsWebLinksAloneWhateverHostAnotherSchemeNames() {
+        assertTrue(LinkSteps.claimedByApp("HTTPS://x.com/maya"))
+        listOf("javascript://x.com/%0Aalert(1)", "file://x.com/etc/passwd", "intent://x.com/maya#Intent;end", "content://t.co/1", "ftp://pixiv.net/a")
+            .forEach { assertFalse(LinkSteps.claimedByApp(it), it) }
+    }
+
+    @Test
+    fun onlyAWebLinkIsOneABrowserOpens() {
+        listOf("https://example.com/a", "HTTP://Example.com", " https://example.com/a b ", "https://bücher.de/Köln").forEach { assertTrue(LinkSteps.isWebLink(it), it) }
+        listOf(
+            "javascript:alert(1)", "javascript://example.com/%0Aalert(1)", "file:///etc/passwd", "intent://x.com/#Intent;scheme=https;end",
+            "data:text/html,<script>alert(1)</script>", "content://media/external/images/1", "mailto:a@b.c", "pixiv://illusts/1",
+            "example.com/a", "https://exa mple.com/", "https://", "not a link", "",
+        ).forEach { assertFalse(LinkSteps.isWebLink(it), it) }
+    }
+
+    /** Links of every scheme no screen of the app reads, each naming a host a plugin and X's screens read. */
+    private val otherSchemes = listOf(
+        "javascript://bsky.app/profile/a%0Aalert(1)", "JavaScript://x.com/maya", " javascript:alert(1)", "java\tscript://x.com/maya/status/1",
+        "file://bsky.app/etc/passwd", "file:///etc/passwd", "intent://x.com/maya#Intent;scheme=https;end", "data:text/html,<a href=//x.com>",
+        "content://bsky.app/profile/a", "vbscript://x.com/maya", "x-app://x.com/maya/status/1",
+    )
+
+    @Test
+    fun aLinkOfAnotherSchemeIsAskedOfNoPluginOpensNoScreenAndLeavesForNoBrowser() {
+        val screens = Screens().apply {
+            readsNetworks = true
+            hasXScreens = true
+            pluginHosts = setOf("bsky.app", "x.com")
+            mightAsk = { true }
+            later = { url -> opened += "later $url"; true }
+        }
+        for (desktop in listOf(false, true)) {
+            for (inApp in listOf(false, true)) {
+                val platform = Platform(desktop)
+                val opener = opener(platform, settings("bluesky" to true, "inApp" to inApp)).also { it.bind(screens.screens) }
+                otherSchemes.forEach { url ->
+                    opener.open(url)
+                    opener.openPostLink(url)
+                    opener.openOutside(url)
+                    opener.leaveBrowserScreen(url)
+                    assertFalse(opener.openOnScreen(url), url)
+                    assertFalse(opener.openOnNetwork(url), url)
+                    assertNull(opener.xScreenOf(url), url)
+                }
+                assertEquals(emptyList(), screens.opened, "desktop $desktop, in app $inApp")
+                assertEquals(emptyList(), platform.launched, "desktop $desktop, in app $inApp")
+            }
+        }
+    }
+
+    @Test
+    fun theReaderIsToldALinkOfAnotherSchemeCannotBeOpened() = runBlocking<Unit> {
+        val opener = opener(Platform()).also { it.bind(Screens().screens) }
+        val notices = ArrayList<LinkNotice>()
+        val watching = launch(Dispatchers.Unconfined) { opener.notices.collect { notices += it } }
+        yield()
+        opener.open("javascript:alert(1)")
+        yield()
+        assertEquals(listOf(LinkNotice.UNABLE_TO_OPEN), notices)
+        opener.openOutside("file:///etc/passwd")
+        yield()
+        assertEquals(listOf(LinkNotice.UNABLE_TO_OPEN, LinkNotice.UNABLE_TO_OPEN), notices)
+        watching.cancel()
+    }
+
+    @Test
+    fun aWebLinkWithASpaceStillLeavesForTheBrowser() {
+        val platform = Platform()
+        opener(platform, settings("inApp" to false)).also { it.bind(Screens().screens) }.open("https://example.com/a b")
+        assertEquals(listOf<LinkLaunch>(LinkLaunch.External("https://example.com/a b", "")), platform.launched)
     }
 
     @Test

@@ -127,10 +127,11 @@
     <string name="search_partial">Không thể tìm kiếm trong một số ấn phẩm. Hãy thử lại để tìm cả trong các ấn phẩm đó.</string>
     <string name="search_publication">Tìm trong ấn phẩm này</string>
     <string name="search_publications">Ấn phẩm</string>
+    <string name="settings">Cài đặt</string>
     <string name="share_link">Chia sẻ liên kết</string>
     <string name="show">Hiện</string>
     <string name="show_less">Thu gọn</string>
-    <string name="show_more"> \nBấm để xem thêm</string>
+    <string name="show_more">Bấm để xem thêm</string>
     <string name="similar">Tìm tương tự</string>
     <string name="similar_empty">Không thấy ấn phẩm tương tự</string>
     <string name="similar_intro">Bản tin tác giả này giới thiệu, cùng những ấn phẩm tương tự.</string>
@@ -145,6 +146,7 @@
     <string name="unknown">Không xác định</string>
     <string name="unlike">Bỏ thích</string>
     <string name="favorites">Lượt thích</string>
+    <string name="favorites_count">Lượt thích: %1$d</string>
     <string name="unpin">Bỏ ghim</string>
     <string name="unsave">Xóa khỏi đã lưu</string>
     <string name="videos">Video</string>
@@ -152,9 +154,11 @@
     <string name="search_posts_hint">Tìm bài viết trong các ấn phẩm bạn theo dõi</string>
     <string name="native_reader">Trình đọc gốc (xem trước)</string>
     <string name="native_reader_description">Hiển thị bài viết không qua chế độ xem web: có thể chọn và sao chép văn bản, trình phát nhúng mở trong trình duyệt. Một số bố cục có thể trông khác.</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">Đọc to từ đây</string>
     <string name="turned_away">Bước kiểm tra bot của Substack đã từ chối kết nối này. Hãy mở trong trình duyệt, hoặc thử lại sau.</string>
     <string name="image_view">Xem toàn màn hình</string>
     <string name="feed_subscriptions">Đăng ký</string>
-    <string name="unread_count">%1$d chưa đọc</string>
+    <plurals name="unread_count">
+        <item quantity="other">%1$d chưa đọc</item>
+    </plurals>
 </resources>

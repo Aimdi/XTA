@@ -139,11 +139,16 @@ interface XAccountHealthStore {
 
     fun write(accountId: String, health: XAccountHealth)
 
-    /** Atomically reads, transforms with [change], and stores [accountId]'s health, returning the new state. */
-    fun update(accountId: String, change: (XAccountHealth) -> XAccountHealth): XAccountHealth {
+    /**
+     * Reads, transforms with [change], and stores [accountId]'s health,
+     * returning the new state. Two updates of one store never interleave; a
+     * store whose [write] may run alongside overrides this to cover that too,
+     * as the ones here do.
+     */
+    fun update(accountId: String, change: (XAccountHealth) -> XAccountHealth): XAccountHealth = synchronized(this) {
         val next = change(read(accountId))
         write(accountId, next)
-        return next
+        next
     }
 
     companion object {
@@ -238,11 +243,17 @@ class XAccountSelector(
 
     private fun preferringOn(pool: List<XAccount>): List<XAccount> = pool.filterNot(spare).ifEmpty { pool }
 
+    /**
+     * The least busy of [pool], then those with the most requests left; never
+     * empty. Each count is read once: parallel reads change them while this
+     * one picks, and reading again could leave no account matching.
+     */
     private fun leastUsed(pool: List<XAccount>): List<XAccount> {
-        val fewest = pool.minOf(inFlight)
-        val idle = pool.filter { inFlight(it) == fewest }
-        val best = idle.mapNotNull(remaining).maxOrNull() ?: return idle
-        return idle.filter { (remaining(it) ?: best) == best }
+        val busy = pool.map { it to inFlight(it) }
+        val fewest = busy.minOf { it.second }
+        val idle = busy.filter { it.second == fewest }.map { (account, _) -> account to remaining(account) }
+        val best = idle.mapNotNull { it.second }.maxOrNull()
+        return idle.filter { best == null || (it.second ?: best) == best }.map { it.first }
     }
 
     companion object {

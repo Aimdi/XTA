@@ -95,7 +95,7 @@
     <string name="order_oldest">सबसे पुरानी पहले</string>
     <string name="order_popular">लोकप्रिय</string>
     <plurals name="partial_error">
-        <item quantity="one">1 प्रकाशन लोड नहीं हो सका</item>
+        <item quantity="one">%1$d प्रकाशन लोड नहीं हो सका</item>
         <item quantity="other">%1$d प्रकाशन लोड नहीं हो सके</item>
     </plurals>
     <string name="paywalled">सशुल्क</string>
@@ -130,6 +130,7 @@
     <string name="search_partial">कुछ प्रकाशनों में खोज नहीं हो सकी। उन्हें शामिल करने के लिए फिर से कोशिश करें।</string>
     <string name="search_publication">इस प्रकाशन में खोजें</string>
     <string name="search_publications">प्रकाशन</string>
+    <string name="settings">सेटिंग</string>
     <string name="share_link">लिंक साझा करें</string>
     <string name="show">दिखाएँ</string>
     <string name="show_less">संक्षिप्त करें</string>
@@ -148,6 +149,7 @@
     <string name="unknown">अज्ञात</string>
     <string name="unlike">नापसंद</string>
     <string name="favorites">पसंद</string>
+    <string name="favorites_count">पसंद: %1$d</string>
     <string name="unpin">अनपिन करें</string>
     <string name="unsave">सहेजी गई से हटाएँ</string>
     <string name="videos">वीडियो</string>
@@ -155,9 +157,12 @@
     <string name="search_posts_hint">जिन प्रकाशनों को आप फ़ॉलो करते हैं, उनके लेख खोजें</string>
     <string name="native_reader">नेटिव रीडर (पूर्वावलोकन)</string>
     <string name="native_reader_description">लेख वेब व्यू के बिना दिखाएँ: टेक्स्ट चुना और कॉपी किया जा सकता है, और एम्बेड किए गए प्लेयर ब्राउज़र में खुलते हैं। कुछ लेआउट अलग दिख सकते हैं।</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">यहाँ से ज़ोर से पढ़ें</string>
     <string name="turned_away">Substack की बॉट जाँच ने यह कनेक्शन लौटा दिया। इसे अपने ब्राउज़र में खोलें, या बाद में फिर कोशिश करें।</string>
     <string name="image_view">पूर्ण स्क्रीन पर देखें</string>
     <string name="feed_subscriptions">सदस्यताएँ</string>
-    <string name="unread_count">अपठित: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">अपठित: %1$d</item>
+        <item quantity="other">अपठित: %1$d</item>
+    </plurals>
 </resources>

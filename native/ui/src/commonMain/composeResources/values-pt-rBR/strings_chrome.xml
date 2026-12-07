@@ -4,7 +4,7 @@
     <string name="chrome_update_available">Uma atualização para o XTA está disponível! 🚀</string>
     <string name="chrome_update_view_version">Ver a versão %1$s no GitHub</string>
     <string name="chrome_update_view">Ver no GitHub</string>
-    <string name="chrome_update_download">Download</string>
+    <string name="chrome_update_download">Baixar</string>
     <string name="chrome_update_install_package">Baixe o pacote e depois execute isto na pasta onde você o salvou:</string>
     <string name="chrome_update_install_tarball">Baixe o arquivo compactado e depois execute isto na pasta onde você o salvou:</string>
     <string name="chrome_update_copy">Copiar comando</string>

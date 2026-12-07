@@ -33,7 +33,7 @@ class SubstackOpmlTest {
             "fieldnotes.substack.com" to followed,
             "new.substack.com" to pub("new.substack.com", "New"),
             "nope.example" to Substack.notAPublication(),
-            "slow.substack.com" to Substack.rateLimited("slow.substack.com", 0),
+            "slow.substack.com" to Substack.rateLimited("slow.substack.com", 0, 0),
         )
         val progress = ArrayList<SubstackOpmlImport>()
         val result = SubstackOpml.import(

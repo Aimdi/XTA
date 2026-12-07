@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.services.speech
 
+import com.aimdi.xtanative.core.mutants.Survival
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -120,5 +121,24 @@ class SpeechTextTest {
         assertEquals("Four ends it.", restOfChunk(chunk, 10_000), "never past the last sentence")
         assertEquals("", restOfChunk("", 5))
         assertEquals("次の文。", restOfChunk("最初の文。 次の文。", 7))
+    }
+
+    @Test
+    fun aPageOfThousandsOfSpacesIsCutInAMoment() {
+        val survival = Survival("a long run of spaces", millis = 3_000)
+        val padded = "Title.\n" + " ".repeat(400_000) + "\nText goes on. " + "\u00a0".repeat(400_000) + "End."
+        survival.case("a run of spaces round two line breaks") { assertEquals(listOf("Title.", "Text goes on. End."), chunkForSpeech(padded, maxChars = 20)) }
+        survival.case("a run of spaces round one line break") { chunkForSpeech("a" + " ".repeat(200_000) + "\n" + " ".repeat(200_000) + "b") }
+        survival.case("a held reading in a run of spaces") { restOfChunk("a" + " ".repeat(200_000) + "\n" + " ".repeat(200_000) + "b", 300_000) }
+        survival.check()
+    }
+
+    @Test
+    fun anUtteranceIsNeverCutInsideAnEmoji() {
+        val text = "a" + "😀".repeat(200)
+        val chunks = chunkForSpeech(text, maxChars = 300, firstMaxChars = 100)
+        assertEquals(text, chunks.joinToString(""))
+        assertEquals(listOf(299, 102), chunks.map { it.length }, "the first stops before the emoji the limit falls in")
+        assertTrue(chunks.none { it.last().isHighSurrogate() || it.first().isLowSurrogate() })
     }
 }

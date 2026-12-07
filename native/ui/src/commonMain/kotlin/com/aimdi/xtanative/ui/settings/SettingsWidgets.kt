@@ -1,7 +1,5 @@
 package com.aimdi.xtanative.ui.settings
 
-import androidx.compose.material3.ButtonDefaults
-import com.aimdi.xtanative.ui.common.destructiveTextColors
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
@@ -27,7 +25,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
@@ -56,7 +54,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.TipText
-import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.home.verticalScrollByKeys
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.FocusRequester
@@ -82,6 +79,9 @@ import com.aimdi.xtanative.ui.theme.xSwitchColors
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import com.aimdi.xtanative.ui.common.layoutStartAlign
 import kotlinx.coroutines.launch
 
 /** A settings page: its title, Back, and what it holds, on the page's own background, no wider than [SETTINGS_MAX_WIDTH]. */
@@ -141,7 +141,7 @@ internal fun SettingsList(
 @Composable
 internal fun SettingsHeader(title: String?, description: String? = null) {
     Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp)) {
-        if (title != null) Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (title != null) Text(title, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.semantics { heading() })
         if (description != null) {
             Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
         }
@@ -170,7 +170,7 @@ private fun RowText(title: String, description: String?, enabled: Boolean, modif
             color = if (enabled) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
         )
         if (!description.isNullOrEmpty()) {
-            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = layoutStartAlign())
         }
     }
 }
@@ -187,7 +187,7 @@ internal fun SwitchRow(
 ) {
     Row(
         Modifier.fillMaxWidth().focusedSetting(focused)
-            .selectable(selected = checked, enabled = enabled, role = Role.Switch) { onChange(!checked) }
+            .toggleable(value = checked, enabled = enabled, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -201,7 +201,7 @@ internal fun SwitchRow(
 internal fun CheckRow(title: String, description: String? = null, checked: Boolean, enabled: Boolean = true, focused: Boolean = false, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().focusedSetting(focused)
-            .selectable(selected = checked, enabled = enabled, role = Role.Checkbox) { onChange(!checked) }
+            .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChange)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -225,7 +225,7 @@ internal fun NavigationRow(
     onClick: () -> Unit,
 ) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).focusedSetting(focused).clickable(enabled = enabled, onClick = onClick)
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).focusedSetting(focused).clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -244,7 +244,8 @@ internal fun NavigationRow(
                 },
             )
             if (!description.isNullOrEmpty()) {
-                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                // Under its title though it reads the other way: a folder's path in the Arabic app.
+                Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = layoutStartAlign())
             }
         }
         if (trailing != null) {
@@ -266,7 +267,7 @@ internal fun InfoRow(title: String, description: String? = null, icon: ImageVect
         }
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            if (!description.isNullOrEmpty()) Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (!description.isNullOrEmpty()) Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = layoutStartAlign())
         }
     }
 }
@@ -310,7 +311,7 @@ internal fun <T> ChoiceRow(
         }
     }
     Row(
-        Modifier.fillMaxWidth().focusedSetting(focused).focusRequester(row).clickable(enabled = enabled) { open = true }.padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().focusedSetting(focused).focusRequester(row).clickable(enabled = enabled, role = Role.DropdownList) { open = true }.padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RowText(title, description, enabled, Modifier.weight(1f).padding(end = 12.dp))
@@ -342,7 +343,7 @@ internal fun <T> ChoiceRow(
 @Composable
 internal fun PickerRow(title: String, description: String? = null, value: String, enabled: Boolean = true, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().clickable(enabled = enabled, onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
+        Modifier.fillMaxWidth().clickable(enabled = enabled, role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         RowText(title, description, enabled, Modifier.weight(1f).padding(end = 12.dp))
@@ -458,34 +459,6 @@ internal fun SliderRow(
             onValueChangeFinished = { onDone(current) },
         )
     }
-}
-
-/** A question asked before something that cannot be undone. */
-@Composable
-internal fun ConfirmDialog(
-    title: String,
-    text: String,
-    confirm: String,
-    dismiss: String,
-    destructive: Boolean = false,
-    confirmIsDefault: Boolean = !destructive,
-    onDismiss: () -> Unit,
-    onConfirm: () -> Unit,
-) {
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(title) },
-        text = { Text(text) },
-        confirmButton = {
-            TextButton(
-                onClick = onConfirm,
-                modifier = if (confirmIsDefault) Modifier.dialogDefault() else Modifier,
-                colors = if (destructive) destructiveTextColors() else ButtonDefaults.textButtonColors(),
-            ) { Text(confirm) }
-        },
-        // A destructive question (or one undoing the reader's choices, [confirmIsDefault] false) defaults to Cancel, any other to its confirm button.
-        dismissButton = { TextButton(onClick = onDismiss, modifier = if (confirmIsDefault) Modifier else Modifier.dialogDefault()) { Text(dismiss) } },
-    )
 }
 
 /** Between groups of rows. */

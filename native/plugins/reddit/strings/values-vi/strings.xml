@@ -4,7 +4,7 @@
     <string name="plugin_description">Đọc subreddit mà không cần tài khoản hay đăng nhập</string>
     <string name="about_community">Về cộng đồng này</string>
     <string name="add">Thêm subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">ID ứng dụng khách</string>
     <string name="client_id_help">Không bắt buộc — plugin vẫn chạy khi để trống. Nếu bạn tạo một \"installed app\" tại reddit.com/prefs/apps, client ID sẽ cho giới hạn cao hơn và cần có trước khi đăng nhập. Không có gì được gửi đi nơi khác.</string>
     <string name="redirect_uri_help">Đặt redirect URI của ứng dụng thành %1$s</string>
     <string name="communities">Cộng đồng của bạn</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Che phương tiện NSFW cho đến khi bạn nhấp</string>
     <string name="nsfw_show">Luôn hiển thị</string>
     <string name="nsfw_show_description">Hiển thị phương tiện NSFW không che</string>
-    <string name="online_now">đang trực tuyến</string>
+    <string name="online_count">%1$s đang trực tuyến</string>
     <string name="saved_empty">Chưa có bài Reddit đã lưu</string>
     <string name="search_hint">Tìm kiếm trên Reddit</string>
     <string name="search_subreddits">Subreddit</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">Xem tiếp chuỗi</string>
     <string name="saved">Đã lưu</string>
     <string name="subscriptions">Người đăng kí</string>
-    <string name="settings">Cài đặt</string>
+    <string name="menu_settings">Cài đặt Reddit</string>
     <string name="accounts">Tài khoản</string>
     <string name="feed">Feed</string>
     <string name="subscribe">Đăng kí</string>

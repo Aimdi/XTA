@@ -13,7 +13,7 @@ import okhttp3.Request
 object CredentialGuard {
     /** The headers that say who the reader is somewhere, compared without case. */
     private val ADDRESS = Regex("""\d{1,3}(\.\d{1,3}){3}""")
-    private val credentials = setOf("cookie", "authorization", "x-csrf-token", "x-guest-token", "x-twitter-auth-type", "x-ig-www-claim")
+    private val credentials = setOf("cookie", "authorization", "x-api-key", "x-csrf-token", "x-csrftoken", "x-guest-token", "x-twitter-auth-type", "x-ig-www-claim")
 
     /** Where a call began: its host, and whether it was https. */
     private data class Origin(val host: String, val https: Boolean)

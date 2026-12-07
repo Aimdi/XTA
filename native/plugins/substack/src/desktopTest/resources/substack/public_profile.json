@@ -1,0 +1,31 @@
+{
+  "id": 4937458,
+  "name": "Casey Newton",
+  "handle": "caseynewton",
+  "previous_name": null,
+  "photo_url": "https://substack-post-media.s3.amazonaws.com/public/images/casey.jpg",
+  "bio": "Platformer",
+  "profile_set_up_at": "2021-03-01T00:00:00.000Z",
+  "primaryPublication": null,
+  "publicationUsers": [
+    {
+      "id": 1,
+      "user_id": 4937458,
+      "publication_id": 7976,
+      "role": "admin",
+      "is_primary": true,
+      "publication": {
+        "id": 7976,
+        "name": "Platformer",
+        "subdomain": "platformer",
+        "custom_domain": "www.platformer.news",
+        "custom_domain_optional": false,
+        "hero_text": "Tech and democracy",
+        "logo_url": "https://substackcdn.com/image/platformer.png",
+        "author_id": 4937458
+      }
+    }
+  ],
+  "userLinks": [],
+  "subscriptions": []
+}

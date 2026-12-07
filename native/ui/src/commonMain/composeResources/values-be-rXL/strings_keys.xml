@@ -23,10 +23,11 @@
     <string name="keys_text_size">Bolšy, mienšy abo zvyčajny tekst</string>
     <string name="keys_interface_size">Bolšy, mienšy ci zvyčajny interfiejs</string>
     <string name="keys_full_screen">Poŭnaekranny režym</string>
-    <string name="keys_video">Videa na ŭvieś ekran: prajhrać abo prypynić, pieramiascicca na 10 siekund</string>
-    <string name="keys_video_more">Videa na ŭvieś ekran: adkliučyć huk, pačać spačatku, vyjsci</string>
-    <string name="keys_video_speed">Videa na ŭvieś ekran: pavolniej abo chutčej</string>
-    <string name="keys_video_jump">Videa na ŭvieś ekran: pierajsci na 0–90 pracentaŭ abo ŭ kaniec</string>
+    <string name="keys_video">Videa: prajhrać abo prypynić, pieramiascicca na 10 siekund</string>
+    <string name="keys_video_more">Videa: adkliučyć huk, razharnuć na ŭvieś ekran abo vyjsci</string>
+    <string name="keys_video_speed">Videa: pavolniej abo chutčej</string>
+    <string name="keys_video_jump">Videa: pierajsci na 0–90 pracentaŭ</string>
+    <string name="keys_video_full_screen">Videa na ŭvieś ekran: pieramiascicca na 10 siekund, pačać spačatku, pierajsci ŭ kaniec</string>
     <string name="keys_photo_zoom">Pavialičyć, pamienšyć abo pakazać fota całkam</string>
     <string name="keys_photo_move">Pieramiaščacca pa pavialičanym fota</string>
     <string name="keys_quit">Vyjsci z XTA</string>
@@ -59,9 +60,13 @@
     <string name="keys_post_window">Adkryć hety dopis u novym aknie</string>
     <string name="keys_post_media">Adkryć pieršy zdymak abo videa hetaha dopisu</string>
     <string name="keys_post_translate">Pierakłaści hety dopis abo pakazać aryhinal</string>
+    <string name="keys_feed_steps">Na dopisie, adkrytym sa stužki: papiaredni abo nastupny dopis stužki</string>
     <string name="keys_quick_switch">Pierajsci da ekrana, stužki, hrupy abo nalady</string>
     <string name="keys_reopen_window">Znoŭ adkryć apošniaje zakrytaje akno</string>
     <string name="keys_command_palette">Adkryć palitru kamand</string>
+    <string name="keys_viewer_pages">Papiaredni, nastupny, pieršy ci apošni zdymak abo videa</string>
+    <string name="keys_viewer_menu">Adkryć mieniu pakazanaha zdymka abo videa</string>
+    <string name="keys_note_save">Zachavać natatku, jakuju vy pišacie</string>
     <string name="palette_hint">Pierajści da staronki, @akaŭnta abo &gt; kamandy</string>
     <string name="palette_mode_all">Usio</string>
     <string name="palette_mode_commands">Kamandy</string>
@@ -74,9 +79,19 @@
     <string name="palette_action_clear_image_cache">Ačyścić keš vyjaŭ</string>
     <string name="palette_state_on">Ukł.</string>
     <string name="palette_state_off">Vykł.</string>
-    <string name="palette_accounts_resting">%1$d na paŭzie</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d na paŭzie</item>
+        <item quantity="few">%1$d na paŭzie</item>
+        <item quantity="many">%1$d na paŭzie</item>
+        <item quantity="other">%1$d na paŭzie</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Usie pracujuć</string>
-    <string name="palette_accounts_retried">Paŭtornaja pravierka %1$d akaŭntaŭ X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Paŭtornaja pravierka %1$d akaŭnta X</item>
+        <item quantity="few">Paŭtornaja pravierka %1$d akaŭntaŭ X</item>
+        <item quantity="many">Paŭtornaja pravierka %1$d akaŭntaŭ X</item>
+        <item quantity="other">Paŭtornaja pravierka %1$d akaŭnta X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Keš vyjaŭ ačyščany</string>
     <string name="palette_theme_set">Tema: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

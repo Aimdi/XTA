@@ -3,6 +3,8 @@ package com.aimdi.xtanative.ui.subscriptions
 import com.aimdi.xtanative.core.backup.FollowGroup
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.ui.common.Graphemes
+import com.aimdi.xtanative.ui.theme.Contrast
+import com.aimdi.xtanative.ui.theme.XLook
 import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToLong
@@ -104,6 +106,14 @@ object GroupLook {
         fun channel(value: Double) = ((value + match) * 255).roundToLong()
         return (0xFFL shl 24) or (channel(red) shl 16) or (channel(green) shl 8) or channel(blue)
     }
+
+    /**
+     * Whether a group's mark on [argb] is drawn in white: on a colour [isDark]
+     * calls dark, where white also stands out at 3:1 (a mark's bold letter or
+     * symbol). Flutter's estimate called orange (#FF6E40) dark, where white
+     * was 2.8:1; near-black is drawn there instead.
+     */
+    fun takesWhite(argb: Long): Boolean = isDark(argb) && Contrast.ratio(0xFFFFFFFF, argb) >= XLook.NON_TEXT
 
     /** Whether [argb] is dark enough for white on it, as Flutter estimates a colour's brightness. */
     fun isDark(argb: Long): Boolean {

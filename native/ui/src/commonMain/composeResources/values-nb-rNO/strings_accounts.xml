@@ -18,9 +18,22 @@
     <string name="account_requests_only">Skjult i strømmer · brukt til forespørsler</string>
     <string name="home_notice_locked">%1$s ser ut til å være låst på X — sjekk i X eller vent</string>
     <string name="account_recheck_pending">Venter på ny sjekk — prøv igjen for å teste nå</string>
-    <string name="account_summary_pool">%1$d kontoer · %2$d friske</string>
-    <string name="account_summary_attention">%1$d trenger oppmerksomhet</string>
-    <string name="account_summary_rate_limited">%1$d begrenset</string>
+    <plurals name="account_summary_accounts">
+        <item quantity="one">%1$d konto</item>
+        <item quantity="other">%1$d kontoer</item>
+    </plurals>
+    <plurals name="account_summary_healthy">
+        <item quantity="one">%1$d frisk</item>
+        <item quantity="other">%1$d friske</item>
+    </plurals>
+    <plurals name="account_summary_attention">
+        <item quantity="one">%1$d trenger oppmerksomhet</item>
+        <item quantity="other">%1$d trenger oppmerksomhet</item>
+    </plurals>
+    <plurals name="account_summary_rate_limited">
+        <item quantity="one">%1$d begrenset</item>
+        <item quantity="other">%1$d begrenset</item>
+    </plurals>
     <string name="account_retry_all">Prøv alle på nytt</string>
     <string name="account_resign_in">Logg inn igjen</string>
     <string name="account_filter_all">Alle</string>

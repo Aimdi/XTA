@@ -21,3 +21,11 @@ internal object WallSources {
     fun chosen(stored: String, sources: List<DeckColumn>): DeckColumn =
         sources.firstOrNull { it.id == stored } ?: sources.firstOrNull() ?: DeckColumn.Following
 }
+
+/** How the wall lays itself out in the window it has. */
+internal object WallLayout {
+    /** Under this width, in dp, the sources' column would leave the wall too little: they become a row of chips over it. */
+    const val NARROW_UNDER = 600f
+
+    fun narrow(widthDp: Float): Boolean = widthDp < NARROW_UNDER
+}

@@ -28,8 +28,8 @@
     <string name="problem_unable_to_load_the_members">Ezin izan dira kideak kargatu</string>
     <string name="problem_unable_to_load_the_list_of_follows">Ezin da jarraipenen zerrenda kargatu</string>
     <string name="problem_unable_to_load_the_next_page_of_follows">Ezin da jarraipenen hurrengo orrialdea kargatu</string>
-    <string name="problem_unable_to_load_the_next_page_of_tweets">Ezin da txioen hurrengo orria kargatu</string>
-    <string name="problem_unable_to_load_the_tweets">Ezin da txioa kargatu</string>
+    <string name="problem_unable_to_load_the_next_page_of_tweets">Ezin da argitalpenen hurrengo orria kargatu</string>
+    <string name="problem_unable_to_load_the_tweets">Ezin dira argitalpenak kargatu</string>
     <string name="problem_connection_failed">Konexioak huts egin du</string>
     <string name="problem_sign_in_needed">Hasi saioa berriro jarraitzeko</string>
     <string name="problem_rate_limit_hint">Iturri honek eskaerak mugatzen ditu. Saiatu geroago.</string>

@@ -34,4 +34,11 @@ class PluginManifestTest {
         val padded = manifestJson("reddit", "1.0.3").padEnd(70_000).toByteArray()
         assertNull(PluginManifest.read(file(zip(listOf(PluginManifest.NAME to padded)))), "past 64 KiB it is no manifest")
     }
+
+    @Test
+    fun aManifestForAnApiPastIntIsNoManifestRatherThanOneForTheApiItWrapsTo() {
+        val past = listOf("4294967298" to "not API 2", "\"4294967314\"" to "not API 18", "2147483648" to "not Int.MIN_VALUE")
+        past.forEach { (api, why) -> assertNull(PluginManifest.parse("""{"id": "reddit", "version": "1.0.3", "apiVersion": $api, "entry": "a.B"}"""), why) }
+        assertEquals(18, PluginManifest.parse("""{"id": "reddit", "version": "1.0.3", "apiVersion": 18, "entry": "a.B"}""")?.apiVersion)
+    }
 }

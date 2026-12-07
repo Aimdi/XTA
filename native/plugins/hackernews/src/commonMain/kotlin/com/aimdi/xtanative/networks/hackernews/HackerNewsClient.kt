@@ -18,6 +18,9 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import okhttp3.HttpUrl
 
 /**
@@ -60,16 +63,21 @@ class HackerNewsClient(
     suspend fun submissions(author: String, cursor: String? = null): Page<HnStory> =
         algolia(SEARCH_BY_DATE, "story,author_${author.trim()}", pageOf(cursor))
 
-    /** Story [id] with its comment tree. */
+    /**
+     * Story [id] with its comment tree. An object without an item's `id`, as Algolia's
+     * `{"status": 404, "error": "Not Found"}`, is no story with no comments.
+     */
     suspend fun thread(id: Long): HnThread {
-        val body = read(url(ALGOLIA).addPathSegments("api/v1/items").addPathSegment("$id").build())
-        return parsing { HnParser.thread(J.parse(body)) }
+        val address = url(ALGOLIA).addPathSegments("api/v1/items").addPathSegment("$id").build()
+        val body = read(address)
+        return parsing { HnParser.thread(answer(body, address) { it.raw is JsonObject && it["id"].long != null }) }
     }
 
     /** The account [id]. Firebase answers an unknown one with `null`: that is a 404 here. */
     suspend fun user(id: String): HnUser {
-        val body = read(url(FIREBASE).addPathSegments("v0/user").addPathSegment("${id.trim()}.json").build())
-        return parsing { HnParser.user(J.parse(body), id) }
+        val address = url(FIREBASE).addPathSegments("v0/user").addPathSegment("${id.trim()}.json").build()
+        val body = read(address)
+        return parsing { HnParser.user(answer(body, address, ::objectOrNull), id) }
             ?: throw NetworkRequestException(NETWORK, 404, "No Hacker News user $id")
     }
 
@@ -98,14 +106,16 @@ class HackerNewsClient(
         if (page > 0) {
             bestSnapshot?.takeIf { clock() - it.fetchedAt < BEST_IDS_TTL_MILLIS }?.let { return it.ids }
         }
-        val ids = HnParser.ids(J.parse(read(url(FIREBASE).addPathSegments("v0/beststories.json").build())))
+        val address = url(FIREBASE).addPathSegments("v0/beststories.json").build()
+        val ids = HnParser.ids(answer(read(address), address) { it.raw is JsonArray })
         bestSnapshot = BestSnapshot(ids, clock())
         return ids
     }
 
     private suspend fun firebaseStory(id: Long): HnStory? {
-        val body = read(url(FIREBASE).addPathSegments("v0/item").addPathSegment("$id.json").build())
-        return parsing { HnParser.firebaseStory(J.parse(body), id) }
+        val address = url(FIREBASE).addPathSegments("v0/item").addPathSegment("$id.json").build()
+        val body = read(address)
+        return parsing { HnParser.firebaseStory(answer(body, address, ::objectOrNull), id) }
     }
 
     private suspend fun algolia(path: String, tags: String, page: Int, query: String? = null): Page<HnStory> {
@@ -116,8 +126,20 @@ class HackerNewsClient(
             .apply { query?.trim()?.takeIf { it.isNotEmpty() }?.let { addQueryParameter("query", it) } }
             .build()
         val body = read(address)
-        return parsing { HnParser.searchPage(J.parse(body), page) }
+        return parsing { HnParser.searchPage(answer(body, address) { it["hits"].raw is JsonArray }, page) }
     }
+
+    /**
+     * [body] as JSON when it has the [shape] [url] answers with; else an
+     * answer that could not be used (a 200 of [NETWORK]): a maintenance page,
+     * a portal's sign-in, a reshaped API, which would otherwise read as a
+     * list with nothing new in it.
+     */
+    private fun answer(body: String, url: HttpUrl, shape: (J) -> Boolean): J =
+        J.parse(body).takeIf(shape) ?: throw NetworkRequestException(NETWORK, 200, "Hacker News answered ${url.encodedPath} with something it cannot read")
+
+    /** Firebase's item or user, or its `null` for one it does not have. */
+    private fun objectOrNull(json: J): Boolean = json.raw is JsonObject || json.raw is JsonNull
 
     /** The body of [url]: anything but 200 is a [NetworkRequestException], as XTA treats it. */
     private suspend fun read(url: HttpUrl): String {

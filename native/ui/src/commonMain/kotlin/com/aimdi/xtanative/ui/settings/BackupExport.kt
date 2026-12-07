@@ -1,8 +1,10 @@
 package com.aimdi.xtanative.ui.settings
 
 import com.aimdi.xtanative.core.feed.FeedKeys
+import com.aimdi.xtanative.core.feed.FeedSettings
 import com.aimdi.xtanative.core.feed.ReadPosition
 import com.aimdi.xtanative.core.json.J
+import com.aimdi.xtanative.core.session.DeckColumnOptions
 import com.aimdi.xtanative.core.session.Session
 import com.aimdi.xtanative.core.x.XAccountHealth
 import com.aimdi.xtanative.store.antenna.Antenna
@@ -46,7 +48,25 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/** Everything the device holds that an XTA backup carries, read at one moment. */
+/**
+ * Everything the device holds that an XTA backup carries, read at one moment.
+ *
+ * Left out on purpose, each kept on this device alone: what was opened
+ * ([com.aimdi.xtanative.store.history.ViewHistory]), private to it; what was
+ * read from the networks to show again (profiles, timelines, the mixed
+ * timelines' snapshots, whom followed accounts follow, translations, the
+ * feeds' caches beyond their read marks), which the networks give again; the
+ * offline library, the downloads and their list, and the picture chosen for
+ * the upper left, files too big for a backup that name this device's
+ * storage; notes still being written, where long videos were left, and what
+ * the reader said of a group's suggestions, none of which XTA's backup
+ * carried either; the installed plugins themselves, which a restore's
+ * sections wait for ([KeptSections]); and what only says how this device
+ * runs: the WebDAV baselines and sync log, the request signers, the rate
+ * limits, the crash reports and the app's own copies. Secrets stay out of
+ * the settings ([com.aimdi.xtanative.store.settings.SecretPrefs]), and the
+ * X sign-ins go only when the reader asks ([ExportChoice.accounts]).
+ */
 data class DeviceContent(
     val session: Session = Session(),
     val settings: Settings = Settings(),
@@ -150,7 +170,9 @@ object BackupExport {
      * keeps in preferences but XTA Native keeps elsewhere written back into
      * them (the article places and type, the groups off the home feeds, the
      * deck's columns, each feed's catch-up mode, the plugin store's private
-     * plugins).
+     * plugins), and, under keys of XTA Native's own that XTA reads past, what
+     * XTA kept nowhere in its backup: each feed's own choices (its replies,
+     * reposts, order and rules) and the deck's columns' own choices.
      */
     fun settings(content: DeviceContent, choice: ExportChoice): Map<String, JsonElement>? {
         val section = content.settings.exported(choice.settings, choice.subscriptions) ?: return null
@@ -158,14 +180,25 @@ object BackupExport {
         val session = content.session
         val overrides = buildMap<String, JsonElement> {
             catchUpModes(session).forEach { (key, on) -> put(key, JsonPrimitive(on)) }
+            feedChoices(session).forEach { (key, text) -> put(key, JsonPrimitive(text)) }
             content.showPrivate?.let { put(PluginStorePrefs.showPrivate.key, JsonPrimitive(it)) }
             put(HomePrefs.followingHiddenGroupIds.key, JsonPrimitive(JsonArray(session.offFollowing.map(::JsonPrimitive)).toString()))
             put(HomePrefs.deckGroupIds.key, JsonPrimitive(session.deck.joinToString(",")))
+            put(BackupRestore.DECK_OPTIONS, JsonPrimitive(JsonObject(session.deckOptions.mapValues { DeckColumnOptions.json(it.value) }).toString()))
             if (content.journal.isNotEmpty()) put(ReadingPrefs.articles.key, JsonPrimitive(ReadingJournal.toXta(content.journal).toString()))
             content.appearance?.let { put(ReadingPrefs.appearance.key, JsonPrimitive(it.toJson().toString())) }
         }
-        return section.filterKeys { !it.startsWith(BackupRestore.CATCH_UP_PREFIX) } + overrides
+        return section.filterKeys { !BackupRestore.heldBySession(it) } + overrides
     }
+
+    /**
+     * Every feed's own choices, Following's and each group's, as JSON text
+     * under [BackupRestore.FEED_SETTINGS_PREFIX]: a feed back to its defaults
+     * says so too, so a restore or a sync takes it back there.
+     */
+    private fun feedChoices(session: Session): Map<String, String> =
+        (listOf(FeedKeys.FOLLOWING) + session.groups.map { it.id })
+            .associate { feed -> BackupRestore.FEED_SETTINGS_PREFIX + feed to FeedSettings.json(session.settingsOf(feed)).toString() }
 
     /**
      * Every feed's catch-up mode under XTA's key, on or off, Following's
@@ -203,6 +236,7 @@ object BackupExport {
                 emoji = group.emoji,
                 markStyle = group.markStyle.takeIf { it in 0..3 } ?: 0,
                 parentId = session.nesting[group.id],
+                position = group.position,
             )
         }
     }

@@ -17,7 +17,7 @@
     <string name="data_unavailable">Turuandmeid ei õnnestunud laadida</string>
     <string name="day_high">Päeva kõrgeim</string>
     <string name="day_low">Päeva madalaim</string>
-    <string name="empty">Lisa ticker, et alustada watchlisti voogu</string>
+    <string name="empty">Lisa ticker, et alustada jälgimisnimekirja voogu</string>
     <string name="error">See ei ole aktsia sümbol</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Sinu tickerite postitused ilmuvad all. Puuduta filtreerimiseks; hoia all lehe avamiseks.</string>
@@ -40,9 +40,9 @@
     <string name="no_results">Tulemusi pole</string>
     <string name="open">Avamine</string>
     <string name="open_in_browser">Ava brauseris</string>
-    <string name="plugin_description">Watchlist, elavad turud ja cashtag-postitused — ilma kontota</string>
+    <string name="plugin_description">Jälgimisnimekiri, elavad turud ja cashtag-postitused — ilma kontota</string>
     <string name="plugin_name">Aktsiad</string>
-    <string name="posts">Säutsud</string>
+    <string name="posts">Postitused</string>
     <string name="posts_empty">Ükski postitus ei vasta otsingule</string>
     <string name="posts_followed">Kontod, mida sa jälgid</string>
     <string name="posts_others">Kõik teised</string>
@@ -59,7 +59,6 @@
     <string name="retry">Proovi uuesti</string>
     <string name="search">Otsi tickerit või ettevõtet</string>
     <string name="section_indices">Indeksid</string>
-    <string name="settings_title">Aktsiate seaded</string>
     <plurals name="signal_group">
         <item quantity="one">Võimalik signaaligrupp: Telegrami kutse ja %1$d cashtag</item>
         <item quantity="other">Võimalik signaaligrupp: Telegrami kutse ja %1$d cashtag'i</item>
@@ -83,10 +82,10 @@
     <string name="type_index">Indeks</string>
     <string name="type_stock">Aktsia</string>
     <string name="unsubscribe">Loobu tellimusest</string>
-    <string name="unwatch">Eemalda watchlistist</string>
+    <string name="unwatch">Eemalda jälgimisnimekirjast</string>
     <string name="volume">Maht</string>
     <string name="volume_24h">24 h maht</string>
-    <string name="watch">Lisa watchlisti</string>
+    <string name="watch">Lisa jälgimisnimekirja</string>
     <string name="watchlist">Jälgimisnimekiri</string>
     <string name="window_24h">24 h</string>
     <string name="year_high">52 näd. kõrgeim</string>
@@ -94,4 +93,8 @@
     <string name="all_tickers">Kõik</string>
     <string name="live_tickers">Otse · tickerid: %1$d</string>
     <string name="prices_under_posts">Näita hindu postituste all</string>
+    <string name="removed_from_watchlist">Eemaldatud jälgimisnimekirjast</string>
+    <string name="undo">Võta tagasi</string>
+    <string name="move_up">Liiguta üles</string>
+    <string name="move_down">Liiguta alla</string>
 </resources>

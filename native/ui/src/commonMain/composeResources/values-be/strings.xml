@@ -14,7 +14,6 @@
 
     <string name="pinned">Замацавана</string>
     <string name="reposted_by">%1$s зрабіў(-ла) рэпост</string>
-    <string name="replying_to">У адказ</string>
     <string name="stat_reposts">Рэпосты</string>
     <string name="stat_quotes">Цытаты</string>
     <string name="stat_likes">Упадабанае</string>
@@ -56,9 +55,15 @@
         <item quantity="other">%1$d новага допісу</item>
     </plurals>
     <string name="problem_x_private">Прыватны профіль</string>
-    <string name="problem_x_missing">Twitter кажа, што гэтая старонка не існуе, але гэта можа быць няпраўдай</string>
+    <string name="problem_x_missing">X кажа, што гэтая старонка не існуе, але гэта можа быць няпраўдай</string>
     <string name="problem_x_user_missing">Карыстальнік не знойдзены</string>
     <string name="problem_x_suspended">Уліковы запіс прыпынены</string>
-    <string name="problem_x_forbidden">Twitter кажа, што доступ да гэтага забаронены</string>
-    <string name="problem_x_guest">Twitter прызнаў несапраўдным наш маркер доступу. Калі ласка, паспрабуйце зноў адкрыць XTA!</string>
+    <string name="problem_x_forbidden">X кажа, што доступ да гэтага забаронены</string>
+    <string name="problem_x_guest">X прызнаў несапраўдным наш маркер доступу. Калі ласка, паспрабуйце зноў адкрыць XTA!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
+    <string name="pattern_sentences">%1$s %2$s</string>
 </resources>

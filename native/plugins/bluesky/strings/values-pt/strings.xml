@@ -11,7 +11,8 @@
     <string name="add_account">Adicionar conta</string>
     <string name="settings">Definições</string>
     <string name="saved">Salvo</string>
-    <string name="pinned_post">Tweet fixado</string>
+    <string name="pinned_post">Publicação fixada</string>
+    <string name="pinned_post_problem">Publicação fixada: %1$s</string>
     <string name="handle_hint">Identificador ou DID, sem o @</string>
     <string name="invalid_handle">Isso não é um identificador do Bluesky</string>
     <string name="cancel">Cancelar</string>
@@ -81,9 +82,9 @@
     <string name="sort_recent">Recentes</string>
     <string name="sort_oldest">Mais antigos</string>
     <string name="sort_most_liked">Mais gostos</string>
-    <string name="profile_posts">Tweets</string>
+    <string name="profile_posts">Publicações</string>
     <string name="profile_replies">Respostas</string>
-    <string name="profile_media">Mídia</string>
+    <string name="profile_media">Multimédia</string>
     <string name="profile_likes">Gostos</string>
     <string name="likes_stay_notice">Os gostos ficam neste dispositivo. Nada é enviado para lado nenhum.</string>
     <string name="joined">Ingressou em %1$s</string>
@@ -119,9 +120,18 @@
     <string name="import_starter_intro">Cole o URL de um starter pack público. A lista passa a follows locais — nada é escrito no Bluesky.</string>
     <string name="invalid_starter">Isto não é um URL de starter pack do Bluesky</string>
     <string name="import_action">Importar</string>
-    <string name="imported_so_far">%1$s utilizadores importados até agora</string>
-    <string name="import_finished">Terminou com %1$s utilizadores</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">%1$d utilizador importado até agora</item>
+        <item quantity="many">%1$d de utilizadores importados até agora</item>
+        <item quantity="other">%1$d utilizadores importados até agora</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">Terminou com %1$d utilizador</item>
+        <item quantity="many">Terminou com %1$d de utilizadores</item>
+        <item quantity="other">Terminou com %1$d utilizadores</item>
+    </plurals>
     <string name="unable_to_import">Não foi possível importar</string>
+    <string name="unable_to_import_reason">Não foi possível importar: %1$s</string>
     <string name="settings_intro">A leitura funciona sem configuração — o AppView público já está preenchido. Altere só se tiver o seu. Não é preciso conta Bluesky.</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">Por exemplo https://public.api.bsky.app</string>
@@ -148,7 +158,7 @@
     </plurals>
     <string name="in_home_feed">Mostrar na cronologia principal</string>
     <string name="in_home_feed_description">Mistura as publicações das contas do Bluesky que segue em «A seguir» e «Para si»</string>
-    <string name="media">Mídia</string>
+    <string name="media">Multimédia</string>
     <string name="search_more">Carregar mais resultados</string>
     <plurals name="accounts_failed">
         <item quantity="one">Não foi possível carregar %1$d conta</item>

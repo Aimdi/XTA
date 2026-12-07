@@ -228,6 +228,331 @@ A round worth opening again: when the owner decides on the kept libraries;
 when a run's `dex-top.txt` shows a package grown; when the podcast check
 fails with its new lines.
 
+## What runs before the first frame (an audit, not yet measured on a device)
+
+A reading of both starts, step by step, for work done on the thread that
+draws before its first frame. Nearly all of it was already off that thread
+or made on first use; three things moved, none of them measured yet (the
+next run's `StartMarks` and the desktop's own starts will say whether any
+of it shows).
+
+Android, `XtaNativeApp.onCreate`: the watchdog thread; `AppGraph` (some forty
+stores and caches that read nothing until asked, the OkHttp clients, which
+derive from `AppProxy.client` and share its TLS set-up, the X client whose
+health, rate-limit and signer files are read lazily); `AppPlugins` (nothing
+read: what is installed is read and loaded, and verified first, on
+`Dispatchers.Default` from `start()`); `graph.start()` (one look for the
+last crash, the crash handler installed, everything else launched: session,
+settings, published repairs, backups, WebDAV, endpoints); the download
+notifications' collector. `MainActivity.onCreate`: the settings read
+(`runBlocking`, joined to the read `graph.start()` began) for the app lock,
+which also puts the theme and text size in place for the first composition;
+the refresh rate asked in `onResume`; the launcher's shortcuts after the
+first frame. First composition: `XtaTheme` (settings already in memory, no
+bundled fonts), the frames around the screens, the root's wait for the
+session, Home.
+
+The desktop, `main`: one instance claimed, the log, the links handed in,
+the tray, MPRIS and notification objects (their D-Bus connections are made
+on threads of their own, when first needed), the colour scheme asked on a
+thread, the window's files and the screens' work areas (the AWT toolkit
+starts there); the app made and started on `app-start` (the same graph,
+the proxy from the settings before any request, a first start's interface
+size, the early read of Home's posts), while the main window is made; its
+screens are composed once the app is there.
+
+Moved:
+
+- **The desktop's app starts before the tray, the window's files and the
+  toolkit**, not after them (`desktop/Main.kt`): `app-start` now runs while
+  this thread sets those up, so the window waits less for it when it is the
+  longer of the two. The colour scheme's question goes first, so it keeps
+  its lead on the first composition ("System" still opens in the desktop's
+  dark or light), and the image loader is named before anything of the app
+  runs. Nothing the app's start reads is set up by what now runs beside it.
+- **Android's media session is made on first use** (`FrameworkAudioSessions`):
+  the reading-aloud bar around the screens made it, a call to the system,
+  in the first composition, though nothing plays then. It is now made on
+  the main thread the first time something plays or a control reaches it,
+  as every use of it already ran there.
+- **The watchdog's last record is deleted on its own thread**, not in
+  `Application.onCreate`.
+
+Left, and why:
+
+- The settings read before `setContent`: the lock and the theme need it;
+  the first frame would otherwise show the default look.
+- The root's wait for the session: a few milliseconds, behind the theme's
+  background, and the screens need it.
+- The crash handler and the last-crash look in `graph.start()`: the handler
+  must be in before anything can crash, and the look (one `stat` when there
+  was none) before the handler can write a new one.
+- The voice shim's `System.loadLibrary` in the first composition
+  (`AndroidSpeech.synthesis`, read by `SpeechParts`' constructor): a few
+  kilobytes; making it lazy means making the reading-aloud parts lazy.
+- The desktop's `runBlocking` settings read on `app-start`
+  (`DesktopProxy.follow`): no request may leave before the proxy is known.
+- A first desktop start's interface size (`DesktopScale`, possibly
+  `xrdb -query`): the window would otherwise open at the wrong size.
+- The launcher's shortcuts (`IconShortcuts.publish`, a call to the system)
+  run on the main thread just after the first frame: a candidate for a
+  background thread if the frames after the first show it.
+
+## The desktop's start, measured
+
+The Linux app's cold start to its first frame, no longer only read. CI does
+not measure it; a round that does writes its row here.
+
+**How.** `xta-native --verbose` logs two lines (`desktop/StartMarks.kt`), in
+milliseconds after Java began: `XTA Native: start: main …, instance …, log
+…, app thread …, window files …, application …, graph …, proxy …, interface
+size …, graph started …, app started …, app awaited …, window …`, the
+screens' own `StartSteps` (root, home, …, skeleton composed), `drawn …,
+first frame …`; then `XTA Native: start posts: first post …, posts drawn
+…`. Since `301b7d80f` `window` is the main window's content first
+composed and `app awaited` the moment that content has the app (before,
+the other way round: the app awaited, then the window made). Each start
+had a fresh `XDG_*` home, ran against `:mock-x` under Xvfb (1280×960,
+`SKIKO_RENDER_API=SOFTWARE`), and was ended once Home's posts
+were drawn. The app was built without Gradle (kotlinc and uicheck's
+classes, a stub plugin certificate, the real Compose resources of the
+default language), jarred as the distribution's `lib/app`, and started
+with its JVM options, two ways: with no class-data archive, as a first
+start is, and with the AppCDS archive `bin/xta-native-launch` makes after
+it (dumped the same way: the class list of one start up to Home's posts,
+then `-Xshare:dump`). Each set was one warm-up of each build, then rounds
+of one start of each in turn; the numbers are medians, and the paired
+difference is the median of the rounds' own differences. The machine was
+shared: 4 vCPUs, OpenJDK 21 (the app ships 17), a load of 4 to 9 from
+other sessions. Nice alone did not hold that off (starts moved by ±2 s);
+the session's scheduling group at nice −15 (`/proc/self/autogroup`) did,
+to about ±150 ms.
+
+| Date | Commit | What changed | First frame, no archive | First frame, archive | Posts drawn, no archive / archive |
+|---|---|---|---|---|---|
+| 2026-12-06 | `390f1d7b8` + marks | Baseline | 2,610 ms (n=15) | 1,212 ms (n=29) | 3,245 / 1,670 ms |
+| 2026-12-06 | `78e365749` | The TLS set-up begun first, on a thread of its own | 2,403 ms (paired −125, 10/15 quicker) | 1,183 ms (paired −18, 16/29: noise) | 3,042 / 1,648 ms |
+| 2026-12-06 | `301b7d80f` | The main window made while the app starts (against `1e676b1ec`, measured beside it) | 2,484 ms; `1e676b1ec` 2,500 (paired −84, 24/40 quicker: not clear of the noise) | 1,007 ms; `1e676b1ec` 1,084 (paired −55, 38/60; the median's 95% interval −98 to −8) | 3,177 / 1,543 ms; `1e676b1ec` 3,170 / 1,541 |
+
+**Where the time goes** (the baseline with the archive, medians): `main`
+began 140 ms after Java; the instance claimed by 160, the log by 205, the
+app-start thread started at 212; the main thread then drew the tray's
+pixmaps, read the window's files and the screens' work areas, and called
+`application` at 320. The app was ready at 435 (the graph made at 385):
+the window's first composition waited about 100 ms of it. The window (the
+AWT frame and its Skia layer) was made by 625, the root composed at 700,
+Home at 780, the skeleton at 1,040, the frame drawn at 1,170 and shown at
+1,210. Without the archive each step takes about twice as long: the app
+ready at 780, the window at 1,300, the first frame at 2,610.
+
+- **Processor time, not one thread's wait, bounds the start here.** By a
+  first frame of 1.2 s with the archive the process had used 2.4 s of
+  processor time, 4.8 s by 2.6 s without it. Read from `/proc` at the
+  first frame (archive): the C2 compiler about 950 ms, C1 about 500, the
+  toolkit thread 650, main 200–270, the coroutine threads 60–90, GC
+  nothing. On this machine work moved from one thread to another is only
+  as fast as a free core; only work taken away shortens the start for
+  certain.
+- **The app-start thread** (120 ms of processor time with the archive, 310
+  without): `AppProxy`'s initialization, OkHttp's TLS set-up (the system's
+  trust store read, the SSL context made), was 40–60% of its samples, all
+  of it inside the window's wait. The rest: `AppGraph`'s constructor (the X
+  client, the plugins' holder), the proxy's settings read, the interface
+  size.
+- **The toolkit thread** has no single hot spot: the window made (`pack`,
+  `addNotify`, 60–90 ms), skiko's library loaded (10–20 ms), Skia's
+  typeface lookup (about 10 ms), then composition spread over many
+  composables (in a wide window, the account menu beside Home is shown
+  and composed, as it must be).
+- **Classes.** Without the archive, 10,691 classes are loaded by the first
+  frame (12,230 by the posts): 677 of `java.lang.invoke`, about 566 hidden
+  classes the Kotlin lambdas' `invokedynamic` spins at run time, 60 of
+  `sun.security.ssl`, 51 of Java2D's Marlin (the tray's pixmaps only).
+- JFR's `jdk.ExecutionSample` saw only 72 samples in a whole start: a
+  thread loading or linking classes is in the VM and is not sampled. A
+  wall-clock sampler (every thread's stack every 2 ms from a Java agent)
+  read the threads instead.
+
+**Tried** (all against the same baseline, the same way, but the last,
+measured against the build before it):
+
+- **Kept: the TLS set-up begun first** (`desktop/Main.kt`): `AppProxy.client`
+  made on a thread of its own at the top of `main`, before the instance is
+  claimed, about 100 ms before the app-start thread needs it. Without the
+  archive: the app ready 81 ms sooner (paired, 13 of 15 rounds), the window
+  133 ms, the first frame 125 ms (10 of 15). With the archive: the app ready
+  36 ms sooner (20 of 29), the first frame −18 ms, within noise. Processor
+  time is the same: the work moved, so a busy machine gains less. A second
+  start, which only raises the first, does the set-up for nothing on a
+  daemon thread before it ends.
+- Dropped: the same thread started where the app-start thread starts
+  (after the log). The app-start thread reached `AppProxy` 30 ms later and
+  waited on the same class initialization: paired +34 ms without the
+  archive, +64 with it.
+- Dropped: the window's name, the tray's words and the app's icon made
+  before the first composition waits for the app, not after: −75 ms
+  without the archive, +13 with it; neither clear of the noise.
+- Dropped: the tray's twelve pixmaps drawn when a tray first asks for them
+  (on the bus's thread; never where there is no tray), on top of the kept
+  change: +86 ms without the archive (2 of 8 rounds quicker), −14 with it.
+  The main thread is not what the window waits for, and its processor time
+  fell by only 10–25 ms.
+- **Kept: the main window made while the app starts** (`301b7d80f`,
+  `desktop/Main.kt`). The application's first composition no longer waits
+  for the app: it makes the main window (the AWT frame, the Skia layer, its
+  title, icon, size and place) at once, and the window's content reads the
+  app as it is composed, so an app that started while the window was made
+  shows its screens in that same composition; one that is later shows
+  `StartingBackground` (the background `XtaTheme` gives before the settings
+  are read: the default look, in the desktop's dark or light; no words)
+  until it is there. What needs the app (the media controls' words, the
+  windows kept from the last quit, `--minimized`'s decision, windows of
+  their own) still comes with it, and a failed start still fails from the
+  application's composition. Measured beside `1e676b1ec` (the same UI
+  classes, each build with its own archive): 60 paired rounds with the
+  archive and 40 without, half of them each build first, a load of 2.4 to
+  8.7. With the archive the window's content was composed 47 ms sooner
+  (paired, 45 of 60), the first frame 55 ms (38 of 60; Wilcoxon p = 0.02,
+  the median's 95% interval −98 to −8 ms); without it the window 79 ms
+  sooner (29 of 40), the first frame 84 ms (24 of 40, p = 0.11: the same
+  way, not clear of the noise). Home's posts were drawn no sooner (+11 / −53
+  ms, p = 0.34). The gain is far from the 190 / 520 ms the window took to
+  make: in these starts the app was ready only about 95 ms (archive) or 245
+  ms (none) after `application` was called, which bounds it, and the window
+  took about 60 / 220 ms longer to make beside the app's start (the app's
+  start 25 ms longer with the archive, no longer without), as processor time
+  bounds the start here. The blank never showed in these starts (the app was
+  always there before the window's content was composed); with the app's
+  start held back 4 s it showed white on a light desktop and black on a dark
+  one (`GTK_THEME`), then the screens. Checked under Xvfb as well: a second
+  start hands over and ends (exit 0), the window opens where `window.ini`
+  put it, a window kept in `windows.ini` opens beside it, `--minimized`
+  without a tray opens the window after the tray's wait as before, and the
+  window's close (a window manager's `WM_DELETE_WINDOW`) quits with exit 0,
+  `window.ini` holding the window's place.
+
+**Next**, for a round that wants the first frame sooner:
+
+- Take processor work away rather than move it. The compilers are the
+  largest share; a round could weigh the Kotlin compiler's
+  `-Xlambdas=class` for `:ui` (no lambda classes spun at run time), or
+  lighter tiered-compilation settings in the launcher, against scrolling.
+- The application's first composition before the window (`appName`, the
+  tray's words, read from the string tables on the main thread) and the
+  window's making itself (`pack`, `addNotify`, skiko's library): now that
+  they no longer wait for the app, each millisecond taken from them is
+  one the first frame gains whenever the window is the longer of the two.
+- Measure on an idle machine with the GPU's rendering, where moved work
+  runs on free cores: the kept change should gain more there.
+
+## After the start: redrawing and long sessions (audits, not measured)
+
+Two readings of what the app does once it is up, rather than at its start.
+Neither is in CI's numbers, which stop at the first screen; a round that
+measures scrolling or an hour's memory writes its row here.
+
+**Redrawing feed cards** (`6e745920c`). Each minute's tick recomposed every
+plugin card and wall card whole, a poll's fill recomposed its bars every
+frame of 840 ms, polls made a `NumberFormat` per bar, a desktop resize
+recomposed every single picture, and any setting's write redrew every tile.
+The time is now read in a line of its own, the fill and the window's height
+as the part is measured, formatters once per language, each setting on its
+own, and `java.time.Instant` is named stable (`ui/compose-stability.conf`).
+`SCREENS.md` ("Cards that redraw little") has the rules for new cards.
+
+**Long sessions letting go** (`098a62bac`, `9a3c68559`, `7f633da71`). What a
+session only ever added to: every plugin search made in Discover (its
+results, readers and coroutines, in Home's view model store), the Deck's
+removed search, profile, antenna and saved-folder columns (each a whole
+feed), the plugins' HTTP guard's gate and rest per host, the store's
+`StoreFile` per name ever asked and the staging sweep's paths, and an
+unfollowed account's Following list (in memory and on disk for 30 days).
+Now: `KeptModelOwners` keeps Discover's last six searches and each Deck
+column's own store until it leaves (`SCREENS.md`, "Screens inside the Deck's
+detail"), the guard forgets idle hosts past 256, `StoreDir` holds its files
+weakly, and `FollowsUpkeep` forgets an unfollowed account's lists.
+
 ## Not done, and why
 
 - Narrowing the plugin contract's kept list: see above.
+
+## Pictures: what is fetched and decoded (an audit, not yet measured on a device)
+
+A reading of how both apps load pictures (Coil 3.2, `appImageLoader` in
+`ui/XtaNativeContent.kt`), for memory and for bytes over the network. Not in
+CI's numbers, which stop at the first screen; a round that measures a
+scrolled grid's bytes or the viewer's opening writes its row here.
+
+Found sound, and left:
+
+- **One loader**, on `AppProxy`'s client with no HTTP cache of its own (so
+  no picture is cached twice), twelve at once per host.
+- **Memory cache**: Coil's default, a share of the app's heap on Android;
+  on the desktop 15% of the 512 MB Coil assumes on any JVM, about 77 MB of
+  decoded pictures. **Disk cache**: Coil's limits (2% of the disk, 10 to
+  250 MB), in the app's cache on Android and `$XDG_CACHE_HOME/xta-native/images`
+  on the desktop, and pictures older than 30 days go at each launch
+  (`ImageCacheAge`). Nothing else keeps pictures: the chrome's avatar is one
+  file, and saved media are the reader's own.
+- **Decoded at their box's size**: every `AsyncImage` is in a bounded box
+  (a fixed size, a sized or aspect-ratio parent, or a bounded width with
+  `FillWidth`), and Compose's `AsyncImage` asks Coil for that box in pixels,
+  inexactly (never enlarged); the desktop's own decoder shrinks to the same
+  box, refuses pictures past 64 megapixels and decodes two at once. Hardware
+  bitmaps on Android (Coil's default). The viewer decodes at the screen's
+  size and reads a larger one (2560 pixels) only once zoomed in.
+- **Memory keys**: no request has transformations, so a picture's key is its
+  address alone: a larger decode replaces a smaller one, and a tile reuses a
+  larger one already held. Nothing is evicted for being asked at two sizes.
+- **Animated pictures**: no animated decoder is installed, so a GIF or an
+  animated WebP decodes its first frame at the box's size; X's GIFs are
+  MP4s; Pixiv's ugoira frames keep their own 48 MB budget.
+- **Sizes asked of the networks**: feed photos at the image-quality
+  setting's X size (`name=`), capped while data is saved; avatars `_200x200`
+  for 32–80 dp and `_normal` for 18–20 dp, `_400x400` in the viewer;
+  banners `1080x360`; Mastodon tiles its `preview_url`, the viewer the
+  original.
+
+Changed:
+
+- **The media grids' tiles ask for the size they show**
+  (`media/PhotoFit.kt`, `GridTile`): every tile of a profile's or a search's
+  media grid asked X for `medium` (up to 1200 pixels), whatever its size and
+  even while data was saved. A tile now asks for the smallest size that
+  still covers it pixel for pixel, from the window's width over the grid's
+  columns (never smaller than the tile is) and the photo's shape, no more
+  than `medium`, and `small` at most while data is saved. Three columns on a
+  1080-pixel phone: tiles of 360 pixels, so `small` (680 × 510 for a 4:3
+  photo, 0.35 megapixels) in place of `medium` (1200 × 900, 1.08): about a
+  third of the pixels and, by X's usual JPEGs, of the bytes (some 50–80 kB a
+  tile for 150–250). One column, a wide window, or a panorama cropped into a
+  square still asks for `medium`. What is decoded is the same, the tile's size.
+- **The viewer shows what a tile left in memory while its own size loads**
+  (`rememberPicture(url, held)` in `common/Pictures.kt`, `ZoomablePhoto`):
+  opened from a feed, the photo's own address is in memory at the tile's
+  size, which Coil does not use for a larger box, so the viewer showed only
+  its spinner while it decoded again; opened from a grid, the tile's smaller
+  size was not looked for at all. The first of those memory holds is now its
+  placeholder (`placeholderMemoryCacheKey`): no extra decode or byte.
+- **A video's poster in the viewer at the feed's size** (`PlayerVideoPage`,
+  the media session's art with it): it asked for `large` (2048 pixels, often
+  300 kB or more), a download seen only until the first frame, though the
+  feed's own size was in the cache. Now that size, from the cache when the
+  feed showed it, the grid's smaller one meanwhile. Where the desktop has no
+  player the poster stays `large`, as it is all there is to see.
+- **Bluesky's media grid tiles its thumbnails** (`BlueskyMedia.tileUrl`): its
+  squares (a third of the width) loaded each post's full-size picture (up to
+  2000 pixels); they now load the AppView's `thumb`, the full size staying
+  for the viewer and for a picture much wider or taller than square, whose
+  short side the thumbnail might not cover. The thumbnail is not kept in
+  saved snapshots, so a post read from one tiles its full size, as before.
+
+Left, and why:
+
+- Bluesky's feed rows still show the full size: a single picture fills the
+  column, which on a wide high-density screen may be wider than the
+  thumbnail. Bluesky's avatars come at the AppView's `avatar` size where
+  its `avatar_thumbnail` would do for a 40 dp face; the size of each of the
+  CDN's presets should be checked against the CDN before either moves.
+- Inline article pictures ask X for `large`: an article's column on a wide
+  desktop window may need it.

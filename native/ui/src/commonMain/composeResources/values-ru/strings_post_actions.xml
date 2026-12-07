@@ -2,7 +2,7 @@
 <!-- An X post's footer, its share and ⋯ sheets and menus, its poll's line, and the contract addresses in its text (ui.post): XTA's words where XTA has them. -->
 <resources>
     <string name="posts_share">Поделиться постом</string>
-    <string name="posts_share_content">Поделиться содержимым твита</string>
+    <string name="posts_share_content">Поделиться содержимым поста</string>
     <string name="posts_share_article_link">Поделиться ссылкой на статью</string>
     <string name="posts_share_content_and_link">Отправить содержимое и ссылку</string>
     <string name="posts_share_image">Поделиться публикацией как изображением</string>

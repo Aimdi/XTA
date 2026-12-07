@@ -260,6 +260,11 @@ args="$work/args"
     while IFS= read -r f; do arg "-Xfragment-sources=$set:$f"; done < "$work/sources-$set"
   done
   arg "-Xplugin=$K/lib/compose-compiler-plugin.jar"
+  # The classes the module's build tells the Compose compiler are immutable (composeCompiler's stabilityConfigurationFiles).
+  if [ -f "$module/compose-stability.conf" ]; then
+    arg -P
+    arg "plugin:androidx.compose.compiler.plugins.kotlin:stabilityConfigurationPath=$module/compose-stability.conf"
+  fi
   # For @Serializable routes (type-safe navigation); it changes nothing where unused.
   [ ! -f "$K/lib/kotlinx-serialization-compiler-plugin.jar" ] || arg "-Xplugin=$K/lib/kotlinx-serialization-compiler-plugin.jar"
   arg -jvm-target

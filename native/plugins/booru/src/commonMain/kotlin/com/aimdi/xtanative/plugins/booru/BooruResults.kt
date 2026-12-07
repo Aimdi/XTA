@@ -19,6 +19,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.minimumInteractiveComponentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -81,7 +82,7 @@ private fun RelatedChip(tag: String, onAdd: () -> Unit, onExclude: () -> Unit) {
         shape = RoundedCornerShape(8.dp),
         color = Color.Transparent,
         border = BorderStroke(1.dp, pluginEdgeColor()),
-        modifier = Modifier.clip(RoundedCornerShape(8.dp)).onContextClick(onExclude).combinedClickable(
+        modifier = Modifier.minimumInteractiveComponentSize().clip(RoundedCornerShape(8.dp)).onContextClick(onExclude).combinedClickable(
             onClick = onAdd,
             onClickLabel = pluginString(Strings.add_to_search),
             onLongClick = onExclude,

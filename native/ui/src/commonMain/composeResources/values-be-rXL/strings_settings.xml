@@ -5,7 +5,7 @@
     <string name="settings_search">Pošuk nalad</string>
     <string name="settings_general">Asnoŭnyja</string>
     <string name="settings_general_hint">Mova, abnaŭlenni i abahulvannie</string>
-    <string name="settings_posts">Tvity</string>
+    <string name="settings_posts">Dopisy</string>
     <string name="settings_posts_hint">Čas, adčuvalnyja dopisy i fokus</string>
     <string name="settings_media">Medyja</string>
     <string name="settings_media_hint">Jakasć vyjaŭ i video</string>
@@ -66,18 +66,18 @@
     <string name="settings_absolute_timestamp">Absalutnaja metka času</string>
     <string name="settings_absolute_timestamp_description">Pakazvać absalutnuju metku času ŭ publikacyjach</string>
     <string name="settings_hide_sensitive">Chavać čułlivy kantent</string>
-    <string name="settings_hide_sensitive_description">Ci varta chavać tvity, paznačanyja jak čułlivyja</string>
+    <string name="settings_hide_sensitive_description">Ci varta chavać dopisy, paznačanyja jak čułlivyja</string>
     <string name="settings_always_show_sensitive">Zaŭsiody pakazvać čułlivyja medyja</string>
     <string name="settings_full_contents">Zaŭsiody pakazvać poŭny zmiest publikacyi</string>
     <string name="settings_full_contents_description">Zaŭsiody pakazvać poŭny zmiest publikacyj biez abrazannia</string>
     <string name="settings_non_confirmation">Uklučyć režym zrušennia biez pacvierdžannia</string>
-    <string name="settings_non_confirmation_description">Schavać aŭtaraŭ tvitaŭ. Pazbiahajcie praduziatasci pacvierdžannia, zasnavanaha na aŭtarytetnych arhumientach.</string>
+    <string name="settings_non_confirmation_description">Schavać aŭtaraŭ dopisaŭ. Pazbiahajcie praduziatasci pacvierdžannia, zasnavanaha na aŭtarytetnych arhumientach.</string>
     <string name="settings_unrelated_warnings">Adkliučyć papiaredžanni ab niepaviazanych publikacyjach u stužcy</string>
     <string name="settings_unrelated_warnings_description">Adkliučaje ŭspłyvalnaje papiaredžannie XTA pry zjaŭlenni niepaviazanych publikacyj u stužcy</string>
     <string name="settings_subscribe_badge">Pakazvać knopku padpiski na avatarach</string>
     <string name="settings_subscribe_badge_description">Pakazvaje knopku + na avatarach aŭtaraŭ, na jakich vy nie padpisanyja</string>
     <string name="settings_include_replies">Uklučajučy adkazy</string>
-    <string name="settings_include_reposts">Uklučajučy retvity</string>
+    <string name="settings_include_reposts">Uklučajučy reposty</string>
     <string name="settings_feed_default_description">Dziejničaje dla ŭsich stužak. Zmiena skidaje ŭlasny vybar kožnaj stužki.</string>
     <string name="settings_apply_all">Prymianić pradvyznačenni da ŭsich lent</string>
     <string name="settings_apply_all_description">Skidaje ŭlasnyja nalady adkazaŭ i repostaŭ u kožnaj lencie, kab pradvyznačenni dziejničali ŭsiudy.</string>
@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Post, jaki vy ciahniecie nazad, pavaročvajecca vakoł palca i hojdajecca ad chutkasci ruchu.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Post, jaki vy ciahniecie nazad, pavaročvajecca vakoł kursora i hojdajecca ad chutkasci ruchu.</string>
     <string name="settings_accounts_empty">Dadajcie akaŭnt, kab zahruzić «Dla vas».</string>
-    <string name="settings_accounts_description">Adkliučajcie zapasnyja akaŭnty, jakija trymajecie tolki dziela limitaŭ. «Dla vas» abjadnoŭvaje stužki ŭklučanych akaŭntaŭ; «Čytaju» dalej vykarystoŭvaje lakalnyja padpiski, ale pry zahruzcy prapuskaje adklučanyja. Kamentary i profili pry patrebie mohuć vykarystać luby akaŭnt.</string>
+    <string name="settings_accounts_description">Adkliučajcie akaŭnty, jakich nie chočacie bačyć u «Dla vas» ci «Čytaju». Adklučanyja akaŭnty zastajucca schavanymi ŭ stužkach, ale pa-raniejšamu całkam vykarystoŭvajucca dla zapytaŭ i dadajuć svaje limity.</string>
     <string name="settings_account_delete_confirm">Vyjsci z @%1$s? XTA zabudzie hety seans na pryladzie, i adrabić heta budzie niemahčyma.</string>
     <string name="settings_delete">Vydalić</string>
     <string name="settings_unknown_username">Nieviadomaje imia karystalnika</string>
@@ -224,7 +224,7 @@
     <string name="settings_export_subscriptions">Ekspartavać padpiski?</string>
     <string name="settings_export_groups">Ekspartavać hrupy padpisak?</string>
     <string name="settings_export_group_members">Ekspartavać udzielnikaŭ hrup padpisak?</string>
-    <string name="settings_export_posts">Ekspartavać tvity?</string>
+    <string name="settings_export_posts">Ekspartavać dopisy?</string>
     <string name="settings_export_annotations">Vyłučenni, tehi i natatki da artykułaŭ</string>
     <string name="settings_export_folders">Ekspartavać zachavanyja tečki?</string>
     <string name="settings_export_likes">Ekspartavać upadabanyja pasty?</string>
@@ -368,10 +368,13 @@
     <string name="intro_looks">Vybar temy i akcentnaha kolieru</string>
     <string name="intro_sources_label">Vybar stužak dla hałoŭnaj</string>
     <string name="settings_crash_title">Spravazdačy pra zboi</string>
-    <string name="settings_crash_keep">Zachoŭvać spravazdačy pra zboi na hetaj pryladzie</string>
-    <string name="settings_crash_keep_description">Kali XTA Native spyniajecca praz pamyłku, spravazdača pra jaje zapisvajecca na hetaj pryladzie i nikudy nie adpraŭlajecca. Pa zmaŭčanni vyklučana.</string>
     <string name="settings_crash_none">Spravazdač pra zboi niama</string>
-    <string name="settings_image_cache_size">%1$s na hetaj pryladzie. Vyjavy, starejšyja za %2$d dzion, vydalajucca sami.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s na hetaj pryladzie. Vyjavy, starejšyja za %2$d dzień, vydalajucca sami.</item>
+        <item quantity="few">%1$s na hetaj pryladzie. Vyjavy, starejšyja za %2$d dni, vydalajucca sami.</item>
+        <item quantity="many">%1$s na hetaj pryladzie. Vyjavy, starejšyja za %2$d dzion, vydalajucca sami.</item>
+        <item quantity="other">%1$s na hetaj pryladzie. Vyjavy, starejšyja za %2$d dnia, vydalajucca sami.</item>
+    </plurals>
     <string name="settings_move_up">Pieramiascić vyšej</string>
     <string name="settings_move_down">Pieramiascić nižej</string>
     <string name="intro_device_footnote">Spravazdačy pra zboi vyklučany, pakul vy nie dadaście svoj ułasny token GitHub u naładach.</string>
@@ -454,7 +457,24 @@
     <string name="settings_sync_conflict_merge">Abjadnać i sinchranizavać</string>
     <string name="settings_sync_conflict_overwrite">Pierazapisać server</string>
     <string name="settings_sync_activity">Apošniaja aktyŭnasć sinchranizacyi</string>
-    <string name="settings_sync_summary_counts">%1$d padpisak · %2$d hrup · %3$d zachavanych · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d padpiska</item>
+        <item quantity="few">%1$d padpiski</item>
+        <item quantity="many">%1$d padpisak</item>
+        <item quantity="other">%1$d padpiski</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d hrupa</item>
+        <item quantity="few">%1$d hrupy</item>
+        <item quantity="many">%1$d hrup</item>
+        <item quantity="other">%1$d hrupy</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d zachavany</item>
+        <item quantity="few">%1$d zachavanyja</item>
+        <item quantity="many">%1$d zachavanych</item>
+        <item quantity="other">%1$d zachavanaha</item>
+    </plurals>
     <string name="settings_sync_failed_short">Pamyłka sinchranizacyi: %1$s</string>
     <string name="settings_sync_auto_on">Aŭtasinchranizacyja ŭkł.</string>
     <string name="settings_design_preview_author">Dyzajn XTA</string>

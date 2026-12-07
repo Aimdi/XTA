@@ -2,13 +2,13 @@
 <!-- An X post's footer, its share and ⋯ sheets and menus, its poll's line, and the contract addresses in its text (ui.post): XTA's words where XTA has them. -->
 <resources>
     <string name="posts_share">Падзяліцца допісам</string>
-    <string name="posts_share_content">Падзяліцца змесцівам твіту</string>
+    <string name="posts_share_content">Падзяліцца змесцівам допісу</string>
     <string name="posts_share_article_link">Падзяліцца спасылкай на артыкул</string>
     <string name="posts_share_content_and_link">Адправіць змесціва і спасылку</string>
     <string name="posts_share_image">Падзяліцца публікацыяй як відарысам</string>
     <string name="posts_share_article_image">Падзяліцца артыкулам як відарысам</string>
     <string name="posts_copied">Скапіявана ў буфер абмену</string>
-    <string name="posts_reply_not_found">На жаль, твіт з адказам не знойдзены!</string>
+    <string name="posts_reply_not_found">На жаль, допіс, на які адказалі, не знойдзены!</string>
     <string name="posts_subscribe">Чытаць</string>
     <string name="contract_address_copied">Адрас кантракта скапіяваны</string>
     <string name="poll_no_votes">Няма галасоў</string>

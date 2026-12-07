@@ -2,19 +2,15 @@ package com.aimdi.xtanative.store.saved
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.store.StoreDir
+import com.aimdi.xtanative.store.keepUnreadable
+import com.aimdi.xtanative.store.replaceAll
 import com.aimdi.xtanative.store.replaceWith
-import com.aimdi.xtanative.store.replaceWithCopyOf
+import com.aimdi.xtanative.store.syncFolder
 import java.io.File
 import java.io.FileOutputStream
-import java.nio.channels.FileChannel
-import java.nio.file.AtomicMoveNotSupportedException
-import java.nio.file.Files
-import java.nio.file.Path
-import java.nio.file.StandardCopyOption
-import java.nio.file.StandardOpenOption
+import java.io.IOException
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -91,7 +87,8 @@ internal class Edit<T, R>(val next: T, val result: R, val fresh: String? = null,
  * watches it again (null in between, as before the first read). A
  * change is on the disk before it is shown, and a failed write leaves both
  * as they were. An index that cannot be read is kept aside with its
- * contents (`.unreadable`) before anything replaces it.
+ * contents (`.unreadable-<millis>`, the contents' folder `.unreadable`)
+ * before anything replaces it.
  */
 internal class KeptPosts<T : Any, P : Any, X>(
     private val dir: StoreDir,
@@ -226,7 +223,7 @@ internal class KeptPosts<T : Any, P : Any, X>(
         }
     }
 
-    private suspend fun <R> locked(block: () -> R): R = lock.withLock { withContext(Dispatchers.IO) { block() } }
+    private suspend fun <R> locked(block: () -> R): R = lock.withLock { withContext(dir.io) { block() } }
 
     private fun <R> commit(old: Kept<P, X>, edit: Edit<T, R>) {
         val given = shape.posts(edit.next)
@@ -290,7 +287,7 @@ internal class KeptPosts<T : Any, P : Any, X>(
         val indexed = readIndex()
         val legacyText = legacyFile.takeIf { it.isFile }?.readText()
         if (legacyText == null) return (indexed ?: bareOf(shape.empty)).also { publish(it, null) }
-        val legacy = shape.legacy(J.parse(legacyText)) ?: shape.empty.also { File(folder, "$name.json.unreadable").replaceWith(legacyText) }
+        val legacy = shape.legacy(J.parse(legacyText)) ?: shape.empty.also { legacyFile.keepUnreadable() }
         val all = if (indexed == null) legacy else merged(legacy, wholeOf(indexed))
         legacyPending = true
         // Kept in memory whole until it is written out: until then the old file is the only copy.
@@ -303,7 +300,7 @@ internal class KeptPosts<T : Any, P : Any, X>(
         val text = indexFile.takeIf { it.isFile }?.readText()
         val root = text?.let(J::parse)
         if (root == null || root["v"].int != INDEX_VERSION) {
-            if (text != null) setAside(text)
+            if (text != null) setAside()
             logFile.delete()
             return null
         }
@@ -326,18 +323,21 @@ internal class KeptPosts<T : Any, P : Any, X>(
         return state
     }
 
-    /** Keeps an index this build cannot read, its log, and the contents it lists, out of the way of what is written next. */
-    private fun setAside(text: String) {
+    /**
+     * Keeps an index this build cannot read, its log, and the contents it
+     * lists, out of the way of what is written next: each copy under a name
+     * of its own ([keepUnreadable]), so a later one never replaces it. Throws
+     * when the contents cannot be moved, as the next index would clear them.
+     */
+    private fun setAside() {
         dir.markUnreadable(indexName, true)
-        File(folder, "$name.index.json.unreadable").replaceWith(text)
-        if (logFile.isFile) {
-            File(folder, "$name.log.unreadable").replaceWithCopyOf(logFile)
-        }
+        indexFile.keepUnreadable()
+        if (logFile.isFile) logFile.keepUnreadable()
         if (!contentDir.exists()) return
         val aside = generateSequence(0) { it + 1 }
             .map { File(folder, if (it == 0) "$name.unreadable" else "$name.unreadable.$it") }
             .first { !it.exists() }
-        contentDir.renameTo(aside)
+        if (!contentDir.renameTo(aside)) throw IOException("Could not set aside $contentDir")
     }
 
     private fun readContent(id: String): JsonElement? =
@@ -374,42 +374,11 @@ internal class KeptPosts<T : Any, P : Any, X>(
             val id = shape.id(post)
             if (had[id]?.let(shape::content) == content && contentFile(id).isFile) null else contentFile(id) to content.toString()
         }
-        writeAll(changed)
+        replaceAll(changed)
         compact(next)
         runCatching { legacyFile.delete() }
         legacyPending = false
         return next
-    }
-
-    /** Writes every file, flushes every one, then gives each its name: far fewer waits for the disk than one flush per write. */
-    private fun writeAll(files: List<Pair<File, String>>) {
-        if (files.isEmpty()) return
-        contentDir.mkdirs()
-        val parts = ArrayList<Pair<File, File>>(files.size)
-        try {
-            for ((file, text) in files) {
-                val part = File(contentDir, file.name + PART)
-                parts += part to file
-                part.writeText(text)
-            }
-            for ((part, _) in parts) {
-                FileChannel.open(part.toPath(), StandardOpenOption.WRITE).use { it.force(true) }
-            }
-            for ((part, file) in parts) {
-                moveOver(part.toPath(), file.toPath())
-            }
-        } catch (failure: Throwable) {
-            parts.forEach { (part, _) -> runCatching { Files.deleteIfExists(part.toPath()) } }
-            throw failure
-        }
-    }
-
-    private fun moveOver(from: Path, to: Path) {
-        try {
-            Files.move(from, to, StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-        } catch (_: AtomicMoveNotSupportedException) {
-            Files.move(from, to, StandardCopyOption.REPLACE_EXISTING)
-        }
     }
 
     private fun persist(old: Kept<P, X>, next: Kept<P, X>) {
@@ -428,6 +397,8 @@ internal class KeptPosts<T : Any, P : Any, X>(
                 it.write("$head\n$line\n".toByteArray())
                 it.fd.sync()
             }
+            // A log just made keeps its name through a power loss only once the folder's names are flushed too.
+            if (head.isNotEmpty()) syncFolder(folder)
             logged++
         } catch (failure: Exception) {
             journal = false
@@ -533,7 +504,6 @@ internal class KeptPosts<T : Any, P : Any, X>(
 
         /** A minute: long enough to go to a post and come back, short enough not to keep every saved post in memory in the tray. */
         const val RELEASE_AFTER_MILLIS = 60_000L
-        const val PART = ".part"
 
         /** How many changes the log takes before the index is written whole again. */
         const val MAX_BATCHES = 128

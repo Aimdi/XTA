@@ -32,12 +32,4 @@ class Debouncer(private val scope: CoroutineScope) {
 
     /** Whether a call is waiting under [id]. */
     fun isWaiting(id: String): Boolean = waiting[id]?.isActive == true
-
-    companion object {
-        /** Typing in search: the query is sent once the reader pauses (search.dart). */
-        const val SEARCH_MILLIS = 750L
-
-        /** The place in an article is written once scrolling settles (article_reading_store.dart). */
-        const val READING_PLACE_MILLIS = 400L
-    }
 }

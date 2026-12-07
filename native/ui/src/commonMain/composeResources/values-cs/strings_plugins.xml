@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Zatím se nenabízejí žádné pluginy.</string>
     <string name="plugin_catalogue_unavailable">Seznam pluginů se nepodařilo načíst</string>
     <string name="plugin_catalogue_cached">Zobrazuje se poslední načtený seznam</string>
-    <string name="plugin_installed">Nainstalované</string>
+    <string name="plugin_installed_named">Plugin %1$s je nainstalován</string>
     <string name="plugin_available">Dostupné</string>
     <string name="plugin_install">Nainstalovat</string>
     <string name="plugin_update">Aktualizovat</string>
@@ -23,15 +23,20 @@
     <string name="plugin_not_started">Nainstalováno, ale nepodařilo se spustit.</string>
     <string name="plugin_not_running">Tento plugin neběží. Nainstaluje ho obchod s pluginy.</string>
     <string name="plugin_storage_empty">Zatím nic uloženo</string>
-    <string name="plugin_storage_used">Položek: %1$d · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d položka · %2$s</item>
+        <item quantity="few">%1$d položky · %2$s</item>
+        <item quantity="many">%1$d položek · %2$s</item>
+        <item quantity="other">%1$d položek · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Tento plugin se už nenabízí.</string>
     <string name="plugin_failed_newer_plugin">Tato verze už s touto aplikací nefunguje. Její aktualizace ano.</string>
-    <string name="plugin_failed_download">Stahování selhalo (%1$d). Zkus to znovu.</string>
-    <string name="plugin_failed_download_broke">Stahování se přerušilo. Zkus to znovu.</string>
+    <string name="plugin_failed_download">Stahování selhalo (%1$d). Zkuste to znovu.</string>
+    <string name="plugin_failed_download_broke">Stahování se přerušilo. Zkuste to znovu.</string>
     <string name="plugin_failed_file">Nepřišel soubor, který popisuje seznam pluginů, a tak byl smazán.</string>
     <string name="plugin_failed_signature">Není podepsaný klíčem XTA Native, a tak byl smazán.</string>
     <string name="plugin_failed_manifest">Jeho soubor se nepopisuje jako tento plugin, a tak byl smazán.</string>
-    <string name="plugin_failed_damaged">Jeho soubor se na tomto zařízení změnil. Nainstaluj ho znovu.</string>
+    <string name="plugin_failed_damaged">Jeho soubor se na tomto zařízení změnil. Nainstalujte ho znovu.</string>
     <string name="plugin_failed_load">Nepodařilo se ho spustit.</string>
     <string name="plugin_failed_storage">Toto zařízení nedokázalo uložit ani odstranit jeho soubory.</string>
     <string name="plugin_category_social">Sociální sítě</string>
@@ -47,7 +52,15 @@
     <string name="plugin_post_hide">Skrýt</string>
     <string name="plugin_stat_replies">Odpovědi</string>
     <string name="plugin_problem_no_account">%1$s potřebuje účet a žádný není nastavený.</string>
-    <string name="plugin_problem_rate_limited">%1$s teď omezuje čtení. Zkus to znovu za pár minut.</string>
+    <string name="plugin_problem_rate_limited">%1$s teď omezuje čtení. Zkuste to znovu za pár minut.</string>
+    <string name="plugin_problem_limiting">%1$s teď omezuje čtení.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Zkuste to znovu za %1$d minutu.</item>
+        <item quantity="few">Zkuste to znovu za %1$d minuty.</item>
+        <item quantity="many">Zkuste to znovu za %1$d minuty.</item>
+        <item quantity="other">Zkuste to znovu za %1$d minut.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Zkuste to znovu po %1$s.</string>
     <string name="plugin_problem_offline">Žádné připojení k %1$s.</string>
     <string name="plugin_problem_refused">%1$s odmítl požadavek (%2$d).</string>
     <string name="plugin_problem_other">Při čtení z %1$s se něco pokazilo.</string>
@@ -55,5 +68,4 @@
     <string name="plugin_store_no_results">Žádné výsledky</string>
     <string name="plugin_open_client">Otevřít %1$s</string>
     <string name="plugin_installed_count">Nainstalované · %1$d</string>
-    <string name="plugin_storage_used_one">Položek: %1$d · %2$s</string>
 </resources>

@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -25,15 +24,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
-import androidx.compose.material3.TopAppBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.clipToBounds
-import androidx.compose.ui.layout.Layout
-import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -42,9 +36,9 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.aimdi.xtanative.ui.common.CollapsingBar
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.onSecondaryClick
@@ -60,7 +54,7 @@ import com.aimdi.xtanative.ui.plugins.PluginHomeTab
 import com.aimdi.xtanative.ui.plugins.ShellFeedRow
 import com.aimdi.xtanative.ui.plugins.color
 import com.aimdi.xtanative.ui.plugins.pluginAccent
-import kotlin.math.roundToInt
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The shell's first row: the plugin's avatar, its name and subtitle, its search. */
@@ -102,7 +96,7 @@ internal fun NetworkTopBar(
     val tabs = content?.tabs?.value.orEmpty()
     val rows = ShellRows.of(handed?.feeds, tabs, onBar = sectionsBelow)
     Column(Modifier.background(MaterialTheme.colorScheme.background).windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
-        Collapsing(bar) {
+        CollapsingBar(bar) {
             Column {
                 TitleRow(id, ui, networks, client, unread, calls) {
                     PluginActions(client)
@@ -115,44 +109,12 @@ internal fun NetworkTopBar(
     }
 }
 
-/**
- * [content] drawn whole while [bar] is expanded, and moved up out of sight
- * as the list under it scrolls (the TopAppBar's own enterAlways), so the
- * header's rows hide and return together.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun Collapsing(bar: TopAppBarScrollBehavior, content: @Composable () -> Unit) {
-    val state = bar.state
-    Layout(
-        // Keyed by the state, so a new one (hide on scroll turned on or off) is told the height too.
-        { key(state) { Box(Modifier.onSizeChanged { state.collapsesBy(it.height) }) { content() } } },
-        Modifier.clipToBounds(),
-    ) { measurables, constraints ->
-        val placeable = measurables.single().measure(constraints.copy(minHeight = 0, maxHeight = Constraints.Infinity))
-        val offset = state.heightOffset.roundToInt().coerceIn(-placeable.height, 0)
-        layout(placeable.width, placeable.height + offset) { placeable.place(0, offset) }
-    }
-}
-
-/**
- * Lets the header hide by [height], its measured height, as its rows come
- * and go (a plugin handing its feeds, a pane without them), and keeps what
- * is hidden within that, so a shorter header is not owed scroll it no
- * longer has.
- */
-@OptIn(ExperimentalMaterial3Api::class)
-private fun TopAppBarState.collapsesBy(height: Int) {
-    heightOffsetLimit = -height.toFloat()
-    heightOffset = heightOffset.coerceIn(heightOffsetLimit, 0f)
-}
-
 /** The first row: avatar, centred name and subtitle, the actions. */
 @Composable
 private fun TitleRow(id: String, ui: HomeUi, networks: HomeNetworks, client: PluginClientBar, unread: Boolean, calls: NetworkBarCalls, actions: @Composable RowScope.() -> Unit) {
     val name = networkName(id, ui)
     val subtitle = client.subtitle
-    Box(Modifier.fillMaxWidth().height(TITLE_ROW)) {
+    Box(Modifier.fillMaxWidth().heightIn(min = TITLE_ROW)) {
         Avatar(id, name, networks, AvatarMark(unread, client.unread), calls.onAvatar, client.switchAccount, Modifier.align(Alignment.CenterStart).padding(start = 6.dp))
         Column(
             Modifier
@@ -200,7 +162,7 @@ internal class AvatarMark(val unread: Boolean, val count: Int?) {
 @Composable
 private fun Avatar(id: String, name: String, networks: HomeNetworks, mark: AvatarMark, onClick: () -> Unit, onAccounts: (() -> Unit)?, modifier: Modifier) {
     val accent = MaterialTheme.colorScheme.primary
-    val count = mark.count?.takeIf { it > 0 }?.let { stringResource(Res.string.home_unread_count, it) }
+    val count = mark.count?.takeIf { it > 0 }?.let { pluralStringResource(Res.plurals.home_unread_count, it, it) }
     val label = listOfNotNull(name, count ?: stringResource(Res.string.home_unread).takeIf { mark.dot }, stringResource(Res.string.home_switcher_title)).joinToString(", ")
     val switchLabel = stringResource(Res.string.home_switch_account)
     val opener = switcherButton("network:$id", onClick)
@@ -210,7 +172,7 @@ private fun Avatar(id: String, name: String, networks: HomeNetworks, mark: Avata
             .clip(CircleShape)
             .then(opener.modifier)
             // A right-click switches the account, as a long press does.
-            .then(onAccounts?.let { Modifier.onSecondaryClick(it) } ?: Modifier)
+            .then(onAccounts?.let { Modifier.onSecondaryClick(it).opensMenuByKey(it) } ?: Modifier)
             .combinedClickable(onClick = opener.onClick, onLongClick = onAccounts, onLongClickLabel = switchLabel.takeIf { onAccounts != null })
             .clearAndSetSemantics {
                 role = Role.Button

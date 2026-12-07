@@ -23,10 +23,11 @@
     <string name="keys_text_size">Texto más grande, más pequeño o normal</string>
     <string name="keys_interface_size">Interfaz más grande, más pequeña o normal</string>
     <string name="keys_full_screen">Pantalla completa</string>
-    <string name="keys_video">Vídeo a pantalla completa: reproducir o pausar, saltar 10 segundos</string>
-    <string name="keys_video_more">Vídeo a pantalla completa: silenciar, empezar de nuevo, salir</string>
-    <string name="keys_video_speed">Vídeo a pantalla completa: más lento o más rápido</string>
-    <string name="keys_video_jump">Vídeo a pantalla completa: saltar del 0 al 90 por ciento, o al final</string>
+    <string name="keys_video">Vídeo: reproducir o pausar, saltar 10 segundos</string>
+    <string name="keys_video_more">Vídeo: silenciar, poner o quitar la pantalla completa</string>
+    <string name="keys_video_speed">Vídeo: más lento o más rápido</string>
+    <string name="keys_video_jump">Vídeo: saltar del 0 al 90 por ciento</string>
+    <string name="keys_video_full_screen">Vídeo a pantalla completa: saltar 10 segundos, empezar de nuevo, ir al final</string>
     <string name="keys_photo_zoom">Ampliar, reducir o ver entera una foto</string>
     <string name="keys_photo_move">Moverse por una foto ampliada</string>
     <string name="keys_quit">Salir de XTA</string>
@@ -59,9 +60,13 @@
     <string name="keys_post_window">Abrir esa publicación en una ventana nueva</string>
     <string name="keys_post_media">Abrir la primera imagen o el primer vídeo de esa publicación</string>
     <string name="keys_post_translate">Traducir esa publicación o mostrar la original</string>
+    <string name="keys_feed_steps">En una publicación abierta desde un feed: la publicación anterior o siguiente del feed</string>
     <string name="keys_quick_switch">Ir a una pantalla, cronología, grupo o ajuste</string>
     <string name="keys_reopen_window">Volver a abrir la última ventana cerrada</string>
     <string name="keys_command_palette">Abrir paleta de comandos</string>
+    <string name="keys_viewer_pages">Foto o vídeo anterior, siguiente, primero o último</string>
+    <string name="keys_viewer_menu">Abrir el menú de la foto o el vídeo que se muestra</string>
+    <string name="keys_note_save">Guardar la nota que estás escribiendo</string>
     <string name="palette_hint">Ir a una página, @cuenta o &gt; comando</string>
     <string name="palette_mode_all">Todo</string>
     <string name="palette_mode_commands">Comandos</string>
@@ -74,9 +79,17 @@
     <string name="palette_action_clear_image_cache">Vaciar caché de imágenes</string>
     <string name="palette_state_on">Activado</string>
     <string name="palette_state_off">Desactivado</string>
-    <string name="palette_accounts_resting">%1$d en pausa</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d en pausa</item>
+        <item quantity="many">%1$d en pausa</item>
+        <item quantity="other">%1$d en pausa</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Todas activas</string>
-    <string name="palette_accounts_retried">Reintentando %1$d cuentas de X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Reintentando %1$d cuenta de X</item>
+        <item quantity="many">Reintentando %1$d de cuentas de X</item>
+        <item quantity="other">Reintentando %1$d cuentas de X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Caché de imágenes vaciada</string>
     <string name="palette_theme_set">Tema: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

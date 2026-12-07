@@ -14,7 +14,7 @@
     <string name="empty_cta">ابحث عن أشخاص أو معرف عام @لمتابعتهم على هذا الجهاز. لا حاجة لتسجيل الدخول إلى TikTok.</string>
     <string name="follow">متابعة</string>
     <string name="unfollow">إلغاء المتابعة</string>
-    <string name="unfollow_confirm">إلغاء متابعة @%1$s؟</string>
+    <string name="unfollow_confirm">إلغاء متابعة ‎@%1$s؟</string>
     <string name="add_to_group">أضف إلى المجموعة</string>
     <string name="search_hint">الاسم أو @المعرف أو كلمات</string>
     <string name="search_people">أشخاص</string>
@@ -29,6 +29,8 @@
     <string name="stat_videos">الفيديوهات</string>
     <string name="stat_likes">الإعجابات</string>
     <string name="profile_private">الفيديوهات العامة من هذا الحساب غير متاحة من دون تسجيل الدخول إلى TikTok.</string>
+    <string name="verified_account">حساب موثّق</string>
+    <string name="private_profile">ملف شخصي خاص</string>
     <string name="empty_posts">لا فيديوهات عامة في هذا الملف</string>
     <string name="open_on_site">فتح في تيك توك</string>
     <string name="error_network">تعذّر الوصول إلى تيك توك</string>
@@ -56,4 +58,5 @@
     <string name="show_tab_description">يضيف تيك توك إلى التنقل السفلي عند تفعيل الإضافة</string>
     <string name="more_options">خيارات إضافية</string>
     <string name="following_failed">حسابات لم تُحمَّل: %1$d</string>
+    <string name="play_video">تشغيل الفيديو</string>
 </resources>

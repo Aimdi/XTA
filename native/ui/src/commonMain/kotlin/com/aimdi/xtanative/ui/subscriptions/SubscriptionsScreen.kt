@@ -1,18 +1,11 @@
 package com.aimdi.xtanative.ui.subscriptions
 
-import com.aimdi.xtanative.ui.generated.resources.groups_no
-import com.aimdi.xtanative.ui.generated.resources.groups_yes
-import com.aimdi.xtanative.ui.generated.resources.groups_delete_confirm
-import com.aimdi.xtanative.ui.generated.resources.groups_are_you_sure
-import com.aimdi.xtanative.ui.common.dialogDefault
-import com.aimdi.xtanative.ui.common.destructiveTextColors
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.AlertDialog
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -25,6 +18,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -35,16 +29,14 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextField
-import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -54,10 +46,10 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
@@ -68,26 +60,38 @@ import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.ui.common.BackHandling
 import com.aimdi.xtanative.ui.common.CenteredPage
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.ConfirmDialog
+import com.aimdi.xtanative.ui.common.FilterKeys
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.PillSearchField
 import com.aimdi.xtanative.ui.common.ProblemView
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TopBarBack
+import com.aimdi.xtanative.ui.common.edgeFade
+import com.aimdi.xtanative.ui.common.holdingText
+import com.aimdi.xtanative.ui.common.wheelScrollsSideways
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
+import com.aimdi.xtanative.ui.generated.resources.groups_are_you_sure
 import com.aimdi.xtanative.ui.generated.resources.groups_create
+import com.aimdi.xtanative.ui.generated.resources.groups_delete_confirm
 import com.aimdi.xtanative.ui.generated.resources.groups_groups
 import com.aimdi.xtanative.ui.generated.resources.groups_import_subscriptions
 import com.aimdi.xtanative.ui.generated.resources.groups_menu
+import com.aimdi.xtanative.ui.generated.resources.groups_no
 import com.aimdi.xtanative.ui.generated.resources.groups_pack_imported
 import com.aimdi.xtanative.ui.generated.resources.groups_pack_invalid
 import com.aimdi.xtanative.ui.generated.resources.groups_search
 import com.aimdi.xtanative.ui.generated.resources.groups_search_subscriptions
 import com.aimdi.xtanative.ui.generated.resources.groups_sort_applied
 import com.aimdi.xtanative.ui.generated.resources.groups_subscriptions
+import com.aimdi.xtanative.ui.generated.resources.groups_yes
 import com.aimdi.xtanative.ui.generated.resources.unable_to_load_the_group
 import com.aimdi.xtanative.ui.generated.resources.unable_to_refresh_the_subscriptions
 import com.aimdi.xtanative.ui.home.CreatesWithKeys
 import com.aimdi.xtanative.ui.home.FindsWithKeys
+import com.aimdi.xtanative.ui.home.TabRetaps
 import com.aimdi.xtanative.ui.home.foundWithKeys
 import com.aimdi.xtanative.ui.pluginstore.LocalPlugins
 import kotlinx.coroutines.launch
@@ -131,6 +135,9 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
     val snackbars = remember { SnackbarHostState() }
     var menu by rememberSaveable { mutableStateOf(false) }
     var cleanup by rememberSaveable { mutableStateOf(false) }
+    // How often the shown tab was picked again, which takes its page back to the top ([TabRetaps]).
+    // Each tab's own count: the page off screen keeps what it last answered, and would jump on coming back to another's.
+    var retaps by rememberSaveable { mutableStateOf(List(SubscriptionsTab.entries.size) { 0 }) }
     var editing by remember { mutableStateOf<Editing?>(null) }
     // The group whose Delete its menu chose, asked about first.
     var deleting by remember { mutableStateOf<String?>(null) }
@@ -143,7 +150,7 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
     LaunchedEffect(vm) {
         vm.notice.collect { notice ->
             val text = when (notice) {
-                is SubscriptionsNotice.PackImported -> getString(Res.string.groups_pack_imported, notice.name, notice.count)
+                is SubscriptionsNotice.PackImported -> getPluralString(Res.plurals.groups_pack_imported, notice.count, notice.name, notice.count)
                 SubscriptionsNotice.PackInvalid -> getString(Res.string.groups_pack_invalid)
             }
             snackbars.showSnackbar(text)
@@ -176,7 +183,7 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
                     SearchBar(state, vm)
                 } else {
                     Header(state, onBack, onSearch = vm::openSearch, onCreate = { editing = Editing(null) }, onImport = navigation.importFollowing, onMenu = { menu = true }) { tab ->
-                        scope.launch { pager.animateScrollToPage(tab.ordinal) }
+                        if (tab == state.tab) retaps = retaps.toMutableList().also { it[tab.ordinal]++ } else scope.launch { pager.animateScrollToPage(tab.ordinal) }
                     }
                 }
                 Hairline()
@@ -193,7 +200,7 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
                 return@HorizontalPager
             }
             // Its rows and tiles in the bar's column in a wide window, not from the window's corner.
-            CenteredPage { when (tab) {
+            CenteredPage { TabRetaps(retaps[tab.ordinal]) { when (tab) {
                 SubscriptionsTab.GROUPS -> GroupsPage(
                     state,
                     onOpen = navigation.openGroup,
@@ -227,7 +234,7 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
                     onSearch = { navigation.search("") },
                     contentPadding = content,
                 )
-            } }
+            } } }
         }
     }
 
@@ -248,18 +255,17 @@ fun SubscriptionsScreen(navigation: SubscriptionsNavigation, onBack: (() -> Unit
         )
     }
     deleting?.let { id -> state.session.groups.firstOrNull { it.id == id } }?.let { group ->
-        AlertDialog(
-            onDismissRequest = { deleting = null },
-            title = { Text(stringResource(Res.string.groups_are_you_sure)) },
-            text = { Text(stringResource(Res.string.groups_delete_confirm, group.name)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    deleting = null
-                    vm.groups.delete(group.id)
-                }, colors = destructiveTextColors()) { Text(stringResource(Res.string.groups_yes)) }
-            },
-            dismissButton = { TextButton(onClick = { deleting = null }, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.groups_no)) } },
-        )
+        ConfirmDialog(
+            stringResource(Res.string.groups_are_you_sure),
+            stringResource(Res.string.groups_delete_confirm, group.name),
+            stringResource(Res.string.groups_yes),
+            stringResource(Res.string.groups_no),
+            destructive = true,
+            onDismiss = { deleting = null },
+        ) {
+            deleting = null
+            vm.groups.delete(group.id)
+        }
     }
     editing?.let { edit ->
         GroupEditSheet(state.session, state.allPeople, edit.id, vm.groups, savePack, onDismiss = { editing = null })
@@ -297,7 +303,11 @@ private fun Header(
             if (onBack != null) TopBarBack(onBack)
         },
         title = {
-            Row(Modifier.height(56.dp)) {
+            // Both names whole: where they do not fit beside the actions (large text, a narrow window) the switch
+            // scrolls sideways, as FittedTabRow's strip does, and the open section's tab is brought into view.
+            val scroll = rememberScrollState()
+            LaunchedEffect(state.tab, scroll.maxValue) { scroll.animateScrollTo(if (state.tab == SubscriptionsTab.GROUPS) 0 else scroll.maxValue) }
+            Row(Modifier.height(56.dp.holdingText(20.dp, 16.dp)).wheelScrollsSideways(scroll).edgeFade(scroll).horizontalScroll(scroll)) {
                 HeaderTab(GroupIcons.FolderOutlined, stringResource(Res.string.groups_groups), state.tab == SubscriptionsTab.GROUPS) { onTab(SubscriptionsTab.GROUPS) }
                 HeaderTab(GroupIcons.PeopleOutlined, stringResource(Res.string.groups_subscriptions), state.tab == SubscriptionsTab.PEOPLE) {
                     onTab(SubscriptionsTab.PEOPLE)
@@ -326,7 +336,7 @@ private fun HeaderTab(icon: ImageVector, label: String, selected: Boolean, onCli
         Row(Modifier.align(Alignment.Center), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
             Icon(icon, contentDescription = null, tint = color, modifier = Modifier.size(16.dp))
             Spacer(Modifier.width(6.dp))
-            Text(label, color = color, style = MaterialTheme.typography.titleSmall, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1)
+            Text(label, color = color, style = MaterialTheme.typography.titleSmall, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         if (selected) {
             Box(
@@ -349,20 +359,13 @@ private fun SearchBar(state: SubscriptionsUi, vm: SubscriptionsViewModel) {
     ColumnTopAppBar(
         navigationIcon = { IconTip(stringResource(Res.string.back)) { IconButton(onClick = vm::closeSearch) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } } },
         title = {
-            TextField(
-                value = state.query,
+            PillSearchField(
+                state.query,
                 onValueChange = vm::search,
-                singleLine = true,
-                placeholder = { Text(stringResource(if (state.tab == SubscriptionsTab.GROUPS) Res.string.groups_search else Res.string.groups_search_subscriptions)) },
-                leadingIcon = { Icon(Icons.Filled.Search, null) },
-                shape = RoundedCornerShape(24.dp),
-                colors = TextFieldDefaults.colors(
-                    focusedIndicatorColor = Color.Transparent,
-                    unfocusedIndicatorColor = Color.Transparent,
-                    focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                ),
-                modifier = Modifier.fillMaxWidth().padding(end = 12.dp).focusRequester(focus).foundWithKeys(),
+                stringResource(if (state.tab == SubscriptionsTab.GROUPS) Res.string.groups_search else Res.string.groups_search_subscriptions),
+                Modifier.fillMaxWidth().padding(end = 12.dp).focusRequester(focus).foundWithKeys(),
+                keyboardOptions = FilterKeys.options,
+                keyboardActions = FilterKeys.actions(),
             )
         },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),

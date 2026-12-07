@@ -42,10 +42,14 @@ object PixivSauceNao {
     /** How long the whole exchange may take, the upload included. */
     private const val TIMEOUT_SECONDS = 45L
 
+    /** The longest answer read, in bytes: SauceNAO's page of results is some tens of KB. */
+    internal const val MAX_ANSWER_BYTES = 8L * 1024 * 1024
+
     /**
      * [png] searched for: the Pixiv works SauceNAO finds, best first. A rate
-     * limit comes back as Pixiv's 429 would, any other refusal as an answer
-     * of no use; no answer at all as the IOException it was.
+     * limit comes back as Pixiv's 429 would, any other refusal, or an answer
+     * longer than [MAX_ANSWER_BYTES], as an answer of no use; no answer at
+     * all as the IOException it was.
      */
     suspend fun search(png: ByteArray, client: OkHttpClient = OkHttpXHttp.defaultClient): List<PixivSauceMatch> {
         val form = MultipartBody.Builder().setType(MultipartBody.FORM)
@@ -56,9 +60,20 @@ object PixivSauceNao {
             when {
                 response.code == 429 -> throw NetworkRequestException(PIXIV_NETWORK, 429, "saucenao: 429")
                 !response.isSuccessful -> throw unusableAnswer("saucenao: ${response.code}")
-                else -> parse(withContext(Dispatchers.IO) { response.body?.string().orEmpty() })
+                else -> parse(withContext(Dispatchers.IO) { response.text() })
             }
         }
+    }
+
+    /**
+     * The answer's text, read no further than [MAX_ANSWER_BYTES]: a page
+     * without end would fill memory. OkHttp's own `peekBody`, so the plugin
+     * needs nothing the app may lack.
+     */
+    private fun Response.text(): String {
+        val read = peekBody(MAX_ANSWER_BYTES + 1)
+        if (read.contentLength() > MAX_ANSWER_BYTES) throw unusableAnswer("saucenao: answer over $MAX_ANSWER_BYTES bytes")
+        return read.string()
     }
 
     /** The call's answer, the call itself cancelled when the coroutine waiting for it is. */

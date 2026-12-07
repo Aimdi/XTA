@@ -24,7 +24,6 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Settings
-import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -41,6 +40,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,6 +51,7 @@ import com.aimdi.xtanative.core.x.XAccount
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.MenuLabel
 import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.XIcons
@@ -71,12 +73,14 @@ import com.aimdi.xtanative.ui.generated.resources.home_no_results
 import com.aimdi.xtanative.ui.generated.resources.home_plugin_store
 import com.aimdi.xtanative.ui.generated.resources.home_saved
 import com.aimdi.xtanative.ui.generated.resources.home_subscriptions
+import com.aimdi.xtanative.ui.generated.resources.pinned
 import com.aimdi.xtanative.ui.generated.resources.search
 import com.aimdi.xtanative.ui.generated.resources.settings
 import com.aimdi.xtanative.ui.generated.resources.settings_avatar_title
 import com.aimdi.xtanative.ui.media.MediaIcons
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.search.DiscoverIcons
+import com.aimdi.xtanative.ui.subscriptions.GroupMark
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -192,7 +196,7 @@ private fun CompactAccountHeader(account: XAccount?, onClose: (() -> Unit)?, ope
         ) {
             AccountMark(account, 32.dp)
             Column(Modifier.weight(1f)) {
-                Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleSmall, maxLines = 1)
+                Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 account?.screenName?.takeIf { it.isNotEmpty() }?.let { name ->
                     Text("@$name", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
@@ -215,7 +219,7 @@ private fun GroupsHeader(count: Int, query: String, onQuery: (String) -> Unit) {
     Column {
         Hairline(Modifier.padding(top = 12.dp))
         Row(Modifier.padding(start = 20.dp, end = 20.dp, top = 16.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(Res.string.home_groups), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
+            Text(stringResource(Res.string.home_groups), style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f).semantics { heading() })
             Text("$count", style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         SearchField(
@@ -268,23 +272,13 @@ private fun RowScope.GroupRowText(group: FollowGroup) {
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
     if (group.pinned) {
-        Icon(XIcons.Pin, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+        Icon(XIcons.Pin, contentDescription = stringResource(Res.string.pinned), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
     } else {
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-    }
-}
-
-/** A menu of one item, Mark all as read, which [onMark] does. */
-@Composable
-internal fun MarkReadMenu(expanded: Boolean, onDismiss: () -> Unit, onMark: () -> Unit) {
-    DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
-        MarkReadItem {
-            onDismiss()
-            onMark()
-        }
     }
 }
 
@@ -292,7 +286,7 @@ internal fun MarkReadMenu(expanded: Boolean, onDismiss: () -> Unit, onMark: () -
 @Composable
 internal fun MarkReadItem(onClick: () -> Unit) {
     DropdownMenuItem(
-        text = { Text(stringResource(Res.string.home_mark_all_read)) },
+        text = { MenuLabel(stringResource(Res.string.home_mark_all_read)) },
         leadingIcon = { Icon(Icons.Filled.Done, contentDescription = null) },
         onClick = onClick,
     )

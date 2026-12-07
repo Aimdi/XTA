@@ -21,7 +21,7 @@
     <string name="reader_link_likes">Gostos: %1$s</string>
     <string name="reader_link_replies">Respostas: %1$s</string>
     <string name="reader_link_reposts">Republicações: %1$s</string>
-    <string name="reader_link_share_post">Compartilhar ligação do tweet</string>
+    <string name="reader_link_share_post">Compartilhar ligação da publicação</string>
     <string name="reader_link_unable">Não é possível abrir a ligação</string>
     <string name="reader_link_opened_outside">Esta página foi aberta no navegador.</string>
     <string name="reader_links_open_in">Abrir ligações em</string>
@@ -59,7 +59,6 @@
     <string name="reader_speech_get_sherpa">Obter Sherpa TTS</string>
     <string name="reader_speech_use_sherpa">Usar Sherpa</string>
     <string name="reader_speech_title">Ler em voz alta</string>
-    <string name="reader_speech_description">Voz, motor e velocidade para ouvir artigos, incluindo o Sherpa TTS no dispositivo</string>
     <string name="reader_speech_engine">Motor de voz</string>
     <string name="reader_speech_default">Predefinição do sistema</string>
     <string name="reader_speech_sherpa">Sherpa (no dispositivo)</string>
@@ -88,7 +87,8 @@
     <string name="reader_voice_engine_delete_question">Eliminar o motor de voz?</string>
     <string name="reader_voice_engine_delete_description">As vozes descarregadas não poderão ler em voz alta até o descarregar novamente.</string>
     <string name="reader_voice_engine_note">O motor de voz é descarregado com a sua primeira voz, a partir das versões do XTA no GitHub.</string>
-    <string name="reader_media">Mídia</string>
+    <string name="reader_media">Multimédia</string>
+    <string name="reader_media_numbered">Multimédia %1$d/%2$d</string>
     <string name="reader_media_unknown">Desconhecido</string>
     <string name="reader_media_previous">Página anterior</string>
     <string name="reader_media_next">Página seguinte</string>

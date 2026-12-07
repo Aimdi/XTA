@@ -158,12 +158,13 @@ object XCodec {
         put("aspect", live.aspectRatio)
     }
 
+    /** A kept live video; a shape that is no positive number (a file broken on disk) is drawn 16:9, as one X gave none. */
     private fun live(json: J): XLive = XLive(
         mediaKey = json["key"].string,
         broadcastId = json["broadcast"].string,
         spaceId = json["space"].string,
         imageUrl = json["image"].string,
-        aspectRatio = json["aspect"].double?.toFloat() ?: (16f / 9f),
+        aspectRatio = json["aspect"].double?.toFloat()?.takeIf { it.isFinite() && it > 0f } ?: (16f / 9f),
     )
 
     private fun grokShare(share: XGrokShare) = buildJsonObject {

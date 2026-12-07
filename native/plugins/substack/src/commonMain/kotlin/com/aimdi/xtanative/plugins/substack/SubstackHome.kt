@@ -30,6 +30,7 @@ import com.aimdi.xtanative.networks.substack.postReads
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.swipeTabs
+import com.aimdi.xtanative.ui.plugins.LocalHomeReading
 import com.aimdi.xtanative.ui.plugins.LocalPluginClientBar
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.PluginHomeTabs
@@ -93,8 +94,8 @@ internal class HomeState(app: SubstackApp, scope: CoroutineScope) {
  * Substack's home tab, as XTA's SubstackScreen: Home (every followed
  * publication's posts), Inbox (the unread ones), Notes (the public Notes
  * mix) and Library (follows, saved and liked posts), with Discover, Add
- * publication and Mark all as read in its menu. Following, likes and saves
- * stay on this device.
+ * publication, Mark all as read and Settings in its menu ([HomeMenu]).
+ * Following, likes and saves stay on this device.
  */
 @Composable
 internal fun SubstackHome(app: SubstackApp, frame: PluginFrame) {
@@ -138,11 +139,19 @@ private fun HomeHeader(app: SubstackApp, state: HomeState, selected: HomePane, o
     }
 }
 
+/**
+ * Substack's entries of its one menu: Discover, Add publication, Mark all as
+ * read while Home or Inbox has unread posts, and Settings where nothing
+ * around them offers it.
+ */
 @Composable
 private fun HomeMenu(app: SubstackApp, state: HomeState, selected: HomePane) {
     val feed by state.feed.state.collectAsState()
     val read by app.read.state.collectAsState()
     val shell = LocalPluginClientBar.current != null
+    // On Home's Feed these entries are in the plugin sheet, which has Settings already (a gear by the name, a row
+    // that pins it); opened on its own or in a deck column this menu is the only way to them.
+    val ownSettings = LocalHomeReading.current == null
     ShellMenuButton { close ->
         DropdownMenuItem(text = { Text(pluginString(Strings.discover)) }, onClick = { close(); app.openDiscover() })
         DropdownMenuItem(text = { Text(pluginString(Strings.add)) }, onClick = { close(); app.openAdd() })
@@ -151,5 +160,6 @@ private fun HomeMenu(app: SubstackApp, state: HomeState, selected: HomePane) {
         if (selected.ordinal < 2 && SubstackHomeRules.anyUnread(posts, read)) {
             DropdownMenuItem(text = { Text(pluginString(Strings.mark_all_read)) }, onClick = { close(); app.launch { app.read.markRead(posts) } })
         }
+        if (ownSettings) DropdownMenuItem(text = { Text(pluginString(Strings.settings)) }, onClick = { close(); app.host.openSettings() })
     }
 }

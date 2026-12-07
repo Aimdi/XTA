@@ -6,8 +6,22 @@ import com.aimdi.xtanative.store.saved.suggestedArchiveTags
 import com.aimdi.xtanative.store.settings.AiPrefs
 import com.aimdi.xtanative.store.settings.Settings
 
+/** What the archive document's page shows: the article being read, word that its copy is gone, or the document. */
+enum class ArchiveShows { LOADING, MISSING, DOCUMENT }
+
 /** The archive document's rules (archive_document_screen.dart). */
 object ArchiveRules {
+    /**
+     * The page once the library was [read]: the document while the article is
+     * [kept] or the reader annotated it (their notes stay reachable), else
+     * that the offline copy is unavailable, not an empty page.
+     */
+    fun shows(read: Boolean, kept: Boolean, annotation: ArchiveAnnotation): ArchiveShows = when {
+        !read -> ArchiveShows.LOADING
+        kept || !annotation.isEmpty -> ArchiveShows.DOCUMENT
+        else -> ArchiveShows.MISSING
+    }
+
     /** The text annotated: the article's, then what was read off a picture. */
     fun text(articleText: String, annotation: ArchiveAnnotation): String = "$articleText\n${annotation.extracted}".trim()
 

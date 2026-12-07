@@ -1,10 +1,10 @@
 package com.aimdi.xtanative.ui.search
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -35,6 +35,7 @@ import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.Button
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -42,7 +43,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -58,7 +58,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.foundation.focusGroup
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -80,6 +79,10 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.hideFromAccessibility
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.Dp
@@ -87,20 +90,23 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.core.x.search.XAdvancedSearch
 import com.aimdi.xtanative.core.x.search.XAdvancedSearch.Content
 import com.aimdi.xtanative.core.x.search.XAdvancedSearch.Filter
 import com.aimdi.xtanative.core.x.search.XAdvancedSearch.Inclusion
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.ColumnScrollbar
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.ui.common.FlatFilterChip
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.ReadingColumn
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.escapeClears
+import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.common.pointerOnlyFocus
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.discover_accounts
@@ -143,6 +149,7 @@ import com.aimdi.xtanative.ui.generated.resources.discover_to_these_accounts
 import com.aimdi.xtanative.ui.generated.resources.discover_until
 import com.aimdi.xtanative.ui.generated.resources.discover_videos
 import com.aimdi.xtanative.ui.generated.resources.home_filter_reset
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_comma_value
 import com.aimdi.xtanative.ui.home.verticalScrollByKeys
 import com.aimdi.xtanative.ui.settings.isDesktop
 import java.time.LocalDate
@@ -474,10 +481,11 @@ private fun LanguageField(code: String, onPick: (String) -> Unit) {
             label = { Text(stringResource(Res.string.discover_language)) },
             trailingIcon = { Icon(Icons.Filled.ArrowDropDown, contentDescription = null) },
             shape = RoundedCornerShape(12.dp),
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().semantics { hideFromAccessibility() },
         )
-        // The whole field opens the list, as a drop-down does.
-        Box(Modifier.matchParentSize().clickable { open = true })
+        // The whole field opens the list, as a drop-down does; a screen reader hears it as one, named as the field shows it.
+        val said = stringResource(Res.string.pattern_label_comma_value, stringResource(Res.string.discover_language), if (code.isEmpty()) any else SearchLanguages.name(code))
+        Box(Modifier.matchParentSize().clickable(role = Role.DropdownList) { open = true }.semantics { contentDescription = said })
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
             DropdownMenuItem(
                 text = { Text(any) },
@@ -485,6 +493,7 @@ private fun LanguageField(code: String, onPick: (String) -> Unit) {
                     open = false
                     onPick("")
                 },
+                modifier = Modifier.menuChoice(code.isEmpty()),
             )
             SearchLanguages.choices(code).forEach { choice ->
                 DropdownMenuItem(
@@ -493,6 +502,7 @@ private fun LanguageField(code: String, onPick: (String) -> Unit) {
                         open = false
                         onPick(choice)
                     },
+                    modifier = Modifier.menuChoice(choice == code),
                 )
             }
         }
@@ -528,7 +538,7 @@ private fun DateRow(label: String, value: LocalDate?, onChange: (LocalDate?) -> 
     val locale = currentLocale()
     val shown = value?.let { DateTimeFormatter.ofPattern("yyyy-MM-dd", locale).format(it) } ?: stringResource(Res.string.discover_not_set)
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable { picking = true }.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button) { picking = true }.padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(Icons.Filled.DateRange, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -563,7 +573,8 @@ private fun DateRow(label: String, value: LocalDate?, onChange: (LocalDate?) -> 
  * to the month's ends ([SearchDates.moved]), the month shown following;
  * Enter takes the day. The days are one stop of Tab, marked by the
  * keyboard's ring, then Cancel and OK; the month's arrows and the year list
- * are the pointer's.
+ * are the pointer's. While the day is typed instead (the picker's input
+ * mode), every key is its field's.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -600,6 +611,8 @@ private fun DayPicker(value: LocalDate?, onPick: (LocalDate) -> Unit, onDismiss:
                 .onPreviewKeyEvent { event ->
                     val step = dayStep(event, rtl)
                     when {
+                        // Typed as a date (the picker's pencil), the arrows, Home, End, Enter and Tab are its field's.
+                        state.displayMode != DisplayMode.Picker -> false
                         step != null -> {
                             if (event.type == KeyEventType.KeyDown) {
                                 val moved = SearchDates.moved(state.selectedDateMillis?.let(SearchDates::dayOf) ?: today, step, today)

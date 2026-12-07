@@ -2,6 +2,7 @@ package com.aimdi.xtanative.networks.stocks
 
 import com.aimdi.xtanative.core.json.J
 import java.time.Instant
+import kotlinx.serialization.json.JsonArray
 import okhttp3.HttpUrl
 
 /** A symbol the host's search found. */
@@ -112,6 +113,15 @@ object YahooFinance {
         val title = story["title"].string?.trim()?.takeIf { it.isNotEmpty() } ?: return@mapNotNull null
         TickerNewsItem(title, story["link"].string, story["publisher"].string)
     }
+
+    /** Whether [json] is a search answer: it carries its `quotes` list, empty when nothing matched. */
+    fun hasQuotes(json: J): Boolean = json["quotes"].raw is JsonArray
+
+    /** Whether [json] is a search answer carrying its `news` list, empty when there is none. */
+    fun hasNews(json: J): Boolean = json["news"].raw is JsonArray
+
+    /** Whether [json] is a trending answer: `finance.result` is a list, not Yahoo's `null` beside an `error`. */
+    fun hasTrending(json: J): Boolean = json["finance"]["result"].raw is JsonArray
 
     /** The trending symbols, upper-cased, in the host's order. */
     fun trending(json: J): List<String> = json["finance"]["result"][0]["quotes"].list.mapNotNull { quote ->

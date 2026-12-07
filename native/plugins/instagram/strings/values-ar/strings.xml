@@ -36,6 +36,8 @@
     <string name="plugin_description">تصفح حسابات إنستغرام العامة بخصوصية — المتابَعون يبقون على هذا الجهاز</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">المنشورات العامة لهذا الحساب غير متاحة دون تسجيل دخول إلى إنستغرام.</string>
+    <string name="verified_account">حساب موثّق</string>
+    <string name="private_profile">ملف شخصي خاص</string>
     <string name="recent_searches">عمليات البحث الأخيرة</string>
     <string name="retry">إعادة المحاولة</string>
     <string name="search">بحث</string>
@@ -45,7 +47,7 @@
     <string name="section_session">الجلسة</string>
     <string name="session_cleared">مُسحت كوكيز إنستغرام</string>
     <string name="settings">الإعدادات</string>
-    <string name="share_link">مشاركة رابط التغريدة</string>
+    <string name="share_link">مشاركة رابط المنشور</string>
     <string name="show">إظهار</string>
     <string name="stat_followers">المتابعون</string>
     <string name="stat_following">يتابع</string>
@@ -58,7 +60,7 @@
     <string name="test_failed">فشل اختبار إنستغرام: %1$s</string>
     <string name="test_ok">أجاب إنستغرام (%1$s)</string>
     <string name="unfollow">إلغاء المتابعة</string>
-    <string name="unfollow_confirm">إلغاء متابعة @%1$s؟</string>
+    <string name="unfollow_confirm">إلغاء متابعة ‎@%1$s؟</string>
     <string name="unlike_on_device">إزالة الإعجاب من هذا الجهاز</string>
     <string name="add_to_group">أضف إلى المجموعة</string>
     <string name="settings_title">إعدادات إنستغرام</string>
@@ -73,4 +75,5 @@
         <item quantity="many">تعذّرت قراءة %1$d حسابًا</item>
         <item quantity="other">تعذّرت قراءة %1$d حساب</item>
     </plurals>
+    <string name="image_view">عرض بملء الشاشة</string>
 </resources>

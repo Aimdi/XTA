@@ -83,7 +83,7 @@ class BooruClient(
                 if (error.refusal?.kind != BooruErrorKind.TOO_DEEP) throw error
                 return@reading BooruPostPage(emptyList(), next = null)
             }
-            val parsed = BooruParser.posts(answer.body, from.engine, from.host)
+            val parsed = BooruParser.posts(postList(answer.body, from), from.engine, from.host)
             val matching = if (answer.onDevice.isEmpty()) parsed else parsed.filter { BooruFilter.matches(it, answer.onDevice) }
             shown(matching, config, next = (page + 1).takeIf { parsed.size >= limit })
         }
@@ -107,7 +107,7 @@ class BooruClient(
             ?: return@reading posts(listOf(BooruQuery.scoreOrderMetatag(site.engine)), next, limit)
         val pages = BooruEndpoints.popularPages(site.engine)
         if (page > 1 && !pages) return@reading BooruPostPage(emptyList(), next = null)
-        val parsed = BooruParser.posts(fetchJson(url), site.engine, site.host)
+        val parsed = BooruParser.posts(postList(fetchJson(url), site), site.engine, site.host)
         shown(parsed, config, next = (page + 1).takeIf { pages && parsed.size >= limit })
     }
 
@@ -271,6 +271,11 @@ class BooruClient(
         val allowed = parsed.filter { it.hasFile && BooruRatingRules.allows(it, cap) }
         return BooruPostPage(allowed.filterNot { BooruFilter.muted(it, blacklist) }, next?.toString(), allowed)
     }
+
+    /** [root] when it is [site]'s post list; an error object sent with 200 is a bad answer, not a page without posts. */
+    private fun postList(root: J, site: BooruSite): J =
+        root.takeIf { BooruParser.isPostList(it, site.engine) }
+            ?: throw booruRefusal(BooruErrorKind.BAD_RESPONSE, 200, "${site.host}: no post list in the answer")
 
     private fun pageNumber(next: String?): Int = next?.toIntOrNull()?.takeIf { it >= 1 } ?: 1
 

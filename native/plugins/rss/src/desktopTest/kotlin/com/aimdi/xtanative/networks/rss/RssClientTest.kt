@@ -210,6 +210,40 @@ class RssClientTest {
     }
 
     @Test
+    fun aFeedAddressAnsweringAWebPageIsAFailureNotAnEmptyFeed() = runBlocking {
+        val web = FakeWeb(mapOf("https://moved.example/feed" to "<!DOCTYPE html><html><body>Sign in to continue</body></html>"))
+
+        val failure = assertFailsWith<NetworkRequestException> { RssClient(web).channel("https://moved.example/feed") }
+
+        assertEquals(Rss.NETWORK, failure.network)
+        assertEquals(200, failure.code, "an answer that could not be used, which the shared lists call something gone wrong")
+    }
+
+    @Test
+    fun aFeedWithNoItemsYetIsStillAnEmptyFeed() = runBlocking {
+        val web = FakeWeb(mapOf("https://quiet.example/feed" to """<rss version="2.0"><channel><title>Quiet</title></channel></rss>"""))
+
+        val channel = RssClient(web).channel("https://quiet.example/feed")
+
+        assertEquals("Quiet", channel.title)
+        assertTrue(channel.items.isEmpty())
+    }
+
+    @Test
+    fun aTimelineNoFeedAnswersSaysWhyTheFirstFailed() = runBlocking {
+        val web = FakeWeb(mapOf("https://a.example/feed" to "offline", "https://b.example/feed" to "offline"))
+        val feeds = listOf(
+            RssFeed(id = "a", feedUrl = "https://a.example/feed", name = "A"),
+            RssFeed(id = "b", feedUrl = "https://b.example/feed", name = "B"),
+        )
+
+        val timeline = RssClient(web).timeline(feeds)
+
+        assertEquals(2, timeline.failed)
+        assertTrue(timeline.problem is IOException, "no connection, for the timeline to say so: ${timeline.problem}")
+    }
+
+    @Test
     fun aStalledFeedIsCountedFailedWithinTheReadsBudgetAndTheRestStillShow() = runBlocking<Unit> {
         val asked = java.util.concurrent.atomic.AtomicInteger()
         val web = object : XHttp {

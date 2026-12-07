@@ -25,7 +25,10 @@
     <string name="translation_examples_note">Itzultzen duzuna aukeratzen duzun zerbitzarira bidaltzen da. LibreTranslate zure ordenagailuan edo zerbitzarian ere exekuta dezakezu.</string>
     <string name="translation_test">Probatu</string>
     <string name="translation_testing">Probatzen…</string>
-    <string name="translation_test_ok">Zerbitzariak erantzuten du: %1$d hizkuntza</string>
+    <plurals name="translation_test_ok">
+        <item quantity="one">Zerbitzariak erantzuten du: %1$d hizkuntza</item>
+        <item quantity="other">Zerbitzariak erantzuten du: %1$d hizkuntza</item>
+    </plurals>
     <string name="translation_unreachable">Zerbitzariak ez du erantzun. Egiaztatu helbidea eta konexioa.</string>
     <string name="translation_refused">Zerbitzariak ukatu egin du. Agian API gako bat behar du, edo gakoa okerra da.</string>
     <string name="translation_rate_limited">Itzulpen gehiegi oraingoz. Saiatu berriro geroago.</string>

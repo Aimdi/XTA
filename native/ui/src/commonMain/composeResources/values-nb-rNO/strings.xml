@@ -14,7 +14,6 @@
 
     <string name="pinned">Festet</string>
     <string name="reposted_by">%1$s repostet</string>
-    <string name="replying_to">Svarer til</string>
     <string name="stat_reposts">Reposts</string>
     <string name="stat_quotes">Sitater</string>
     <string name="stat_likes">Liker</string>
@@ -57,4 +56,10 @@
     <string name="problem_x_suspended">Kontoen er suspendert</string>
     <string name="problem_x_forbidden">Forbudt</string>
     <string name="problem_x_guest">Ugyldig gjestetoken</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
+    <string name="pattern_sentences">%1$s %2$s</string>
 </resources>

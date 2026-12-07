@@ -4,7 +4,7 @@
     <string name="plugin_description">アカウントもログインもなしでサブレディットを読む</string>
     <string name="about_community">このコミュニティについて</string>
     <string name="add">サブレディットを追加</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">クライアント ID</string>
     <string name="client_id_help">任意です。これがなくてもプラグインは動きます。reddit.com/prefs/apps で「installed app」を作ると、そのクライアント ID でレート制限が緩くなり、ログインの前提にもなります。ほかへは何も送りません。</string>
     <string name="redirect_uri_help">アプリのリダイレクトURIを %1$s に設定してください</string>
     <string name="communities">参加中のコミュニティ</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">クリックするまで NSFW メディアを覆います</string>
     <string name="nsfw_show">常に表示</string>
     <string name="nsfw_show_description">NSFW メディアを覆わずに表示します</string>
-    <string name="online_now">オンライン</string>
+    <string name="online_count">%1$s人がオンライン</string>
     <string name="saved_empty">保存した Reddit 投稿はまだありません</string>
     <string name="search_hint">Reddit を検索</string>
     <string name="search_subreddits">サブレディット</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">スレッドの続きを見る</string>
     <string name="saved">保存済み</string>
     <string name="subscriptions">購読中</string>
-    <string name="settings">設定</string>
+    <string name="menu_settings">Redditの設定</string>
     <string name="accounts">アカウント</string>
     <string name="feed">フィード</string>
     <string name="subscribe">登録する</string>

@@ -4,7 +4,7 @@
     <string name="plugin_description">Legu subredditojn sen konto kaj sen ensaluto</string>
     <string name="about_community">Pri ĉi tiu komunumo</string>
     <string name="add">Aldoni subredditon</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">Klienta identigilo</string>
     <string name="client_id_help">Nedeviga. La kromaĵo funkcias sen ĝi. Se vi kreas \"installed app\" ĉe reddit.com/prefs/apps, la identigilo donas pli altajn limojn kaj necesas antaŭ ensaluto. Nenio iras aliloken.</string>
     <string name="redirect_uri_help">Agordu la alidirektan URI de la aplikaĵo al %1$s</string>
     <string name="communities">Viaj komunumoj</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Kovri NSFW-aŭdvidaĵojn ĝis vi alklakas ilin</string>
     <string name="nsfw_show">Ĉiam montri</string>
     <string name="nsfw_show_description">Montri NSFW-aŭdvidaĵojn sen kovrilo</string>
-    <string name="online_now">nun konektitaj</string>
+    <string name="online_count">%1$s nun konektitaj</string>
     <string name="saved_empty">Ankoraŭ neniuj konservitaj Reddit-afiŝoj</string>
     <string name="search_hint">Serĉi en Reddit</string>
     <string name="search_subreddits">Subredditoj</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">Daŭrigi la fadenon</string>
     <string name="saved">Konservitaĵoj</string>
     <string name="subscriptions">Abonoj</string>
-    <string name="settings">Agordoj</string>
+    <string name="menu_settings">Agordoj de Reddit</string>
     <string name="accounts">Kontoj</string>
     <string name="feed">Fluo</string>
     <string name="subscribe">Aboni</string>

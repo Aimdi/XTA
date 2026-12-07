@@ -22,6 +22,7 @@
     <string name="cancel">Annulla</string>
     <string name="clear">Cancella ricerca</string>
     <string name="delete">Elimina</string>
+    <string name="delete_search">Elimina %1$s</string>
     <string name="direct_bearer">Token Bearer (facoltativo)</string>
     <string name="direct_bearer_hint">IGT:2:… dalla sessione dell’app Instagram/Threads</string>
     <string name="direct_clear">Cancella sessione</string>
@@ -46,6 +47,7 @@
     <string name="follow">Segui</string>
     <string name="followers">Seguaci</string>
     <string name="following">Seguiti</string>
+    <string name="following_count">Seguiti (%1$d)</string>
     <string name="from_feed">Persone in questo feed</string>
     <string name="guest_card">Lettura pubblica — senza accesso</string>
     <string name="guest_card_body">Segui gli @handle per leggere i post pubblici. Meta non vede nessun account tuo.</string>
@@ -62,7 +64,6 @@
     <string name="link_copied">Link copiato</string>
     <string name="links">Link</string>
     <string name="media">Contenuti</string>
-    <string name="more_info">Ulteriori informazioni</string>
     <string name="more_options">Altre opzioni</string>
     <plurals name="more_replies">
         <item quantity="one">Mostra 1 altra risposta</item>
@@ -82,12 +83,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Post</string>
     <string name="profile_private">Questo profilo è privato: è pubblico solo ciò che dice di sé.</string>
+    <string name="verified_account">Account verificato</string>
+    <string name="private_profile">Profilo privato</string>
     <string name="profile_replies">Risposte</string>
     <string name="recent">Recenti</string>
     <string name="recent_searches">Ricerche recenti</string>
     <string name="replies">Risposte</string>
     <string name="replies_empty">Nessuna risposta sulla pagina pubblica</string>
-    <string name="replying_to">In risposta a</string>
     <string name="reposted">%1$s ha ripubblicato</string>
     <string name="reset_filters">Reimposta filtri</string>
     <string name="saved">Salvati</string>
@@ -138,11 +140,13 @@
     <string name="author">Autore</string>
     <string name="search_people">Persone</string>
     <string name="search_topics">Argomenti</string>
+    <string name="search_topics_count">Argomenti (%1$d)</string>
     <string name="people_in_results">Persone in questi risultati</string>
     <string name="topics_in_results">Argomenti in questi risultati</string>
     <string name="topic_posts">Post archiviati sotto questo argomento</string>
     <string name="profile_note_add">Aggiungi una nota privata</string>
     <string name="profile_note_title">Nota privata</string>
+    <string name="profile_note_value">Nota privata: %1$s</string>
     <string name="profile_note_hint">Solo su questo dispositivo — mai sincronizzata</string>
     <string name="profile_note_save">Salva nota</string>
     <string name="profile_guest_end">Threads mostra a un ospite solo i post più recenti di un account</string>
@@ -224,6 +228,7 @@
     <string name="edited">Modificato</string>
     <string name="continue_thread">Continua questa discussione</string>
     <string name="music">Musica</string>
+    <string name="music_value">Musica: %1$s</string>
     <string name="replies_limited_followed">Possono rispondere solo gli account seguiti dall\'autore</string>
     <string name="replies_limited_followers">Possono rispondere solo i seguaci dell\'autore</string>
     <string name="replies_limited_mentioned">Possono rispondere solo gli account menzionati nel post</string>
@@ -237,6 +242,7 @@
     <string name="translating">Traduzione in corso…</string>
     <string name="translation_failed">Threads non è riuscito a tradurre questo post</string>
     <string name="attached_text">Testo allegato</string>
+    <string name="attached_text_value">Testo allegato: %1$s</string>
     <string name="views">Visualizzazioni</string>
     <string name="ghost_post">Post fantasma</string>
     <plurals name="ghost_post_hours">
@@ -308,7 +314,11 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Al momento non è possibile riprodurre questo brano</string>
     <string name="import_follows">Importa i seguiti da Threads</string>
-    <string name="imported_follows">%1$d account importati</string>
+    <plurals name="imported_follows">
+        <item quantity="one">%1$d account importato</item>
+        <item quantity="many">%1$d di account importati</item>
+        <item quantity="other">%1$d account importati</item>
+    </plurals>
     <string name="imported_follows_none">Nessun nuovo account da importare</string>
     <string name="max_posts_per_account">Max post per account</string>
     <string name="max_posts_per_account_description">Evita che un solo account affolli la cronologia Home.</string>
@@ -336,9 +346,14 @@
     <string name="retry_all">Riprova tutto</string>
     <string name="search_replies_hint">Cerca nelle risposte</string>
     <string name="copy_handles">Copia handle</string>
-    <string name="handles_copied">%1$d handle copiati</string>
+    <plurals name="handles_copied">
+        <item quantity="one">%1$d handle copiato</item>
+        <item quantity="many">%1$d di handle copiati</item>
+        <item quantity="other">%1$d handle copiati</item>
+    </plurals>
     <string name="clear_cache">Svuota cache</string>
     <string name="clear_cache_description">Elimina i feed di Threads nella cache così il prossimo aggiornamento carica post recenti. Seguiti, Mi piace, argomenti, note e sessione restano intatti.</string>
     <string name="cache_cleared">Cache di Threads svuotata</string>
     <string name="not_followed_only">Non seguiti</string>
+    <string name="replying_to_handle">In risposta a %1$s</string>
 </resources>

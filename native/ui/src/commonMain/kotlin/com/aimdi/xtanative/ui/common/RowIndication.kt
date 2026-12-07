@@ -114,40 +114,21 @@ internal class RowIndication(
     override fun hashCode(): Int = (((wash.hashCode() * 31 + ring.hashCode()) * 31 + keyboard.hashCode()) * 31 + tab.hashCode()) * 31 + frame.hashCode()
 }
 
-private class RowNode(
-    private val interactions: InteractionSource,
-    private val wash: Color,
-    private val ring: Color,
-    private val keyboard: State<Boolean>,
-    private val tab: Boolean,
-    private val frame: Float?,
-) : Modifier.Node(), DrawModifierNode {
+/**
+ * Which hovers, focuses and presses a lit row is in, from its interactions
+ * as they come: each held until its own end arrives, so a press over a
+ * hover, or two of either, end apart. Plain, so it is tested.
+ */
+internal class LitStates {
     private val hovers = mutableSetOf<HoverInteraction.Enter>()
     private val focuses = mutableSetOf<FocusInteraction.Focus>()
     private val presses = mutableSetOf<PressInteraction.Press>()
 
-    override fun onAttach() {
-        coroutineScope.launch {
-            interactions.interactions.collect { interaction ->
-                track(interaction)
-                invalidateDraw()
-            }
-        }
-    }
+    val hovered: Boolean get() = hovers.isNotEmpty()
+    val focused: Boolean get() = focuses.isNotEmpty()
+    val pressed: Boolean get() = presses.isNotEmpty()
 
-    // A node detached (scrolled out of a list) or reused for another row starts unlit: no hover, focus or press
-    // whose end it will never hear of stays drawn.
-    override fun onDetach() = forget()
-
-    override fun onReset() = forget()
-
-    private fun forget() {
-        hovers.clear()
-        focuses.clear()
-        presses.clear()
-    }
-
-    private fun track(interaction: Interaction) {
+    fun track(interaction: Interaction) {
         when (interaction) {
             is HoverInteraction.Enter -> hovers += interaction
             is HoverInteraction.Exit -> hovers -= interaction.enter
@@ -159,10 +140,49 @@ private class RowNode(
         }
     }
 
+    /** Unlit: nothing held. */
+    fun clear() {
+        hovers.clear()
+        focuses.clear()
+        presses.clear()
+    }
+}
+
+/**
+ * A node that draws the states ([lit]) its [interactions] put it in, again
+ * each time they change: [RowIndication]'s and [BehindIndication]'s.
+ */
+internal abstract class LitNode(private val interactions: InteractionSource) : Modifier.Node(), DrawModifierNode {
+    protected val lit = LitStates()
+
+    override fun onAttach() {
+        coroutineScope.launch {
+            interactions.interactions.collect { interaction ->
+                lit.track(interaction)
+                invalidateDraw()
+            }
+        }
+    }
+
+    // A node detached (scrolled out of a list) or reused for another row starts unlit: no hover, focus or press
+    // whose end it will never hear of stays drawn.
+    override fun onDetach() = lit.clear()
+
+    override fun onReset() = lit.clear()
+}
+
+private class RowNode(
+    interactions: InteractionSource,
+    private val wash: Color,
+    private val ring: Color,
+    private val keyboard: State<Boolean>,
+    private val tab: Boolean,
+    private val frame: Float?,
+) : LitNode(interactions) {
     override fun ContentDrawScope.draw() {
         drawContent()
-        val alpha = RowHighlight.alpha(hovers.isNotEmpty(), presses.isNotEmpty())
-        val ringed = focuses.isNotEmpty() && keyboard.value
+        val alpha = RowHighlight.alpha(lit.hovered, lit.pressed)
+        val ringed = lit.focused && keyboard.value
         if (alpha == 0f && !ringed) return
         val px = density
         val block = frame?.let { RowHighlight.framed(size.width / px, size.height / px, it) } ?: RowHighlight.block(size.width / px, size.height / px, tab)

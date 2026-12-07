@@ -30,6 +30,8 @@
     <string name="stat_videos">Videos</string>
     <string name="stat_likes">Likes</string>
     <string name="profile_private">Public videos from this account are not available without a TikTok login.</string>
+    <string name="verified_account">Verified account</string>
+    <string name="private_profile">Private profile</string>
     <string name="empty_posts">No public videos on this profile</string>
     <string name="open_on_site">Open on TikTok</string>
     <string name="error_network">Could not reach TikTok</string>
@@ -57,4 +59,5 @@
     <string name="show_tab_description">Adds TikTok to the bottom navigation when the plugin is enabled</string>
     <string name="more_options">More options</string>
     <string name="following_failed">Accounts not loaded: %1$d</string>
+    <string name="play_video">Play video</string>
 </resources>

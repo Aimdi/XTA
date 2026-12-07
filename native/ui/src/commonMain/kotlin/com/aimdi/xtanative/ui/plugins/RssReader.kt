@@ -30,13 +30,13 @@ import com.aimdi.xtanative.store.reading.ArticleReading
 import com.aimdi.xtanative.store.settings.PostsPrefs
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.agoText
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.plugin_rss_no_article
 import com.aimdi.xtanative.ui.generated.resources.reader_link_open_in_browser
 import com.aimdi.xtanative.ui.offline.OfflineArticleAction
-import com.aimdi.xtanative.ui.post.PostIcons
 import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -80,7 +80,7 @@ fun RssReaderScreen(
     PluginScaffold(title = shown.feedTitle, onBack = host::back, actions = {
         if (shown.hasReadableBody) OfflineArticleAction(RssOffline.articleOf(shown))
         actions()
-        shown.link?.let { link -> IconTip(stringResource(Res.string.reader_link_open_in_browser)) { IconButton(onClick = { host.openLink(link) }) { Icon(PostIcons.OpenInNew, stringResource(Res.string.reader_link_open_in_browser)) } } }
+        shown.link?.let { link -> IconTip(stringResource(Res.string.reader_link_open_in_browser)) { IconButton(onClick = { host.openLink(link) }) { Icon(MirroredIcons.OpenInNew, stringResource(Res.string.reader_link_open_in_browser)) } } }
     }) { padding ->
         Column(Modifier.fillMaxSize().padding(top = padding.calculateTopPadding())) {
             when {
@@ -137,7 +137,7 @@ private fun ReaderFallback(item: RssItem, reading: ArticleReading, open: (String
             Text(stringResource(Res.string.plugin_rss_no_article))
             item.link?.let { link ->
                 Button(onClick = { open(link) }, modifier = Modifier.padding(top = 16.dp)) {
-                    Icon(PostIcons.OpenInNew, null)
+                    Icon(MirroredIcons.OpenInNew, null)
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(Res.string.reader_link_open_in_browser))
                 }

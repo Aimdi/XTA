@@ -112,7 +112,7 @@ private fun Picture(url: String, onSave: (() -> Unit)? = null, onOpen: () -> Uni
         model = url,
         contentDescription = pluginString(Strings.media),
         contentScale = ContentScale.Crop,
-        modifier = Modifier.fillMaxWidth().heightIn(min = MinHeight, max = MaxHeight).framed().combinedClickable(onClick = onOpen, onLongClick = onSave),
+        modifier = Modifier.fillMaxWidth().heightIn(min = MinHeight, max = MaxHeight).framed().combinedClickable(role = Role.Image, onClick = onOpen, onLongClick = onSave),
     )
 }
 
@@ -127,7 +127,7 @@ private fun Gallery(images: List<String>, onSave: (Int) -> Unit, onOpen: (Int) -
                 model = images[page],
                 contentDescription = pluginString(Strings.photos),
                 contentScale = ContentScale.Fit,
-                modifier = Modifier.fillMaxSize().combinedClickable(onClick = { onOpen(page) }, onLongClick = { onSave(page) }),
+                modifier = Modifier.fillMaxSize().combinedClickable(role = Role.Image, onClick = { onOpen(page) }, onLongClick = { onSave(page) }),
             )
         }
         Text(
@@ -169,7 +169,7 @@ private fun LinkCard(app: RedditApp, post: RedditPost, gate: MediaGate?, url: St
 @Composable
 private fun FeedLinkCard(post: RedditPost, gate: MediaGate?, url: String, onOpen: () -> Unit) {
     val preview = post.previewImage
-    Column(Modifier.fillMaxWidth().framed().clickable(onClick = onOpen)) {
+    Column(Modifier.fillMaxWidth().framed().clickable(role = Role.Button, onClick = onOpen)) {
         if (preview != null) {
             Covered(post, gate, RedditMediaRules.MAX_RATIO.toFloat(), shape = RoundedCornerShape(0.dp)) {
                 Banner(preview, post.isVideo, Modifier.fillMaxWidth().aspectRatio(RedditMediaRules.MAX_RATIO.toFloat()))
@@ -210,7 +210,7 @@ private fun ThreadLinkCard(post: RedditPost, gate: MediaGate?, url: String, onOp
     val preview = post.previewImage
     val domain = RedditMediaRules.domain(post, url)
     val muted = MaterialTheme.colorScheme.onSurfaceVariant
-    Column(Modifier.fillMaxWidth().framed(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).clickable(onClick = onOpen)) {
+    Column(Modifier.fillMaxWidth().framed(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.surfaceContainerLow).clickable(role = Role.Button, onClick = onOpen)) {
         if (preview != null) {
             BoxWithConstraints(Modifier.fillMaxWidth()) {
                 val ratio = (maxWidth / 168.dp).coerceAtLeast(0.1f)
@@ -316,7 +316,7 @@ internal fun CommentImages(app: RedditApp, urls: List<String>) {
                 alignment = Alignment.CenterStart,
                 onError = { broken = true },
                 modifier = Modifier.padding(top = 6.dp).fillMaxWidth().heightIn(max = 280.dp).clip(RoundedCornerShape(10.dp))
-                    .combinedClickable(onClick = { app.openPictures(urls, index) }, onLongClick = { app.savePicture(url) }),
+                    .combinedClickable(role = Role.Image, onClick = { app.openPictures(urls, index) }, onLongClick = { app.savePicture(url) }),
             )
         }
     }
@@ -326,7 +326,7 @@ internal fun CommentImages(app: RedditApp, urls: List<String>) {
 @Composable
 private fun BrokenImage(url: String) {
     val outside = rememberOpenOutside()
-    Row(Modifier.clickable { outside(url) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.clickable(role = Role.Button) { outside(url) }.padding(vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         val muted = MaterialTheme.colorScheme.onSurfaceVariant
         Icon(RedditGlyphs.BrokenImage, contentDescription = pluginString(Strings.open_in_browser), tint = muted, modifier = Modifier.size(18.dp))
         Spacer(Modifier.width(6.dp))

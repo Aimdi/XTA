@@ -12,6 +12,7 @@
     <string name="settings">सेटिंग</string>
     <string name="saved">सहेजा गया</string>
     <string name="pinned_post">पिन की गई पोस्ट</string>
+    <string name="pinned_post_problem">पिन की गई पोस्ट: %1$s</string>
     <string name="handle_hint">हैंडल या DID, @ के बिना</string>
     <string name="invalid_handle">यह Bluesky हैंडल नहीं है</string>
     <string name="cancel">रद्द करें</string>
@@ -119,9 +120,16 @@
     <string name="import_starter_intro">किसी सार्वजनिक स्टार्टर पैक का URL चिपकाएँ। उसकी सूची आपके स्थानीय फ़ॉलो में आ जाती है — Bluesky पर कुछ नहीं लिखा जाता।</string>
     <string name="invalid_starter">यह Bluesky स्टार्टर पैक URL नहीं है</string>
     <string name="import_action">आयात</string>
-    <string name="imported_so_far">अभी तक %1$s उपयोगकर्ता आयात किए गए</string>
-    <string name="import_finished">%1$s उपयोगकर्ताओं के साथ पूर्ण</string>
+    <plurals name="imported_so_far">
+        <item quantity="one">अभी तक %1$d उपयोगकर्ता आयात किया गया</item>
+        <item quantity="other">अभी तक %1$d उपयोगकर्ता आयात किए गए</item>
+    </plurals>
+    <plurals name="import_finished">
+        <item quantity="one">%1$d उपयोगकर्ता के साथ पूर्ण</item>
+        <item quantity="other">%1$d उपयोगकर्ताओं के साथ पूर्ण</item>
+    </plurals>
     <string name="unable_to_import">आयात नहीं किया जा सका</string>
+    <string name="unable_to_import_reason">आयात नहीं किया जा सका: %1$s</string>
     <string name="settings_intro">बिना सेटअप पढ़ा जा सकता है — सार्वजनिक AppView पहले से भरा है। अपना चलाते हों तभी बदलें। Bluesky लॉगिन ज़रूरी नहीं।</string>
     <string name="instance">AppView</string>
     <string name="instance_hint">उदाहरण https://public.api.bsky.app</string>

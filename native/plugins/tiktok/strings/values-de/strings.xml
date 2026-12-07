@@ -29,6 +29,8 @@
     <string name="stat_videos">Videos</string>
     <string name="stat_likes">Likes</string>
     <string name="profile_private">Öffentliche Videos dieses Kontos sind ohne Anmeldung bei TikTok nicht verfügbar.</string>
+    <string name="verified_account">Verifiziertes Konto</string>
+    <string name="private_profile">Privates Profil</string>
     <string name="empty_posts">Keine öffentlichen Videos in diesem Profil</string>
     <string name="open_on_site">Auf TikTok öffnen</string>
     <string name="error_network">TikTok ist nicht erreichbar</string>
@@ -56,4 +58,5 @@
     <string name="show_tab_description">Fügt TikTok der unteren Navigation hinzu, wenn das Plugin aktiv ist</string>
     <string name="more_options">Weitere Optionen</string>
     <string name="following_failed">Nicht geladene Konten: %1$d</string>
+    <string name="play_video">Video abspielen</string>
 </resources>

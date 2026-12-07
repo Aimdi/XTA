@@ -2,6 +2,7 @@ package com.aimdi.xtanative.store.downloads
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -26,6 +27,31 @@ class DownloadNamingTest {
     }
 
     @Test
+    fun aLongNameKeepsItsEndAndFitsWhatLinuxAndAndroidAccept() {
+        // 240 characters of 桜 were 720 bytes, which Linux and Android refuse as a name.
+        assertEquals("桜".repeat(78) + ".jpg", safeDownloadName("桜".repeat(240) + ".jpg"))
+        assertEquals("😀".repeat(59) + ".jpg", safeDownloadName("a" + "😀".repeat(300) + ".jpg"), "never half an emoji")
+        listOf("桜".repeat(300), "a" + "😀".repeat(300), "é".repeat(500) + ".png", "x".repeat(1000)).forEach { name ->
+            val safe = safeDownloadName(name)
+            assertTrue(safe.toByteArray(Charsets.UTF_8).size <= 240, safe)
+            assertFalse(Character.isLowSurrogate(safe.first()), "a name starts with a whole character")
+        }
+    }
+
+    @Test
+    fun aNameKeepsNoHalfCharacterAndNoMarkThatTurnsItsEnd() {
+        // U+202E shows "photo\u202Egpj.exe" as "photoexe.jpg".
+        assertEquals("photo_gpj.exe", safeDownloadName("photo\u202Egpj.exe"))
+        assertEquals("a_b_c_d.jpg", safeDownloadName("a\u2066b\u202Ac\u2069d.jpg"))
+        assertEquals("a_b_.jpg", safeDownloadName("a\ud83db\ude00.jpg"))
+        assertEquals("😀.jpg", safeDownloadName("😀.jpg"), "a whole emoji stays")
+        assertEquals("שלום\u200F.jpg", safeDownloadName("שלום\u200F.jpg"), "a right-to-left letter and mark stay")
+        assertEquals("a_b", safeFileStem("a\u202Eb"))
+        assertEquals("a_b", safeFileStem("a\ud83db"))
+        assertEquals("a_b/c_", safeDownloadFolder("a\u202Eb/c\ude00"))
+    }
+
+    @Test
     fun aSubfolderStaysInsideTheChosenFolder() {
         assertEquals("R-18/Mika_42", safeDownloadFolder("R-18/Mika_42"))
         assertEquals("R-18/Mika_42", safeDownloadFolder("..\\..\\R-18/./Mika:42/"))
@@ -34,6 +60,8 @@ class DownloadNamingTest {
         assertNull(safeDownloadFolder("/../."))
         assertEquals("a/b/c/d", safeDownloadFolder("a/b/c/d/e/f"))
         assertEquals("x".repeat(120), safeDownloadFolder("x".repeat(300)))
+        assertEquals("桜".repeat(80), safeDownloadFolder("桜".repeat(300)), "a folder fits what Linux and Android accept")
+        assertEquals("a" + "😀".repeat(59), safeDownloadFolder("a" + "😀".repeat(100)), "never half an emoji")
     }
 
     @Test

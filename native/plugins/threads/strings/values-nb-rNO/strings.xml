@@ -21,6 +21,7 @@
     <string name="cancel">Avbryt</string>
     <string name="clear">Tøm søk</string>
     <string name="delete">Slett</string>
+    <string name="delete_search">Slett %1$s</string>
     <string name="direct_bearer">Bearer-token (valgfritt)</string>
     <string name="direct_bearer_hint">IGT:2:… fra Instagram/Threads-appøkten</string>
     <string name="direct_clear">Tøm økt</string>
@@ -45,6 +46,7 @@
     <string name="follow">Følg</string>
     <string name="followers">Følgere</string>
     <string name="following">Følger</string>
+    <string name="following_count">Følger (%1$d)</string>
     <string name="from_feed">Folk i denne feeden</string>
     <string name="guest_card">Offentlig lesing — uten innlogging</string>
     <string name="guest_card_body">Følg @brukernavn for å lese offentlige innlegg. Meta ser ingen konto av deg.</string>
@@ -61,7 +63,6 @@
     <string name="link_copied">Lenke kopiert</string>
     <string name="links">Lenker</string>
     <string name="media">Media</string>
-    <string name="more_info">Mer informasjon</string>
     <string name="more_options">Flere valg</string>
     <plurals name="more_replies">
         <item quantity="one">Vis 1 svar til</item>
@@ -80,12 +81,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Innlegg</string>
     <string name="profile_private">Denne profilen er privat; bare det den sier om seg selv er offentlig.</string>
+    <string name="verified_account">Verifisert konto</string>
+    <string name="private_profile">Privat profil</string>
     <string name="profile_replies">Svar</string>
     <string name="recent">Nylige</string>
     <string name="recent_searches">Nylige søk</string>
     <string name="replies">Svar</string>
     <string name="replies_empty">Ingen svar på den offentlige siden</string>
-    <string name="replying_to">Svarer til</string>
     <string name="reposted">%1$s republiserte</string>
     <string name="reset_filters">Nullstill filtre</string>
     <string name="saved">Lagret</string>
@@ -135,11 +137,13 @@
     <string name="author">Forfatter</string>
     <string name="search_people">Personer</string>
     <string name="search_topics">Emner</string>
+    <string name="search_topics_count">Emner (%1$d)</string>
     <string name="people_in_results">Folk i disse resultatene</string>
     <string name="topics_in_results">Emner i disse resultatene</string>
     <string name="topic_posts">Innlegg arkivert under dette emnet</string>
     <string name="profile_note_add">Legg til privat notat</string>
     <string name="profile_note_title">Privat notat</string>
+    <string name="profile_note_value">Privat notat: %1$s</string>
     <string name="profile_note_hint">Bare på denne enheten — synkroniseres aldri</string>
     <string name="profile_note_save">Lagre notat</string>
     <string name="profile_guest_end">Threads viser en gjest bare de nyeste innleggene til en konto</string>
@@ -220,6 +224,7 @@
     <string name="edited">Redigert</string>
     <string name="continue_thread">Fortsett denne tråden</string>
     <string name="music">Musikk</string>
+    <string name="music_value">Musikk: %1$s</string>
     <string name="replies_limited_followed">Bare kontoer forfatteren følger, kan svare</string>
     <string name="replies_limited_followers">Bare forfatterens følgere kan svare</string>
     <string name="replies_limited_mentioned">Bare kontoer som nevnes i innlegget, kan svare</string>
@@ -233,6 +238,7 @@
     <string name="translating">Oversetter…</string>
     <string name="translation_failed">Threads kunne ikke oversette dette innlegget</string>
     <string name="attached_text">Vedlagt tekst</string>
+    <string name="attached_text_value">Vedlagt tekst: %1$s</string>
     <string name="views">Visninger</string>
     <string name="ghost_post">Spøkelsesinnlegg</string>
     <plurals name="ghost_post_hours">
@@ -302,7 +308,10 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Denne sangen kan ikke spilles av nå</string>
     <string name="import_follows">Importer fulgte fra Threads</string>
-    <string name="imported_follows">Importerte %1$d kontoer</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Importerte %1$d konto</item>
+        <item quantity="other">Importerte %1$d kontoer</item>
+    </plurals>
     <string name="imported_follows_none">Ingen nye kontoer å importere</string>
     <string name="max_posts_per_account">Maks innlegg per konto</string>
     <string name="max_posts_per_account_description">Hindre at én konto dominerer Hjem-tidslinjen.</string>
@@ -330,9 +339,13 @@
     <string name="retry_all">Prøv alle på nytt</string>
     <string name="search_replies_hint">Søk i svar</string>
     <string name="copy_handles">Kopier brukernavn</string>
-    <string name="handles_copied">Kopierte %1$d brukernavn</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Kopierte %1$d brukernavn</item>
+        <item quantity="other">Kopierte %1$d brukernavn</item>
+    </plurals>
     <string name="clear_cache">Tøm hurtigbuffer</string>
     <string name="clear_cache_description">Tømmer hurtigbufrede Threads-strømmer slik at neste oppdatering henter ferske innlegg. Fulgte, likerklikk, emner, notater og økten beholdes.</string>
     <string name="cache_cleared">Threads-hurtigbuffer tømt</string>
     <string name="not_followed_only">Ikke fulgt</string>
+    <string name="replying_to_handle">Svar til %1$s</string>
 </resources>

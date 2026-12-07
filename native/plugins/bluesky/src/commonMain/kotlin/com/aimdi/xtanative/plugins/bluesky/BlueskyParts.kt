@@ -17,6 +17,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -25,7 +26,12 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -33,9 +39,9 @@ import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.networks.bluesky.BlueskyErrorKind
 import com.aimdi.xtanative.networks.bluesky.BlueskyProfile
-import com.aimdi.xtanative.ui.plugins.PluginAvatar
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.plugins.AddToGroupButton
+import com.aimdi.xtanative.ui.plugins.PluginAvatar
 import com.aimdi.xtanative.ui.plugins.PluginText
 import com.aimdi.xtanative.ui.plugins.RetryMessage
 import com.aimdi.xtanative.ui.plugins.RetryRow
@@ -78,7 +84,7 @@ internal fun ProblemRow(problem: Problem, onRetry: () -> Unit) = RetryRow(plugin
 @Composable
 internal fun MenuRow(icon: ImageVector, label: String, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(onClick = onClick).padding(horizontal = 24.dp),
+        Modifier.fillMaxWidth().heightIn(min = 52.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 24.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null)
@@ -93,7 +99,7 @@ internal fun SectionTitle(title: String, modifier: Modifier = Modifier) {
         title,
         style = MaterialTheme.typography.titleSmall,
         color = MaterialTheme.colorScheme.primary,
-        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp),
+        modifier = modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 8.dp).semantics { heading() },
     )
 }
 
@@ -112,7 +118,7 @@ internal fun NoteText(text: String, modifier: Modifier = Modifier) {
 @Composable
 internal fun PersonRow(app: BlueskyApp, person: BlueskyProfile, followed: Boolean, description: Boolean = false, groups: Boolean = false) {
     Row(
-        Modifier.fillMaxWidth().clickable { app.openProfile(person.actor) }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.Button) { app.openProfile(person.actor) }.padding(start = 16.dp, end = 8.dp, top = 10.dp, bottom = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PluginAvatar(person.avatarUrl, person.displayName, person.handle.ifEmpty { person.did }, 40.dp)
@@ -158,6 +164,9 @@ internal fun TextPrompt(title: String, hint: String, onDismiss: () -> Unit, subm
             }
         }
     }
+    // The field takes the keys as the dialog opens.
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
@@ -174,7 +183,7 @@ internal fun TextPrompt(title: String, hint: String, onDismiss: () -> Unit, subm
                 supportingText = refusal?.let { { Text(it) } },
                 keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Done),
                 keyboardActions = KeyboardActions(onDone = { send() }),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().focusRequester(focus),
             )
         },
         confirmButton = { TextButton(onClick = { send() }, enabled = !busy) { Text(pluginString(Strings.ok)) } },

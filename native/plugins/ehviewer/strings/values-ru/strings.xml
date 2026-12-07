@@ -26,7 +26,7 @@
     <string name="empty_comments">Нет комментариев</string>
     <string name="error_network">Не удалось связаться с E-Hentai</string>
     <string name="error_unauthorized">Доступ запрещён — проверьте cookie и переключатель ExHentai</string>
-    <string name="error_not_configured">EH is not ready — check settings</string>
+    <string name="error_not_configured">EH не готов — проверьте настройки</string>
     <string name="error_rate_limited">Сайт ограничивает число запросов — попробуйте позже</string>
     <string name="error_not_found">Эта галерея не найдена</string>
     <string name="error_response">Сайт вернул что-то неожиданное</string>
@@ -129,7 +129,12 @@
     <string name="keep_screen_on">Не гасить экран при чтении</string>
     <string name="keep_screen_on_description">Экран не погаснет в читалке</string>
     <string name="test_connection">Проверить соединение</string>
-    <string name="test_ok">Сайт ответил (галерей: %1$d)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Сайт ответил (галерей: %1$d)</item>
+        <item quantity="few">Сайт ответил (галерей: %1$d)</item>
+        <item quantity="many">Сайт ответил (галерей: %1$d)</item>
+        <item quantity="other">Сайт ответил (галерей: %1$d)</item>
+    </plurals>
     <string name="test_failed">Проверка EH не удалась: %1$s</string>
     <string name="settings_title">Настройки EH</string>
     <string name="show_tab">Показывать вкладку EH</string>

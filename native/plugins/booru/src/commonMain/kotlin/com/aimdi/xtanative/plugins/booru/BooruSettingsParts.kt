@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -48,7 +50,10 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -70,7 +75,7 @@ import kotlinx.coroutines.launch
 /** A setting with its value under it; a tap changes it. */
 @Composable
 internal fun ValueRow(title: String, value: String, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).defaultMinSize(minHeight = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp)) {
+    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).defaultMinSize(minHeight = 56.dp).padding(horizontal = 16.dp, vertical = 10.dp)) {
         Text(title, style = MaterialTheme.typography.bodyLarge)
         Text(value, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
@@ -190,15 +195,23 @@ internal fun PromptSection(app: BooruApp, settings: Settings) {
     }
 }
 
-/** The kinds as rows, each with a handle that drags it among the others and a switch. */
+/**
+ * The kinds as rows, each with a handle that drags it among the others and a
+ * switch; a screen reader moves one with the row's Move up and Move down.
+ */
 @Composable
 private fun PromptKinds(kinds: List<PromptKind>, onMove: (List<PromptKind>) -> Unit, onToggle: (PromptKind, Boolean) -> Unit) {
     var order by remember(kinds) { mutableStateOf(kinds) }
     var dragged by remember { mutableStateOf<Int?>(null) }
     var offset by remember { mutableFloatStateOf(0f) }
     val row = with(LocalDensity.current) { ROW_HEIGHT.toPx() }
+    val upLabel = pluginString(Strings.move_up)
+    val downLabel = pluginString(Strings.move_down)
     Column(Modifier.fillMaxWidth()) {
         order.forEachIndexed { index, kind ->
+            val moves = listOf(true, false).mapNotNull { up ->
+                BooruPrompt.stepped(order, index, up)?.let { next -> CustomAccessibilityAction(if (up) upLabel else downLabel) { onMove(next); true } }
+            }
             key(kind.category) {
                 Row(
                     Modifier.fillMaxWidth().height(ROW_HEIGHT).zIndex(if (dragged == index) 1f else 0f)
@@ -227,8 +240,14 @@ private fun PromptKinds(kinds: List<PromptKind>, onMove: (List<PromptKind>) -> U
                             }
                         },
                     )
-                    Text(kindLabel(kind.category), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
-                    Switch(checked = kind.included, onCheckedChange = { onToggle(kind, it) })
+                    Row(
+                        Modifier.weight(1f).fillMaxHeight().toggleable(value = kind.included, role = Role.Switch) { onToggle(kind, it) }
+                            .semantics { customActions = moves },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Text(kindLabel(kind.category), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f))
+                        Switch(checked = kind.included, onCheckedChange = null)
+                    }
                 }
             }
         }
@@ -259,7 +278,7 @@ internal fun TestConnection(app: BooruApp) {
 }
 
 private suspend fun testMessage(app: BooruApp, language: String): String = try {
-    Strings.test_ok.get(language, app.client.latest(limit = 1).posts.size)
+    app.client.latest(limit = 1).posts.size.let { sampled -> Strings.test_ok.get(sampled, language, sampled) }
 } catch (error: kotlin.coroutines.cancellation.CancellationException) {
     throw error
 } catch (error: Exception) {

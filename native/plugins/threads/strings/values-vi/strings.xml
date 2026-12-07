@@ -20,6 +20,7 @@
     <string name="cancel">Hủy</string>
     <string name="clear">Xóa tìm kiếm</string>
     <string name="delete">Xóa</string>
+    <string name="delete_search">Xóa %1$s</string>
     <string name="direct_bearer">Bearer token (tuỳ chọn)</string>
     <string name="direct_bearer_hint">IGT:2:… từ phiên ứng dụng Instagram/Threads</string>
     <string name="direct_clear">Xoá phiên</string>
@@ -44,6 +45,7 @@
     <string name="follow">Theo dõi</string>
     <string name="followers">Người theo dõi</string>
     <string name="following">Đang theo dõi</string>
+    <string name="following_count">Đang theo dõi (%1$d)</string>
     <string name="from_feed">Người trong bảng tin này</string>
     <string name="guest_card">Đọc công khai — không đăng nhập</string>
     <string name="guest_card_body">Theo dõi @handle để đọc bài công khai. Meta không thấy tài khoản nào của bạn.</string>
@@ -60,7 +62,6 @@
     <string name="link_copied">Đã sao chép liên kết</string>
     <string name="links">Liên kết</string>
     <string name="media">Đa phương tiện</string>
-    <string name="more_info">Thêm thông tin</string>
     <string name="more_options">Tùy chọn khác</string>
     <plurals name="more_replies">
         <item quantity="other">Hiện thêm %1$d câu trả lời</item>
@@ -78,12 +79,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Bài viết</string>
     <string name="profile_private">Hồ sơ này ở chế độ riêng tư; chỉ phần tự giới thiệu là công khai.</string>
+    <string name="verified_account">Tài khoản đã xác minh</string>
+    <string name="private_profile">Trang cá nhân riêng tư</string>
     <string name="profile_replies">Trả lời</string>
     <string name="recent">Gần đây</string>
     <string name="recent_searches">Tìm kiếm gần đây</string>
     <string name="replies">Trả lời</string>
     <string name="replies_empty">Không có trả lời trên trang công khai</string>
-    <string name="replying_to">Đang trả lời</string>
     <string name="reposted">%1$s đã đăng lại</string>
     <string name="reset_filters">Đặt lại bộ lọc</string>
     <string name="saved">Đã lưu</string>
@@ -131,11 +133,13 @@
     <string name="author">Tác giả</string>
     <string name="search_people">Mọi người</string>
     <string name="search_topics">Chủ đề</string>
+    <string name="search_topics_count">Chủ đề (%1$d)</string>
     <string name="people_in_results">Người trong các kết quả này</string>
     <string name="topics_in_results">Chủ đề trong các kết quả này</string>
     <string name="topic_posts">Bài đăng thuộc chủ đề này</string>
     <string name="profile_note_add">Thêm ghi chú riêng tư</string>
     <string name="profile_note_title">Ghi chú riêng tư</string>
+    <string name="profile_note_value">Ghi chú riêng tư: %1$s</string>
     <string name="profile_note_hint">Chỉ trên thiết bị này — không bao giờ đồng bộ</string>
     <string name="profile_note_save">Lưu ghi chú</string>
     <string name="profile_guest_end">Threads chỉ cho khách xem các bài đăng mới nhất của một tài khoản</string>
@@ -215,6 +219,7 @@
     <string name="edited">Đã chỉnh sửa</string>
     <string name="continue_thread">Tiếp tục chủ đề này</string>
     <string name="music">Âm nhạc</string>
+    <string name="music_value">Âm nhạc: %1$s</string>
     <string name="replies_limited_followed">Chỉ những tài khoản tác giả theo dõi mới có thể trả lời</string>
     <string name="replies_limited_followers">Chỉ người theo dõi tác giả mới có thể trả lời</string>
     <string name="replies_limited_mentioned">Chỉ những tài khoản được nhắc đến trong bài đăng mới có thể trả lời</string>
@@ -228,6 +233,7 @@
     <string name="translating">Đang dịch…</string>
     <string name="translation_failed">Threads không dịch được bài viết này</string>
     <string name="attached_text">Văn bản đính kèm</string>
+    <string name="attached_text_value">Văn bản đính kèm: %1$s</string>
     <string name="views">Lượt xem</string>
     <string name="ghost_post">Bài viết tự biến mất</string>
     <plurals name="ghost_post_hours">
@@ -295,7 +301,9 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Không thể phát bài hát này lúc này</string>
     <string name="import_follows">Nhập danh sách theo dõi từ Threads</string>
-    <string name="imported_follows">Đã nhập %1$d tài khoản</string>
+    <plurals name="imported_follows">
+        <item quantity="other">Đã nhập %1$d tài khoản</item>
+    </plurals>
     <string name="imported_follows_none">Không có tài khoản mới để nhập</string>
     <string name="max_posts_per_account">Số bài tối đa mỗi tài khoản</string>
     <string name="max_posts_per_account_description">Tránh để một tài khoản chiếm hết dòng thời gian Trang chủ.</string>
@@ -314,7 +322,6 @@
     <string name="markdown_copied">Đã sao chép Markdown</string>
     <string name="article_read_time">%1$d phút đọc</string>
     <plurals name="article_posts">
-        <item quantity="one">%1$d bài viết</item>
         <item quantity="other">%1$d bài viết</item>
     </plurals>
     <string name="clear_all">Xóa tất cả</string>
@@ -323,9 +330,12 @@
     <string name="retry_all">Thử lại tất cả</string>
     <string name="search_replies_hint">Tìm trong phản hồi</string>
     <string name="copy_handles">Sao chép tên tài khoản</string>
-    <string name="handles_copied">Đã sao chép %1$d tài khoản</string>
+    <plurals name="handles_copied">
+        <item quantity="other">Đã sao chép %1$d tài khoản</item>
+    </plurals>
     <string name="clear_cache">Xóa bộ nhớ đệm</string>
     <string name="clear_cache_description">Xóa bảng tin Threads đã lưu đệm để lần làm mới tiếp theo tải bài viết mới. Danh sách theo dõi, lượt thích, chủ đề, ghi chú và phiên đăng nhập vẫn được giữ nguyên.</string>
     <string name="cache_cleared">Đã xóa bộ nhớ đệm Threads</string>
     <string name="not_followed_only">Chưa theo dõi</string>
+    <string name="replying_to_handle">Đang trả lời %1$s</string>
 </resources>

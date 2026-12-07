@@ -29,6 +29,8 @@
     <string name="stat_videos">Videoj</string>
     <string name="stat_likes">Ŝatoj</string>
     <string name="profile_private">Publikaj videoj de ĉi tiu konto ne estas disponeblaj sen ensaluto ĉe TikTok.</string>
+    <string name="verified_account">Kontrolita konto</string>
+    <string name="private_profile">Profilo privata</string>
     <string name="empty_posts">Neniuj publikaj videoj en ĉi tiu profilo</string>
     <string name="open_on_site">Malfermi ĉe TikTok</string>
     <string name="error_network">Ne eblis atingi TikTok</string>
@@ -56,4 +58,5 @@
     <string name="show_tab_description">Aldonas TikTok al la malsupra navigado kiam la kromaĵo estas ŝaltita</string>
     <string name="more_options">Pliaj agoj</string>
     <string name="following_failed">Kontoj ne ŝargitaj: %1$d</string>
+    <string name="play_video">Ludi la videon</string>
 </resources>

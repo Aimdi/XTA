@@ -1,0 +1,18 @@
+{
+  "uri": "at://did:plc:alice/app.bsky.feed.post/3l6oveex3ii2l",
+  "repostedBy": [
+    {
+      "did": "did:plc:erin",
+      "handle": "erin.bsky.social",
+      "displayName": "Erin",
+      "avatar": "https://cdn.bsky.app/img/avatar/plain/did:plc:erin/e@jpeg",
+      "createdAt": "2024-01-01T00:00:00.000Z",
+      "indexedAt": "2024-01-02T00:00:00.000Z",
+      "labels": []
+    },
+    {
+      "did": "did:plc:frank",
+      "handle": "frank.bsky.social"
+    }
+  ]
+}

@@ -26,7 +26,7 @@
     <string name="empty_comments">Kommentaare pole</string>
     <string name="error_network">E-Hentaiga ei saanud ühendust</string>
     <string name="error_unauthorized">Juurdepääs keelatud — kontrolli küpsiseid ja ExHentai lülitit</string>
-    <string name="error_not_configured">EH is not ready — check settings</string>
+    <string name="error_not_configured">EH pole valmis — kontrolli seadeid</string>
     <string name="error_rate_limited">Sait piirab päringuid — proovi hiljem uuesti</string>
     <string name="error_not_found">Seda galeriid ei leitud</string>
     <string name="error_response">Sait vastas millegi ootamatuga</string>
@@ -121,7 +121,10 @@
     <string name="keep_screen_on">Hoia ekraan lugemise ajal sees</string>
     <string name="keep_screen_on_description">Takistab ekraani kustumist lugejas</string>
     <string name="test_connection">Testi ühendust</string>
-    <string name="test_ok">Sait vastas (%1$d galeriid)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Sait vastas (%1$d galerii)</item>
+        <item quantity="other">Sait vastas (%1$d galeriid)</item>
+    </plurals>
     <string name="test_failed">EH test nurjus: %1$s</string>
     <string name="settings_title">EH seaded</string>
     <string name="show_tab">Näita EH vahekaarti</string>

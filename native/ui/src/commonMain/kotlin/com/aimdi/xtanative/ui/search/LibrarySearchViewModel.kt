@@ -3,9 +3,12 @@ package com.aimdi.xtanative.ui.search
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aimdi.xtanative.data.AppGraph
+import com.aimdi.xtanative.ui.subscriptions.PluginFollows
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,11 +18,11 @@ import kotlinx.coroutines.withContext
 
 /**
  * XTA's library search (reader_search_store.dart): what is on the device is
- * read at once, the offline collection after it, and typing or a chip only
- * filters what was read.
+ * read at once, the running plugins' accounts ([follows]) and the offline
+ * collection after it, and typing or a chip only filters what was read.
  */
-class LibrarySearchViewModel(private val graph: AppGraph, query: String) : ViewModel() {
-    private val index = LibraryIndex(graph)
+class LibrarySearchViewModel(private val graph: AppGraph, query: String, follows: PluginFollows = PluginFollows.None) : ViewModel() {
+    private val index = LibraryIndex(graph, follows)
     private val state = MutableStateFlow(LibrarySearchUi(query = query))
     val ui: StateFlow<LibrarySearchUi> = state.asStateFlow()
     private var reading: Job? = null
@@ -36,8 +39,12 @@ class LibrarySearchViewModel(private val graph: AppGraph, query: String) : ViewM
             try {
                 val local = withContext(Dispatchers.IO) { index.local() }
                 state.update { it.copy(documents = local) }
-                val articles = withContext(Dispatchers.IO) { index.articles() }
-                state.update { it.copy(documents = local + articles, loading = false) }
+                coroutineScope {
+                    val articles = async(Dispatchers.IO) { index.articles() }
+                    val accounts = withContext(Dispatchers.IO) { index.pluginAccounts() }
+                    state.update { it.copy(documents = LibrarySearch.inKindOrder(local + accounts)) }
+                    state.update { it.copy(documents = LibrarySearch.inKindOrder(local + accounts + articles.await()), loading = false) }
+                }
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

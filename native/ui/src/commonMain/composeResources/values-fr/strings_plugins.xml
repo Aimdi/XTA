@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Aucune extension n’est encore proposée.</string>
     <string name="plugin_catalogue_unavailable">Impossible de récupérer la liste des extensions</string>
     <string name="plugin_catalogue_cached">La dernière liste reçue est affichée</string>
-    <string name="plugin_installed">Installées</string>
+    <string name="plugin_installed_named">L’extension %1$s est installée</string>
     <string name="plugin_available">Disponibles</string>
     <string name="plugin_install">Installer</string>
     <string name="plugin_update">Mettre à jour</string>
@@ -23,7 +23,11 @@
     <string name="plugin_not_started">Installée, mais impossible de la démarrer.</string>
     <string name="plugin_not_running">Cette extension ne fonctionne pas. La boutique d’extensions l’installe.</string>
     <string name="plugin_storage_empty">Rien d’enregistré pour l’instant</string>
-    <string name="plugin_storage_used">%1$d éléments · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d élément · %2$s</item>
+        <item quantity="many">%1$d d'éléments · %2$s</item>
+        <item quantity="other">%1$d éléments · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Cette extension n’est plus proposée.</string>
     <string name="plugin_failed_newer_plugin">Cette version ne fonctionne plus avec cette application. Sa mise à jour, si.</string>
     <string name="plugin_failed_download">Le téléchargement a échoué (%1$d). Réessayez.</string>
@@ -48,6 +52,12 @@
     <string name="plugin_stat_replies">Réponses</string>
     <string name="plugin_problem_no_account">%1$s nécessite un compte, et aucun n’est configuré.</string>
     <string name="plugin_problem_rate_limited">%1$s limite les lectures pour le moment. Réessayez dans quelques minutes.</string>
+    <string name="plugin_problem_limiting">%1$s limite les lectures pour le moment.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Réessayez dans %1$d minute.</item>
+        <item quantity="other">Réessayez dans %1$d minutes.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Réessayez à partir de %1$s.</string>
     <string name="plugin_problem_offline">Pas de connexion à %1$s.</string>
     <string name="plugin_problem_refused">%1$s a refusé la requête (%2$d).</string>
     <string name="plugin_problem_other">Un problème est survenu lors de la lecture de %1$s.</string>
@@ -55,5 +65,4 @@
     <string name="plugin_store_no_results">Aucun résultat</string>
     <string name="plugin_open_client">Ouvrir %1$s</string>
     <string name="plugin_installed_count">Installées · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d élément · %2$s</string>
 </resources>

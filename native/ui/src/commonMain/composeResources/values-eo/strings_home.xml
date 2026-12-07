@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Aldoni tempolinion</string>
     <string name="home_unread">Nelegita</string>
     <string name="home_refresh">Aktualigi</string>
-    <string name="home_open_group">Malfermi la grupon</string>
     <string name="home_more_options">Pliaj elektoj</string>
         <string name="home_pin_to_bar_hint">Fiksitaj eroj aperas apud la sekcioj kiam la breto havas lokon. Ĉio restas ankaŭ en ĉi tiu menuo.</string>
     <string name="home_keep_controls_visible">Teni la regilojn videblaj</string>
@@ -49,7 +48,7 @@
 
     <string name="home_feed_accounts">Kontoj de la ĉefa fluo</string>
     <string name="home_filter_accounts">Kontoj</string>
-    <string name="home_filter_accounts_explained">Malŝaltu rezervajn kontojn, kiujn vi tenas nur pro limoj. Por vi kunfandas hejmajn templiniojn de ŝaltitaj kontoj; Abonoj ankoraŭ uzas viajn lokajn abonojn, sed preterpasas malŝaltitajn kontojn dum lego. Komentoj kaj profiloj ankoraŭ povas uzi iun ajn konton se necese.</string>
+    <string name="home_filter_accounts_explained">Malŝaltu kontojn, kiujn vi ne volas vidi en Por vi aŭ Abonoj. Malŝaltitaj kontoj restas kaŝitaj en viaj fluoj, sed daŭre kontribuas ĉiujn siajn petojn kaj sian tutan kvoton de limoj.</string>
     <string name="home_filter_groups_explained">Malŝaltu grupon por kaŝi ĝiajn membrojn el Abonoj. La langeto de la grupo restas. Iliaj afiŝoj ankaŭ foriĝas el Por vi.</string>
     <string name="home_filter_only_hint">Longe premu eron por lasi nur ĝin ŝaltita.</string>
     <string name="home_filter_only_hint_desktop">Dekstre alklaku eron por lasi nur ĝin ŝaltita.</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Apliki</string>
 
     <string name="home_for_you_empty">Ne eblas ŝargi la afiŝojn por la fluo</string>
-    <string name="home_for_you_no_account">Importu la savkopion de XTA kun ĝiaj kontoj por ŝargi Por vi.</string>
-    <string name="home_import">Importi savkopion de XTA</string>
 
     <string name="home_home">Hejmo</string>
     <string name="home_networks">Retoj</string>
@@ -71,8 +68,9 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Grupigi mikroblogajn servojn</string>
     <string name="home_alt_microblogging_group_detail">Montri Mastodon, Bluesky kaj Threads en unu sekcio de la hejma ekrano. Malŝaltu por apartigi ilin. Viaj datumoj kaj agordoj restas senŝanĝaj.</string>
-    <string name="home_posts">Pepoj</string>
+    <string name="home_posts">Afiŝoj</string>
     <string name="home_media">Plurmedio</string>
+    <string name="home_wall_at_start">Malfermi Plurmedion kiam XTA startas</string>
     <string name="home_missing_page">Paĝo manka</string>
     <string name="home_two_pages_required">Vi bezonas havi malpleje 2 paĝojn de hejmekrano.</string>
     <string name="home_choose_pages">Elekti paĝojn</string>
@@ -83,13 +81,14 @@
     <string name="home_switcher_recent">Lastatempe uzitaj</string>
     <string name="home_manage_plugins">Administri kromprogramojn</string>
     <string name="home_xta_settings">Agordoj de XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Ordigi kaj filtri</string>
     <string name="home_sort_filter_on">Ordigi kaj filtri, ŝanĝita</string>
     <string name="home_sort_reset">Restarigi</string>
-    <string name="home_plugin_settings">Agordoj de %1$s</string>
     <string name="home_switch_account">Ŝanĝi konton</string>
-    <string name="home_unread_count">Nelegitaj: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Nelegitaj: %1$d</item>
+        <item quantity="other">Nelegitaj: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Marki ĉion kiel legitajn</string>
     <string name="home_deck_width_same">Same kiel la aliaj kolumnoj</string>
     <string name="home_deck_show_unread">Montri nombron de nelegitaj</string>
@@ -108,6 +107,9 @@
     <string name="home_deck_scroll_top_all">Rulumi ĉiujn supren</string>
     <string name="home_deck_auto_refresh">Aŭtomata refreŝigo</string>
     <string name="home_deck_auto_refresh_off">Malŝaltita</string>
-    <string name="home_deck_auto_refresh_minutes">Ĉiun %1$d-an min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Ĉiun minuton</item>
+        <item quantity="other">Ĉiujn %1$d min</item>
+    </plurals>
     <string name="home_deck_clear_all">Forigi ĉiujn kolumnojn</string>
 </resources>

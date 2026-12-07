@@ -10,7 +10,6 @@
     <string name="discover_settings">Налаштування</string>
     <string name="discover_no_results">Немає результатів</string>
     <string name="discover_go_to">Перейти до @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Популярні</string>
     <string name="discover_recent">Нещодавні</string>
     <string name="discover_media">Медіа</string>
@@ -39,19 +38,19 @@
     <string name="discover_all">Все</string>
     <string name="discover_photos">Фото</string>
     <string name="discover_videos">Відео</string>
-    <string name="discover_only_media">Показувати лише твіти з медіа</string>
+    <string name="discover_only_media">Показувати лише дописи з медіа</string>
     <string name="discover_include_replies">Включити відповіді</string>
     <string name="discover_only_replies">Лише відповіді</string>
     <string name="discover_hide_replies">Приховати відповіді</string>
     <string name="discover_include_links">Включити посилання</string>
     <string name="discover_only_links">Лише з посиланнями</string>
     <string name="discover_hide_links">Приховати посилання</string>
-    <string name="discover_include_reposts">Включити ретвіти</string>
-    <string name="discover_hide_retweets">Приховувати ретвіти</string>
+    <string name="discover_include_reposts">Включити репости</string>
+    <string name="discover_hide_retweets">Приховувати репости</string>
     <string name="discover_filters">Фільтри</string>
     <string name="discover_minimum_replies">Мінімум відповідей</string>
     <string name="discover_minimum_likes">Мінімум вподобань</string>
-    <string name="discover_minimum_reposts">Мінімум ретвітів</string>
+    <string name="discover_minimum_reposts">Мінімум репостів</string>
     <string name="discover_since">Від</string>
     <string name="discover_until">До</string>
     <string name="discover_not_set">Не встановлено</string>
@@ -63,10 +62,10 @@
     <string name="discover_trends_empty">Поки немає трендів для цього місця. Шукайте вище або додайте іншу локацію.</string>
     <string name="discover_plugin_empty">Шукайте в %1$s дописи, людей і спільноти.</string>
     <plurals name="discover_trend_posts">
-        <item quantity="one">%1$s твіт</item>
-        <item quantity="few">%1$s твіти</item>
-        <item quantity="many">%1$s твітів</item>
-        <item quantity="other">%1$s твіта</item>
+        <item quantity="one">%1$s допис</item>
+        <item quantity="few">%1$s дописи</item>
+        <item quantity="many">%1$s дописів</item>
+        <item quantity="other">%1$s допису</item>
     </plurals>
     <string name="discover_community_about">Про спільноту</string>
     <string name="discover_community_rules">Правила</string>
@@ -78,20 +77,10 @@
         <item quantity="many">%1$s учасників</item>
         <item quantity="other">%1$s учасника</item>
     </plurals>
-    <string name="discover_list_import_title">Імпортувати список X як групу</string>
-    <string name="discover_list_import_intro">Щоб імпортувати список X як групу підписок, введіть нижче посилання на список або його ідентифікатор</string>
-    <string name="discover_list_import_rate_limited">Зверніть увагу: метод імпорту учасників списку сильно обмежений Twitter, тому імпорт може не вдатися, якщо у списку багато учасників</string>
-    <string name="discover_list_label">Посилання на список або ID</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Це не схоже на посилання на список або його ID</string>
-    <string name="discover_list_not_found">Список не знайдено. Можливо, його видалено або він приватний.</string>
-    <string name="discover_list_unable">Не вдалося імпортувати</string>
-    <string name="discover_list_progress">%1$s імпортованих користувачів</string>
-    <string name="discover_list_finished">Завершено з %1$s користувачами</string>
-    <string name="discover_import">Імпорт</string>
     <string name="discover_antennas">Антени</string>
     <string name="discover_antenna_new">Нова антена</string>
     <string name="discover_antenna_empty">Антен ще немає</string>
+    <string name="discover_antenna_save_failed">Не вдалося зберегти антену. Перевірте, чи є на пристрої вільне місце, і спробуйте ще раз.</string>
     <string name="discover_antenna_name">Назва</string>
     <string name="discover_antenna_include">Включати слова</string>
     <string name="discover_antenna_exclude">Виключати слова</string>
@@ -104,5 +93,4 @@
     <string name="discover_no_posts_match">Немає дописів, що відповідають вашому запиту</string>
     <string name="discover_trends_unable">Не вдалося завантажити тренди для %1$s</string>
     <string name="discover_trends_worldwide">Увесь світ</string>
-    <string name="discover_trends_none">Немає повернених трендів. Це неочікувано! Будь ласка, повідомте про помилку, якщо можливо.</string>
 </resources>

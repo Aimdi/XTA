@@ -207,7 +207,7 @@ class SubstackClient(
     suspend fun searchPublications(query: String, page: Int = 0): Page<SubstackPublication> {
         val trimmed = query.trim()
         if (trimmed.isEmpty()) return Page(emptyList(), null)
-        val body = json(service("api/v1/publication/search", "query" to trimmed, "page" to "$page"))
+        val body = listIn(service("api/v1/publication/search", "query" to trimmed, "page" to "$page"), "results")
         val items = body["results"].list.mapNotNull(SubstackParser::discovered).filter { it.subdomain.isNotEmpty() && it.baseUrl.isNotEmpty() }
         return Page(items, if (items.isEmpty()) null else "${page + 1}")
     }
@@ -284,11 +284,16 @@ class SubstackClient(
             .map(SubstackParser::category)
             .filter { it.id > 0 && it.name.isNotEmpty() }
 
-    /** A category's leaderboard; [tier] `all` mixes free and paid. [Page.next] is the next page while one gives results. */
+    /**
+     * A category's leaderboard; [tier] `all` mixes free and paid. [Page.next]
+     * is the next page while one gives results and Substack does not say
+     * (`"more": false`) that this one was the last.
+     */
     suspend fun categoryPublications(categoryId: Long, tier: String = "all", page: Int = 0): Page<SubstackPublication> {
-        val body = json(service("api/v1/category/public/$categoryId/$tier", "page" to "$page"))
+        val body = listIn(service("api/v1/category/public/$categoryId/$tier", "page" to "$page"), "publications")
         val items = body["publications"].list.mapNotNull(SubstackParser::discovered).filter { it.subdomain.isNotEmpty() && it.baseUrl.isNotEmpty() }
-        return Page(items, if (items.isEmpty()) null else "${page + 1}")
+        val last = items.isEmpty() || body["more"].boolean == false
+        return Page(items, if (last) null else "${page + 1}")
     }
 
     /** The publications [publication]'s author recommends on its public `/recommendations` page. */
@@ -621,6 +626,18 @@ class SubstackClient(
         val body = J.parse(response.body)
         if (!body.exists) rejected(url, "no JSON", response.body)
         return body
+    }
+
+    /**
+     * [url]'s answer when it holds the list [key] names. Anything else (a
+     * maintenance or challenge page, an `{"error": …}`, a reshaped API) is
+     * an answer that could not be used, not a search that found nothing.
+     */
+    private suspend fun listIn(url: HttpUrl, key: String): J {
+        val body = json(url)
+        if (body[key].raw is JsonArray) return body
+        if (body.exists) rejected(url, "no $key")
+        throw Substack.failure(200, "Unexpected answer from ${url.host}${url.encodedPath}")
     }
 
     private suspend fun jsonList(url: HttpUrl, unexpected: String): List<J> {

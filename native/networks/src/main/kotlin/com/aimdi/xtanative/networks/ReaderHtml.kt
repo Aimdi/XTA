@@ -46,6 +46,13 @@ object ReaderHtml {
     private val code = setOf("code", "kbd", "samp", "tt")
     private val spaces = Regex("[${JsSpace.CLASS}]+")
 
+    /**
+     * How deep in the markup the reader follows its structure. Deeper, an
+     * element is read as its text alone: markup nested thousands deep (a
+     * broken or hostile feed) would otherwise overflow the stack.
+     */
+    private const val MAX_DEPTH = 128
+
     fun blocks(html: String, base: String?): List<ReaderBlock> {
         val body = Jsoup.parseBodyFragment(RssHtml.sanitize(html)).body()
         return Builder(base?.toHttpUrlOrNull()).apply { walk(body, Style(), Place()) }.done()
@@ -61,6 +68,7 @@ object ReaderHtml {
         private val blocks = ArrayList<ReaderBlock>()
         private val runs = ArrayList<ReaderRun>()
         private var place = Place()
+        private var depth = 0
 
         fun done(): List<ReaderBlock> {
             flush()
@@ -68,7 +76,10 @@ object ReaderHtml {
         }
 
         fun walk(element: Element, style: Style, at: Place) {
+            if (depth >= MAX_DEPTH) return text(element.wholeText(), style, at)
+            depth++
             element.childNodes().forEach { node -> visit(node, style, at) }
+            depth--
         }
 
         private fun visit(node: Node, style: Style, at: Place) {

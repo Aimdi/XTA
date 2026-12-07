@@ -42,8 +42,14 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.collapse
+import androidx.compose.ui.semantics.expand
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.networks.threads.ThreadsSessionCheck
 import com.aimdi.xtanative.networks.threads.ThreadsXy
@@ -111,7 +117,7 @@ internal fun ThreadsSettingsBody(app: ThreadsApp, frame: PluginFrame) {
 private fun GuestCard() {
     ListItem(
         leadingContent = { Icon(ThreadsIcons.Public, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-        headlineContent = { Text(pluginString(Strings.guest_card), fontWeight = FontWeight.Bold) },
+        headlineContent = { Text(pluginString(Strings.guest_card), fontWeight = FontWeight.Bold, maxLines = 2, overflow = TextOverflow.Ellipsis) },
         supportingContent = { Text(pluginString(Strings.guest_card_body)) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
         modifier = Modifier.padding(vertical = 8.dp),
@@ -157,7 +163,7 @@ private fun GuestResting(untilMillis: Long) {
 private fun Section(title: PluginText?, content: @Composable () -> Unit) {
     Column(Modifier.fillMaxWidth()) {
         HorizontalDivider(Modifier.padding(vertical = 16.dp))
-        title?.let { Text(pluginString(it), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 16.dp)) }
+        title?.let { Text(pluginString(it), style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 16.dp).semantics { heading() }) }
         content()
     }
 }
@@ -191,7 +197,7 @@ private fun Accounts(app: ThreadsApp) {
                         try {
                             val result = try {
                                 val added = app.importFollows()
-                                if (added > 0) Strings.imported_follows.get(language, added) else Strings.imported_follows_none.get(language)
+                                if (added > 0) Strings.imported_follows.get(added, language, added) else Strings.imported_follows_none.get(language)
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
@@ -208,7 +214,7 @@ private fun Accounts(app: ThreadsApp) {
         if (accounts.isNotEmpty()) {
             TextButton(onClick = {
                 copy(accounts.joinToString("\n") { "@" + it.handle })
-                app.notices.tell(Strings.handles_copied.get(language, accounts.size))
+                app.notices.tell(Strings.handles_copied.get(accounts.size, language, accounts.size))
             }) { Text(pluginString(Strings.copy_handles)) }
         }
     }
@@ -226,6 +232,8 @@ private fun Accounts(app: ThreadsApp) {
             trailingIcon = if (filter.isEmpty()) null else {
                 { IconTip(pluginString(Strings.clear)) { IconButton(onClick = { filter = "" }) { Icon(Icons.Filled.Clear, contentDescription = pluginString(Strings.clear)) } } }
             },
+            keyboardOptions = ThreadsFilterKeys.options,
+            keyboardActions = ThreadsFilterKeys.actions(),
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
         )
     }
@@ -237,8 +245,8 @@ private fun Accounts(app: ThreadsApp) {
     visible.forEach { account ->
         ListItem(
             leadingContent = { PluginAvatar(account.avatarUrl, account.name, account.handle, 36.dp) },
-            headlineContent = { Text("@" + account.handle) },
-            supportingContent = account.name.takeIf { it.isNotBlank() && !it.equals(account.handle, ignoreCase = true) }?.let { name -> { Text(name) } },
+            headlineContent = { Text("@" + account.handle, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            supportingContent = account.name.takeIf { it.isNotBlank() && !it.equals(account.handle, ignoreCase = true) }?.let { name -> { Text(name, maxLines = 1, overflow = TextOverflow.Ellipsis) } },
             trailingContent = {
                 Row {
                     AddToGroupButton(app.host, account.handle)
@@ -246,7 +254,7 @@ private fun Accounts(app: ThreadsApp) {
                 }
             },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            modifier = Modifier.clickable { app.openProfile(account.handle) },
+            modifier = Modifier.clickable(role = Role.Button) { app.openProfile(account.handle) },
         )
     }
     if (filter.isBlank() && filtered.size > SETTINGS_ACCOUNTS_PREVIEW) {
@@ -344,7 +352,7 @@ private fun SignedIn(app: ThreadsApp) {
     val shown = handle ?: return
     ListItem(
         leadingContent = { Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary) },
-        headlineContent = { Text(pluginString(Strings.signed_in_as, shown)) },
+        headlineContent = { Text(pluginString(Strings.signed_in_as, shown), maxLines = 1, overflow = TextOverflow.Ellipsis) },
         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
     )
 }
@@ -356,10 +364,11 @@ private fun CookieSteps() {
     Column {
         ListItem(
             leadingContent = { Icon(Icons.Filled.Info, contentDescription = null) },
-            headlineContent = { Text(pluginString(Strings.cookies_how)) },
+            headlineContent = { Text(pluginString(Strings.cookies_how), maxLines = 2, overflow = TextOverflow.Ellipsis) },
             trailingContent = { Icon(if (open) Icons.Filled.KeyboardArrowUp else Icons.Filled.KeyboardArrowDown, contentDescription = null) },
             colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-            modifier = Modifier.clickable { open = !open },
+            modifier = Modifier.clickable(role = Role.Button) { open = !open }
+                .semantics { if (open) collapse { open = false; true } else expand { open = true; true } },
         )
         if (open) Text(pluginString(Strings.cookies_steps), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 8.dp))
     }

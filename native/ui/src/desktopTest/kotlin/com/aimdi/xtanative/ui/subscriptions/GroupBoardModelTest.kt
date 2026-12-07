@@ -101,6 +101,10 @@ class GroupBoardModelTest {
         val safeOnly = GroupSections(sections.safe, emptyList())
         assertNull(GroupBoardModel.keyStep(safeOnly, 2, up = false), "no header: the end of the list")
         assertEquals(1, GroupBoardModel.keyStep(safeOnly, 2, up = true))
+        assertEquals(listOf(true, false), GroupBoardModel.keyWays(sections, 1), "a screen reader offers both ways in the middle of a part")
+        assertEquals(listOf(true), GroupBoardModel.keyWays(sections, 2), "and only up for the last safe group, above Censored")
+        assertEquals(emptyList(), GroupBoardModel.keyWays(sections, 3), "the header offers none")
+        assertEquals(emptyList(), GroupBoardModel.keyWays(sections, 4), "nor an NSFW group alone under it")
     }
 
     @Test

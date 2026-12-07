@@ -49,7 +49,7 @@
     <string name="error_forbidden">Trang đã từ chối truy cập — có thể cần đăng nhập hoặc xác minh trên trình duyệt</string>
     <string name="error_needs_key">Trang này cần tên đăng nhập và khóa API — hãy thêm chúng trong phần cài đặt</string>
     <string name="error_network">Không thể kết nối tới trang booru</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Hãy chọn máy chủ Booru trong cài đặt trước</string>
     <string name="error_not_found">Không tìm thấy trang đó trên trang web</string>
     <string name="error_rate_limited">Trang đang giới hạn số yêu cầu — hãy thử lại sau</string>
     <string name="error_response">Trang trả về dữ liệu không mong đợi</string>
@@ -163,6 +163,7 @@
     <plurals name="tag_count">
         <item quantity="other">%1$d bài đăng</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">hiện thao tác với thẻ</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Sắp xếp thẻ</string>
@@ -174,7 +175,9 @@
     <string name="tags">Thẻ</string>
     <string name="test_connection">Kiểm tra kết nối</string>
     <string name="test_failed">Kiểm tra booru thất bại: %1$s</string>
-    <string name="test_ok">Trang đã phản hồi (%1$d mẫu)</string>
+    <plurals name="test_ok">
+        <item quantity="other">Trang đã phản hồi (%1$d mẫu)</item>
+    </plurals>
     <string name="tile_details">Thông tin dưới ảnh thu nhỏ</string>
     <string name="tile_details_description">Trang, các thẻ đầu tiên và điểm số dưới mỗi bài đăng trong lưới</string>
     <string name="tile_label">Bài đăng: %1$s</string>
@@ -187,7 +190,12 @@
     <string name="updated_on">Cập nhật lúc %1$s</string>
     <string name="uploaded_by">Tải lên bởi %1$s</string>
     <string name="video">Video</string>
-    <string name="votes">%1$d lượt ủng hộ, %2$d lượt phản đối</string>
+    <plurals name="votes">
+        <item quantity="other">%1$d lượt ủng hộ, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="other">%1$d lượt phản đối</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Thẻ này chưa có trang wiki</string>
     <string name="settings_title">Cài đặt Booru</string>
@@ -196,4 +204,6 @@
     <string name="in_home_feed">Hiển thị trong dòng thời gian chính</string>
     <string name="in_home_feed_description">Trộn bài viết từ các thẻ bạn theo dõi vào Đang theo dõi và Dành cho bạn</string>
     <string name="save_to_folder">Lưu vào thư mục…</string>
+    <string name="move_up">Di chuyển lên</string>
+    <string name="move_down">Di chuyển xuống</string>
 </resources>

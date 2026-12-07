@@ -51,7 +51,6 @@ import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.WithReadingColumn
-import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.cancel
 import com.aimdi.xtanative.ui.generated.resources.groups_add_to_group
@@ -65,11 +64,15 @@ import com.aimdi.xtanative.ui.generated.resources.groups_quiet_account_off
 import com.aimdi.xtanative.ui.generated.resources.groups_search
 import com.aimdi.xtanative.ui.generated.resources.groups_show_in_main_feed
 import com.aimdi.xtanative.ui.generated.resources.groups_unsubscribe
+import com.aimdi.xtanative.ui.generated.resources.posts_verified_account
 import com.aimdi.xtanative.ui.home.RowSteps
 import com.aimdi.xtanative.ui.home.pressDrag
 import com.aimdi.xtanative.ui.home.rememberRetappedList
 import com.aimdi.xtanative.ui.home.rememberRowKeyMoves
 import com.aimdi.xtanative.ui.home.rowMovedByKeys
+import com.aimdi.xtanative.ui.home.rowMovedBySpokenActions
+import com.aimdi.xtanative.ui.post.BADGE_BLUE
+import com.aimdi.xtanative.ui.post.rememberBadge
 import org.jetbrains.compose.resources.stringResource
 
 /** What a row of the people list can be asked. */
@@ -164,7 +167,7 @@ private fun PeopleList(state: SubscriptionsUi, actions: PeopleActions, contentPa
                     .let { if (dragged) it.background(MaterialTheme.colorScheme.surfaceContainerHigh, RoundedCornerShape(12.dp)) else it }
                     .then(reorder),
             ) {
-                SubscriptionRowView(row, actions)
+                SubscriptionRowView(row, actions, Modifier.rowMovedBySpokenActions(moves, key, if (state.canDragPeople) RowSteps.ways(keys, key) else emptyList()))
             }
         }
     } }
@@ -176,7 +179,7 @@ private fun PeopleList(state: SubscriptionsUi, actions: PeopleActions, contentPa
  * Add to group beside a search's and a plugin account's menu, and its menu.
  */
 @Composable
-private fun SubscriptionRowView(row: SubscriptionRow, actions: PeopleActions) {
+private fun SubscriptionRowView(row: SubscriptionRow, actions: PeopleActions, spoken: Modifier) {
     var menu by remember { mutableStateOf(false) }
     var capping by remember { mutableStateOf(false) }
     Row(
@@ -184,7 +187,8 @@ private fun SubscriptionRowView(row: SubscriptionRow, actions: PeopleActions) {
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .clip(RoundedCornerShape(12.dp))
-            .clickable { actions.open(row) }
+            .clickable(role = Role.Button) { actions.open(row) }
+            .then(spoken)
             .padding(start = 16.dp, end = 4.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -194,7 +198,7 @@ private fun SubscriptionRowView(row: SubscriptionRow, actions: PeopleActions) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TipText(row.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.weight(1f, fill = false))
                 if (row.verified) {
-                    Icon(XIcons.Verified, contentDescription = null, tint = androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier.padding(start = 6.dp).size(14.dp))
+                    Icon(rememberBadge(BADGE_BLUE), contentDescription = stringResource(Res.string.posts_verified_account), tint = androidx.compose.ui.graphics.Color.Unspecified, modifier = Modifier.padding(start = 6.dp).size(14.dp))
                 }
             }
             TipText(

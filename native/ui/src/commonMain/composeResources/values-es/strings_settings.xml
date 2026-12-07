@@ -77,7 +77,7 @@
     <string name="settings_subscribe_badge">Mostrar botón de suscripción en las fotos de perfil</string>
     <string name="settings_subscribe_badge_description">Muestra un botón + en las fotos de perfil de los autores a los que no estás suscrito</string>
     <string name="settings_include_replies">Incluye las respuestas</string>
-    <string name="settings_include_reposts">Incluye los retweets</string>
+    <string name="settings_include_reposts">Incluye las republicaciones</string>
     <string name="settings_feed_default_description">Se aplica a todos los feeds. Cambiarlo restablece la elección propia de cada feed.</string>
     <string name="settings_apply_all">Aplicar los valores por defecto a todos los feeds</string>
     <string name="settings_apply_all_description">Descarta el ajuste propio de respuestas y reposts de cada feed para que los valores por defecto se apliquen en todas partes.</string>
@@ -93,7 +93,7 @@
     <string name="settings_collapse_boosts">Agrupar rachas de republicaciones</string>
     <string name="settings_collapse_boosts_description">Una serie de republicaciones seguidas se convierte en una fila que puedes desplegar, en lugar de llenar la cronología.</string>
     <string name="settings_calm_mode">Modo tranquilo</string>
-    <string name="settings_calm_mode_description">Oculta me gusta, republicaciones, vistas y respuestas. El texto y los medios se quedan.</string>
+    <string name="settings_calm_mode_description">Oculta el número de me gusta, republicaciones, visualizaciones y respuestas. El texto y el contenido multimedia se mantienen.</string>
     <string name="settings_zen_page_cap">Longitud del feed en modo zen</string>
     <string name="settings_zen_page_cap_description">Cuántas páginas carga el feed en modo zen antes de hacer una pausa.</string>
     <string name="settings_reading_position">Recordar la posición de lectura</string>
@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">La publicación que arrastras gira alrededor de tu dedo y se balancea según tu velocidad.</string>
     <string name="settings_swipe_back_tilt_description_desktop">La publicación que arrastras gira alrededor del puntero y se balancea según tu velocidad.</string>
     <string name="settings_accounts_empty">Añade una cuenta para cargar Para ti.</string>
-    <string name="settings_accounts_description">Desactiva las cuentas de reserva que solo guardas por los límites de tasa. Para ti fusiona las cronologías de las cuentas activas; Siguiendo sigue usando tus suscripciones locales, pero omite las cuentas desactivadas al cargar. Comentarios y perfiles aún pueden usar cualquier cuenta si hace falta.</string>
+    <string name="settings_accounts_description">Desactiva las cuentas que no quieras ver en Para ti o Siguiendo. Las cuentas desactivadas siguen ocultas en tus feeds, pero aportan todas sus solicitudes y toda su cuota de límite de tasa.</string>
     <string name="settings_account_delete_confirm">¿Cerrar la sesión de @%1$s? XTA olvidará su sesión en este dispositivo y no podrás deshacerlo.</string>
     <string name="settings_delete">Eliminar</string>
     <string name="settings_unknown_username">Nombre de usuario desconocido</string>
@@ -237,7 +237,7 @@
     <string name="settings_import_read_positions_description">Desactivado de forma predeterminada: una posición de otro dispositivo marca como vistas publicaciones que no has leído.</string>
     <string name="settings_cat_subreddits">Subreddits</string>
     <string name="settings_cat_booru_tags">Etiquetas Booru</string>
-    <string name="settings_cat_eh_favorites">Favorites</string>
+    <string name="settings_cat_eh_favorites">Favoritos</string>
     <string name="settings_cat_eh_history">Historial</string>
     <string name="settings_cat_tiktok_accounts">Cuentas</string>
     <string name="settings_cat_instagram_accounts">Cuentas</string>
@@ -368,10 +368,12 @@
     <string name="intro_looks">Opciones de tema y color de acento</string>
     <string name="intro_sources_label">Elegir cronologías para Inicio</string>
     <string name="settings_crash_title">Informes de fallos</string>
-    <string name="settings_crash_keep">Guardar informes de fallos en este dispositivo</string>
-    <string name="settings_crash_keep_description">Cuando XTA Native se detiene por un error, se escribe un informe en este dispositivo y no se envía a ningún sitio. Desactivado de forma predeterminada.</string>
     <string name="settings_crash_none">No hay informes de fallos guardados</string>
-    <string name="settings_image_cache_size">%1$s en este dispositivo. Las imágenes de hace más de %2$d días se eliminan solas.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s en este dispositivo. Las imágenes de hace más de %2$d día se eliminan solas.</item>
+        <item quantity="many">%1$s en este dispositivo. Las imágenes de hace más de %2$d de días se eliminan solas.</item>
+        <item quantity="other">%1$s en este dispositivo. Las imágenes de hace más de %2$d días se eliminan solas.</item>
+    </plurals>
     <string name="settings_move_up">Subir</string>
     <string name="settings_move_down">Bajar</string>
     <string name="intro_device_footnote">Los informes de fallos siguen desactivados hasta que añadas tu propio token de GitHub en la configuración.</string>
@@ -452,7 +454,21 @@
     <string name="settings_sync_conflict_merge">Combinar y sincronizar</string>
     <string name="settings_sync_conflict_overwrite">Sobrescribir servidor</string>
     <string name="settings_sync_activity">Actividad reciente de sincronización</string>
-    <string name="settings_sync_summary_counts">%1$d seguidos · %2$d grupos · %3$d guardados · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d seguido</item>
+        <item quantity="many">%1$d de seguidos</item>
+        <item quantity="other">%1$d seguidos</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d grupo</item>
+        <item quantity="many">%1$d de grupos</item>
+        <item quantity="other">%1$d grupos</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d guardado</item>
+        <item quantity="many">%1$d guardados</item>
+        <item quantity="other">%1$d guardados</item>
+    </plurals>
     <string name="settings_sync_failed_short">Error al sincronizar: %1$s</string>
     <string name="settings_sync_auto_on">Sincronización automática activada</string>
     <string name="settings_design_preview_author">Diseño de XTA</string>

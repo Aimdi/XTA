@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -49,6 +50,7 @@ import com.aimdi.xtanative.store.offline.OfflineArticle
 import com.aimdi.xtanative.store.offline.OfflineEntry
 import com.aimdi.xtanative.store.offline.OfflineStore
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
+import com.aimdi.xtanative.ui.common.DeviceProblemView
 import com.aimdi.xtanative.ui.common.EmptyState
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
@@ -149,10 +151,11 @@ fun OfflineLibraryScreen(onBack: () -> Unit, openMedia: (id: String) -> Unit, op
             }
             if (state.busy.isNotEmpty()) LinearProgressIndicator(Modifier.fillMaxWidth())
             Box(Modifier.weight(1f).fillMaxWidth()) {
-                when {
-                    state.loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-                    state.entries.isEmpty() -> EmptyState(SavedIcons.OfflinePinOutline, stringResource(Res.string.offline_empty_title), body = stringResource(Res.string.offline_empty))
-                    else -> rememberLazyListState().let { readList -> WithReadingColumn(PaddingValues(bottom = padding.calculateBottomPadding() + 16.dp), readList) { column -> LazyColumn(state = readList, contentPadding = column, modifier = Modifier.fillMaxSize()) {
+                when (OfflineRules.body(state)) {
+                    OfflineBody.LOADING -> CircularProgressIndicator(Modifier.align(Alignment.Center))
+                    OfflineBody.UNREADABLE -> DeviceProblemView({ scope.launch { store.refresh() } }, body = stringResource(Res.string.offline_storage_error))
+                    OfflineBody.EMPTY -> EmptyState(SavedIcons.OfflinePinOutline, stringResource(Res.string.offline_empty_title), body = stringResource(Res.string.offline_empty))
+                    OfflineBody.ENTRIES -> rememberLazyListState().let { readList -> WithReadingColumn(PaddingValues(bottom = padding.calculateBottomPadding() + 16.dp), readList) { column -> LazyColumn(state = readList, contentPadding = column, modifier = Modifier.fillMaxSize()) {
                         items(state.entries, key = { it.id }) { entry ->
                             EntryRow(entry, onOpen = { open(entry) }, onRemove = { scope.launch { store.remove(entry.id) } })
                             Hairline()
@@ -204,7 +207,7 @@ private fun EntryRow(entry: OfflineEntry, onOpen: () -> Unit, onRemove: () -> Un
     val locale = currentLocale()
     var menu by remember { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().let { if (entry.canOpen) it.clickable(onClick = onOpen) else it }.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().let { if (entry.canOpen) it.clickable(role = Role.Button, onClick = onOpen) else it }.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

@@ -36,6 +36,8 @@
     <string name="plugin_description">Смотрите публичные профили Instagram приватно — подписки остаются на этом устройстве</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Публичные посты этого аккаунта недоступны без входа в Instagram.</string>
+    <string name="verified_account">Подтверждённый аккаунт</string>
+    <string name="private_profile">Приватный профиль</string>
     <string name="recent_searches">Недавние поиски</string>
     <string name="retry">Повторить</string>
     <string name="search">Поиск</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Сессия</string>
     <string name="session_cleared">Cookies Instagram очищены</string>
     <string name="settings">Настройки</string>
-    <string name="share_link">Поделиться ссылкой на твит</string>
+    <string name="share_link">Поделиться ссылкой на пост</string>
     <string name="show">Показать</string>
     <string name="stat_followers">Подписчики</string>
     <string name="stat_following">Подписки</string>
@@ -71,4 +73,5 @@
         <item quantity="many">Не удалось прочитать %1$d аккаунтов</item>
         <item quantity="other">Не удалось прочитать %1$d аккаунта</item>
     </plurals>
+    <string name="image_view">Открыть на весь экран</string>
 </resources>

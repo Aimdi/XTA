@@ -49,7 +49,7 @@
     <string name="error_forbidden">Sajt admoviŭ u dostupie — mahčyma, patrebny ŭvachod abo pravierka ŭ braŭzery</string>
     <string name="error_needs_key">Hety sajt patrabuje lahin i kluč API — dadajcie ich u naladach</string>
     <string name="error_network">Nie ŭdałosia zviazacca z sajtam buru</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Spačatku vybierycie sajt Booru u naladach</string>
     <string name="error_not_found">Hetaja staronka nie znojdziena na sajcie</string>
     <string name="error_rate_limited">Sajt abmiažoŭvaje kolkasć zapytaŭ — pasprabujcie paźniej</string>
     <string name="error_response">Sajt viarnuŭ niečakany adkaz</string>
@@ -169,6 +169,7 @@
         <item quantity="many">%1$d dopisaŭ</item>
         <item quantity="other">%1$d dopisu</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">pakazać dziejanni z teham</string>
     <string name="tag_meta">Mietadanyja</string>
     <string name="tag_sort">Sartavać tehi</string>
@@ -180,7 +181,12 @@
     <string name="tags">Tehi</string>
     <string name="test_connection">Pravieryć złučennie</string>
     <string name="test_failed">Pravierka buru nie ŭdalasia: %1$s</string>
-    <string name="test_ok">Sajt adkazaŭ (uzor: %1$d)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Sajt adkazaŭ (uzor: %1$d)</item>
+        <item quantity="few">Sajt adkazaŭ (uzor: %1$d)</item>
+        <item quantity="many">Sajt adkazaŭ (uzor: %1$d)</item>
+        <item quantity="other">Sajt adkazaŭ (uzor: %1$d)</item>
+    </plurals>
     <string name="tile_details">Zviestki pad minijaciurami</string>
     <string name="tile_details_description">Sajt, pieršyja tehi i acenka pad kožnym dopisam u sietcy</string>
     <string name="tile_label">Dopis: %1$s</string>
@@ -193,7 +199,18 @@
     <string name="updated_on">Abnoŭlena %1$s</string>
     <string name="uploaded_by">Zahružana karystalnikam %1$s</string>
     <string name="video">Videa</string>
-    <string name="votes">%1$d za, %2$d suprać</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d za, %2$s</item>
+        <item quantity="few">%1$d za, %2$s</item>
+        <item quantity="many">%1$d za, %2$s</item>
+        <item quantity="other">%1$d za, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d suprać</item>
+        <item quantity="few">%1$d suprać</item>
+        <item quantity="many">%1$d suprać</item>
+        <item quantity="other">%1$d suprać</item>
+    </plurals>
     <string name="wiki">Viki</string>
     <string name="wiki_empty">U hetaha teha niama staronki ŭ viki</string>
     <string name="settings_title">Nalady Booru</string>
@@ -202,4 +219,6 @@
     <string name="in_home_feed">Pakazvać u hałoŭnaj stužcy</string>
     <string name="in_home_feed_description">Dadaje zapisy z tehaŭ, na jakija vy padpisany, u «Padpiski» i «Dla vas»</string>
     <string name="save_to_folder">Zachavać u tečku...</string>
+    <string name="move_up">Pieramiascić vyšej</string>
+    <string name="move_down">Pieramiascić nižej</string>
 </resources>

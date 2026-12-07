@@ -30,4 +30,13 @@ class MediaItemTest {
         assertEquals(TileHold.NOTHING, tileHold(photo, saves = false), "where the screen saves nothing")
         assertEquals(TileHold.NOTHING, tileHold(video, saves = true), "a video saves from its player")
     }
+
+    @Test
+    fun aLoneTileKeepsItsShapeWithinBoundsAndAShapeNoBoxTakesFallsBackTo16By9() {
+        assertEquals(1.5f, loneTileAspect(1.5f))
+        assertEquals(0.8f, loneTileAspect(0.2f))
+        assertEquals(2f, loneTileAspect(5f))
+        assertEquals(16f / 9f, loneTileAspect(null))
+        listOf(Float.NaN, Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY, 0f, -1.5f).forEach { assertEquals(16f / 9f, loneTileAspect(it), "$it") }
+    }
 }

@@ -4,7 +4,7 @@
     <string name="plugin_description">无需账号、无需登录即可阅读 subreddit</string>
     <string name="about_community">关于此社区</string>
     <string name="add">添加 subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">客户端 ID</string>
     <string name="client_id_help">可选，不填也能用。若在 reddit.com/prefs/apps 创建 \"installed app\"，其 client ID 可提高请求上限，登录前也需要它。不会发送到其他任何地方。</string>
     <string name="redirect_uri_help">将应用的重定向 URI 设为 %1$s</string>
     <string name="communities">你的社区</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">点击前遮盖 NSFW 媒体</string>
     <string name="nsfw_show">始终显示</string>
     <string name="nsfw_show_description">不遮盖地显示 NSFW 媒体</string>
-    <string name="online_now">当前在线</string>
+    <string name="online_count">当前在线 %1$s 人</string>
     <string name="saved_empty">还没有保存的 Reddit 帖子</string>
     <string name="search_hint">搜索 Reddit</string>
     <string name="search_subreddits">子版块</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">继续查看讨论串</string>
     <string name="saved">书签</string>
     <string name="subscriptions">订阅</string>
-    <string name="settings">设置</string>
+    <string name="menu_settings">Reddit 设置</string>
     <string name="accounts">账户</string>
     <string name="feed">最新</string>
     <string name="subscribe">订阅</string>

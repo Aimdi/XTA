@@ -25,6 +25,7 @@
     <string name="cancel">الغاء</string>
     <string name="clear">مسح البحث</string>
     <string name="delete">حذف</string>
+    <string name="delete_search">حذف ‎%1$s</string>
     <string name="direct_bearer">رمز Bearer (اختياري)</string>
     <string name="direct_bearer_hint">IGT:2:… من جلسة تطبيق Instagram/Threads</string>
     <string name="direct_clear">مسح الجلسة</string>
@@ -49,6 +50,7 @@
     <string name="follow">متابعة</string>
     <string name="followers">المتابِعون</string>
     <string name="following">المتابَعون</string>
+    <string name="following_count">المتابَعون (%1$d)</string>
     <string name="from_feed">أشخاص في هذا الخط</string>
     <string name="guest_card">قراءة عامة — بلا تسجيل دخول</string>
     <string name="guest_card_body">تابع معرّفات @ لقراءة منشوراتهم العامة. ميتا لا ترى أي حساب لك.</string>
@@ -65,7 +67,6 @@
     <string name="link_copied">تم نسخ الرابط</string>
     <string name="links">روابط</string>
     <string name="media">الوسائط</string>
-    <string name="more_info">مزيد من المعلومات</string>
     <string name="more_options">خيارات إضافية</string>
     <plurals name="more_replies">
         <item quantity="zero">عرض %1$d رد آخر</item>
@@ -81,19 +82,20 @@
     <string name="no_results">لا نتائج</string>
     <string name="not_configured">أضف حساب Threads لبدء قراءة المنشورات العامة</string>
     <string name="ok">تمام</string>
-    <string name="open_handle">فتح @%1$s</string>
+    <string name="open_handle">فتح ‎@%1$s</string>
     <string name="open_in_browser">فتح في المتصفح</string>
     <string name="open_post">فتح المنشور</string>
     <string name="plugin_description">اقرأ منشورات Threads العامة دون تسجيل دخول — الجلسة أو RSSHub اختياريان</string>
     <string name="plugin_name">Threads</string>
     <string name="posts">المنشورات</string>
     <string name="profile_private">هذا الملف خاص، والعلني منه ما يقوله عن نفسه فقط.</string>
+    <string name="verified_account">حساب موثّق</string>
+    <string name="private_profile">ملف شخصي خاص</string>
     <string name="profile_replies">الردود</string>
     <string name="recent">الأحدث</string>
     <string name="recent_searches">عمليات البحث الأخيرة</string>
     <string name="replies">الردود</string>
     <string name="replies_empty">لا ردود في الصفحة العامة</string>
-    <string name="replying_to">يرد على</string>
     <string name="reposted">أعاد %1$s النشر</string>
     <string name="reset_filters">إعادة ضبط الفلاتر</string>
     <string name="saved">المحفوظ</string>
@@ -151,11 +153,13 @@
     <string name="author">الكاتب</string>
     <string name="search_people">أشخاص</string>
     <string name="search_topics">مواضيع</string>
+    <string name="search_topics_count">مواضيع (%1$d)</string>
     <string name="people_in_results">أشخاص في هذه النتائج</string>
     <string name="topics_in_results">مواضيع في هذه النتائج</string>
     <string name="topic_posts">منشورات مصنّفة تحت هذا الموضوع</string>
     <string name="profile_note_add">أضف ملاحظة خاصة</string>
     <string name="profile_note_title">ملاحظة خاصة</string>
+    <string name="profile_note_value">ملاحظة خاصة: %1$s</string>
     <string name="profile_note_hint">على هذا الجهاز فقط — لا تُزامَن أبدًا</string>
     <string name="profile_note_save">احفظ الملاحظة</string>
     <string name="profile_guest_end">لا يعرض Threads للزائر إلا أحدث منشورات الحساب</string>
@@ -178,7 +182,7 @@
     <string name="exact_time">عرض الوقت بالضبط</string>
     <string name="fewer_replies">عرض ردود أقل</string>
     <string name="more_replies_web">مزيد من الردود على threads.com</string>
-    <string name="more_from_author">المزيد من @%1$s</string>
+    <string name="more_from_author">المزيد من ‎@%1$s</string>
     <string name="more_on_topic">المزيد حول %1$s</string>
     <string name="media_description">وصف الصورة</string>
     <string name="media_download">تحميل</string>
@@ -240,6 +244,7 @@
     <string name="edited">معدَّل</string>
     <string name="continue_thread">متابعة هذا الخيط</string>
     <string name="music">موسيقى</string>
+    <string name="music_value">موسيقى: %1$s</string>
     <string name="replies_limited_followed">يمكن الرد للحسابات التي يتابعها الكاتب فقط</string>
     <string name="replies_limited_followers">يمكن الرد لمتابعي الكاتب فقط</string>
     <string name="replies_limited_mentioned">يمكن الرد للحسابات المذكورة في المنشور فقط</string>
@@ -253,6 +258,7 @@
     <string name="translating">جارٍ الترجمة…</string>
     <string name="translation_failed">تعذّر على Threads ترجمة هذا المنشور</string>
     <string name="attached_text">نص مرفق</string>
+    <string name="attached_text_value">نص مرفق: %1$s</string>
     <string name="views">المشاهدات</string>
     <string name="ghost_post">منشور شبح</string>
     <plurals name="ghost_post_hours">
@@ -301,9 +307,9 @@
     <string name="share_image_failed">تعذّرت مشاركة هذه الصورة</string>
     <string name="hide_post">إخفاء المنشور</string>
     <string name="post_hidden">أُخفي المنشور على هذا الجهاز</string>
-    <string name="mute_account">كتم %1$s</string>
-    <string name="unmute_account">إلغاء كتم %1$s</string>
-    <string name="account_muted">كُتم %1$s على هذا الجهاز</string>
+    <string name="mute_account">كتم ‎%1$s</string>
+    <string name="unmute_account">إلغاء كتم ‎%1$s</string>
+    <string name="account_muted">كُتم ‎%1$s على هذا الجهاز</string>
     <string name="muted_accounts">الحسابات المكتومة</string>
     <string name="show_hidden_posts">إظهار المنشورات المخفية من جديد</string>
     <string name="read_as_article">القراءة كمقال</string>
@@ -319,9 +325,9 @@
     <string name="account_usage">قراءات الحساب في آخر 24 ساعة: %1$d من %2$d</string>
     <string name="account_guard_detail">قوائم ما تتابعه وما أعجبك والمحفوظ، والنشاط والمتابِعون و«أُعجب به» تستخدم حسابك فقط عندما تفتحها، بفاصل بضع ثوانٍ، وتتوقف قبل أن تلاحظ ميتا. وكذلك أي منشور أو تبويب في الملف الشخصي لا يعرضه Threads للزائر. كل ما عدا ذلك، ومنه البحث عن الأشخاص، يُقرأ كزائر أولًا.</string>
     <string name="suggested_for_you">مقترح لك</string>
-    <string name="suggestion_follow">متابعة %1$s على هذا الجهاز</string>
-    <string name="suggestion_unfollow">إلغاء متابعة %1$s على هذا الجهاز</string>
-    <string name="suggestion_hide">إزالة %1$s من الاقتراحات</string>
+    <string name="suggestion_follow">متابعة ‎%1$s على هذا الجهاز</string>
+    <string name="suggestion_unfollow">إلغاء متابعة ‎%1$s على هذا الجهاز</string>
+    <string name="suggestion_hide">إزالة ‎%1$s من الاقتراحات</string>
     <string name="song_play">تشغيل %1$s من أداء %2$s</string>
     <string name="song_play_title">تشغيل %1$s</string>
     <string name="song_pause">إيقاف %1$s مؤقتًا</string>
@@ -330,7 +336,14 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">لا يمكن تشغيل هذه الأغنية الآن</string>
     <string name="import_follows">استيراد المتابَعات من Threads</string>
-    <string name="imported_follows">تم استيراد %1$d حسابات</string>
+    <plurals name="imported_follows">
+        <item quantity="zero">تم استيراد %1$d حساب</item>
+        <item quantity="one">تم استيراد حساب واحد</item>
+        <item quantity="two">تم استيراد حسابين</item>
+        <item quantity="few">تم استيراد %1$d حسابات</item>
+        <item quantity="many">تم استيراد %1$d حسابًا</item>
+        <item quantity="other">تم استيراد %1$d حساب</item>
+    </plurals>
     <string name="imported_follows_none">لا توجد حسابات جديدة للاستيراد</string>
     <string name="max_posts_per_account">الحد الأقصى للمنشورات لكل حساب</string>
     <string name="max_posts_per_account_description">منع أي حساب واحد من ملء الخلاصة الرئيسية.</string>
@@ -349,8 +362,12 @@
     <string name="markdown_copied">تم نسخ Markdown</string>
     <string name="article_read_time">%1$d د للقراءة</string>
     <plurals name="article_posts">
+        <item quantity="zero">لا منشورات</item>
         <item quantity="one">منشور واحد</item>
-        <item quantity="other">%1$d منشورات</item>
+        <item quantity="two">منشوران</item>
+        <item quantity="few">%1$d منشورات</item>
+        <item quantity="many">%1$d منشورًا</item>
+        <item quantity="other">%1$d منشور</item>
     </plurals>
     <string name="clear_all">مسح الكل</string>
     <string name="max_posts_chip">الحد %1$d / حساب</string>
@@ -358,9 +375,17 @@
     <string name="retry_all">إعادة المحاولة للكل</string>
     <string name="search_replies_hint">البحث في الردود</string>
     <string name="copy_handles">نسخ أسماء المستخدمين</string>
-    <string name="handles_copied">تم نسخ %1$d اسم مستخدم</string>
+    <plurals name="handles_copied">
+        <item quantity="zero">تم نسخ %1$d اسم مستخدم</item>
+        <item quantity="one">تم نسخ اسم مستخدم واحد</item>
+        <item quantity="two">تم نسخ اسمَي مستخدم</item>
+        <item quantity="few">تم نسخ %1$d أسماء مستخدمين</item>
+        <item quantity="many">تم نسخ %1$d اسم مستخدم</item>
+        <item quantity="other">تم نسخ %1$d اسم مستخدم</item>
+    </plurals>
     <string name="clear_cache">مسح البيانات المخزنة مؤقتًا</string>
     <string name="clear_cache_description">يمسح خلاصات Threads المخزنة مؤقتًا لتحميل منشورات جديدة عند التحديث التالي. تبقى المتابعات والإعجابات والمواضيع والملاحظات والجلسة دون تغيير.</string>
     <string name="cache_cleared">تم مسح ذاكرة التخزين المؤقت لـ Threads</string>
     <string name="not_followed_only">غير متابَع</string>
+    <string name="replying_to_handle">ردًا على ‎%1$s</string>
 </resources>

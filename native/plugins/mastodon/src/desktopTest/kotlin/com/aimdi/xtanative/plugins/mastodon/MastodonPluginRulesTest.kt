@@ -5,6 +5,7 @@ import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.mastodon.MastodonClient
 import com.aimdi.xtanative.networks.mastodon.MastodonLinkCard
 import com.aimdi.xtanative.networks.mastodon.MastodonMedia
+import com.aimdi.xtanative.networks.mastodon.MastodonNotConfiguredException
 import com.aimdi.xtanative.networks.mastodon.MastodonPost
 import com.aimdi.xtanative.networks.mastodon.MastodonProfile
 import com.aimdi.xtanative.networks.mastodon.MastodonReadPoint
@@ -17,12 +18,17 @@ import com.aimdi.xtanative.store.settings.PostsPrefs
 import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.ui.plugins.MediaItem
 import com.aimdi.xtanative.ui.plugins.TextRun
+import com.aimdi.xtanative.ui.plugins.problemOf
 import java.io.IOException
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
 
 /** The plugin's own rules: its routes and links, its settings, how a post is drawn, a timeline's rows and the orders of its lists. */
 class MastodonPluginRulesTest {
@@ -145,6 +151,34 @@ class MastodonPluginRulesTest {
         assertEquals(Strings.activity_unavailable, problemText(Problem.Refused(401), activity = true))
         assertEquals(Strings.error_unauthorized, problemText(Problem.Refused(403)))
         assertEquals(Strings.error_response, problemText(Problem.Refused(500)))
+        assertEquals(Strings.error_response, problemText(NetworkRequestException(MastodonClient.NETWORK, 200, "no JSON")))
+        assertEquals(Strings.error_network, problemText(problemOf(IOException("offline"))))
+    }
+
+    @Test
+    fun aListSaysAnUnnamedFailureAsItsScreenDoes() {
+        val unreadable = NetworkRequestException(MastodonClient.NETWORK, 200, "no JSON")
+        val noInstance = MastodonNotConfiguredException("no instance")
+        val bug = IllegalStateException("bug")
+        for (cause in listOf(unreadable, noInstance, bug)) {
+            assertEquals(Problem.Other, problemOf(cause))
+            assertEquals(problemText(cause), problemText(problemOf(cause), activity = true, cause = cause), "$cause in a list, as on its own")
+        }
+        assertEquals(Strings.error_response, problemText(Problem.Other, cause = unreadable))
+        assertEquals(Strings.not_configured, problemText(Problem.Other, cause = noInstance))
+        assertEquals(Strings.error_network, problemText(Problem.Other))
+    }
+
+    @Test
+    fun aListKeepsItsLastFailure() = runBlocking {
+        val kept = LastFailure()
+        assertEquals("page", kept.of { "page" })
+        assertNull(kept.error)
+        val failure = MastodonNotConfiguredException("no instance")
+        assertFailsWith<MastodonNotConfiguredException> { kept.of<String> { throw failure } }
+        assertSame(failure, kept.error)
+        assertFailsWith<CancellationException> { kept.of<String> { throw CancellationException("left") } }
+        assertSame(failure, kept.error, "a cancellation is no failure")
     }
 
     @Test

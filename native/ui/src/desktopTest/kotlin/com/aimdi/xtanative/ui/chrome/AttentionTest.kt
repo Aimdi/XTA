@@ -51,7 +51,7 @@ class AttentionTest {
 
     @Test
     fun theTrayAsksForAttentionWithTheCountAlone() {
-        val words = TrayWords(title = "XTA", unread = "${TrayWords.UNREAD_COUNT} unread")
+        val words = TrayWords(title = "XTA", unread = mapOf("one" to "${TrayWords.UNREAD_COUNT} unread post", "other" to "${TrayWords.UNREAD_COUNT} unread"))
         val plain = listOf(listOf<Any>(1, 1, byteArrayOf(0, 0, 0, 0)))
         val dotted = listOf(listOf<Any>(1, 1, byteArrayOf(-1, 0, 0, 0)))
         val quiet = StatusNotifier.itemProperties(TrayNow(words), "", plain, dotted)
@@ -61,6 +61,9 @@ class AttentionTest {
         assertEquals(Variant("s", "NeedsAttention"), lit["Status"])
         assertEquals(Variant("a(iiay)", dotted), lit["AttentionIconPixmap"])
         assertEquals("7 unread", ((lit["ToolTip"]!!.value as List<*>)[3]))
+        assertEquals("1 unread post", words.unread(1), "a count takes its language's plural form")
+        val russian = TrayWords(unread = mapOf("one" to "${TrayWords.UNREAD_COUNT} непрочитанный", "many" to "${TrayWords.UNREAD_COUNT} непрочитанных"), language = "ru")
+        assertEquals(listOf("21 непрочитанный", "5 непрочитанных"), listOf(russian.unread(21), russian.unread(5)))
         assertNotEquals(TrayIcon.argb(TrayIcon.draw(32)).toList(), TrayIcon.argb(TrayIcon.draw(32, attention = true)).toList(), "the attention icon carries its dot")
     }
 

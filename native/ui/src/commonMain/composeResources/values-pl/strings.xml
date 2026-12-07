@@ -14,7 +14,6 @@
 
     <string name="pinned">Przypięty</string>
     <string name="reposted_by">%1$s podaje dalej</string>
-    <string name="replying_to">W odpowiedzi do</string>
     <string name="stat_reposts">Podania dalej</string>
     <string name="stat_quotes">Cytaty</string>
     <string name="stat_likes">Polubienia</string>
@@ -56,9 +55,15 @@
         <item quantity="other">%1$d nowego wpisu</item>
     </plurals>
     <string name="problem_x_private">Profil prywatny</string>
-    <string name="problem_x_missing">Twitter twierdzi, że strona nie istnieje, ale to może nie być prawda</string>
+    <string name="problem_x_missing">X twierdzi, że strona nie istnieje, ale to może nie być prawda</string>
     <string name="problem_x_user_missing">Nie znaleziono użytkownika</string>
     <string name="problem_x_suspended">Konto zawieszone</string>
-    <string name="problem_x_forbidden">Twitter mówi, że dostęp do tego jest zabroniony</string>
-    <string name="problem_x_guest">Twitter unieważnił nasz token dostępu. Spróbuj ponownie otworzyć Quackera!</string>
+    <string name="problem_x_forbidden">X twierdzi, że dostęp do tego jest zabroniony</string>
+    <string name="problem_x_guest">X unieważnił nasz token dostępu. Spróbuj ponownie otworzyć XTA!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
+    <string name="pattern_sentences">%1$s %2$s</string>
 </resources>

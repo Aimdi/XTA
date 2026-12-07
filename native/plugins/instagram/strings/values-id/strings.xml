@@ -36,6 +36,8 @@
     <string name="plugin_description">Jelajahi profil Instagram publik secara pribadi — mengikuti tetap di perangkat ini</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Postingan publik akun ini tidak tersedia tanpa masuk ke Instagram.</string>
+    <string name="verified_account">Akun terverifikasi</string>
+    <string name="private_profile">Profil privat</string>
     <string name="recent_searches">Pencarian terbaru</string>
     <string name="retry">Ulang</string>
     <string name="search">Cari</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Sesi</string>
     <string name="session_cleared">Cookie Instagram dihapus</string>
     <string name="settings">Pengaturan</string>
-    <string name="share_link">Bagi tautan cuitan</string>
+    <string name="share_link">Bagi tautan postingan</string>
     <string name="show">Tampilkan</string>
     <string name="stat_followers">Pengikut</string>
     <string name="stat_following">Mengikuti</string>
@@ -68,4 +70,5 @@
     <plurals name="accounts_failed">
         <item quantity="other">%1$d akun tidak bisa dibaca</item>
     </plurals>
+    <string name="image_view">Lihat layar penuh</string>
 </resources>

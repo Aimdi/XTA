@@ -23,6 +23,7 @@
     <string name="cancel">Anuluj</string>
     <string name="clear">Wyczyść wyszukiwanie</string>
     <string name="delete">Usuń</string>
+    <string name="delete_search">Usuń %1$s</string>
     <string name="direct_bearer">Token Bearer (opcjonalnie)</string>
     <string name="direct_bearer_hint">IGT:2:… z sesji aplikacji Instagram/Threads</string>
     <string name="direct_clear">Wyczyść sesję</string>
@@ -47,6 +48,7 @@
     <string name="follow">Obserwuj</string>
     <string name="followers">Obserwujący</string>
     <string name="following">Obserwowani</string>
+    <string name="following_count">Obserwowani (%1$d)</string>
     <string name="from_feed">Osoby w tym kanale</string>
     <string name="guest_card">Czytanie publiczne — bez logowania</string>
     <string name="guest_card_body">Obserwuj @handlę, by czytać publiczne posty. Meta nie widzi twojego konta.</string>
@@ -63,7 +65,6 @@
     <string name="link_copied">Skopiowano link</string>
     <string name="links">Linki</string>
     <string name="media">Multimedia</string>
-    <string name="more_info">Więcej informacji</string>
     <string name="more_options">Więcej opcji</string>
     <plurals name="more_replies">
         <item quantity="one">Pokaż jeszcze 1 odpowiedź</item>
@@ -84,12 +85,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Wpisy</string>
     <string name="profile_private">Ten profil jest prywatny — publiczne jest tylko to, co mówi o sobie.</string>
+    <string name="verified_account">Zweryfikowane konto</string>
+    <string name="private_profile">Profil prywatny</string>
     <string name="profile_replies">Odpowiedzi</string>
     <string name="recent">Najnowsze</string>
     <string name="recent_searches">Ostatnie wyszukiwania</string>
     <string name="replies">Odpowiedzi</string>
     <string name="replies_empty">Brak odpowiedzi na publicznej stronie</string>
-    <string name="replying_to">W odpowiedzi do</string>
     <string name="reposted">%1$s podał(a) dalej</string>
     <string name="reset_filters">Wyczyść filtry</string>
     <string name="saved">Zapisane</string>
@@ -143,11 +145,13 @@
     <string name="author">Autor</string>
     <string name="search_people">Osoby</string>
     <string name="search_topics">Tematy</string>
+    <string name="search_topics_count">Tematy (%1$d)</string>
     <string name="people_in_results">Osoby w tych wynikach</string>
     <string name="topics_in_results">Tematy w tych wynikach</string>
     <string name="topic_posts">Posty przypisane do tego tematu</string>
     <string name="profile_note_add">Dodaj prywatną notatkę</string>
     <string name="profile_note_title">Prywatna notatka</string>
+    <string name="profile_note_value">Prywatna notatka: %1$s</string>
     <string name="profile_note_hint">Tylko na tym urządzeniu — nigdy nie jest synchronizowana</string>
     <string name="profile_note_save">Zapisz notatkę</string>
     <string name="profile_guest_end">Threads pokazuje gościom tylko najnowsze posty konta</string>
@@ -230,6 +234,7 @@
     <string name="edited">Edytowano</string>
     <string name="continue_thread">Kontynuuj ten wątek</string>
     <string name="music">Muzyka</string>
+    <string name="music_value">Muzyka: %1$s</string>
     <string name="replies_limited_followed">Odpowiadać mogą tylko konta obserwowane przez autora</string>
     <string name="replies_limited_followers">Odpowiadać mogą tylko obserwujący autora</string>
     <string name="replies_limited_mentioned">Odpowiadać mogą tylko konta wspomniane we wpisie</string>
@@ -243,6 +248,7 @@
     <string name="translating">Tłumaczenie…</string>
     <string name="translation_failed">Threads nie udało się przetłumaczyć tego wpisu</string>
     <string name="attached_text">Załączony tekst</string>
+    <string name="attached_text_value">Załączony tekst: %1$s</string>
     <string name="views">Wyświetlenia</string>
     <string name="ghost_post">Wpis-widmo</string>
     <plurals name="ghost_post_hours">
@@ -316,7 +322,12 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Tego utworu nie można teraz odtworzyć</string>
     <string name="import_follows">Importuj obserwowanych z Threads</string>
-    <string name="imported_follows">Zaimportowano kont: %1$d</string>
+    <plurals name="imported_follows">
+        <item quantity="one">Zaimportowano kont: %1$d</item>
+        <item quantity="few">Zaimportowano kont: %1$d</item>
+        <item quantity="many">Zaimportowano kont: %1$d</item>
+        <item quantity="other">Zaimportowano kont: %1$d</item>
+    </plurals>
     <string name="imported_follows_none">Brak nowych kont do zaimportowania</string>
     <string name="max_posts_per_account">Maks. wpisów na konto</string>
     <string name="max_posts_per_account_description">Zapobiega zdominowaniu głównego kanału przez jedno konto.</string>
@@ -336,7 +347,9 @@
     <string name="article_read_time">%1$d min czytania</string>
     <plurals name="article_posts">
         <item quantity="one">%1$d wpis</item>
-        <item quantity="other">%1$d wpisów</item>
+        <item quantity="few">%1$d wpisy</item>
+        <item quantity="many">%1$d wpisów</item>
+        <item quantity="other">%1$d wpisu</item>
     </plurals>
     <string name="clear_all">Wyczyść wszystko</string>
     <string name="max_posts_chip">Maks. %1$d / konto</string>
@@ -344,9 +357,15 @@
     <string name="retry_all">Ponów wszystkie</string>
     <string name="search_replies_hint">Szukaj w odpowiedziach</string>
     <string name="copy_handles">Kopiuj nazwy kont</string>
-    <string name="handles_copied">Skopiowano kont: %1$d</string>
+    <plurals name="handles_copied">
+        <item quantity="one">Skopiowano kont: %1$d</item>
+        <item quantity="few">Skopiowano kont: %1$d</item>
+        <item quantity="many">Skopiowano kont: %1$d</item>
+        <item quantity="other">Skopiowano kont: %1$d</item>
+    </plurals>
     <string name="clear_cache">Wyczyść pamięć podręczną</string>
     <string name="clear_cache_description">Czyści zapisane kanały Threads, aby następne odświeżenie pobrało świeże wpisy. Obserwowani, polubienia, tematy, notatki i sesja pozostają nienaruszone.</string>
     <string name="cache_cleared">Wyczyszczono pamięć podręczną Threads</string>
     <string name="not_followed_only">Nieobserwowani</string>
+    <string name="replying_to_handle">W odpowiedzi do %1$s</string>
 </resources>

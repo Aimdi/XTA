@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Дадаць стужку</string>
     <string name="home_unread">Непрачытанае</string>
     <string name="home_refresh">Абнавіць</string>
-    <string name="home_open_group">Адкрыць групу</string>
     <string name="home_more_options">Іншыя параметры</string>
         <string name="home_pin_to_bar_hint">Замацаваныя пункты з\'яўляюцца побач з раздзеламі, калі на панэлі хапае месца. Усе яны застаюцца і ў гэтым меню.</string>
     <string name="home_keep_controls_visible">Заўсёды паказваць элементы кіравання</string>
@@ -51,7 +50,7 @@
 
     <string name="home_feed_accounts">Акаўнты галоўнай стужкі</string>
     <string name="home_filter_accounts">Уліковыя запісы</string>
-    <string name="home_filter_accounts_explained">Адключайце запасныя акаўнты, якія трымаеце толькі дзеля лімітаў. «Для вас» аб’ядноўвае стужкі ўключаных акаўнтаў; «Чытаю» далей выкарыстоўвае лакальныя падпіскі, але пры загрузцы прапускае адключаныя. Каментары і профілі пры патрэбе могуць выкарыстаць любы акаўнт.</string>
+    <string name="home_filter_accounts_explained">Адключайце акаўнты, якіх не хочаце бачыць у «Для вас» ці «Чытаю». Адключаныя акаўнты застаюцца схаванымі ў стужках, але па-ранейшаму цалкам выкарыстоўваюцца для запытаў і дадаюць свае ліміты.</string>
     <string name="home_filter_groups_explained">Выключыце групу, каб схаваць яе ўдзельнікаў з «Чытаю». Укладка групы застаецца. Іх допісы таксама знікаюць з «Для вас».</string>
     <string name="home_filter_only_hint">Доўга націсніце на пункт, каб пакінуць уключаным толькі яго.</string>
     <string name="home_filter_only_hint_desktop">Націсніце на пункт правай кнопкай мышы, каб пакінуць уключаным толькі яго.</string>
@@ -63,8 +62,6 @@
     <string name="home_filter_apply">Ужыць</string>
 
     <string name="home_for_you_empty">Не атрымліваецца загрузіць допісы стужкі</string>
-    <string name="home_for_you_no_account">Каб загрузіць «Для вас», імпартуйце рэзервовую копію XTA з яе акаўнтамі.</string>
-    <string name="home_import">Імпартаваць рэзервовую копію XTA</string>
 
     <string name="home_home">Галоўная</string>
     <string name="home_networks">Сеткі</string>
@@ -73,8 +70,9 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Аб’яднаць сэрвісы мікраблогаў</string>
     <string name="home_alt_microblogging_group_detail">Паказваць Mastodon, Bluesky і Threads у адным раздзеле галоўнага экрана. Выключыце, каб паказваць іх асобна. Даныя і налады застануцца без змен.</string>
-    <string name="home_posts">Твіты</string>
+    <string name="home_posts">Допісы</string>
     <string name="home_media">Медыя</string>
+    <string name="home_wall_at_start">Адкрываць Медыя пры запуску XTA</string>
     <string name="home_missing_page">Старонка адсутнічае</string>
     <string name="home_two_pages_required">Патрабуецца не менш за дзве галоўных старонкі</string>
     <string name="home_choose_pages">Выберыце старонкі</string>
@@ -85,13 +83,16 @@
     <string name="home_switcher_recent">Нядаўнія</string>
     <string name="home_manage_plugins">Кіраваць плагінамі</string>
     <string name="home_xta_settings">Налады XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Сартаванне і фільтры</string>
     <string name="home_sort_filter_on">Сартаванне і фільтры, зменена</string>
     <string name="home_sort_reset">Скінуць</string>
-    <string name="home_plugin_settings">Налады %1$s</string>
     <string name="home_switch_account">Змяніць уліковы запіс</string>
-    <string name="home_unread_count">Непрачытаныя: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Непрачытаныя: %1$d</item>
+        <item quantity="few">Непрачытаныя: %1$d</item>
+        <item quantity="many">Непрачытаныя: %1$d</item>
+        <item quantity="other">Непрачытаныя: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Пазначыць усё як прачытанае</string>
     <string name="home_deck_width_same">Як у іншых калонак</string>
     <string name="home_deck_show_unread">Паказваць колькасць непрачытанага</string>
@@ -110,6 +111,11 @@
     <string name="home_deck_scroll_top_all">Пракруціць усе ўверх</string>
     <string name="home_deck_auto_refresh">Аўтаабнаўленне</string>
     <string name="home_deck_auto_refresh_off">Выкл.</string>
-    <string name="home_deck_auto_refresh_minutes">Кожныя %1$d хв</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Кожную %1$d хв</item>
+        <item quantity="few">Кожныя %1$d хв</item>
+        <item quantity="many">Кожныя %1$d хв</item>
+        <item quantity="other">Кожныя %1$d хв</item>
+    </plurals>
     <string name="home_deck_clear_all">Ачысціць усе слупкі</string>
 </resources>

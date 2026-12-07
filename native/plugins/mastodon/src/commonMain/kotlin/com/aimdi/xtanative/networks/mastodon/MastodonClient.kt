@@ -239,7 +239,7 @@ class MastodonClient(
                 "max_id" to maxId,
             ),
         )
-        return timeline(answer, MastodonParser.statuses(answer.json, homeDomain(instance)), limit, maxId)
+        return timeline(answer, MastodonParser.statuses(answer.list, homeDomain(instance)), limit, maxId)
     }
 
     /** A page of one of a profile's tabs: Posts leave replies out, Replies keep them, Media has only posts with media. */
@@ -292,7 +292,7 @@ class MastodonClient(
         val name = tag.replaceFirst(Regex("^#"), "").trim()
         if (name.isEmpty()) return Page(emptyList(), null)
         val answer = get(url(instance, "api/v1/timelines/tag/$name", "limit" to "$limit", "max_id" to maxId))
-        return timeline(answer, MastodonParser.statuses(answer.json, homeDomain(instance)), limit, maxId)
+        return timeline(answer, MastodonParser.statuses(answer.list, homeDomain(instance)), limit, maxId)
     }
 
     /**
@@ -304,14 +304,14 @@ class MastodonClient(
         val answer = whereMastodonApi {
             get(url(instance, "api/v1/timelines/public", "limit" to "$limit", "local" to "true".takeIf { local }, "max_id" to maxId))
         } ?: return misskeyPublic(instance, local, limit, maxId)
-        return timeline(answer, MastodonParser.statuses(answer.json, homeDomain(instance)), limit, maxId)
+        return timeline(answer, MastodonParser.statuses(answer.list, homeDomain(instance)), limit, maxId)
     }
 
     /** Trending statuses, or Misskey's featured notes where there is no Mastodon API. */
     suspend fun trendingStatuses(instance: String, limit: Int = 20): List<MastodonPost> {
         val answer = whereMastodonApi { get(url(instance, "api/v1/trends/statuses", "limit" to "$limit")) }
             ?: return misskeyPublic(instance, local = false, limit = limit, untilId = null).items
-        return MastodonParser.statuses(answer.json, homeDomain(instance))
+        return MastodonParser.statuses(answer.list, homeDomain(instance))
     }
 
     // ---- who boosted, who quoted ----
@@ -348,8 +348,7 @@ class MastodonClient(
     }
 
     private suspend fun readActivity(url: HttpUrl): ActivityPage {
-        val answer = get(url)
-        if (answer.json.raw !is JsonArray) throw NetworkRequestException(NETWORK, answer.code, "$url: no list")
+        val answer = get(url).also { it.list }
         return ActivityPage(answer, nextActivityPage(answer.header("link"), url))
     }
 
@@ -405,13 +404,20 @@ class MastodonClient(
             untilId?.let { put("untilId", it) }
         }
         val answer = post(url(instance, path), body.toString())
-        return timeline(answer, MastodonParser.misskeyNotes(answer.json, instance), limit, untilId)
+        return timeline(answer, MastodonParser.misskeyNotes(answer.list, instance), limit, untilId)
     }
 
     // ---- requests ----
 
     private class Answer(val url: HttpUrl, val json: J, private val response: XResponse) {
         val code: Int get() = response.code
+
+        /**
+         * The answer as the list a timeline or a list of people is; anything
+         * else (an `{"error": …}` a proxy or a closed instance sent with 200)
+         * is an answer that could not be used, not an empty page.
+         */
+        val list: J get() = json.takeIf { it.raw is JsonArray } ?: throw NetworkRequestException(NETWORK, code, "$url: no list")
 
         fun header(name: String): String? = response.header(name)
     }

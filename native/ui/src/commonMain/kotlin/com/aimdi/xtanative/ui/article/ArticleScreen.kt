@@ -1,22 +1,8 @@
 package com.aimdi.xtanative.ui.article
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.text.selection.SelectionContainer
-import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.rememberCoroutineScope
-import com.aimdi.xtanative.store.reading.ArticleReading
-import com.aimdi.xtanative.store.settings.PostsPrefs
-import com.aimdi.xtanative.ui.common.WithReadingColumn
-import com.aimdi.xtanative.ui.plugins.ArticleReaderControls
-import com.aimdi.xtanative.ui.plugins.KeepsReaderPlace
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.SupervisorJob
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -25,21 +11,28 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -53,20 +46,30 @@ import com.aimdi.xtanative.data.AppGraph
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.services.article.Article
+import com.aimdi.xtanative.store.reading.ArticleReading
+import com.aimdi.xtanative.store.settings.PostsPrefs
 import com.aimdi.xtanative.ui.common.Avatar
+import com.aimdi.xtanative.ui.common.CollapsingBar
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
-import com.aimdi.xtanative.ui.common.pointerOnlyFocus
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.ProblemView
 import com.aimdi.xtanative.ui.common.ReadingPage
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.fullTimeText
+import com.aimdi.xtanative.ui.common.pointerOnlyFocus
+import com.aimdi.xtanative.ui.common.rememberLiveEdges
+import com.aimdi.xtanative.ui.common.rememberReadingTopBar
+import com.aimdi.xtanative.ui.common.showsBarOnFocus
 import com.aimdi.xtanative.ui.generated.resources.Res
-import com.aimdi.xtanative.ui.home.FindInPage
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.posts_article_on_x
 import com.aimdi.xtanative.ui.generated.resources.posts_open_in_browser
+import com.aimdi.xtanative.ui.home.FindInPage
+import com.aimdi.xtanative.ui.plugins.ArticleReaderControls
+import com.aimdi.xtanative.ui.plugins.KeepsReaderPlace
 import com.aimdi.xtanative.ui.post.AuthorLine
 import com.aimdi.xtanative.ui.post.FooterCounts
 import com.aimdi.xtanative.ui.post.PostActions
@@ -77,6 +80,10 @@ import com.aimdi.xtanative.ui.post.rememberPostPrefs
 import com.aimdi.xtanative.ui.speech.ReadAloudButton
 import com.aimdi.xtanative.ui.speech.SpeechTexts
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -182,28 +189,38 @@ fun ArticleScreen(postId: String, actions: PostActions, onBack: () -> Unit) {
         reading?.setActive(true)
         onDispose { reading?.setActive(false) }
     }
+    // The bar and the readers' line under it leave together as the article is read down, and come back as it is scrolled up.
+    val bar = rememberReadingTopBar()
     FindInPage(findBlocks, list.takeIf { reading != null }) {
     Scaffold(
+        modifier = Modifier.nestedScroll(bar.nestedScrollConnection),
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
-            Column(Modifier.background(MaterialTheme.colorScheme.background)) {
-                ColumnTopAppBar(
-                    title = { TipText(article?.title ?: stringResource(Res.string.posts_article_on_x), maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                    navigationIcon = { IconTip(stringResource(Res.string.back)) { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } } },
-                    actions = { article?.let { ListenToArticle(it) } },
-                    colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
-                )
-                reading?.let { ArticleReaderControls(it, supportsAppearance = true, canComplete = true) { coroutines.launch { list.scrollToItem(0) } } }
+            Column(Modifier.showsBarOnFocus(bar).background(MaterialTheme.colorScheme.background).windowInsetsPadding(TopAppBarDefaults.windowInsets)) {
+                CollapsingBar(bar) {
+                    Column {
+                        ColumnTopAppBar(
+                            title = { TipText(article?.title ?: stringResource(Res.string.posts_article_on_x), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                            navigationIcon = { IconTip(stringResource(Res.string.back)) { IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back)) } } },
+                            actions = { article?.let { ListenToArticle(it) } },
+                            colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
+                        )
+                        reading?.let { ArticleReaderControls(it, supportsAppearance = true, canComplete = true) { coroutines.launch { list.scrollToItem(0) } } }
+                    }
+                }
             }
         },
     ) { padding ->
+        // The bar's height changes at every frame of its slide: the article is measured with it, not composed again.
+        val (top, bottom) = rememberLiveEdges(padding)
         PostScopeProvider(focalId = postId) {
             val problem = state.problem
+            Box(Modifier.fillMaxSize().padding(top)) {
             when {
-                article != null && reading != null -> ReaderArticle(article, reading, lead, list, padding, actions) { state.post?.let { ArticleByline(it, actions) } }
+                article != null && reading != null -> ReaderArticle(article, reading, lead, list, bottom, actions) { state.post?.let { ArticleByline(it, actions) } }
                 // The place is being opened: a moment, and the article comes where it was left.
                 article != null && !state.plain -> Unit
-                else -> ReadingPage(padding, PagePadding) {
+                else -> ReadingPage(bottom, PagePadding) {
                     when {
                         article != null -> ArticleBody(article, actions, header = { state.post?.let { ArticleByline(it, actions) } })
                         state.loading -> LoadingRow()
@@ -211,6 +228,7 @@ fun ArticleScreen(postId: String, actions: PostActions, onBack: () -> Unit) {
                         else -> NoArticle(state.post, actions)
                     }
                 }
+            }
             }
         }
     }

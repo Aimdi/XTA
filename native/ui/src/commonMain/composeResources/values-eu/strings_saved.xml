@@ -47,7 +47,7 @@
     <string name="saved_write_note">Idatzi ohar bat</string>
     <string name="saved_note_delete_confirm">Ohar hau ezabatu?</string>
     <string name="saved_likes_ungrouped">Talderik gabe</string>
-    <string name="saved_no_media">Ezin izan da azken 7 egunetako multimedia duen txiorik aurkitu!</string>
+    <string name="saved_no_media">Ezin izan da azken 7 egunetako multimedia duen argitalpenik aurkitu!</string>
     <string name="saved_empty_search">Ez dago zure bilaketarekin bat datorren argitalpenik</string>
     <string name="saved_empty_likes">Oraindik ez dago gogoko mezurik — bihotzak gailu honetan geratzen dira</string>
     <string name="saved_empty_saved">Oraindik ez dago gordetakorik — laster-markak gailu honetan geratzen dira</string>
@@ -57,7 +57,7 @@
     <string name="saved_add_note">Gehitu ohar bat argitalpen honi</string>
     <string name="saved_edit_note">Editatu oharra</string>
     <string name="saved_new_note">Ohar berria</string>
-    <string name="saved_too_large">Gordetako txioa handiegia da</string>
+    <string name="saved_too_large">Gordetako argitalpena handiegia da</string>
     <string name="saved_hide">Ezkutatu</string>
     <string name="saved_show">Erakutsi</string>
     <plurals name="saved_folder_count">
@@ -116,9 +116,6 @@
     <string name="saved_save_here">Gorde gailu honetan</string>
     <string name="saved_save_to_folder">Gorde karpeta batean…</string>
     <string name="saved_unsave">Kendu gailu honetatik</string>
-    <string name="saved_bookmarks">Laster-markak</string>
-    <string name="saved_sensitive_profile">Baliteke profil honek irudi, hizkuntz edo bestelako eduki sentikorrak izan ditzazkeela. Hala ere ikusi nahi al duzu?</string>
-    <string name="saved_download">Deskargatu</string>
     <string name="saved_no_media_file">Ezin da deskargatu. Baliteke multimedia hau korronte gisa soilik egotea, XTA-ek oraindik deskargatu ezin duena.</string>
     <string name="saved_open_in_browser">Ireki nabigatzailean</string>
     <string name="saved_ok">Ados</string>
@@ -167,7 +164,7 @@
     <string name="downloads_saving">Fitxategia gordetzen…</string>
     <string name="downloads_completed">Gordeta</string>
     <string name="downloads_failed">Deskargak huts egin du</string>
-    <string name="saved_media_status">Ezin da multimedia gorde. Twitter-ek %1$d egoerara itzuli du</string>
+    <string name="saved_media_status">Ezin da multimedia gorde. X-k %1$d egoera itzuli du</string>
     <string name="downloads_cancelled">Bertan behera utzita</string>
     <string name="downloads_interrupted">Etenda · Saiatu berriro jarraitzeko</string>
     <string name="downloads_interrupted_desktop">Etenda · Egin klik Saiatu berriro aukeran jarraitzeko</string>

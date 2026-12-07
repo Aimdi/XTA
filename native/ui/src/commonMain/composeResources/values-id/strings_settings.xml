@@ -5,7 +5,7 @@
     <string name="settings_search">Cari pengaturan</string>
     <string name="settings_general">Umum</string>
     <string name="settings_general_hint">Bahasa, pembaruan, dan berbagi</string>
-    <string name="settings_posts">Cuitan</string>
+    <string name="settings_posts">Postingan</string>
     <string name="settings_posts_hint">Stempel waktu, postingan sensitif, dan fokus</string>
     <string name="settings_media">Media</string>
     <string name="settings_media_hint">Kualitas gambar dan video</string>
@@ -19,8 +19,8 @@
     <string name="settings_speech_description">Suara, mesin, dan kecepatan untuk mendengar artikel, termasuk Sherpa TTS di perangkat</string>
     <string name="settings_account">Akun</string>
     <string name="settings_account_hint">Akun X di perangkat ini</string>
-    <string name="settings_plugin_store">Plugin store</string>
-    <string name="settings_plugin_store_description">Browse and manage optional plugins</string>
+    <string name="settings_plugin_store">Toko plugin</string>
+    <string name="settings_plugin_store_description">Jelajahi dan kelola plugin opsional</string>
     <string name="settings_data">Data</string>
     <string name="settings_data_hint">Impor, ekspor, dan sinkronisasi</string>
     <string name="settings_ai">Penyedia AI</string>
@@ -65,19 +65,19 @@
     <string name="settings_profile_replies">Balasan</string>
     <string name="settings_absolute_timestamp">Stempel waktu absolut</string>
     <string name="settings_absolute_timestamp_description">Tampilkan stempel waktu absolut pada postingan</string>
-    <string name="settings_hide_sensitive">Sembunyikan cuitan sensitif</string>
-    <string name="settings_hide_sensitive_description">Untuk menyembunyikan cuitan yang ditandai sebagai sensitif</string>
-    <string name="settings_always_show_sensitive">Always show sensitive media</string>
+    <string name="settings_hide_sensitive">Sembunyikan postingan sensitif</string>
+    <string name="settings_hide_sensitive_description">Untuk menyembunyikan postingan yang ditandai sebagai sensitif</string>
+    <string name="settings_always_show_sensitive">Selalu tampilkan media sensitif</string>
     <string name="settings_full_contents">Selalu tampilkan konten postingan lengkap</string>
     <string name="settings_full_contents_description">Selalu tampilkan konten lengkap postingan tanpa pemotongan</string>
     <string name="settings_non_confirmation">Aktifkan mode bias non-konfirmasi</string>
-    <string name="settings_non_confirmation_description">Sembunyikan pembuat cuitan. Hindari bias konfirmasi berdasarkan argumen otoritatif.</string>
+    <string name="settings_non_confirmation_description">Sembunyikan pembuat postingan. Hindari bias konfirmasi berdasarkan argumen otoritatif.</string>
     <string name="settings_unrelated_warnings">Nonaktifkan peringatan untuk postingan tidak terkait di feed</string>
     <string name="settings_unrelated_warnings_description">Menonaktifkan popup peringatan XTA saat postingan tidak terkait muncul di feed</string>
     <string name="settings_subscribe_badge">Tampilkan tombol langganan di foto profil</string>
     <string name="settings_subscribe_badge_description">Menampilkan tombol + di foto profil penulis yang tidak Anda ikuti</string>
     <string name="settings_include_replies">Sertakan balasan</string>
-    <string name="settings_include_reposts">Sertakan cuit ulang</string>
+    <string name="settings_include_reposts">Sertakan posting ulang</string>
     <string name="settings_feed_default_description">Berlaku untuk semua feed. Mengubahnya mengatur ulang pilihan masing-masing feed.</string>
     <string name="settings_apply_all">Terapkan bawaan ke semua feed</string>
     <string name="settings_apply_all_description">Membuang pengaturan balasan dan repost milik setiap feed agar bawaan di atas berlaku di semuanya.</string>
@@ -92,20 +92,20 @@
     <string name="settings_threaded_replies_description">Tampilkan balasan di bawah postingan yang dibuka sebagai pohon berindentasi, tiap balasan bersarang di bawah yang dijawabnya.</string>
     <string name="settings_collapse_boosts">Kelompokkan rentetan repost</string>
     <string name="settings_collapse_boosts_description">Deretan repost berurutan menjadi satu baris yang bisa kamu bentangkan, alih-alih memenuhi lini masa.</string>
-    <string name="settings_calm_mode">Calm mode</string>
-    <string name="settings_calm_mode_description">Hide likes, reposts, views, and reply counts. Text and media stay.</string>
+    <string name="settings_calm_mode">Mode tenang</string>
+    <string name="settings_calm_mode_description">Sembunyikan jumlah suka, posting ulang, tayangan, dan balasan. Teks dan media tetap ada.</string>
     <string name="settings_zen_page_cap">Panjang beranda di mode zen</string>
     <string name="settings_zen_page_cap_description">Berapa banyak halaman yang dimuat beranda di mode zen sebelum berhenti sejenak.</string>
     <string name="settings_reading_position">Ingat posisi membaca</string>
     <string name="settings_reading_position_description">Membuka kembali setiap beranda di tempat Anda berhenti, dengan pembatas "Anda sudah update" antara postingan baru dan yang sudah dilihat. Hanya untuk beranda kronologis.</string>
-    <string name="settings_language_filter">Language filter</string>
-    <string name="settings_language_filter_description">Only keep posts in languages you choose. Unknown languages stay visible.</string>
+    <string name="settings_language_filter">Filter bahasa</string>
+    <string name="settings_language_filter_description">Hanya simpan postingan dalam bahasa yang Anda pilih. Bahasa yang tidak dikenal tetap terlihat.</string>
     <string name="settings_language_filter_languages">Bahasa</string>
     <string name="settings_language_filter_none">Tidak ada</string>
-    <string name="settings_language_filter_off">Show all</string>
-    <string name="settings_language_filter_hide">Hide</string>
-    <string name="settings_language_filter_fold">Fold</string>
-    <string name="settings_language_filter_action">Posts in other languages</string>
+    <string name="settings_language_filter_off">Tampilkan semua</string>
+    <string name="settings_language_filter_hide">Sembunyikan</string>
+    <string name="settings_language_filter_fold">Lipat</string>
+    <string name="settings_language_filter_action">Postingan dalam bahasa lain</string>
     <string name="settings_image_quality">Kualitas gambar</string>
     <string name="settings_load_manually">Muat media secara manual</string>
     <string name="settings_load_manually_description">Gambar dan video tidak akan dimuat sampai Anda mengetuknya, untuk menghemat data seluler.</string>
@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Pos yang Anda seret kembali berputar di sekitar jari Anda dan berayun sesuai kecepatan Anda.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Pos yang Anda seret kembali berputar di sekitar penunjuk dan berayun sesuai kecepatan Anda.</string>
     <string name="settings_accounts_empty">Tambahkan akun untuk memuat Untuk Anda.</string>
-    <string name="settings_accounts_description">Matikan akun cadangan yang hanya Anda simpan untuk batas laju. Untuk Anda menggabungkan linimasa beranda dari akun yang tetap aktif; Mengikuti tetap memakai langganan lokal tetapi melewati akun yang dimatikan saat mengambil. Komentar dan profil masih bisa memakai akun mana pun jika perlu.</string>
+    <string name="settings_accounts_description">Matikan akun yang tidak ingin Anda lihat di Untuk Anda atau Mengikuti. Akun yang dimatikan tetap tersembunyi dari umpan Anda, tetapi masih menyumbang semua permintaan dan seluruh kuota batas lajunya.</string>
     <string name="settings_account_delete_confirm">Keluar dari @%1$s? XTA akan melupakan sesinya di perangkat ini, dan tindakan ini tidak dapat dibatalkan.</string>
     <string name="settings_delete">Hapus</string>
     <string name="settings_unknown_username">Nama pengguna tidak dikenal</string>
@@ -224,7 +224,7 @@
     <string name="settings_export_subscriptions">Ekspor langganan?</string>
     <string name="settings_export_groups">Ekspor grup langganan?</string>
     <string name="settings_export_group_members">Ekspor anggota grup langganan?</string>
-    <string name="settings_export_posts">Ekspor cuitan?</string>
+    <string name="settings_export_posts">Ekspor postingan?</string>
     <string name="settings_export_annotations">Sorotan, tag, dan catatan artikel</string>
     <string name="settings_export_folders">Ekspor folder tersimpan?</string>
     <string name="settings_export_likes">Ekspor postingan yang disukai?</string>
@@ -236,8 +236,8 @@
     <string name="settings_import_read_positions">Pulihkan posisi membaca</string>
     <string name="settings_import_read_positions_description">Mati secara bawaan: posisi dari perangkat lain menandai postingan yang belum Anda baca sebagai sudah dilihat.</string>
     <string name="settings_cat_subreddits">Subreddit</string>
-    <string name="settings_cat_booru_tags">Booru tags</string>
-    <string name="settings_cat_eh_favorites">Favorites</string>
+    <string name="settings_cat_booru_tags">Tag Booru</string>
+    <string name="settings_cat_eh_favorites">Favorit</string>
     <string name="settings_cat_eh_history">Riwayat</string>
     <string name="settings_cat_tiktok_accounts">Akun</string>
     <string name="settings_cat_instagram_accounts">Akun</string>
@@ -250,8 +250,8 @@
     <string name="settings_cat_upvotes">Vote positif</string>
     <string name="settings_cat_threads_likes">Disukai</string>
     <string name="settings_cat_bluesky_likes">Disukai</string>
-    <string name="settings_cat_profile_notes">Private note</string>
-    <string name="settings_cat_antennas">Antennas</string>
+    <string name="settings_cat_profile_notes">Catatan pribadi</string>
+    <string name="settings_cat_antennas">Antena</string>
     <string name="settings_cat_local_notes">Catatan</string>
     <string name="settings_cat_plugins">Plugin</string>
     <string name="settings_net_threads">Threads</string>
@@ -280,7 +280,7 @@
     <string name="settings_bluesky_instance_hint">Contoh https://public.api.bsky.app</string>
     <string name="settings_mastodon_instance">Instance utama</string>
     <string name="settings_mastodon_instance_hint">Misalnya https://mastodon.social</string>
-    <string name="settings_booru_host">Host URL</string>
+    <string name="settings_booru_host">URL host</string>
     <string name="settings_booru_host_hint">https://rule34.xxx</string>
     <string name="settings_karakeep_server">Alamat server</string>
     <string name="settings_karakeep_server_hint">Misalnya karakeep.example.com</string>
@@ -368,12 +368,12 @@
     <string name="intro_looks">Pilihan tema dan warna aksen</string>
     <string name="intro_sources_label">Pilih linimasa untuk Beranda</string>
     <string name="settings_crash_title">Laporan galat</string>
-    <string name="settings_crash_keep">Simpan laporan galat di perangkat ini</string>
-    <string name="settings_crash_keep_description">Saat XTA Native berhenti karena galat, laporannya ditulis di perangkat ini dan tidak dikirim ke mana pun. Nonaktif secara bawaan.</string>
     <string name="settings_crash_none">Tidak ada laporan galat yang disimpan</string>
-    <string name="settings_image_cache_size">%1$s di perangkat ini. Gambar yang lebih lama dari %2$d hari dihapus otomatis.</string>
-    <string name="settings_move_up">Pindah ke atas</string>
-    <string name="settings_move_down">Pindah ke bawah</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="other">%1$s di perangkat ini. Gambar yang lebih lama dari %2$d hari dihapus otomatis.</item>
+    </plurals>
+    <string name="settings_move_up">Pindahkan ke atas</string>
+    <string name="settings_move_down">Pindahkan ke bawah</string>
     <string name="intro_device_footnote">Laporan galat tetap nonaktif sampai Anda menambahkan token GitHub Anda sendiri di Pengaturan.</string>
     <string name="intro_account_body">XTA masuk hanya untuk membaca. Akun mana pun yang dipakai tidak mengubah apa yang Anda lihat — dan Anda bisa mulai tanpa akun.</string>
     <plurals name="settings_diagnostics_rate_limited">
@@ -448,7 +448,15 @@
     <string name="settings_sync_conflict_merge">Gabung &amp; sinkronkan</string>
     <string name="settings_sync_conflict_overwrite">Timpa server</string>
     <string name="settings_sync_activity">Aktivitas sinkronisasi terbaru</string>
-    <string name="settings_sync_summary_counts">%1$d diikuti · %2$d grup · %3$d tersimpan · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="other">%1$d diikuti</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="other">%1$d grup</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="other">%1$d tersimpan</item>
+    </plurals>
     <string name="settings_sync_failed_short">Sinkronisasi gagal: %1$s</string>
     <string name="settings_sync_auto_on">Sinkronisasi otomatis aktif</string>
     <string name="settings_design_preview_author">Desain XTA</string>

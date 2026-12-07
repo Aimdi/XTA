@@ -20,6 +20,7 @@
     <string name="cancel">Batal</string>
     <string name="clear">Hapus pencarian</string>
     <string name="delete">Hapus</string>
+    <string name="delete_search">Hapus %1$s</string>
     <string name="direct_bearer">Token Bearer (opsional)</string>
     <string name="direct_bearer_hint">IGT:2:… dari sesi aplikasi Instagram/Threads</string>
     <string name="direct_clear">Hapus sesi</string>
@@ -44,6 +45,7 @@
     <string name="follow">Ikuti</string>
     <string name="followers">Pengikut</string>
     <string name="following">Mengikuti</string>
+    <string name="following_count">Mengikuti (%1$d)</string>
     <string name="from_feed">Orang di umpan ini</string>
     <string name="guest_card">Bacaan publik — tanpa masuk</string>
     <string name="guest_card_body">Ikuti @handle untuk membaca pos publik mereka. Meta tidak melihat akun Anda.</string>
@@ -60,7 +62,6 @@
     <string name="link_copied">Tautan disalin</string>
     <string name="links">Tautan</string>
     <string name="media">Media</string>
-    <string name="more_info">Informasi lebih lanjut</string>
     <string name="more_options">Opsi lainnya</string>
     <plurals name="more_replies">
         <item quantity="other">Tampilkan %1$d balasan lagi</item>
@@ -78,12 +79,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Postingan</string>
     <string name="profile_private">Profil ini privat; yang publik hanya apa yang dikatakannya tentang dirinya.</string>
+    <string name="verified_account">Akun terverifikasi</string>
+    <string name="private_profile">Profil privat</string>
     <string name="profile_replies">Balasan</string>
     <string name="recent">Terbaru</string>
     <string name="recent_searches">Pencarian terbaru</string>
     <string name="replies">Balasan</string>
     <string name="replies_empty">Tidak ada balasan di halaman publik</string>
-    <string name="replying_to">Membalas ke</string>
     <string name="reposted">%1$s memposting ulang</string>
     <string name="reset_filters">Atur ulang filter</string>
     <string name="saved">Disimpan</string>
@@ -131,11 +133,13 @@
     <string name="author">Penulis</string>
     <string name="search_people">Orang</string>
     <string name="search_topics">Topik</string>
+    <string name="search_topics_count">Topik (%1$d)</string>
     <string name="people_in_results">Orang di hasil ini</string>
     <string name="topics_in_results">Topik di hasil ini</string>
     <string name="topic_posts">Postingan dalam topik ini</string>
     <string name="profile_note_add">Tambah catatan pribadi</string>
     <string name="profile_note_title">Catatan pribadi</string>
+    <string name="profile_note_value">Catatan pribadi: %1$s</string>
     <string name="profile_note_hint">Hanya di perangkat ini — tidak pernah disinkronkan</string>
     <string name="profile_note_save">Simpan catatan</string>
     <string name="profile_guest_end">Threads hanya menampilkan postingan terbaru sebuah akun kepada tamu</string>
@@ -215,6 +219,7 @@
     <string name="edited">Diedit</string>
     <string name="continue_thread">Lanjutkan utas ini</string>
     <string name="music">Musik</string>
+    <string name="music_value">Musik: %1$s</string>
     <string name="replies_limited_followed">Hanya akun yang diikuti penulis yang dapat membalas</string>
     <string name="replies_limited_followers">Hanya pengikut penulis yang dapat membalas</string>
     <string name="replies_limited_mentioned">Hanya akun yang disebut dalam postingan yang dapat membalas</string>
@@ -228,6 +233,7 @@
     <string name="translating">Menerjemahkan…</string>
     <string name="translation_failed">Threads tidak dapat menerjemahkan postingan ini</string>
     <string name="attached_text">Teks terlampir</string>
+    <string name="attached_text_value">Teks terlampir: %1$s</string>
     <string name="views">Tayangan</string>
     <string name="ghost_post">Postingan hantu</string>
     <plurals name="ghost_post_hours">
@@ -295,7 +301,9 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Lagu ini tidak dapat diputar sekarang</string>
     <string name="import_follows">Impor daftar mengikuti dari Threads</string>
-    <string name="imported_follows">%1$d akun diimpor</string>
+    <plurals name="imported_follows">
+        <item quantity="other">%1$d akun diimpor</item>
+    </plurals>
     <string name="imported_follows_none">Tidak ada akun baru untuk diimpor</string>
     <string name="max_posts_per_account">Maks. postingan per akun</string>
     <string name="max_posts_per_account_description">Cegah satu akun membanjiri linimasa Beranda.</string>
@@ -314,7 +322,6 @@
     <string name="markdown_copied">Markdown disalin</string>
     <string name="article_read_time">%1$d mnt baca</string>
     <plurals name="article_posts">
-        <item quantity="one">%1$d postingan</item>
         <item quantity="other">%1$d postingan</item>
     </plurals>
     <string name="clear_all">Hapus semua</string>
@@ -323,9 +330,12 @@
     <string name="retry_all">Coba lagi semua</string>
     <string name="search_replies_hint">Cari balasan</string>
     <string name="copy_handles">Salin nama pengguna</string>
-    <string name="handles_copied">%1$d nama pengguna disalin</string>
+    <plurals name="handles_copied">
+        <item quantity="other">%1$d nama pengguna disalin</item>
+    </plurals>
     <string name="clear_cache">Hapus cache</string>
     <string name="clear_cache_description">Menghapus cache feed Threads agar pembaruan berikutnya memuat postingan baru. Daftar mengikuti, suka, topik, catatan, dan sesi Anda tetap aman.</string>
     <string name="cache_cleared">Cache Threads dibersihkan</string>
     <string name="not_followed_only">Belum diikuti</string>
+    <string name="replying_to_handle">Membalas %1$s</string>
 </resources>

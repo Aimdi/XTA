@@ -51,7 +51,7 @@
     <string name="saved_write_note">Написать заметку</string>
     <string name="saved_note_delete_confirm">Удалить эту заметку?</string>
     <string name="saved_likes_ungrouped">Без группы</string>
-    <string name="saved_no_media">Не удаётся найти какие-либо твиты с медиа за последние 7 дней!</string>
+    <string name="saved_no_media">Не удаётся найти какие-либо посты с медиа за последние 7 дней!</string>
     <string name="saved_empty_search">Нет постов, соответствующих вашему запросу</string>
     <string name="saved_empty_likes">Понравившихся постов пока нет — сердечки остаются на этом устройстве</string>
     <string name="saved_empty_saved">Пока нет сохранённых — закладки остаются на этом устройстве</string>
@@ -61,7 +61,7 @@
     <string name="saved_add_note">Добавить заметку к этому посту</string>
     <string name="saved_edit_note">Изменить заметку</string>
     <string name="saved_new_note">Новая заметка</string>
-    <string name="saved_too_large">Сохранённый твит слишком большой</string>
+    <string name="saved_too_large">Сохранённый пост слишком большой</string>
     <string name="saved_hide">Скрыть</string>
     <string name="saved_show">Показать</string>
     <plurals name="saved_folder_count">
@@ -122,9 +122,6 @@
     <string name="saved_save_here">Сохранить на этом устройстве</string>
     <string name="saved_save_to_folder">Сохранить в папку…</string>
     <string name="saved_unsave">Удалить с этого устройства</string>
-    <string name="saved_bookmarks">Закладки</string>
-    <string name="saved_sensitive_profile">Этот профиль может содержать потенциально чувствительные изображения, высказывания или другое содержимое. Вы все еще хотите просмотреть его?</string>
-    <string name="saved_download">Скачать</string>
     <string name="saved_no_media_file">Невозможно загрузить. Это медиа может быть доступно только в виде потока, который XTA пока не может загрузить.</string>
     <string name="saved_open_in_browser">Открыть в браузере</string>
     <string name="saved_ok">Ок</string>
@@ -173,7 +170,7 @@
     <string name="downloads_saving">Сохранение файла…</string>
     <string name="downloads_completed">Сохранено</string>
     <string name="downloads_failed">Не удалось скачать</string>
-    <string name="saved_media_status">Невозможно сохранить медиафайл. Twitter вернул статус %1$d</string>
+    <string name="saved_media_status">Невозможно сохранить медиафайл. X вернул статус %1$d</string>
     <string name="downloads_cancelled">Отменено</string>
     <string name="downloads_interrupted">Прервано · Повторите попытку, чтобы продолжить</string>
     <string name="downloads_interrupted_desktop">Прервано · Щёлкните «Повторить», чтобы продолжить</string>

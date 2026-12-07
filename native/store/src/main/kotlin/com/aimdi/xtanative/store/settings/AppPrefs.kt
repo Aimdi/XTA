@@ -273,6 +273,9 @@ object DeckPrefs : PrefSection() {
 object WallPrefs : PrefSection() {
     /** The source the wall last showed, by its column id; empty before one is chosen. */
     val source = text("home.wall_source", "", seeded = false)
+
+    /** The wall opens over Home as the app starts, as Folo opens on its views. */
+    val atStart = flag("home.wall_at_start", false, seeded = false)
 }
 
 /**

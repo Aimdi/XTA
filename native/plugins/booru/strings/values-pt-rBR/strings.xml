@@ -49,7 +49,7 @@
     <string name="error_forbidden">O site recusou o acesso — pode ser preciso fazer login ou uma verificação no navegador</string>
     <string name="error_needs_key">Este site precisa de login e chave de API — adicione-os nas configurações</string>
     <string name="error_network">Não foi possível acessar o site booru</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Escolha primeiro um servidor Booru nas configurações</string>
     <string name="error_not_found">Essa página não foi encontrada no site</string>
     <string name="error_rate_limited">O site está limitando as solicitações — tente mais tarde</string>
     <string name="error_response">O site retornou algo inesperado</string>
@@ -167,6 +167,7 @@
         <item quantity="many">%1$d de publicações</item>
         <item quantity="other">%1$d publicações</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">mostrar ações da tag</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Ordenar tags</string>
@@ -178,7 +179,11 @@
     <string name="tags">Tags</string>
     <string name="test_connection">Testar conexão</string>
     <string name="test_failed">O teste do booru falhou: %1$s</string>
-    <string name="test_ok">O site respondeu (amostra de %1$d)</string>
+    <plurals name="test_ok">
+        <item quantity="one">O site respondeu (amostra de %1$d)</item>
+        <item quantity="many">O site respondeu (amostra de %1$d)</item>
+        <item quantity="other">O site respondeu (amostra de %1$d)</item>
+    </plurals>
     <string name="tile_details">Detalhes abaixo das miniaturas</string>
     <string name="tile_details_description">Host, primeiras tags e pontuação abaixo de cada postagem na grade</string>
     <string name="tile_label">Postagem: %1$s</string>
@@ -191,7 +196,16 @@
     <string name="updated_on">Atualizado em %1$s</string>
     <string name="uploaded_by">Enviado por %1$s</string>
     <string name="video">Vídeo</string>
-    <string name="votes">%1$d positivos, %2$d negativos</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d positivo, %2$s</item>
+        <item quantity="many">%1$d positivos, %2$s</item>
+        <item quantity="other">%1$d positivos, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d negativo</item>
+        <item quantity="many">%1$d negativos</item>
+        <item quantity="other">%1$d negativos</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Esta tag não tem página na wiki</string>
     <string name="settings_title">Configurações do Booru</string>
@@ -200,4 +214,6 @@
     <string name="in_home_feed">Mostrar na linha do tempo principal</string>
     <string name="in_home_feed_description">Mistura as publicações das tags que você segue em «Seguindo» e «Para você»</string>
     <string name="save_to_folder">Salvar em uma pasta…</string>
+    <string name="move_up">Mover para cima</string>
+    <string name="move_down">Mover para baixo</string>
 </resources>

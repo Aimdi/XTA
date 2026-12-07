@@ -49,7 +49,7 @@
     <string name="error_forbidden">Сайт отказал в доступе — возможно, нужен вход или проверка в браузере</string>
     <string name="error_needs_key">Этому сайту нужны логин и ключ API — добавьте их в настройках</string>
     <string name="error_network">Не удалось связаться с сайтом буру</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Сначала выберите сайт Booru в настройках</string>
     <string name="error_not_found">Эта страница не найдена на сайте</string>
     <string name="error_rate_limited">Сайт ограничивает число запросов — попробуйте позже</string>
     <string name="error_response">Сайт вернул неожиданный ответ</string>
@@ -169,6 +169,7 @@
         <item quantity="many">%1$d публикаций</item>
         <item quantity="other">%1$d публикации</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">показать действия с тегом</string>
     <string name="tag_meta">Мета</string>
     <string name="tag_sort">Сортировать теги</string>
@@ -180,7 +181,12 @@
     <string name="tags">Теги</string>
     <string name="test_connection">Проверить соединение</string>
     <string name="test_failed">Проверка буру не удалась: %1$s</string>
-    <string name="test_ok">Сайт ответил (образец: %1$d)</string>
+    <plurals name="test_ok">
+        <item quantity="one">Сайт ответил (образец: %1$d)</item>
+        <item quantity="few">Сайт ответил (образец: %1$d)</item>
+        <item quantity="many">Сайт ответил (образец: %1$d)</item>
+        <item quantity="other">Сайт ответил (образец: %1$d)</item>
+    </plurals>
     <string name="tile_details">Сведения под миниатюрами</string>
     <string name="tile_details_description">Сайт, первые теги и оценка под каждым постом в сетке</string>
     <string name="tile_label">Пост: %1$s</string>
@@ -193,7 +199,18 @@
     <string name="updated_on">Обновлено %1$s</string>
     <string name="uploaded_by">Загружено пользователем %1$s</string>
     <string name="video">Видео</string>
-    <string name="votes">За: %1$d, против: %2$d</string>
+    <plurals name="votes">
+        <item quantity="one">За: %1$d, %2$s</item>
+        <item quantity="few">За: %1$d, %2$s</item>
+        <item quantity="many">За: %1$d, %2$s</item>
+        <item quantity="other">За: %1$d, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">против: %1$d</item>
+        <item quantity="few">против: %1$d</item>
+        <item quantity="many">против: %1$d</item>
+        <item quantity="other">против: %1$d</item>
+    </plurals>
     <string name="wiki">Вики</string>
     <string name="wiki_empty">У этого тега нет вики-страницы</string>
     <string name="settings_title">Настройки Booru</string>
@@ -202,4 +219,6 @@
     <string name="in_home_feed">Показывать в главной ленте</string>
     <string name="in_home_feed_description">Добавляет записи из тегов, на которые вы подписаны, в «Подписки» и «Для вас»</string>
     <string name="save_to_folder">Сохранить в папку…</string>
+    <string name="move_up">Переместить вверх</string>
+    <string name="move_down">Переместить вниз</string>
 </resources>

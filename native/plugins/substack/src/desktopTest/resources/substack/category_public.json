@@ -1,0 +1,41 @@
+{
+  "publications": [
+    {
+      "id": 1084089,
+      "name": "Astral Codex Ten",
+      "subdomain": "astralcodexten",
+      "custom_domain": "www.astralcodexten.com",
+      "custom_domain_optional": false,
+      "hero_text": "P(A|B) = [P(A)*P(B|A)]/P(B), all the rest is commentary.",
+      "logo_url": "https://substackcdn.com/image/fetch/f_auto/acx.png",
+      "author_id": 12345,
+      "theme_var_background_pop": "#FF6719",
+      "created_at": "2021-01-19T22:09:20.389Z",
+      "language": "en",
+      "type": "newsletter",
+      "rankingDetail": "Tens of thousands of paid subscribers",
+      "rankingDetailFreeIncluded": "Hundreds of thousands of subscribers"
+    },
+    {
+      "id": 2201,
+      "name": "  ",
+      "subdomain": "physicsfm",
+      "custom_domain": null,
+      "hero_text": null,
+      "logo_url": null
+    },
+    {
+      "id": 2202,
+      "name": "Lab Notes",
+      "subdomain": "labnotes",
+      "base_url": "https://labnotes.substack.com/"
+    },
+    {
+      "id": 2203,
+      "name": "No address at all",
+      "subdomain": null
+    },
+    "not a publication"
+  ],
+  "more": false
+}

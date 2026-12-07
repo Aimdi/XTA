@@ -17,7 +17,7 @@
     <string name="data_unavailable">Nie ŭdałosia zahruzić rynkavyja danyja</string>
     <string name="day_high">Maks. dnia</string>
     <string name="day_low">Min. dnia</string>
-    <string name="empty">Dadajcie tyker, kab pačać stužku votčlista</string>
+    <string name="empty">Dadajcie tyker, kab pačać stužku spisu nazirańnia</string>
     <string name="error">Heta nie biržavy tyker</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Pasty pra vašy tykery zjaŭlajucca nižej. Nacisnicie simval dla filtra; doŭhaje naciskannie adkryvaje staronku.</string>
@@ -40,9 +40,9 @@
     <string name="no_results">Niama vyniku</string>
     <string name="open">Adkryccio</string>
     <string name="open_in_browser">Adčynić u braŭzery</string>
-    <string name="plugin_description">Votčlist, rynki i pasty z keštehami — biez akaŭnta</string>
+    <string name="plugin_description">Spis nazirańnia, rynki i pasty z keštehami — biez akaŭnta</string>
     <string name="plugin_name">Akcyi</string>
-    <string name="posts">Tvity</string>
+    <string name="posts">Dopisy</string>
     <string name="posts_empty">Niama pastoŭ, jakija adpaviadajuć vašamu zapytu</string>
     <string name="posts_followed">Akaŭnty, na jakija vy padpisany</string>
     <string name="posts_others">Usie astatnija</string>
@@ -59,7 +59,6 @@
     <string name="retry">Paŭtaryć</string>
     <string name="search">Šukać tyker abo kampaniju</string>
     <string name="section_indices">Indeksy</string>
-    <string name="settings_title">Nalady akcyj</string>
     <plurals name="signal_group">
         <item quantity="one">Mahčymaja sihnalnaja hrupa: zaprašeńnie ŭ Telegram i %1$d kešteh</item>
         <item quantity="few">Mahčymaja sihnalnaja hrupa: zaprašeńnie ŭ Telegram i %1$d keštehi</item>
@@ -87,10 +86,10 @@
     <string name="type_index">Indeks</string>
     <string name="type_stock">Akcyja</string>
     <string name="unsubscribe">Adpisacca</string>
-    <string name="unwatch">Prybrać z votčlista</string>
+    <string name="unwatch">Prybrać sa spisu nazirańnia</string>
     <string name="volume">Abjom</string>
     <string name="volume_24h">Abjom za 24 h</string>
-    <string name="watch">Dadać u votčlist</string>
+    <string name="watch">Dadać u spis nazirańnia</string>
     <string name="watchlist">Spis nazirańnia</string>
     <string name="window_24h">24 h</string>
     <string name="year_high">Maks. 52 tyd.</string>
@@ -98,4 +97,8 @@
     <string name="all_tickers">Usio</string>
     <string name="live_tickers">Naŭprost · tykery: %1$d</string>
     <string name="prices_under_posts">Pakazvać ceny pad dopisami</string>
+    <string name="removed_from_watchlist">Prybrana sa spisu nazirańnia</string>
+    <string name="undo">Admianić</string>
+    <string name="move_up">Pieramiascić vyšej</string>
+    <string name="move_down">Pieramiascić nižej</string>
 </resources>

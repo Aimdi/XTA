@@ -61,6 +61,17 @@ class JTest {
     }
 
     @Test
+    fun aNumberPastIntIsNoIntRatherThanOneWrappedRound() {
+        assertNull(J.parse("""{"v": 4294967298}""")["v"].int, "2^32 + 2 is not 2")
+        assertNull(J.parse("""{"v": "4294967298"}""")["v"].int)
+        assertNull(J.parse("""{"v": 2147483648}""")["v"].int, "Int.MAX_VALUE + 1 is not Int.MIN_VALUE")
+        assertNull(J.parse("""{"v": -2147483649}""")["v"].int)
+        assertEquals(4294967298L, J.parse("""{"v": 4294967298}""")["v"].long, "it is still a Long")
+        assertEquals(Int.MAX_VALUE, J.parse("""{"v": 2147483647}""")["v"].int)
+        assertEquals(Int.MIN_VALUE, J.parse("""{"v": -2147483648}""")["v"].int)
+    }
+
+    @Test
     fun wordsAreNotNumbers() {
         assertNull(J(JsonPrimitive("threeish")).double)
         assertNull(J(JsonPrimitive("threeish")).long)

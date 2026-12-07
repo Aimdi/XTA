@@ -10,7 +10,6 @@
     <string name="discover_settings">Ezarpenak</string>
     <string name="discover_no_results">Ez dago emaitzarik</string>
     <string name="discover_go_to">Ireki @%1$s</string>
-    <string name="discover_filter_value">%1$s: %2$s</string>
     <string name="discover_popular">Ezagunak</string>
     <string name="discover_recent">Azkenak</string>
     <string name="discover_media">Multimedia</string>
@@ -39,19 +38,19 @@
     <string name="discover_all">Dena</string>
     <string name="discover_photos">Argazkiak</string>
     <string name="discover_videos">Bideoak</string>
-    <string name="discover_only_media">Erakutsi multimedia duten txioak soilik</string>
+    <string name="discover_only_media">Erakutsi multimedia duten argitalpenak soilik</string>
     <string name="discover_include_replies">Erantzunak sartu</string>
     <string name="discover_only_replies">Erantzunak soilik</string>
     <string name="discover_hide_replies">Ezkutatu erantzunak</string>
     <string name="discover_include_links">Estekak sartu</string>
     <string name="discover_only_links">Estekadunak soilik</string>
     <string name="discover_hide_links">Ezkutatu estekak</string>
-    <string name="discover_include_reposts">Birtxioak sartu</string>
-    <string name="discover_hide_retweets">Ezkutatu bertxioak</string>
+    <string name="discover_include_reposts">Birbidalketak sartu</string>
+    <string name="discover_hide_retweets">Ezkutatu birbidalketak</string>
     <string name="discover_filters">Filtroak</string>
     <string name="discover_minimum_replies">Gutxieneko erantzunak</string>
     <string name="discover_minimum_likes">Gutxieneko atsegiteak</string>
-    <string name="discover_minimum_reposts">Gutxieneko bertxioak</string>
+    <string name="discover_minimum_reposts">Gutxieneko birbidalketak</string>
     <string name="discover_since">Noiztik</string>
     <string name="discover_until">Noiz arte</string>
     <string name="discover_not_set">Ez da ezarri</string>
@@ -63,8 +62,8 @@
     <string name="discover_trends_empty">Oraindik ez dago joerarik leku honetan. Bilatu goian, edo gehitu beste kokaleku bat.</string>
     <string name="discover_plugin_empty">Bilatu %1$s(e)n argitalpenak, jendea eta komunitateak.</string>
     <plurals name="discover_trend_posts">
-        <item quantity="one">%1$s txio</item>
-        <item quantity="other">%1$s txio</item>
+        <item quantity="one">%1$s argitalpen</item>
+        <item quantity="other">%1$s argitalpen</item>
     </plurals>
     <string name="discover_community_about">Honi buruz</string>
     <string name="discover_community_rules">Arauak</string>
@@ -74,20 +73,10 @@
         <item quantity="one">Kide %1$s</item>
         <item quantity="other">%1$s kide</item>
     </plurals>
-    <string name="discover_list_import_title">Inportatu X zerrenda bat talde gisa</string>
-    <string name="discover_list_import_intro">X zerrenda bat harpidetza talde gisa inportatzeko, sartu behean zerrendaren esteka edo IDa</string>
-    <string name="discover_list_import_rate_limited">Kontuan izan zerrendako kideak inportatzeko metodoa Twitterrek asko mugatzen duela; beraz, huts egin dezake zerrendak kide asko baditu</string>
-    <string name="discover_list_label">Zerrendaren esteka edo IDa</string>
-    <string name="discover_list_hint">x.com/i/lists/…</string>
-    <string name="discover_list_invalid">Honek ez du zerrenda esteka edo ID baten itxurarik</string>
-    <string name="discover_list_not_found">Ez da zerrenda aurkitu. Baliteke ezabatuta egotea edo pribatua izatea.</string>
-    <string name="discover_list_unable">Ezin da inportatu</string>
-    <string name="discover_list_progress">Orain arte inportatutako %1$s erabiltzaileak</string>
-    <string name="discover_list_finished">%1$s erabiltzaileekin amaitu da</string>
-    <string name="discover_import">Inportatu</string>
     <string name="discover_antennas">Antenak</string>
     <string name="discover_antenna_new">Antena berria</string>
     <string name="discover_antenna_empty">Oraindik ez dago antenarik</string>
+    <string name="discover_antenna_save_failed">Ezin izan da antena gorde. Egiaztatu gailuak leku librea duela eta saiatu berriro.</string>
     <string name="discover_antenna_name">Izena</string>
     <string name="discover_antenna_include">Sartu beharreko hitzak</string>
     <string name="discover_antenna_exclude">Baztertu beharreko hitzak</string>
@@ -100,5 +89,4 @@
     <string name="discover_no_posts_match">Ez dago zure bilaketarekin bat datorren argitalpenik</string>
     <string name="discover_trends_unable">Ezin dira joerak kargatu %1$s</string>
     <string name="discover_trends_worldwide">Mundu osoa</string>
-    <string name="discover_trends_none">Ez da joerarik itzuli. Hau ezustekoa! Mesedez, jakinarazi akats gisa, ahal baduzu.</string>
 </resources>

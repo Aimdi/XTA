@@ -127,6 +127,7 @@
     <string name="search_partial">일부 발행물에서 검색하지 못했습니다. 포함하려면 다시 시도하세요.</string>
     <string name="search_publication">이 발행물에서 검색</string>
     <string name="search_publications">발행물</string>
+    <string name="settings">설정</string>
     <string name="share_link">링크 공유</string>
     <string name="show">표시</string>
     <string name="show_less">접기</string>
@@ -145,6 +146,7 @@
     <string name="unknown">알 수 없음</string>
     <string name="unlike">좋아요 취소</string>
     <string name="favorites">좋아요</string>
+    <string name="favorites_count">좋아요: %1$d</string>
     <string name="unpin">고정 해제</string>
     <string name="unsave">저장 해제</string>
     <string name="videos">동영상</string>
@@ -152,9 +154,11 @@
     <string name="search_posts_hint">팔로우하는 발행물에서 글 검색</string>
     <string name="native_reader">기본 리더(미리 보기)</string>
     <string name="native_reader_description">웹 보기 없이 글을 표시합니다. 텍스트를 선택하고 복사할 수 있으며, 삽입된 플레이어는 브라우저에서 열립니다. 일부 레이아웃은 다르게 보일 수 있습니다.</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">여기서부터 읽어 주기</string>
     <string name="turned_away">Substack의 봇 확인이 이 연결을 거부했습니다. 브라우저에서 열거나 나중에 다시 시도하세요.</string>
     <string name="image_view">전체 화면으로 보기</string>
     <string name="feed_subscriptions">구독</string>
-    <string name="unread_count">읽지 않음 %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="other">읽지 않음 %1$d</item>
+    </plurals>
 </resources>

@@ -12,6 +12,7 @@ import com.aimdi.xtanative.ui.plugins.MediaItem
 import com.aimdi.xtanative.ui.plugins.NetworkPost
 import com.aimdi.xtanative.ui.plugins.PluginText
 import com.aimdi.xtanative.ui.plugins.TextRun
+import kotlinx.coroutines.CancellationException
 
 /**
  * A Mastodon post as the shared row draws it, as XTA's Ink card lays it out:
@@ -109,8 +110,11 @@ internal fun problemText(error: Throwable): PluginText = when (MastodonFailure.o
  * What went wrong with a page of a list, from what the shared paged list
  * keeps of it; who boosted or quoted a post is a list some servers keep to
  * signed-in readers ([activity]), which is said so, as XTA says it.
+ * [Problem.Other] stands for a 200 that is no JSON as much as for a missing
+ * instance or a bug, so it is said as the screen says the read's failure
+ * ([cause], kept by [LastFailure]); without one, as a failure with no kind.
  */
-internal fun problemText(problem: Problem, activity: Boolean = false): PluginText = when (problem) {
+internal fun problemText(problem: Problem, activity: Boolean = false, cause: Throwable? = null): PluginText = when (problem) {
     is Problem.Refused -> when (problem.code) {
         401, 403, 422 -> if (activity) Strings.activity_unavailable else Strings.error_unauthorized
         404 -> if (activity) Strings.activity_unavailable else Strings.error_not_found
@@ -118,5 +122,27 @@ internal fun problemText(problem: Problem, activity: Boolean = false): PluginTex
         else -> Strings.error_response
     }
     Problem.RateLimited -> Strings.error_rate_limited
+    Problem.Other -> cause?.let(::problemText) ?: Strings.error_network
     else -> Strings.error_network
+}
+
+/**
+ * The last failure of a list's reads. The shared paged list keeps only a
+ * failure's [Problem], whose [Problem.Other] cannot tell a 200 that is no
+ * JSON from a missing instance; kept here, a list's row says the failure as
+ * the screen does ([problemText]).
+ */
+internal class LastFailure {
+    @Volatile var error: Throwable? = null
+        private set
+
+    /** What [read] answers; a failure of it, a cancellation apart, is kept and thrown on. */
+    suspend fun <T> of(read: suspend () -> T): T = try {
+        read()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        error = e
+        throw e
+    }
 }

@@ -40,6 +40,7 @@ import com.aimdi.xtanative.networks.bluesky.BlueskyUrls
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.PluginText
 import com.aimdi.xtanative.ui.plugins.currentLanguage
+import com.aimdi.xtanative.ui.plugins.pluginPlural
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberKept
 import com.aimdi.xtanative.ui.search.DiscoverIcons
@@ -118,14 +119,14 @@ private fun Progress(state: ImportRun.State) {
             ImportRun.State.Idle -> Unit
             is ImportRun.State.Running -> {
                 CircularProgressIndicator()
-                Text(pluginString(Strings.imported_so_far, state.count.toString()), modifier = Modifier.padding(top = 12.dp))
+                Text(pluginPlural(Strings.imported_so_far, state.count, state.count), modifier = Modifier.padding(top = 12.dp))
             }
             is ImportRun.State.Done -> {
                 Icon(Icons.Filled.CheckCircle, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(36.dp))
-                Text(pluginString(Strings.import_finished, state.count.toString()), modifier = Modifier.padding(top = 12.dp))
+                Text(pluginPlural(Strings.import_finished, state.count, state.count), modifier = Modifier.padding(top = 12.dp))
             }
             is ImportRun.State.Failed -> Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(pluginString(Strings.unable_to_import) + ": " + state.reason, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+                Text(pluginString(Strings.unable_to_import_reason, state.reason), color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
             }
         }
     }

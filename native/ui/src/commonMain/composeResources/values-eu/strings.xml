@@ -14,7 +14,6 @@
 
     <string name="pinned">Ainguratua</string>
     <string name="reposted_by">%1$s erabiltzaileak birbidali du</string>
-    <string name="replying_to">Honi erantzuten:</string>
     <string name="stat_reposts">Birbidalketak</string>
     <string name="stat_quotes">Aipamenak</string>
     <string name="stat_likes">Atsegiteak</string>
@@ -52,9 +51,15 @@
         <item quantity="other">%1$d argitalpen berri</item>
     </plurals>
     <string name="problem_x_private">Profil pribatua</string>
-    <string name="problem_x_missing">Twitterrek dio orria ez dela existitzen, baina baliteke hori egia ez izatea</string>
+    <string name="problem_x_missing">X-k dio orria ez dela existitzen, baina baliteke hori egia ez izatea</string>
     <string name="problem_x_user_missing">Ez da erabiltzailea aurkitu</string>
     <string name="problem_x_suspended">Etendako kontua</string>
-    <string name="problem_x_forbidden">Twitterrek dio horretarako sarbidea debekatuta dagoela</string>
-    <string name="problem_x_guest">Twitterrek sarbide-tokena baliogabetu du. Mesedez, saiatu XTA berriro irekitzen!</string>
+    <string name="problem_x_forbidden">X-k dio horretarako sarbidea debekatuta dagoela</string>
+    <string name="problem_x_guest">X-k sarbide-tokena baliogabetu du. Mesedez, saiatu XTA berriro irekitzen!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
+    <string name="pattern_sentences">%1$s %2$s</string>
 </resources>

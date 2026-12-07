@@ -36,6 +36,8 @@
     <string name="plugin_description">Parcourez les profils Instagram publics en privé — les abonnements restent sur cet appareil</string>
     <string name="plugin_name">Instagram</string>
     <string name="profile_private">Les publications publiques de ce compte ne sont pas disponibles sans connexion Instagram.</string>
+    <string name="verified_account">Compte vérifié</string>
+    <string name="private_profile">Profil privé</string>
     <string name="recent_searches">Recherches récentes</string>
     <string name="retry">Réessayer</string>
     <string name="search">Rechercher</string>
@@ -45,7 +47,7 @@
     <string name="section_session">Session</string>
     <string name="session_cleared">Cookies Instagram effacés</string>
     <string name="settings">Paramètres</string>
-    <string name="share_link">Partager le lien du tweet</string>
+    <string name="share_link">Partager le lien de la publication</string>
     <string name="show">Afficher</string>
     <string name="stat_followers">Abonnés</string>
     <string name="stat_following">Abonnements</string>
@@ -66,8 +68,9 @@
     <string name="show_tab_description">Ajoute Instagram à la navigation inférieure lorsque le greffon est activé</string>
     <string name="error_hidden">Instagram n\'a pas voulu montrer ce profil à un invité depuis votre réseau. Collez des cookies ou copiez-les depuis Threads, ou réessayez plus tard.</string>
     <plurals name="accounts_failed">
-        <item quantity="one">1 compte n’a pas pu être lu</item>
+        <item quantity="one">%1$d compte n’a pas pu être lu</item>
         <item quantity="many">%1$d comptes n’ont pas pu être lus</item>
         <item quantity="other">%1$d comptes n’ont pas pu être lus</item>
     </plurals>
+    <string name="image_view">Afficher en plein écran</string>
 </resources>

@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.store.backup
 
+import com.aimdi.xtanative.store.settings.strictJson
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -214,6 +215,15 @@ class BackupDocumentTest {
     }
 
     @Test
+    fun aGalleryRatingThatIsNoNumberIsLeftOutSoTheExportStaysJson() {
+        val rows = """{"gid": 1, "token": "t", "title": "T", "rating": "NaN"}, {"gid": 2, "token": "t", "title": "T", "rating": "1e999"}"""
+        val backup = BackupDocument.parse("""{"ehFavorites": [$rows], "ehHistory": [{"gid": 3, "token": "t", "title": "T", "rating": "4.5"}]}""")!!
+        assertEquals(listOf(null, null), backup.ehFavorites!!.map { it.gallery.rating })
+        assertEquals(4.5, backup.ehHistory!!.single().gallery.rating, "a number sent as text still reads")
+        assertNotNull(strictJson(backup.encode()), "XTA reads the export: JSON has no NaN nor Infinity")
+    }
+
+    @Test
     fun anExportCarriesWhatTheReaderChose() {
         val everything = BackupDocument.parse(full)!!
         val subscriptions = everything.chosen(ExportChoice(subscriptions = true, groupMembers = true))
@@ -289,6 +299,58 @@ class BackupDocumentTest {
         assertNull(kept.withoutNetworks(setOf(BackupKeys.REDDIT_SUBSCRIPTIONS)).redditSubscriptions)
         assertEquals(kept.redditSubscriptions, kept.withEveryNetwork().redditSubscriptions)
         assertEquals(emptyList(), kept.withEveryNetwork().ehHistory, "XTA writes every table")
+    }
+
+    @Test
+    fun aBackupCutShortAnywhereNeverFailsToBeRead() {
+        listOf(full, resource("/backup/xta_network_groups.json").trim()).forEach { whole ->
+            (0 until whole.length).forEach { end ->
+                val read = runCatching { BackupDocument.parse(whole.take(end))?.encode() }
+                assertTrue(read.isSuccess, "cut at $end: ${read.exceptionOrNull()}")
+            }
+        }
+    }
+
+    @Test
+    fun aSectionOfTheWrongKindCarriesNothingAndTheRestRead() {
+        val root = kotlinx.serialization.json.Json.parseToJsonElement(full) as kotlinx.serialization.json.JsonObject
+        val odd = listOf("7", "\"text\"", "true", "null", "{}", "[7,\"x\",null,[]]", "[{\"id\":5,\"name\":[1]}]")
+        root.keys.forEach { key ->
+            odd.forEach { value ->
+                val changed = kotlinx.serialization.json.JsonObject(root + (key to kotlinx.serialization.json.Json.parseToJsonElement(value))).toString()
+                val read = runCatching { BackupDocument.parse(changed) }
+                assertTrue(read.isSuccess, "$key as $value: ${read.exceptionOrNull()}")
+                assertNotNull(read.getOrNull()?.encode())
+            }
+        }
+        val damaged = BackupDocument.parse(full.replace("\"subscriptions\":[", "\"subscriptions\":[7,\"x\","))!!
+        assertEquals(BackupDocument.parse(full)!!.subscriptions, damaged.subscriptions, "a row of the wrong kind is skipped, the others read")
+    }
+
+    @Test
+    fun aNewerBuildsExtraKeysAndFieldsLeaveTheRestAsItWas() {
+        val newer = full.replaceFirst("{", """{"aSectionFromLater":[{"x":1}],""").replace("\"screen_name\":", "\"addedLater\":{\"a\":[1]},\"screen_name\":")
+        val read = BackupDocument.parse(newer)!!
+        assertEquals(BackupDocument.parse(full)!!.subscriptions, read.subscriptions)
+        assertEquals(BackupDocument.parse(full)!!.savedPosts, read.savedPosts)
+    }
+
+    @Test
+    fun aGroupsPlaceIsReadFromItsRowAndWrittenOnlyWhereItHasOne() {
+        val row = GroupRow("g", "G", createdAt = "2026-01-01T00:00:00.000Z", position = 3)
+        assertEquals(row, GroupRow.from(com.aimdi.xtanative.core.json.J(row.toJson())))
+        assertEquals("position", row.toJson().keys.last())
+        assertFalse("position" in row.copy(position = null).toJson(), "a row without one is XTA's, byte for byte")
+        val placed = full.replace("\"parent_id\":\"g0\"}", "\"parent_id\":\"g0\",\"position\":2}")
+        assertEquals(listOf(2), BackupDocument.parse(placed)!!.groups!!.map { it.position })
+        assertEquals(placed, BackupDocument.parse(placed)!!.encode())
+    }
+
+    @Test
+    fun anEmptyOrGarbageFileIsNoBackup() {
+        assertNull(BackupDocument.parse(""))
+        assertNull(BackupDocument.parse(String(ByteArray(512) { (it * 59).toByte() }, Charsets.ISO_8859_1)))
+        assertNull(BackupDocument.parse("[]"))
     }
 
     private fun resource(path: String): String = checkNotNull(javaClass.getResource(path)) { path }.readText()

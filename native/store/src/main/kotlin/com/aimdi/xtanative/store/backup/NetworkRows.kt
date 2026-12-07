@@ -213,6 +213,7 @@ data class EhGalleryRow(
     val thumbUrl: String? = null,
     val uploader: String? = null,
     val pageCount: Int? = null,
+    /** A number, never NaN nor an infinity: JSON has neither, and an export carrying one is a file XTA cannot read. */
     val rating: Double? = null,
     val postedAt: String? = null,
 ) {
@@ -240,7 +241,7 @@ data class EhGalleryRow(
                 thumbUrl = row["thumb_url"].string,
                 uploader = row["uploader"].string,
                 pageCount = row["page_count"].int,
-                rating = row["rating"].double,
+                rating = row["rating"].double?.takeIf { it.isFinite() },
                 postedAt = row["posted_at"].string,
             )
         }

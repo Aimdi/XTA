@@ -45,7 +45,7 @@
     <string name="settings_clean_links">Tracking aus Links entfernen</string>
     <string name="settings_clean_links_description">Entfernt Tracker und überflüssige Parameter, bevor ein Link geöffnet oder geteilt wird</string>
     <string name="settings_disable_screenshots">Screenshots deaktivieren</string>
-    <string name="settings_disable_screenshots_hint">Versucht zu verhindern, dass Screenshots von Fritter gemacht werden können. Dies ist keine Garantie und funktioniert möglicherweise nicht auf allen Geräten.</string>
+    <string name="settings_disable_screenshots_hint">Versucht zu verhindern, dass Screenshots von XTA gemacht werden können. Dies ist keine Garantie und funktioniert möglicherweise nicht auf allen Geräten.</string>
     <string name="settings_app_lock">App sperren</string>
     <string name="settings_app_lock_hint">Beim Öffnen von XTA Fingerabdruck, Gesicht oder Displaysperre verlangen. Auf diesem Gerät muss eine Displaysperre eingerichtet sein.</string>
     <string name="settings_default_tab">Standard-Tab</string>
@@ -237,7 +237,7 @@
     <string name="settings_import_read_positions_description">Standardmäßig aus: eine Position von einem anderen Gerät markiert Beiträge als gesehen, die du nie gelesen hast.</string>
     <string name="settings_cat_subreddits">Subreddits</string>
     <string name="settings_cat_booru_tags">Booru-Tags</string>
-    <string name="settings_cat_eh_favorites">Favorites</string>
+    <string name="settings_cat_eh_favorites">Favoriten</string>
     <string name="settings_cat_eh_history">Verlauf</string>
     <string name="settings_cat_tiktok_accounts">Konten</string>
     <string name="settings_cat_instagram_accounts">Konten</string>
@@ -368,10 +368,11 @@
     <string name="intro_looks">Design- und Akzentfarben-Auswahl</string>
     <string name="intro_sources_label">Timelines für Start auswählen</string>
     <string name="settings_crash_title">Absturzberichte</string>
-    <string name="settings_crash_keep">Absturzberichte auf diesem Gerät behalten</string>
-    <string name="settings_crash_keep_description">Wenn XTA Native wegen eines Fehlers stoppt, wird ein Bericht darüber auf diesem Gerät festgehalten und nirgendwohin gesendet. Standardmäßig aus.</string>
     <string name="settings_crash_none">Kein Absturzbericht gespeichert</string>
-    <string name="settings_image_cache_size">%1$s auf diesem Gerät. Bilder, die älter als %2$d Tage sind, werden automatisch entfernt.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s auf diesem Gerät. Bilder, die älter als %2$d Tag sind, werden automatisch entfernt.</item>
+        <item quantity="other">%1$s auf diesem Gerät. Bilder, die älter als %2$d Tage sind, werden automatisch entfernt.</item>
+    </plurals>
     <string name="settings_move_up">Nach oben</string>
     <string name="settings_move_down">Nach unten</string>
     <string name="intro_device_footnote">Absturzberichte bleiben aus, bis du in den Einstellungen dein eigenes GitHub-Token einträgst.</string>
@@ -450,7 +451,18 @@
     <string name="settings_sync_conflict_merge">Zusammenführen &amp; sync</string>
     <string name="settings_sync_conflict_overwrite">Server überschreiben</string>
     <string name="settings_sync_activity">Letzte Sync-Aktivität</string>
-    <string name="settings_sync_summary_counts">%1$d Abos · %2$d Gruppen · %3$d gespeichert · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d Abo</item>
+        <item quantity="other">%1$d Abos</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d Gruppe</item>
+        <item quantity="other">%1$d Gruppen</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d gespeichert</item>
+        <item quantity="other">%1$d gespeichert</item>
+    </plurals>
     <string name="settings_sync_failed_short">Sync fehlgeschlagen: %1$s</string>
     <string name="settings_sync_auto_on">Auto-Sync an</string>
     <string name="settings_design_preview_author">XTA-Design</string>

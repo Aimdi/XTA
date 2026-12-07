@@ -11,7 +11,7 @@
     <string name="settings_media_hint">Chất lượng ảnh và video</string>
     <string name="settings_home">Trang chủ</string>
     <string name="settings_home_hint">Tab nào hiện trên Trang chủ</string>
-    <string name="settings_theme">Theme</string>
+    <string name="settings_theme">Giao diện</string>
     <string name="settings_theme_hint">Màu sắc, chế độ tối và điều hướng</string>
     <string name="settings_accessibility">Trợ năng</string>
     <string name="settings_accessibility_hint">Cỡ chữ và chuyển động</string>
@@ -67,7 +67,7 @@
     <string name="settings_absolute_timestamp_description">Hiện thị đầy đủ thời gian chi tiết trong bài viết</string>
     <string name="settings_hide_sensitive">Ẩn bài viết nhạy cảm</string>
     <string name="settings_hide_sensitive_description">Ẩn những bài viết gắn mác nhạy cảm</string>
-    <string name="settings_always_show_sensitive">Always show sensitive media</string>
+    <string name="settings_always_show_sensitive">Luôn hiện nội dung nhạy cảm</string>
     <string name="settings_full_contents">Luôn hiện thị toàn bộ nội dung bài đăng</string>
     <string name="settings_full_contents_description">Luôn hiện thị toàn bộ nội dung bài đăng kể cả nó dài đến đầu (không còn nút xem thêm nữa)</string>
     <string name="settings_non_confirmation">Kích hoạt chế độ không thiên vị</string>
@@ -92,20 +92,20 @@
     <string name="settings_threaded_replies_description">Hiển thị các trả lời dưới bài đăng đang mở dưới dạng cây thụt lề, mỗi trả lời lồng dưới bài mà nó trả lời.</string>
     <string name="settings_collapse_boosts">Gộp các chuỗi đăng lại</string>
     <string name="settings_collapse_boosts_description">Một loạt bài đăng lại liên tiếp gộp thành một hàng bạn có thể mở rộng, thay vì lấp kín dòng thời gian.</string>
-    <string name="settings_calm_mode">Calm mode</string>
-    <string name="settings_calm_mode_description">Hide likes, reposts, views, and reply counts. Text and media stay.</string>
+    <string name="settings_calm_mode">Chế độ yên tĩnh</string>
+    <string name="settings_calm_mode_description">Ẩn số lượt thích, đăng lại, lượt xem và trả lời. Văn bản và nội dung đa phương tiện vẫn giữ nguyên.</string>
     <string name="settings_zen_page_cap">Độ dài bảng tin ở chế độ zen</string>
     <string name="settings_zen_page_cap_description">Số trang bảng tin tải ở chế độ zen trước khi tạm dừng.</string>
     <string name="settings_reading_position">Ghi nhớ vị trí đọc</string>
     <string name="settings_reading_position_description">Mở lại mỗi bảng tin tại nơi bạn dừng, với vạch phân cách "Bạn đã xem hết" giữa bài mới và bài đã xem. Chỉ áp dụng cho bảng tin theo thứ tự thời gian.</string>
-    <string name="settings_language_filter">Language filter</string>
-    <string name="settings_language_filter_description">Only keep posts in languages you choose. Unknown languages stay visible.</string>
+    <string name="settings_language_filter">Lọc ngôn ngữ</string>
+    <string name="settings_language_filter_description">Chỉ giữ bài đăng bằng các ngôn ngữ bạn chọn. Ngôn ngữ không xác định vẫn hiển thị.</string>
     <string name="settings_language_filter_languages">Ngôn ngữ</string>
     <string name="settings_language_filter_none">Không có</string>
-    <string name="settings_language_filter_off">Show all</string>
-    <string name="settings_language_filter_hide">Hide</string>
-    <string name="settings_language_filter_fold">Fold</string>
-    <string name="settings_language_filter_action">Posts in other languages</string>
+    <string name="settings_language_filter_off">Hiện tất cả</string>
+    <string name="settings_language_filter_hide">Ẩn</string>
+    <string name="settings_language_filter_fold">Thu gọn</string>
+    <string name="settings_language_filter_action">Bài đăng bằng ngôn ngữ khác</string>
     <string name="settings_image_quality">Chất lượng hình ảnh</string>
     <string name="settings_load_manually">Tải phương tiện thủ công</string>
     <string name="settings_load_manually_description">Hình ảnh và video sẽ không tải cho đến khi bạn chạm vào, để tiết kiệm dữ liệu di động.</string>
@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Bài viết bạn kéo lại sẽ xoay quanh ngón tay và đung đưa theo tốc độ của bạn.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Bài viết bạn kéo lại sẽ xoay quanh con trỏ và đung đưa theo tốc độ của bạn.</string>
     <string name="settings_accounts_empty">Thêm tài khoản để tải Dành cho bạn.</string>
-    <string name="settings_accounts_description">Tắt các tài khoản dự phòng bạn chỉ giữ vì giới hạn tốc độ. Dành cho bạn gộp dòng thời gian trang chủ từ các tài khoản còn bật; Đang theo dõi vẫn dùng đăng ký cục bộ nhưng bỏ qua tài khoản đã tắt khi tải. Bình luận và hồ sơ vẫn có thể dùng bất kỳ tài khoản nào nếu cần.</string>
+    <string name="settings_accounts_description">Tắt các tài khoản bạn không muốn thấy trong Dành cho bạn hoặc Đang theo dõi. Tài khoản đã tắt sẽ bị ẩn khỏi bảng tin của bạn, nhưng vẫn đóng góp đầy đủ mọi yêu cầu và hạn mức giới hạn tốc độ của chúng.</string>
     <string name="settings_account_delete_confirm">Đăng xuất @%1$s? XTA sẽ quên phiên đăng nhập trên thiết bị này và bạn không thể hoàn tác.</string>
     <string name="settings_delete">Xóa</string>
     <string name="settings_unknown_username">Tên người dùng không xác định</string>
@@ -236,8 +236,8 @@
     <string name="settings_import_read_positions">Khôi phục vị trí đọc</string>
     <string name="settings_import_read_positions_description">Mặc định tắt: vị trí từ thiết bị khác sẽ đánh dấu là đã xem cả những bài bạn chưa đọc.</string>
     <string name="settings_cat_subreddits">Subreddit</string>
-    <string name="settings_cat_booru_tags">Booru tags</string>
-    <string name="settings_cat_eh_favorites">Favorites</string>
+    <string name="settings_cat_booru_tags">Thẻ Booru</string>
+    <string name="settings_cat_eh_favorites">Yêu thích</string>
     <string name="settings_cat_eh_history">Lịch sử</string>
     <string name="settings_cat_tiktok_accounts">Tài khoản</string>
     <string name="settings_cat_instagram_accounts">Tài khoản</string>
@@ -250,8 +250,8 @@
     <string name="settings_cat_upvotes">Lượt ủng hộ</string>
     <string name="settings_cat_threads_likes">Đã thích</string>
     <string name="settings_cat_bluesky_likes">Đã thích</string>
-    <string name="settings_cat_profile_notes">Private note</string>
-    <string name="settings_cat_antennas">Antennas</string>
+    <string name="settings_cat_profile_notes">Ghi chú riêng tư</string>
+    <string name="settings_cat_antennas">Ăng-ten</string>
     <string name="settings_cat_local_notes">Ghi chú</string>
     <string name="settings_cat_plugins">Plugin</string>
     <string name="settings_net_threads">Threads</string>
@@ -280,7 +280,7 @@
     <string name="settings_bluesky_instance_hint">Ví dụ https://public.api.bsky.app</string>
     <string name="settings_mastodon_instance">Máy chủ gốc</string>
     <string name="settings_mastodon_instance_hint">Ví dụ https://mastodon.social</string>
-    <string name="settings_booru_host">Host URL</string>
+    <string name="settings_booru_host">URL máy chủ</string>
     <string name="settings_booru_host_hint">https://rule34.xxx</string>
     <string name="settings_karakeep_server">Địa chỉ máy chủ</string>
     <string name="settings_karakeep_server_hint">Ví dụ karakeep.example.com</string>
@@ -330,7 +330,7 @@
     <string name="settings_contribute_description">Giúp đỡ để XTA trở nên tốt hơn</string>
     <string name="settings_report_bug">Báo cáo lỗi</string>
     <string name="settings_report_bug_description">Cho nhà phát triển biết khi cái gì đó không hoạt động</string>
-    <string name="settings_licenses">Licenses</string>
+    <string name="settings_licenses">Giấy phép</string>
     <string name="settings_licenses_description">Tất cả phần mềm tuyệt vời được XTA sử dụng</string>
     <string name="settings_intro_again">Hiện lại phần giới thiệu</string>
     <string name="settings_intro_again_description">Xem lại các thẻ khi mở lần đầu.</string>
@@ -368,10 +368,10 @@
     <string name="intro_looks">Lựa chọn chủ đề và màu nhấn</string>
     <string name="intro_sources_label">Chọn dòng thời gian cho Trang chủ</string>
     <string name="settings_crash_title">Báo cáo sự cố</string>
-    <string name="settings_crash_keep">Giữ báo cáo sự cố trên thiết bị này</string>
-    <string name="settings_crash_keep_description">Khi XTA Native dừng vì lỗi, một báo cáo về lỗi đó được ghi trên thiết bị này và không được gửi đi đâu cả. Tắt theo mặc định.</string>
     <string name="settings_crash_none">Không có báo cáo sự cố nào được lưu</string>
-    <string name="settings_image_cache_size">%1$s trên thiết bị này. Hình ảnh cũ hơn %2$d ngày sẽ tự động bị xóa.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="other">%1$s trên thiết bị này. Hình ảnh cũ hơn %2$d ngày sẽ tự động bị xóa.</item>
+    </plurals>
     <string name="settings_move_up">Di chuyển lên</string>
     <string name="settings_move_down">Di chuyển xuống</string>
     <string name="intro_device_footnote">Báo cáo sự cố vẫn tắt cho đến khi bạn thêm mã thông báo GitHub của riêng mình trong Cài đặt.</string>
@@ -448,7 +448,15 @@
     <string name="settings_sync_conflict_merge">Hợp nhất &amp; đồng bộ</string>
     <string name="settings_sync_conflict_overwrite">Ghi đè máy chủ</string>
     <string name="settings_sync_activity">Hoạt động đồng bộ gần đây</string>
-    <string name="settings_sync_summary_counts">%1$d theo dõi · %2$d nhóm · %3$d đã lưu · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="other">%1$d theo dõi</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="other">%1$d nhóm</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="other">%1$d đã lưu</item>
+    </plurals>
     <string name="settings_sync_failed_short">Đồng bộ thất bại: %1$s</string>
     <string name="settings_sync_auto_on">Tự động đồng bộ đang bật</string>
     <string name="settings_design_preview_author">Thiết kế XTA</string>

@@ -51,10 +51,10 @@ unregister_scheme() {
 
 install_entry() {
   # The menu entry runs the app from here, so a path the desktop entry format
-  # would have to escape is refused rather than written wrongly.
+  # would have to escape is refused rather than written wrongly (a % would read as a field code, as %U).
   case "$here" in
-    *[\"\`\$\\]*)
-      echo "Move XTA Native to a folder whose path has no quotes, backslashes or \$ signs, then run this again." >&2
+    *[\"\`\$\\%]*)
+      echo "Move XTA Native to a folder whose path has no quotes, backslashes, \$ or % signs, then run this again." >&2
       exit 1
       ;;
   esac

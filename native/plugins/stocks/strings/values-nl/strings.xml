@@ -17,7 +17,7 @@
     <string name="data_unavailable">Marktgegevens konden niet worden geladen</string>
     <string name="day_high">Daghoogte</string>
     <string name="day_low">Daglaagte</string>
-    <string name="empty">Voeg een ticker toe om je watchlistfeed te starten</string>
+    <string name="empty">Voeg een ticker toe om je volglijstfeed te starten</string>
     <string name="error">Dat is geen tickersymbool</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Berichten over je tickers verschijnen hieronder. Tik om te filteren; lang indrukken opent de pagina.</string>
@@ -40,7 +40,7 @@
     <string name="no_results">Geen resultaten</string>
     <string name="open">Opening</string>
     <string name="open_in_browser">Openen in browser</string>
-    <string name="plugin_description">Watchlist, live markten en cashtag-berichten — zonder account</string>
+    <string name="plugin_description">Volglijst, live markten en cashtag-berichten — zonder account</string>
     <string name="plugin_name">Aandelen</string>
     <string name="posts">Berichten</string>
     <string name="posts_empty">Geen berichten komen overeen met je zoekopdracht</string>
@@ -59,7 +59,6 @@
     <string name="retry">Opnieuw</string>
     <string name="search">Zoek ticker of bedrijf</string>
     <string name="section_indices">Indices</string>
-    <string name="settings_title">Aandeleninstellingen</string>
     <plurals name="signal_group">
         <item quantity="one">Mogelijke signaalgroep: Telegram-uitnodiging en %1$d cashtag</item>
         <item quantity="other">Mogelijke signaalgroep: Telegram-uitnodiging en %1$d cashtags</item>
@@ -83,10 +82,10 @@
     <string name="type_index">Index</string>
     <string name="type_stock">Aandeel</string>
     <string name="unsubscribe">Abonnement stoppen</string>
-    <string name="unwatch">Verwijderen van watchlist</string>
+    <string name="unwatch">Verwijderen van volglijst</string>
     <string name="volume">Volume</string>
     <string name="volume_24h">Volume 24 u</string>
-    <string name="watch">Toevoegen aan watchlist</string>
+    <string name="watch">Toevoegen aan volglijst</string>
     <string name="watchlist">Volglijst</string>
     <string name="window_24h">24 u</string>
     <string name="year_high">52w hoog</string>
@@ -94,4 +93,8 @@
     <string name="all_tickers">Alle</string>
     <string name="live_tickers">Live · tickers: %1$d</string>
     <string name="prices_under_posts">Koersen onder berichten tonen</string>
+    <string name="removed_from_watchlist">Verwijderd van volglijst</string>
+    <string name="undo">Ongedaan maken</string>
+    <string name="move_up">Omhoog</string>
+    <string name="move_down">Omlaag</string>
 </resources>

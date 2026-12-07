@@ -116,7 +116,7 @@ internal fun SongCard(music: ThreadsMusic, state: SongCardState, focal: Boolean,
     val unavailable = pluginString(Strings.song_unavailable)
     val pageLabel = pluginString(if (music.pageUrl != null) Strings.song_open_page else Strings.song_search)
     val said = listOfNotNull(
-        pluginString(Strings.music) + ": " + music.line,
+        pluginString(Strings.music_value, music.line),
         pluginString(Strings.song_explicit).takeIf { music.explicit },
         unavailable.takeIf { state.failed },
     ).joinToString(", ")

@@ -59,7 +59,6 @@
     <string name="retry">Erneut versuchen</string>
     <string name="search">Ticker oder Unternehmen suchen</string>
     <string name="section_indices">Indizes</string>
-    <string name="settings_title">Aktien-Einstellungen</string>
     <plurals name="signal_group">
         <item quantity="one">Mögliche Signal-Gruppe: Telegram-Einladung und %1$d Cashtag</item>
         <item quantity="other">Mögliche Signal-Gruppe: Telegram-Einladung und %1$d Cashtags</item>
@@ -94,4 +93,8 @@
     <string name="all_tickers">Alle</string>
     <string name="live_tickers">Live · Ticker: %1$d</string>
     <string name="prices_under_posts">Kurse unter Beiträgen anzeigen</string>
+    <string name="removed_from_watchlist">Von der Watchlist entfernt</string>
+    <string name="undo">Rückgängig</string>
+    <string name="move_up">Nach oben</string>
+    <string name="move_down">Nach unten</string>
 </resources>

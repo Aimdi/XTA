@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">目前還沒有提供任何外掛。</string>
     <string name="plugin_catalogue_unavailable">無法取得外掛清單</string>
     <string name="plugin_catalogue_cached">正在顯示上次取得的清單</string>
-    <string name="plugin_installed">已安裝</string>
+    <string name="plugin_installed_named">已安裝 %1$s</string>
     <string name="plugin_available">可用</string>
     <string name="plugin_install">安裝</string>
     <string name="plugin_update">更新</string>
@@ -23,7 +23,9 @@
     <string name="plugin_not_started">已安裝，但無法啟動。</string>
     <string name="plugin_not_running">此外掛未在執行。外掛商店會安裝它。</string>
     <string name="plugin_storage_empty">尚未儲存任何內容</string>
-    <string name="plugin_storage_used">%1$d 個項目 · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="other">%1$d 個項目 · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">此外掛已不再提供。</string>
     <string name="plugin_failed_newer_plugin">此版本已無法在此應用程式中使用。它的更新可以。</string>
     <string name="plugin_failed_download">下載失敗（%1$d）。請再試一次。</string>
@@ -48,6 +50,11 @@
     <string name="plugin_stat_replies">回覆</string>
     <string name="plugin_problem_no_account">%1$s 需要帳號，但尚未設定任何帳號。</string>
     <string name="plugin_problem_rate_limited">%1$s 目前正在限制讀取。請幾分鐘後再試一次。</string>
+    <string name="plugin_problem_limiting">%1$s 目前正在限制讀取。</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="other">請 %1$d 分鐘後再試一次。</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">請在 %1$s 之後再試一次。</string>
     <string name="plugin_problem_offline">無法連線至 %1$s。</string>
     <string name="plugin_problem_refused">%1$s 拒絕了請求（%2$d）。</string>
     <string name="plugin_problem_other">讀取 %1$s 時發生問題。</string>
@@ -55,5 +62,4 @@
     <string name="plugin_store_no_results">沒有結果</string>
     <string name="plugin_open_client">開啟%1$s</string>
     <string name="plugin_installed_count">已安裝 · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d 個項目 · %2$s</string>
 </resources>

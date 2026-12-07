@@ -111,6 +111,8 @@ class ImmichClientTest {
             XResponse(404, "<html>nginx</html>") to ImmichProblem.BAD_SERVER,
             json("""{"message":"Internal server error","statusCode":500}""", 500) to ImmichProblem.SERVER,
             XResponse(502, "<html>Bad Gateway</html>") to ImmichProblem.BAD_SERVER,
+            // A proxy's limit page carries no JSON: Immich is there, only resting.
+            XResponse(429, "<html>Too Many Requests</html>") to ImmichProblem.SERVER,
         )
         for ((answer, problem) in cases) {
             val error = failure { ImmichClient(FakeImmich { answer }).verify(server()) }
@@ -150,6 +152,13 @@ class ImmichClientTest {
     fun anAlbumListThatClaimsJsonButIsNotGivesUpRatherThanMakingASecondAlbum() = runBlocking {
         val http = FakeImmich { json("""[{"albumName": "Art", """) }
         assertNull(ImmichClient(http).ensureAlbum(server(), "Art"))
+        assertEquals(listOf("GET"), http.sent.map { it.method })
+    }
+
+    @Test
+    fun anErrorWhereTheAlbumListWasGivesUpRatherThanMakingASecondAlbum() = runBlocking {
+        val http = FakeImmich { if (it.method == "GET") json(fixture("error.json")) else json(fixture("album_created.json"), 201) }
+        assertNull(ImmichClient(http).ensureAlbum(server(), "Art"), "an error says nothing of which albums there are")
         assertEquals(listOf("GET"), http.sent.map { it.method })
     }
 

@@ -7,6 +7,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -133,7 +135,8 @@ class BatchRead<T>(private val batchMillis: Long = 35_000, private val loadMilli
             val answer = withTimeoutOrNull(batchMillis) { Box(fetch(key)) }
             if (answer == null) onError(ReadTimeoutException("$key gave no answer within ${batchMillis}ms")) else answer.value
         } catch (error: Throwable) {
-            if (error is CancellationException) throw error
+            // A cancellation that is not this load's (a time-out inside the fetch) is that batch's failure.
+            if (error is CancellationException) currentCoroutineContext().ensureActive()
             onError(error)
         }
 

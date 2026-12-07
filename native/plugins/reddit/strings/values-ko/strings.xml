@@ -4,7 +4,7 @@
     <string name="plugin_description">계정과 로그인 없이 서브레딧 읽기</string>
     <string name="about_community">이 커뮤니티 정보</string>
     <string name="add">서브레딧 추가</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">클라이언트 ID</string>
     <string name="client_id_help">선택 사항입니다. 없어도 플러그인은 동작합니다. reddit.com/prefs/apps에서 \"installed app\"을 만들면 클라이언트 ID가 더 높은 요청 한도를 주며, 로그인하려면 필요합니다. 다른 곳으로는 아무것도 전송되지 않습니다.</string>
     <string name="redirect_uri_help">앱의 리디렉션 URI를 %1$s로 설정하세요</string>
     <string name="communities">내 커뮤니티</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">클릭할 때까지 NSFW 미디어를 가립니다</string>
     <string name="nsfw_show">항상 보기</string>
     <string name="nsfw_show_description">NSFW 미디어를 가리지 않고 표시합니다</string>
-    <string name="online_now">현재 접속 중</string>
+    <string name="online_count">현재 %1$s명 접속 중</string>
     <string name="saved_empty">저장한 Reddit 게시물이 아직 없습니다</string>
     <string name="search_hint">Reddit 검색</string>
     <string name="search_subreddits">서브레딧</string>
@@ -80,7 +80,7 @@
     <string name="continue_thread">스레드 이어 보기</string>
     <string name="saved">저장됨</string>
     <string name="subscriptions">구독</string>
-    <string name="settings">설정</string>
+    <string name="menu_settings">Reddit 설정</string>
     <string name="accounts">계정</string>
     <string name="feed">피드</string>
     <string name="subscribe">구독</string>

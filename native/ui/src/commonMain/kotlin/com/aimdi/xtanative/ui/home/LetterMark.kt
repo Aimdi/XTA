@@ -13,12 +13,13 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
+import com.aimdi.xtanative.ui.theme.onMarkColor
 
 /** One letter on a disc; the letter keeps its size whatever the text size, or it would leave the disc (as in XTA). */
 @Composable
 internal fun LetterMark(letter: String, colour: Color, size: Dp, modifier: Modifier = Modifier) {
     Box(modifier.size(size).clip(CircleShape).background(colour), contentAlignment = Alignment.Center) {
         val fontSize = with(LocalDensity.current) { (size * 0.46f).toSp() }
-        Text(letter, color = Color.White, fontWeight = FontWeight.Bold, fontSize = fontSize, lineHeight = fontSize, maxLines = 1)
+        Text(letter, color = onMarkColor(colour), fontWeight = FontWeight.Bold, fontSize = fontSize, lineHeight = fontSize, maxLines = 1)
     }
 }

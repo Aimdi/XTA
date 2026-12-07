@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.ui.chrome.tray
 
 import androidx.compose.runtime.Composable
+import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.home_mark_all_read
 import com.aimdi.xtanative.ui.generated.resources.home_refresh
@@ -16,7 +17,9 @@ import com.aimdi.xtanative.ui.media.mpris.DBusMessage
 import com.aimdi.xtanative.ui.media.mpris.MprisNow
 import com.aimdi.xtanative.ui.media.mpris.ObjectPath
 import com.aimdi.xtanative.ui.media.mpris.Variant
+import com.aimdi.xtanative.ui.plugins.pluralCategory
 import java.util.Locale
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** What the tray's icon and its menu say: the app's name and the menu's words, in the reader's language, and whether it is written right to left. */
@@ -30,34 +33,48 @@ data class TrayWords(
     val pause: String = "Pause",
     val refresh: String = "Refresh",
     val markAllRead: String = "Mark all as read",
-    /** The tooltip's count of unread posts, [UNREAD_COUNT] standing for the number. */
-    val unread: String = "$UNREAD_COUNT unread",
+    /** The tooltip's count of unread posts in each plural form of [language] ("one", "few", "other"…), [UNREAD_COUNT] standing for the number. */
+    val unread: Map<String, String> = mapOf("other" to "$UNREAD_COUNT unread"),
+    /** The reader's language (a BCP 47 tag), whose plural rules pick [unread]'s form for a count. */
+    val language: String = "en",
     val rtl: Boolean = false,
 ) {
-    /** The tooltip's words for [count] unread posts. */
-    fun unread(count: Int): String = unread.replace(UNREAD_COUNT, count.toString())
+    /** The tooltip's words for [count] unread posts, in the form [language] gives that count. */
+    fun unread(count: Int): String =
+        (unread[pluralCategory(count.toLong(), language)] ?: unread[OTHER].orEmpty()).replace(UNREAD_COUNT, count.toString())
 
     companion object {
         /** Where the number goes in [unread]. */
         const val UNREAD_COUNT = "{count}"
+
+        private const val OTHER = "other"
+
+        /** Counts that, between them, take every plural form of every language the app is written in. */
+        internal val PLURAL_SAMPLES = listOf(0L, 1L, 2L, 3L, 5L, 11L, 21L, 100L, 1_000_000L)
     }
 }
 
 /** The tray's words in the reader's language, under the app's name [title]. */
 @Composable
-fun trayWords(title: String): TrayWords = TrayWords(
-    title = title,
-    show = stringResource(Res.string.tray_show),
-    hide = stringResource(Res.string.tray_hide),
-    quit = stringResource(Res.string.keys_quit),
-    newSearch = stringResource(Res.string.tray_new_search),
-    play = stringResource(Res.string.reader_media_play),
-    pause = stringResource(Res.string.reader_media_pause),
-    refresh = stringResource(Res.string.home_refresh),
-    markAllRead = stringResource(Res.string.home_mark_all_read),
-    unread = stringResource(Res.string.home_unread_count, TrayWords.UNREAD_COUNT),
-    rtl = StatusNotifier.rightToLeft(Locale.getDefault().language),
-)
+fun trayWords(title: String): TrayWords {
+    val language = currentLocale().toLanguageTag()
+    return TrayWords(
+        title = title,
+        show = stringResource(Res.string.tray_show),
+        hide = stringResource(Res.string.tray_hide),
+        quit = stringResource(Res.string.keys_quit),
+        newSearch = stringResource(Res.string.tray_new_search),
+        play = stringResource(Res.string.reader_media_play),
+        pause = stringResource(Res.string.reader_media_pause),
+        refresh = stringResource(Res.string.home_refresh),
+        markAllRead = stringResource(Res.string.home_mark_all_read),
+        unread = TrayWords.PLURAL_SAMPLES.associate { count ->
+            pluralCategory(count, language) to pluralStringResource(Res.plurals.home_unread_count, count.toInt(), TrayWords.UNREAD_COUNT)
+        },
+        language = language,
+        rtl = StatusNotifier.rightToLeft(Locale.getDefault().language),
+    )
+}
 
 /** What the menu's media item offers while something plays or is paused in the app (an MPRIS session): play it, or pause it. */
 enum class TrayMedia { PLAY, PAUSE }

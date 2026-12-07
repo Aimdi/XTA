@@ -42,7 +42,7 @@
     <string name="open_in_browser">Tarayıcıda aç</string>
     <string name="plugin_description">İzleme listesi, canlı piyasalar ve cashtag gönderileri — hesapsız</string>
     <string name="plugin_name">Hisseler</string>
-    <string name="posts">Tweet'ler</string>
+    <string name="posts">Gönderiler</string>
     <string name="posts_empty">Aramanızla eşleşen gönderi yok</string>
     <string name="posts_followed">Takip ettiğiniz hesaplar</string>
     <string name="posts_others">Diğer herkes</string>
@@ -59,7 +59,6 @@
     <string name="retry">Yeniden dene</string>
     <string name="search">Ticker veya şirket ara</string>
     <string name="section_indices">Endeksler</string>
-    <string name="settings_title">Hisse ayarları</string>
     <plurals name="signal_group">
         <item quantity="one">Olası sinyal grubu: Telegram daveti ve %1$d cashtag</item>
         <item quantity="other">Olası sinyal grubu: Telegram daveti ve %1$d cashtag</item>
@@ -94,4 +93,8 @@
     <string name="all_tickers">Tümü</string>
     <string name="live_tickers">Canlı · sembol: %1$d</string>
     <string name="prices_under_posts">Fiyatları gönderilerin altında göster</string>
+    <string name="removed_from_watchlist">İzleme listesinden çıkarıldı</string>
+    <string name="undo">Geri al</string>
+    <string name="move_up">Yukarı taşı</string>
+    <string name="move_down">Aşağı taşı</string>
 </resources>

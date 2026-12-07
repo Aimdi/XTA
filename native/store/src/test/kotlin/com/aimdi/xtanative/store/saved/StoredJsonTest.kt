@@ -61,6 +61,30 @@ class StoredJsonTest {
     }
 
     @Test
+    fun aTruncatedEmptyOrGarbageFileIsNeverWrittenOver() = runBlocking {
+        val whole = written("one", "two", "three").readText()
+        val damaged = listOf(whole.dropLast(5), "", "\u0000\u0000\u0000", String(ByteArray(256) { (it * 97).toByte() }, Charsets.ISO_8859_1))
+        damaged.forEach { text ->
+            file.writeText(text, Charsets.ISO_8859_1)
+            val store = stored()
+            assertEquals(emptyList(), store.get(), "the screen opens on nothing rather than failing")
+            assertFailsWith<IOException> { store.update { it + "new" } }
+            assertTrue(file.readText(Charsets.ISO_8859_1) == text, "the empty list did not become real")
+        }
+        assertEquals(damaged.size, asides().size)
+    }
+
+    @Test
+    fun valuesOfTheWrongKindAreSkippedAndTheRestKept() = runBlocking {
+        file.apply { parentFile.mkdirs(); writeText("""{"v":1,"words":["one",2,null,{"w":"x"},"two"],"from":"a newer build"}""") }
+        val store = stored()
+        assertEquals(listOf("one", "two"), store.get())
+        store.update { it + "three" }
+        assertEquals(listOf("one", "two", "three"), stored().get())
+        assertTrue(asides().isEmpty())
+    }
+
+    @Test
     fun aFileThatCannotBeOpenedIsNotWrittenOver() = runBlocking {
         written("mine")
         Files.setPosixFilePermissions(file.toPath(), PosixFilePermissions.fromString("---------"))

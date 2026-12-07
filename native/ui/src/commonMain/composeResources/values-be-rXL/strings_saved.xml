@@ -51,7 +51,7 @@
     <string name="saved_write_note">Napisać natatku</string>
     <string name="saved_note_delete_confirm">Vydalić hetuju natatku?</string>
     <string name="saved_likes_ungrouped">Biez hrupy</string>
-    <string name="saved_no_media">Nie atrymlivajecca znajści jakija-niebudź tvity z medyja za apošnija 7 dzion!</string>
+    <string name="saved_no_media">Nie atrymlivajecca znajści jakija-niebudź dopisy z medyja za apošnija 7 dzion!</string>
     <string name="saved_empty_search">Niama pastoŭ, jakija adpaviadajuć vašamu zapytu</string>
     <string name="saved_empty_likes">Pakul niama ŭpadabanych dopisaŭ — sercajki zastajucca na hetaj pryladzie</string>
     <string name="saved_empty_saved">Pakul niama zachavanych pastoŭ — zakladki na hetaj pryladzie</string>
@@ -61,7 +61,7 @@
     <string name="saved_add_note">Dadać natatku da hetaha dopisu</string>
     <string name="saved_edit_note">Redahavać natatku</string>
     <string name="saved_new_note">Novaja natatka</string>
-    <string name="saved_too_large">Zachavany tvit zanadta vialiki</string>
+    <string name="saved_too_large">Zachavany dopis zanadta vialiki</string>
     <string name="saved_hide">Schavać</string>
     <string name="saved_show">Pakazać</string>
     <plurals name="saved_folder_count">
@@ -122,9 +122,6 @@
     <string name="saved_save_here">Zachavać na hetaj pryladzie</string>
     <string name="saved_save_to_folder">Zachavać u tečku...</string>
     <string name="saved_unsave">Vydalić z hetaj prylady</string>
-    <string name="saved_bookmarks">Zakladki</string>
-    <string name="saved_sensitive_profile">Hety profil moža źmiaščać patencyjna čułlivyja vyjavy, vykazvanni abo inšaje zmiesciva. Vy ŭsio jašče chočacie prahledzieć jaho?</string>
-    <string name="saved_download">Sćahnuć</string>
     <string name="saved_no_media_file">Niemahčyma zahruzić. Heta medyja moža być dastupna tolki ŭ vyhladzie patoku, jaki XTA pakul nie moža zahruzić.</string>
     <string name="saved_open_in_browser">Adčynić u braŭzery</string>
     <string name="saved_ok">Dobra</string>
@@ -173,7 +170,7 @@
     <string name="downloads_saving">Zachavannie fajła…</string>
     <string name="downloads_completed">Zachavana</string>
     <string name="downloads_failed">Nie ŭdałosia spampavać</string>
-    <string name="saved_media_status">Niemahčyma zachavać medyjafajł. Twitter viarnuŭ status %1$d</string>
+    <string name="saved_media_status">Niemahčyma zachavać medyjafajł. X viarnuŭ status %1$d</string>
     <string name="downloads_cancelled">Skasavana</string>
     <string name="downloads_interrupted">Pierapyniena · Paŭtarycie sprobu, kab praciahnuć</string>
     <string name="downloads_interrupted_desktop">Pierapyniena · Pstryknicie «Paŭtaryć», kab praciahnuć</string>

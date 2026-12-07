@@ -17,7 +17,7 @@
     <string name="data_unavailable">Kunne ikke laste inn markedsdata</string>
     <string name="day_high">Dagens høyeste</string>
     <string name="day_low">Dagens laveste</string>
-    <string name="empty">Legg til en ticker for å starte watchlist-feeden</string>
+    <string name="empty">Legg til en ticker for å starte feeden for overvåkingslisten</string>
     <string name="error">Dette er ikke et tickersymbol</string>
     <string name="fdv">FDV</string>
     <string name="feed_hint">Innlegg om tickerne dine vises under. Trykk for å filtrere; langt trykk åpner siden.</string>
@@ -40,9 +40,9 @@
     <string name="no_results">Ingen resultater</string>
     <string name="open">Åpning</string>
     <string name="open_in_browser">Åpne i nettleser</string>
-    <string name="plugin_description">Watchlist, live markeder og cashtag-innlegg — uten konto</string>
+    <string name="plugin_description">Overvåkingsliste, live markeder og cashtag-innlegg — uten konto</string>
     <string name="plugin_name">Aksjer</string>
-    <string name="posts">Tvitringer</string>
+    <string name="posts">Innlegg</string>
     <string name="posts_empty">Ingen innlegg samsvarer med søket ditt</string>
     <string name="posts_followed">Kontoer du følger</string>
     <string name="posts_others">Alle andre</string>
@@ -59,7 +59,6 @@
     <string name="retry">Prøv på nytt</string>
     <string name="search">Søk etter ticker eller selskap</string>
     <string name="section_indices">Indekser</string>
-    <string name="settings_title">Aksjeinnstillinger</string>
     <plurals name="signal_group">
         <item quantity="one">Mulig signalgruppe: Telegram-invitasjon og %1$d cashtag</item>
         <item quantity="other">Mulig signalgruppe: Telegram-invitasjon og %1$d cashtagger</item>
@@ -83,10 +82,10 @@
     <string name="type_index">Indeks</string>
     <string name="type_stock">Aksje</string>
     <string name="unsubscribe">Avslutte abonnementet</string>
-    <string name="unwatch">Fjern fra watchlist</string>
+    <string name="unwatch">Fjern fra overvåkingslisten</string>
     <string name="volume">Volum</string>
     <string name="volume_24h">Volum 24 t</string>
-    <string name="watch">Legg til i watchlist</string>
+    <string name="watch">Legg til i overvåkingslisten</string>
     <string name="watchlist">Overvåkingsliste</string>
     <string name="window_24h">24 t</string>
     <string name="year_high">52 u. høy</string>
@@ -94,4 +93,8 @@
     <string name="all_tickers">Alle</string>
     <string name="live_tickers">Direkte · tickere: %1$d</string>
     <string name="prices_under_posts">Vis priser under innlegg</string>
+    <string name="removed_from_watchlist">Fjernet fra overvåkingslisten</string>
+    <string name="undo">Angre</string>
+    <string name="move_up">Flytt opp</string>
+    <string name="move_down">Flytt ned</string>
 </resources>

@@ -230,5 +230,22 @@ class MediaGridRulesTest {
         assertEquals(listOf("1/0", "3/0"), wall.map { it.item.key }, "a post without media has no card")
         assertEquals(listOf(3, 1), wall.map { it.count })
         assertEquals(listOf(0, 3), wall.map { it.index }, "where the viewer opens among every picture of the feed")
+        assertEquals(listOf(listOf(0, 1, 2), listOf(3)), wall.map { it.pages }, "the card pages through its post's pictures")
+    }
+
+    @Test
+    fun aPostShownTwiceInAFeedIsOneCardPagingThroughEachOfItsPictures() {
+        val shared = post("1", listOf(photo(name = "a")))
+        val items = MediaGridItems.of(
+            listOf(
+                XThread("t1", listOf(shared)),
+                XThread("t2", listOf(post("2", listOf(photo(name = "b"))))),
+                XThread("t3", listOf(shared)),
+            ),
+        )
+        val wall = WallTiles.of(items)
+        assertEquals(listOf("1", "2"), wall.map { it.item.post.id })
+        assertEquals(wall.first().pages.size, items.count { it.post.id == "1" }, "every place the post stands is a page, never another post's picture")
+        assertEquals(listOf(1), wall[1].pages)
     }
 }

@@ -21,6 +21,7 @@
     <string name="cancel">İptal et</string>
     <string name="clear">Aramayı temizle</string>
     <string name="delete">Sil</string>
+    <string name="delete_search">%1$s aramasını sil</string>
     <string name="direct_bearer">Bearer jetonu (isteğe bağlı)</string>
     <string name="direct_bearer_hint">Instagram/Threads uygulama oturumundan IGT:2:…</string>
     <string name="direct_clear">Oturumu temizle</string>
@@ -45,6 +46,7 @@
     <string name="follow">Takip et</string>
     <string name="followers">Takipçi</string>
     <string name="following">Takip ediyor</string>
+    <string name="following_count">Takip ediyor (%1$d)</string>
     <string name="from_feed">Bu akıştaki kişiler</string>
     <string name="guest_card">Herkese açık okuma — giriş yok</string>
     <string name="guest_card_body">Herkese açık gönderilerini okumak için @kullanıcıları takip edin. Meta sizin bir hesabınızı görmez.</string>
@@ -61,7 +63,6 @@
     <string name="link_copied">Bağlantı kopyalandı</string>
     <string name="links">Bağlantılar</string>
     <string name="media">Medya</string>
-    <string name="more_info">Daha fazla bilgi</string>
     <string name="more_options">Diğer seçenekler</string>
     <plurals name="more_replies">
         <item quantity="one">%1$d yanıt daha göster</item>
@@ -80,12 +81,13 @@
     <string name="plugin_name">Threads</string>
     <string name="posts">Gönderiler</string>
     <string name="profile_private">Bu profil gizli; yalnızca kendisi hakkında söyledikleri herkese açık.</string>
+    <string name="verified_account">Doğrulanmış hesap</string>
+    <string name="private_profile">Gizli profil</string>
     <string name="profile_replies">Yanıtlar</string>
     <string name="recent">En yeni</string>
     <string name="recent_searches">Son aramalar</string>
     <string name="replies">Yanıtlar</string>
     <string name="replies_empty">Herkese açık sayfada yanıt yok</string>
-    <string name="replying_to">Yanıtlıyor</string>
     <string name="reposted">%1$s yeniden paylaştı</string>
     <string name="reset_filters">Filtreleri sıfırla</string>
     <string name="saved">Kaydedilmiş</string>
@@ -100,8 +102,8 @@
     <string name="share_link">Bağlantıyı paylaş</string>
     <string name="show">Göster</string>
     <plurals name="show_thread">
-        <item quantity="one">Bu dizideki %1$d gönderiyi daha göster</item>
-        <item quantity="other">Bu dizideki %1$d gönderiyi daha göster</item>
+        <item quantity="one">Bu dizideki %1$d gönderi daha göster</item>
+        <item quantity="other">Bu dizideki %1$d gönderi daha göster</item>
     </plurals>
     <string name="sort_oldest">En eski</string>
     <string name="sort_order">Sıralama</string>
@@ -135,11 +137,13 @@
     <string name="author">Yazar</string>
     <string name="search_people">Kişiler</string>
     <string name="search_topics">Konular</string>
+    <string name="search_topics_count">Konular (%1$d)</string>
     <string name="people_in_results">Bu sonuçlardaki kişiler</string>
     <string name="topics_in_results">Bu sonuçlardaki konular</string>
     <string name="topic_posts">Bu konu altındaki gönderiler</string>
     <string name="profile_note_add">Özel not ekle</string>
     <string name="profile_note_title">Özel not</string>
+    <string name="profile_note_value">Özel not: %1$s</string>
     <string name="profile_note_hint">Yalnızca bu cihazda — asla eşitlenmez</string>
     <string name="profile_note_save">Notu kaydet</string>
     <string name="profile_guest_end">Threads bir misafire bir hesabın yalnızca en yeni gönderilerini gösterir</string>
@@ -220,6 +224,7 @@
     <string name="edited">Düzenlendi</string>
     <string name="continue_thread">Bu konuya devam et</string>
     <string name="music">Müzik</string>
+    <string name="music_value">Müzik: %1$s</string>
     <string name="replies_limited_followed">Yalnızca yazarın takip ettiği hesaplar yanıt verebilir</string>
     <string name="replies_limited_followers">Yalnızca yazarın takipçileri yanıt verebilir</string>
     <string name="replies_limited_mentioned">Yalnızca gönderide bahsedilen hesaplar yanıt verebilir</string>
@@ -233,6 +238,7 @@
     <string name="translating">Çevriliyor…</string>
     <string name="translation_failed">Threads bu gönderiyi çeviremedi</string>
     <string name="attached_text">Ekli metin</string>
+    <string name="attached_text_value">Ekli metin: %1$s</string>
     <string name="views">Görüntülenme</string>
     <string name="ghost_post">Hayalet gönderi</string>
     <plurals name="ghost_post_hours">
@@ -302,7 +308,10 @@
     <string name="song_explicit_mark">E</string>
     <string name="song_unavailable">Bu şarkı şu anda çalınamıyor</string>
     <string name="import_follows">Threads’ten takip edilenleri içe aktar</string>
-    <string name="imported_follows">%1$d hesap içe aktarıldı</string>
+    <plurals name="imported_follows">
+        <item quantity="one">%1$d hesap içe aktarıldı</item>
+        <item quantity="other">%1$d hesap içe aktarıldı</item>
+    </plurals>
     <string name="imported_follows_none">İçe aktarılacak yeni hesap yok</string>
     <string name="max_posts_per_account">Hesap başına maks. gönderi</string>
     <string name="max_posts_per_account_description">Tek bir hesabın Ana akışı doldurmasını önler.</string>
@@ -330,9 +339,13 @@
     <string name="retry_all">Tümünü yeniden dene</string>
     <string name="search_replies_hint">Yanıtlarda ara</string>
     <string name="copy_handles">Kullanıcı adlarını kopyala</string>
-    <string name="handles_copied">%1$d kullanıcı adı kopyalandı</string>
+    <plurals name="handles_copied">
+        <item quantity="one">%1$d kullanıcı adı kopyalandı</item>
+        <item quantity="other">%1$d kullanıcı adı kopyalandı</item>
+    </plurals>
     <string name="clear_cache">Önbelleği temizle</string>
     <string name="clear_cache_description">Bir sonraki yenilemede taze gönderilerin yüklenmesi için önbellekteki Threads akışlarını temizler. Takipler, beğeniler, konular, notlar ve oturumunuz korunur.</string>
     <string name="cache_cleared">Threads önbelleği temizlendi</string>
     <string name="not_followed_only">Takip edilmeyenler</string>
+    <string name="replying_to_handle">%1$s adlı kullanıcıya yanıt olarak</string>
 </resources>

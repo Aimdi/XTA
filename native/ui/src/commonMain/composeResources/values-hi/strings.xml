@@ -14,7 +14,6 @@
 
     <string name="pinned">पिन की गई</string>
     <string name="reposted_by">%1$s ने रीपोस्ट किया</string>
-    <string name="replying_to">जवाब दे रहे हैं</string>
     <string name="stat_reposts">रीपोस्ट</string>
     <string name="stat_quotes">उद्धरण</string>
     <string name="stat_likes">पसंद</string>
@@ -57,4 +56,10 @@
     <string name="problem_x_suspended">अकाउंट निलंबित</string>
     <string name="problem_x_forbidden">X का कहना है कि इस तक पहुँच प्रतिबंधित है</string>
     <string name="problem_x_guest">X ने हमारा एक्सेस टोकन अमान्य कर दिया है। कृपया XTA को फिर से खोलने का प्रयास करें!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
+    <string name="pattern_sentences">%1$s %2$s</string>
 </resources>

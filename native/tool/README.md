@@ -3,6 +3,23 @@
 Scripts for checking XTA Native on machines where Gradle cannot reach Maven
 Central (its parallel downloads get HTTP 429) or Google Maven.
 
+## The plain modules and the screens' rules: `jvmcheck.sh`, `uilogic.sh`
+
+```bash
+KOTLINC=<kotlinc home> LIBS=<dir of jars> bash native/tool/jvmcheck.sh [core|networks|store|services|plugin-host|plugins/<id>] [package to test]
+KOTLINC=<kotlinc home> LIBS=<dir of jars> bash native/tool/uilogic.sh [package to test]
+```
+
+`jvmcheck.sh` compiles a plain module (`core` when none is named) with the
+plain modules its build file names and runs its tests with JUnit's console
+launcher; `LIBS` holds OkHttp, Okio, coroutines, kotlinx-serialization,
+jsoup and `junit-platform-console-standalone`. `uilogic.sh` does the same
+for the files of `:ui` that use neither Compose, AndroidX, Coil nor the
+generated resources, and the tests in `ui/src/desktopTest` that are plain
+too (`SCREENS.md`). Run one compile at a time on a shared machine, and
+`:store`'s tests as a user other than root: a few of them need a file root
+cannot write to.
+
 ## Compiling the Compose UI without Gradle: `uicheck.sh`
 
 `uicheck.sh` compiles a Compose Multiplatform module's `commonMain` and
@@ -49,9 +66,9 @@ reports them as missing and exits 3.
 KOTLINC=<kotlinc home> COMPOSE_LIBS=$COMPOSE_LIBS_HOME/1.8.2 bash native/tool/uicheck.sh [module dir, default native/ui]
 ```
 
-`:ui` (38 files) takes 35 to 45 s the first time, with `:core`, and 17 to 25 s
-after that, depending on the machine's load: `:core` is kept in
-`$COMPOSE_LIBS/.uicheck-cache` until its sources change.
+`:ui` (some 700 files) takes about four minutes, more on a loaded machine;
+the plain modules it is compiled against are kept in
+`$COMPOSE_LIBS/.uicheck-cache` until their sources change.
 
 - `commonMain` and `desktopMain` go into one multiplatform compilation with a
   fragment each, as Gradle compiles the desktop target, so `expect`/`actual`
@@ -76,6 +93,26 @@ What it cannot check:
 - Behaviour. The generated `Res` finds no files and the stand-in androidx jars
   are only close to Google's, so the output is for compiling against, not for
   shipping or running.
+
+## Tests JUnit never runs: `test_returns.py`
+
+JUnit Jupiter passes over a `@Test` method that returns a value, and says
+nothing: in Kotlin, `fun x() = runBlocking { ... }` whose last line is a value
+such as `assertFailsWith { ... }`. Write it `= runBlocking<Unit> { ... }`.
+`jvmcheck.sh` and `uilogic.sh` list such tests with `TestReturns.kt` and fail
+("SOME TESTS NEVER RUN"); CI reads the class files Gradle compiled:
+
+```bash
+python3 -I native/tool/test_returns.py native/core/build/classes/kotlin/test
+```
+
+It exits 1 on such a test, and 2 when a folder holds no test at all, so a
+moved build folder is not a quiet pass. It reads the class files alone, with
+no classpath, and counts JUnit 4's `@Test` too: `:ui`'s desktop tests take
+`kotlin("test")` on a multiplatform JVM target, which is JUnit 4 (it fails
+such a test out loud, but the folder must still hold tests). The build job
+runs it on every plain module's, `mock-x`'s and the plugins' test classes,
+the desktop job on `:ui`'s (`ui/build/classes/kotlin/desktop/test`).
 
 ## Latin Belarusian: `belarusian_latin.py`
 
@@ -119,7 +156,17 @@ has not changed reuses the compiled `:core` and the others.
 `jvmcheck.sh plugins/<id>` compiles its reading layer (`networks.<id>`) with
 `:networks` (and `:store`, for a reading layer that imports it, as Stocks'
 keeps XTA's rows) and runs its tests, as `jvmcheck.sh networks` does for a network
-still in `networks/`.
+still in `networks/`. Both compile `networks/src/sharedTest` (the live tests'
+`served`, and a network's typed failure for `JsonMutants.assertReads`) and
+`core/src/sharedTest` (the reshaped answers and documents of `JsonMutants` and
+`MarkupMutants`, and `Survival`'s time bound, which every module's tests
+compile too), as Gradle's `srcDir` adds them, with the tests.
+
+`live_summary.py <native dir>` lists, after the live job, the probes that
+failed, those skipped as inconclusive with the `LIVE inconclusive:` reasons
+they logged, and those that passed with a part unread, on the run's summary
+page (`GITHUB_STEP_SUMMARY`, else standard output) and as warnings. It reads
+the JUnit reports under `*/build/test-results/` and always exits 0.
 
 `plugin_catalogue.py` writes `plugins.json` from the entries and files the
 plugins build made (`--android`, `--desktop`, `--base-url`, `--copy-to`):
@@ -231,6 +278,15 @@ it: about half the time and processor to Home's first posts, and some 40 MB
 less memory. Java 17 takes such an archive only at the folder it was made
 for, which is why it is not made at build time. Without the list, the
 archive or with one Java finds out of date, starts are as before.
+
+## What CI alone runs
+
+`screens.sh` walks the app's screens on the emulator against `mock-x`
+(`tool/mock-x/README.md`) and keeps a screenshot of each; `apk_report.sh`
+and `compare.sh` write the APK's size by kind and the cold starts and
+memory `PERF.md` records; `package_desktop.sh` packs what
+`:desktop:createDistributable` made into the tarball and the Arch package's
+`PKGBUILD`.
 
 ## The skills' checks (`skills/`)
 

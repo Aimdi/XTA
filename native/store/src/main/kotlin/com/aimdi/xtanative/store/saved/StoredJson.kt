@@ -9,22 +9,28 @@ import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.time.format.DateTimeFormatter
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonElement
 
 /**
  * A value kept whole in one file of the store, shared by this module's
  * device stores: read on first use, then held in [state]. A change is written
  * back whole before it is shown, so the screens never see what the disk does
- * not hold, and a failed write leaves both as they were. A file that cannot
- * be read (damaged, written by a newer build, or not ours to open) shows as
- * empty and is never written over: each change is refused, as a full disk
- * refuses it, until the file reads again, and [StoreDir.unreadable] names it.
- * What could be read of it is first copied aside to `<name>.unreadable-<millis>`.
+ * not hold, and a failed write leaves both as they were; once made, a change
+ * is written and shown to its end even when its caller is cancelled meanwhile.
+ * The text is encoded and decoded off the caller's (often the window's)
+ * thread. A file that cannot be read (damaged, written by a newer build, or
+ * not ours to open) shows as empty and is never written over: each change is
+ * refused, as a full disk refuses it, until the file reads again, and
+ * [StoreDir.unreadable] names it. What could be read of it is first copied
+ * aside to `<name>.unreadable-<millis>`.
  */
 internal class StoredJson<T : Any>(
     private val dir: StoreDir,
@@ -58,8 +64,10 @@ internal class StoredJson<T : Any>(
         if (next !== old) {
             if (failed) throw IOException("$name could not be read, so it is not written over")
             beforeWrite(result)
-            dir.file(name).write(encode(next).toString())
-            current.value = next
+            withContext(NonCancellable) {
+                dir.file(name).write(withContext(Dispatchers.Default) { encode(next).toString() })
+                current.value = next
+            }
         }
         result
     }
@@ -81,7 +89,7 @@ internal class StoredJson<T : Any>(
     private suspend fun readFile(): T? {
         val file = dir.file(name)
         val text = file.read() ?: return empty
-        return decode(J.parse(text)) ?: null.also { file.keepUnreadable() }
+        return withContext(Dispatchers.Default) { decode(J.parse(text)) } ?: null.also { file.keepUnreadable() }
     }
 }
 

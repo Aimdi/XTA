@@ -29,6 +29,9 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
@@ -106,7 +109,7 @@ private fun AppViewSetting(app: BlueskyApp) {
         app.prefs.set(BlueskyPrefs.instance, text)
     }
     Column(Modifier.padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(pluginString(Strings.instance), style = MaterialTheme.typography.titleSmall)
+        Text(pluginString(Strings.instance), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true, placeholder = { Text(pluginString(Strings.instance_hint)) }, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, keyboardType = KeyboardType.Uri), modifier = Modifier.fillMaxWidth())
         NoteText(pluginString(Strings.instance_default, Bluesky.DEFAULT_APP_VIEW))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -146,7 +149,7 @@ private fun HandleSetting(app: BlueskyApp) {
         if (text.trim() != stored) app.prefs.set(BlueskyPrefs.handle, text.trim())
     }
     Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 28.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Text(pluginString(Strings.your_handle), style = MaterialTheme.typography.titleSmall)
+        Text(pluginString(Strings.your_handle), style = MaterialTheme.typography.titleSmall, modifier = Modifier.semantics { heading() })
         NoteText(pluginString(Strings.your_handle_description))
         OutlinedTextField(value = text, onValueChange = { text = it }, singleLine = true, placeholder = { Text(pluginString(Strings.handle_hint)) }, keyboardOptions = KeyboardOptions(autoCorrectEnabled = false), modifier = Modifier.fillMaxWidth())
     }
@@ -155,7 +158,7 @@ private fun HandleSetting(app: BlueskyApp) {
 @Composable
 private fun FollowRow(app: BlueskyApp, follow: BlueskyFollow) {
     Row(
-        Modifier.fillMaxWidth().clickable { app.openProfile(follow.actor) }.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().clickable(role = Role.Button) { app.openProfile(follow.actor) }.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         PluginAvatar(follow.avatarUrl, follow.name, follow.handle.ifEmpty { follow.did }, 40.dp)

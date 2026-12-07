@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -37,13 +37,13 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.ScrollableTabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.core.x.model.XTrend
 import com.aimdi.xtanative.core.x.model.XTrendPlace
@@ -73,9 +74,12 @@ import com.aimdi.xtanative.ui.common.ActionsInTopBar
 import com.aimdi.xtanative.ui.common.FlatFilterChip
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
-import com.aimdi.xtanative.ui.common.SearchField
+import com.aimdi.xtanative.ui.common.KeptModelOwners
 import com.aimdi.xtanative.ui.common.LoadingRow
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.ProblemView
+import com.aimdi.xtanative.ui.common.Scaffold
+import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.common.WithReadingColumn
@@ -99,11 +103,11 @@ import com.aimdi.xtanative.ui.home.CreatesWithKeys
 import com.aimdi.xtanative.ui.home.HomeRequests
 import com.aimdi.xtanative.ui.home.RetapsToTop
 import com.aimdi.xtanative.ui.home.foundWithKeys
+import com.aimdi.xtanative.ui.home.opensMenuByKey
 import com.aimdi.xtanative.ui.home.rememberLeaveField
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.pluginstore.SavesMediaOf
-import com.aimdi.xtanative.ui.saved.SavedIcons
 import com.aimdi.xtanative.ui.search.DiscoverIcons
 import com.aimdi.xtanative.ui.search.EmptyNote
 import com.aimdi.xtanative.ui.search.RecentSearchesBar
@@ -264,7 +268,7 @@ private fun DiscoverField(
         onSearch = onSearch,
         trailing = {
             if (value.text.isNotEmpty()) IconTip(stringResource(Res.string.discover_clear)) { IconButton(onClick = onClear) { Icon(Icons.Filled.Close, stringResource(Res.string.discover_clear)) } }
-            IconTip(stringResource(Res.string.saved_search_library)) { IconButton(onClick = onLibrary) { Icon(SavedIcons.ManageSearch, stringResource(Res.string.saved_search_library)) } }
+            IconTip(stringResource(Res.string.saved_search_library)) { IconButton(onClick = onLibrary) { Icon(MirroredIcons.ManageSearch, stringResource(Res.string.saved_search_library)) } }
         },
         modifier = modifier,
         onEscapeClear = onClear,
@@ -284,7 +288,7 @@ private fun ScopeChips(plugins: List<SearchablePlugin>, scope: String, onSelect:
     ) {
         chips.forEach { id ->
             val label = plugins.firstOrNull { it.id == id }?.title(language) ?: x
-            FlatFilterChip(selected = id == scope, onClick = { onSelect(id) }, label = { Text(label, maxLines = 1) })
+            FlatFilterChip(selected = id == scope, onClick = { onSelect(id) }, label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) })
         }
     }
 }
@@ -293,15 +297,35 @@ private fun ScopeChips(plugins: List<SearchablePlugin>, scope: String, onSelect:
  * A plugin's search under the bar (discover_plugin_search.dart): until
  * something is typed, its landing where it shows one here ([send] putting a
  * query in the bar and searching it), else what it searches; then what it finds.
+ * Each search keeps what the plugin made for it apart ([PluginPanes]): Discover
+ * lives as long as Home, and the searches of a long session would pile up in it.
  */
 @Composable
 private fun PluginPane(plugin: SearchablePlugin, query: String, bottom: Dp, send: (String) -> Unit) {
     val frame = PluginFrame(PaddingValues(bottom = bottom))
-    when (DiscoverScopes.body(plugin.id, query, plugin.landsInDiscover)) {
-        DiscoverBody.PLUGIN_SEARCH -> Box(Modifier.fillMaxSize()) { SavesMediaOf(plugin.id) { plugin.search.Results(query, frame) } }
-        DiscoverBody.PLUGIN_LANDING -> Box(Modifier.fillMaxSize()) { SavesMediaOf(plugin.id) { plugin.search.Landing(frame, send) } }
-        else -> EmptyNote(stringResource(Res.string.discover_plugin_empty, plugin.title(currentLanguage())), icon = plugin.plugin.icon)
+    val panes = viewModel(key = PluginPanes.KEY) { KeptModelOwners(PluginPanes.KEPT) }.owners
+    val body = DiscoverScopes.body(plugin.id, query, plugin.landsInDiscover)
+    CompositionLocalProvider(LocalViewModelStoreOwner provides panes.of(PluginPanes.keyOf(plugin.id, body, query))) {
+        when (body) {
+            DiscoverBody.PLUGIN_SEARCH -> Box(Modifier.fillMaxSize()) { SavesMediaOf(plugin.id) { plugin.search.Results(query, frame) } }
+            DiscoverBody.PLUGIN_LANDING -> Box(Modifier.fillMaxSize()) { SavesMediaOf(plugin.id) { plugin.search.Landing(frame, send) } }
+            else -> EmptyNote(stringResource(Res.string.discover_plugin_empty, plugin.title(currentLanguage())), icon = plugin.plugin.icon)
+        }
     }
+}
+
+/**
+ * The plugins' searches Discover keeps what they made for: the [KEPT] shown
+ * last, so going back to a search just made shows it as it was, without
+ * asking the plugin again, and an older one is asked again.
+ */
+internal object PluginPanes {
+    const val KEPT = 6
+    const val KEY = "discover-plugin-panes"
+
+    /** The pane of [plugin]'s [body] for [query]: a landing is one whatever the bar holds. */
+    fun keyOf(plugin: String, body: DiscoverBody, query: String): String =
+        plugin + "|" + if (body == DiscoverBody.PLUGIN_SEARCH) "search|$query" else body.name
 }
 
 /** The places kept, one tab each; a long press on one but the world offers Delete. */
@@ -329,7 +353,7 @@ private fun PlaceTab(place: XTrendPlace, selected: Boolean, onShow: (XTrendPlace
             .heightIn(min = 48.dp)
             .semantics { this.selected = selected }
             // A right-click opens what a long press does, as a desktop opens a thing's menu.
-            .then(if (removable) Modifier.onSecondaryClick { menu = true } else Modifier)
+            .then(if (removable) Modifier.onSecondaryClick { menu = true }.opensMenuByKey { menu = true } else Modifier)
             .combinedClickable(role = Role.Tab, onLongClick = if (removable) ({ menu = true }) else null) { onShow(place) }
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
@@ -339,6 +363,7 @@ private fun PlaceTab(place: XTrendPlace, selected: Boolean, onShow: (XTrendPlace
             style = MaterialTheme.typography.titleSmall,
             color = if (selected) MaterialTheme.colorScheme.onBackground else MaterialTheme.colorScheme.onSurfaceVariant,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
         DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
             DropdownMenuItem(
@@ -398,10 +423,10 @@ private fun TrendsBody(state: TrendsUi, list: LazyListState, onRefresh: () -> Un
 @Composable
 private fun TrendRow(rank: Int, trend: XTrend, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(rank.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(36.dp))
+        Text(rank.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(min = 36.dp).padding(end = 4.dp))
         Column(Modifier.weight(1f)) {
             TipText(trend.name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
             trend.volume?.let { volume ->
@@ -418,7 +443,7 @@ private fun TrendRow(rank: Int, trend: XTrend, onClick: () -> Unit) {
 @Composable
 private fun EmptyTrends(onAddLocation: () -> Unit) {
     Column(Modifier.padding(horizontal = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Icon(DiscoverIcons.TrendingUp, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
+        Icon(MirroredIcons.TrendingUp, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(48.dp))
         Text(
             stringResource(Res.string.discover_trends_empty),
             color = MaterialTheme.colorScheme.onSurfaceVariant,

@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Zaman çizelgesi ekle</string>
     <string name="home_unread">Okunmamış</string>
     <string name="home_refresh">Yenile</string>
-    <string name="home_open_group">Grubu aç</string>
     <string name="home_more_options">Diğer seçenekler</string>
         <string name="home_pin_to_bar_hint">Sabitlenen öğeler, çubukta yer olduğunda bölümlerin yanında görünür. Hepsi bu menüde de kalır.</string>
     <string name="home_keep_controls_visible">Kontrolleri görünür tut</string>
@@ -49,7 +48,7 @@
 
     <string name="home_feed_accounts">Ana akış hesapları</string>
     <string name="home_filter_accounts">Hesaplar</string>
-    <string name="home_filter_accounts_explained">Yalnızca hız limitleri için tuttuğunuz yedek hesapları kapatın. Senin için, açık hesapların ana sayfa akışlarını birleştirir; Takip edilenler yerel aboneliklerinizi kullanmaya devam eder ancak kapalı hesapları çekerken atlar. Yorumlar ve profiller gerekirse hâlâ herhangi bir hesabı kullanabilir.</string>
+    <string name="home_filter_accounts_explained">Senin için'de veya Takip edilenler'de görmek istemediğiniz hesapları kapatın. Kapatılan hesaplar akışlarınızda gizli kalır, ancak tüm istekleri ve hız limiti kotalarıyla katkı sağlamaya devam eder.</string>
     <string name="home_filter_groups_explained">Bir grubu kapatınca üyeleri Takip edilenler'den gizlenir. Grubun sekmesi kalır. Gönderileri Senin için'den de düşer.</string>
     <string name="home_filter_only_hint">Yalnızca birini açık bırakmak için ona uzun basın.</string>
     <string name="home_filter_only_hint_desktop">Yalnızca birini açık bırakmak için ona sağ tıklayın.</string>
@@ -61,8 +60,6 @@
     <string name="home_filter_apply">Uygula</string>
 
     <string name="home_for_you_empty">Akışın gönderileri yüklenemiyor</string>
-    <string name="home_for_you_no_account">Senin için'i yüklemek için XTA yedeğini hesaplarıyla birlikte içe aktar.</string>
-    <string name="home_import">Bir XTA yedeğini içe aktar</string>
 
     <string name="home_home">Ana sayfa</string>
     <string name="home_networks">Ağlar</string>
@@ -71,8 +68,9 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">Mikroblog hizmetlerini grupla</string>
     <string name="home_alt_microblogging_group_detail">Mastodon, Bluesky ve Threads’i ana ekranda tek bir bölümde gösterir. Ayrı göstermek için kapatın. Verileriniz ve ayarlarınız korunur.</string>
-    <string name="home_posts">Tweet'ler</string>
+    <string name="home_posts">Gönderiler</string>
     <string name="home_media">Medya</string>
+    <string name="home_wall_at_start">XTA başlarken Medya'yı aç</string>
     <string name="home_missing_page">Eksik sayfa</string>
     <string name="home_two_pages_required">En az 2 ana ekran sayfanızın olması gerekir.</string>
     <string name="home_choose_pages">Sayfaları seçin</string>
@@ -83,13 +81,14 @@
     <string name="home_switcher_recent">Son kullanılanlar</string>
     <string name="home_manage_plugins">Eklentileri yönet</string>
     <string name="home_xta_settings">XTA ayarları</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sırala ve filtrele</string>
     <string name="home_sort_filter_on">Sırala ve filtrele, değiştirildi</string>
     <string name="home_sort_reset">Sıfırla</string>
-    <string name="home_plugin_settings">%1$s ayarları</string>
     <string name="home_switch_account">Hesap değiştir</string>
-    <string name="home_unread_count">%1$d okunmamış</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">%1$d okunmamış</item>
+        <item quantity="other">%1$d okunmamış</item>
+    </plurals>
     <string name="home_mark_all_read">Tümünü okundu işaretle</string>
     <string name="home_deck_width_same">Diğer sütunlarla aynı</string>
     <string name="home_deck_show_unread">Okunmamış sayısını göster</string>
@@ -108,6 +107,9 @@
     <string name="home_deck_scroll_top_all">Tümünü en üste kaydır</string>
     <string name="home_deck_auto_refresh">Otomatik yenileme</string>
     <string name="home_deck_auto_refresh_off">Kapalı</string>
-    <string name="home_deck_auto_refresh_minutes">Her %1$d dk</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">Her %1$d dk</item>
+        <item quantity="other">Her %1$d dk</item>
+    </plurals>
     <string name="home_deck_clear_all">Tüm sütunları temizle</string>
 </resources>

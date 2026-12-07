@@ -85,6 +85,7 @@ import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.settings.isDesktop
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import com.aimdi.xtanative.ui.common.holdingText
 
 /**
  * The reply order menu's motion and shape (the sort menu redesign): it opens
@@ -148,6 +149,10 @@ internal data class ReplyOrderLook(val scrimAlpha: Float, val rowHeight: Int, va
     }
 }
 
+/** A row's height: [ReplyOrderLook.rowHeight], taller where a large text size would not fit its 20 dp line with room round it. */
+@Composable
+private fun ReplyOrderLook.row(): Dp = rowHeight.dp.holdingText(20.dp, 12.dp)
+
 /**
  * The trigger of the reply order (the sort menu redesign): flat, no pill or
  * border, the order's icon in the accent, its name in the line's grey and a
@@ -185,7 +190,7 @@ internal fun <T> ReplyOrderButton(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Icon(icon(shown), null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
-            Text(label(shown), color = muted, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1)
+            Text(label(shown), color = muted, fontSize = 16.sp, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Icon(Icons.Filled.KeyboardArrowDown, null, tint = muted, modifier = Modifier.size(16.dp).rotate(turn))
         }
         if (visible.currentState || visible.targetState) {
@@ -224,7 +229,7 @@ private fun <T> ReplyOrderPopup(
             val density = LocalDensity.current
             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             val width = ReplyOrderMotion.MENU_WIDTH.dp
-            val height = (look.rowHeight * options.size + 8).dp
+            val height = look.row() * options.size + 8.dp
             val (x, y) = with(density) {
                 val box = anchor ?: Rect(0f, 0f, constraints.maxWidth.toFloat(), 0f)
                 ReplyOrderMotion.menuX(box.left, box.right, width.toPx(), constraints.maxWidth.toFloat(), 12.dp.toPx(), rtl) to
@@ -280,8 +285,9 @@ private fun <T> ReplyOrderRows(
     // On the desktop, the post menu's panel: its small corners, container and hairline.
     val shape = if (pointer) MaterialTheme.shapes.extraSmall else RoundedCornerShape(ReplyOrderMotion.CORNER.dp)
     val metrics = MenuRowMetrics.Pointer
+    val row = look.row()
     val highlight by animateDpAsState(
-        (look.rowHeight * options.indexOf(chosen).coerceAtLeast(0)).dp,
+        row * options.indexOf(chosen).coerceAtLeast(0),
         tween(ReplyOrderMotion.duration(ReplyOrderMotion.HIGHLIGHT_MS, reduced), easing = ReplyOrderMotion.Expo),
     )
     Box(
@@ -301,7 +307,7 @@ private fun <T> ReplyOrderRows(
                 Modifier
                     .offset(y = highlight)
                     .fillMaxWidth()
-                    .height(look.rowHeight.dp)
+                    .height(row)
                     .background(colors.primary.copy(alpha = 0.14f)),
             ) {
                 Box(Modifier.padding(vertical = 10.dp).width(3.dp).fillMaxSize().background(colors.primary))
@@ -324,7 +330,7 @@ private fun <T> ReplyOrderRows(
                             translationY = (1f - enter.value) * -4.dp.toPx()
                         }
                         .fillMaxWidth()
-                        .height(look.rowHeight.dp)
+                        .height(row)
                         .clickable(enabled = !picking) {
                             chosen = option
                             picking = true

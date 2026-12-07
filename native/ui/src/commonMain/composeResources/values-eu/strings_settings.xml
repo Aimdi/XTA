@@ -5,7 +5,7 @@
     <string name="settings_search">Bilatu ezarpenak</string>
     <string name="settings_general">Orokorra</string>
     <string name="settings_general_hint">Hizkuntza, eguneratzeak eta partekatzea</string>
-    <string name="settings_posts">Txioak</string>
+    <string name="settings_posts">Argitalpenak</string>
     <string name="settings_posts_hint">Data-zigiluak, eduki sentikorrak eta fokua</string>
     <string name="settings_media">Multimedia</string>
     <string name="settings_media_hint">Irudi eta bideo kalitatea</string>
@@ -19,8 +19,8 @@
     <string name="settings_speech_description">Ahotsa, motorra eta abiadura artikuluak entzuteko, gailuko Sherpa TTS barne</string>
     <string name="settings_account">Kontuak</string>
     <string name="settings_account_hint">X kontuak gailu honetan</string>
-    <string name="settings_plugin_store">Plugin store</string>
-    <string name="settings_plugin_store_description">Browse and manage optional plugins</string>
+    <string name="settings_plugin_store">Plugin-denda</string>
+    <string name="settings_plugin_store_description">Arakatu eta kudeatu aukerako pluginak</string>
     <string name="settings_data">Datuak</string>
     <string name="settings_data_hint">Inportatu, esportatu eta sinkronizatu</string>
     <string name="settings_ai">AA hornitzailea</string>
@@ -65,19 +65,19 @@
     <string name="settings_profile_replies">Erantzunak</string>
     <string name="settings_absolute_timestamp">Denbora-zigilua absolutua</string>
     <string name="settings_absolute_timestamp_description">Erakutsi denbora-zigilua absolutua argitalpenetan</string>
-    <string name="settings_hide_sensitive">Ezkutatu txio sentikorrak</string>
-    <string name="settings_hide_sensitive_description">Sentikor gisa markatutako txioak ezkutatu</string>
-    <string name="settings_always_show_sensitive">Always show sensitive media</string>
+    <string name="settings_hide_sensitive">Ezkutatu argitalpen sentikorrak</string>
+    <string name="settings_hide_sensitive_description">Sentikor gisa markatutako argitalpenak ezkutatu</string>
+    <string name="settings_always_show_sensitive">Erakutsi beti multimedia sentikorra</string>
     <string name="settings_full_contents">Erakutsi beti argitalpenaren eduki osoa</string>
     <string name="settings_full_contents_description">Erakutsi beti argitalpenen eduki osoa mozteke</string>
     <string name="settings_non_confirmation">Aktibatu berrespenik gabeko alborapen modua</string>
-    <string name="settings_non_confirmation_description">Ezkutatu txioen egileak. Saihestu baieztapen-alborapena argudio autoritarioetan oinarrituta.</string>
+    <string name="settings_non_confirmation_description">Ezkutatu argitalpenen egileak. Saihestu baieztapen-alborapena argudio autoritarioetan oinarrituta.</string>
     <string name="settings_unrelated_warnings">Desgaitu ohartarazpenak jarioko erlazionatu gabeko argitalpenentzat</string>
     <string name="settings_unrelated_warnings_description">XTA-en ohartarazpen-leiho gainerakorra desgaitzen du erlazionatu gabeko argitalpenak jarioan agertzen direnean</string>
     <string name="settings_subscribe_badge">Erakutsi harpidetza-botoia profileko argazkietan</string>
     <string name="settings_subscribe_badge_description">Harpidetuta ez zauden egileen profileko argazkietan + botoia erakusten du</string>
     <string name="settings_include_replies">Erantzunak sartu</string>
-    <string name="settings_include_reposts">Birtxioak sartu</string>
+    <string name="settings_include_reposts">Birbidalketak sartu</string>
     <string name="settings_feed_default_description">Jario guztiei aplikatzen zaie. Aldatzeak jario bakoitzaren aukera berrezartzen du.</string>
     <string name="settings_apply_all">Aplikatu balio lehenetsiak jario guztiei</string>
     <string name="settings_apply_all_description">Jario bakoitzaren erantzun eta repost ezarpen propioa baztertzen du, goiko balio lehenetsiak nonahi aplikatzeko.</string>
@@ -92,20 +92,20 @@
     <string name="settings_threaded_replies_description">Erakutsi irekitako argitalpen baten erantzunak koska duen zuhaitz gisa, erantzun bakoitza erantzuten dionaren azpian kateatuta.</string>
     <string name="settings_collapse_boosts">Elkartu birargitalpen sortak</string>
     <string name="settings_collapse_boosts_description">Segidako birargitalpenak errenkada bakar bihurtzen dira, zabal dezakezuna, denbora-lerroa bete ordez.</string>
-    <string name="settings_calm_mode">Calm mode</string>
-    <string name="settings_calm_mode_description">Hide likes, reposts, views, and reply counts. Text and media stay.</string>
+    <string name="settings_calm_mode">Modu lasaia</string>
+    <string name="settings_calm_mode_description">Atsegite, birbidalketa, ikustaldi eta erantzunen kopuruak ezkutatzen ditu. Testua eta multimedia geratzen dira.</string>
     <string name="settings_zen_page_cap">Jarioaren luzera zen moduan</string>
     <string name="settings_zen_page_cap_description">Zenbat orrialde kargatzen dituen jarioak zen moduan gelditu aurretik.</string>
     <string name="settings_reading_position">Gogoratu irakurketa-posizioa</string>
     <string name="settings_reading_position_description">Jario bakoitza utzitako tokian irekitzen du berriro, «Egunean zaude» bereizle batekin argitalpen berrien eta dagoeneko ikusitakoen artean. Jario kronologikoetarako soilik.</string>
-    <string name="settings_language_filter">Language filter</string>
-    <string name="settings_language_filter_description">Only keep posts in languages you choose. Unknown languages stay visible.</string>
+    <string name="settings_language_filter">Hizkuntza-iragazkia</string>
+    <string name="settings_language_filter_description">Aukeratzen dituzun hizkuntzetako argitalpenak soilik gordetzen ditu. Hizkuntza ezezagunak ikusgai geratzen dira.</string>
     <string name="settings_language_filter_languages">Hizkuntzak</string>
     <string name="settings_language_filter_none">Bat ere ez</string>
-    <string name="settings_language_filter_off">Show all</string>
-    <string name="settings_language_filter_hide">Hide</string>
-    <string name="settings_language_filter_fold">Fold</string>
-    <string name="settings_language_filter_action">Posts in other languages</string>
+    <string name="settings_language_filter_off">Erakutsi guztiak</string>
+    <string name="settings_language_filter_hide">Ezkutatu</string>
+    <string name="settings_language_filter_fold">Tolestu</string>
+    <string name="settings_language_filter_action">Beste hizkuntzetako argitalpenak</string>
     <string name="settings_image_quality">Irudien kalitatea</string>
     <string name="settings_load_manually">Kargatu multimedia eskuz</string>
     <string name="settings_load_manually_description">Irudiak eta bideoak ez dira kargatuko haiek ukitu arte, datu mugikorrak aurrezteko.</string>
@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Atzera arrastatzen duzun argitalpenak zure hatzaren inguruan biratzen du eta abiaduraren arabera kulunkatzen da.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Atzera arrastatzen duzun argitalpenak erakuslearen inguruan biratzen du eta abiaduraren arabera kulunkatzen da.</string>
     <string name="settings_accounts_empty">Gehitu kontu bat Zuretzat kargatzeko.</string>
-    <string name="settings_accounts_description">Itzali tasa-mugetarako bakarrik gordetzen dituzun erreserba-kontuak. Zuretzat piztuta dauden kontuen hasierako kronologiak biltzen ditu; Jarraitzen tokiko harpidetzak erabiltzen jarraitzen du, baina itzalitakoak saltatzen ditu eskuratzean. Iruzkinek eta profilek edozein kontu erabil dezakete behar izanez gero.</string>
+    <string name="settings_accounts_description">Itzali Zuretzat edo Jarraitzen ataletan ikusi nahi ez dituzun kontuak. Itzalitako kontuak jarioetan ezkutatuta geratzen dira, baina eskaeretarako erabiltzen jarraitzen dira, beren tasa-mugen kuota osoarekin.</string>
     <string name="settings_account_delete_confirm">@%1$s kontuko saioa itxi nahi duzu? XTAk gailu honetako saioa ahaztuko du, eta ezingo da desegin.</string>
     <string name="settings_delete">Ezabatu</string>
     <string name="settings_unknown_username">Ezezaguna erabiltzaile-izena</string>
@@ -224,7 +224,7 @@
     <string name="settings_export_subscriptions">Harpidetzak esportatu nahi dituzu?</string>
     <string name="settings_export_groups">Harpidetza-taldeak esportatu nahi dituzu?</string>
     <string name="settings_export_group_members">Harpidetza taldeko kideak esportatu nahi dituzu?</string>
-    <string name="settings_export_posts">Txioak esportatu nahi dituzu?</string>
+    <string name="settings_export_posts">Argitalpenak esportatu nahi dituzu?</string>
     <string name="settings_export_annotations">Artikuluen nabarmendutako zatiak, etiketak eta oharrak</string>
     <string name="settings_export_folders">Gordetako karpetak esportatu?</string>
     <string name="settings_export_likes">Gogoko argitalpenak esportatu?</string>
@@ -236,8 +236,8 @@
     <string name="settings_import_read_positions">Berrezarri irakurketa-posizioak</string>
     <string name="settings_import_read_positions_description">Lehenetsita desaktibatuta: beste gailu bateko posizioak ikusitzat markatzen ditu irakurri ez dituzun argitalpenak.</string>
     <string name="settings_cat_subreddits">Subredditak</string>
-    <string name="settings_cat_booru_tags">Booru tags</string>
-    <string name="settings_cat_eh_favorites">Favorites</string>
+    <string name="settings_cat_booru_tags">Booru etiketak</string>
+    <string name="settings_cat_eh_favorites">Gogokoak</string>
     <string name="settings_cat_eh_history">Historia</string>
     <string name="settings_cat_tiktok_accounts">Cuentas</string>
     <string name="settings_cat_instagram_accounts">Kontuak</string>
@@ -250,8 +250,8 @@
     <string name="settings_cat_upvotes">Aldeko botoak</string>
     <string name="settings_cat_threads_likes">Gogokoak</string>
     <string name="settings_cat_bluesky_likes">Gogokoak</string>
-    <string name="settings_cat_profile_notes">Private note</string>
-    <string name="settings_cat_antennas">Antennas</string>
+    <string name="settings_cat_profile_notes">Ohar pribatuak</string>
+    <string name="settings_cat_antennas">Antenak</string>
     <string name="settings_cat_local_notes">Oharrak</string>
     <string name="settings_cat_plugins">Pluginak</string>
     <string name="settings_net_threads">Threads</string>
@@ -280,7 +280,7 @@
     <string name="settings_bluesky_instance_hint">Adibidez https://public.api.bsky.app</string>
     <string name="settings_mastodon_instance">Etxeko instantzia</string>
     <string name="settings_mastodon_instance_hint">Adibidez https://mastodon.social</string>
-    <string name="settings_booru_host">Host URL</string>
+    <string name="settings_booru_host">Ostalariaren URLa</string>
     <string name="settings_booru_host_hint">https://rule34.xxx</string>
     <string name="settings_karakeep_server">Zerbitzariaren helbidea</string>
     <string name="settings_karakeep_server_hint">Adibidez karakeep.example.com</string>
@@ -368,10 +368,11 @@
     <string name="intro_looks">Gai eta azentu-kolore aukerak</string>
     <string name="intro_sources_label">Aukeratu Hasierarako denbora-lerroak</string>
     <string name="settings_crash_title">Hutsegite-txostenak</string>
-    <string name="settings_crash_keep">Gorde hutsegite-txostenak gailu honetan</string>
-    <string name="settings_crash_keep_description">XTA Native errore baten ondorioz gelditzen denean, horren txosten bat idazten da gailu honetan, eta ez da inora bidaltzen. Desaktibatuta dago lehenespenez.</string>
     <string name="settings_crash_none">Ez dago gordetako hutsegite-txostenik</string>
-    <string name="settings_image_cache_size">%1$s gailu honetan. %2$d egun baino zaharragoak diren irudiak berez ezabatzen dira.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s gailu honetan. %2$d egun baino zaharragoak diren irudiak berez ezabatzen dira.</item>
+        <item quantity="other">%1$s gailu honetan. %2$d egun baino zaharragoak diren irudiak berez ezabatzen dira.</item>
+    </plurals>
     <string name="settings_move_up">Eraman gora</string>
     <string name="settings_move_down">Eraman behera</string>
     <string name="intro_device_footnote">Hutsegite-txostenak desaktibatuta egongo dira ezarpenetan zure GitHub tokena gehitu arte.</string>
@@ -450,7 +451,18 @@
     <string name="settings_sync_conflict_merge">Batu eta sinkronizatu</string>
     <string name="settings_sync_conflict_overwrite">Gainidatzi zerbitzaria</string>
     <string name="settings_sync_activity">Azken sinkronizazio-jarduera</string>
-    <string name="settings_sync_summary_counts">%1$d jarraitu · %2$d talde · %3$d gordeta · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d jarraitu</item>
+        <item quantity="other">%1$d jarraitu</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d talde</item>
+        <item quantity="other">%1$d talde</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d gordeta</item>
+        <item quantity="other">%1$d gordeta</item>
+    </plurals>
     <string name="settings_sync_failed_short">Sinkronizazioak huts egin du: %1$s</string>
     <string name="settings_sync_auto_on">Sinkronizazio automatikoa aktibatuta</string>
     <string name="settings_design_preview_author">XTA diseinua</string>

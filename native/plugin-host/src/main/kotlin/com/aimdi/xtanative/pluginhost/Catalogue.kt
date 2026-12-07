@@ -90,11 +90,19 @@ data class PluginArtifact(val url: String, val sha256: String, val size: Long) {
     companion object {
         private val hex = Regex("^[0-9a-fA-F]{64}$")
 
+        /**
+         * The most a plugin's file may weigh. Today's are a few megabytes; a
+         * catalogue naming more is broken or hostile, and the download, which
+         * reads up to the size named, would fill the disk before the SHA-256
+         * and the signature could refuse it.
+         */
+        const val MAX_SIZE: Long = 64L * 1024 * 1024
+
         /** The file [json] describes; null when any part is missing or not what it should be. */
         internal fun from(json: J): PluginArtifact? {
             val url = json["url"].string?.trim()?.takeIf { it.toHttpUrlOrNull()?.let(PluginAddresses::allowed) == true } ?: return null
             val sha256 = json["sha256"].string?.trim()?.takeIf(hex::matches)?.lowercase() ?: return null
-            val size = json["size"].long?.takeIf { it > 0 } ?: return null
+            val size = json["size"].long?.takeIf { it in 1..MAX_SIZE } ?: return null
             return PluginArtifact(url, sha256, size)
         }
     }
@@ -137,18 +145,26 @@ data class PluginCatalogue(
         fun parse(text: String): PluginCatalogue? {
             val root = J.parse(text)
             if (root["plugins"].raw !is JsonArray) return null
-            val apiVersion = root["apiVersion"].int
-            val entries = root["plugins"].list.mapNotNull { entryOf(it, apiVersion ?: 1) }.distinctBy { it.id }
-            return PluginCatalogue(apiVersion, entries)
+            val documentApi = apiOf(root["apiVersion"], fallback = 1)
+            val entries = root["plugins"].list.mapNotNull { entryOf(it, documentApi) }.distinctBy { it.id }
+            return PluginCatalogue(root["apiVersion"].int, entries)
         }
 
-        private fun entryOf(json: J, documentApi: Int): CatalogueEntry? {
+        /**
+         * The plugin API [given] names, or [fallback] when it names none.
+         * One given that is no whole number an `Int` holds (`"x"`, `18.5`,
+         * 4294967298) is null: what it was built for is unknown, so it is
+         * never taken for another API, the document's or the first.
+         */
+        private fun apiOf(given: J, fallback: Int?): Int? = if (given.exists) given.int else fallback
+
+        private fun entryOf(json: J, documentApi: Int?): CatalogueEntry? {
             val id = json["id"].string?.takeIf(PluginNames::isId) ?: return null
             val version = json["version"].string?.takeIf(PluginNames::isVersion) ?: return null
             return CatalogueEntry(
                 id = id,
                 version = version,
-                apiVersion = json["apiVersion"].int ?: documentApi,
+                apiVersion = apiOf(json["apiVersion"], fallback = documentApi) ?: return null,
                 // As XTA reads it: only `false` itself holds an entry back.
                 available = json["available"].boolean != false,
                 isPrivate = json["private"].boolean == true,

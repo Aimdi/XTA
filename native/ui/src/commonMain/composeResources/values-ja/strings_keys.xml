@@ -23,10 +23,11 @@
     <string name="keys_text_size">文字を大きく、小さく、または標準に</string>
     <string name="keys_interface_size">インターフェースを拡大・縮小・標準に戻す</string>
     <string name="keys_full_screen">全画面表示</string>
-    <string name="keys_video">全画面の動画：再生または一時停止、10秒スキップ</string>
-    <string name="keys_video_more">全画面動画: ミュート、最初から、全画面を終了</string>
-    <string name="keys_video_speed">全画面動画: 遅く、または速く</string>
-    <string name="keys_video_jump">全画面動画: 0〜90 パーセントの位置、または最後へ移動</string>
+    <string name="keys_video">動画: 再生または一時停止、10秒スキップ</string>
+    <string name="keys_video_more">動画: ミュート、全画面表示またはその終了</string>
+    <string name="keys_video_speed">動画: 遅く、または速く</string>
+    <string name="keys_video_jump">動画: 0〜90 パーセントの位置へ移動</string>
+    <string name="keys_video_full_screen">全画面動画: 10秒スキップ、最初から、最後へ移動</string>
     <string name="keys_photo_zoom">写真を拡大・縮小・全体表示</string>
     <string name="keys_photo_move">拡大した写真の中を移動</string>
     <string name="keys_quit">XTAを終了</string>
@@ -41,10 +42,10 @@
     <string name="keys_page_down">PageDown</string>
     <string name="keys_home">Home</string>
     <string name="keys_end">End</string>
-    <string name="keys_select_all">保存ツイート: 表示中をすべて選択</string>
-    <string name="keys_remove_selected">保存ツイート: 選択したものを削除</string>
+    <string name="keys_select_all">保存済み: 表示中をすべて選択</string>
+    <string name="keys_remove_selected">保存済み: 選択したものを削除</string>
     <string name="keys_undo">削除した直後に元に戻す（通知が表示されている間）</string>
-    <string name="keys_leave_selection">保存ツイート: 選択を終了</string>
+    <string name="keys_leave_selection">保存済み: 選択を終了</string>
     <string name="keys_delete">Delete</string>
     <string name="keys_move_row">並べ替えできるリストで行を上下に移動（フォーカスのある行、またはポインターの下の行）</string>
     <string name="keys_post_open">J と K で選んだ投稿を開く</string>
@@ -59,9 +60,13 @@
     <string name="keys_post_window">その投稿を新しいウィンドウで開く</string>
     <string name="keys_post_media">その投稿の最初の画像か動画を開く</string>
     <string name="keys_post_translate">その投稿を翻訳、または元に戻す</string>
+    <string name="keys_feed_steps">フィードから開いた投稿で：フィードの前または次の投稿</string>
     <string name="keys_quick_switch">画面、タイムライン、グループ、設定に移動</string>
     <string name="keys_reopen_window">最後に閉じたウィンドウを再び開く</string>
     <string name="keys_command_palette">コマンドパレットを開く</string>
+    <string name="keys_viewer_pages">前・次・最初・最後の画像や動画へ移動</string>
+    <string name="keys_viewer_menu">表示中の画像や動画のメニューを開く</string>
+    <string name="keys_note_save">書いているメモを保存</string>
     <string name="palette_hint">ページ、@アカウント、&gt; コマンドに移動</string>
     <string name="palette_mode_all">すべて</string>
     <string name="palette_mode_commands">コマンド</string>
@@ -74,9 +79,13 @@
     <string name="palette_action_clear_image_cache">画像キャッシュを削除</string>
     <string name="palette_state_on">オン</string>
     <string name="palette_state_off">オフ</string>
-    <string name="palette_accounts_resting">%1$d件休止中</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="other">%1$d件休止中</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">すべて正常</string>
-    <string name="palette_accounts_retried">%1$d件のXアカウントを再試行中</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="other">%1$d件のXアカウントを再試行中</item>
+    </plurals>
     <string name="palette_image_cache_cleared">画像キャッシュを削除しました</string>
     <string name="palette_theme_set">テーマ: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

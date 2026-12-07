@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Ingen programtillegg tilbys ennå.</string>
     <string name="plugin_catalogue_unavailable">Klarte ikke å hente listen over programtillegg</string>
     <string name="plugin_catalogue_cached">Viser den siste listen som kom inn</string>
-    <string name="plugin_installed">Installert</string>
+    <string name="plugin_installed_named">%1$s er installert</string>
     <string name="plugin_available">Tilgjengelig</string>
     <string name="plugin_install">Installer</string>
     <string name="plugin_update">Oppdater</string>
@@ -23,7 +23,10 @@
     <string name="plugin_not_started">Installert, men kunne ikke startes.</string>
     <string name="plugin_not_running">Dette programtillegget kjører ikke. Programtilleggsbutikken installerer det.</string>
     <string name="plugin_storage_empty">Ingenting lagret ennå</string>
-    <string name="plugin_storage_used">%1$d elementer · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d element · %2$s</item>
+        <item quantity="other">%1$d elementer · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Dette programtillegget tilbys ikke lenger.</string>
     <string name="plugin_failed_newer_plugin">Denne versjonen virker ikke lenger med denne appen. Oppdateringen vil virke.</string>
     <string name="plugin_failed_download">Nedlastingen mislyktes (%1$d). Prøv igjen.</string>
@@ -48,6 +51,12 @@
     <string name="plugin_stat_replies">Svar</string>
     <string name="plugin_problem_no_account">%1$s trenger en konto, og ingen er satt opp.</string>
     <string name="plugin_problem_rate_limited">%1$s begrenser lesingen akkurat nå. Prøv igjen om noen minutter.</string>
+    <string name="plugin_problem_limiting">%1$s begrenser lesingen akkurat nå.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Prøv igjen om %1$d minutt.</item>
+        <item quantity="other">Prøv igjen om %1$d minutter.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Prøv igjen etter %1$s.</string>
     <string name="plugin_problem_offline">Ingen forbindelse til %1$s.</string>
     <string name="plugin_problem_refused">%1$s avviste forespørselen (%2$d).</string>
     <string name="plugin_problem_other">Noe gikk galt under lesing fra %1$s.</string>
@@ -55,5 +64,4 @@
     <string name="plugin_store_no_results">Ingen resultater</string>
     <string name="plugin_open_client">Åpne %1$s</string>
     <string name="plugin_installed_count">Installert · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d element · %2$s</string>
 </resources>

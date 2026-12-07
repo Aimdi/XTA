@@ -84,7 +84,9 @@ import com.aimdi.xtanative.ui.plugins.onContextClick
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberKept
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
+import java.io.ByteArrayOutputStream
 import java.io.IOException
+import java.io.InputStream
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -188,13 +190,33 @@ private fun rememberShareImage(illust: PixivIllust): (page: Int, url: String) ->
     }
 }
 
-/** The picture at [url]: the copy Coil's disk cache keeps of what is on screen, else downloaded again with Pixiv's Referer. */
+/**
+ * The picture at [url]: the copy Coil's disk cache keeps of what is on
+ * screen, else downloaded again with Pixiv's Referer, up to [MAX_PICTURE]
+ * bytes (the image server may be one the reader named).
+ */
 private suspend fun pictureBytes(context: PlatformContext, url: String): ByteArray = withContext(Dispatchers.IO) {
     cachedPicture(context, url) ?: OkHttpMediaHttp().get(url, PixivImages.HEADERS).use { response ->
         if (response.code !in 200..299) throw IOException("picture: HTTP ${response.code}")
-        response.body.readBytes()
+        if ((response.contentLength ?: 0) > MAX_PICTURE) throw IOException("picture too large")
+        response.body.readUpTo(MAX_PICTURE)
     }
 }
+
+/** The stream's bytes, or an [IOException] once there are more than [max]: a host that sends without end fills no memory. */
+private fun InputStream.readUpTo(max: Long): ByteArray {
+    val out = ByteArrayOutputStream()
+    val buffer = ByteArray(64 * 1024)
+    while (true) {
+        val read = read(buffer)
+        if (read < 0) return out.toByteArray()
+        if (out.size() + read > max) throw IOException("picture too large")
+        out.write(buffer, 0, read)
+    }
+}
+
+/** The largest picture shared, in bytes: far above the largest Pixiv keeps, as the ugoira archive's limit is. */
+private const val MAX_PICTURE = 64L * 1024 * 1024
 
 private fun cachedPicture(context: PlatformContext, url: String): ByteArray? = runCatching {
     val cache = SingletonImageLoader.get(context).diskCache ?: return null

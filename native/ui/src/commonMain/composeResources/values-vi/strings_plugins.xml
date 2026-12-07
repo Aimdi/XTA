@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Chưa có plugin nào được cung cấp.</string>
     <string name="plugin_catalogue_unavailable">Không lấy được danh sách plugin</string>
     <string name="plugin_catalogue_cached">Đang hiển thị danh sách nhận được gần nhất</string>
-    <string name="plugin_installed">Đã cài đặt</string>
+    <string name="plugin_installed_named">Đã cài đặt %1$s</string>
     <string name="plugin_available">Có sẵn</string>
     <string name="plugin_install">Cài đặt</string>
     <string name="plugin_update">Cập nhật</string>
@@ -23,7 +23,9 @@
     <string name="plugin_not_started">Đã cài đặt nhưng không khởi động được.</string>
     <string name="plugin_not_running">Plugin này không chạy. Cửa hàng plugin sẽ cài đặt nó.</string>
     <string name="plugin_storage_empty">Chưa lưu gì</string>
-    <string name="plugin_storage_used">%1$d mục · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="other">%1$d mục · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Plugin này không còn được cung cấp.</string>
     <string name="plugin_failed_newer_plugin">Phiên bản này không còn chạy với ứng dụng này. Bản cập nhật của nó sẽ chạy.</string>
     <string name="plugin_failed_download">Tải xuống thất bại (%1$d). Hãy thử lại.</string>
@@ -48,6 +50,11 @@
     <string name="plugin_stat_replies">Trả lời</string>
     <string name="plugin_problem_no_account">%1$s cần một tài khoản, nhưng chưa có tài khoản nào được thiết lập.</string>
     <string name="plugin_problem_rate_limited">%1$s đang giới hạn việc đọc. Hãy thử lại sau vài phút.</string>
+    <string name="plugin_problem_limiting">%1$s đang giới hạn việc đọc.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="other">Hãy thử lại sau %1$d phút.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Hãy thử lại sau %1$s.</string>
     <string name="plugin_problem_offline">Không có kết nối tới %1$s.</string>
     <string name="plugin_problem_refused">%1$s đã từ chối yêu cầu (%2$d).</string>
     <string name="plugin_problem_other">Đã xảy ra lỗi khi đọc %1$s.</string>
@@ -55,5 +62,4 @@
     <string name="plugin_store_no_results">Không có kết quả</string>
     <string name="plugin_open_client">Mở %1$s</string>
     <string name="plugin_installed_count">Đã cài đặt · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d mục · %2$s</string>
 </resources>

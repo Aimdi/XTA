@@ -49,7 +49,7 @@
     <string name="error_forbidden">De site weigerde de toegang — mogelijk is inloggen of een controle in de browser nodig</string>
     <string name="error_needs_key">Deze site vereist een login en API-sleutel — voeg ze toe in de instellingen</string>
     <string name="error_network">Kon de booru-site niet bereiken</string>
-    <string name="error_not_configured">Choose a booru host in settings first</string>
+    <string name="error_not_configured">Kies eerst een Booru-host in de instellingen</string>
     <string name="error_not_found">Die pagina is niet gevonden op de site</string>
     <string name="error_rate_limited">De site beperkt het aantal verzoeken — probeer het later opnieuw</string>
     <string name="error_response">De site gaf een onverwacht antwoord</string>
@@ -165,6 +165,7 @@
         <item quantity="one">%1$d bericht</item>
         <item quantity="other">%1$d berichten</item>
     </plurals>
+    <string name="tag_description">%1$s, %2$s</string>
     <string name="tag_long_press_hint">tagacties tonen</string>
     <string name="tag_meta">Meta</string>
     <string name="tag_sort">Tags sorteren</string>
@@ -176,7 +177,10 @@
     <string name="tags">Tags</string>
     <string name="test_connection">Verbinding testen</string>
     <string name="test_failed">Booru-test mislukt: %1$s</string>
-    <string name="test_ok">De site antwoordde (%1$d als voorbeeld)</string>
+    <plurals name="test_ok">
+        <item quantity="one">De site antwoordde (%1$d als voorbeeld)</item>
+        <item quantity="other">De site antwoordde (%1$d als voorbeeld)</item>
+    </plurals>
     <string name="tile_details">Details onder miniaturen</string>
     <string name="tile_details_description">Host, eerste tags en score onder elke post in het raster</string>
     <string name="tile_label">Bericht: %1$s</string>
@@ -189,7 +193,14 @@
     <string name="updated_on">Bijgewerkt op %1$s</string>
     <string name="uploaded_by">Geüpload door %1$s</string>
     <string name="video">Video</string>
-    <string name="votes">%1$d upvotes, %2$d downvotes</string>
+    <plurals name="votes">
+        <item quantity="one">%1$d upvote, %2$s</item>
+        <item quantity="other">%1$d upvotes, %2$s</item>
+    </plurals>
+    <plurals name="votes_down">
+        <item quantity="one">%1$d downvote</item>
+        <item quantity="other">%1$d downvotes</item>
+    </plurals>
     <string name="wiki">Wiki</string>
     <string name="wiki_empty">Deze tag heeft geen wikipagina</string>
     <string name="settings_title">Booru-instellingen</string>
@@ -198,4 +209,6 @@
     <string name="in_home_feed">Weergeven in de hoofdtijdlijn</string>
     <string name="in_home_feed_description">Mengt berichten van gevolgde tags in Volgend en Voor jou</string>
     <string name="save_to_folder">Opslaan in map…</string>
+    <string name="move_up">Omhoog</string>
+    <string name="move_down">Omlaag</string>
 </resources>

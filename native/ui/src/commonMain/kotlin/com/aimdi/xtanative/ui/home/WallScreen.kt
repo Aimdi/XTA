@@ -1,21 +1,29 @@
 package com.aimdi.xtanative.ui.home
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconToggleButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -27,10 +35,17 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.mapSaver
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.style.TextOverflow
@@ -46,17 +61,21 @@ import com.aimdi.xtanative.ui.antenna.AntennaFeedViewModel
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.GridSkeleton
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.LocalSettingsStore
 import com.aimdi.xtanative.ui.common.ProblemView
 import com.aimdi.xtanative.ui.common.TopBarBack
 import com.aimdi.xtanative.ui.feed.KeptWall
 import com.aimdi.xtanative.ui.feed.LocalMediaWall
+import com.aimdi.xtanative.ui.feed.LocalWallNarrow
+import com.aimdi.xtanative.ui.feed.LocalWallToTop
 import com.aimdi.xtanative.ui.feed.MediaFoot
 import com.aimdi.xtanative.ui.feed.PluginWall
 import com.aimdi.xtanative.ui.feed.WallGrid
 import com.aimdi.xtanative.ui.feed.rememberRunningPlugins
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.home_refresh
+import com.aimdi.xtanative.ui.generated.resources.home_wall_at_start
 import com.aimdi.xtanative.ui.group.GroupFeedBody
 import com.aimdi.xtanative.ui.group.groupFeedViewModel
 import com.aimdi.xtanative.ui.plugins.RefreshesOn
@@ -69,6 +88,7 @@ import com.aimdi.xtanative.ui.saved.mediaTiles
 import com.aimdi.xtanative.ui.search.Paged
 import com.aimdi.xtanative.ui.search.SearchTab
 import com.aimdi.xtanative.ui.search.SearchViewModel
+import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -88,7 +108,11 @@ private val SOURCES_WIDTH = 240.dp
 fun WallScreen(actions: PostActions, onBack: () -> Unit) {
     val names = rememberColumnNames()
     val settings = LocalSettingsStore.current
-    val stored by remember(settings) { settings.observe(WallPrefs.source) }.collectAsStateWithLifecycle("")
+    // Null until the settings are read: the wall waits for the source last chosen rather than open on Following first.
+    val loaded by settings.state.collectAsStateWithLifecycle()
+    // A choice shows at once, before the settings file has it back.
+    var picked by rememberSaveable { mutableStateOf<String?>(null) }
+    val stored = picked ?: loaded?.get(WallPrefs.source)
     val plugins = LocalPlugins.current
     val feeds by plugins.feeds.ids.collectAsStateWithLifecycle()
     val running = rememberRunningPlugins()
@@ -98,13 +122,22 @@ fun WallScreen(actions: PostActions, onBack: () -> Unit) {
     val label: @Composable (DeckColumn) -> String = { source ->
         (source as? DeckColumn.Network)?.let { running[it.networkId] }?.let { runCatching { it.title(language) }.getOrNull() } ?: labelOf(source, names)
     }
-    val chosen = WallSources.chosen(stored, sources)
+    val chosen = WallSources.chosen(stored.orEmpty(), sources)
     val scope = rememberCoroutineScope()
-    var refreshed by rememberSaveable { mutableIntStateOf(0) }
+    // Asked of one source each: another source's page, coming back, neither reads again nor scrolls up for it.
+    val refreshes = rememberSaveable(saver = WallCounts.saver) { WallCounts() }
+    val toTops = rememberSaveable(saver = WallCounts.saver) { WallCounts() }
+    val choose: (DeckColumn) -> Unit = { source ->
+        picked = source.id
+        scope.launch { settings.set(WallPrefs.source, source.id) }
+    }
+    // The source shown picked again goes back to its top; another is chosen.
+    val pick: (DeckColumn) -> Unit = { source -> if (source.id == chosen.id) toTops.bump(source.id) else choose(source) }
     // ← and → step through the sources and a digit picks one, as they turn and pick Home's tabs.
-    val show: (Int?) -> Unit = { at -> at?.let(sources::getOrNull)?.let { source -> scope.launch { settings.set(WallPrefs.source, source.id) } } }
+    val show: (Int?) -> Unit = { at -> at?.let(sources::getOrNull)?.let(choose) }
+    val refresh = { refreshes.bump(chosen.id) }
     DesktopShortcuts(
-        refresh = { refreshed++ },
+        refresh = refresh,
         turn = { by -> show(DesktopKeys.turned(sources.indexOfFirst { it.id == chosen.id }, sources.size, by)) },
         isOpen = { false },
         close = {},
@@ -118,29 +151,97 @@ fun WallScreen(actions: PostActions, onBack: () -> Unit) {
                 title = { Text(label(chosen), maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 navigationIcon = { TopBarBack(onBack) },
                 actions = {
+                    val atStart = loaded?.get(WallPrefs.atStart) == true
+                    val pin = stringResource(Res.string.home_wall_at_start)
+                    IconTip(pin) {
+                        IconToggleButton(checked = atStart, onCheckedChange = { on -> scope.launch { settings.set(WallPrefs.atStart, on) } }) {
+                            Icon(if (atStart) GroupIcons.PushPin else GroupIcons.PushPinOutlined, pin)
+                        }
+                    }
                     IconTip(stringResource(Res.string.home_refresh)) {
-                        IconButton(onClick = { refreshed++ }) { Icon(Icons.Filled.Refresh, stringResource(Res.string.home_refresh)) }
+                        IconButton(onClick = refresh) { Icon(Icons.Filled.Refresh, stringResource(Res.string.home_refresh)) }
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
         },
     ) { padding ->
-        Row(Modifier.fillMaxSize().padding(padding)) {
-            LazyColumn(Modifier.width(SOURCES_WIDTH).fillMaxHeight(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
-                items(sources, key = { it.id }) { source ->
-                    WallSourceRow(source, label(source), selected = source.id == chosen.id) {
-                        scope.launch { settings.set(WallPrefs.source, source.id) }
+        val places = rememberSaveableStateHolder()
+        BoxWithConstraints(Modifier.fillMaxSize().padding(padding)) {
+            val narrow = WallLayout.narrow(maxWidth.value)
+            // Each source keeps its own place on the wall, also while another is shown, and reads on its own.
+            val wall: @Composable (DeckColumn) -> Unit = { source ->
+                key(source.id) {
+                    places.SaveableStateProvider(source.id) {
+                        CompositionLocalProvider(LocalMediaWall provides true, LocalWallNarrow provides narrow, LocalWallToTop provides toTops[source.id]) {
+                            WallBody(source, actions, refreshes[source.id])
+                        }
                     }
                 }
             }
-            VerticalDivider()
-            Box(Modifier.weight(1f).fillMaxHeight()) {
-                // Each source keeps its own place on the wall and reads on its own.
-                key(chosen.id) {
-                    CompositionLocalProvider(LocalMediaWall provides true) { WallBody(chosen, actions, refreshed) }
+            when {
+                stored == null -> GridSkeleton(Modifier.padding(16.dp))
+                narrow -> NarrowWall(sources, chosen, label, choose = choose, pick = pick, wall)
+                else -> Row(Modifier.fillMaxSize()) {
+                    LazyColumn(Modifier.width(SOURCES_WIDTH).fillMaxHeight(), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
+                        items(sources, key = { it.id }) { source ->
+                            WallSourceRow(source, label(source), selected = source.id == chosen.id) { pick(source) }
+                        }
+                    }
+                    VerticalDivider()
+                    Box(Modifier.weight(1f).fillMaxHeight()) { wall(chosen) }
                 }
             }
+        }
+    }
+}
+
+/**
+ * The wall in a narrow window, as Folo's phone app lays out its views: the
+ * sources a row of chips over the wall, and the wall itself a page each,
+ * swiped through sideways, the chips following. Where the swipe settles is
+ * the source chosen ([choose]), remembered as a tap on its chip ([pick])
+ * is, which on the chip already chosen goes back to the top.
+ */
+@Composable
+private fun NarrowWall(
+    sources: List<DeckColumn>,
+    chosen: DeckColumn,
+    label: @Composable (DeckColumn) -> String,
+    choose: (DeckColumn) -> Unit,
+    pick: (DeckColumn) -> Unit,
+    wall: @Composable (DeckColumn) -> Unit,
+) {
+    val at = sources.indexOfFirst { it.id == chosen.id }.coerceAtLeast(0)
+    val pager = rememberPagerState(initialPage = at) { sources.size }
+    val chips = rememberLazyListState()
+    val reduced = LocalReducedMotion.current
+    val latest by rememberUpdatedState(sources to chosen)
+    // A chip tapped, or the choice read back: the pages and the chips turn to it.
+    LaunchedEffect(at) {
+        if (pager.currentPage != at) if (reduced) pager.scrollToPage(at) else pager.animateScrollToPage(at)
+        chips.animateScrollToItem(at)
+    }
+    // A swipe settled on another source: it is the one chosen now.
+    LaunchedEffect(pager) {
+        snapshotFlow { pager.settledPage }.collect { page ->
+            val (now, current) = latest
+            now.getOrNull(page)?.takeIf { it.id != current.id }?.let(choose)
+        }
+    }
+    Column(Modifier.fillMaxSize()) {
+        LazyRow(state = chips, contentPadding = PaddingValues(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(sources, key = { it.id }) { source ->
+                val (emoji, name) = ColumnTitle.of(source, label(source))
+                FilterChip(
+                    selected = source.id == chosen.id,
+                    onClick = { pick(source) },
+                    label = { Text(listOfNotNull(emoji, name).joinToString(" "), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                )
+            }
+        }
+        HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth(), key = { sources.getOrNull(it)?.id ?: it }) { page ->
+            sources.getOrNull(page)?.let { wall(it) }
         }
     }
 }
@@ -164,7 +265,8 @@ private fun WallBody(source: DeckColumn, actions: PostActions, reads: Int) {
             val vm = groupFeedViewModel((source as? DeckColumn.Group)?.groupId)
             val state by vm.ui.collectAsStateWithLifecycle()
             RefreshesOn(reads) { vm.refresh() }
-            Column { GroupFeedBody(state, vm, actions, rememberLazyListState(), PaddingValues(), mediaOnly = true) }
+            // Its list is never on view here: Home's place in the feed is left as Home kept it.
+            Column { GroupFeedBody(state, vm, actions, rememberLazyListState(), PaddingValues(), mediaOnly = true, keepsPlace = false) }
         }
         is DeckColumn.Search -> {
             val vm: SearchViewModel = viewModel(key = "deck-search:" + source.query) { SearchViewModel(graph, source.query, SearchTab.LATEST) }
@@ -211,5 +313,28 @@ private fun SavedFolderWall(folderId: String, actions: PostActions) {
     LaunchedEffect(folderId) { vm.select(folderId) }
     val kept = (state.body as? SavedBody.Posts)?.posts.orEmpty()
     val items = remember(kept) { kept.flatMap { mediaTiles(it.id, it.about) }.map { it.item } }
-    if (!state.loaded) GridSkeleton(Modifier.padding(16.dp)) else KeptWall(items, actions)
+    // Until the folder is the tab read, what is read is another tab's.
+    if (!state.loaded || state.view.tab != folderId) GridSkeleton(Modifier.padding(16.dp)) else KeptWall(items, actions)
+}
+
+/**
+ * How many times each source has been asked something (read again, back to
+ * the top), by its id: each source's page answers its own count, so one
+ * coming back into view does not answer what was asked of another.
+ */
+internal class WallCounts(initial: Map<String, Int> = emptyMap()) {
+    private val counts = mutableStateMapOf<String, Int>().apply { putAll(initial) }
+
+    operator fun get(id: String): Int = counts[id] ?: 0
+
+    fun bump(id: String) {
+        counts[id] = get(id) + 1
+    }
+
+    companion object {
+        val saver: Saver<WallCounts, Any> = mapSaver(
+            save = { it.counts.toMap() },
+            restore = { saved -> WallCounts(saved.mapNotNull { (id, n) -> (n as? Int)?.let { id to it } }.toMap()) },
+        )
+    }
 }

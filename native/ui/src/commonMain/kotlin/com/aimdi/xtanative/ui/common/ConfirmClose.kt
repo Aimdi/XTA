@@ -1,14 +1,10 @@
 package com.aimdi.xtanative.ui.common
 
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.store.settings.GeneralPrefs
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -32,18 +28,16 @@ fun ConfirmCloseOnBack(enabled: Boolean = true) {
     val close = rememberCloseApp()
     BackHandling(enabled = enabled && confirms, byKeys = false) { asking = true }
     if (asking) {
-        AlertDialog(
-            onDismissRequest = { asking = false },
-            title = { Text(stringResource(Res.string.settings_are_you_sure)) },
-            text = { Text(stringResource(Res.string.close_app_confirm)) },
-            confirmButton = {
-                TextButton(onClick = {
-                    asking = false
-                    close()
-                }, modifier = Modifier.dialogDefault()) { Text(stringResource(Res.string.settings_yes)) }
-            },
-            dismissButton = { TextButton(onClick = { asking = false }) { Text(stringResource(Res.string.settings_no)) } },
-        )
+        ConfirmDialog(
+            stringResource(Res.string.settings_are_you_sure),
+            stringResource(Res.string.close_app_confirm),
+            stringResource(Res.string.settings_yes),
+            stringResource(Res.string.settings_no),
+            onDismiss = { asking = false },
+        ) {
+            asking = false
+            close()
+        }
     }
 }
 

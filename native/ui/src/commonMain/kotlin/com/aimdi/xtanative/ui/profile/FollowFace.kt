@@ -2,7 +2,6 @@ package com.aimdi.xtanative.ui.profile
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,12 +16,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.core.x.model.XUser
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.posts_follow
 import com.aimdi.xtanative.ui.generated.resources.posts_followed
+import com.aimdi.xtanative.ui.generated.resources.posts_followed_hidden
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.search.FollowMenu
 import com.aimdi.xtanative.ui.search.FollowTarget
@@ -30,6 +32,8 @@ import com.aimdi.xtanative.ui.search.Followed
 import com.aimdi.xtanative.ui.search.GroupsSheet
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.ui.text.style.TextOverflow
 
 /**
  * A profile's Subscribe / Subscribed (profile_chrome.dart's ProfileFollowFace
@@ -51,9 +55,11 @@ private fun FollowFace(state: Followed, onClick: () -> Unit) {
         state.inFeed -> Icons.Filled.Check
         else -> PostIcons.VisibilityOff
     }
+    // The eye struck through, for a screen reader: subscribed, and kept out of the main feed.
+    val hidden = stringResource(Res.string.posts_followed_hidden).takeIf { state.followed && !state.inFeed }
     Row(
         Modifier
-            .height(48.dp)
+            .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(12.dp))
             .clickable(role = Role.Button, onClick = onClick)
             .padding(start = 8.dp, end = 4.dp),
@@ -65,7 +71,8 @@ private fun FollowFace(state: Followed, onClick: () -> Unit) {
             color = color,
             fontWeight = FontWeight.Bold,
             maxLines = 1,
-            modifier = Modifier.padding(start = 6.dp),
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = 6.dp).semantics { hidden?.let { contentDescription = it } },
         )
         Icon(GroupIcons.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 2.dp).size(18.dp))
     }

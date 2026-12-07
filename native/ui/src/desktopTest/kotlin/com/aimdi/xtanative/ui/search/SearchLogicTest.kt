@@ -139,6 +139,23 @@ class SearchDatesTest {
     }
 
     @Test
+    fun aTypedDayOutsideThePickersYearsOpensItOnTheNearestDayItOffers() {
+        val today = LocalDate.of(2026, 11, 4)
+        assertEquals(today, SearchDates.opening(LocalDate.of(2040, 1, 1), today), "since:2040-01-01, typed")
+        assertEquals(SearchDates.FIRST, SearchDates.opening(LocalDate.of(1999, 12, 31), today), "until:1999-12-31, typed")
+        assertTrue(SearchDates.opening(LocalDate.of(2040, 1, 1), today).year in SearchDates.years(today))
+    }
+
+    @Test
+    fun aClockBeforeXsFirstYearStillOpensThePicker() {
+        val today = LocalDate.of(1970, 1, 1)
+        assertEquals(2006..2006, SearchDates.years(today))
+        assertEquals(SearchDates.FIRST, SearchDates.opening(null, today))
+        assertEquals(SearchDates.FIRST, SearchDates.moved(SearchDates.FIRST, SearchDates.Step.NEXT_DAY, today))
+        assertTrue(SearchDates.selectable(SearchDates.millisOf(SearchDates.FIRST), today))
+    }
+
+    @Test
     fun onlyTheAccountsTabWaitsToFindPeople() {
         assertTrue(SearchStart.findsPeople(SearchTab.PEOPLE), "Discover's Find people opens here")
         SearchTab.entries.filter { it != SearchTab.PEOPLE }.forEach { assertFalse(SearchStart.findsPeople(it), it.name) }

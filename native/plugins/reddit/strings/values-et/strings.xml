@@ -4,7 +4,7 @@
     <string name="plugin_description">Loe subredditeid ilma konto ja sisselogimiseta</string>
     <string name="about_community">Sellest kogukonnast</string>
     <string name="add">Lisa subreddit</string>
-    <string name="client_id">Client ID</string>
+    <string name="client_id">Kliendi ID</string>
     <string name="client_id_help">Valikuline. Plugin töötab ka ilma. Kui lood reddit.com/prefs/apps lehel \"installed app\", annab ID kõrgemad piirid ja on vajalik enne sisselogimist. Mujale ei saadeta midagi.</string>
     <string name="redirect_uri_help">Määra rakenduse ümbersuunamise URI väärtuseks %1$s</string>
     <string name="communities">Sinu kogukonnad</string>
@@ -31,7 +31,7 @@
     <string name="nsfw_tap_description_desktop">Kata NSFW-meedia, kuni sellel klõpsad</string>
     <string name="nsfw_show">Näita alati</string>
     <string name="nsfw_show_description">Näita NSFW-meediat ilma katteta</string>
-    <string name="online_now">praegu võrgus</string>
+    <string name="online_count">%1$s praegu võrgus</string>
     <string name="saved_empty">Salvestatud Redditi postitusi veel pole</string>
     <string name="search_hint">Otsi Redditist</string>
     <string name="search_subreddits">Subredditid</string>
@@ -80,9 +80,9 @@
     <string name="continue_thread">Jätka lõime</string>
     <string name="saved">Salvestatud</string>
     <string name="subscriptions">Tellimused</string>
-    <string name="settings">Seaded</string>
+    <string name="menu_settings">Redditi seaded</string>
     <string name="accounts">Kontod</string>
-    <string name="feed">Säutsuvoog</string>
+    <string name="feed">Voog</string>
     <string name="subscribe">Telli</string>
     <string name="unsubscribe">Loobu tellimusest</string>
     <string name="search">Otsi</string>

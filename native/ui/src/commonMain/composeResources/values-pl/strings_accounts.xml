@@ -18,9 +18,30 @@
     <string name="account_requests_only">Ukryte w kanałach · używane do zapytań</string>
     <string name="home_notice_locked">%1$s wygląda na zablokowane na X — sprawdź na X lub poczekaj</string>
     <string name="account_recheck_pending">Oczekuje na ponowne sprawdzenie — ponów, aby sprawdzić teraz</string>
-    <string name="account_summary_pool">%1$d kont · %2$d sprawnych</string>
-    <string name="account_summary_attention">%1$d wymaga uwagi</string>
-    <string name="account_summary_rate_limited">%1$d z limitem</string>
+    <plurals name="account_summary_accounts">
+        <item quantity="one">%1$d konto</item>
+        <item quantity="few">%1$d konta</item>
+        <item quantity="many">%1$d kont</item>
+        <item quantity="other">%1$d konta</item>
+    </plurals>
+    <plurals name="account_summary_healthy">
+        <item quantity="one">%1$d sprawne</item>
+        <item quantity="few">%1$d sprawne</item>
+        <item quantity="many">%1$d sprawnych</item>
+        <item quantity="other">%1$d sprawnego</item>
+    </plurals>
+    <plurals name="account_summary_attention">
+        <item quantity="one">%1$d wymaga uwagi</item>
+        <item quantity="few">%1$d wymagają uwagi</item>
+        <item quantity="many">%1$d wymaga uwagi</item>
+        <item quantity="other">%1$d wymaga uwagi</item>
+    </plurals>
+    <plurals name="account_summary_rate_limited">
+        <item quantity="one">%1$d z limitem</item>
+        <item quantity="few">%1$d z limitem</item>
+        <item quantity="many">%1$d z limitem</item>
+        <item quantity="other">%1$d z limitem</item>
+    </plurals>
     <string name="account_retry_all">Ponów wszystkie</string>
     <string name="account_resign_in">Zaloguj ponownie</string>
     <string name="account_filter_all">Wszystkie</string>

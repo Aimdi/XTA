@@ -149,8 +149,8 @@ data class TikTokRepairs(
         val AID = RepairSlot("tiktok.aid", "1988", RepairKind.DIGITS)
         /**
          * A current stable desktop Chrome in its reduced form (Chrome 157,
-         * November 2026), kept here rather than as :networks' DESKTOP_CHROME,
-         * which Instagram shares; keep it and `repairs.json` in step.
+         * November 2026), kept here as Instagram keeps its own; keep it and
+         * `repairs.json` in step.
          */
         const val CHROME = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/157.0.0.0 Safari/537.36"
 

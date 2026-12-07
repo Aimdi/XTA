@@ -9,7 +9,6 @@
     <string name="home_add_timeline">新增時間軸</string>
     <string name="home_unread">未讀</string>
     <string name="home_refresh">重新整理</string>
-    <string name="home_open_group">開啟群組</string>
     <string name="home_more_options">更多選項</string>
         <string name="home_pin_to_bar_hint">頂端列有空間時，已釘選的項目會顯示在分頁旁邊。所有項目也仍保留在此選單中。</string>
     <string name="home_keep_controls_visible">一律顯示控制項</string>
@@ -48,7 +47,7 @@
 
     <string name="home_feed_accounts">主頁動態帳號</string>
     <string name="home_filter_accounts">帳號</string>
-    <string name="home_filter_accounts_explained">關閉只為提高速率限制而保留的備用帳號。「為您推薦」合併仍開啟帳號的首頁時間軸；「追蹤中」仍使用本機訂閱，但抓取時會略過已關閉的帳號。留言與個人資料在需要時仍可使用任何帳號。</string>
+    <string name="home_filter_accounts_explained">關閉你不想在「為您推薦」或「追蹤中」看到的帳號。已關閉的帳號會在動態中隱藏，但仍會照常分擔所有請求，並貢獻其全部速率限制額度。</string>
     <string name="home_filter_groups_explained">關閉群組後，成員會從「追蹤中」隱藏。群組自己的分頁仍在。他們的貼文也會從「為您推薦」拿掉。</string>
     <string name="home_filter_only_hint">長按某一項即可只保留它開啟。</string>
     <string name="home_filter_only_hint_desktop">按右鍵點選某一項即可只保留它開啟。</string>
@@ -60,8 +59,6 @@
     <string name="home_filter_apply">套用</string>
 
     <string name="home_for_you_empty">無法載入這個動態的貼文</string>
-    <string name="home_for_you_no_account">請匯入含有帳號的 XTA 備份來載入「為您推薦」。</string>
-    <string name="home_import">匯入 XTA 備份</string>
 
     <string name="home_home">主頁</string>
     <string name="home_networks">網路</string>
@@ -70,8 +67,9 @@
     <string name="home_alt_microblogging">Mastodon &amp; Bluesky</string>
     <string name="home_alt_microblogging_group">合併微網誌服務</string>
     <string name="home_alt_microblogging_group_detail">在首頁的同一個區塊中顯示 Mastodon、Bluesky 和 Threads。關閉後恢復個別顯示。資料和設定維持不變。</string>
-    <string name="home_posts">推文</string>
+    <string name="home_posts">貼文</string>
     <string name="home_media">媒體</string>
+    <string name="home_wall_at_start">XTA 啟動時開啟媒體</string>
     <string name="home_missing_page">遺失頁面</string>
     <string name="home_two_pages_required">您需要至少有 2 個主畫面頁面。</string>
     <string name="home_choose_pages">選擇頁面</string>
@@ -82,13 +80,13 @@
     <string name="home_switcher_recent">最近使用</string>
     <string name="home_manage_plugins">管理外掛程式</string>
     <string name="home_xta_settings">XTA 設定</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">排序與篩選</string>
     <string name="home_sort_filter_on">排序與篩選（已變更）</string>
     <string name="home_sort_reset">重設</string>
-    <string name="home_plugin_settings">%1$s 設定</string>
     <string name="home_switch_account">切換帳號</string>
-    <string name="home_unread_count">%1$d 篇未讀</string>
+    <plurals name="home_unread_count">
+        <item quantity="other">%1$d 篇未讀</item>
+    </plurals>
     <string name="home_mark_all_read">全部標為已讀</string>
     <string name="home_deck_width_same">與其他欄相同</string>
     <string name="home_deck_show_unread">顯示未讀數</string>
@@ -107,6 +105,8 @@
     <string name="home_deck_scroll_top_all">全部捲回頂端</string>
     <string name="home_deck_auto_refresh">自動重新整理</string>
     <string name="home_deck_auto_refresh_off">關</string>
-    <string name="home_deck_auto_refresh_minutes">每 %1$d 分鐘</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="other">每 %1$d 分鐘</item>
+    </plurals>
     <string name="home_deck_clear_all">清除所有欄</string>
 </resources>

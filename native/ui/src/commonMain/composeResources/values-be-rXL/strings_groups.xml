@@ -24,7 +24,14 @@
     <string name="groups_combine_clear">Skinuć</string>
     <string name="groups_combine_hint">Utrymlivajcie hrupu, kab čytać jaje razam z hetaj</string>
     <string name="groups_combine_hint_desktop">Nacisnicie na hrupu pravaj knopkaj myšy, kab čytać jaje razam z hetaj</string>
-    <string name="groups_combined_count">Razam čytajecca jašče: %1$d</string>
+    <string name="groups_combine_add">Čytać razam</string>
+    <string name="groups_combine_remove">Nie čytać razam</string>
+    <plurals name="groups_combined_count">
+        <item quantity="one">Razam čytajecca jašče: %1$d</item>
+        <item quantity="few">Razam čytajecca jašče: %1$d</item>
+        <item quantity="many">Razam čytajecca jašče: %1$d</item>
+        <item quantity="other">Razam čytajecca jašče: %1$d</item>
+    </plurals>
     <string name="groups_compact">Kampaktna</string>
     <string name="groups_content_default">Standartna</string>
     <string name="groups_content_filter">Filtr zmiesciva</string>
@@ -49,7 +56,7 @@
     <string name="groups_expire_month">Na 1 miesiac</string>
     <string name="groups_expire_never">Biez terminu</string>
     <string name="groups_expire_week">Na 1 tydzień</string>
-    <string name="groups_feed_empty">Nie atrymlivajecca znajści jakija-niebudź tvity za apošnija 7 dzion!</string>
+    <string name="groups_feed_empty">Nie atrymlivajecca znajści jakija-niebudź dopisy za apošnija 7 dzion!</string>
     <string name="groups_feed_issue">Vyjaŭlena prablema sa stužkaj</string>
     <string name="groups_feed_unrelated">Vaša stužka, zdajecca, źmiaščaje publikacyi liudziej, na jakich vy nie padpisalisia</string>
     <string name="groups_filter_fold">Zharnuć</string>
@@ -58,7 +65,12 @@
     <string name="groups_filters">Filtry</string>
     <string name="groups_find_broken">Pošuk niaspraŭnych padpisak</string>
     <string name="groups_finish">Zaviaršyć</string>
-    <string name="groups_finished_with">Zavieršana praca z akaŭntami %1$s</string>
+    <plurals name="groups_finished_with">
+        <item quantity="one">Hatova, impartavany %1$d akaŭnt</item>
+        <item quantity="few">Hatova, impartavany %1$d akaŭnty</item>
+        <item quantity="many">Hatova, impartavana %1$d akaŭntaŭ</item>
+        <item quantity="other">Hatova, impartavana %1$d akaŭnta</item>
+    </plurals>
     <string name="groups_fold_hide_again">Schavać znoŭ</string>
     <string name="groups_fold_matched">Supadziennie: %1$s</string>
     <string name="groups_groups">Hrupy</string>
@@ -73,13 +85,18 @@
     <string name="groups_import_list">Impartavać spis X jak hrupu</string>
     <string name="groups_import_list_help">Kab impartavać spis X jak hrupu padpisak, uviadzicie nižej spasyłku na spis abo jaho identyfikatar</string>
     <string name="groups_import_list_note">Zviarnicie ŭvahu: metad impartu ŭdzielnikaŭ spisa mocna abmiežavany Twitter, tamu impart moža nie ŭdacca, kali ŭ spisie šmat udzielnikaŭ</string>
-    <string name="groups_import_note">Uličycie, što metad, jaki vykarystoŭvaje XTA dla impartu padpisak, vielmi abmiežavany chutkasciu Twitter, tamu pry najaŭnasci vialikaj kolkasci padpisak heta moža nie spracavać.</string>
+    <string name="groups_import_note">Uličycie, što metad, jaki vykarystoŭvaje XTA dla impartu padpisak, X mocna abmiažoŭvaje pa chutkasci, tamu pry najaŭnasci vialikaj kolkasci padpisak heta moža nie spracavać.</string>
     <string name="groups_import_sort">Razmerkavać novyja padpiski pa hrupach</string>
     <string name="groups_import_subscriptions">Impartavać padpiski</string>
-    <string name="groups_imported_so_far">Impartavana %1$s akaŭntaŭ na dadzieny momant</string>
+    <plurals name="groups_imported_so_far">
+        <item quantity="one">Pakul impartavany %1$d akaŭnt</item>
+        <item quantity="few">Pakul impartavany %1$d akaŭnty</item>
+        <item quantity="many">Pakul impartavana %1$d akaŭntaŭ</item>
+        <item quantity="other">Pakul impartavana %1$d akaŭnta</item>
+    </plurals>
     <string name="groups_in_following">Uklučać u «Čytaju» i «Dla vas»</string>
     <string name="groups_include_replies">Uklučajučy adkazy</string>
-    <string name="groups_include_reposts">Uklučajučy retvity</string>
+    <string name="groups_include_reposts">Uklučajučy reposty</string>
     <string name="groups_invalid_list">Heta nie padobna na spasyłku na spis abo identyfikatar spisa</string>
     <string name="groups_language_action">Dopisy na inšych movach</string>
     <string name="groups_language_filter">Filtr moŭ</string>
@@ -117,19 +134,24 @@
     <string name="groups_none_description">Hrupy zbirajuć padpiski ŭ svaje stužki. Doŭhaje naciskannie — redahavannie.</string>
     <string name="groups_none_description_desktop">Hrupy zbirajuć padpiski ŭ svaje stužki. Pravaja knopka myšy na hrupie — redahavannie.</string>
     <string name="groups_none_yet">Pakul niama hrup</string>
-    <string name="groups_not_all_posts">Zaŭvaha: U suviazi z abmiežavańniem Twitter, nie ŭsie tvity mohuć być uklučany</string>
+    <string name="groups_not_all_posts">Zaŭvaha: praz abmiežavannie X nie ŭsie dopisy mohuć być uklučany</string>
     <string name="groups_ok">Dobra</string>
     <string name="groups_open_profile">Adkryć profil</string>
     <string name="groups_pack_export">Ekspartavać nabor</string>
     <string name="groups_pack_exported">Nabor padpisak hatovy, im možna padzialicca</string>
     <string name="groups_pack_import">Impartavać nabor</string>
-    <string name="groups_pack_imported">Impartavana «%1$s» (udzielnikaŭ: %2$d)</string>
+    <plurals name="groups_pack_imported">
+        <item quantity="one">Impartavana «%1$s» (udzielnikaŭ: %2$d)</item>
+        <item quantity="few">Impartavana «%1$s» (udzielnikaŭ: %2$d)</item>
+        <item quantity="many">Impartavana «%1$s» (udzielnikaŭ: %2$d)</item>
+        <item quantity="other">Impartavana «%1$s» (udzielnikaŭ: %2$d)</item>
+    </plurals>
     <string name="groups_pack_invalid">Hety fajł nie zjaŭlajecca naboram padpisak</string>
     <string name="groups_pick_color">Abiarycie kolier!</string>
     <string name="groups_pin">Zamacavać</string>
     <string name="groups_please_enter_a_name">Kali łaska, uviadzicie imia</string>
     <string name="groups_popular">Papuliarnyja</string>
-    <string name="groups_popular_description">Pakazvać spačatku samyja papuliarnyja tvity zamiest samych novych</string>
+    <string name="groups_popular_description">Pakazvać spačatku samyja papuliarnyja dopisy zamiest samych novych</string>
     <string name="groups_quiet_account">Maksimum dopisaŭ za adnu zahruzku stužki</string>
     <string name="groups_quiet_account_description">Abmiažoŭvaje, kolki dopisaŭ hetaha akaŭnta traplaje ŭ adnu zahruzku stužki hrupy. «Vykl» — biez abmiežavanniaŭ.</string>
     <string name="groups_quiet_account_off">Vykl</string>
@@ -216,8 +238,9 @@
     </plurals>
 
     <string name="groups_discover">Ahlad</string>
+    <string name="groups_discover_title">Ahlad · %1$s</string>
     <string name="groups_media">Medyja</string>
-    <string name="groups_media_empty">Nie atrymlivajecca znajści jakija-niebudź tvity z medyja za apošnija 7 dzion!</string>
+    <string name="groups_media_empty">Nie atrymlivajecca znajści jakija-niebudź dopisy z medyja za apošnija 7 dzion!</string>
     <string name="groups_discovery_scan_more">Pravieryć jašče</string>
     <string name="groups_discovery_empty">Padobnyja akaŭnty, na jakija vy nie padpisany, pakul nie znojdzieny. Pasprabujcie znoŭ, kali ŭdzielniki hrupy padzieliacca novymi dopisami.</string>
     <string name="groups_discovery_partial">Nie atrymałasia zahruzić niekatoryja krynicy. Paciahnicie ŭniz, kab paŭtaryć.</string>
@@ -252,11 +275,11 @@
     <string name="groups_discovery_mentioned_by">Zhadvaje %1$s</string>
     <string name="groups_discovery_suggested_for">%1$s prapanuje dla %2$s</string>
     <string name="groups_discovery_related_to">Padobna na pracy %1$s</string>
-    <plurals name="groups_discovery_and_more">
-        <item quantity="one">i jašče %1$d</item>
-        <item quantity="few">i jašče %1$d</item>
-        <item quantity="many">i jašče %1$d</item>
-        <item quantity="other">i jašče %1$d</item>
+    <plurals name="groups_discovery_names_and_more">
+        <item quantity="one">%2$s i jašče %1$d</item>
+        <item quantity="few">%2$s i jašče %1$d</item>
+        <item quantity="many">%2$s i jašče %1$d</item>
+        <item quantity="other">%2$s i jašče %1$d</item>
     </plurals>
     <string name="groups_changes_saved">Zmieny zachavany</string>
     <string name="groups_undo_failed">Nie ŭdałosia admianić. Mahčyma, danyja źmianilisia.</string>

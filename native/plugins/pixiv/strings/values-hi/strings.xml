@@ -263,7 +263,7 @@
     <string name="page_of">%1$d / %2$d</string>
     <string name="pager_load_failed">और कृतियाँ लोड नहीं हो सकीं</string>
     <string name="pager_no_more">और कोई कृति नहीं</string>
-    <plurals name="pages"><item quantity="one">1 पृष्ठ</item><item quantity="other">%1$d पृष्ठ</item></plurals>
+    <plurals name="pages"><item quantity="one">%1$d पृष्ठ</item><item quantity="other">%1$d पृष्ठ</item></plurals>
     <string name="pixivision_articles">Pixivision लेख</string>
     <string name="pixivision_empty">अभी कोई Pixivision लेख नहीं</string>
     <string name="pixivision_featured">चुनी गई कृतियाँ</string>
@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">Pixiv का साइन-इन पेज आपके ब्राउज़र में खुलेगा। साइन इन करने के बाद ब्राउज़र XTA खोलने की अनुमति माँगेगा: अनुमति दें, और आप यहाँ साइन इन हो जाएँगे।</string>
     <string name="sign_in_expired">यह साइन-इन समाप्त हो गया। Pixiv का साइन-इन पेज फिर से खोलें।</string>
     <string name="sign_in_failed">Pixiv में साइन इन नहीं हो सका</string>
+    <string name="sign_in_failed_reason">Pixiv में साइन इन नहीं हो सका: %1$s</string>
     <string name="sign_in_no_code">इसमें कोई साइन-इन कोड नहीं है</string>
     <string name="sign_in_open_browser">Pixiv का साइन-इन पेज खोलें</string>
     <string name="sign_in_paste_hint">pixiv://… पता या कोड चिपकाएँ</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">सूची की अगली कृति तक बगल में स्क्रॉल करें। कई पेज वाली कृतियों में पहले या आख़िरी पेज के आगे भी स्क्रॉल करते रहें।</string>
     <string name="reader_right_to_left_description_desktop">मांगा के पेज जापानी ढंग से पलटते हैं: अगला पेज बाईं ओर से आता है, और ← आगे ले जाता है</string>
     <string name="save_to_folder">फ़ोल्डर में सहेजें…</string>
+    <string name="move_up">ऊपर ले जाएँ</string>
+    <string name="move_down">नीचे ले जाएँ</string>
 </resources>

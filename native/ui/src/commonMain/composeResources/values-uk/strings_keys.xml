@@ -23,10 +23,11 @@
     <string name="keys_text_size">Більший, менший або звичайний текст</string>
     <string name="keys_interface_size">Більший, менший чи звичайний інтерфейс</string>
     <string name="keys_full_screen">Повноекранний режим</string>
-    <string name="keys_video">Відео на весь екран: відтворити або призупинити, перемотати на 10 секунд</string>
-    <string name="keys_video_more">Відео на весь екран: вимкнути звук, спочатку, вийти</string>
-    <string name="keys_video_speed">Відео на весь екран: повільніше або швидше</string>
-    <string name="keys_video_jump">Відео на весь екран: перейти до 0–90 відсотків або в кінець</string>
+    <string name="keys_video">Відео: відтворити або призупинити, перемотати на 10 секунд</string>
+    <string name="keys_video_more">Відео: вимкнути звук, розгорнути на весь екран або вийти</string>
+    <string name="keys_video_speed">Відео: повільніше або швидше</string>
+    <string name="keys_video_jump">Відео: перейти до 0–90 відсотків</string>
+    <string name="keys_video_full_screen">Відео на весь екран: перемотати на 10 секунд, спочатку, в кінець</string>
     <string name="keys_photo_zoom">Збільшити, зменшити або показати фото повністю</string>
     <string name="keys_photo_move">Переміщатися збільшеним фото</string>
     <string name="keys_quit">Вийти з XTA</string>
@@ -59,9 +60,13 @@
     <string name="keys_post_window">Відкрити цей допис у новому вікні</string>
     <string name="keys_post_media">Відкрити перше фото або відео цього допису</string>
     <string name="keys_post_translate">Перекласти цей допис або показати оригінал</string>
+    <string name="keys_feed_steps">У дописі, відкритому зі стрічки: попередній або наступний допис стрічки</string>
     <string name="keys_quick_switch">Перейти до екрана, стрічки, групи чи налаштування</string>
     <string name="keys_reopen_window">Знову відкрити останнє закрите вікно</string>
     <string name="keys_command_palette">Відкрити палітру команд</string>
+    <string name="keys_viewer_pages">Попереднє, наступне, перше чи останнє фото або відео</string>
+    <string name="keys_viewer_menu">Відкрити меню показаного фото або відео</string>
+    <string name="keys_note_save">Зберегти нотатку, яку ви пишете</string>
     <string name="palette_hint">Перейти до сторінки, @акаунта або &gt; команди</string>
     <string name="palette_mode_all">Усе</string>
     <string name="palette_mode_commands">Команди</string>
@@ -74,9 +79,19 @@
     <string name="palette_action_clear_image_cache">Очистити кеш зображень</string>
     <string name="palette_state_on">Увімк.</string>
     <string name="palette_state_off">Вимк.</string>
-    <string name="palette_accounts_resting">%1$d на паузі</string>
+    <plurals name="palette_accounts_resting">
+        <item quantity="one">%1$d на паузі</item>
+        <item quantity="few">%1$d на паузі</item>
+        <item quantity="many">%1$d на паузі</item>
+        <item quantity="other">%1$d на паузі</item>
+    </plurals>
     <string name="palette_accounts_all_healthy">Усі працюють</string>
-    <string name="palette_accounts_retried">Повторна перевірка %1$d акаунтів X</string>
+    <plurals name="palette_accounts_retried">
+        <item quantity="one">Повторна перевірка %1$d акаунта X</item>
+        <item quantity="few">Повторна перевірка %1$d акаунтів X</item>
+        <item quantity="many">Повторна перевірка %1$d акаунтів X</item>
+        <item quantity="other">Повторна перевірка %1$d акаунта X</item>
+    </plurals>
     <string name="palette_image_cache_cleared">Кеш зображень очищено</string>
     <string name="palette_theme_set">Тема: %1$s</string>
     <string name="palette_toggle_state">%1$s: %2$s</string>

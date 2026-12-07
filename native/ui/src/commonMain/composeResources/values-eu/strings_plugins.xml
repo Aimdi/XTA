@@ -5,7 +5,7 @@
     <string name="plugin_store_empty">Oraindik ez da pluginik eskaintzen.</string>
     <string name="plugin_catalogue_unavailable">Ezin izan da pluginen zerrenda eskuratu</string>
     <string name="plugin_catalogue_cached">Jasotako azken zerrenda erakusten ari da</string>
-    <string name="plugin_installed">Instalatuta</string>
+    <string name="plugin_installed_named">%1$s instalatu da</string>
     <string name="plugin_available">Erabilgarri</string>
     <string name="plugin_install">Instalatu</string>
     <string name="plugin_update">Eguneratu</string>
@@ -23,7 +23,10 @@
     <string name="plugin_not_started">Instalatu da, baina ezin izan da abiarazi.</string>
     <string name="plugin_not_running">Plugin hau ez dago martxan. Pluginen dendak instalatzen du.</string>
     <string name="plugin_storage_empty">Oraindik ez dago ezer gordeta</string>
-    <string name="plugin_storage_used">%1$d elementu · %2$s</string>
+    <plurals name="plugin_storage_used">
+        <item quantity="one">%1$d elementu · %2$s</item>
+        <item quantity="other">%1$d elementu · %2$s</item>
+    </plurals>
     <string name="plugin_failed_not_offered">Plugin hau ez da gehiago eskaintzen.</string>
     <string name="plugin_failed_newer_plugin">Bertsio honek ez du gehiago funtzionatzen aplikazio honekin. Bere eguneraketak bai.</string>
     <string name="plugin_failed_download">Deskargak huts egin du (%1$d). Saiatu berriro.</string>
@@ -48,6 +51,12 @@
     <string name="plugin_stat_replies">Erantzunak</string>
     <string name="plugin_problem_no_account">%1$s(e)k kontu bat behar du, eta ez dago bat ere konfiguratuta.</string>
     <string name="plugin_problem_rate_limited">%1$s irakurketak mugatzen ari da oraingoz. Saiatu berriro minutu batzuk barru.</string>
+    <string name="plugin_problem_limiting">%1$s irakurketak mugatzen ari da oraingoz.</string>
+    <plurals name="plugin_problem_retry_minutes">
+        <item quantity="one">Saiatu berriro minutu %1$d barru.</item>
+        <item quantity="other">Saiatu berriro %1$d minutu barru.</item>
+    </plurals>
+    <string name="plugin_problem_retry_after">Saiatu berriro %1$s ondoren.</string>
     <string name="plugin_problem_offline">Ez dago konexiorik %1$s(r)ekin.</string>
     <string name="plugin_problem_refused">%1$s(e)k eskaera baztertu du (%2$d).</string>
     <string name="plugin_problem_other">Zerbait gaizki joan da %1$s irakurtzean.</string>
@@ -55,5 +64,4 @@
     <string name="plugin_store_no_results">Ez dago emaitzarik</string>
     <string name="plugin_open_client">Ireki %1$s</string>
     <string name="plugin_installed_count">Instalatuta · %1$d</string>
-    <string name="plugin_storage_used_one">%1$d elementu · %2$s</string>
 </resources>

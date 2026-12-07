@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.store.backup
 
 import com.aimdi.xtanative.core.net.AppProxy
+import com.aimdi.xtanative.core.x.http.textUpTo
 import com.aimdi.xtanative.store.StoreDir
 import com.aimdi.xtanative.store.settings.DataPrefs
 import java.io.IOException
@@ -466,7 +467,9 @@ class StoredWebDavBaselines(dir: StoreDir) : WebDavBaselines {
  * Requests ask for `Accept-Encoding: identity` so reverse proxies in front of
  * Nextcloud do not gzip-compress JSON responses and downgrade strong ETags
  * to weak (`W/"..."`) validators; when a proxy still weakens `ETag`,
- * Nextcloud's `OC-ETag` header is checked as a fallback.
+ * Nextcloud's `OC-ETag` header is checked as a fallback. An answer longer
+ * than [MAX_BODY_BYTES] fails with
+ * [com.aimdi.xtanative.core.x.http.ResponseTooLargeException], as no answer.
  */
 class OkHttpWebDav(client: OkHttpClient = AppProxy.client) : WebDavHttp {
     internal val client = client.newBuilder()
@@ -494,7 +497,12 @@ class OkHttpWebDav(client: OkHttpClient = AppProxy.client) : WebDavHttp {
                 val rawEtag = response.header("etag")?.trim()
                 val ocEtag = response.header("oc-etag")?.trim()
                 val etag = WebDavSync.strongEtag(rawEtag) ?: WebDavSync.strongEtag(ocEtag) ?: rawEtag
-                WebDavResponse(response.code, response.body?.string().orEmpty(), etag)
+                WebDavResponse(response.code, response.body?.textUpTo(MAX_BODY_BYTES).orEmpty(), etag)
             }
         }
+
+    companion object {
+        /** The longest answer read, in bytes: as long as a backup the app opens from a file, the largest document it keeps there. */
+        const val MAX_BODY_BYTES: Long = 256L * 1024 * 1024
+    }
 }

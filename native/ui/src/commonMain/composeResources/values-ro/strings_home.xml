@@ -9,7 +9,6 @@
     <string name="home_add_timeline">Adaugă timeline</string>
     <string name="home_unread">Necitit</string>
     <string name="home_refresh">Reîmprospătează</string>
-    <string name="home_open_group">Deschide grupul</string>
     <string name="home_more_options">Mai multe opțiuni</string>
         <string name="home_pin_to_bar_hint">Elementele fixate apar lângă secțiuni ori de câte ori bara are loc. Totul rămâne și în acest meniu.</string>
     <string name="home_keep_controls_visible">Păstrează comenzile vizibile</string>
@@ -50,8 +49,8 @@
 
     <string name="home_feed_accounts">Conturi pentru fluxul principal</string>
     <string name="home_filter_accounts">Conturi</string>
-    <string name="home_filter_accounts_explained">Dezactivează conturile de rezervă ținute doar pentru limite. Pentru tine îmbină cronologiile conturilor lăsate pe pornit; Urmăresc tot folosește abonamentele locale, dar sare peste conturile oprite la încărcare. Comentariile și profilurile pot folosi orice cont dacă e nevoie.</string>
-    <string name="home_filter_groups_explained">Oprește un grup ca să-i ascunzi membrii din Urmăresc. Fila grupului rămâne. Postările lor dispar și din Pentru tine.</string>
+    <string name="home_filter_accounts_explained">Dezactivează conturile pe care nu vrei să le vezi în Pentru dvs. sau Urmăresc. Conturile dezactivate rămân ascunse din fluxurile tale, dar contribuie în continuare cu toate cererile lor și cu întreaga cotă din limita de rată.</string>
+    <string name="home_filter_groups_explained">Oprește un grup ca să-i ascunzi membrii din Urmăresc. Fila grupului rămâne. Postările lor dispar și din Pentru dvs.</string>
     <string name="home_filter_only_hint">Apasă lung pe unul ca să rămână activ doar acela.</string>
     <string name="home_filter_only_hint_desktop">Fă clic dreapta pe unul ca să rămână activ doar acela.</string>
     <string name="home_filter_keep_one">Cel puțin un cont trebuie să rămână pornit</string>
@@ -62,8 +61,6 @@
     <string name="home_filter_apply">Aplică</string>
 
     <string name="home_for_you_empty">Nu se pot încărca postările pentru flux</string>
-    <string name="home_for_you_no_account">Importă copia de rezervă XTA cu conturile ei ca să încarci Pentru tine.</string>
-    <string name="home_import">Importă o copie de rezervă XTA</string>
 
     <string name="home_home">Acasă</string>
     <string name="home_networks">Rețele</string>
@@ -74,6 +71,7 @@
     <string name="home_alt_microblogging_group_detail">Afișează Mastodon, Bluesky și Threads într-o singură secțiune pe ecranul principal. Dezactivează pentru a le separa. Datele și setările se păstrează.</string>
     <string name="home_posts">Postări</string>
     <string name="home_media">Media</string>
+    <string name="home_wall_at_start">Deschide Media la pornirea XTA</string>
     <string name="home_missing_page">Pagină lipsă</string>
     <string name="home_two_pages_required">Trebuie să aveți cel puțin 2 pagini de ecran de start.</string>
     <string name="home_choose_pages">Alegeți pagini</string>
@@ -84,13 +82,15 @@
     <string name="home_switcher_recent">Folosite recent</string>
     <string name="home_manage_plugins">Gestionează pluginurile</string>
     <string name="home_xta_settings">Setări XTA</string>
-    <string name="home_menu_xta">XTA</string>
     <string name="home_sort_filter">Sortare și filtre</string>
     <string name="home_sort_filter_on">Sortare și filtre, modificate</string>
     <string name="home_sort_reset">Resetează</string>
-    <string name="home_plugin_settings">Setări %1$s</string>
     <string name="home_switch_account">Schimbă contul</string>
-    <string name="home_unread_count">Necitite: %1$d</string>
+    <plurals name="home_unread_count">
+        <item quantity="one">Necitite: %1$d</item>
+        <item quantity="few">Necitite: %1$d</item>
+        <item quantity="other">Necitite: %1$d</item>
+    </plurals>
     <string name="home_mark_all_read">Marchează totul ca citit</string>
     <string name="home_deck_width_same">La fel ca celelalte coloane</string>
     <string name="home_deck_show_unread">Afișează numărul de necitite</string>
@@ -109,6 +109,10 @@
     <string name="home_deck_scroll_top_all">Derulează totul în sus</string>
     <string name="home_deck_auto_refresh">Reîmprospătare automată</string>
     <string name="home_deck_auto_refresh_off">Oprit</string>
-    <string name="home_deck_auto_refresh_minutes">La fiecare %1$d min</string>
+    <plurals name="home_deck_auto_refresh_minutes">
+        <item quantity="one">În fiecare minut</item>
+        <item quantity="few">La fiecare %1$d min</item>
+        <item quantity="other">La fiecare %1$d min</item>
+    </plurals>
     <string name="home_deck_clear_all">Șterge toate coloanele</string>
 </resources>

@@ -1,11 +1,17 @@
 package com.aimdi.xtanative.store.saved
 
+import com.aimdi.xtanative.store.StepIo
+import com.aimdi.xtanative.store.StoreDir
+import com.aimdi.xtanative.store.cancelWhileWriting
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.joinAll
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 class SavedStoreTest {
@@ -30,6 +36,20 @@ class SavedStoreTest {
         assertTrue(saved.library().isSaved("1"))
         assertEquals("art", saved.library().folderOf("1"))
         assertNull(saved.library().folderOf("2"))
+    }
+
+    @Test
+    fun aToggleSavesOrTakesOutInOneStepHoweverFastTheTapsCome() = timed {
+        val saved = store()
+        assertEquals("art", saved.toggle("1", "u1", post, folderId = "art")?.folderId)
+        assertEquals(post, saved.contentOf("1"))
+        assertNull(saved.toggle("1", "u1", post))
+        assertFalse(saved.index().isSaved("1"))
+        // Taps that race each other: an even number leaves the post as it was, an odd one turns it.
+        (0 until 6).map { launch(Dispatchers.Default) { saved.toggle("2", null, null) } }.joinAll()
+        assertFalse(saved.index().isSaved("2"))
+        (0 until 5).map { launch(Dispatchers.Default) { saved.toggle("2", null, null) } }.joinAll()
+        assertTrue(saved.index().isSaved("2"))
     }
 
     @Test
@@ -88,7 +108,8 @@ class SavedStoreTest {
         val saved = store()
         assertTrue(saved.library().posts.isEmpty())
         saved.file("1", null, null)
-        assertEquals("{broken", File(dir.root, "saved/library.json.unreadable").readText())
+        val aside = File(dir.root, "saved").listFiles { f -> f.name.startsWith("library.json.unreadable-") }.orEmpty().single()
+        assertEquals("{broken", aside.readText())
         assertEquals(listOf("1"), store().library().posts.map { it.id }, "and what is saved after it is on the disk")
     }
 
@@ -104,5 +125,17 @@ class SavedStoreTest {
         assertEquals(listOf("b", "a"), saved.content().posts.map { it.id })
         assertEquals(listOf("f1", "f2", "f3"), saved.content().folders.map { it.id })
         assertFalse(saved.library().isSaved("old"))
+    }
+
+    @Test
+    fun aPostSavedAsItsScreenClosesIsShownAsWrittenAndKeptByTheNextChange() = runBlocking {
+        val io = StepIo()
+        val saved = SavedStore(StoreDir(dir.root, io), clock = { time++ }, newId = { "folder-${ids++}" })
+        saved.file("1", "u1", post)
+        val log = File(dir.root, "saved/library.log")
+        cancelWhileWriting(io, { log.isFile && "\"2\"" in log.readText() }) { saved.file("2", null, null) }
+        assertEquals(listOf("2", "1"), saved.index().posts.map { it.id }, "shown as the disk holds it")
+        saved.file("3", null, null)
+        assertEquals(listOf("3", "2", "1"), store().index().posts.map { it.id })
     }
 }

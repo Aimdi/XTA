@@ -8,6 +8,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
@@ -75,6 +76,16 @@ class BatchReadTest {
         late.complete(100)
         yield()
         assertEquals(-1, batches.state.value.results["late"])
+    }
+
+    @Test
+    fun aTimeOutInsideOneFetchFailsThatBatchNotTheLoad() = runBlocking {
+        val batches = BatchRead<Int>()
+        // Its TimeoutCancellationException is a cancellation, but not this load's.
+        val results = batches.loadInts(listOf("slow", "next"), { key -> if (key == "slow") withTimeout(10) { awaitCancellation() } else 2 })
+        assertEquals(listOf(-1, 2), results)
+        assertEquals(setOf("slow"), batches.state.value.failed)
+        assertEquals(false, batches.state.value.loading)
     }
 
     @Test

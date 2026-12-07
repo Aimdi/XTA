@@ -136,6 +136,7 @@
     <string name="search_partial">Не удалось выполнить поиск в некоторых изданиях. Повторите попытку, чтобы включить их.</string>
     <string name="search_publication">Искать в этом издании</string>
     <string name="search_publications">Издания</string>
+    <string name="settings">Настройки</string>
     <string name="share_link">Поделиться ссылкой</string>
     <string name="show">Показать</string>
     <string name="show_less">Свернуть</string>
@@ -154,6 +155,7 @@
     <string name="unknown">Неизвестный</string>
     <string name="unlike">Убрать лайк</string>
     <string name="favorites">Нравится</string>
+    <string name="favorites_count">Нравится: %1$d</string>
     <string name="unpin">Открепить</string>
     <string name="unsave">Убрать из сохранённых</string>
     <string name="videos">Видео</string>
@@ -161,9 +163,14 @@
     <string name="search_posts_hint">Поиск статей в изданиях, на которые вы подписаны</string>
     <string name="native_reader">Встроенный просмотр (тест)</string>
     <string name="native_reader_description">Показывать статьи без веб-просмотра: текст можно выделять и копировать, а встроенные плееры открываются в браузере. Некоторые макеты могут выглядеть иначе.</string>
-    <string name="speak_from_here">Speak from here</string>
+    <string name="speak_from_here">Читать вслух отсюда</string>
     <string name="turned_away">Проверка Substack на ботов не пропустила это соединение. Откройте в браузере или попробуйте позже.</string>
     <string name="image_view">Открыть на весь экран</string>
     <string name="feed_subscriptions">Подписки</string>
-    <string name="unread_count">Непрочитанные: %1$d</string>
+    <plurals name="unread_count">
+        <item quantity="one">Непрочитанные: %1$d</item>
+        <item quantity="few">Непрочитанные: %1$d</item>
+        <item quantity="many">Непрочитанные: %1$d</item>
+        <item quantity="other">Непрочитанные: %1$d</item>
+    </plurals>
 </resources>

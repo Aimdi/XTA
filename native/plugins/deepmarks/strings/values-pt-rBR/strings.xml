@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="plugin_name">Deepmarks</string>
-    <string name="plugin_description">Salve posts no Deepmarks, o serviço de favoritos sobre Nostr</string>
-    <string name="settings_intro">O Deepmarks salva favoritos como eventos Nostr assinados. Sua chave de assinatura nunca sai deste dispositivo: o post é assinado aqui e só o evento final é enviado.</string>
+    <string name="plugin_description">Salve publicações no Deepmarks, o serviço de favoritos sobre Nostr</string>
+    <string name="settings_intro">O Deepmarks salva favoritos como eventos Nostr assinados. Sua chave de assinatura nunca sai deste dispositivo: a publicação é assinada aqui e só o evento final é enviado.</string>
     <string name="lifetime_notice">O acesso à API exige assinatura vitalícia do Deepmarks.</string>
     <string name="api_key">Chave de API</string>
     <string name="api_key_hint">Começa com dmk_live_, em “api access” nas configurações do Deepmarks</string>

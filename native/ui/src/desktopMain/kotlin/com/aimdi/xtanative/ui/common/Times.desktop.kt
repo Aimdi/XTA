@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.ui.common
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import com.aimdi.xtanative.ui.theme.LocalLanguage
 import java.math.RoundingMode
 import java.text.NumberFormat
@@ -45,10 +46,13 @@ private val yearAtEnd = Regex("(?:[\\s,]*'[^']*')?[\\s,/\\-\u200E\u200F\u061C]*y
 internal fun withoutYear(pattern: String): String =
     pattern.replace(yearAtStart, "").replace(yearAtEnd, "").ifBlank { pattern }
 
-/** The locale's short time: "3:04 PM", "15:04". */
+/** The locale's short time: "3:04 PM", "15:04"; one format per locale, not one per post's time drawn, and [then] written once. */
 @Composable
-internal actual fun timeOfDayText(then: Instant, locale: Locale): String =
-    DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale).format(then.atZone(ZoneId.systemDefault()))
+internal actual fun timeOfDayText(then: Instant, locale: Locale): String {
+    val format = remember(locale) { DateTimeFormatter.ofLocalizedTime(FormatStyle.SHORT).withLocale(locale) }
+    val zone = ZoneId.systemDefault()
+    return remember(format, then, zone) { format.format(then.atZone(zone)) }
+}
 
 /** Java's compact number format (CLDR's short style), one per number of decimals; NumberFormat is used on one thread at a time, the UI's. */
 internal actual fun compactCounts(locale: Locale): ((Long, Int) -> String)? {

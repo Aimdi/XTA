@@ -73,4 +73,18 @@ class PostExportTest {
         assertEquals("a b c.md", PostExport.fileName("a/b:c", "md"))
         assertEquals("xta.html", PostExport.fileName("  ..", "html"))
     }
+
+    @Test
+    fun `a file name keeps whole characters and no mark that turns its end`() {
+        // take(80) kept the first half of the emoji, which no file system can be handed.
+        assertEquals("a".repeat(79) + ".md", PostExport.fileName("a".repeat(79) + "😀", "md"))
+        assertEquals("a".repeat(70) + ".md", PostExport.fileName("a".repeat(70) + "👨‍👩‍👧‍👦", "md"))
+        assertEquals("a".repeat(79) + ".md", PostExport.fileName("a".repeat(79) + "e\u0301", "md"), "never a letter without its accent")
+        assertEquals("a b.md", PostExport.fileName("a\ud83db", "md"))
+        assertEquals("a b.md", PostExport.fileName("a\ude00b", "md"))
+        // U+202E showed "photo\u202Egpj.exe.md" as "photodm.exe.jpg".
+        assertEquals("photo gpj.exe.md", PostExport.fileName("photo\u202Egpj.exe", "md"))
+        assertEquals("a b c.md", PostExport.fileName("a\u2066b\u2069c", "md"))
+        assertEquals("😀 שלום\u200F.md", PostExport.fileName("😀 שלום\u200F", "md"), "whole emoji, right-to-left letters and marks stay")
+    }
 }

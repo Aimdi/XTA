@@ -19,8 +19,8 @@
     <string name="settings_speech_description">Voce, motor și viteză pentru ascultarea articolelor, inclusiv Sherpa TTS pe dispozitiv</string>
     <string name="settings_account">Conturi</string>
     <string name="settings_account_hint">Conturi X pe acest dispozitiv</string>
-    <string name="settings_plugin_store">Plugin store</string>
-    <string name="settings_plugin_store_description">Browse and manage optional plugins</string>
+    <string name="settings_plugin_store">Magazin de pluginuri</string>
+    <string name="settings_plugin_store_description">Răsfoiește și gestionează pluginuri opționale</string>
     <string name="settings_data">Date</string>
     <string name="settings_data_hint">Import, export și sincronizare</string>
     <string name="settings_ai">Furnizor IA</string>
@@ -67,7 +67,7 @@
     <string name="settings_absolute_timestamp_description">Afișați marcajul de timp absolut pe postări</string>
     <string name="settings_hide_sensitive">Ascundeți postările sensibile</string>
     <string name="settings_hide_sensitive_description">Dacă să ascundeți postările marcate ca sensibile</string>
-    <string name="settings_always_show_sensitive">Always show sensitive media</string>
+    <string name="settings_always_show_sensitive">Afișează mereu conținutul media sensibil</string>
     <string name="settings_full_contents">Afișați întotdeauna conținutul complet al postării</string>
     <string name="settings_full_contents_description">Afișați întotdeauna conținutul complet al postărilor fără trunchiere</string>
     <string name="settings_non_confirmation">Activați modul fără prejudecată de confirmare</string>
@@ -92,20 +92,20 @@
     <string name="settings_threaded_replies_description">Afișează răspunsurile la o postare deschisă ca un arbore indentat, fiecare răspuns imbricat sub cel la care răspunde.</string>
     <string name="settings_collapse_boosts">Grupează seriile de repostări</string>
     <string name="settings_collapse_boosts_description">Un șir de repostări consecutive devine un rând pe care îl poți extinde, în loc să umple cronologia.</string>
-    <string name="settings_calm_mode">Calm mode</string>
-    <string name="settings_calm_mode_description">Hide likes, reposts, views, and reply counts. Text and media stay.</string>
+    <string name="settings_calm_mode">Mod calm</string>
+    <string name="settings_calm_mode_description">Ascunde numărul de aprecieri, repostări, vizualizări și răspunsuri. Textul și conținutul media rămân.</string>
     <string name="settings_zen_page_cap">Lungimea fluxului în modul zen</string>
     <string name="settings_zen_page_cap_description">Câte pagini încarcă fluxul în modul zen înainte de a se opri.</string>
     <string name="settings_reading_position">Reține poziția de citire</string>
     <string name="settings_reading_position_description">Redeschide fiecare flux de unde ai rămas, cu un separator „Ești la zi“ între postările noi și cele deja văzute. Doar pentru fluxurile cronologice.</string>
-    <string name="settings_language_filter">Language filter</string>
-    <string name="settings_language_filter_description">Only keep posts in languages you choose. Unknown languages stay visible.</string>
+    <string name="settings_language_filter">Filtru de limbă</string>
+    <string name="settings_language_filter_description">Păstrează doar postările în limbile alese. Limbile necunoscute rămân vizibile.</string>
     <string name="settings_language_filter_languages">Limbi</string>
     <string name="settings_language_filter_none">Niciuna</string>
-    <string name="settings_language_filter_off">Show all</string>
-    <string name="settings_language_filter_hide">Hide</string>
-    <string name="settings_language_filter_fold">Fold</string>
-    <string name="settings_language_filter_action">Posts in other languages</string>
+    <string name="settings_language_filter_off">Afișează tot</string>
+    <string name="settings_language_filter_hide">Ascunde</string>
+    <string name="settings_language_filter_fold">Restrânge</string>
+    <string name="settings_language_filter_action">Postări în alte limbi</string>
     <string name="settings_image_quality">Calitatea imaginilor</string>
     <string name="settings_load_manually">Încarcă manual conținutul media</string>
     <string name="settings_load_manually_description">Imaginile și videoclipurile se încarcă doar când le atingi, pentru a economisi date mobile.</string>
@@ -195,7 +195,7 @@
     <string name="settings_swipe_back_tilt_description">Postarea pe care o tragi înapoi se rotește în jurul degetului și se leagănă după viteza ta.</string>
     <string name="settings_swipe_back_tilt_description_desktop">Postarea pe care o tragi înapoi se rotește în jurul cursorului și se leagănă după viteza ta.</string>
     <string name="settings_accounts_empty">Adaugă un cont pentru a încărca Pentru tine.</string>
-    <string name="settings_accounts_description">Dezactivează conturile de rezervă ținute doar pentru limite. Pentru tine îmbină cronologiile conturilor lăsate pe pornit; Urmărești tot folosește abonamentele locale, dar sare peste conturile oprite la încărcare. Comentariile și profilurile pot folosi orice cont dacă e nevoie.</string>
+    <string name="settings_accounts_description">Dezactivează conturile pe care nu vrei să le vezi în Pentru dvs. sau Urmăresc. Conturile dezactivate rămân ascunse din fluxurile tale, dar contribuie în continuare cu toate cererile lor și cu întreaga cotă din limita de rată.</string>
     <string name="settings_account_delete_confirm">Deconectezi contul @%1$s? XTA va uita sesiunea de pe acest dispozitiv, iar acțiunea nu poate fi anulată.</string>
     <string name="settings_delete">Ștergeți</string>
     <string name="settings_unknown_username">Nume de utilizator necunoscut</string>
@@ -236,8 +236,8 @@
     <string name="settings_import_read_positions">Restaurează pozițiile de citire</string>
     <string name="settings_import_read_positions_description">Dezactivat implicit: o poziție de pe alt dispozitiv marchează drept văzute postări pe care nu le-ai citit.</string>
     <string name="settings_cat_subreddits">Subreddituri</string>
-    <string name="settings_cat_booru_tags">Booru tags</string>
-    <string name="settings_cat_eh_favorites">Favorites</string>
+    <string name="settings_cat_booru_tags">Etichete Booru</string>
+    <string name="settings_cat_eh_favorites">Favorite</string>
     <string name="settings_cat_eh_history">Istoric</string>
     <string name="settings_cat_tiktok_accounts">Conturi</string>
     <string name="settings_cat_instagram_accounts">Conturi</string>
@@ -250,8 +250,8 @@
     <string name="settings_cat_upvotes">Voturi pozitive</string>
     <string name="settings_cat_threads_likes">Apreciate</string>
     <string name="settings_cat_bluesky_likes">Apreciate</string>
-    <string name="settings_cat_profile_notes">Private note</string>
-    <string name="settings_cat_antennas">Antennas</string>
+    <string name="settings_cat_profile_notes">Note private</string>
+    <string name="settings_cat_antennas">Antene</string>
     <string name="settings_cat_local_notes">Notițe</string>
     <string name="settings_cat_plugins">Pluginuri</string>
     <string name="settings_net_threads">Threads</string>
@@ -280,7 +280,7 @@
     <string name="settings_bluesky_instance_hint">De exemplu https://public.api.bsky.app</string>
     <string name="settings_mastodon_instance">Instanța de origine</string>
     <string name="settings_mastodon_instance_hint">De exemplu https://mastodon.social</string>
-    <string name="settings_booru_host">Host URL</string>
+    <string name="settings_booru_host">URL-ul gazdei</string>
     <string name="settings_booru_host_hint">https://rule34.xxx</string>
     <string name="settings_karakeep_server">Adresa serverului</string>
     <string name="settings_karakeep_server_hint">De exemplu karakeep.example.com</string>
@@ -368,10 +368,12 @@
     <string name="intro_looks">Opțiuni de temă și culoare de accent</string>
     <string name="intro_sources_label">Alege cronologiile pentru Acasă</string>
     <string name="settings_crash_title">Rapoarte de eroare</string>
-    <string name="settings_crash_keep">Păstrează rapoartele de eroare pe acest dispozitiv</string>
-    <string name="settings_crash_keep_description">Când XTA Native se oprește din cauza unei erori, un raport despre ea este scris pe acest dispozitiv și nu este trimis nicăieri. Dezactivat implicit.</string>
     <string name="settings_crash_none">Niciun raport de eroare păstrat</string>
-    <string name="settings_image_cache_size">%1$s pe acest dispozitiv. Imaginile mai vechi de %2$d zile sunt șterse automat.</string>
+    <plurals name="settings_image_cache_size">
+        <item quantity="one">%1$s pe acest dispozitiv. Imaginile mai vechi de %2$d zi sunt șterse automat.</item>
+        <item quantity="few">%1$s pe acest dispozitiv. Imaginile mai vechi de %2$d zile sunt șterse automat.</item>
+        <item quantity="other">%1$s pe acest dispozitiv. Imaginile mai vechi de %2$d de zile sunt șterse automat.</item>
+    </plurals>
     <string name="settings_move_up">Mută în sus</string>
     <string name="settings_move_down">Mută în jos</string>
     <string name="intro_device_footnote">Rapoartele de eroare rămân oprite până adaugi propriul token GitHub în setări.</string>
@@ -452,7 +454,21 @@
     <string name="settings_sync_conflict_merge">Îmbină și sincronizează</string>
     <string name="settings_sync_conflict_overwrite">Suprascrie serverul</string>
     <string name="settings_sync_activity">Activitate recentă de sincronizare</string>
-    <string name="settings_sync_summary_counts">%1$d urmăriri · %2$d grupuri · %3$d salvate · %4$s</string>
+    <plurals name="settings_sync_summary_follows">
+        <item quantity="one">%1$d urmărire</item>
+        <item quantity="few">%1$d urmăriri</item>
+        <item quantity="other">%1$d de urmăriri</item>
+    </plurals>
+    <plurals name="settings_sync_summary_groups">
+        <item quantity="one">%1$d grup</item>
+        <item quantity="few">%1$d grupuri</item>
+        <item quantity="other">%1$d de grupuri</item>
+    </plurals>
+    <plurals name="settings_sync_summary_saved">
+        <item quantity="one">%1$d salvată</item>
+        <item quantity="few">%1$d salvate</item>
+        <item quantity="other">%1$d salvate</item>
+    </plurals>
     <string name="settings_sync_failed_short">Sincronizare eșuată: %1$s</string>
     <string name="settings_sync_auto_on">Sincronizare automată activă</string>
     <string name="settings_design_preview_author">Design XTA</string>

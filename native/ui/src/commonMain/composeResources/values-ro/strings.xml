@@ -14,7 +14,6 @@
 
     <string name="pinned">Fixată</string>
     <string name="reposted_by">%1$s a repostat</string>
-    <string name="replying_to">Răspuns la</string>
     <string name="stat_reposts">Repostări</string>
     <string name="stat_quotes">Citate</string>
     <string name="stat_likes">Aprecieri</string>
@@ -59,4 +58,10 @@
     <string name="problem_x_suspended">Cont suspendat</string>
     <string name="problem_x_forbidden">X spune că accesul la aceasta este interzis</string>
     <string name="problem_x_guest">X a invalidat tokenul nostru de acces. Vă rugăm să încercați să redeschideți XTA!</string>
+
+    <!-- Shapes that join translated pieces, so each language orders and punctuates them its own way. -->
+    <string name="pattern_label_value">%1$s: %2$s</string>
+    <string name="pattern_label_count">%1$s (%2$s)</string>
+    <string name="pattern_label_comma_value">%1$s, %2$s</string>
+    <string name="pattern_sentences">%1$s %2$s</string>
 </resources>

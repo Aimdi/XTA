@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -61,7 +62,11 @@ import com.aimdi.xtanative.ui.settings.isDesktop
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -92,6 +97,8 @@ import com.aimdi.xtanative.ui.theme.edgeColor
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
+import androidx.compose.foundation.layout.width
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_value
 
 /**
  * XTA's first-launch cards (intro_screen.dart): welcome, what stays on the
@@ -235,7 +242,7 @@ private fun CardOf(page: IntroPage, settings: Settings, accounts: List<String>, 
 /** A card's headline, body, what it shows (named [label] for a screen reader), and its footnote. */
 @Composable
 private fun Card(title: String, body: String, footnote: String? = null, label: String? = null, content: @Composable () -> Unit) {
-    Text(title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold))
+    Text(title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold), modifier = Modifier.semantics { heading() })
     Text(body, style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
     Box(
         Modifier.fillMaxWidth()
@@ -294,17 +301,17 @@ private fun SourcesGrid(settings: Settings, change: ((Settings) -> Settings) -> 
                 val status = store[network.id]?.status
                 Tile(networkName(network.id), selected = IntroSources.selected(settings, network), status = status) { toggle(network) }
             }
-            Tile(stringResource(Res.string.settings_plugin_store), selected = false, icon = Icons.Outlined.AddCircle) { onOpen(SettingsRoutes.PLUGINS) }
+            Tile(stringResource(Res.string.settings_plugin_store), selected = false, icon = Icons.Outlined.AddCircle, toggles = false) { onOpen(SettingsRoutes.PLUGINS) }
         }
         IntroSources.networks.forEach { network ->
             val status = store[network.id]?.status as? PluginStatus.Failed ?: return@forEach
             if (status.installed != null) return@forEach
             Text(
-                "${networkName(network.id)}: ${failureText(status.reason)}",
+                stringResource(Res.string.pattern_label_value, networkName(network.id), failureText(status.reason)),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error,
                 textAlign = TextAlign.Center,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.padding(top = 8.dp).semantics { liveRegion = LiveRegionMode.Polite },
             )
         }
         IntroSources.toSetUp(settings, pluginIds()).forEach { network: NetworkPrefs ->
@@ -329,15 +336,23 @@ private fun Tile(
     fixed: Boolean = false,
     icon: androidx.compose.ui.graphics.vector.ImageVector? = null,
     status: PluginStatus? = null,
+    toggles: Boolean = true,
     onClick: () -> Unit,
 ) {
     val busy = status is PluginStatus.Downloading || status == PluginStatus.Installing
     val shape = RoundedCornerShape(12.dp)
     val colors = MaterialTheme.colorScheme
     Box(
-        Modifier.size(width = 100.dp, height = 72.dp).clip(shape)
+        Modifier.width(100.dp).heightIn(min = 72.dp).clip(shape)
             .border(1.dp, if (selected && !fixed) colors.primary else edgeColor(), shape)
-            .clickable(enabled = !fixed && !busy, onClick = onClick)
+            // A source is a check box, on or off (and fixed on); the store's tile is a button.
+            .then(
+                if (toggles) {
+                    Modifier.toggleable(value = selected, enabled = !fixed && !busy, role = Role.Checkbox) { onClick() }
+                } else {
+                    Modifier.clickable(enabled = !busy, role = Role.Button, onClick = onClick)
+                },
+            )
             .padding(6.dp),
         contentAlignment = Alignment.Center,
     ) {

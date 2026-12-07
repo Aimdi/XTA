@@ -53,6 +53,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.labelAtStart
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
 
 /**
@@ -293,7 +294,7 @@ fun PluginSectionPicker(tabs: List<PluginHomeTab>, color: Color, modifier: Modif
                     color = MaterialTheme.colorScheme.onBackground,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
+                    modifier = Modifier.weight(1f).labelAtStart(),
                 )
                 Spacer(Modifier.width(4.dp))
             }
@@ -340,7 +341,7 @@ internal fun PluginStandaloneBar(
         val tabs = content?.tabs?.value.orEmpty()
         if (tabs.isEmpty()) {
             BarMark(title, mark)
-            TipText(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
+            TipText(title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium, modifier = Modifier.weight(1f).padding(horizontal = 8.dp).labelAtStart())
         } else {
             BoxWithConstraints(Modifier.weight(1f)) {
                 val keepsMark = content?.markGivesWay != true || PluginTabFit.keepsMark(tabs.size, maxWidth.value)

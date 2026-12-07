@@ -443,6 +443,7 @@
     <string name="sign_in_browser_intro">La página de inicio de sesión de Pixiv se abre en tu navegador. Cuando hayas iniciado sesión, el navegador pedirá abrir XTA: permítelo y quedarás conectado aquí.</string>
     <string name="sign_in_expired">Este inicio de sesión ha caducado. Vuelve a abrir la página de inicio de sesión de Pixiv.</string>
     <string name="sign_in_failed">No se pudo iniciar sesión en Pixiv</string>
+    <string name="sign_in_failed_reason">No se pudo iniciar sesión en Pixiv: %1$s</string>
     <string name="sign_in_no_code">Eso no contiene ningún código de inicio de sesión</string>
     <string name="sign_in_open_browser">Abrir la página de inicio de sesión de Pixiv</string>
     <string name="sign_in_paste_hint">Pega la dirección pixiv://… o el código</string>
@@ -508,4 +509,6 @@
     <string name="swipe_works_description_desktop">Desplázate hacia un lado hasta la siguiente obra de la lista. En obras de varias páginas, sigue desplazándote más allá de la primera o la última.</string>
     <string name="reader_right_to_left_description_desktop">Las páginas del manga pasan a la japonesa: la siguiente entra por la izquierda y ← avanza</string>
     <string name="save_to_folder">Guardar en una carpeta…</string>
+    <string name="move_up">Subir</string>
+    <string name="move_down">Bajar</string>
 </resources>

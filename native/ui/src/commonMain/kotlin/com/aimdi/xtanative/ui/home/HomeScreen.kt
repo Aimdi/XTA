@@ -5,7 +5,6 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
-import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -27,7 +26,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalDrawerSheet
 import androidx.compose.material3.ModalNavigationDrawer
-import com.aimdi.xtanative.ui.common.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -43,16 +41,16 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
@@ -66,11 +64,13 @@ import com.aimdi.xtanative.core.backup.FollowGroup
 import com.aimdi.xtanative.core.session.DeckGroups
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.ui.StartSteps
-import com.aimdi.xtanative.ui.common.BarFirstScaffold
 import com.aimdi.xtanative.ui.common.BackHandling
+import com.aimdi.xtanative.ui.common.BarFirstScaffold
+import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import com.aimdi.xtanative.ui.common.CenteredPage
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
+import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.rememberLiveEdges
 import com.aimdi.xtanative.ui.common.rememberScreenReaderOn
@@ -154,6 +154,8 @@ private class HomeShellState(
     val bars: HomeBarsState,
     private val barPage: MutableState<String>,
     private val shownTab: MutableState<String>,
+    private val tops: MutableState<ToTop>,
+    private val barRetaps: MutableState<Map<String, Int>>,
 ) {
     /** The bar's page shown, by id: it stays shown when the reader reorders the bar. */
     var barId: String
@@ -169,11 +171,11 @@ private class HomeShellState(
             shownTab.value = value
         }
 
-    var toTop by mutableStateOf(ToTop(0, 0))
-    var networkTop by mutableIntStateOf(0)
+    // The counts are kept with the rest across a recreated screen: the lists keep what they last answered (ScrollsToTop).
+    var toTop by tops
 
     /** How often each page's place on the bar was tapped again, by the page's id. */
-    var retaps by mutableStateOf(emptyMap<String, Int>())
+    var retaps by barRetaps
     var sheet by mutableStateOf<HomeSheet?>(null)
     var layer by mutableStateOf<HomeLayer?>(null)
 
@@ -199,7 +201,7 @@ private class HomeShellState(
     }
 
     fun retapped(page: BarPage) {
-        retaps = retaps + (page.id to (retaps[page.id] ?: 0) + 1)
+        retaps = RetapCounts.tapped(retaps, page.id)
     }
 }
 
@@ -210,7 +212,17 @@ private fun rememberShell(ui: HomeUi): HomeShellState {
     val bars = rememberHomeBars(ui.hideOnScroll && !rememberScreenReaderOn())
     val bar = rememberSaveable { mutableStateOf(ui.bar.getOrElse(ui.initialBarIndex) { ui.bar.first() }.id) }
     val shown = rememberSaveable { mutableStateOf(ui.tabs.getOrNull(ui.initialIndex)?.key ?: HomeTab.Following.key) }
-    return remember(drawer, bars) { HomeShellState(drawer, bars, bar, shown) }
+    val tops = rememberSaveable(saver = TopSavers.toTop) { mutableStateOf(ToTop(0, 0)) }
+    val retaps = rememberSaveable(saver = RetapCounts.saver) { mutableStateOf(emptyMap<String, Int>()) }
+    return remember(drawer, bars) { HomeShellState(drawer, bars, bar, shown, tops, retaps) }
+}
+
+/** Home's to-the-top count as a recreated screen keeps it; the bar's re-taps keep theirs as [RetapCounts.saver]. */
+private object TopSavers {
+    val toTop: Saver<MutableState<ToTop>, List<Int>> = Saver(
+        save = { listOf(it.value.page, it.value.count) },
+        restore = { mutableStateOf(ToTop(it[0], it[1])) },
+    )
 }
 
 @Composable
@@ -422,7 +434,7 @@ private fun HomeBody(parts: HomeParts, shell: HomeShellState, page: BarPage, fol
                     is BarPage.Network -> if (shown.id in ui.missing) {
                         MissingPage(onChoose = { if (parts.routes.exists(HomeDestination.SETTINGS.route)) parts.routes.open(SettingsRoutes.of(SettingsSection.HOME)) })
                     } else {
-                        NetworkPage(shown.id, ui, parts.networks, shell.networkTop, refresh, parts.vm::setTopBarPins, takeover, parts.routes)
+                        NetworkPage(shown.id, ui, parts.networks, shell.retaps[shown.id] ?: 0, refresh, parts.vm::setTopBarPins, takeover, parts.routes)
                     }
                     is BarPage.Group -> GroupFeedScreen(shown.groupId, parts.actions, onBack = null)
                 }
@@ -483,7 +495,7 @@ private fun barTapped(shell: HomeShellState, ui: HomeUi, index: Int) {
     }
     when (tapped) {
         BarPage.Feed -> shell.toTop = ToTop(shell.index(ui), shell.toTop.count + 1)
-        is BarPage.Network -> shell.networkTop++
+        // Each page its own count, a network's too: a page kept off screen would jump on coming back to another's.
         else -> shell.retapped(tapped)
     }
 }

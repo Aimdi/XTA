@@ -40,6 +40,20 @@ class SavedFiling(private val saved: SavedStore, private val settings: SettingsS
     /** Files the post in [folderId] (null for unfiled), saving it first, then says what that folder asks to download. */
     suspend fun file(id: String, authorId: String?, content: JsonElement?, folderId: String?): AutoDownload {
         saved.file(id, authorId, content, folderId)
+        return asked(folderId, content)
+    }
+
+    /**
+     * The bookmark's toggle as one step ([SavedStore.toggle]): the post saved
+     * in [folderId] when it is not saved, then what that folder asks to
+     * download; null when it was saved and is taken out instead.
+     */
+    suspend fun toggle(id: String, authorId: String?, content: JsonElement?, folderId: String?): AutoDownload? {
+        saved.toggle(id, authorId, content, folderId) ?: return null
+        return asked(folderId, content)
+    }
+
+    private suspend fun asked(folderId: String?, content: JsonElement?): AutoDownload {
         val folder = folderId?.let { saved.index().folder(it) }
         return autoDownload(folder, SavedContent.of(content), downloadDestination(settings.load()))
     }

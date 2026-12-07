@@ -5,6 +5,7 @@ import com.aimdi.xtanative.core.x.model.XMedia
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.store.saved.SavedContent
 import com.aimdi.xtanative.store.saved.SavedPost
+import com.aimdi.xtanative.ui.common.Graphemes
 import com.aimdi.xtanative.ui.post.PostView
 import java.time.Instant
 import java.time.ZoneOffset
@@ -151,11 +152,19 @@ object PostExport {
     internal fun escape(text: String): String = text
         .replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;").replace("\"", "&quot;").replace("'", "&#39;")
 
-    /** A file name for [base]: what file systems refuse taken out, never empty. */
+    /** A file name for [base]: what no name keeps ([unnameable]) taken out, at most 80 chars cut between graphemes, never empty. */
     fun fileName(base: String, extension: String): String {
-        val cleaned = base.replace(Regex("""[\\/:*?"<>|\u0000-\u001f]"""), " ").replace(Regex("\\s+"), " ").trim().take(80).trim('.', ' ')
+        val cleaned = Graphemes.prefix(base.replace(unnameable, " ").replace(Regex("\\s+"), " ").trim(), 80).trim('.', ' ')
         return cleaned.ifEmpty { "xta" } + "." + extension
     }
+
+    /**
+     * What file systems refuse in a name, half of a character whose other
+     * half is missing (no file system can be handed one), and the marks that
+     * turn text right to left or back, which would show the name's end, its
+     * extension, other than it is.
+     */
+    private val unnameable = Regex("""[\\/:*?"<>|\u0000-\u001f\x{D800}-\x{DFFF}\u202A-\u202E\u2066-\u2069]""")
 
     private const val STYLE = "body{font:16px/1.5 system-ui,sans-serif;max-width:42rem;margin:2rem auto;padding:0 1rem;color:#111}" +
         "article{border-bottom:1px solid #ccc;padding:1rem 0;break-inside:avoid}header{color:#555;margin-bottom:.5rem}" +

@@ -54,6 +54,8 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
@@ -69,6 +71,7 @@ import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.KeyedSheet
+import com.aimdi.xtanative.ui.common.MirroredIcons
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.SteadyChipLabel
 import com.aimdi.xtanative.ui.common.TipText
@@ -139,7 +142,7 @@ fun CustomSettingsScreen(state: GroupFeedUi, actions: GroupSettingsActions, onBa
                 }
             }
             item(key = "engagement") {
-                Section(GroupIcons.TrendingUp, Res.string.groups_engagement, Res.string.groups_engagement_description) {
+                Section(MirroredIcons.TrendingUp, Res.string.groups_engagement, Res.string.groups_engagement_description) {
                     Threshold(Res.string.groups_min_likes, state.settings.rules.minLikes, actions::setMinLikes)
                     Spacer(Modifier.size(12.dp))
                     Threshold(Res.string.groups_min_reposts, state.settings.rules.minReposts, actions::setMinReposts)
@@ -189,7 +192,7 @@ private fun SectionTitle(icon: ImageVector, title: StringResource, description: 
     Row(verticalAlignment = Alignment.Top) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(20.dp))
         Column(Modifier.padding(start = 8.dp)) {
-            Text(stringResource(title), style = MaterialTheme.typography.labelLarge)
+            Text(stringResource(title), style = MaterialTheme.typography.labelLarge, modifier = Modifier.semantics { heading() })
             Text(stringResource(description), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
         }
     }
@@ -202,7 +205,7 @@ private fun ContentFilterRow(current: ContentFilter, onPick: (ContentFilter) -> 
     SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
         filters.forEachIndexed { index, filter ->
             SegmentedButton(selected = current == filter, onClick = { onPick(filter) }, shape = SegmentedButtonDefaults.itemShape(index, filters.size), icon = {}) {
-                Text(contentFilterLabel(filter), maxLines = 1)
+                Text(contentFilterLabel(filter), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -319,7 +322,7 @@ private fun MutedWords(keywords: List<MutedKeyword>, actions: GroupSettingsActio
 
 @Composable
 private fun OptionRow(icon: ImageVector?, label: String, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
             Icon(icon, contentDescription = null)
             Spacer(Modifier.width(16.dp))
@@ -363,14 +366,14 @@ private fun LanguageFilterRow(prefs: FeedPrefs, actions: GroupSettingsActions) {
                 enabled = active || action == LanguageAction.OFF,
                 shape = SegmentedButtonDefaults.itemShape(index, choices.size),
                 icon = {},
-            ) { Text(stringResource(label), maxLines = 1) }
+            ) { Text(stringResource(label), maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     }
 }
 
 @Composable
 private fun CapRow(account: FollowedAccount, cap: Int?, onClick: () -> Unit) {
-    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Avatar(account.avatarUrl, 36.dp)
         Column(Modifier.weight(1f).padding(horizontal = 12.dp)) {
             TipText(account.name, maxLines = 1, overflow = TextOverflow.Ellipsis)
