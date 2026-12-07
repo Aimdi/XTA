@@ -68,7 +68,9 @@ import com.aimdi.xtanative.ui.common.PillSearchField
 import com.aimdi.xtanative.ui.common.ProblemView
 import com.aimdi.xtanative.ui.common.Scaffold
 import com.aimdi.xtanative.ui.common.TopBarBack
+import com.aimdi.xtanative.ui.common.edgeFade
 import com.aimdi.xtanative.ui.common.holdingText
+import com.aimdi.xtanative.ui.common.wheelScrollsSideways
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.back
 import com.aimdi.xtanative.ui.generated.resources.groups_are_you_sure
@@ -305,7 +307,7 @@ private fun Header(
             // scrolls sideways, as FittedTabRow's strip does, and the open section's tab is brought into view.
             val scroll = rememberScrollState()
             LaunchedEffect(state.tab, scroll.maxValue) { scroll.animateScrollTo(if (state.tab == SubscriptionsTab.GROUPS) 0 else scroll.maxValue) }
-            Row(Modifier.height(56.dp.holdingText(20.dp, 16.dp)).horizontalScroll(scroll)) {
+            Row(Modifier.height(56.dp.holdingText(20.dp, 16.dp)).wheelScrollsSideways(scroll).edgeFade(scroll).horizontalScroll(scroll)) {
                 HeaderTab(GroupIcons.FolderOutlined, stringResource(Res.string.groups_groups), state.tab == SubscriptionsTab.GROUPS) { onTab(SubscriptionsTab.GROUPS) }
                 HeaderTab(GroupIcons.PeopleOutlined, stringResource(Res.string.groups_subscriptions), state.tab == SubscriptionsTab.PEOPLE) {
                     onTab(SubscriptionsTab.PEOPLE)

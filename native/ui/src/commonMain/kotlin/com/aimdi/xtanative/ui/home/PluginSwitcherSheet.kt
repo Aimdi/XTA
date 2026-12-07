@@ -64,9 +64,11 @@ import com.aimdi.xtanative.ui.common.LocalSheetCloser
 import com.aimdi.xtanative.ui.common.RowHighlight
 import com.aimdi.xtanative.ui.common.SheetCloser
 import com.aimdi.xtanative.ui.common.TipText
+import com.aimdi.xtanative.ui.common.edgeFade
 import com.aimdi.xtanative.ui.common.longPressOver
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.rememberSheetState
+import com.aimdi.xtanative.ui.common.wheelScrollsSideways
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.home_add_timeline
 import com.aimdi.xtanative.ui.generated.resources.home_manage_plugins
@@ -343,7 +345,8 @@ private fun TimelineWords(ui: HomeUi, shown: HomeTab?, unread: Set<String>, call
     val tally = LocalGraph.current.unread
     val now by tally.now.collectAsState()
     Row(Modifier.padding(start = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-        Row(Modifier.weight(1f).horizontalScroll(rememberScrollState())) {
+        val words = rememberScrollState()
+        Row(Modifier.weight(1f).wheelScrollsSideways(words).edgeFade(words).horizontalScroll(words)) {
             timelines.forEach { tab -> Word(tabLabel(tab, ui), deckColumnOfTab(tab), picked = tab == shown, lit = tab.key in unread, now.count(tab.key), { tally.markRead(tab) }) { calls.onTimeline(tab) } }
             // Who Following is made of, a tap from the feed it makes; the groups, which are parts of it, come after.
             calls.onSubscriptions?.let { open -> WordRow(stringResource(Res.string.home_subscriptions), picked = false, lit = false, count = null, unread = "", onClick = open) }
