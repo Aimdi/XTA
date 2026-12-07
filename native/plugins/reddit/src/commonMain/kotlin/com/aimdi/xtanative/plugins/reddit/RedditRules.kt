@@ -197,6 +197,14 @@ internal enum class RedditTrouble {
     NETWORK,
     ;
 
+    /**
+     * Whether Reddit's settings can mend it: a client id to enter or put
+     * right, or, where Reddit refuses the reader's network without an
+     * account (a VPN, some mobile and hosting networks), a sign-in or a
+     * client id to read with. Retry alone would meet the same refusal.
+     */
+    val mendedInSettings: Boolean get() = this == CLIENT_ID || this == NOT_CONFIGURED || this == BLOCKED
+
     companion object {
         fun of(error: Throwable): RedditTrouble = when {
             error is NetworkFailure -> ofStatus(error.code)

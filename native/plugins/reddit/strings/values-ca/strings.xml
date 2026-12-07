@@ -10,6 +10,7 @@
     <string name="communities">Les teves comunitats</string>
     <string name="empty">Afegeix un subreddit per començar a llegir</string>
     <string name="error_blocked">Reddit ha refusat la petició. Sovint vol dir que bloqueja la xarxa que fas servir.</string>
+    <string name="error_blocked_account">Sense compte, Reddit rebutja les VPN i algunes xarxes mòbils i d\'allotjament. Iniciar la sessió o afegir el teu ID de client a la configuració de Reddit sovint ho resol.</string>
     <string name="error_client_id">Reddit ha rebutjat el client ID</string>
     <string name="not_configured">Afegeix primer el teu client ID de Reddit</string>
     <string name="error_network">No s’ha pogut contactar amb Reddit</string>

@@ -10,6 +10,7 @@
     <string name="communities">Comunitățile tale</string>
     <string name="empty">Adaugă un subreddit pentru a începe</string>
     <string name="error_blocked">Reddit a refuzat cererea. De obicei asta înseamnă că blochează rețeaua folosită.</string>
+    <string name="error_blocked_account">Fără cont, Reddit respinge VPN-urile și unele rețele mobile și de găzduire. Conectarea sau adăugarea propriului ID client în setările Reddit ajută adesea.</string>
     <string name="error_client_id">Reddit a respins client ID-ul</string>
     <string name="not_configured">Adaugă mai întâi client ID-ul Reddit</string>
     <string name="error_network">Reddit nu poate fi contactat</string>

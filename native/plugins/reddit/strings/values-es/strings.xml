@@ -10,6 +10,7 @@
     <string name="communities">Tus comunidades</string>
     <string name="empty">Añade un subreddit para empezar a leer</string>
     <string name="error_blocked">Reddit rechazó la petición. Normalmente significa que bloquea la red que usas.</string>
+    <string name="error_blocked_account">Sin cuenta, Reddit rechaza las VPN y algunas redes móviles y de alojamiento. Iniciar sesión o añadir tu propio ID de cliente en la configuración de Reddit suele resolverlo.</string>
     <string name="error_client_id">Reddit rechazó el client ID</string>
     <string name="not_configured">Añade primero tu client ID de Reddit</string>
     <string name="error_network">No se pudo contactar con Reddit</string>

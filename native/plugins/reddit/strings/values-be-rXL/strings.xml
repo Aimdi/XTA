@@ -10,6 +10,7 @@
     <string name="communities">Vašy supołki</string>
     <string name="empty">Dadajcie sabredyt, kab pačać čytać</string>
     <string name="error_blocked">Reddit admoviŭ u zaprosie. Zvyčajna heta značyć, što jon blakuje vašu sietku.</string>
+    <string name="error_blocked_account">Biez ulikovaha zapisu Reddit nie prymaje VPN i niekatoryja mabilnyja dy chostynhavyja sietki. Uvachod abo ŭlasny ID klijenta ŭ naladach Reddit časta dapamahaje.</string>
     <string name="error_client_id">Reddit admoviŭ client ID</string>
     <string name="not_configured">Spačatku dadajcie svoj client ID Reddit</string>
     <string name="error_network">Nie ŭdałosia zviazacca z Reddit</string>

@@ -10,6 +10,7 @@
     <string name="communities">Vaše komunity</string>
     <string name="empty">Přidejte subreddit a začněte číst</string>
     <string name="error_blocked">Reddit odmítl požadavek. Většinou to znamená, že blokuje síť, kterou používáte.</string>
+    <string name="error_blocked_account">Bez účtu Reddit odmítá VPN a některé mobilní a hostingové sítě. Přihlášení nebo vlastní ID klienta v nastavení Redditu často pomůže.</string>
     <string name="error_client_id">Reddit odmítl client ID</string>
     <string name="not_configured">Nejdřív zadejte své Reddit client ID</string>
     <string name="error_network">Reddit není dostupný</string>

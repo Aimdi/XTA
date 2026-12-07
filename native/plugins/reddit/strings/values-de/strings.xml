@@ -10,6 +10,7 @@
     <string name="communities">Deine Communities</string>
     <string name="empty">Füge ein Subreddit hinzu, um zu lesen</string>
     <string name="error_blocked">Reddit hat die Anfrage abgelehnt. Meist blockiert es das Netzwerk, in dem du gerade bist.</string>
+    <string name="error_blocked_account">Ohne Konto weist Reddit VPNs und manche Mobilfunk- und Hosting-Netze ab. Eine Anmeldung oder deine eigene Client-ID in den Reddit-Einstellungen hilft oft.</string>
     <string name="error_client_id">Reddit hat die Client-ID abgelehnt</string>
     <string name="not_configured">Bitte zuerst die Reddit-Client-ID eintragen</string>
     <string name="error_network">Reddit ist nicht erreichbar</string>

@@ -10,6 +10,7 @@
     <string name="communities">Suas comunidades</string>
     <string name="empty">Adicione um subreddit para começar a ler</string>
     <string name="error_blocked">O Reddit recusou a requisição. Isso costuma significar que ele bloqueia a rede que você usa.</string>
+    <string name="error_blocked_account">Sem conta, o Reddit recusa VPNs e algumas redes móveis e de hospedagem. Entrar ou adicionar seu próprio ID do cliente nas configurações do Reddit costuma resolver.</string>
     <string name="error_client_id">O Reddit recusou o client ID</string>
     <string name="not_configured">Informe primeiro seu client ID do Reddit</string>
     <string name="error_network">Não foi possível acessar o Reddit</string>

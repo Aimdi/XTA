@@ -10,6 +10,7 @@
     <string name="communities">Komunitas kamu</string>
     <string name="empty">Tambahkan subreddit untuk mulai membaca</string>
     <string name="error_blocked">Reddit menolak permintaan. Ini biasanya berarti jaringan Anda diblokir.</string>
+    <string name="error_blocked_account">Tanpa akun, Reddit menolak VPN serta sebagian jaringan seluler dan hosting. Masuk atau menambahkan ID klien Anda sendiri di Pengaturan Reddit sering kali berhasil.</string>
     <string name="error_client_id">Reddit menolak client ID</string>
     <string name="not_configured">Tambahkan dulu client ID Reddit Anda</string>
     <string name="error_network">Tidak dapat menghubungi Reddit</string>

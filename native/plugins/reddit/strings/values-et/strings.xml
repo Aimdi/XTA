@@ -10,6 +10,7 @@
     <string name="communities">Sinu kogukonnad</string>
     <string name="empty">Lisa subreddit, et lugemist alustada</string>
     <string name="error_blocked">Reddit keeldus päringust. Sageli tähendab see, et ta blokeerib sinu võrgu.</string>
+    <string name="error_blocked_account">Ilma kontota ei võta Reddit vastu VPN-e ega mõnd mobiil- ja majutusvõrku. Sisselogimine või oma kliendi ID lisamine Redditi seadetes aitab sageli.</string>
     <string name="error_client_id">Reddit lükkas client ID tagasi</string>
     <string name="not_configured">Lisa esmalt oma Redditi client ID</string>
     <string name="error_network">Redditini ei õnnestunud jõuda</string>

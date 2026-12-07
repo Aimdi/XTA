@@ -10,6 +10,7 @@
     <string name="communities">你的社群</string>
     <string name="empty">新增一個 subreddit 開始閱讀</string>
     <string name="error_blocked">Reddit 拒絕了請求。這通常表示它封鎖了你所在的網路。</string>
+    <string name="error_blocked_account">不使用帳號時，Reddit 會拒絕 VPN 以及部分行動網路和機房網路。在 Reddit 設定中登入或新增你自己的用戶端 ID，通常就能讀取。</string>
     <string name="error_client_id">Reddit 拒絕了該 client ID</string>
     <string name="not_configured">請先填寫 Reddit client ID</string>
     <string name="error_network">無法連線到 Reddit</string>

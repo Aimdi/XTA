@@ -10,6 +10,7 @@
     <string name="communities">Jouw community\'s</string>
     <string name="empty">Voeg een subreddit toe om te beginnen</string>
     <string name="error_blocked">Reddit weigerde het verzoek. Vaak blokkeert het het netwerk dat je gebruikt.</string>
+    <string name="error_blocked_account">Zonder account weigert Reddit VPN\'s en sommige mobiele en hostingnetwerken. Inloggen of je eigen client-ID toevoegen in de Reddit-instellingen helpt vaak.</string>
     <string name="error_client_id">Reddit weigerde de client ID</string>
     <string name="not_configured">Vul eerst je Reddit client ID in</string>
     <string name="error_network">Kan Reddit niet bereiken</string>
