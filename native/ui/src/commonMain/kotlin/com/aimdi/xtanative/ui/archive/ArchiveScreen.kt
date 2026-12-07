@@ -35,6 +35,9 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.TextStyle
@@ -110,7 +113,7 @@ fun ArchiveScreen(id: String, onBack: () -> Unit) {
             ArchiveShows.LOADING -> LoadingRow(Modifier.padding(top = padding.calculateTopPadding()))
             ArchiveShows.MISSING -> EmptyState(SavedIcons.OfflinePinOutline, stringResource(Res.string.offline_unavailable), Modifier.padding(padding))
             ArchiveShows.DOCUMENT -> ReadingPage(padding, PaddingValues(16.dp)) {
-                Text(stringResource(Res.string.archive_tags), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(Res.string.archive_tags), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     state.tags.forEach { tag ->
                         FlatFilterChip(selected = tag in state.annotation.tags, onClick = { vm.toggleTag(tag) }, label = { Text(tag) })
@@ -138,7 +141,7 @@ fun ArchiveScreen(id: String, onBack: () -> Unit) {
                             }) { Icon(Icons.Filled.Close, stringResource(Res.string.saved_delete)) } }
                         },
                         colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-                        modifier = Modifier.fillMaxWidth().clickable { highlighting = quote },
+                        modifier = Modifier.fillMaxWidth().clickable(role = Role.Button) { highlighting = quote },
                     )
                     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
                 }

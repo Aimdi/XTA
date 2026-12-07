@@ -137,6 +137,7 @@ import com.aimdi.xtanative.ui.home.CreatesWithKeys
 import com.aimdi.xtanative.ui.home.FindsWithKeys
 import com.aimdi.xtanative.ui.home.SelectsWithKeys
 import com.aimdi.xtanative.ui.home.foundWithKeys
+import com.aimdi.xtanative.ui.home.opensMenuByKey
 import com.aimdi.xtanative.ui.post.PostActions
 import com.aimdi.xtanative.ui.post.takesPostDrops
 import com.aimdi.xtanative.ui.theme.edgeColor
@@ -561,7 +562,7 @@ private fun TabChip(label: String, selected: Boolean, trailing: ImageVector?, on
             .then(onPost?.let { Modifier.takesPostDrops(it) } ?: Modifier)
             .border(1.dp, if (selected) accent else edgeColor(), shape)
             // A right-click opens what a long press does, as a desktop opens a thing's menu.
-            .then(onLongClick?.let { Modifier.onSecondaryClick(it) } ?: Modifier)
+            .then(onLongClick?.let { Modifier.onSecondaryClick(it).opensMenuByKey(it) } ?: Modifier)
             .combinedClickable(role = Role.Tab, onClick = onClick, onLongClick = onLongClick)
             .semantics { this.selected = selected }
             .padding(horizontal = 10.dp, vertical = 6.dp),

@@ -140,7 +140,7 @@ fun NoteTile(
                         style = MaterialTheme.typography.bodyLarge.copy(lineHeight = MaterialTheme.typography.bodyLarge.fontSize * 1.4f),
                         maxLines = if (compact) 7 else Int.MAX_VALUE,
                         overflow = if (compact) TextOverflow.Ellipsis else TextOverflow.Clip,
-                        modifier = Modifier.fillMaxWidth().let { if (onOpen != null) it.clickable(onClick = onOpen) else it }.padding(top = 4.dp, bottom = 8.dp),
+                        modifier = Modifier.fillMaxWidth().let { if (onOpen != null) it.clickable(role = Role.Button, onClick = onOpen) else it }.padding(top = 4.dp, bottom = 8.dp),
                     )
                 }
                 if (note.media.isNotEmpty()) NoteMediaBlock(note.id, note.media, Modifier.padding(bottom = 8.dp))
@@ -174,7 +174,7 @@ private fun CompactQuote(text: String, onOpen: (() -> Unit)?) {
             .padding(bottom = 8.dp)
             .clip(shape)
             .border(1.dp, edgeColor(), shape)
-            .let { if (onOpen != null) it.clickable(onClick = onOpen) else it }
+            .let { if (onOpen != null) it.clickable(role = Role.Button, onClick = onOpen) else it }
             .padding(12.dp),
     )
 }

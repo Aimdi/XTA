@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.ui.saved
 
+import androidx.compose.foundation.selection.toggleable
 import com.aimdi.xtanative.ui.common.BulkPace
 import com.aimdi.xtanative.ui.common.destructiveTextColors
 import androidx.compose.foundation.clickable
@@ -152,7 +153,7 @@ private class FolderOptionText(val title: String, val description: String)
 @Composable
 private fun FolderSwitch(title: String, description: String, checked: Boolean, onChange: (Boolean) -> Unit) {
     Row(
-        Modifier.fillMaxWidth().padding(top = 8.dp).clickable(role = Role.Switch) { onChange(!checked) }.padding(vertical = 8.dp),
+        Modifier.fillMaxWidth().padding(top = 8.dp).toggleable(value = checked, role = Role.Switch, onValueChange = onChange).padding(vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
@@ -195,7 +196,7 @@ private fun SheetRow(icon: androidx.compose.ui.graphics.vector.ImageVector, labe
     ListItem(
         headlineContent = { Text(label) },
         leadingContent = { Icon(icon, contentDescription = null) },
-        modifier = Modifier.clickable(onClick = LocalSheetCloser.current.closing(onClick)).padding(horizontal = 8.dp),
+        modifier = Modifier.clickable(role = Role.Button, onClick = LocalSheetCloser.current.closing(onClick)).padding(horizontal = 8.dp),
     )
 }
 

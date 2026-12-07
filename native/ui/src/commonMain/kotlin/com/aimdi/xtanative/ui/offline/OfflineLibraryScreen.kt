@@ -41,6 +41,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -206,7 +207,7 @@ private fun EntryRow(entry: OfflineEntry, onOpen: () -> Unit, onRemove: () -> Un
     val locale = currentLocale()
     var menu by remember { mutableStateOf(false) }
     Row(
-        Modifier.fillMaxWidth().let { if (entry.canOpen) it.clickable(onClick = onOpen) else it }.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
+        Modifier.fillMaxWidth().let { if (entry.canOpen) it.clickable(role = Role.Button, onClick = onOpen) else it }.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(

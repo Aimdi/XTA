@@ -173,6 +173,6 @@ private fun EntryRow(entry: HistoryEntry, onOpen: () -> Unit, onRemove: () -> Un
             }
         },
         colors = ListItemDefaults.colors(containerColor = MaterialTheme.colorScheme.background),
-        modifier = Modifier.clickable(onClick = onOpen),
+        modifier = Modifier.clickable(role = Role.Button, onClick = onOpen),
     )
 }
