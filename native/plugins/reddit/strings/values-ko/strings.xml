@@ -80,7 +80,7 @@
     <string name="continue_thread">스레드 이어 보기</string>
     <string name="saved">저장됨</string>
     <string name="subscriptions">구독</string>
-    <string name="settings">설정</string>
+    <string name="menu_settings">Reddit 설정</string>
     <string name="accounts">계정</string>
     <string name="feed">피드</string>
     <string name="subscribe">구독</string>

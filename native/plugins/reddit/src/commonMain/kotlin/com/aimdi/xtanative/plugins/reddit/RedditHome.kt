@@ -222,7 +222,7 @@ private fun HomeMenu(app: RedditApp, choices: RedditChoices, account: String? = 
                 RedditHomeChrome.MenuItem.SOURCE_PUBLIC -> SourceRow(app, item, Strings.source_public, Strings.source_public_description, RedditHomeChrome.checked(item, choices), close)
                 RedditHomeChrome.MenuItem.SETTINGS -> {
                     HorizontalDivider()
-                    MenuRow(RedditGlyphs.Forum, pluginString(Strings.plugin_name) + " · " + pluginString(Strings.settings)) { close(); app.host.openSettings() }
+                    MenuRow(RedditGlyphs.Forum, pluginString(Strings.menu_settings)) { close(); app.host.openSettings() }
                 }
             }
         }

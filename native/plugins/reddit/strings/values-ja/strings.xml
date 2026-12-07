@@ -80,7 +80,7 @@
     <string name="continue_thread">スレッドの続きを見る</string>
     <string name="saved">保存済み</string>
     <string name="subscriptions">購読中</string>
-    <string name="settings">設定</string>
+    <string name="menu_settings">Redditの設定</string>
     <string name="accounts">アカウント</string>
     <string name="feed">フィード</string>
     <string name="subscribe">登録する</string>

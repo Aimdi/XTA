@@ -80,7 +80,7 @@
     <string name="continue_thread">Continuer le fil</string>
     <string name="saved">Enregistré</string>
     <string name="subscriptions">Abonnements</string>
-    <string name="settings">Paramètres</string>
+    <string name="menu_settings">Paramètres de Reddit</string>
     <string name="accounts">Comptes</string>
     <string name="feed">Flux</string>
     <string name="subscribe">S\'abonner</string>

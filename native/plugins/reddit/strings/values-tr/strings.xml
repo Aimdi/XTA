@@ -80,7 +80,7 @@
     <string name="continue_thread">Konunun devamı</string>
     <string name="saved">Kaydedilmiş</string>
     <string name="subscriptions">Abonelikler</string>
-    <string name="settings">Ayarlar</string>
+    <string name="menu_settings">Reddit ayarları</string>
     <string name="accounts">Hesaplar</string>
     <string name="feed">Akış</string>
     <string name="subscribe">Abone ol</string>

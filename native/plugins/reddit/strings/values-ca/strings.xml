@@ -80,7 +80,7 @@
     <string name="continue_thread">Continua el fil</string>
     <string name="saved">Desat</string>
     <string name="subscriptions">Subscripcions</string>
-    <string name="settings">Configuració</string>
+    <string name="menu_settings">Configuració de Reddit</string>
     <string name="accounts">Comptes</string>
     <string name="feed">Continguts</string>
     <string name="subscribe">Subscriure</string>

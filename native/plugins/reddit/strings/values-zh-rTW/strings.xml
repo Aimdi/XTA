@@ -80,7 +80,7 @@
     <string name="continue_thread">繼續查看討論串</string>
     <string name="saved">已儲存</string>
     <string name="subscriptions">訂閱</string>
-    <string name="settings">設定</string>
+    <string name="menu_settings">Reddit 設定</string>
     <string name="accounts">帳號</string>
     <string name="feed">動態</string>
     <string name="subscribe">訂閱</string>

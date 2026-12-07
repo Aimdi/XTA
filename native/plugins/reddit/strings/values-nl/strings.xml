@@ -80,7 +80,7 @@
     <string name="continue_thread">Draad verder lezen</string>
     <string name="saved">Opgeslagen</string>
     <string name="subscriptions">Abonnementen</string>
-    <string name="settings">Instellingen</string>
+    <string name="menu_settings">Reddit-instellingen</string>
     <string name="accounts">Accounts</string>
     <string name="feed">Feed</string>
     <string name="subscribe">Abonneer</string>

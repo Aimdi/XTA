@@ -80,7 +80,7 @@
     <string name="continue_thread">Continue thread</string>
     <string name="saved">Saved</string>
     <string name="subscriptions">Subscriptions</string>
-    <string name="settings">Settings</string>
+    <string name="menu_settings">Reddit settings</string>
     <string name="accounts">Accounts</string>
     <string name="feed">Feed</string>
     <string name="subscribe">Subscribe</string>

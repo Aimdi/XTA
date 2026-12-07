@@ -80,7 +80,7 @@
     <string name="continue_thread">Fortsett tråden</string>
     <string name="saved">Lagret</string>
     <string name="subscriptions">Abonnementer</string>
-    <string name="settings">Innstillinger</string>
+    <string name="menu_settings">Reddit-innstillinger</string>
     <string name="accounts">Kontoer</string>
     <string name="feed">Informasjonsstrøm</string>
     <string name="subscribe">Abonnere</string>

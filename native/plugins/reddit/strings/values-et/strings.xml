@@ -80,7 +80,7 @@
     <string name="continue_thread">Jätka lõime</string>
     <string name="saved">Salvestatud</string>
     <string name="subscriptions">Tellimused</string>
-    <string name="settings">Seaded</string>
+    <string name="menu_settings">Redditi seaded</string>
     <string name="accounts">Kontod</string>
     <string name="feed">Voog</string>
     <string name="subscribe">Telli</string>

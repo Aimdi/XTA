@@ -80,7 +80,7 @@
     <string name="continue_thread">继续查看讨论串</string>
     <string name="saved">书签</string>
     <string name="subscriptions">订阅</string>
-    <string name="settings">设置</string>
+    <string name="menu_settings">Reddit 设置</string>
     <string name="accounts">账户</string>
     <string name="feed">最新</string>
     <string name="subscribe">订阅</string>
