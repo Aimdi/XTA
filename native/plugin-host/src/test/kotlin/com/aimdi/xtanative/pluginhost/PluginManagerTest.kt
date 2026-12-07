@@ -331,6 +331,21 @@ class PluginManagerTest {
     }
 
     @Test
+    fun anInstallAskedForRightAfterACancelIsNotAnsweredByTheCancelledOne() = runBlocking {
+        val artifacts = FakeArtifacts(served, holdAt = 100)
+        val manager = manager(artifacts)
+        manager.refresh()
+        val install = async(Dispatchers.Default) { manager.install("reddit") }
+        manager.awaitStatus("reddit", PluginStatus.Downloading(100, reddit.size.toLong()))
+        manager.cancel("reddit")
+        artifacts.release.countDown()
+        // The cancelled download may still be stopping: this install is a new one, not a share of its "no".
+        assertTrue(manager.install("reddit"))
+        assertFalse(install.await())
+        assertEquals(listOf("reddit"), manager.installed().map { it.id })
+    }
+
+    @Test
     fun twoInstallsAtOnceShareOneDownload() = runBlocking {
         val artifacts = FakeArtifacts(served, holdAt = 100)
         val manager = manager(artifacts)
