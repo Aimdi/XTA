@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.networks.bluesky
 
+import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.mutants.JsonMutants
 import com.aimdi.xtanative.networks.mutants.assertReads
 import kotlin.test.Test
@@ -58,5 +59,35 @@ class BlueskyMutantsTest {
         reads("list.json") { list("at://did:plc:alice/app.bsky.graph.list/3abc") }
         reads("feed_generators.json") { popularFeedGenerators() }
         reads("feed_generators.json") { feedGenerators(listOf("at://did:plc:alice/app.bsky.feed.generator/x")) }
+    }
+
+    /** An answer of [shape] around the part of [name]'s fixture at [key], read by [read]. */
+    private fun readsAround(name: String, key: String, shape: (String) -> String, read: suspend BlueskyClient.() -> Unit) =
+        JsonMutants.assertReads(shape(fixtureJson(name)[key].raw.toString())) { body -> runBlocking { BlueskyClient(FakeAppView { ok(body) }).read() } }
+
+    @Test
+    fun anAccountsListsReshapedNeverCrash() {
+        readsAround("list.json", "list", { list -> """{"cursor":"c2","lists":[$list]}""" }) { lists("alice.bsky.social") }
+    }
+
+    @Test
+    fun aSingleFeedReshapedNeverCrashes() {
+        readsAround("feed_generators.json", "feeds", { feeds -> """{"view":${J.parse(feeds)[0].raw},"isOnline":true,"isValid":true}""" }) {
+            feedGenerator("at://did:plc:z72i7hdynmk6r22z27h6tvur/app.bsky.feed.generator/whats-hot")
+        }
+        reads("feed_generators.json") { actorFeeds("bsky.app") }
+    }
+
+    @Test
+    fun aStarterPackReshapedNeverCrashes() {
+        val pack = """{"starterPack":{"uri":"at://did:plc:alice/app.bsky.graph.starterpack/3sp","cid":"bafy-sp",""" +
+            """"record":{"${'$'}type":"app.bsky.graph.starterpack","list":"at://did:plc:alice/app.bsky.graph.list/3abc","name":"Friends"},""" +
+            """"creator":{"did":"did:plc:alice","handle":"alice.bsky.social"},"list":{"uri":"at://did:plc:alice/app.bsky.graph.list/3abc","name":"Friends"}}}"""
+        JsonMutants.assertReads(pack) { body -> runBlocking { BlueskyClient(FakeAppView { ok(body) }).starterPackListUri("at://did:plc:alice/app.bsky.graph.starterpack/3sp") } }
+    }
+
+    @Test
+    fun aLinkResolvedThroughItsOwnersProfileReshapedNeverCrashes() {
+        reads("profile.json") { resolveListUri(BlueskyRef.Web("alice.bsky.social", "3abc")) }
     }
 }
