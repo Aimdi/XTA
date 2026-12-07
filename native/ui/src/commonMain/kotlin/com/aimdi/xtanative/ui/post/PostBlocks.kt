@@ -308,7 +308,7 @@ internal fun ContextRow(icon: ImageVector, text: String, onClick: (() -> Unit)? 
     Row(
         Modifier
             .padding(start = 24.dp, bottom = 4.dp)
-            .let { if (onClick != null) it.clickable(onClick = onClick) else it },
+            .let { if (onClick != null) it.clickable(role = Role.Button, onClick = onClick) else it },
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(icon, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(14.dp))

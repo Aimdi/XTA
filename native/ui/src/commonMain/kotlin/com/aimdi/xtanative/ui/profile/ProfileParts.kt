@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.ui.profile
 
+import androidx.compose.ui.semantics.heading
 import com.aimdi.xtanative.ui.generated.resources.saved_note_hint
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.LaunchedEffect
@@ -96,7 +97,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun FeedSettingsSheet(state: ProfileUi, follow: FollowUi, vm: ProfileViewModel, onDismiss: () -> Unit) {
     KeyedSheet(sheetState = rememberSheetState(), onDismissRequest = onDismiss) {
         Column(Modifier.verticalScrollByKeys(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 24.dp)) {
-            Text(stringResource(Res.string.posts_filters), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold)
+            Text(stringResource(Res.string.posts_filters), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.ExtraBold, modifier = Modifier.semantics { heading() })
             SwitchRow(stringResource(Res.string.posts_hide_retweets), stringResource(Res.string.posts_hide_retweets_description), state.repostsHidden, vm::hideReposts)
             SwitchRow(stringResource(Res.string.posts_hide_replies), stringResource(Res.string.posts_hide_replies_description), state.repliesHidden, vm::hideReplies)
             if (follow.followed) {
@@ -188,7 +189,7 @@ internal fun NoteSheet(note: String, onSave: (String) -> Unit, onDismiss: () -> 
         val field = remember { FocusRequester() }
         LaunchedEffect(field) { runCatching { field.requestFocus() } }
         Column(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, bottom = 24.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(Res.string.posts_profile_note_title), style = MaterialTheme.typography.titleMedium)
+            Text(stringResource(Res.string.posts_profile_note_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() })
             Text(stringResource(Res.string.posts_profile_note_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             OutlinedTextField(
                 value = text,
@@ -256,10 +257,10 @@ internal fun FollowedBySheet(followedBy: FollowedBy, actions: PostActions, onDis
     KeyedSheet(sheetState = rememberSheetState(), onDismissRequest = onDismiss) {
         val closer = LocalSheetCloser.current
         Column(Modifier.verticalScrollByKeys(rememberScrollState()).padding(bottom = 24.dp)) {
-            Text(stringResource(Res.string.posts_followed_by_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            Text(stringResource(Res.string.posts_followed_by_title), style = MaterialTheme.typography.titleMedium, modifier = Modifier.semantics { heading() }.padding(horizontal = 16.dp, vertical = 8.dp))
             followedBy.followers.forEach { member ->
                 Row(
-                    Modifier.fillMaxWidth().clickable {
+                    Modifier.fillMaxWidth().clickable(role = Role.Button) {
                         closer.close { actions.openUser(member.screenName, member.id) }
                     }.padding(horizontal = 16.dp, vertical = 8.dp),
                     verticalAlignment = Alignment.CenterVertically,

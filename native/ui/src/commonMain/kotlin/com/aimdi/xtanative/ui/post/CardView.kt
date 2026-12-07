@@ -152,7 +152,7 @@ private fun LargeLinkCard(card: XCard.Link, onOpen: () -> Unit, modifier: Modifi
                 .fillMaxWidth()
                 .clip(CardShape)
                 .border(Dp.Hairline, edgeColor(), CardShape)
-                .clickable(interactionSource = null, indication = rememberPictureIndication(), onClick = onOpen),
+                .clickable(interactionSource = null, indication = rememberPictureIndication(), role = Role.Button, onClick = onOpen),
         ) {
             LinkCardPicture(picture?.url, ratio.coerceIn(1f, 2.2f))
             TitleOverPicture(card.title, Modifier.align(Alignment.BottomStart))

@@ -36,6 +36,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
+import androidx.compose.ui.semantics.Role
 import com.aimdi.xtanative.ui.settings.isDesktop
 import kotlin.math.roundToInt
 import androidx.compose.ui.semantics.contentDescription
@@ -278,7 +279,7 @@ private fun describeOrSave(media: XMedia, owner: MediaOwner, saver: MediaSaver?,
 @Composable
 private fun MediaTile(media: XMedia, url: String, scale: ContentScale, post: XPost?, modifier: Modifier, onLongClick: (() -> Unit)?, onClick: () -> Unit) {
     // No grey wash over the picture under the pointer; a press and the keyboard's focus still show.
-    Box(modifier.combinedClickable(interactionSource = null, indication = rememberPictureIndication(), onClick = onClick, onLongClick = onLongClick)) {
+    Box(modifier.combinedClickable(interactionSource = null, indication = rememberPictureIndication(), role = Role.Button, onClick = onClick, onLongClick = onLongClick)) {
         AsyncImage(
             model = url,
             contentDescription = null,

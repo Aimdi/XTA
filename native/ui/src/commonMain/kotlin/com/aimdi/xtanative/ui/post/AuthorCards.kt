@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -113,7 +114,7 @@ internal fun AuthorCardBody(user: XUser, avatarUrl: String?, onOpen: () -> Unit)
         shadowElevation = 8.dp,
         modifier = Modifier.width(300.dp),
     ) {
-        Column(Modifier.clickable(onClick = onOpen).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(Modifier.clickable(role = Role.Button, onClick = onOpen).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             // The picture the post already loaded, so the card asks for nothing new.
             Avatar(avatarUrl, 56.dp, Modifier.padding(bottom = 6.dp))
             Row(verticalAlignment = Alignment.CenterVertically) {

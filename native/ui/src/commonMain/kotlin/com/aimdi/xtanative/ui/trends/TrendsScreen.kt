@@ -103,6 +103,7 @@ import com.aimdi.xtanative.ui.home.CreatesWithKeys
 import com.aimdi.xtanative.ui.home.HomeRequests
 import com.aimdi.xtanative.ui.home.RetapsToTop
 import com.aimdi.xtanative.ui.home.foundWithKeys
+import com.aimdi.xtanative.ui.home.opensMenuByKey
 import com.aimdi.xtanative.ui.home.rememberLeaveField
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.currentLanguage
@@ -353,7 +354,7 @@ private fun PlaceTab(place: XTrendPlace, selected: Boolean, onShow: (XTrendPlace
             .heightIn(min = 48.dp)
             .semantics { this.selected = selected }
             // A right-click opens what a long press does, as a desktop opens a thing's menu.
-            .then(if (removable) Modifier.onSecondaryClick { menu = true } else Modifier)
+            .then(if (removable) Modifier.onSecondaryClick { menu = true }.opensMenuByKey { menu = true } else Modifier)
             .combinedClickable(role = Role.Tab, onLongClick = if (removable) ({ menu = true }) else null) { onShow(place) }
             .padding(horizontal = 16.dp),
         contentAlignment = Alignment.Center,
@@ -423,7 +424,7 @@ private fun TrendsBody(state: TrendsUi, list: LazyListState, onRefresh: () -> Un
 @Composable
 private fun TrendRow(rank: Int, trend: XTrend, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(rank.toString(), color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.widthIn(min = 36.dp).padding(end = 4.dp))
