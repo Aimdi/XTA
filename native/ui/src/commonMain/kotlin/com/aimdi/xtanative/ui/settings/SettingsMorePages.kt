@@ -359,7 +359,7 @@ internal fun AccountSettings(title: String, vm: SettingsViewModel, onBack: () ->
 @Composable
 private fun AvatarRow(account: XAccount?, revision: Int, onClick: () -> Unit) {
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
+        Modifier.fillMaxWidth().heightIn(min = 72.dp).clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         AccountMark(account, 40.dp)

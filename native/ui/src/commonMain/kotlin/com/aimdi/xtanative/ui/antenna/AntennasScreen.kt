@@ -1,5 +1,7 @@
 package com.aimdi.xtanative.ui.antenna
 
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import com.aimdi.xtanative.ui.generated.resources.saved_save
 import com.aimdi.xtanative.ui.generated.resources.saved_create
 import com.aimdi.xtanative.ui.generated.resources.discover_antenna_terms_hint
@@ -212,7 +214,7 @@ private fun AntennaRow(antenna: Antenna, onOpen: () -> Unit, onSettings: () -> U
         }
     }
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 72.dp).onSecondaryClick { pointerMenu = true }.clickable(onClick = onOpen)
+        Modifier.fillMaxWidth().heightIn(min = 72.dp).onSecondaryClick { pointerMenu = true }.clickable(role = Role.Button, onClick = onOpen)
             .padding(start = 16.dp, top = 12.dp, bottom = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -305,7 +307,7 @@ private fun AntennaEditor(draft: AntennaDraft, onChange: (AntennaDraft) -> Unit,
             Text(
                 stringResource(if (draft.isNew) Res.string.discover_antenna_new else Res.string.discover_antennas),
                 style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(bottom = 4.dp),
+                modifier = Modifier.semantics { heading() }.padding(bottom = 4.dp),
             )
             EditorField(draft.name, Res.string.discover_antenna_name, onEnter = enter, modifier = Modifier.focusRequester(nameFocus)) { onChange(draft.copy(name = it)) }
             EditorField(draft.include, Res.string.discover_antenna_include, onEnter = enter) { onChange(draft.copy(include = it)) }

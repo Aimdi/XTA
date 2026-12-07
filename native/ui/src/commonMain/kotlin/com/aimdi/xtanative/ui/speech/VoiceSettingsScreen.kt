@@ -140,7 +140,7 @@ fun VoiceSettingsSheet(onDismiss: () -> Unit) {
     val vm = voiceSettingsViewModel()
     KeyedSheet(onDismissRequest = onDismiss, sheetState = rememberSheetState(alwaysFull = true)) {
         Column(Modifier.fillMaxHeight(0.8f)) {
-            Text(stringResource(Res.string.reader_speech_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp))
+            Text(stringResource(Res.string.reader_speech_title), style = MaterialTheme.typography.titleLarge, modifier = Modifier.semantics { heading() }.padding(horizontal = 16.dp, vertical = 8.dp))
             VoiceSettingsList(vm, PaddingValues(bottom = 8.dp), Modifier.weight(1f))
             Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.CenterEnd) {
                 TextButton(onClick = onDismiss) { Text(stringResource(Res.string.reader_ok)) }

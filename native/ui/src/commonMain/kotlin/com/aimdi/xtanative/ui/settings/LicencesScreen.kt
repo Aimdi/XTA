@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.data.LocalGraph
@@ -64,7 +65,7 @@ private fun AboutHeader(version: String) {
 
 @Composable
 private fun LibraryRow(library: ShippedLibrary, onClick: () -> Unit) {
-    Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp)) {
+    Column(Modifier.fillMaxWidth().clickable(role = Role.Button, onClick = onClick).padding(horizontal = 16.dp, vertical = 10.dp)) {
         Text(library.name, style = MaterialTheme.typography.bodyLarge)
         Text(
             pluralStringResource(Res.plurals.chrome_licences_count, library.texts.size, library.texts.size),
