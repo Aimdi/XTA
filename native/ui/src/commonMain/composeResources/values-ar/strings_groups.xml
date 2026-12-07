@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">مسح</string>
     <string name="groups_combine_hint">اضغط مطولًا على مجموعة لقراءتها مع هذه المجموعة</string>
     <string name="groups_combine_hint_desktop">انقر بزر الفأرة الأيمن على مجموعة لقراءتها مع هذه المجموعة</string>
+    <string name="groups_combine_add">القراءة مع هذه المجموعة</string>
+    <string name="groups_combine_remove">إيقاف القراءة مع هذه المجموعة</string>
     <plurals name="groups_combined_count">
         <item quantity="zero">لا تُقرأ مجموعات أخرى معها</item>
         <item quantity="one">تُقرأ مجموعة أخرى معها</item>

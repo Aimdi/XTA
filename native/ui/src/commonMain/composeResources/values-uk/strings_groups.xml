@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Скинути</string>
     <string name="groups_combine_hint">Утримуйте групу, щоб читати її разом із цією</string>
     <string name="groups_combine_hint_desktop">Клацніть групу правою кнопкою миші, щоб читати її разом із цією</string>
+    <string name="groups_combine_add">Читати разом</string>
+    <string name="groups_combine_remove">Не читати разом</string>
     <plurals name="groups_combined_count">
         <item quantity="one">Разом читається ще: %1$d</item>
         <item quantity="few">Разом читається ще: %1$d</item>

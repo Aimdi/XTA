@@ -23,6 +23,7 @@
     <string name="posts_filters">Фильтры</string>
     <string name="posts_follow">Читать</string>
     <string name="posts_followed">Читаю</string>
+    <string name="posts_followed_hidden">Читаю, скрыто из основной ленты</string>
     <string name="posts_followed_by_one">Среди читателей: %1$s</string>
     <string name="posts_followed_by_two">Среди читателей: %1$s и %2$s</string>
     <string name="posts_followed_by_three">Среди читателей: %1$s, %2$s и %3$s</string>

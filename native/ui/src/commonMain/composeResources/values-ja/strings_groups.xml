@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">解除</string>
     <string name="groups_combine_hint">グループを長押しすると、このグループと一緒に読めます</string>
     <string name="groups_combine_hint_desktop">グループを右クリックすると、このグループと一緒に読めます</string>
+    <string name="groups_combine_add">一緒に読む</string>
+    <string name="groups_combine_remove">一緒に読むのをやめる</string>
     <plurals name="groups_combined_count">
         <item quantity="other">他に %1$d 件を一緒に表示中</item>
     </plurals>

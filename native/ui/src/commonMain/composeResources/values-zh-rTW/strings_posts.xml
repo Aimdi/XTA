@@ -23,6 +23,7 @@
     <string name="posts_filters">篩選器</string>
     <string name="posts_follow">訂閱</string>
     <string name="posts_followed">已訂閱</string>
+    <string name="posts_followed_hidden">已訂閱，已從主動態消息中隱藏</string>
     <string name="posts_followed_by_one">%1$s 正在追蹤</string>
     <string name="posts_followed_by_two">%1$s 和 %2$s 正在追蹤</string>
     <string name="posts_followed_by_three">%1$s、%2$s 和 %3$s 正在追蹤</string>

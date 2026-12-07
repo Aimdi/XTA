@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Сбросить</string>
     <string name="groups_combine_hint">Удерживайте группу, чтобы читать её вместе с этой</string>
     <string name="groups_combine_hint_desktop">Щёлкните группу правой кнопкой мыши, чтобы читать её вместе с этой</string>
+    <string name="groups_combine_add">Читать вместе</string>
+    <string name="groups_combine_remove">Не читать вместе</string>
     <plurals name="groups_combined_count">
         <item quantity="one">Вместе читается ещё: %1$d</item>
         <item quantity="few">Вместе читается ещё: %1$d</item>

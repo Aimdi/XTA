@@ -16,12 +16,15 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.core.x.model.XUser
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.posts_follow
 import com.aimdi.xtanative.ui.generated.resources.posts_followed
+import com.aimdi.xtanative.ui.generated.resources.posts_followed_hidden
 import com.aimdi.xtanative.ui.post.PostIcons
 import com.aimdi.xtanative.ui.search.FollowMenu
 import com.aimdi.xtanative.ui.search.FollowTarget
@@ -52,6 +55,8 @@ private fun FollowFace(state: Followed, onClick: () -> Unit) {
         state.inFeed -> Icons.Filled.Check
         else -> PostIcons.VisibilityOff
     }
+    // The eye struck through, for a screen reader: subscribed, and kept out of the main feed.
+    val hidden = stringResource(Res.string.posts_followed_hidden).takeIf { state.followed && !state.inFeed }
     Row(
         Modifier
             .heightIn(min = 48.dp)
@@ -67,7 +72,7 @@ private fun FollowFace(state: Followed, onClick: () -> Unit) {
             fontWeight = FontWeight.Bold,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = 6.dp),
+            modifier = Modifier.padding(start = 6.dp).semantics { hidden?.let { contentDescription = it } },
         )
         Icon(GroupIcons.ExpandMore, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(start = 2.dp).size(18.dp))
     }

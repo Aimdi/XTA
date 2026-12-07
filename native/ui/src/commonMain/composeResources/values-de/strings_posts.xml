@@ -23,6 +23,7 @@
     <string name="posts_filters">Filter</string>
     <string name="posts_follow">Abonnieren</string>
     <string name="posts_followed">Abonniert</string>
+    <string name="posts_followed_hidden">Abonniert, im Hauptfeed ausgeblendet</string>
     <string name="posts_followed_by_one">Gefolgt von %1$s</string>
     <string name="posts_followed_by_two">Gefolgt von %1$s und %2$s</string>
     <string name="posts_followed_by_three">Gefolgt von %1$s, %2$s und %3$s</string>

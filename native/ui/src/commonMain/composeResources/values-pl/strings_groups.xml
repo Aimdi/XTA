@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Wyczyść</string>
     <string name="groups_combine_hint">Przytrzymaj grupę, aby czytać ją razem z tą</string>
     <string name="groups_combine_hint_desktop">Kliknij grupę prawym przyciskiem, aby czytać ją razem z tą</string>
+    <string name="groups_combine_add">Czytaj razem</string>
+    <string name="groups_combine_remove">Nie czytaj razem</string>
     <plurals name="groups_combined_count">
         <item quantity="one">Czytasz razem jeszcze %1$d</item>
         <item quantity="few">Czytasz razem jeszcze %1$d</item>

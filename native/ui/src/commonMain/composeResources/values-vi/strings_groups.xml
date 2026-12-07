@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Xóa</string>
     <string name="groups_combine_hint">Giữ một nhóm để đọc cùng với nhóm này</string>
     <string name="groups_combine_hint_desktop">Nhấp chuột phải vào một nhóm để đọc cùng với nhóm này</string>
+    <string name="groups_combine_add">Đọc cùng</string>
+    <string name="groups_combine_remove">Ngừng đọc cùng</string>
     <plurals name="groups_combined_count">
         <item quantity="other">Đang đọc thêm %1$d nhóm cùng lúc</item>
     </plurals>

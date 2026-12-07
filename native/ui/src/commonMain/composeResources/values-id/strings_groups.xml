@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Bersihkan</string>
     <string name="groups_combine_hint">Tahan grup untuk membacanya bersama grup ini</string>
     <string name="groups_combine_hint_desktop">Klik kanan grup untuk membacanya bersama grup ini</string>
+    <string name="groups_combine_add">Baca bersama</string>
+    <string name="groups_combine_remove">Berhenti baca bersama</string>
     <plurals name="groups_combined_count">
         <item quantity="other">%1$d lainnya dibaca bersamaan</item>
     </plurals>

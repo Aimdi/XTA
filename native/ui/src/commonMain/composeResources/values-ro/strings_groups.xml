@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Șterge</string>
     <string name="groups_combine_hint">Țineți apăsat un grup pentru a-l citi împreună cu acesta</string>
     <string name="groups_combine_hint_desktop">Faceți clic dreapta pe un grup pentru a-l citi împreună cu acesta</string>
+    <string name="groups_combine_add">Citiți împreună</string>
+    <string name="groups_combine_remove">Nu mai citiți împreună</string>
     <plurals name="groups_combined_count">
         <item quantity="one">Se mai citește %1$d împreună</item>
         <item quantity="few">Se mai citesc %1$d împreună</item>

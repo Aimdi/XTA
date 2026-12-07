@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">हटाएँ</string>
     <string name="groups_combine_hint">किसी समूह को इसके साथ पढ़ने के लिए दबाकर रखें</string>
     <string name="groups_combine_hint_desktop">किसी समूह को इसके साथ पढ़ने के लिए उस पर राइट-क्लिक करें</string>
+    <string name="groups_combine_add">साथ में पढ़ें</string>
+    <string name="groups_combine_remove">साथ में पढ़ना बंद करें</string>
     <plurals name="groups_combined_count">
         <item quantity="one">%1$d और साथ में पढ़ा जा रहा है</item>
         <item quantity="other">%1$d और साथ में पढ़े जा रहे हैं</item>

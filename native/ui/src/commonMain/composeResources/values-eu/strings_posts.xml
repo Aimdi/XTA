@@ -23,6 +23,7 @@
     <string name="posts_filters">Filtroak</string>
     <string name="posts_follow">Harpidetu</string>
     <string name="posts_followed">Harpidetuta</string>
+    <string name="posts_followed_hidden">Harpidetuta, jario nagusitik ezkutatuta</string>
     <string name="posts_followed_by_one">Jarraitzaileak: %1$s</string>
     <string name="posts_followed_by_two">Jarraitzaileak: %1$s eta %2$s</string>
     <string name="posts_followed_by_three">Jarraitzaileak: %1$s, %2$s eta %3$s</string>

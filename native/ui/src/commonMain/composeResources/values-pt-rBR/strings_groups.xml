@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Limpar</string>
     <string name="groups_combine_hint">Segure um grupo para lê-lo junto com este</string>
     <string name="groups_combine_hint_desktop">Clique com o botão direito em um grupo para lê-lo junto com este</string>
+    <string name="groups_combine_add">Ler junto</string>
+    <string name="groups_combine_remove">Parar de ler junto</string>
     <plurals name="groups_combined_count">
         <item quantity="one">Lendo mais %1$d junto</item>
         <item quantity="many">Lendo mais %1$d juntos</item>

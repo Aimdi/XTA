@@ -23,6 +23,7 @@
     <string name="posts_filters">Filtreler</string>
     <string name="posts_follow">Abone ol</string>
     <string name="posts_followed">Abone olundu</string>
+    <string name="posts_followed_hidden">Abone olundu, ana akıştan gizlendi</string>
     <string name="posts_followed_by_one">%1$s takip ediyor</string>
     <string name="posts_followed_by_two">%1$s ve %2$s takip ediyor</string>
     <string name="posts_followed_by_three">%1$s, %2$s ve %3$s takip ediyor</string>

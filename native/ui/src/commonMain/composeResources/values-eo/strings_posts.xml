@@ -23,6 +23,7 @@
     <string name="posts_filters">Filtriloj</string>
     <string name="posts_follow">Aboni</string>
     <string name="posts_followed">Abonita</string>
+    <string name="posts_followed_hidden">Abonita, kaŝita el ĉefa fluo</string>
     <string name="posts_followed_by_one">Sekvata de %1$s</string>
     <string name="posts_followed_by_two">Sekvata de %1$s kaj %2$s</string>
     <string name="posts_followed_by_three">Sekvata de %1$s, %2$s kaj %3$s</string>

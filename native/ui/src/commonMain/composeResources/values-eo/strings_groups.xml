@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Vakigi</string>
     <string name="groups_combine_hint">Tenu grupon por legi ĝin kune kun ĉi tiu</string>
     <string name="groups_combine_hint_desktop">Dekstre alklaku grupon por legi ĝin kune kun ĉi tiu</string>
+    <string name="groups_combine_add">Legi kune</string>
+    <string name="groups_combine_remove">Ne plu legi kune</string>
     <plurals name="groups_combined_count">
         <item quantity="one">Kune legiĝas ankoraŭ %1$d</item>
         <item quantity="other">Kune legiĝas ankoraŭ %1$d</item>

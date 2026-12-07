@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Neteja</string>
     <string name="groups_combine_hint">Mantén premut un grup per llegir-lo amb aquest</string>
     <string name="groups_combine_hint_desktop">Fes clic amb el botó dret en un grup per llegir-lo amb aquest</string>
+    <string name="groups_combine_add">Llegeix amb aquest grup</string>
+    <string name="groups_combine_remove">Deixa de llegir amb aquest grup</string>
     <plurals name="groups_combined_count">
         <item quantity="one">Llegint-ne %1$d més alhora</item>
         <item quantity="many">Llegint-ne %1$d més alhora</item>

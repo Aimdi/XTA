@@ -23,6 +23,7 @@
     <string name="posts_filters">Filters</string>
     <string name="posts_follow">Abonneer</string>
     <string name="posts_followed">Geabonneerd</string>
+    <string name="posts_followed_hidden">Geabonneerd, verborgen uit hoofd-feed</string>
     <string name="posts_followed_by_one">Gevolgd door %1$s</string>
     <string name="posts_followed_by_two">Gevolgd door %1$s en %2$s</string>
     <string name="posts_followed_by_three">Gevolgd door %1$s, %2$s en %3$s</string>

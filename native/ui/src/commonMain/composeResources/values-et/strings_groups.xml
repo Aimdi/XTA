@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Tühjenda</string>
     <string name="groups_combine_hint">Hoia rühma all, et lugeda seda koos selle rühmaga</string>
     <string name="groups_combine_hint_desktop">Tee rühmal paremklõps, et lugeda seda koos selle rühmaga</string>
+    <string name="groups_combine_add">Loe koos</string>
+    <string name="groups_combine_remove">Ära loe koos</string>
     <plurals name="groups_combined_count">
         <item quantity="one">Koos loetakse veel %1$d</item>
         <item quantity="other">Koos loetakse veel %1$d</item>

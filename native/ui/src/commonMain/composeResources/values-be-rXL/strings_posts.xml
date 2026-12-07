@@ -23,6 +23,7 @@
     <string name="posts_filters">Filtry</string>
     <string name="posts_follow">Čytać</string>
     <string name="posts_followed">Čytaju</string>
+    <string name="posts_followed_hidden">Čytaju, schavana z hałoŭnaj stužki</string>
     <string name="posts_followed_by_one">Siarod čytačoŭ: %1$s</string>
     <string name="posts_followed_by_two">Siarod čytačoŭ: %1$s i %2$s</string>
     <string name="posts_followed_by_three">Siarod čytačoŭ: %1$s, %2$s i %3$s</string>

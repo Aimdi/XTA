@@ -23,6 +23,7 @@
     <string name="posts_filters">Bộ lọc</string>
     <string name="posts_follow">Đăng kí</string>
     <string name="posts_followed">Đã đăng kí</string>
+    <string name="posts_followed_hidden">Đã đăng kí, đang ẩn trong trang chủ</string>
     <string name="posts_followed_by_one">Được %1$s theo dõi</string>
     <string name="posts_followed_by_two">Được %1$s và %2$s theo dõi</string>
     <string name="posts_followed_by_three">Được %1$s, %2$s và %3$s theo dõi</string>

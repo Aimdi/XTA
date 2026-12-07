@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Zrušit</string>
     <string name="groups_combine_hint">Podržte skupinu, abyste ji četli spolu s touto</string>
     <string name="groups_combine_hint_desktop">Klikněte pravým tlačítkem na skupinu, abyste ji četli spolu s touto</string>
+    <string name="groups_combine_add">Číst společně</string>
+    <string name="groups_combine_remove">Nečíst společně</string>
     <plurals name="groups_combined_count">
         <item quantity="one">Společně se čte ještě %1$d</item>
         <item quantity="few">Společně se čte ještě %1$d</item>

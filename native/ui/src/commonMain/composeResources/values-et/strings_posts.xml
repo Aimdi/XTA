@@ -23,6 +23,7 @@
     <string name="posts_filters">Filtrid</string>
     <string name="posts_follow">Telli</string>
     <string name="posts_followed">Tellitud</string>
+    <string name="posts_followed_hidden">Tellitud, põhivoost peidetud</string>
     <string name="posts_followed_by_one">Jälgib %1$s</string>
     <string name="posts_followed_by_two">Jälgivad %1$s ja %2$s</string>
     <string name="posts_followed_by_three">Jälgivad %1$s, %2$s ja %3$s</string>

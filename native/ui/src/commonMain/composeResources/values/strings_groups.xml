@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Clear</string>
     <string name="groups_combine_hint">Hold a group to read it alongside this one</string>
     <string name="groups_combine_hint_desktop">Right-click a group to read it alongside this one</string>
+    <string name="groups_combine_add">Read alongside</string>
+    <string name="groups_combine_remove">Stop reading alongside</string>
     <plurals name="groups_combined_count">
         <item quantity="one">Reading %1$d more alongside</item>
         <item quantity="other">Reading %1$d more alongside</item>

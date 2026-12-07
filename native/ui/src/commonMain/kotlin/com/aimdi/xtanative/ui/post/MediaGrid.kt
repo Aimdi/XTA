@@ -37,6 +37,9 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.WindowInfo
 import androidx.compose.ui.semantics.Role
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_comma_value
+import com.aimdi.xtanative.ui.generated.resources.reader_gif
+import com.aimdi.xtanative.ui.generated.resources.reader_video
 import com.aimdi.xtanative.ui.settings.isDesktop
 import kotlin.math.roundToInt
 import androidx.compose.ui.semantics.contentDescription
@@ -239,7 +242,8 @@ private fun Modifier.stripCard(strip: StripMeasure, index: Int): Modifier = layo
 /**
  * One of a post's media where it is shown (_media.dart's _TweetMediaItem):
  * "Tap to show Media" while it waits, else the tile with its ALT badge,
- * read as "Media 2/4" when there are several.
+ * read as "Media 2/4" when there are several; a video and a GIF say what
+ * they are.
  */
 @Composable
 private fun ShownMedia(media: XMedia, index: Int, count: Int, scale: ContentScale, backdrop: Color, owner: MediaOwner, onOpen: () -> Unit) {
@@ -251,6 +255,14 @@ private fun ShownMedia(media: XMedia, index: Int, count: Int, scale: ContentScal
     val shown = !loadsManually() || mediaShown(url, revealed) { revealed = true }
     val saver = LocalMediaSaver.current
     val label = if (count > 1) stringResource(Res.string.reader_media_numbered, index + 1, count) else word
+    val kind = when (media.kind) {
+        XMedia.Kind.PHOTO -> null
+        XMedia.Kind.VIDEO -> stringResource(Res.string.reader_video)
+        XMedia.Kind.GIF -> stringResource(Res.string.reader_gif)
+    }
+    // "Media 2/4, Video, a dog on a beach": a lone tile is named by its kind alone.
+    val said = listOfNotNull(if (count > 1) label else kind ?: word, kind.takeIf { count > 1 }, media.alt?.takeIf { it.isNotBlank() })
+        .reduce { said, next -> stringResource(Res.string.pattern_label_comma_value, said, next) }
     // One stop for a screen reader: the tile, read as its place and its description; ALT stays a button of its own.
     Box(Modifier.fillMaxSize()) {
         if (!shown) {
@@ -259,7 +271,7 @@ private fun ShownMedia(media: XMedia, index: Int, count: Int, scale: ContentScal
         }
         // A long press on a photo shows what it is of, or saves it when it says nothing.
         val onLongPress: (() -> Unit)? = if (media.kind != XMedia.Kind.PHOTO) null else ({ describeOrSave(media, owner, saver) { describing = true } })
-        MediaTile(media, url, scale, owner.post, Modifier.fillMaxSize().background(backdrop).semantics { contentDescription = listOfNotNull(label, media.alt).joinToString(". ") }, onLongPress, onOpen)
+        MediaTile(media, url, scale, owner.post, Modifier.fillMaxSize().background(backdrop).semantics { contentDescription = said }, onLongPress, onOpen)
         // A video's and a GIF's own label holds the bottom-start corner, and its mute switch the other.
         media.alt?.let { AltBadge(it, Modifier.align(if (media.kind == XMedia.Kind.PHOTO) Alignment.BottomStart else Alignment.TopStart)) }
     }

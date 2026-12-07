@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Temizle</string>
     <string name="groups_combine_hint">Bir grubu bununla birlikte okumak için basılı tutun</string>
     <string name="groups_combine_hint_desktop">Bir grubu bununla birlikte okumak için ona sağ tıklayın</string>
+    <string name="groups_combine_add">Birlikte oku</string>
+    <string name="groups_combine_remove">Birlikte okumayı bırak</string>
     <plurals name="groups_combined_count">
         <item quantity="one">%1$d grup daha birlikte okunuyor</item>
         <item quantity="other">%1$d grup daha birlikte okunuyor</item>

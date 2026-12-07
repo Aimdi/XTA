@@ -23,6 +23,7 @@
     <string name="posts_filters">フィルタ</string>
     <string name="posts_follow">登録する</string>
     <string name="posts_followed">登録済み</string>
+    <string name="posts_followed_hidden">登録済み、メインフィードでは非表示</string>
     <string name="posts_followed_by_one">%1$sさんがフォローしています</string>
     <string name="posts_followed_by_two">%1$sさんと%2$sさんがフォローしています</string>
     <string name="posts_followed_by_three">%1$sさん、%2$sさん、%3$sさんがフォローしています</string>

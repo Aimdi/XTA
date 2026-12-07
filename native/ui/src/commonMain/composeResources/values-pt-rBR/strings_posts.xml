@@ -23,6 +23,7 @@
     <string name="posts_filters">Filtros</string>
     <string name="posts_follow">Inscrever-se</string>
     <string name="posts_followed">Inscrito</string>
+    <string name="posts_followed_hidden">Inscrito, oculto do feed principal</string>
     <string name="posts_followed_by_one">Seguido por %1$s</string>
     <string name="posts_followed_by_two">Seguido por %1$s e %2$s</string>
     <string name="posts_followed_by_three">Seguido por %1$s, %2$s e %3$s</string>

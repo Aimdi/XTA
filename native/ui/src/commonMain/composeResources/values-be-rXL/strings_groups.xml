@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Skinuć</string>
     <string name="groups_combine_hint">Utrymlivajcie hrupu, kab čytać jaje razam z hetaj</string>
     <string name="groups_combine_hint_desktop">Nacisnicie na hrupu pravaj knopkaj myšy, kab čytać jaje razam z hetaj</string>
+    <string name="groups_combine_add">Čytać razam</string>
+    <string name="groups_combine_remove">Nie čytać razam</string>
     <plurals name="groups_combined_count">
         <item quantity="one">Razam čytajecca jašče: %1$d</item>
         <item quantity="few">Razam čytajecca jašče: %1$d</item>

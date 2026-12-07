@@ -23,6 +23,7 @@
     <string name="posts_filters">Filter</string>
     <string name="posts_follow">Langgan</string>
     <string name="posts_followed">Berlangganan</string>
+    <string name="posts_followed_hidden">Berlangganan, disembunyikan dari feed utama</string>
     <string name="posts_followed_by_one">Diikuti oleh %1$s</string>
     <string name="posts_followed_by_two">Diikuti oleh %1$s dan %2$s</string>
     <string name="posts_followed_by_three">Diikuti oleh %1$s, %2$s, dan %3$s</string>

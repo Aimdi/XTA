@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Fjern</string>
     <string name="groups_combine_hint">Hold inne en gruppe for å lese den sammen med denne</string>
     <string name="groups_combine_hint_desktop">Høyreklikk på en gruppe for å lese den sammen med denne</string>
+    <string name="groups_combine_add">Les sammen</string>
+    <string name="groups_combine_remove">Slutt å lese sammen</string>
     <plurals name="groups_combined_count">
         <item quantity="one">Leser %1$d til samtidig</item>
         <item quantity="other">Leser %1$d til samtidig</item>

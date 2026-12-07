@@ -50,9 +50,11 @@ import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.following
+import com.aimdi.xtanative.ui.generated.resources.groups_combine_add
 import com.aimdi.xtanative.ui.generated.resources.groups_combine_clear
 import com.aimdi.xtanative.ui.generated.resources.groups_combine_hint
 import com.aimdi.xtanative.ui.generated.resources.groups_combine_hint_desktop
+import com.aimdi.xtanative.ui.generated.resources.groups_combine_remove
 import com.aimdi.xtanative.ui.generated.resources.groups_combined_count
 import com.aimdi.xtanative.ui.generated.resources.groups_create
 import com.aimdi.xtanative.ui.generated.resources.groups_groups
@@ -195,13 +197,15 @@ private fun CombineHint(count: Int, onClear: () -> Unit) {
 private fun SwitcherRow(group: FollowGroup, current: Boolean, combined: Boolean, onClick: () -> Unit, onLongClick: () -> Unit) {
     // Groups read together wear their own colour: which ones are combined is the thing worth seeing.
     val tint = if (current || combined) groupColor(GroupLook.seedColor(group)) else MaterialTheme.colorScheme.onSurface
+    // What a long press does, for a screen reader; nothing on the group shown.
+    val held = stringResource(if (combined) Res.string.groups_combine_remove else Res.string.groups_combine_add).takeUnless { current }
     Row(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 64.dp)
             .onSecondaryClick(onLongClick)
             .opensMenuByKey(onLongClick)
-            .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
+            .combinedClickable(role = Role.Button, onClick = onClick, onLongClickLabel = held, onLongClick = onLongClick)
             // The check at the end, for a screen reader: the group shown, or one of those read together.
             .semantics { selected = current || combined }
             .padding(horizontal = 16.dp),

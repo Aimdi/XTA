@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">清除</string>
     <string name="groups_combine_hint">长按分组即可与当前分组一起阅读</string>
     <string name="groups_combine_hint_desktop">右键点击分组即可与当前分组一起阅读</string>
+    <string name="groups_combine_add">一起阅读</string>
+    <string name="groups_combine_remove">不再一起阅读</string>
     <plurals name="groups_combined_count">
         <item quantity="other">正在一起阅读另外 %1$d 个</item>
     </plurals>

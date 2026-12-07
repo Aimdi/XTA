@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">Garbitu</string>
     <string name="groups_combine_hint">Eutsi talde bati hau honekin batera irakurtzeko</string>
     <string name="groups_combine_hint_desktop">Egin eskuineko klik talde batean hau honekin batera irakurtzeko</string>
+    <string name="groups_combine_add">Irakurri batera</string>
+    <string name="groups_combine_remove">Ez irakurri batera</string>
     <plurals name="groups_combined_count">
         <item quantity="one">Beste %1$d batera irakurtzen</item>
         <item quantity="other">Beste %1$d batera irakurtzen</item>

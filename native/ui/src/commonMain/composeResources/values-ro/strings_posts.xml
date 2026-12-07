@@ -23,6 +23,7 @@
     <string name="posts_filters">Filtre</string>
     <string name="posts_follow">Abonează-te</string>
     <string name="posts_followed">Abonat</string>
+    <string name="posts_followed_hidden">Abonat, ascuns din fluxul principal</string>
     <string name="posts_followed_by_one">Urmărit de %1$s</string>
     <string name="posts_followed_by_two">Urmărit de %1$s și %2$s</string>
     <string name="posts_followed_by_three">Urmărit de %1$s, %2$s și %3$s</string>

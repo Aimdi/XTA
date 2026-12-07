@@ -24,6 +24,8 @@
     <string name="groups_combine_clear">지우기</string>
     <string name="groups_combine_hint">그룹을 길게 눌러 이 그룹과 함께 보기</string>
     <string name="groups_combine_hint_desktop">그룹을 마우스 오른쪽 버튼으로 클릭해 이 그룹과 함께 보기</string>
+    <string name="groups_combine_add">함께 보기</string>
+    <string name="groups_combine_remove">함께 보기 해제</string>
     <plurals name="groups_combined_count">
         <item quantity="other">%1$d개를 함께 보는 중</item>
     </plurals>
