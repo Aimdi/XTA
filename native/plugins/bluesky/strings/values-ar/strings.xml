@@ -154,7 +154,7 @@
     <string name="error_rate_limited">Bluesky يقيّد الطلبات — حاول لاحقًا</string>
     <string name="error_response">أعاد Bluesky شيئًا غير متوقع</string>
     <string name="search_hint">البحث في Bluesky</string>
-    <string name="search_nothing">لم يُعثر على شيء لـ «%1$s»</string>
+    <string name="search_nothing">لم يُعثر على شيء لـ «‎%1$s»</string>
     <string name="branch_toggle">%1$s · الردود · %2$d</string>
     <string name="count_following">المتابَعون</string>
     <string name="count_followers">المتابِعون</string>

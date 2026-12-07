@@ -3,6 +3,6 @@
 <resources>
     <string name="topic_follow">متابعة هذا الموضوع</string>
     <string name="topic_following">موضوع متابَع</string>
-    <string name="topic_follow_done">أنت تتابع الآن %1$s</string>
+    <string name="topic_follow_done">أنت تتابع الآن ‎%1$s</string>
     <string name="topic_unsubscribe">إلغاء الاشتراك</string>
 </resources>

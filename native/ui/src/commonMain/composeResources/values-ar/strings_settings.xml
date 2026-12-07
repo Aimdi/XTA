@@ -219,7 +219,7 @@
     <string name="settings_import_unsupported">أُنشئت هذه النسخة الاحتياطية بإصدار أحدث من XTA. حدّث التطبيق ثم أعد الاستيراد.</string>
     <string name="settings_imported">استوردت البيانات بنجاح</string>
     <string name="settings_imported_except">تم الاستيراد، باستثناء %1$s: تعذّرت قراءة هذه البيانات على هذا الجهاز، لذا تُركت كما هي.</string>
-    <string name="settings_exported_to">صُدِّرَت البيانات إلى %1$s</string>
+    <string name="settings_exported_to">صُدِّرَت البيانات إلى ‎%1$s</string>
     <string name="settings_export_settings">تصدير الإعدادات؟</string>
     <string name="settings_export_subscriptions">تصدير الاشتراكات؟</string>
     <string name="settings_export_groups">تصدير مجموعات الاشتراكات؟</string>
@@ -435,7 +435,7 @@
     <string name="settings_local_backup_daily">نسخة يومية · %1$s</string>
     <string name="settings_local_backup_before_restore">قبل الاستعادة · %1$s</string>
     <string name="settings_local_backup_restore">استعادة</string>
-    <string name="settings_open_opml">متابعة الخلاصات في %1$s باستخدام</string>
+    <string name="settings_open_opml">متابعة الخلاصات في ‎%1$s باستخدام</string>
     <string name="settings_mute_list">الكلمات والحسابات المكتومة</string>
     <string name="settings_mute_list_description">تُطوى المنشورات التي تحتوي هذه الكلمات أو التي كتبتها هذه الحسابات خلف سطر صغير «مكتوم» في كل الخلاصات والبحث والملفات الشخصية وقوائم الردود على هذا الجهاز. الكلمة المفردة تطابق الكلمات الكاملة فقط، والعبارة تطابق في أي مكان.</string>
     <string name="settings_mute_add_hint">أضف كلمة أو عبارة أو ‎@حسابًا</string>
@@ -444,7 +444,7 @@
     <string name="settings_mute_until">حتى %1$s</string>
     <string name="settings_sync_nextcloud_tip">يعمل مع Nextcloud وأي خادم WebDAV. لـ Nextcloud، الصق عنوان الخادم أو مجلد WebDAV واستخدم كلمة مرور تطبيق من إعدادات الأمان في Nextcloud.</string>
     <string name="settings_sync_nextcloud_fill">استخدم مسار Nextcloud WebDAV</string>
-    <string name="settings_sync_resolved_url">ملف المزامنة: %1$s</string>
+    <string name="settings_sync_resolved_url">ملف المزامنة: ‎%1$s‎</string>
     <string name="settings_sync_auto">مزامنة تلقائية</string>
     <string name="settings_sync_auto_description">الدمج والمزامنة تلقائيًا عند التشغيل وكل 30 دقيقة أثناء الاتصال.</string>
     <string name="settings_sync_now">مزامنة الآن</string>

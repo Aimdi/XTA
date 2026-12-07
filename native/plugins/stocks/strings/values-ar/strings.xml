@@ -9,10 +9,10 @@
     <string name="crypto_contract">عنوان العقد</string>
     <string name="crypto_copy_contract">نسخ عنوان العقد</string>
     <string name="crypto_identity_hint">اختر المشروع حسب الشبكة وعنوان العقد. قد تحمل رموز مختلفة الاختصار نفسه.</string>
-    <string name="crypto_include_cashtag">تضمين منشورات %1$s</string>
+    <string name="crypto_include_cashtag">تضمين منشورات ‎%1$s</string>
     <string name="crypto_no_token">لم يُعثر على عملة بعنوان العقد هذا</string>
     <string name="crypto_posts_hint">تُبحث المنشورات باستخدام عنوان العقد هذا. لا تُضمَّن المنشورات التي تذكر الاختصار فقط.</string>
-    <string name="crypto_posts_hint_cashtag">تُبحث المنشورات باستخدام عنوان العقد هذا أو %1$s. قد تستخدم عملات أخرى الرمز نفسه.</string>
+    <string name="crypto_posts_hint_cashtag">تُبحث المنشورات باستخدام عنوان العقد هذا أو ‎%1$s. قد تستخدم عملات أخرى الرمز نفسه.</string>
     <string name="crypto_search">الاسم أو $الرمز أو عنوان العقد</string>
     <string name="data_unavailable">تعذّر تحميل بيانات السوق</string>
     <string name="day_high">أعلى اليوم</string>

@@ -74,7 +74,7 @@
         <item quantity="other">تم الانتهاء بـ%1$d مستخدم</item>
     </plurals>
     <string name="groups_fold_hide_again">إخفاء مجددًا</string>
-    <string name="groups_fold_matched">مطابقة: %1$s</string>
+    <string name="groups_fold_matched">مطابقة: ‎%1$s</string>
     <string name="groups_groups">المجموعات</string>
     <string name="groups_has_unread">غير مقروء</string>
     <string name="groups_hide_from_main_feed">إخفاء من الخلاصة الرئيسية</string>
@@ -287,23 +287,23 @@
     <string name="groups_discovery_other_groups">مجموعات أخرى…</string>
     <string name="groups_discovery_show_post">عرض المنشور</string>
     <string name="groups_discovery_open_post">فتح المنشور</string>
-    <string name="groups_discovery_reposted_by">أعاد نشره %1$s</string>
-    <string name="groups_discovery_quoted_by">اقتبسه %1$s</string>
-    <string name="groups_discovery_replied_by">رد عليه %1$s</string>
-    <string name="groups_discovery_mentioned_by">ذكره %1$s</string>
-    <string name="groups_discovery_suggested_for">يقترحه %1$s لـ %2$s</string>
-    <string name="groups_discovery_related_to">مشابه لأعمال %1$s</string>
+    <string name="groups_discovery_reposted_by">أعاد نشره ‎%1$s</string>
+    <string name="groups_discovery_quoted_by">اقتبسه ‎%1$s</string>
+    <string name="groups_discovery_replied_by">رد عليه ‎%1$s</string>
+    <string name="groups_discovery_mentioned_by">ذكره ‎%1$s</string>
+    <string name="groups_discovery_suggested_for">يقترحه %1$s لـ ‎%2$s</string>
+    <string name="groups_discovery_related_to">مشابه لأعمال ‎%1$s</string>
     <plurals name="groups_discovery_names_and_more">
-        <item quantity="zero">%2$s ولا أحد غيره</item>
-        <item quantity="one">%2$s وواحد آخر</item>
-        <item quantity="two">%2$s واثنان آخران</item>
-        <item quantity="few">%2$s و%1$d آخرين</item>
-        <item quantity="many">%2$s و%1$d آخرين</item>
-        <item quantity="other">%2$s و%1$d آخرين</item>
+        <item quantity="zero">‎%2$s ولا أحد غيره</item>
+        <item quantity="one">‎%2$s وواحد آخر</item>
+        <item quantity="two">‎%2$s واثنان آخران</item>
+        <item quantity="few">‎%2$s و%1$d آخرين</item>
+        <item quantity="many">‎%2$s و%1$d آخرين</item>
+        <item quantity="other">‎%2$s و%1$d آخرين</item>
     </plurals>
     <string name="groups_changes_saved">تم حفظ التغييرات</string>
     <string name="groups_undo_failed">تعذّر التراجع. ربما تغيّرت البيانات.</string>
-    <string name="group_discovery_suggested_for">يقترحه Bluesky لـ %1$s</string>
+    <string name="group_discovery_suggested_for">يقترحه Bluesky لـ ‎%1$s</string>
     <string name="unable_to_load_the_group">غير قادر على تحميل المجموعة</string>
     <string name="unable_to_refresh_the_subscriptions">غير قادر على تحديث الاشتراكات</string>
 </resources>

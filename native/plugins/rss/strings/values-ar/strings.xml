@@ -8,7 +8,7 @@
     <string name="add_to_group">إضافة إلى مجموعة</string>
     <string name="all">الكل</string>
     <string name="cancel">الغاء</string>
-    <string name="data_exported_to">صُدِّرَت البيانات إلى %1$s</string>
+    <string name="data_exported_to">صُدِّرَت البيانات إلى ‎%1$s</string>
     <string name="empty">تابع خلاصة لترى منشوراتها هنا</string>
     <string name="empty_filter">لا توجد عناصر تطابق هذه الفلاتر</string>
     <string name="feeds">الخلاصات</string>

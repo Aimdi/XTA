@@ -27,7 +27,7 @@
     <string name="comments">التعليقات</string>
     <string name="contents">المحتويات</string>
     <string name="continue_on_site">تابع على موقع النشرة</string>
-    <string name="data_exported_to">صُدِّرَت البيانات إلى %1$s</string>
+    <string name="data_exported_to">صُدِّرَت البيانات إلى ‎%1$s</string>
     <string name="discover">اكتشف</string>
     <string name="discover_intro">تصفّح أفضل النشرات حسب الموضوع أو ابحث بالاسم.</string>
     <string name="done">تم</string>

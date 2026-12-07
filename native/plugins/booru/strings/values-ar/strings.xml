@@ -69,7 +69,7 @@
         <item quantity="other">في مفضلة %1$d مستخدم</item>
     </plurals>
     <string name="file_name_template">اسم ملف التنزيل</string>
-    <string name="file_name_template_help">اتركه فارغًا للإبقاء على اسم الملف من الموقع. يمكنك استخدام %1$s.</string>
+    <string name="file_name_template_help">اتركه فارغًا للإبقاء على اسم الملف من الموقع. يمكنك استخدام ‎%1$s‎.</string>
     <string name="follow_tag">متابعة الوسم</string>
     <string name="following_partial">تعذّر تحميل بعض الوسوم التي تتابعها</string>
     <string name="full_screen">فتح في ملء الشاشة</string>

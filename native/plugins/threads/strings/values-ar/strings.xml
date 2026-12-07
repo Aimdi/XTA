@@ -25,7 +25,7 @@
     <string name="cancel">الغاء</string>
     <string name="clear">مسح البحث</string>
     <string name="delete">حذف</string>
-    <string name="delete_search">حذف %1$s</string>
+    <string name="delete_search">حذف ‎%1$s</string>
     <string name="direct_bearer">رمز Bearer (اختياري)</string>
     <string name="direct_bearer_hint">IGT:2:… من جلسة تطبيق Instagram/Threads</string>
     <string name="direct_clear">مسح الجلسة</string>
@@ -307,9 +307,9 @@
     <string name="share_image_failed">تعذّرت مشاركة هذه الصورة</string>
     <string name="hide_post">إخفاء المنشور</string>
     <string name="post_hidden">أُخفي المنشور على هذا الجهاز</string>
-    <string name="mute_account">كتم %1$s</string>
-    <string name="unmute_account">إلغاء كتم %1$s</string>
-    <string name="account_muted">كُتم %1$s على هذا الجهاز</string>
+    <string name="mute_account">كتم ‎%1$s</string>
+    <string name="unmute_account">إلغاء كتم ‎%1$s</string>
+    <string name="account_muted">كُتم ‎%1$s على هذا الجهاز</string>
     <string name="muted_accounts">الحسابات المكتومة</string>
     <string name="show_hidden_posts">إظهار المنشورات المخفية من جديد</string>
     <string name="read_as_article">القراءة كمقال</string>
@@ -325,9 +325,9 @@
     <string name="account_usage">قراءات الحساب في آخر 24 ساعة: %1$d من %2$d</string>
     <string name="account_guard_detail">قوائم ما تتابعه وما أعجبك والمحفوظ، والنشاط والمتابِعون و«أُعجب به» تستخدم حسابك فقط عندما تفتحها، بفاصل بضع ثوانٍ، وتتوقف قبل أن تلاحظ ميتا. وكذلك أي منشور أو تبويب في الملف الشخصي لا يعرضه Threads للزائر. كل ما عدا ذلك، ومنه البحث عن الأشخاص، يُقرأ كزائر أولًا.</string>
     <string name="suggested_for_you">مقترح لك</string>
-    <string name="suggestion_follow">متابعة %1$s على هذا الجهاز</string>
-    <string name="suggestion_unfollow">إلغاء متابعة %1$s على هذا الجهاز</string>
-    <string name="suggestion_hide">إزالة %1$s من الاقتراحات</string>
+    <string name="suggestion_follow">متابعة ‎%1$s على هذا الجهاز</string>
+    <string name="suggestion_unfollow">إلغاء متابعة ‎%1$s على هذا الجهاز</string>
+    <string name="suggestion_hide">إزالة ‎%1$s من الاقتراحات</string>
     <string name="song_play">تشغيل %1$s من أداء %2$s</string>
     <string name="song_play_title">تشغيل %1$s</string>
     <string name="song_pause">إيقاف %1$s مؤقتًا</string>
@@ -387,5 +387,5 @@
     <string name="clear_cache_description">يمسح خلاصات Threads المخزنة مؤقتًا لتحميل منشورات جديدة عند التحديث التالي. تبقى المتابعات والإعجابات والمواضيع والملاحظات والجلسة دون تغيير.</string>
     <string name="cache_cleared">تم مسح ذاكرة التخزين المؤقت لـ Threads</string>
     <string name="not_followed_only">غير متابَع</string>
-    <string name="replying_to_handle">ردًا على %1$s</string>
+    <string name="replying_to_handle">ردًا على ‎%1$s</string>
 </resources>
