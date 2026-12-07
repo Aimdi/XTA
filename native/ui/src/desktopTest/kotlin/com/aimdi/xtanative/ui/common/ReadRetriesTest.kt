@@ -16,6 +16,15 @@ class ReadRetriesTest {
     }
 
     @Test
+    fun aRefusalOfTheRequestItselfIsNotAskedAgainUnasked() {
+        // A plugin's network refusing its timeline (403), or what was asked gone (404): the same answer every time.
+        assertEquals(ReadRetry.MANUAL, ReadRetries.of(Problem.Refused(403)))
+        assertEquals(ReadRetry.MANUAL, ReadRetries.of(Problem.Refused(404)))
+        assertNull(ReadRetries.recoverable(Problem.Refused(403)))
+        assertNull(ReadRetryBudget().waitFor(ReadRetries.of(Problem.Refused(403)), null, 0), "no wait is ever scheduled for it")
+    }
+
+    @Test
     fun aRateLimitWaitsForItsResetAndEverythingElseBacksOff() {
         assertEquals(ReadRetry.AT_RESET, ReadRetries.of(Problem.RateLimitedUntil(5)))
         assertEquals(ReadRetry.AT_RESET, ReadRetries.of(Problem.Refused(429)))

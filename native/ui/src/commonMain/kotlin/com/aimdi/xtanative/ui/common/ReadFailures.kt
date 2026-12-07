@@ -263,7 +263,7 @@ private fun PlainRetry(onRetry: () -> Unit) {
  * limit with a known end counts down to it; else Retry.
  */
 @Composable
-private fun ReadRetryButton(problem: Problem, onRetry: () -> Unit, seconds: Int) {
+internal fun ReadRetryButton(problem: Problem, onRetry: () -> Unit, seconds: Int) {
     when {
         seconds > 0 && problem.isRateLimit -> ReadRetryCountdown(seconds)
         seconds > 0 -> ReadRetryCountdown(seconds, onRetry)

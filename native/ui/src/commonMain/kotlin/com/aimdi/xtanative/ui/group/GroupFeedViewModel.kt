@@ -90,6 +90,8 @@ data class FeedRun(
     val lastSeen: ReadPosition? = null,
     val unrelatedDismissed: Boolean = false,
     val jump: FeedJump? = null,
+    /** What is said of the sources that failed while others answered. */
+    val partial: PartialRead = PartialRead(),
 ) {
     val divider: Int? get() = GroupFeedPaging.dividerIndex(shown.threads, lastSeen, tracks, catchUp)
 }
@@ -342,6 +344,7 @@ class GroupFeedViewModel(
                 shown = kept.shown,
                 savedAt = kept.savedAt,
                 answered = true,
+                partial = kept.partial,
                 jump = place?.takeIf { index >= 0 }?.let { p -> FeedJump(index, p.offset, ++jumps) },
             )
         }
@@ -450,6 +453,7 @@ class GroupFeedViewModel(
                 stale = null,
                 answered = true,
                 unrelatedDismissed = false,
+                partial = PartialRead.after(arrived.failures),
                 jump = when {
                     action is FirstPageAction.RestoreToBoundary -> FeedJump(action.index, 0, ++jumps)
                     byReader -> FeedJump(0, 0, ++jumps)
@@ -534,6 +538,7 @@ class GroupFeedViewModel(
                     shown = GroupFeedPaging.more(it.shown, page, isSeen()),
                     loadingMore = false,
                     moreProblem = if (page.threads.isEmpty()) Problem.of(page.failures) else null,
+                    partial = it.partial.afterMore(page.failures),
                 )
             }
             persist()
@@ -555,9 +560,18 @@ class GroupFeedViewModel(
             }
             graph.posts.remember(page.threads)
             val isSeen = isSeen()
-            run.update { it.copy(shown = GroupFeedPaging.retried(it.shown, page, popular, isSeen), stale = null) }
+            run.update { it.copy(shown = GroupFeedPaging.retried(it.shown, page, popular, isSeen), stale = null, partial = PartialRead.after(page.failures)) }
             persist()
         }
+    }
+
+    /** The word of the sources that failed, closed by the reader. */
+    fun dismissPartial() = run.update { it.copy(partial = it.partial.closed()) }
+
+    /** The reader scrolled down from the top: a word of failed sources they had there goes ([PartialRead.afterLeavingTop]). */
+    fun leftTop() {
+        val progress = current.value?.progress?.value ?: return
+        run.update { it.copy(partial = it.partial.afterLeavingTop(offered = GroupFeedRules.offersRetryPill(progress, it))) }
     }
 
     /** Reads on past catch-up's end or zen mode's last page. */
@@ -621,7 +635,7 @@ class GroupFeedViewModel(
         val readKey = readKey
         if (feed != null && readKey != null && nextFeed == null && now.answered && !now.refreshing && !now.loadingMore && feed.plan.readKey == readKey) {
             // Kept to its end even as the screen goes: the place is kept as it closes.
-            graph.keep { sessions.keepFeed(key, KeptFeed(readKey, feed.state(), now.shown, now.savedAt)) }
+            graph.keep { sessions.keepFeed(key, KeptFeed(readKey, feed.state(), now.shown, now.savedAt, now.partial)) }
         } else {
             sessions.dropFeed(key)
         }

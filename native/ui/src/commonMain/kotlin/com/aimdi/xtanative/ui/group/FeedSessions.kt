@@ -9,9 +9,11 @@ data class KeptPlace(val postId: String, val offset: Int, val atTop: Boolean)
  * A feed as the reader left it: where its reading stood ([state], every
  * chunk's cursor), what it showed and when that was read. [readKey] is the
  * plan's [com.aimdi.xtanative.core.feed.GroupFeedPlan.readKey]: a feed that
- * reads otherwise since starts again.
+ * reads otherwise since starts again. [partial] is what was said of the
+ * sources that had failed, so a word the reader closed does not come back
+ * with the feed, and one still to say names its reason.
  */
-data class KeptFeed(val readKey: String, val state: FeedState, val shown: FeedShown, val savedAt: Long?)
+data class KeptFeed(val readKey: String, val state: FeedState, val shown: FeedShown, val savedAt: Long?, val partial: PartialRead = PartialRead())
 
 /**
  * The feeds left in this run of the app, as XTA's FeedSessionCache keeps a

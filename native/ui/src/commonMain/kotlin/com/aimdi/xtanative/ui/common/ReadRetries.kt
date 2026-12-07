@@ -45,7 +45,7 @@ enum class ReadRetry {
     /** Rate limited: once, after the known reset has passed. */
     AT_RESET,
 
-    /** Needs the reader (sign in, or X refused the request itself): never on its own. */
+    /** Needs the reader (sign in, or the network refused the request itself): never on its own. */
     MANUAL,
 }
 
@@ -57,7 +57,8 @@ object ReadRetries {
     fun of(problem: Problem): ReadRetry = when {
         problem is Problem.Answer && problem.code in XAnswers.DEFINITIVE -> ReadRetry.MANUAL
         else -> when (ReadFailureKind.of(problem)) {
-            ReadFailureKind.SESSION, ReadFailureKind.ENDPOINT_REFUSED -> ReadRetry.MANUAL
+            // A 403 or 404 is a refusal of the request itself, X's or a plugin's network's: asked again, it is refused again.
+            ReadFailureKind.SESSION, ReadFailureKind.ENDPOINT_REFUSED, ReadFailureKind.UNAVAILABLE -> ReadRetry.MANUAL
             ReadFailureKind.RATE_LIMITED -> ReadRetry.AT_RESET
             else -> ReadRetry.BACKOFF
         }
