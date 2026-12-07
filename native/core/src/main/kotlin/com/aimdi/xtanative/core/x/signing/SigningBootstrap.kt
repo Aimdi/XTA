@@ -3,6 +3,7 @@ package com.aimdi.xtanative.core.x.signing
 import com.aimdi.xtanative.core.x.XTransport
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
+import java.util.concurrent.atomic.AtomicInteger
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -152,14 +153,23 @@ internal class SigningScript(val url: HttpUrl, val source: String? = null)
  */
 internal class SigningAssets(private val http: XHttp) {
     private val visited = HashSet<HttpUrl>()
-    private var requests = 0
+    /** Counted atomically: a wave's reads run side by side, and a lost count would let the search past its cap. */
+    private val requests = AtomicInteger()
 
     suspend fun read(url: HttpUrl): String {
-        if (!trusted(url) || requests >= MAX_ASSETS) throw SigningUnavailableException("X transaction signing asset limit exceeded")
-        requests++
+        if (!trusted(url) || !claimRequest()) throw SigningUnavailableException("X transaction signing asset limit exceeded")
         val response = http.get(url, emptyMap(), followRedirects = false)
         if (!response.isSuccessful) throw SigningUnavailableException("X signing bundle returned HTTP ${response.code}")
         return response.body
+    }
+
+    /** Takes one of the [MAX_ASSETS] downloads; false once they are spent. */
+    private fun claimRequest(): Boolean {
+        while (true) {
+            val used = requests.get()
+            if (used >= MAX_ASSETS) return false
+            if (requests.compareAndSet(used, used + 1)) return true
+        }
     }
 
     suspend fun discover(page: Document): SigningScript? {
@@ -189,12 +199,12 @@ internal class SigningAssets(private val http: XHttp) {
         enqueue(roots, 0)
         var loaded = 0
         var firstError: Throwable? = null
-        while (queue.isNotEmpty() && requests < MAX_ASSETS - 1) {
+        while (queue.isNotEmpty() && requests.get() < MAX_ASSETS - 1) {
             // While an importer loads, the bundles around it wait: it usually
             // names the signer, and they are the bulk of what the search reads.
             val importers = importer(queue.first().first)
             val wave = ArrayList<Pair<HttpUrl, Int>>()
-            while (wave.size < CONCURRENCY && queue.isNotEmpty() && requests + wave.size < MAX_ASSETS - 1 &&
+            while (wave.size < CONCURRENCY && queue.isNotEmpty() && requests.get() + wave.size < MAX_ASSETS - 1 &&
                 importer(queue.first().first) == importers
             ) {
                 wave.add(queue.removeFirst())

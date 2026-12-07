@@ -44,9 +44,8 @@ class MemberCache<T>(
      * newer is held. Within the cache's lifetime it is not asked again.
      */
     fun seed(key: String, posts: List<T>, at: Long) {
-        val held = entries[key]
-        if (held != null && held.at >= at) return
-        entries[key] = Entry(at, posts)
+        // One step: an answer that arrives between a look and a put is not written over by an older one.
+        entries.merge(key, Entry(at, posts)) { held, seeded -> if (held.at >= at) held else seeded }
         attemptedAt.putIfAbsent(key, at)
     }
 

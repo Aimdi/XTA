@@ -139,11 +139,16 @@ interface XAccountHealthStore {
 
     fun write(accountId: String, health: XAccountHealth)
 
-    /** Atomically reads, transforms with [change], and stores [accountId]'s health, returning the new state. */
-    fun update(accountId: String, change: (XAccountHealth) -> XAccountHealth): XAccountHealth {
+    /**
+     * Reads, transforms with [change], and stores [accountId]'s health,
+     * returning the new state. Two updates of one store never interleave; a
+     * store whose [write] may run alongside overrides this to cover that too,
+     * as the ones here do.
+     */
+    fun update(accountId: String, change: (XAccountHealth) -> XAccountHealth): XAccountHealth = synchronized(this) {
         val next = change(read(accountId))
         write(accountId, next)
-        return next
+        next
     }
 
     companion object {

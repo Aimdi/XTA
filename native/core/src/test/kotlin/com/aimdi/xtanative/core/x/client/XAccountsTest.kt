@@ -333,6 +333,16 @@ class XAccountsTest {
         memory.update("a") { it }
         assertEquals(800, memory.changes.value, "a no-op update does not signal a change")
 
+        // A store that only reads and writes inherits an update that still loses nothing.
+        val plain = object : XAccountHealthStore {
+            @Volatile var kept = XAccountHealth()
+            override fun read(accountId: String) = kept
+            override fun write(accountId: String, health: XAccountHealth) {
+                kept = health
+            }
+        }
+        runConcurrent(plain, threads = 8, perThread = 100)
+
         val dir = Files.createTempDirectory("xta-health-test").toFile()
         try {
             val file = File(dir, "account-health.json")
