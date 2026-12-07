@@ -22,6 +22,7 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -44,7 +45,6 @@ import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -84,6 +84,7 @@ import com.aimdi.xtanative.ui.common.Avatar
 import com.aimdi.xtanative.ui.common.ColumnTopAppBar
 import com.aimdi.xtanative.ui.common.FeedSkeleton
 import com.aimdi.xtanative.ui.common.FilterIcons
+import com.aimdi.xtanative.ui.common.FittedTabRow
 import com.aimdi.xtanative.ui.common.FlatFilterChip
 import com.aimdi.xtanative.ui.common.GridSkeleton
 import com.aimdi.xtanative.ui.common.Hairline
@@ -166,7 +167,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
-import androidx.compose.foundation.layout.heightIn
 
 /**
  * A profile (profile.dart): the header XTA draws (banner, face, feed filters
@@ -451,30 +451,25 @@ private fun <T> FilterBar(selected: T, options: List<Filter<T>>, onSelect: (T) -
 
 @Composable
 private fun Tabs(selected: ProfileTab, onSelect: (ProfileTab) -> Unit, modifier: Modifier = Modifier) {
-    TabRow(selectedTabIndex = selected.ordinal, modifier = modifier, containerColor = MaterialTheme.colorScheme.background, divider = { Hairline() }) {
-        ProfileTab.entries.forEach { tab ->
+    val labels = ProfileTab.entries.map { stringResource(tabName(it)) }
+    FittedTabRow(selected.ordinal, labels, modifier) {
+        ProfileTab.entries.forEachIndexed { index, tab ->
             XtaTab(
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
-                text = {
-                    Text(
-                        stringResource(
-                            when (tab) {
-                                ProfileTab.POSTS -> Res.string.posts_tab_posts
-                                ProfileTab.REPLIES -> Res.string.posts_tab_replies
-                                ProfileTab.MEDIA -> Res.string.posts_tab_media
-                                ProfileTab.SAVED -> Res.string.posts_tab_saved
-                            },
-                        ),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
+                text = { Text(labels[index], maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 selectedContentColor = MaterialTheme.colorScheme.onBackground,
                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
+}
+
+private fun tabName(tab: ProfileTab) = when (tab) {
+    ProfileTab.POSTS -> Res.string.posts_tab_posts
+    ProfileTab.REPLIES -> Res.string.posts_tab_replies
+    ProfileTab.MEDIA -> Res.string.posts_tab_media
+    ProfileTab.SAVED -> Res.string.posts_tab_saved
 }
 
 /** A tab with nothing to show, and why: a protected account's posts, or nothing yet. */

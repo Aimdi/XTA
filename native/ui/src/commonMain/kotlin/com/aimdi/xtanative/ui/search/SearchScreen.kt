@@ -30,8 +30,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ScrollableTabRow
-import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -49,7 +47,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextRange
@@ -64,7 +61,7 @@ import com.aimdi.xtanative.core.x.model.XThread
 import com.aimdi.xtanative.core.x.search.XAdvancedSearch
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.ui.common.BoxWithConstraints
-import com.aimdi.xtanative.ui.common.Hairline
+import com.aimdi.xtanative.ui.common.FittedTabRow
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.Scaffold
@@ -84,7 +81,6 @@ import com.aimdi.xtanative.ui.generated.resources.discover_advanced_search
 import com.aimdi.xtanative.ui.generated.resources.discover_antennas
 import com.aimdi.xtanative.ui.generated.resources.discover_clear
 import com.aimdi.xtanative.ui.generated.resources.discover_communities
-import com.aimdi.xtanative.ui.generated.resources.pattern_label_value
 import com.aimdi.xtanative.ui.generated.resources.discover_find_people
 import com.aimdi.xtanative.ui.generated.resources.discover_go_to
 import com.aimdi.xtanative.ui.generated.resources.discover_media
@@ -93,6 +89,7 @@ import com.aimdi.xtanative.ui.generated.resources.discover_popular
 import com.aimdi.xtanative.ui.generated.resources.discover_recent
 import com.aimdi.xtanative.ui.generated.resources.discover_search
 import com.aimdi.xtanative.ui.generated.resources.discover_search_x
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_value
 import com.aimdi.xtanative.ui.generated.resources.problem_unable_to_load_the_next_page_of_tweets
 import com.aimdi.xtanative.ui.generated.resources.saved_search_library
 import com.aimdi.xtanative.ui.home.DesktopKeys
@@ -306,34 +303,22 @@ private fun AdvancedButton(filters: Int, onClick: () -> Unit) {
     } }
 }
 
-/** The tabs across the whole column where they fit side by side, as a community's are; narrower, a strip that scrolls over the column's full-width divider. */
+/** The tabs across the whole column where their names fit side by side, as a community's are; narrower, or with longer names or larger text, a strip that scrolls ([FittedTabRow]). */
 @Composable
 private fun SearchTabs(selected: SearchTab, onSelect: (SearchTab) -> Unit) {
-    val tabs: @Composable () -> Unit = {
-        SearchTab.entries.forEach { tab ->
+    val labels = SearchTab.entries.map { stringResource(tabName(it)) }
+    FittedTabRow(selected.ordinal, labels) {
+        SearchTab.entries.forEachIndexed { index, tab ->
             XtaTab(
                 selected = tab == selected,
                 onClick = { onSelect(tab) },
-                text = { Text(stringResource(tabName(tab)), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                text = { Text(labels[index], maxLines = 1, overflow = TextOverflow.Ellipsis) },
                 selectedContentColor = MaterialTheme.colorScheme.onBackground,
                 unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
-    BoxWithConstraints(Modifier.fillMaxWidth()) {
-        if (maxWidth >= TABS_FILL_FROM) {
-            TabRow(selectedTabIndex = selected.ordinal, containerColor = MaterialTheme.colorScheme.background, divider = { Hairline() }, tabs = tabs)
-        } else {
-            // The strip's own divider stops at its last tab; the column's runs on to its edge, as the wide row's does.
-            // Under the strip (clear over it), so the picked tab's line is drawn over it as the wide row's is.
-            Hairline(Modifier.align(Alignment.BottomStart).fillMaxWidth())
-            ScrollableTabRow(selectedTabIndex = selected.ordinal, edgePadding = 8.dp, containerColor = Color.Transparent, divider = {}, tabs = tabs)
-        }
-    }
 }
-
-/** From this width on the search's five tabs share the column evenly, room enough for their longest names. */
-private val TABS_FILL_FROM = 560.dp
 
 private fun tabName(tab: SearchTab) = when (tab) {
     SearchTab.TOP -> Res.string.discover_popular
