@@ -48,7 +48,7 @@
     <string name="home_feed_accounts">홈 피드 계정</string>
     <string name="home_filter_accounts">계정</string>
     <string name="home_filter_accounts_explained">“나를 위한”이나 “팔로잉”에서 보고 싶지 않은 계정은 끄세요. 끈 계정은 피드에서 숨겨지지만, 요청에는 계속 쓰이며 속도 제한 한도도 모두 그대로 보탭니다.</string>
-    <string name="home_filter_groups_explained">그룹을 끄면 멤버가 팔로잉에서 숨겨집니다. 그룹 탭은 그대로입니다. 그 게시물은 추천에서도 빠집니다.</string>
+    <string name="home_filter_groups_explained">그룹을 끄면 멤버가 “팔로잉”에서 숨겨집니다. 그룹 탭은 그대로입니다. 그 게시물은 “나를 위한”에서도 빠집니다.</string>
     <string name="home_filter_only_hint">길게 누르면 그 항목만 켜 둡니다.</string>
     <string name="home_filter_only_hint_desktop">마우스 오른쪽 버튼으로 클릭하면 그 항목만 켜 둡니다.</string>
     <string name="home_filter_keep_one">계정은 하나 이상 켜 두어야 합니다</string>

@@ -50,7 +50,7 @@
     <string name="home_feed_accounts">Conturi pentru fluxul principal</string>
     <string name="home_filter_accounts">Conturi</string>
     <string name="home_filter_accounts_explained">Dezactivează conturile pe care nu vrei să le vezi în Pentru dvs. sau Urmăresc. Conturile dezactivate rămân ascunse din fluxurile tale, dar contribuie în continuare cu toate cererile lor și cu întreaga cotă din limita de rată.</string>
-    <string name="home_filter_groups_explained">Oprește un grup ca să-i ascunzi membrii din Urmăresc. Fila grupului rămâne. Postările lor dispar și din Pentru tine.</string>
+    <string name="home_filter_groups_explained">Oprește un grup ca să-i ascunzi membrii din Urmăresc. Fila grupului rămâne. Postările lor dispar și din Pentru dvs.</string>
     <string name="home_filter_only_hint">Apasă lung pe unul ca să rămână activ doar acela.</string>
     <string name="home_filter_only_hint_desktop">Fă clic dreapta pe unul ca să rămână activ doar acela.</string>
     <string name="home_filter_keep_one">Cel puțin un cont trebuie să rămână pornit</string>
