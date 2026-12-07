@@ -39,10 +39,11 @@ import com.aimdi.xtanative.store.settings.PixivSection
 import com.aimdi.xtanative.ui.common.XIcons
 import com.aimdi.xtanative.ui.plugins.HomeTimelineIcon
 import com.aimdi.xtanative.ui.plugins.HomeTimelineSwitch
+import com.aimdi.xtanative.ui.plugins.PluginActionRow
 import com.aimdi.xtanative.ui.plugins.PluginFrame
+import com.aimdi.xtanative.ui.plugins.PluginPlatform
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.currentLanguage
-import com.aimdi.xtanative.ui.plugins.PluginPlatform
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberAppLinkSettings
 import com.aimdi.xtanative.ui.post.PostIcons
@@ -100,8 +101,8 @@ private fun AccountSettings() {
     val signedIn = PixivAccounts.signedIn(settings)
     val signOut = rememberSignOut()
     PixivAccountList()
-    ActionRow(pluginString(if (signedIn) Strings.add_account else Strings.sign_in), { runtime.open(PixivRoute.SignIn) }, icon = if (signedIn) GroupIcons.PersonAddOutlined else Icons.Outlined.Person)
-    if (signedIn) ActionRow(pluginString(Strings.sign_out), { signOut(sheets.ask) }, icon = Icons.AutoMirrored.Filled.ExitToApp)
+    PluginActionRow(pluginString(if (signedIn) Strings.add_account else Strings.sign_in), { runtime.open(PixivRoute.SignIn) }, icon = if (signedIn) GroupIcons.PersonAddOutlined else Icons.Outlined.Person)
+    if (signedIn) PluginActionRow(pluginString(Strings.sign_out), { signOut(sheets.ask) }, icon = Icons.AutoMirrored.Filled.ExitToApp)
     TokenField()
 }
 
@@ -188,7 +189,7 @@ private fun AccountAiRow(userId: Long) {
         AiShown.SHOWN -> Strings.account_ai_shown
         AiShown.HIDDEN -> Strings.account_ai_hidden
     }
-    ActionRow(pluginString(Strings.account_ai), null, subtitle = pluginString(state), trailing = {
+    InfoRow(pluginString(Strings.account_ai), subtitle = pluginString(state), trailing = {
         TextButton(onClick = { outside.open(VIEWING_SETTINGS_URL) }) { Text(pluginString(Strings.change_on_pixiv)) }
     })
 }
@@ -211,11 +212,11 @@ private fun BrowsingSettings() {
             PixivSection.SEARCH to pluginString(Strings.search),
         ),
     ) { runtime.settings.set(PixivPrefs.startSection, it) }
-    ActionRow(pluginString(Strings.history), { runtime.open(PixivRoute.History(PixivKind.WORK)) }, icon = PostIcons.History)
+    PluginActionRow(pluginString(Strings.history), { runtime.open(PixivRoute.History(PixivKind.WORK)) }, icon = PostIcons.History)
     SwitchRow(pluginString(Strings.history_pause), pluginString(Strings.history_pause_description), settings[PixivPrefs.historyPaused]) { runtime.settings.set(PixivPrefs.historyPaused, it) }
-    ActionRow(pluginString(Strings.copy_template), { runtime.open(PixivRoute.CopyTemplate) }, icon = PixivIcons.ContentCopy)
+    PluginActionRow(pluginString(Strings.copy_template), { runtime.open(PixivRoute.CopyTemplate) }, icon = PixivIcons.ContentCopy)
     rememberAppLinkSettings()?.let { open ->
-        ActionRow(pluginString(Strings.open_links_in_app), open, icon = XIcons.Link, subtitle = pluginString(Strings.open_links_in_app_description))
+        PluginActionRow(pluginString(Strings.open_links_in_app), open, icon = XIcons.Link, description = pluginString(Strings.open_links_in_app_description))
     }
 }
 

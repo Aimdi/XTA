@@ -42,6 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.store.settings.PixivPrefs
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.plugins.PluginActionRow
 import com.aimdi.xtanative.ui.plugins.PluginReadingColumn
 import com.aimdi.xtanative.ui.plugins.PluginSheet
 import com.aimdi.xtanative.ui.plugins.PluginText
@@ -85,10 +86,10 @@ internal fun MorePane(novels: Boolean, padding: PaddingValues, toTop: Int) {
         item(key = "account") { AccountHeader(PixivAccounts.active(settings), name, signedIn, onSignIn = { runtime.open(PixivRoute.SignIn) }, onSwitch = { switching = true }) }
         item(key = "rule") { HorizontalDivider() }
         items(moreEntries.filter { signedIn || !it.needsAccount }, key = { it.id }) { entry ->
-            ActionRow(pluginString(entry.label), { entry.open(runtime, novels, outside) }, icon = entry.icon)
+            PluginActionRow(pluginString(entry.label), { entry.open(runtime, novels, outside) }, icon = entry.icon)
         }
-        item(key = "about") { ActionRow(pluginString(Strings.more_about), null, icon = Icons.Outlined.Info, subtitle = pluginString(Strings.plugin_description)) }
-        if (signedIn) item(key = "sign-out") { ActionRow(pluginString(Strings.sign_out), { signOut(sheets.ask) }, icon = Icons.AutoMirrored.Filled.ExitToApp) }
+        item(key = "about") { InfoRow(pluginString(Strings.more_about), icon = Icons.Outlined.Info, subtitle = pluginString(Strings.plugin_description)) }
+        if (signedIn) item(key = "sign-out") { PluginActionRow(pluginString(Strings.sign_out), { signOut(sheets.ask) }, icon = Icons.AutoMirrored.Filled.ExitToApp) }
     } }
     if (switching) {
         AccountSwitcher(onClose = { switching = false }) {

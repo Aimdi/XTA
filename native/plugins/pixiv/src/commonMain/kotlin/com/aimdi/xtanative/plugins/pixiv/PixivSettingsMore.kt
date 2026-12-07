@@ -43,6 +43,7 @@ import com.aimdi.xtanative.store.settings.PixivDetailLayout
 import com.aimdi.xtanative.store.settings.PixivImageQuality
 import com.aimdi.xtanative.store.settings.PixivPrefs
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.plugins.PluginActionRow
 import com.aimdi.xtanative.ui.plugins.PluginPlatform
 import com.aimdi.xtanative.ui.plugins.PluginScaffold
 import com.aimdi.xtanative.ui.plugins.PluginText
@@ -65,7 +66,7 @@ internal fun ViewingSettings() {
     // A desktop's window is tall or wide rather than a phone held upright or sideways, and it is scrolled, not swiped.
     val desktop = PluginPlatform.isDesktop
     SectionTitle(pluginString(Strings.viewing_section))
-    ActionRow(pluginString(Strings.image_host), { host = true }, subtitle = settings[PixivPrefs.imageHost])
+    PluginActionRow(pluginString(Strings.image_host), { host = true }, description = settings[PixivPrefs.imageHost])
     QualityRow(Strings.quality_feed, PixivQualitySlot.FEED)
     QualityRow(Strings.quality_detail, PixivQualitySlot.DETAIL)
     QualityRow(Strings.quality_reader, PixivQualitySlot.READER)
@@ -175,12 +176,12 @@ internal fun DownloadSettings() {
     val language = currentLanguage()
     var naming by remember { mutableStateOf(false) }
     SectionTitle(pluginString(Strings.downloads_section))
-    ActionRow(pluginString(Strings.file_name), { naming = true }, subtitle = PixivSaveNaming.of(settings).template, trailing = { Icon(Icons.Filled.Edit, null) })
+    PluginActionRow(pluginString(Strings.file_name), { naming = true }, description = PixivSaveNaming.of(settings).template, trailing = { Icon(Icons.Filled.Edit, null) })
     SwitchRow(pluginString(Strings.folder_per_artist), pluginString(Strings.folder_per_artist_description), settings[PixivPrefs.folderPerArtist]) { runtime.settings.set(PixivPrefs.folderPerArtist, it) }
     SwitchRow(pluginString(Strings.folder_r18), pluginString(Strings.folder_r18_description), settings[PixivPrefs.folderR18]) { runtime.settings.set(PixivPrefs.folderR18, it) }
     val saved = PixivSavedPages.of(settings).size
     val forget = { sheets.ask.ask(Strings.download_index_forget_question.get(language), Strings.download_index_forget.get(language)) { runtime.settings.update(PixivSavedPages::cleared) } }
-    ActionRow(pluginString(Strings.download_index), null, subtitle = pluginString(Strings.download_index_description) + "\n" + savedCount(saved), trailing = {
+    InfoRow(pluginString(Strings.download_index), subtitle = pluginString(Strings.download_index_description) + "\n" + savedCount(saved), trailing = {
         TextButton(onClick = forget, enabled = saved > 0) { Text(pluginString(Strings.download_index_forget)) }
     })
     if (naming) FileNameDialog { naming = false }

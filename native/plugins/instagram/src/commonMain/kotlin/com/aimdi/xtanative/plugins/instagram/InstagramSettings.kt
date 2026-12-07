@@ -1,6 +1,5 @@
 package com.aimdi.xtanative.plugins.instagram
 
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -17,8 +16,6 @@ import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
-import androidx.compose.material3.ListItem
-import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -30,15 +27,13 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.aimdi.xtanative.store.settings.InstagramPrefs
 import com.aimdi.xtanative.ui.plugins.NoticeHost
+import com.aimdi.xtanative.ui.plugins.PluginActionRow
 import com.aimdi.xtanative.ui.plugins.PluginFrame
-import com.aimdi.xtanative.ui.plugins.PluginText
 import com.aimdi.xtanative.ui.plugins.SecretField
 import com.aimdi.xtanative.ui.plugins.ShowTabSwitch
 import com.aimdi.xtanative.ui.plugins.currentLanguage
@@ -82,34 +77,52 @@ internal fun InstagramSettingsBody(app: InstagramApp, frame: PluginFrame) {
                     )
                 }
             }
+            // The kit's action rows, so their icon, gap and lines are those of the switch row above them.
             item(key = "import") {
-                ActionRow(InstagramIcons.Copy, Strings.import_threads_cookies, Strings.import_threads_cookies_description) {
-                    scope.launch {
-                        val copied = app.importThreadsCookies()
-                        if (copied) cookies = app.settings()[InstagramPrefs.cookies]
-                        app.notices.tell((if (copied) Strings.import_threads_ok else Strings.import_threads_empty).get(language))
-                    }
-                }
+                PluginActionRow(
+                    pluginString(Strings.import_threads_cookies),
+                    onClick = {
+                        scope.launch {
+                            val copied = app.importThreadsCookies()
+                            if (copied) cookies = app.settings()[InstagramPrefs.cookies]
+                            app.notices.tell((if (copied) Strings.import_threads_ok else Strings.import_threads_empty).get(language))
+                        }
+                    },
+                    description = pluginString(Strings.import_threads_cookies_description),
+                    icon = InstagramIcons.Copy,
+                )
             }
             item(key = "clear") {
-                ActionRow(Icons.Filled.Delete, Strings.clear_session, Strings.clear_session_description) {
-                    scope.launch {
-                        app.clearSession()
-                        cookies = ""
-                        app.notices.tell(Strings.session_cleared.get(language))
-                    }
-                }
+                PluginActionRow(
+                    pluginString(Strings.clear_session),
+                    onClick = {
+                        scope.launch {
+                            app.clearSession()
+                            cookies = ""
+                            app.notices.tell(Strings.session_cleared.get(language))
+                        }
+                    },
+                    description = pluginString(Strings.clear_session_description),
+                    icon = Icons.Filled.Delete,
+                )
             }
             item(key = "test") {
-                ActionRow(Icons.Filled.Refresh, Strings.test_connection, Strings.test_connection_description, busy = testing) {
-                    if (testing) return@ActionRow
-                    testing = true
-                    scope.launch {
-                        cookies?.let { app.setCookies(it) }
-                        app.notices.tell(tested(app, language))
-                        testing = false
-                    }
-                }
+                PluginActionRow(
+                    pluginString(Strings.test_connection),
+                    onClick = {
+                        if (!testing) {
+                            testing = true
+                            scope.launch {
+                                cookies?.let { app.setCookies(it) }
+                                app.notices.tell(tested(app, language))
+                                testing = false
+                            }
+                        }
+                    },
+                    description = pluginString(Strings.test_connection_description),
+                    icon = Icons.Filled.Refresh,
+                    trailing = if (testing) { { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) } } else null,
+                )
             }
         }
         NoticeHost(app.notices)
@@ -133,16 +146,4 @@ private fun GuestNote() {
         Text(pluginString(Strings.guest_note))
     }
     HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant)
-}
-
-@Composable
-private fun ActionRow(icon: ImageVector, title: PluginText, detail: PluginText, busy: Boolean = false, onClick: () -> Unit) {
-    ListItem(
-        leadingContent = { Icon(icon, contentDescription = null) },
-        headlineContent = { Text(pluginString(title)) },
-        supportingContent = { Text(pluginString(detail)) },
-        trailingContent = if (busy) { { CircularProgressIndicator(Modifier.size(24.dp), strokeWidth = 2.dp) } } else null,
-        modifier = Modifier.clickable(onClick = onClick),
-        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
-    )
 }

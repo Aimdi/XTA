@@ -1,7 +1,6 @@
 package com.aimdi.xtanative.plugins.pixiv
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
@@ -67,6 +66,7 @@ import com.aimdi.xtanative.ui.common.Graphemes
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.rememberCopyText
 import com.aimdi.xtanative.ui.common.rememberSwitchedHaptics
+import com.aimdi.xtanative.ui.plugins.PluginActionRow
 import com.aimdi.xtanative.ui.plugins.PluginSwitchRow
 import com.aimdi.xtanative.ui.plugins.PluginText
 import com.aimdi.xtanative.ui.plugins.currentLanguage
@@ -329,20 +329,22 @@ internal fun SwitchRow(title: String, subtitle: String?, checked: Boolean, onCha
     // The kit's row: one stop that says on or off, in the app's own switch colours.
     PluginSwitchRow(title, checked, onChange, description = subtitle)
 
-/** A row that leads somewhere: an icon, a title and what it says now. */
+/**
+ * A row that says something rather than does it, a [trailing] button at its
+ * end doing what there is to do. It is laid out as the kit's
+ * [PluginActionRow], the rows that lead somewhere, so their icons and words
+ * line up; it is no button itself.
+ */
 @Composable
-internal fun ActionRow(title: String, onClick: (() -> Unit)?, icon: ImageVector? = null, subtitle: String? = null, trailing: @Composable (() -> Unit)? = null) {
+internal fun InfoRow(title: String, icon: ImageVector? = null, subtitle: String? = null, trailing: @Composable (() -> Unit)? = null) {
     Row(
-        Modifier.fillMaxWidth().let { if (onClick != null) it.clickable(onClick = onClick) else it }.padding(horizontal = 16.dp, vertical = 12.dp),
+        Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        icon?.let {
-            Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
-            Spacer(Modifier.width(20.dp))
-        }
-        Column(Modifier.weight(1f)) {
+        icon?.let { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 16.dp)) }
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            subtitle?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         trailing?.invoke()
     }
@@ -352,7 +354,7 @@ internal fun ActionRow(title: String, onClick: (() -> Unit)?, icon: ImageVector?
 @Composable
 internal fun <T> ChoiceRow(title: String, current: T, labels: List<Pair<T, String>>, onPick: (T) -> Unit) {
     var open by remember { mutableStateOf(false) }
-    ActionRow(title, onClick = { open = true }, subtitle = labels.firstOrNull { it.first == current }?.second)
+    PluginActionRow(title, onClick = { open = true }, description = labels.firstOrNull { it.first == current }?.second)
     if (open) {
         AlertDialog(
             onDismissRequest = { open = false },

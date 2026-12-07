@@ -57,6 +57,7 @@ import com.aimdi.xtanative.networks.pixiv.PixivTagKinds
 import com.aimdi.xtanative.networks.pixiv.PixivUser
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.countText
+import com.aimdi.xtanative.ui.plugins.PluginActionRow
 import com.aimdi.xtanative.ui.plugins.currentLanguage
 import com.aimdi.xtanative.ui.plugins.onContextClick
 import com.aimdi.xtanative.ui.plugins.pluginString
@@ -220,7 +221,7 @@ private fun kindColor(kind: PixivTagKind): Color = when (kind) {
 @Composable
 internal fun CommentsLink(kind: PixivKind, id: Long, count: Long) {
     val runtime = LocalPixiv.current
-    ActionRow(
+    PluginActionRow(
         commentsLabel(count),
         onClick = { runtime.open(PixivRoute.Comments(kind, id)) },
         icon = PostIcons.Forum,
