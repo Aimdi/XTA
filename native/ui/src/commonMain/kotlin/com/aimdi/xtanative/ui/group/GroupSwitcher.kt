@@ -60,6 +60,7 @@ import com.aimdi.xtanative.ui.generated.resources.groups_member_count
 import com.aimdi.xtanative.ui.generated.resources.groups_none_yet
 import com.aimdi.xtanative.ui.generated.resources.groups_switch_group
 import com.aimdi.xtanative.ui.generated.resources.home_x
+import com.aimdi.xtanative.ui.generated.resources.pinned
 import com.aimdi.xtanative.ui.home.HomeNetworks
 import com.aimdi.xtanative.ui.home.HomeStrip
 import com.aimdi.xtanative.ui.home.HomeTab
@@ -200,7 +201,7 @@ private fun SwitcherRow(group: FollowGroup, current: Boolean, combined: Boolean,
             .heightIn(min = 64.dp)
             .onSecondaryClick(onLongClick)
             .opensMenuByKey(onLongClick)
-            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .combinedClickable(role = Role.Button, onClick = onClick, onLongClick = onLongClick)
             // The check at the end, for a screen reader: the group shown, or one of those read together.
             .semantics { selected = current || combined }
             .padding(horizontal = 16.dp),
@@ -218,7 +219,7 @@ private fun SwitcherRow(group: FollowGroup, current: Boolean, combined: Boolean,
         when {
             current -> Icon(Icons.Filled.Check, contentDescription = null, tint = tint)
             combined -> Icon(GroupIcons.PlaylistAddCheck, contentDescription = null, tint = tint)
-            group.pinned -> Icon(GroupIcons.PushPin, contentDescription = null, modifier = Modifier.size(16.dp))
+            group.pinned -> Icon(GroupIcons.PushPin, contentDescription = stringResource(Res.string.pinned), modifier = Modifier.size(16.dp))
         }
     }
 }

@@ -79,7 +79,6 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
@@ -98,6 +97,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.RingedFocus
 import com.aimdi.xtanative.ui.common.keyboardFocusRing
+import com.aimdi.xtanative.ui.common.menuToggle
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.close
 import com.aimdi.xtanative.ui.generated.resources.reader_download
@@ -688,12 +688,13 @@ private fun MoreRows(state: VideoState, playback: VideoPlayback, chrome: VideoCh
 }
 
 @Composable
-private fun SheetRow(icon: ImageVector, label: String, checked: Boolean = false, onClick: () -> Unit) {
+private fun SheetRow(icon: ImageVector, label: String, checked: Boolean? = null, onClick: () -> Unit) {
     val look = VideoMenuRowLook.of(LocalMenuRowMetrics.current)
-    Row(look.row(onClick).semantics { if (checked) selected = true }, verticalAlignment = Alignment.CenterVertically) {
+    // A row that switches something (subtitles) says on or off, as a check box does; the others are buttons.
+    Row((checked?.let { Modifier.menuToggle(it) } ?: Modifier).then(look.row(onClick)), verticalAlignment = Alignment.CenterVertically) {
         Icon(icon, contentDescription = null, modifier = Modifier.size(look.icon))
         Text(label, style = look.text(), modifier = Modifier.weight(1f).padding(start = look.gap))
-        if (checked) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(look.icon))
+        if (checked == true) Icon(Icons.Filled.Check, contentDescription = null, modifier = Modifier.size(look.icon))
     }
 }
 

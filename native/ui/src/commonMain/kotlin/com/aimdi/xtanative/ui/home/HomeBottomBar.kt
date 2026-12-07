@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
@@ -477,8 +478,7 @@ private fun NetworkRow(id: String, rows: NetworkRows, indent: Boolean = false) {
         Modifier
             .fillMaxWidth()
             .heightIn(min = 56.dp)
-            .clickable { rows.onPick(id) }
-            .semantics { selected = id == rows.current }
+            .selectable(selected = id == rows.current, role = Role.RadioButton) { rows.onPick(id) }
             .padding(start = if (indent) 32.dp else 16.dp, end = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

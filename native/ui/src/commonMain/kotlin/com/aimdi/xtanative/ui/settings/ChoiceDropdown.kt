@@ -60,6 +60,7 @@ import androidx.compose.ui.window.Popup
 import androidx.compose.ui.window.PopupPositionProvider
 import androidx.compose.ui.window.PopupProperties
 import com.aimdi.xtanative.ui.common.SearchField
+import com.aimdi.xtanative.ui.common.menuChoice
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.search
 import com.aimdi.xtanative.ui.generated.resources.settings_no_results
@@ -241,6 +242,7 @@ private fun DropdownOption(label: String, chosen: Boolean, lit: Boolean, onHover
                 }
             }
             .clickable(onClick = onClick)
+            .menuChoice(chosen)
             .padding(horizontal = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
