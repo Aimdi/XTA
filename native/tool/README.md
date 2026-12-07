@@ -3,6 +3,23 @@
 Scripts for checking XTA Native on machines where Gradle cannot reach Maven
 Central (its parallel downloads get HTTP 429) or Google Maven.
 
+## The plain modules and the screens' rules: `jvmcheck.sh`, `uilogic.sh`
+
+```bash
+KOTLINC=<kotlinc home> LIBS=<dir of jars> bash native/tool/jvmcheck.sh [core|networks|store|services|plugin-host|plugins/<id>] [package to test]
+KOTLINC=<kotlinc home> LIBS=<dir of jars> bash native/tool/uilogic.sh [package to test]
+```
+
+`jvmcheck.sh` compiles a plain module (`core` when none is named) with the
+plain modules its build file names and runs its tests with JUnit's console
+launcher; `LIBS` holds OkHttp, Okio, coroutines, kotlinx-serialization,
+jsoup and `junit-platform-console-standalone`. `uilogic.sh` does the same
+for the files of `:ui` that use neither Compose, AndroidX, Coil nor the
+generated resources, and the tests in `ui/src/desktopTest` that are plain
+too (`SCREENS.md`). Run one compile at a time on a shared machine, and
+`:store`'s tests as a user other than root: a few of them need a file root
+cannot write to.
+
 ## Compiling the Compose UI without Gradle: `uicheck.sh`
 
 `uicheck.sh` compiles a Compose Multiplatform module's `commonMain` and
@@ -49,9 +66,9 @@ reports them as missing and exits 3.
 KOTLINC=<kotlinc home> COMPOSE_LIBS=$COMPOSE_LIBS_HOME/1.8.2 bash native/tool/uicheck.sh [module dir, default native/ui]
 ```
 
-`:ui` (38 files) takes 35 to 45 s the first time, with `:core`, and 17 to 25 s
-after that, depending on the machine's load: `:core` is kept in
-`$COMPOSE_LIBS/.uicheck-cache` until its sources change.
+`:ui` (some 700 files) takes about four minutes, more on a loaded machine;
+the plain modules it is compiled against are kept in
+`$COMPOSE_LIBS/.uicheck-cache` until their sources change.
 
 - `commonMain` and `desktopMain` go into one multiplatform compilation with a
   fragment each, as Gradle compiles the desktop target, so `expect`/`actual`
@@ -261,6 +278,15 @@ it: about half the time and processor to Home's first posts, and some 40 MB
 less memory. Java 17 takes such an archive only at the folder it was made
 for, which is why it is not made at build time. Without the list, the
 archive or with one Java finds out of date, starts are as before.
+
+## What CI alone runs
+
+`screens.sh` walks the app's screens on the emulator against `mock-x`
+(`tool/mock-x/README.md`) and keeps a screenshot of each; `apk_report.sh`
+and `compare.sh` write the APK's size by kind and the cold starts and
+memory `PERF.md` records; `package_desktop.sh` packs what
+`:desktop:createDistributable` made into the tarball and the Arch package's
+`PKGBUILD`.
 
 ## The skills' checks (`skills/`)
 

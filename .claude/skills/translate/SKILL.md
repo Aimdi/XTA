@@ -68,9 +68,17 @@ A label and its value use the shared shapes in `:ui`'s `strings.xml`:
 | `pattern_label_value` | `%1$s: %2$s` | "Sort: Newest" |
 | `pattern_label_count` | `%1$s (%2$s)` | "Filters (3)" |
 | `pattern_label_comma_value` | `%1$s, %2$s` | two parts read together |
+| `pattern_sentences` | `%1$s %2$s` | two sentences shown as one paragraph |
 
-French, Chinese, Japanese and Arabic punctuate them their own way, so never
-write the colon, brackets or comma yourself.
+French, Chinese, Japanese and Arabic punctuate them their own way (Chinese
+and Japanese join two sentences without a space), so never write the colon,
+brackets, comma or space yourself. A " · " list of metadata is not a
+sentence and stays as it is.
+
+A name the languages decline goes into the string, not into a placeholder:
+Reddit's `menu_settings` is "Reddit settings", so Czech can write
+"Nastavení Redditu". A plugin, which cannot read these patterns, writes each
+such string as its own, with that language's punctuation.
 
 ### 3. Placeholders
 
@@ -97,7 +105,7 @@ The 29 languages and their folders (the same in `:ui`, in every plugin's
 | Norwegian Bokmål | `values-nb-rNO` |
 | Brazilian Portuguese | `values-pt-rBR` |
 | Simplified / Traditional Chinese | `values-zh-rCN` / `values-zh-rTW` |
-| Belarusian in Latin script | `values-be-rXL` (generated, rule 8) |
+| Belarusian in Latin script | `values-be-rXL` (generated, rule 9) |
 
 `ui/.../composeResources/values-in` is a **symlink** to `values-id` (Android
 names Indonesian `in`, the desktop's Java `id`): edit `values-id` only, and a
@@ -161,7 +169,9 @@ pluralStringResource(Res.plurals.saved_items, count, count)  // count picks the 
 ```
 
 Use `<plurals>` whenever a number is counted, even where English happens to
-read the same. Each language lists the categories the repo already uses for
+read the same, and never put a plain string beside a number ("1 accounts").
+A string that takes a count takes the number, not its text, so the call
+picks the form. Each language lists the categories the repo already uses for
 it (CLDR's, as `ui/.../plugins/Plurals.kt` picks them):
 
 | Categories | Languages |

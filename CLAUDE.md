@@ -67,7 +67,9 @@ The app id is `com.aimdi.xtanative`; JDK 17.
 - `native/tool/README.md`: checking without Gradle, where Gradle cannot reach
   Maven (`jvmcheck.sh`, `uilogic.sh`, `uicheck.sh`, `plugincheck.sh`,
   `plugin_abi.py`, `plugin_api_reach.py`, `test_returns.py`,
-  `belarusian_latin.py`, `voice_engine.py`).
+  `belarusian_latin.py`, `voice_engine.py`), and the scripts CI runs
+  (`live_summary.py`, `plugin_catalogue.py`, `video_check.sh`,
+  `cds_classlist.sh`).
 - `native/RELEASE.md` / `native/PRERELEASE.md`: the notes a release and a
   prerelease publish.
 - `native/PARITY/`: the record of the port from the Flutter app.
@@ -82,7 +84,11 @@ Responses change without notice. Parse with `J`
 is null when any step is missing, so the deep path is the safe path. A
 missing field is null or empty, never a crash. A failed request is a typed
 error (`XErrors.kt`, `NetworkRequestException`); the screens show it with
-their own error states.
+their own error states. An answer that cannot be used is a failure, never
+an empty list, and a parser has a mutants test that reshapes its fixtures
+one step at a time (`JsonMutants`, `MarkupMutants` and `Survival` in
+`core/src/sharedTest`, with `networks/src/sharedTest` compiled into every
+module's and plugin's tests; `PORTING.md`, Tests).
 
 When X changes something, open `core/.../x/XEndpoints.kt` (a rotated query
 id; `endpoints.json` at the root repairs it without a release), the parsers
@@ -112,9 +118,9 @@ and each plugin's `strings/values*/strings.xml`, in 29 languages. Add the
 English first, then every other language, naturally worded; run
 `python3 -I native/tool/belarusian_latin.py` for Latin Belarusian
 (`values-be-rXL`). Never join translated pieces in Kotlin: a sentence is one
-string with placeholders, a label and its value the shared
-`pattern_label_*` strings (`SCREENS.md`, Text). The `/translate` skill has
-the details.
+string with placeholders, a label and its value the shared `pattern_*`
+strings, a counted phrase a `<plurals>` (`SCREENS.md`, Text). The
+`/translate` skill has the details.
 
 ## Verifying Changes
 
@@ -128,7 +134,8 @@ cd native
 Without Gradle's network, use the scripts in `native/tool/README.md`.
 
 CI is `.github/workflows/native-prototype.yml` ("XTA"): `build` (tests, APK,
-Android plugins), `live` (live reads of X and the other networks, also daily),
+Android plugins), `live` (live reads of X and the other networks, also daily; a read a
+network did not serve is inconclusive, listed by `tool/live_summary.py`),
 `screens` (every screen on an emulator against `:mock-x`), `desktop` (the
 Linux app, its plugins, tarball and Arch package, run under a virtual
 display), `skills`, and the publishing jobs. A commit message with
@@ -149,6 +156,10 @@ both.
   collections over loops. Keep functions short and responsibilities split.
 - KDoc on public types and functions saying what they are and why; no
   comments that repeat the code.
+- A `catch` of `Exception` or a `runCatching` rethrows a
+  `CancellationException` first; a time-out inside the work is that work's
+  failure, not the caller's cancellation (`SCREENS.md`, Work that is
+  cancelled).
 - Before copying code, consider refactoring; ask the owner first.
 
 ## Commits

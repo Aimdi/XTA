@@ -57,9 +57,9 @@ and `:networks` and runs the plain tests. The first run compiles those four
 modules (minutes); later runs reuse them until their sources change. A plain file that needs a type
 declared in a Compose file fails there: keep such types in plain files. The
 Compose code is compiled by CI (`:ui:desktopTest`, the desktop app and the
-APK); if `native/tool/uicheck.sh` exists on your base, it compiles all of
-`:ui` here, so use it. Without it, keep to the Compose APIs the existing
-screens already use.
+APK), and here by `native/tool/uicheck.sh`, which compiles all of `:ui`
+(`commonMain` and `desktopMain`; `tool/README.md`). `androidMain` is compiled
+by CI alone: keep what goes there small.
 
 A test returns `Unit`: write `fun x() = runBlocking<Unit> { … }`, never
 `= runBlocking { … }` ending in a value (`assertFailsWith`, `assertNotNull`).
@@ -70,6 +70,11 @@ waits for work on another thread waits for what it checks (the state
 reached, the engine handed its text), not for a state that may hold
 already (`AppSpeechTest`); a fake that a background read writes to while
 the test reads it keeps a copy-on-write list, not a synchronized one.
+
+A rule that reads what the reader types (a pattern, a number, a link, a
+date, a file's name) is given `HostileText`'s cases in `ReaderTextTest`
+(`ui/src/desktopTest/.../ui/hostile/`), each under `Survival`'s time bound:
+it answers or refuses within its time, never throws or runs on.
 
 ## What every screen shares
 
@@ -179,7 +184,9 @@ Give each part the role it has, so TalkBack says what a tap does:
   (`semantics { heading() }`). A failure that appears under a list is a
   polite live region (`liveRegion = LiveRegionMode.Polite`); its emoji or
   mark is left out (`clearAndSetSemantics {}`), the title saying what went
-  wrong.
+  wrong. What changes in it by itself (a rate limit's minutes counting
+  down) goes in a line under the title, outside the live region, or it is
+  read out again at every change.
 - A list reordered by dragging is reordered without one too. Each row takes
   `Modifier.rowMovedByKeys(moves, key)` (Alt+↑ and Alt+↓) and, on the row's
   own spoken node, `Modifier.rowMovedBySpokenActions(moves, key, ways)`: Move
@@ -202,6 +209,38 @@ rule, tested. A letter or emoji on a mark that does not grow (a group's
 mark, an avatar's initial) keeps its size with `size.unscaledSp()` or
 `style.unscaled()`. Single-line names ellipsize; numbers widen rather than
 wrap.
+
+Tabs that share a column's width are a `FittedTabRow`
+(`ui/common/FittedTabs.kt`), not a `TabRow` of your own: it shares the width
+only where the widest name fits its share at the reader's text size
+(`TabFit.fills`, tested) and is otherwise a strip that scrolls sideways, so
+no name is cut ("Repl…"). Tabs that cannot take the whole width (the switch
+in Subscriptions' bar) scroll the same way and bring the open one into view.
+Check a screen at 420 dp wide and the largest text, in German and Arabic.
+
+### Colours
+
+Text and icons keep WCAG's contrast in every look (each background, palette
+and accent, with and without higher contrast): `ContrastTest` builds each as
+`XtaTheme` does and checks the pairs the screens draw, body text at 4.5:1,
+icons, edges and large letters at 3:1. A new pair of colours (text on a new
+fill, a new mark) is added there.
+
+### Questions, choices and pickers
+
+One of each, so they look and take the keys alike:
+
+- A yes-or-no question is `ConfirmDialog` (`ui/common/ConfirmDialog.kt`):
+  `destructive` puts the answer in the error colour and the focus on
+  Cancel.
+- A choice from a list is `ChoiceDialog`, several are `MultiChoiceDialog`
+  (`ui/settings/ChoiceDialog.kt`): a long list gets its filter, Enter picks
+  the one match.
+- A sheet's "search or create" field is `PillSearchField`, its "Create …"
+  row `CreateRow` (`ui/common/PickSheetParts.kt`).
+- A grid of media that reads on as its end comes into sight uses
+  `rememberMediaReads` and `MediaFootRow` (`ui/feed/FeedRows.kt`), as the
+  media grid and the wall do.
 
 ### Right to left
 
@@ -369,7 +408,35 @@ is never written over:
   were saved.
 
 Test truncated, empty, garbage, wrong-type and unopenable files, as the
-store's own tests do.
+store's own tests do: `JsonMutants` with `:store`'s `Mutated` runs a reader
+over every one-step reshaping of a file it keeps (`PORTING.md`, Tests).
+
+A write that was asked for lands though its screen closes: `StoreFile.write`
+and `delete` run to their end (`NonCancellable`), and `StoredJson` writes
+and shows a change as one step. A store of your own that shows a value
+after writing it does the same, and its test cancels a change while its
+write is under way (`cancelWhileWriting`).
+
+### Work that is cancelled
+
+A `catch` that takes `Exception` or `Throwable`, and a `runCatching`, also
+catch the cancellation of a screen that closed or a load that was replaced,
+and the work then goes on and writes over the newer one. Let it through
+first:
+
+```kotlin
+try { read() } catch (e: CancellationException) { throw e } catch (e: Exception) { failed(e) }
+```
+
+- A cancelled read is not an answer: not a miss, an empty file or a failure
+  to show, and nothing is marked loaded or kept because of it.
+- A time-out inside the work is the work's failure, not the caller's
+  cancellation: `withTimeout` throws a `CancellationException` too, so use
+  `withTimeoutOrNull` and throw an `IOException`, or, where the exception
+  is already caught, ask `currentCoroutineContext().ensureActive()`: it
+  throws only when the caller itself was cancelled (`DownloadQueue`).
+- Work launched on a scope that outlives the screen (the app's, a
+  plugin's) catches what it throws: uncaught, it ends the app on Android.
 
 ### A newer request replaces an older one
 
@@ -378,7 +445,18 @@ Where a counter says which reading, scan or request is the current one
 old one: `speak()` in `:services`' `SpeechReader` increments the
 generation, then silences what was being said. Stopping first and reading
 the counter after loses a stop that lands between the two, and the new
-reading goes on.
+reading goes on. A screen that reads again for a new choice (another
+handle, a new search, a pull over the first load) cancels the older read or
+counts its reads the same way, so one that answers late changes nothing.
+
+### Links and file names
+
+A link from a post, a page or another app may be of any scheme. Only what
+`LinkOpening.readInApp` (`:services`) takes is shown to a screen or a
+plugin, and only a web link (`LinkSteps.isWebLink`) leaves for a browser;
+go through `LinkOpener` rather than handing an address to the platform. A
+name a file is saved under goes through `safeDownloadName` (`:store`): whole
+characters, no marks that turn its end, within the bytes Linux allows.
 
 ## Text
 
@@ -393,7 +471,9 @@ Translate every string into all of them. Where XTA already has the text
 (`lib/l10n/intl_en.arb` at `fab7619b`, matched by meaning, not only words), take each
 language's wording from its `intl_<lang>.arb`; otherwise translate so it
 sounds natural in that language, as `.claude/skills/translate/SKILL.md`
-asks. Plurals use `<plurals>`, with each language's categories.
+asks. A phrase with a count in it ("3 accounts") is a `<plurals>`, with each
+language's categories, read with `pluralStringResource(…, count, count)`,
+never a plain string beside a number.
 
 Never join translated pieces in Kotlin (`label + ": " + value`,
 `text + " " + handle`): each language orders and punctuates them its own
@@ -406,7 +486,10 @@ does). A label and its value use the shared shapes in `strings.xml`:
 and `pattern_label_comma_value` ("%1$s, %2$s"), which French, Chinese,
 Japanese and Arabic punctuate their own way. Two sentences shown as one
 paragraph use `pattern_sentences` ("%1$s %2$s"), which Chinese and Japanese
-write without the space.
+write without the space. A name the languages decline is written into the
+string rather than passed in ("Reddit settings", Czech "Nastavení Redditu").
+A plugin cannot read these patterns and keeps strings of its own
+(`PLUGINS.md`).
 
 | XTA | Folder |
 |---|---|

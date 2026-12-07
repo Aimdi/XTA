@@ -5,8 +5,10 @@ Bluesky, Mastodon, Threads, Substack, Booru, Pixiv, EhViewer, Instagram,
 TikTok, RSS, Hacker News, web sources, Stocks, Immich, Deepmarks, Karakeep)
 is a **plugin the reader downloads** from the plugin store, on Android and on
 the Linux desktop. Uninstalling removes its code and everything it stored.
-Bluesky is the first (`plugins/bluesky`); the others still read from
-`networks/` until each moves (see [Moving a network into a plugin](#moving-a-network-into-a-plugin)).
+Each is a module of its own under `native/plugins/<id>/`, its reading layer
+included; `networks/` keeps only what they share (`Page`, the typed
+failures, RSS and reader parsing). A new network starts in `networks/` and
+moves (see [Moving a network into a plugin](#moving-a-network-into-a-plugin)).
 
 It keeps the rules of XTA's own plugin store (`lib/plugins/plugin.dart`,
 `plugin_catalogue.dart`, `lib/settings/_plugin_store.dart`):
@@ -144,7 +146,13 @@ canvas), two rows that hide together as the posts scroll:
 - The plugin sheet: the plugin's name, subtitle and settings, its own
   entries and the app's for it (keep controls visible, Home's options for
   the network), then Start (back to XTA's Home), the networks on Home with
-  the recently used first, the plugin store and XTA's settings.
+  the recently used first, the plugin store and XTA's settings. The sheet
+  offers the plugin's settings itself, so a plugin leaves Settings out of
+  its own entries (`ShellMenuButton`) there, and hands no entries at all
+  when that was its only one: `LocalHomeReading.current != null` says it is
+  the timeline Home's Feed shows. Opened on its own or in a deck column,
+  where its menu is the only way to its settings, it keeps the entry
+  (`if (LocalHomeReading.current == null) ShellMenuButton { … }`).
 - Three or four sections of its own make the bottom bar, icons only; fewer
   or more run as the feed row, and on Home's Feed there is then no bottom
   bar at all.
@@ -189,7 +197,16 @@ the app's own. A plugin keeps the same rules its own way:
   strings, worded as the app's; buttons that move a row are named with them
   (Pixiv's favourite tags).
 - Its sentences are whole strings with placeholders, never pieces joined in
-  Kotlin (Threads' `replying_to_handle`, "Replying to %1$s").
+  Kotlin (Threads' `replying_to_handle`, "Replying to %1$s"). A label with
+  its value or its count is a string of the plugin's own, punctuated as
+  that language's `pattern_*` strings are (Threads' `music_value`, Reddit's
+  `online_count`), a counted phrase a `<plurals>` (`pluginPlural`), and its
+  own name sits in the string, not in a placeholder, so a language can
+  decline it (Reddit's `menu_settings`, "Reddit settings").
+- A settings row that does something (clears, tests, exports, leads to a
+  screen) is the kit's `PluginActionRow`, not a `ListItem` of its own: its
+  icon, gap and lines are those of `PluginSwitchRow` above it, and it is a
+  button to a screen reader. A row that only says something is no button.
 - A height that must hold text grows with it (`heightIn(min = …)`), and an
   icon that points along the line is Material's `Icons.AutoMirrored`; the
   shared viewer (`MediaPager`) already turns pages the way they run.
@@ -254,7 +271,7 @@ read again, the desktop's F5: `RefreshesOn`).
 
 | Member | What it is |
 |---|---|
-| `http` | HTTP through the app's client and connection pool, at most 4 requests to one host at a time; a host that answered 429 (or 503 with Retry-After) rests until it said, and meanwhile the app answers a 429 of its own with `Retry-After` (and `X-XTA-Resting: 1`) and an empty body, without sending; past 256 hosts, the idle ones are forgotten |
+| `http` | HTTP through the app's client and connection pool, at most 4 requests to one host at a time; an answer is read no further than 64 MB (`OkHttpXHttp.MAX_BODY_BYTES`, an `IOException` past it); a host that answered 429 (or 503 with Retry-After) rests until it said, and meanwhile the app answers a 429 of its own with `Retry-After` (and `X-XTA-Resting: 1`) and an empty body, without sending; past 256 hosts, the idle ones are forgotten |
 | `store` | its own `StoreDir` (`plugin-data/<id>/`), erased on uninstall |
 | `language` | the reader's language, a BCP 47 tag |
 | `online` | whether there is a connection |
@@ -424,7 +441,11 @@ how one is told:
   status before the body: a 429 is never "not a Karakeep at this address"
   or "could not reach". Keep its code (Karakeep, Immich, the web sources),
   so `problemOf` gives `Problem.RateLimited`, the shared words for a
-  network limiting reads.
+  network limiting reads. Where the limit says when it ends, set
+  `NetworkFailure.retryAt` on the failure thrown: the paged lists
+  (`PagedItems`) and Home's chips then say "Try again in 4 minutes", and a
+  plugin with a problem view of its own maps it to
+  `Problem.RateLimitedUntil` (`HnProblems.of`, `SubstackFailures.problem`).
 - **Say it as the failure is.** A plugin with failure words of its own
   says a limit and an unusable answer as such, never "error 429" or "could
   not reach": in the shared words (`networkProblemText(problem, name)`, as
@@ -439,6 +460,21 @@ how one is told:
 
 Test each: a fixture of the page that is not the answer, and a 429 with an
 empty body and `X-XTA-Resting: 1`.
+
+A read that was cancelled is none of these, and is never caught as one
+(`SCREENS.md`, Work that is cancelled):
+
+- A `catch (e: Exception)` or a `runCatching` around a read lets a
+  `CancellationException` through first, as `answeredOr` and `Fetch` do, or
+  a load replaced by a reload goes on and writes over the newer one.
+- A screen that reads again for a new choice (another handle, a refresh, a
+  new search in a sheet) cancels the read before or counts its reads, and
+  only the latest changes what is shown (EhViewer's generation, Bluesky's
+  feeds).
+- Work run beyond the screen that asked for it (a follow, a like, a
+  setting, on the plugin's own scope) catches what it throws and ends
+  quietly, passing a cancellation on (`BlueskyApp.launch`): uncaught, a
+  full disk would end the app on Android.
 
 ### Posts in Home's timelines
 
@@ -702,6 +738,14 @@ native/plugins/<id>/
   src/commonMain/kotlin/com/aimdi/xtanative/plugins/<id>/    the screens and the entry class
   src/desktopTest/kotlin/...      tests (JUnit 5, plain Kotlin), resources in src/desktopTest/resources/<id>/
 ```
+
+A plugin's tests also compile `networks/src/sharedTest` (the live tests'
+`served`) and `core/src/sharedTest` (`JsonMutants`, `MarkupMutants`,
+`Survival`), which `plugins/build.gradle.kts` adds as source folders
+(`PORTING.md`, Tests). Beside its parsers' `<Name>MutantsTest` and
+`<Name>MarkupMutantsTest`, a `<Name>KeptMutantsTest` reshapes what the plugin
+keeps on the device (follows, likes, kept pages, as its own writer writes
+them): each reads as what is left or as nothing kept, never a crash.
 
 `settings.gradle.kts` includes every folder of `plugins/` with a build file as
 `:plugins:<id>`. `plugins/build.gradle.kts` configures each one: the
