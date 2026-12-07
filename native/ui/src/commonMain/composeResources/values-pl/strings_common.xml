@@ -19,6 +19,9 @@
     <string name="problem_service_unavailable_text">X zwrócił błąd serwera. Możesz dalej czytać wpisy z pamięci podręcznej i spróbować ponownie później.</string>
     <string name="problem_request_unavailable_title">To żądanie jest niedostępne</string>
     <string name="problem_request_unavailable_text">X odrzucił to żądanie. Może być chwilowo niedostępne albo ta część usługi mogła się zmienić.</string>
+    <string name="problem_source_request_unavailable_text">%1$s odrzucił to żądanie. Może być chwilowo niedostępne albo ta część usługi mogła się zmienić.</string>
+    <string name="problem_source_service_unavailable_text">%1$s zwrócił błąd serwera. Możesz dalej czytać wpisy z pamięci podręcznej i spróbować ponownie później.</string>
+    <string name="problem_source_refused_text">%1$s odrzucił to żądanie. Niektóre sieci odrzucają połączenia przez VPN oraz niektóre połączenia komórkowe lub hostingowe albo wymagają konta. Ponowna próba rzadko pomaga: sprawdź w ustawieniach, czy jest inny sposób czytania, na przykład własne konto.</string>
     <string name="problem_oops">Nie udało się wczytać</string>
     <string name="problem_http_text">X zwrócił HTTP %1$d.</string>
     <string name="problem_retry_in">Spróbuj ponownie za %1$s</string>

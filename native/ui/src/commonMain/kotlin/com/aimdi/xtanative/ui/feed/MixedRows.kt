@@ -223,7 +223,8 @@ private fun SourceChip(id: String, read: SourceRead, plugin: XtaPlugin?, onRetry
     val name = remember(id, language, plugin) { runCatching { plugin?.title(language) }.getOrNull() ?: id }
     val navigator = LocalNavigator.current
     val problem = read.problem
-    val seconds = rememberReadRecovery(ReadRetries.recoverable(problem), read.loading) { onRetry(id) }
+    // A plugin's refusal waits for the reader: asking again on a backoff is what gets a reader limited or banned.
+    val seconds = rememberReadRecovery(ReadRetries.recoverable(problem, isX = false), read.loading) { onRetry(id) }
     var open by remember { mutableStateOf(false) }
     AssistChip(
         onClick = { open = true },

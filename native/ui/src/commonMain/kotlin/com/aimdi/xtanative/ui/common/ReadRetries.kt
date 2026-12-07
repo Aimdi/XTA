@@ -34,6 +34,21 @@ enum class ReadFailureKind {
             is Problem.Answer -> UNKNOWN
             Problem.Other -> UNKNOWN
         }
+
+        /**
+         * [problem]'s kind as a source's sheet may say it. A source that is
+         * not X ([isX] false) never has X's own kinds: its endpoints refused
+         * for every account is a request turned away, and its request
+         * signing is nothing a plugin has.
+         */
+        fun of(problem: Problem, isX: Boolean): ReadFailureKind = of(problem).let { kind ->
+            when {
+                isX -> kind
+                kind == ENDPOINT_REFUSED -> UNAVAILABLE
+                kind == TRANSACTION_UNAVAILABLE -> UNKNOWN
+                else -> kind
+            }
+        }
     }
 }
 
@@ -54,8 +69,16 @@ object ReadRetries {
     /** The growing waits between automatic retries of a transient failure. */
     val DELAYS_MS: List<Long> = listOf(2_000, 5_000, 15_000, 30_000, 60_000)
 
-    fun of(problem: Problem): ReadRetry = when {
+    /**
+     * How [problem] may be retried. For a source that is not X ([isX]
+     * false), a request it turned away (a 403 to this network, a 404, any
+     * other 4xx but a time-out) waits for the reader: asking again on a
+     * backoff brings the same answer, and is what gets a reader limited or
+     * banned.
+     */
+    fun of(problem: Problem, isX: Boolean = true): ReadRetry = when {
         problem is Problem.Answer && problem.code in XAnswers.DEFINITIVE -> ReadRetry.MANUAL
+        !isX && turnedAway(problem) -> ReadRetry.MANUAL
         else -> when (ReadFailureKind.of(problem)) {
             // A 403 or 404 is a refusal of the request itself, X's or a plugin's network's: asked again, it is refused again.
             ReadFailureKind.SESSION, ReadFailureKind.ENDPOINT_REFUSED, ReadFailureKind.UNAVAILABLE -> ReadRetry.MANUAL
@@ -64,8 +87,17 @@ object ReadRetries {
         }
     }
 
-    /** [problem] when it may be retried on its own, else null. */
-    fun recoverable(problem: Problem?): Problem? = problem?.takeIf { of(it) != ReadRetry.MANUAL }
+    /** [problem] when it may be retried on its own, else null; [isX] as [of] takes it. */
+    fun recoverable(problem: Problem?, isX: Boolean = true): Problem? = problem?.takeIf { of(it, isX) != ReadRetry.MANUAL }
+
+    private fun turnedAway(problem: Problem): Boolean = when (problem) {
+        Problem.EndpointRefused -> true
+        is Problem.Refused -> problem.code in 400..499 && problem.code != REQUEST_TIMEOUT && problem.code != TOO_MANY_REQUESTS
+        else -> false
+    }
+
+    private const val REQUEST_TIMEOUT = 408
+    private const val TOO_MANY_REQUESTS = 429
 }
 
 /**

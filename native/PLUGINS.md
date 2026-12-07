@@ -452,6 +452,17 @@ how one is told:
   the web sources' `failureText` does), or in its own for the same thing
   (Mastodon's `problemText`, where `Problem.Other` is "The instance returned
   something unexpected" in its lists as on its own screens).
+- **A refusal waits for the reader, and is never said in X's words.** The
+  failure's sheet (`ReadFailureSheet`: Home's chip of a plugin whose posts
+  did not come, `RetryNotice`) names the plugin, and for a 403 says a
+  network may turn away a VPN or want an account and points at the plugin's
+  settings (`ReadFailureWords`). The app has only the status there, so a
+  plugin whose settings mend a refusal says so on its own screens too
+  (Reddit's `error_blocked_account` and its settings button,
+  `RedditTrouble.mendedInSettings`). Home's chip retries a plugin's
+  time-out, 5xx or lost connection on a backoff, never a 4xx
+  (`ReadRetries.of(problem, isX = false)`): asking a network again that
+  just refused is what gets a reader limited or banned.
 - **A read of many that none answered says why.** Where every followed
   account or feed failed and nothing is shown, show the first failure with
   Retry instead of an empty list, and read again on the next look (RSS's

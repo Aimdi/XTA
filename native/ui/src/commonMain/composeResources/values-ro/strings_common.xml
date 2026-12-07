@@ -19,6 +19,9 @@
     <string name="problem_service_unavailable_text">X a returnat o eroare de server. Poți citi în continuare postările din cache și poți încerca din nou mai târziu.</string>
     <string name="problem_request_unavailable_title">Această cerere nu este disponibilă</string>
     <string name="problem_request_unavailable_text">X a respins această cerere. Poate fi temporar indisponibilă sau această parte a serviciului s-a schimbat.</string>
+    <string name="problem_source_request_unavailable_text">%1$s a respins această cerere. Poate fi temporar indisponibilă sau această parte a serviciului s-a schimbat.</string>
+    <string name="problem_source_service_unavailable_text">%1$s a returnat o eroare de server. Poți citi în continuare postările din cache și poți încerca din nou mai târziu.</string>
+    <string name="problem_source_refused_text">%1$s a refuzat această cerere. Unele rețele resping VPN-urile și anumite conexiuni mobile sau de găzduire, ori cer un cont. Reîncercarea ajută rareori: verifică în setări dacă există alt mod de citire, de exemplu un cont propriu.</string>
     <string name="problem_oops">Nu s-a putut încărca</string>
     <string name="problem_http_text">X a returnat HTTP %1$d.</string>
     <string name="problem_retry_in">Încearcă din nou peste %1$s</string>

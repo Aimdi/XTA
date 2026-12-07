@@ -19,6 +19,9 @@
     <string name="problem_service_unavailable_text">X가 서버 오류를 반환했습니다. 캐시된 게시물을 계속 읽다가 나중에 다시 시도할 수 있습니다.</string>
     <string name="problem_request_unavailable_title">이 요청은 사용할 수 없습니다</string>
     <string name="problem_request_unavailable_text">X가 이 요청을 거부했습니다. 일시적으로 사용할 수 없거나 서비스의 이 부분이 바뀌었을 수 있습니다.</string>
+    <string name="problem_source_request_unavailable_text">%1$s에서 이 요청을 거부했습니다. 일시적으로 사용할 수 없거나 서비스의 이 부분이 바뀌었을 수 있습니다.</string>
+    <string name="problem_source_service_unavailable_text">%1$s에서 서버 오류를 반환했습니다. 캐시된 게시물을 계속 읽다가 나중에 다시 시도할 수 있습니다.</string>
+    <string name="problem_source_refused_text">%1$s에서 이 요청을 거부했습니다. 일부 네트워크는 VPN이나 특정 모바일·호스팅 연결을 거부하거나 계정을 요구합니다. 다시 시도해도 해결되는 경우는 드뭅니다. 설정에서 내 계정 사용 등 다른 읽기 방법이 있는지 확인하세요.</string>
     <string name="problem_oops">불러올 수 없습니다</string>
     <string name="problem_http_text">X가 HTTP %1$d을(를) 반환했습니다.</string>
     <string name="problem_retry_in">%1$s 후 다시 시도</string>
