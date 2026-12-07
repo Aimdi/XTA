@@ -19,6 +19,7 @@ import com.aimdi.xtanative.ui.plugins.PluginFollowable
 import com.aimdi.xtanative.ui.plugins.PluginHost
 import com.aimdi.xtanative.ui.plugins.PluginPostMenu
 import com.aimdi.xtanative.ui.plugins.PluginSubscription
+import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -64,9 +65,17 @@ internal class BlueskyApp(val host: PluginHost) {
         }
     }
 
-    /** Runs [block] beyond the screen that asked for it: a follow, a like, a setting. */
+    /** Runs [block] beyond the screen that asked for it: a follow, a like, a setting. A failure ends it quietly. */
     fun launch(block: suspend () -> Unit) {
-        scope.launch { block() }
+        scope.launch {
+            try {
+                block()
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                // What could not be read or written stays as it was; uncaught, it would take the app down with it.
+            }
+        }
     }
 
     fun close() = scope.cancel()
