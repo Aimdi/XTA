@@ -7,6 +7,7 @@ import com.aimdi.xtanative.services.FakeHttp
 import com.aimdi.xtanative.services.HostileText
 import com.aimdi.xtanative.services.ai.AiConfig
 import com.aimdi.xtanative.services.ai.AiProvider
+import com.aimdi.xtanative.services.ai.TranslationCache
 import com.aimdi.xtanative.services.ai.XTranslator
 import com.aimdi.xtanative.services.response
 import kotlin.test.Test
@@ -179,6 +180,24 @@ class TranslationMutationTest {
                     kept.write("k", "v", Long.MAX_VALUE)
                     kept.clear()
                 }
+            }
+        }
+        survival.check()
+    }
+
+    /** The translation the cache hands back for the text asked, reshaped: it is read, or the server asked again, never a throw. */
+    @Test
+    fun aCachedTranslationSurvivesAnyChange() {
+        val cached = J.parse("""{"text":"Hello world","source":"de","by":"DeepL"}""").raw!!
+        val survival = survival("a cached translation")
+        JsonMutants.of(cached).forEach { mutant ->
+            survival.case(mutant.toString()) {
+                val cache = object : TranslationCache {
+                    override suspend fun read(key: String) = mutant.apply(cached).toString()
+
+                    override suspend fun write(key: String, value: String, ttlMillis: Long) = Unit
+                }
+                runBlocking { Translator(server(answers[1].third.second.toString()), cache).translate(one, libre, "en") }
             }
         }
         survival.check()
