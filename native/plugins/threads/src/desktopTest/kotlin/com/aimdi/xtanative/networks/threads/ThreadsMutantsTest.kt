@@ -93,4 +93,31 @@ class ThreadsMutantsTest {
         }
         JsonMutants.assertReads(fixture("xy_profile.json")) { body -> ThreadsXy.profileOf(J.parse(body)) }
     }
+
+    @Test
+    fun theXyServersAnswersReshapedNeverCrash() {
+        val xy: (Throwable) -> Boolean = { it is ThreadsXyException }
+        val base = "https://xy.example.org"
+        JsonMutants.assertReads(fixture("xy_profile.json"), xy) { body -> runBlocking { ThreadsXy(FakeMeta { ok(body) }).profile(base, "token", "zuck") } }
+        JsonMutants.assertReads("""{"user_id":"314216","post_id":"3141592653589793238","thread_id":"3141592653589793238","ok":true}""", xy) { body ->
+            val server = ThreadsXy(FakeMeta { ok(body) })
+            runBlocking {
+                server.health(base)
+                server.userId(base, "token", "zuck")
+                server.postId(base, "token", "DPzuck0002")
+                server.threadId(base, "token", "3141592653589793238")
+            }
+        }
+        JsonMutants.assertReads("""{"error":"upstream_failed","message":"Threads did not answer","upstream":"threads.com"}""", { true }) { body ->
+            val refused = runCatching { runBlocking { ThreadsXy(FakeMeta { XResponse(502, body) }).profile(base, "token", "zuck") } }.exceptionOrNull()
+            check(refused is ThreadsXyException) { "an error answer fails as the server's: $refused" }
+        }
+    }
+
+    @Test
+    fun metasWarningsReshapedNeverCrash() {
+        listOf(fixture("session_fail.json"), """{"message":"login_required","logout_reason":3,"require_login":true,"checkpoint_url":"https://www.threads.com/challenge/"}""").forEach { warning ->
+            JsonMutants.assertReads(warning) { body -> listOf(200, 400, 401, 403, 429).forEach { code -> ThreadsAccountSignals.ofAnswer(code, body) } }
+        }
+    }
 }
