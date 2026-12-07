@@ -31,7 +31,6 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.data.XAnswers
 import com.aimdi.xtanative.data.isRateLimit
@@ -188,7 +187,7 @@ fun ProblemRow(problem: Problem, onRetry: () -> Unit, modifier: Modifier = Modif
     }
 }
 
-/** The failure's mark, as big as an empty page's icon ([STATE_MARK]): its emoji, else the warning sign in the muted colour. */
+/** The failure's mark, as big as an empty page's icon ([STATE_MARK]): its emoji, else the warning sign in the muted colour. The emoji keeps its size at any text size, as the mark's room does, so large text does not cut it. */
 @Composable
 private fun ProblemMark(look: ProblemLook, emoji: String? = look.emoji) {
     val mark = Modifier.padding(bottom = 8.dp).size(STATE_MARK.dp)
@@ -196,7 +195,7 @@ private fun ProblemMark(look: ProblemLook, emoji: String? = look.emoji) {
         Icon(Icons.Outlined.Warning, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = mark)
     } else {
         // Its look only: the title under it says what went wrong.
-        Box(mark.clearAndSetSemantics {}, contentAlignment = Alignment.Center) { Text(emoji, fontSize = 36.sp, textAlign = TextAlign.Center) }
+        Box(mark.clearAndSetSemantics {}, contentAlignment = Alignment.Center) { Text(emoji, fontSize = PROBLEM_EMOJI.dp.unscaledSp(), textAlign = TextAlign.Center) }
     }
 }
 
@@ -278,3 +277,6 @@ private fun detailsOf(look: ProblemLook): String = when (look) {
 
 private fun formatPauseUntil(epochMillis: Long, locale: Locale): String =
     DateTimeFormatter.ofLocalizedDateTime(FormatStyle.SHORT).withLocale(locale).withZone(ZoneId.systemDefault()).format(Instant.ofEpochMilli(epochMillis))
+
+/** How big a failure's emoji is drawn in its [STATE_MARK] room, in dp. */
+private const val PROBLEM_EMOJI = 36
