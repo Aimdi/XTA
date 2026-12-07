@@ -51,6 +51,7 @@ import com.aimdi.xtanative.store.settings.AccountPrefs
 import com.aimdi.xtanative.store.settings.CrashReportPrefs
 import com.aimdi.xtanative.store.settings.SettingsStore
 import com.aimdi.xtanative.ui.downloads.Downloading
+import com.aimdi.xtanative.ui.downloads.MadeFiles
 import com.aimdi.xtanative.ui.downloads.PlatformFiles
 import com.aimdi.xtanative.ui.home.UnreadTally
 import com.aimdi.xtanative.ui.media.VideoPlaces
@@ -151,6 +152,9 @@ class AppGraph(
 
     /** The picture the reader chose for the upper left (Settings › Accounts' Your avatar). */
     val avatar = ChromeAvatar(File(files, "chrome_avatar"), settings, mediaHttp)
+
+    /** Files the app made wait here while they are saved ([MadeFiles]). */
+    internal val madeStaging = File(files, "made-parts")
 
     /** Partial downloads wait here until they are whole. */
     private val downloadStaging = File(files, "download-parts")
@@ -290,6 +294,8 @@ class AppGraph(
         VideoPlaces.keepIn(File(files, "video_places.json"), scope)
         // Files a deleted note's undo set aside, left by the last run: no undo is offered any more.
         scope.launch { runCatching { localPosts.discardSetAside() } }
+        // Made files the last run was ended over.
+        scope.launch(Dispatchers.IO) { MadeFiles.sweep(madeStaging) }
         scope.launch {
             val loaded = try {
                 settings.load()
