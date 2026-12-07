@@ -3,6 +3,7 @@ package com.aimdi.xtanative.ui.post
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.selection.SelectionContainer
@@ -43,9 +44,9 @@ import com.aimdi.xtanative.networks.CryptoAddresses
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.Motion
 import com.aimdi.xtanative.ui.common.clickableNoRipple
+import com.aimdi.xtanative.ui.common.foundIn
 import com.aimdi.xtanative.ui.common.keyboardFocusRing
 import com.aimdi.xtanative.ui.common.pointerOnlyFocus
-import com.aimdi.xtanative.ui.common.foundIn
 import com.aimdi.xtanative.ui.common.rememberCopyContract
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.posts_show_more
@@ -164,7 +165,9 @@ fun ExpandablePostText(
                     found.laidOut(layout)
                     folds = ShowMore.folds(folds, clipped, layout.hasVisualOverflow)
                 },
-                modifier = (if (clipped && folds) Modifier.fadingBottom() else Modifier).tagPresses(text, laidOut) { topic = it }.linkMiddleClicks(text, laidOut, actions.openInBrowser).linkMenus(text, laidOut, linkMenu).linkDrags(text, laidOut).then(found.modifier),
+                // The whole width, so each line starts where its own words do (an English post at the left in the Arabic app,
+                // an Arabic one at the right in the English app), a short line as a wrapped one, in a feed as on its own page.
+                modifier = Modifier.fillMaxWidth().then(if (clipped && folds) Modifier.fadingBottom() else Modifier).tagPresses(text, laidOut) { topic = it }.linkMiddleClicks(text, laidOut, actions.openInBrowser).linkMenus(text, laidOut, linkMenu).linkDrags(text, laidOut).then(found.modifier),
             )
         }
         if (selectable) SelectionContainer(Modifier.pointerOnlyFocus()) { drawn() } else drawn()

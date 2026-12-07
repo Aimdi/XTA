@@ -64,6 +64,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -565,7 +566,7 @@ private fun FocalPost(post: XPost, actions: PostActions, startMedia: Int, order:
                 drawn,
                 actions,
                 Modifier.padding(top = 12.dp),
-                style = TextStyle(fontSize = 17.sp, lineHeight = 24.sp),
+                style = TextStyle(fontSize = 17.sp, lineHeight = 24.sp, textDirection = TextDirection.Content),
                 maxLines = if (scope.prefs.fullPostContents) null else POST_TEXT_MAX_LINES,
                 selectable = true,
             )
