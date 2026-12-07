@@ -1,12 +1,12 @@
 package com.aimdi.xtanative.plugins.tiktok
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
@@ -54,8 +54,10 @@ import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.swipeTabs
 import com.aimdi.xtanative.ui.plugins.EmptyPane
+import com.aimdi.xtanative.ui.plugins.LocalHomeReading
 import com.aimdi.xtanative.ui.plugins.LocalPluginClientBar
 import com.aimdi.xtanative.ui.plugins.NoticeHost
+import com.aimdi.xtanative.ui.plugins.PartialFailureButton
 import com.aimdi.xtanative.ui.plugins.PluginChipTabs
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.PluginHomeTabs
@@ -71,7 +73,6 @@ import com.aimdi.xtanative.ui.plugins.ShellFeeds
 import com.aimdi.xtanative.ui.plugins.ShellMenuButton
 import com.aimdi.xtanative.ui.plugins.SwipeToUnfollow
 import com.aimdi.xtanative.ui.plugins.WithSettings
-import com.aimdi.xtanative.ui.plugins.PartialFailureButton
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.search.DiscoverIcons
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
@@ -117,12 +118,18 @@ internal fun TikTokHome(app: TikTokApp, frame: PluginFrame, ownActions: Boolean 
 
 private class HomeActions(val search: () -> Unit, val settings: () -> Unit)
 
-/** TikTok in the app's shell (the unified plugin shell): its tabs as the feed row, its search alone on the bar, its settings in the plugin sheet. */
+/**
+ * TikTok in the app's shell (the unified plugin shell): its tabs as the feed
+ * row, its search alone on the bar, and its settings in its menu where
+ * nothing around it offers them.
+ */
 @Composable
 private fun ShellBar(app: TikTokApp, tab: TikTokTab, onTab: (TikTokTab) -> Unit) {
     PluginHomeTabs(emptyList()) {
         IconTip(pluginString(Strings.search)) { IconButton(onClick = { app.openSearch() }) { Icon(Icons.Filled.Search, pluginString(Strings.search)) } }
-        ShellMenuButton { close ->
+        // On Home's Feed the plugin sheet has Settings already (a gear by the name, a row that pins it); opened on its
+        // own or in a deck column this menu is the only way to them.
+        if (LocalHomeReading.current == null) ShellMenuButton { close ->
             DropdownMenuItem(text = { Text(pluginString(Strings.settings)) }, onClick = {
                 close()
                 app.host.openSettings()

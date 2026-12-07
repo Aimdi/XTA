@@ -47,6 +47,7 @@ import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.swipeTabs
+import com.aimdi.xtanative.ui.plugins.LocalHomeReading
 import com.aimdi.xtanative.ui.plugins.LocalPluginClientBar
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.PluginHomeTabs
@@ -100,13 +101,16 @@ internal fun BooruHome(app: BooruApp, frame: PluginFrame, ownActions: Boolean = 
 /**
  * Booru in the app's shell (the unified plugin shell): Latest, Popular and
  * Following as its feed row, the site read under its name, the tag search
- * alone on the bar and the settings in the plugin sheet.
+ * alone on the bar, and the settings in its menu where nothing around it
+ * offers them.
  */
 @Composable
 private fun ShellBar(app: BooruApp, settings: Settings, tab: HomeTab, onTab: (HomeTab) -> Unit) {
     PluginHomeTabs(emptyList()) {
         IconTip(pluginString(Strings.search)) { IconButton(onClick = { app.openSearch() }) { Icon(Icons.Filled.Search, pluginString(Strings.search)) } }
-        ShellMenuButton { close ->
+        // On Home's Feed the plugin sheet has Settings already (a gear by the name, a row that pins it); opened on its
+        // own or in a deck column this menu is the only way to them.
+        if (LocalHomeReading.current == null) ShellMenuButton { close ->
             DropdownMenuItem(text = { Text(pluginString(Strings.settings)) }, onClick = {
                 close()
                 app.host.openSettings()

@@ -32,6 +32,7 @@ import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.swipeTabs
 import com.aimdi.xtanative.ui.plugins.AddToGroupButton
+import com.aimdi.xtanative.ui.plugins.LocalHomeReading
 import com.aimdi.xtanative.ui.plugins.LocalPluginClientBar
 import com.aimdi.xtanative.ui.plugins.NetworkPersonRow
 import com.aimdi.xtanative.ui.plugins.PluginFrame
@@ -139,14 +140,18 @@ private fun SectionBar(app: MastodonApp, selected: MastodonTimeline, onSelect: (
     }
 }
 
+/** The menu: Saved, and Settings where nothing around it offers them. */
 @Composable
 private fun MoreMenu(app: MastodonApp) {
+    // On Home's Feed these entries are in the plugin sheet, which has Settings already (a gear by the name, a row
+    // that pins it); opened on its own or in a deck column this menu is the only way to them.
+    val ownSettings = LocalHomeReading.current == null
     ShellMenuButton { close ->
         DropdownMenuItem(text = { Text(pluginString(Strings.saved)) }, onClick = {
             close()
             app.openSaved()
         })
-        DropdownMenuItem(text = { Text(pluginString(Strings.settings)) }, onClick = {
+        if (ownSettings) DropdownMenuItem(text = { Text(pluginString(Strings.settings)) }, onClick = {
             close()
             app.host.openSettings()
         })

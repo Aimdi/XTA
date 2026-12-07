@@ -66,6 +66,7 @@ import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.swipeTabs
 import com.aimdi.xtanative.ui.plugins.EmptyPane
+import com.aimdi.xtanative.ui.plugins.LocalHomeReading
 import com.aimdi.xtanative.ui.plugins.LocalPluginClientBar
 import com.aimdi.xtanative.ui.plugins.NoticeHost
 import com.aimdi.xtanative.ui.plugins.PluginFeedSkeleton
@@ -149,7 +150,7 @@ internal fun ThreadsHome(app: ThreadsApp, frame: PluginFrame) {
     if (adding) AddAccountDialog(app) { adding = false }
 }
 
-/** XTA's chrome for the tab (PluginHomeChrome): Home, For you and Liked, then search and the menu: add an account, what was saved from Threads, the settings. */
+/** XTA's chrome for the tab (PluginHomeChrome): Home, For you and Liked, then search and the menu ([HomeMenu]). */
 @Composable
 private fun HomeBar(app: ThreadsApp, section: ThreadsSection, onSearch: () -> Unit, onAdd: () -> Unit) {
     // In the app's shell the feeds are its feed row, at the top (the unified plugin shell).
@@ -173,15 +174,19 @@ private fun labelOf(section: ThreadsSection): PluginText = when (section) {
     ThreadsSection.LIKED -> Strings.liked
 }
 
+/** The menu: add an account, what was saved from Threads, a signed-in reader's own places, and the settings where nothing around it offers them. */
 @Composable
 private fun HomeMenu(app: ThreadsApp, onAdd: () -> Unit) {
     // Hoisted outside the dropdown so closing the menu does not cancel opening "Your profile".
     val scope = rememberCoroutineScope()
+    // On Home's Feed these entries are in the plugin sheet, which has Settings already (a gear by the name, a row
+    // that pins it); opened on its own or in a deck column this menu is the only way to them.
+    val ownSettings = LocalHomeReading.current == null
     ShellMenuButton { close ->
         MenuRow(ThreadsIcons.PersonAdd, Strings.add_account) { close(); onAdd() }
         MenuRow(SavedIcons.BookmarkBorder, Strings.saved) { close(); app.host.open(ThreadsRoutes.SAVED) }
         SignedInRows(app, scope) { close() }
-        MenuRow(Icons.Filled.Settings, Strings.settings) { close(); app.host.openSettings() }
+        if (ownSettings) MenuRow(Icons.Filled.Settings, Strings.settings) { close(); app.host.openSettings() }
     }
 }
 

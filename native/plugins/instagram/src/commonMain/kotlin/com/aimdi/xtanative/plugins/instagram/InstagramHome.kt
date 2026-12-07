@@ -67,6 +67,7 @@ import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LoadingRow
 import com.aimdi.xtanative.ui.common.swipeTabs
 import com.aimdi.xtanative.ui.plugins.EmptyPane
+import com.aimdi.xtanative.ui.plugins.LocalHomeReading
 import com.aimdi.xtanative.ui.plugins.LocalPluginClientBar
 import com.aimdi.xtanative.ui.plugins.NoticeHost
 import com.aimdi.xtanative.ui.plugins.PagedItems
@@ -129,12 +130,18 @@ internal fun InstagramHome(app: InstagramApp, frame: PluginFrame) {
     if (searching) InstagramSearchSheet(app, initial = null) { searching = false }
 }
 
-/** Instagram in the app's shell (the unified plugin shell): its tabs as the feed row, its search alone on the bar, its settings in the plugin sheet. */
+/**
+ * Instagram in the app's shell (the unified plugin shell): its tabs as the
+ * feed row, its search alone on the bar, and its settings in its menu where
+ * nothing around it offers them.
+ */
 @Composable
 private fun ShellBar(app: InstagramApp, tab: InstagramTab, onTab: (InstagramTab) -> Unit, onSearch: () -> Unit) {
     PluginHomeTabs(emptyList()) {
         IconTip(pluginString(Strings.search)) { IconButton(onClick = onSearch) { Icon(Icons.Filled.Search, contentDescription = pluginString(Strings.search)) } }
-        ShellMenuButton { close ->
+        // On Home's Feed the plugin sheet has Settings already (a gear by the name, a row that pins it); opened on its
+        // own or in a deck column this menu is the only way to them.
+        if (LocalHomeReading.current == null) ShellMenuButton { close ->
             DropdownMenuItem(text = { Text(pluginString(Strings.settings)) }, onClick = {
                 close()
                 app.host.openSettings()

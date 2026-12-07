@@ -25,6 +25,7 @@ import com.aimdi.xtanative.networks.bluesky.BlueskyUrls
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.swipeTabs
+import com.aimdi.xtanative.ui.plugins.LocalHomeReading
 import com.aimdi.xtanative.ui.plugins.LocalPluginClientBar
 import com.aimdi.xtanative.ui.plugins.PluginFrame
 import com.aimdi.xtanative.ui.plugins.PluginHomeTab
@@ -144,18 +145,24 @@ private fun shellFeeds(app: BlueskyApp, tab: BlueskyTab, onTab: (BlueskyTab) -> 
     return following + inDiscover + rest
 }
 
-/** XTA's Bluesky menu: add an account, what was saved from Bluesky, import follows three ways, the settings. */
+/**
+ * XTA's Bluesky menu: add an account, what was saved from Bluesky, import
+ * follows three ways, and the settings where nothing around it offers them.
+ */
 @Composable
 private fun HomeMenu(app: BlueskyApp) {
     var adding by rememberSaveable { mutableStateOf(false) }
+    // On Home's Feed these entries are in the plugin sheet, which has Settings already (a gear by the name, a row
+    // that pins it); opened on its own or in a deck column this menu is the only way to them.
+    val ownSettings = LocalHomeReading.current == null
     ShellMenuButton { close ->
-        listOf<Pair<PluginText, () -> Unit>>(
+        listOfNotNull<Pair<PluginText, () -> Unit>>(
             Strings.add_account to { adding = true },
             Strings.saved to { app.host.open(BlueskyRoutes.SAVED) },
             Strings.import_following to { app.host.open(BlueskyRoutes.import(ImportKind.FOLLOWING)) },
             Strings.import_list to { app.host.open(BlueskyRoutes.import(ImportKind.LIST)) },
             Strings.import_starter to { app.host.open(BlueskyRoutes.import(ImportKind.STARTER)) },
-            Strings.settings to { app.host.openSettings() },
+            (Strings.settings to { app.host.openSettings() }).takeIf { ownSettings },
         ).forEach { (text, action) ->
             DropdownMenuItem(text = { Text(pluginString(text)) }, onClick = {
                 close()

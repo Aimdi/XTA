@@ -41,6 +41,7 @@ import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.agoText
 import com.aimdi.xtanative.ui.common.swipeTabs
 import com.aimdi.xtanative.ui.plugins.EmptyPane
+import com.aimdi.xtanative.ui.plugins.LocalHomeReading
 import com.aimdi.xtanative.ui.plugins.NetworkProblemView
 import com.aimdi.xtanative.ui.plugins.PagedItems
 import com.aimdi.xtanative.ui.plugins.PluginFrame
@@ -99,7 +100,11 @@ internal enum class HnTab(val feed: HnFeed?, val label: PluginText) {
         }
 }
 
-/** XTA's Hacker News reader (hn_screen.dart): its tabs with the search and the settings beside them (one bar on its own screen), and the tab chosen. */
+/**
+ * XTA's Hacker News reader (hn_screen.dart): its tabs with the search and,
+ * where nothing around them offers the settings, a menu with them beside
+ * them (one bar on its own screen), and the tab chosen.
+ */
 @Composable
 internal fun HnHome(app: HnApp, frame: PluginFrame) {
     var tab by rememberSaveable { mutableStateOf(HnTab.TOP) }
@@ -108,7 +113,9 @@ internal fun HnHome(app: HnApp, frame: PluginFrame) {
         ReadingControlsBar {
             PluginHomeTabs(HnTab.entries, tab, { tab = it }, icon = { it.icon }, label = { pluginString(it.label) }, accent = HnBrand) {
                 IconTip(pluginString(Strings.search)) { IconButton(onClick = { app.host.openSearch(null) }) { Icon(Icons.Filled.Search, pluginString(Strings.search)) } }
-                ShellMenuButton { close ->
+                // On Home's Feed the plugin sheet has Settings already (a gear by the name, a row that pins it); opened on
+                // its own or in a deck column this menu is the only way to them.
+                if (LocalHomeReading.current == null) ShellMenuButton { close ->
                     DropdownMenuItem(text = { Text(pluginString(Strings.settings)) }, onClick = {
                         close()
                         app.host.openSettings()

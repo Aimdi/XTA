@@ -202,7 +202,20 @@ class RedditRulesTest {
                 RedditHomeChrome.MenuItem.SOURCE_PUBLIC,
                 RedditHomeChrome.MenuItem.SETTINGS,
             ),
-            RedditHomeChrome.menu,
+            RedditHomeChrome.menu(settingsAround = false),
+        )
+    }
+
+    @Test
+    fun inThePluginSheetTheMenuLeavesTheSettingsToTheSheet() {
+        assertEquals(
+            listOf(
+                RedditHomeChrome.MenuItem.SAVED,
+                RedditHomeChrome.MenuItem.SUBSCRIPTIONS,
+                RedditHomeChrome.MenuItem.SOURCE_AUTO,
+                RedditHomeChrome.MenuItem.SOURCE_PUBLIC,
+            ),
+            RedditHomeChrome.menu(settingsAround = true),
         )
     }
 
