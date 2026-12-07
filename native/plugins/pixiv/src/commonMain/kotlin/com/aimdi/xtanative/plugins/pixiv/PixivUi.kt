@@ -336,7 +336,7 @@ internal fun SwitchRow(title: String, subtitle: String?, checked: Boolean, onCha
  * line up; it is no button itself.
  */
 @Composable
-internal fun InfoRow(title: String, icon: ImageVector? = null, subtitle: String? = null, trailing: @Composable (() -> Unit)? = null) {
+internal fun InfoRow(title: String, icon: ImageVector? = null, subtitle: String? = null, note: String? = null, trailing: @Composable (() -> Unit)? = null) {
     Row(
         Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -344,7 +344,7 @@ internal fun InfoRow(title: String, icon: ImageVector? = null, subtitle: String?
         icon?.let { Icon(it, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(end = 16.dp)) }
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
-            subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            listOfNotNull(subtitle, note).forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         }
         trailing?.invoke()
     }

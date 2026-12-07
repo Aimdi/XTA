@@ -181,7 +181,7 @@ internal fun DownloadSettings() {
     SwitchRow(pluginString(Strings.folder_r18), pluginString(Strings.folder_r18_description), settings[PixivPrefs.folderR18]) { runtime.settings.set(PixivPrefs.folderR18, it) }
     val saved = PixivSavedPages.of(settings).size
     val forget = { sheets.ask.ask(Strings.download_index_forget_question.get(language), Strings.download_index_forget.get(language)) { runtime.settings.update(PixivSavedPages::cleared) } }
-    InfoRow(pluginString(Strings.download_index), subtitle = pluginString(Strings.download_index_description) + "\n" + savedCount(saved), trailing = {
+    InfoRow(pluginString(Strings.download_index), subtitle = pluginString(Strings.download_index_description), note = savedCount(saved), trailing = {
         TextButton(onClick = forget, enabled = saved > 0) { Text(pluginString(Strings.download_index_forget)) }
     })
     if (naming) FileNameDialog { naming = false }
