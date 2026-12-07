@@ -92,6 +92,8 @@ else
     classes="$classes:$out/$dep"
   done
   compile "$out/$module" "$cp:$classes" "" "$here/$module/src/main/kotlin"
+  # What a module reads from its own classpath (mock-x's recorded answers).
+  cp -r "$here/$module/src/main/resources/." "$out/$module/" 2> /dev/null || true
   classes="$classes:$out/$module"
   # src/sharedTest is what a module's tests share with the plugins' (:networks'), compiled with its tests as Gradle does.
   compile "$out/test" "$cp:$classes:$testlibs" "$out/$module" "$here/$module/src/test/kotlin" "$here/$module/src/sharedTest/kotlin" "$shared"

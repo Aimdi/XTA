@@ -19,9 +19,18 @@ data class MockAnswer(val status: Int, val body: String, val fixture: String? = 
  * request). [fixtures] are paths under fixtures/ by the lowercased value of
  * [key], or under `*` for any value. [missing] is X's answer for something
  * that does not exist, sent for a value without a fixture; without one, such
- * a request is not answered.
+ * a request is not answered. Where one variable does not name the answer (a
+ * search has a query and a tab), [named] reads the name from them all.
+ * [pages] are the later pages recorded, each by the cursor that asks for it;
+ * any other cursor is past the end of the list.
  */
-data class MockRoute(val fixtures: Map<String, String>, val key: String? = null, val missing: String? = null)
+data class MockRoute(
+    val fixtures: Map<String, String>,
+    val key: String? = null,
+    val missing: String? = null,
+    val named: ((Map<String, JsonElement>) -> String)? = null,
+    val pages: Map<String, String> = emptyMap(),
+)
 
 /**
  * A request as the stand-in reads it: the X address the app meant, taken back
@@ -42,36 +51,50 @@ data class XRequest(val path: String, val query: String?, val shown: String) {
 
 /**
  * A stand-in for X that answers from recorded responses, which [read] hands
- * it by their path. Anything it was not given an answer for gets a 501 saying
- * what is missing.
+ * it by their path: [routes] by GraphQL operation, [rest] by the path of a
+ * REST read. Anything it was not given an answer for gets a 501 saying what
+ * is missing. It answers reads alone: nothing here stands in for a write.
  */
-class MockX(private val routes: Map<String, MockRoute> = ROUTES, private val read: (String) -> String = ::recorded) {
+class MockX(
+    private val routes: Map<String, MockRoute> = ROUTES,
+    private val read: (String) -> String = ::recorded,
+    private val rest: Map<String, String> = REST,
+) {
     fun answer(method: String, request: XRequest): MockAnswer {
         if (method == "POST" && request.path == "/1.1/guest/activate.json") return MockAnswer(200, """{"guest_token":"1"}""")
+        if (method == "GET") rest[request.path]?.let { return MockAnswer(200, json(it).toString(), fixture = it) }
         val operation = GRAPHQL.matchEntire(request.path)?.groupValues?.get(1)
         val route = routes[operation]
         if (operation == null || route == null) {
             return MockAnswer(501, "The stand-in for X has no answer for $method ${request.shown}. It answers ${known()}.")
         }
         val variables = variablesOf(request.query)
-        val value = route.key?.let { shown(variables[it]).lowercase() }
+        val value = route.named?.invoke(variables) ?: route.key?.let { shown(variables[it]).lowercase() }
         val path = route.fixtures[value] ?: route.fixtures["*"]
         if (path == null) {
             return route.missing?.let { MockAnswer(200, it) }
                 ?: MockAnswer(501, "No $operation recorded for ${route.key} \"$value\": only ${route.fixtures.keys.joinToString(", ")}.")
         }
-        val recorded = Json.parseToJsonElement(read(path))
-        val laterPage = variables["cursor"].let { it != null && it !is JsonNull }
-        return MockAnswer(200, (if (laterPage) endOfList(recorded) else recorded).toString(), fixture = path)
+        val cursor = variables["cursor"]?.takeUnless { it is JsonNull } ?: return MockAnswer(200, json(path).toString(), fixture = path)
+        val later = route.pages[shown(cursor)] ?: return MockAnswer(200, endOfList(json(path)).toString(), fixture = path)
+        return MockAnswer(200, json(later).toString(), fixture = later)
     }
 
-    private fun known() = (routes.keys + "the guest token").joinToString(", ")
+    private fun json(path: String): JsonElement = Json.parseToJsonElement(read(path))
+
+    private fun known() = (routes.keys + rest.keys + "the guest token").joinToString(", ")
 
     companion object {
         private val GRAPHQL = Regex("""^(?:/i/api)?/graphql/[\w-]+/(\w+)$""")
         private const val FLUTTER_COMMUNITY = "1472249315724771329"
         /** The made-up list the stand-in answers for (fixtures/List). */
         const val MOCK_LIST = "1500000000000000001"
+
+        /** The recorded post the stand-in has replies for (fixtures/TweetDetail/conversation.json): the first of the feed. */
+        const val MOCK_CONVERSATION = "2095951992489152745"
+
+        /** The search the stand-in finds nothing for, on every tab. */
+        const val EMPTY_SEARCH = "nothingtofind"
         private const val EMPTY_USER_TIMELINE =
             """{"data":{"user":{"result":{"__typename":"User","timeline":{"timeline":{"instructions":[]}}}}}}"""
 
@@ -105,11 +128,36 @@ class MockX(private val routes: Map<String, MockRoute> = ROUTES, private val rea
             "UserMedia" to MockRoute(mapOf("*" to "UserMedia/page.json")),
             "Following" to MockRoute(mapOf("*" to "Follows/page.json")),
             "Followers" to MockRoute(mapOf("*" to "Follows/page.json")),
+            // The feed's first post with made-up replies under it: threads, a reply to a reply, and the
+            // replies X keeps behind "Show more replies", which that cursor asks for.
             "TweetDetail" to MockRoute(
-                mapOf("2105589900078641579" to "TweetDetail/subscriber_preview.json"),
+                linkedMapOf(
+                    "2105589900078641579" to "TweetDetail/subscriber_preview.json",
+                    MOCK_CONVERSATION to "TweetDetail/conversation.json",
+                ),
                 key = "focalTweetId",
                 missing = """{"data":{"threaded_conversation_with_injections_v2":{"instructions":[]}}}""",
+                pages = mapOf("MOCK-REPLIES-MORE" to "TweetDetail/conversation_more.json"),
             ),
+            // The recorded accounts as whoever reposted a post.
+            "Retweeters" to MockRoute(mapOf("*" to "Retweeters/page.json")),
+            // Made up in the shape X answers a search: posts by the test accounts on Top and Latest
+            // (with a second page), the Flutter community's media, the recorded accounts as people.
+            // Home and the groups search too (from:a OR from:b), and get the recorded posts.
+            "SearchTimeline" to MockRoute(
+                linkedMapOf(
+                    "posts" to "SearchTimeline/posts.json",
+                    "feed" to "SearchTimeline/feed.json",
+                    "media" to "SearchTimeline/media.json",
+                    "people" to "SearchTimeline/people.json",
+                    "nothing" to "SearchTimeline/nothing.json",
+                ),
+                key = "rawQuery",
+                named = ::searched,
+                pages = mapOf("MOCK-SEARCH-PAGE-2" to "SearchTimeline/posts_page2.json"),
+            ),
+            // The Flutter community's posts as the account's For you.
+            "HomeTimeline" to MockRoute(mapOf("*" to "HomeTimeline/page.json")),
             "CommunityQuery" to MockRoute(
                 mapOf(FLUTTER_COMMUNITY to "Community/community.json"),
                 key = "communityId",
@@ -122,6 +170,29 @@ class MockX(private val routes: Map<String, MockRoute> = ROUTES, private val rea
             "ListByRestId" to MockRoute(mapOf(MOCK_LIST to "List/list.json"), key = "listId", missing = """{"data":{}}"""),
             "ListMembers" to MockRoute(mapOf(MOCK_LIST to "List/members.json"), key = "listId"),
         )
+
+        /** The REST reads answered, by path: made-up trends, and the places that have them. */
+        val REST: Map<String, String> = linkedMapOf(
+            "/1.1/trends/available.json" to "trends/available.json",
+            "/1.1/trends/place.json" to "trends/place.json",
+        )
+
+        /**
+         * Which recorded search answers [variables]: by the tab asked for, and on
+         * Top and Latest by the query. The posts quoting a post are a search as
+         * well; nobody quotes the stand-in's.
+         */
+        private fun searched(variables: Map<String, JsonElement>): String {
+            val query = shown(variables["rawQuery"]).trim().lowercase()
+            val product = shown(variables["product"])
+            return when {
+                query == EMPTY_SEARCH || "quoted_tweet_id:" in query -> "nothing"
+                product == "People" -> "people"
+                product == "Media" -> "media"
+                "from:" in query -> "feed"
+                else -> "posts"
+            }
+        }
 
         /** The lists a later page of a timeline fills; the page after the last recorded one comes back with them empty, which ends the list. */
         private val PAGED_LISTS = setOf("entries", "moduleItems", "items_results")
