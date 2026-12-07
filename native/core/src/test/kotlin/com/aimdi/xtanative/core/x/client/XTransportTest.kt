@@ -117,6 +117,47 @@ class XTransportTest {
         assertTrue(listOf("id-a", "id-b", "id-c").all { health.read(it).isClean })
     }
 
+    private val signedOut = XResponse(401, """{"errors":[{"message":"Could not authenticate you","code":32}]}""")
+
+    @Test
+    fun twoSignedOutAccountsAskedFirstDoNotFailAReadAHealthyOneServes() {
+        val x = FakeX { _, account -> if (account in setOf("a", "b")) signedOut else ok() }
+        val reader = client(x, listOf(account("a"), account("b"), account("c"), account("d")))
+        read(reader)
+        assertEquals(listOf("a", "b", "c"), x.asked, "the read goes on past both to an account that works")
+        assertEquals(listOf(1, 1, 0), listOf("id-a", "id-b", "id-c").map { health.read(it).consecutiveNotFound }, "the answer proves both refusals were the accounts' own")
+    }
+
+    @Test
+    fun aFeedsReadsFlagTwoSignedOutAccountsAndThenLeaveThemAlone() {
+        val x = FakeX { _, account -> if (account in setOf("a", "b")) signedOut else XResponse(200, noQuotes) }
+        val reader = client(x, listOf(account("a"), account("b"), account("c")))
+        // The feed's reads take turns over the accounts: none of them fails, whichever comes first.
+        runBlocking { repeat(9) { reader.feedReads().search("from:user$it", null, includeReplies = true) } }
+        assertTrue(health.read("id-a").flagged(now) && health.read("id-b").flagged(now), "each was proven signed out by the account that answered")
+        assertTrue(health.read("id-c").isClean)
+        val asked = x.asked.size
+        runBlocking { repeat(4) { reader.feedReads().search("from:later$it", null, includeReplies = true) } }
+        assertEquals(listOf("c", "c", "c", "c"), x.asked.drop(asked), "a signed-out account is not asked again while its cooldown runs")
+    }
+
+    @Test
+    fun anAccountAlreadyProvenBrokenDoesNotUseUpTheOneMoreTry() {
+        listOf("id-a", "id-b").forEach { health.write(it, XAccountHealth(consecutiveNotFound = 1)) }
+        val x = FakeX { _, account -> if (account in setOf("a", "b")) XResponse(403, "") else ok() }
+        read(client(x, listOf(account("a"), account("b"), account("c"))))
+        assertEquals(listOf("a", "b", "c"), x.asked)
+        assertEquals(2, health.read("id-a").consecutiveNotFound)
+    }
+
+    @Test
+    fun signedOutAccountsAreRotatedPastFourAtMost() {
+        val x = FakeX { _, _ -> signedOut }
+        val error = assertFailsWith<XRequestException> { read(client(x, listOf("a", "b", "c", "d", "e", "f").map(::account))) }
+        assertEquals(401, error.code)
+        assertEquals(4, x.asked.size, "an answer every account gets is not asked of all of them")
+    }
+
     @Test
     fun a404FromEveryAccountIsTheEndpointsRefusalNotTheAccounts() {
         val x = FakeX { _, _ -> XResponse(404, "") }

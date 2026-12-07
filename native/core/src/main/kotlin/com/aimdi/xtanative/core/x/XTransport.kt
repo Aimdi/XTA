@@ -24,7 +24,10 @@ import okhttp3.HttpUrl
  * turned off for the feeds stand in once every other one is limited, except
  * for the feeds' own reads ([XFeedRead]). A refusal (401, 403, 404) is tried on one more
  * account, and is only held against the account that gave it once another
- * account was answered on the same endpoint. An account flagged for it gets
+ * account was answered on the same endpoint. A refusal that is plainly the
+ * account's own (a sign-in X no longer takes, or an account another one
+ * already proved broken) does not use up that one more try: the read goes
+ * on to the accounts that work. An account flagged for it gets
  * no request until its cooldown ends, then a single probe. X's own failure
  * (500) is asked of the same account once more after a short pause; any
  * other failure is surfaced at once: another account would get the same.
@@ -245,7 +248,8 @@ internal class XTransport(
         var probeKind: Kind? = null
         var probeStatus = 0
         // Separate caps: 401/403/404 refusals stop after 2 (e.g. rotated query id);
-        // 429 / daily-limit / locked accounts rotate further so healthy accounts in a larger pool still serve.
+        // 429 / daily-limit / locked accounts, and those whose refusal is their own sign-in's,
+        // rotate further so healthy accounts in a larger pool still serve.
         var refusals = 0
         var rateLimits = 0
         while (refusals < MAX_REFUSALS && rateLimits < MAX_RATE_LIMIT_TRIES) {
@@ -294,7 +298,7 @@ internal class XTransport(
                 }
                 Kind.REFUSED -> {
                     refused += Refusal(account, response.code, verdict.code)
-                    refusals++
+                    if (isAccountsOwn(account, response.code, verdict.code)) rateLimits++ else refusals++
                 }
                 Kind.OTHER -> throw XRequestException(response.code, "X answered $what with ${response.code}")
                 Kind.ANSWER -> Unit
@@ -319,6 +323,17 @@ internal class XTransport(
             else -> throw XRequestException(lastStatus, "X refused $what ($lastStatus)")
         }
     }
+
+    /**
+     * Whether a refusal with [status] and X's [code] says more of [account]
+     * than of what was asked: X no longer takes its sign-in (401, a csrf
+     * mismatch), which a rotated query id or a stale signature never
+     * answers with, or another account already proved a refusal of its own.
+     * Two signed-out accounts asked first would otherwise fail a read the
+     * accounts after them serve.
+     */
+    private fun isAccountsOwn(account: XAccount, status: Int, code: Int?): Boolean =
+        status == 401 || code == XErrorCodes.CSRF_MISMATCH || health.read(account.id).consecutiveNotFound > 0
 
     /**
      * [send], and once more with the same account after [SERVER_RETRY_MILLIS]
@@ -472,7 +487,7 @@ internal class XTransport(
         /** A refusal (401, 403, 404) is tried on one more account; then it is surfaced. */
         private const val MAX_REFUSALS = 2
 
-        /** Rate-limited / locked accounts are rotated past up to this many times so a larger pool can still serve without walking every account on an IP-wide block. */
+        /** Rate-limited / locked accounts, and those refused for their own sign-in, are rotated past up to this many times so a larger pool can still serve without walking every account on an IP-wide block. */
         private const val MAX_RATE_LIMIT_TRIES = 4
 
         /** X reads in flight at once: a refresh's searches queue here rather than reach X in one burst. */
