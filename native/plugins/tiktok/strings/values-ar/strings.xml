@@ -14,7 +14,7 @@
     <string name="empty_cta">ابحث عن أشخاص أو معرف عام @لمتابعتهم على هذا الجهاز. لا حاجة لتسجيل الدخول إلى TikTok.</string>
     <string name="follow">متابعة</string>
     <string name="unfollow">إلغاء المتابعة</string>
-    <string name="unfollow_confirm">إلغاء متابعة @%1$s؟</string>
+    <string name="unfollow_confirm">إلغاء متابعة ‎@%1$s؟</string>
     <string name="add_to_group">أضف إلى المجموعة</string>
     <string name="search_hint">الاسم أو @المعرف أو كلمات</string>
     <string name="search_people">أشخاص</string>

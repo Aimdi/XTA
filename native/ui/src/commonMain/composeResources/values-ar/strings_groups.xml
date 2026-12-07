@@ -79,7 +79,7 @@
     <string name="groups_has_unread">غير مقروء</string>
     <string name="groups_hide_from_main_feed">إخفاء من الخلاصة الرئيسية</string>
     <string name="groups_import">استيراد</string>
-    <string name="groups_import_from">جارٍ الاستيراد من @%1$s</string>
+    <string name="groups_import_from">جارٍ الاستيراد من ‎@%1$s</string>
     <string name="groups_import_handles_helper">الصق اسم مستخدم علنيًا واحدًا أو أكثر، أو @handles، أو روابط الملف الشخصي.</string>
     <string name="groups_import_handles_hint">@name، اسم في كل سطر، أو x.com/name</string>
     <string name="groups_import_handles_none">أدخل اسم مستخدم واحدًا على الأقل</string>

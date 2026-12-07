@@ -196,7 +196,7 @@
     <string name="settings_swipe_back_tilt_description_desktop">المنشور الذي تسحبه للرجوع يدور حول المؤشر ويتمايل مع سرعتك.</string>
     <string name="settings_accounts_empty">أضف حساباً لتحميل «لك».</string>
     <string name="settings_accounts_description">عطّل الحسابات التي لا تريد رؤيتها في «لك» أو «المتابَعون». تبقى الحسابات المعطّلة مخفية من خلاصاتك، لكنها تواصل الإسهام بكل طلباتها وحصتها من حدود المعدّل.</string>
-    <string name="settings_account_delete_confirm">تسجيل الخروج من @%1$s؟ سينسى XTA جلسته على هذا الجهاز، ولا يمكن التراجع عن ذلك.</string>
+    <string name="settings_account_delete_confirm">تسجيل الخروج من ‎@%1$s؟ سينسى XTA جلسته على هذا الجهاز، ولا يمكن التراجع عن ذلك.</string>
     <string name="settings_delete">حذف</string>
     <string name="settings_unknown_username">اسم مستخدم غير معروف</string>
     <string name="settings_import_backup">استيراد نسخة احتياطية</string>
@@ -362,7 +362,7 @@
     <string name="intro_sources_body">تبدأ الرئيسية بالمتابَعين وX. أضف المزيد الآن، أو لاحقًا عبر زر + في الرئيسية.</string>
     <string name="intro_start_reading">ابدأ القراءة</string>
     <string name="intro_set_up">إعداد %1$s</string>
-    <string name="intro_signed_in_as">مسجّل الدخول باسم @%1$s</string>
+    <string name="intro_signed_in_as">مسجّل الدخول باسم ‎@%1$s</string>
     <string name="intro_next">التالي</string>
     <string name="intro_skip">تخطّي</string>
     <string name="intro_looks">خيارات المظهر ولون التمييز</string>

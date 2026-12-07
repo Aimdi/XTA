@@ -82,7 +82,7 @@
     <string name="no_results">لا نتائج</string>
     <string name="not_configured">أضف حساب Threads لبدء قراءة المنشورات العامة</string>
     <string name="ok">تمام</string>
-    <string name="open_handle">فتح @%1$s</string>
+    <string name="open_handle">فتح ‎@%1$s</string>
     <string name="open_in_browser">فتح في المتصفح</string>
     <string name="open_post">فتح المنشور</string>
     <string name="plugin_description">اقرأ منشورات Threads العامة دون تسجيل دخول — الجلسة أو RSSHub اختياريان</string>
@@ -182,7 +182,7 @@
     <string name="exact_time">عرض الوقت بالضبط</string>
     <string name="fewer_replies">عرض ردود أقل</string>
     <string name="more_replies_web">مزيد من الردود على threads.com</string>
-    <string name="more_from_author">المزيد من @%1$s</string>
+    <string name="more_from_author">المزيد من ‎@%1$s</string>
     <string name="more_on_topic">المزيد حول %1$s</string>
     <string name="media_description">وصف الصورة</string>
     <string name="media_download">تحميل</string>

@@ -59,14 +59,14 @@
     <string name="posts_profile_note_hint">على هذا الجهاز فقط — لا تُزامَن أبدًا</string>
     <string name="posts_profile_note_save">حفظ الملاحظة</string>
     <string name="posts_profile_note_title">ملاحظة خاصة</string>
-    <string name="posts_protected_posts">لا يرى منشورات @%1$s إلا المتابعون المعتمدون على X.</string>
+    <string name="posts_protected_posts">لا يرى منشورات ‎@%1$s إلا المتابعون المعتمدون على X.</string>
     <string name="posts_quiet_account">أقصى عدد من المنشورات في كل تحميل للخلاصة</string>
     <string name="posts_quiet_account_description">يحدّ من عدد منشورات هذا الحساب التي تظهر في كل تحميل لخلاصة المجموعة. «إيقاف» يعني بلا حد.</string>
     <string name="posts_quiet_account_off">إيقاف</string>
     <string name="posts_quotes">الاقتباسات</string>
     <string name="posts_replies_missing">تعذر تحميل الردود</string>
     <string name="posts_no_replies_yet">لا توجد ردود بعد</string>
-    <string name="posts_replying_to_handle">ردًا على %1$s</string>
+    <string name="posts_replying_to_handle">ردًا على ‎%1$s</string>
     <string name="posts_reposted">%1$s أعاد النشر %2$s</string>
     <string name="posts_reposted_by">أعاد نشره</string>
     <string name="posts_retry">إعادة المحاولة</string>
@@ -84,7 +84,7 @@
     <string name="posts_sort_relevant">الأكثر صلة</string>
     <string name="posts_sort_top">الأبرز</string>
     <string name="posts_spaces">Spaces</string>
-    <string name="posts_subscribers_only">لا يقرأ البقية إلا المشتركون المدفوعون لدى @%1$s على X</string>
+    <string name="posts_subscribers_only">لا يقرأ البقية إلا المشتركون المدفوعون لدى ‎@%1$s على X</string>
     <string name="posts_subscribers_only_of_author">هذا المنشور مخصص للمشتركين المدفوعين لدى كاتبه على X فقط.</string>
     <string name="posts_tab_media">الوسائط</string>
     <string name="posts_tab_posts">المنشورات</string>
