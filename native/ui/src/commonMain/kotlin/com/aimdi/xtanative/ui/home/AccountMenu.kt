@@ -51,6 +51,7 @@ import com.aimdi.xtanative.core.x.XAccount
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.MenuLabel
 import com.aimdi.xtanative.ui.common.SearchField
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.XIcons
@@ -285,7 +286,7 @@ private fun RowScope.GroupRowText(group: FollowGroup) {
 @Composable
 internal fun MarkReadItem(onClick: () -> Unit) {
     DropdownMenuItem(
-        text = { Text(stringResource(Res.string.home_mark_all_read)) },
+        text = { MenuLabel(stringResource(Res.string.home_mark_all_read)) },
         leadingIcon = { Icon(Icons.Filled.Done, contentDescription = null) },
         onClick = onClick,
     )

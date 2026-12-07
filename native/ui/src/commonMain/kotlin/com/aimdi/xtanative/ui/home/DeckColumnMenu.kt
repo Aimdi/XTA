@@ -28,6 +28,7 @@ import com.aimdi.xtanative.core.session.DeckColumnOptions
 import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.settings.DeckWidth
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.MenuLabel
 import com.aimdi.xtanative.ui.common.menuToggle
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.groups_include_replies
@@ -88,9 +89,9 @@ internal fun ColumnMenu(column: DeckColumn, place: ColumnPlace, calls: ColumnCal
             val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
             val left = ColumnMoves.step(left = true, rtl = rtl)
             val right = ColumnMoves.step(left = false, rtl = rtl)
-            DropdownMenuItem(text = { Text(stringResource(Res.string.home_deck_move_left)) }, enabled = ColumnMoves.can(left, place), onClick = { close { calls.onMove(left) } })
-            DropdownMenuItem(text = { Text(stringResource(Res.string.home_deck_move_right)) }, enabled = ColumnMoves.can(right, place), onClick = { close { calls.onMove(right) } })
-            DropdownMenuItem(text = { Text(stringResource(Res.string.home_deck_remove)) }, onClick = { close(calls.onRemove) })
+            DropdownMenuItem(text = { MenuLabel(stringResource(Res.string.home_deck_move_left)) }, enabled = ColumnMoves.can(left, place), onClick = { close { calls.onMove(left) } })
+            DropdownMenuItem(text = { MenuLabel(stringResource(Res.string.home_deck_move_right)) }, enabled = ColumnMoves.can(right, place), onClick = { close { calls.onMove(right) } })
+            DropdownMenuItem(text = { MenuLabel(stringResource(Res.string.home_deck_remove)) }, onClick = { close(calls.onRemove) })
             calls.onMarkRead?.let { mark ->
                 HorizontalDivider()
                 MarkReadItem { close(mark) }
@@ -124,7 +125,7 @@ private fun OptionItems(column: DeckColumn, options: DeckColumnOptions, onChange
 @Composable
 private fun CheckItem(label: StringResource, checked: Boolean, onClick: () -> Unit) {
     DropdownMenuItem(
-        text = { Text(stringResource(label)) },
+        text = { MenuLabel(stringResource(label)) },
         trailingIcon = { if (checked) Icon(Icons.Filled.Check, contentDescription = null) },
         onClick = onClick,
         modifier = Modifier.menuToggle(checked),
