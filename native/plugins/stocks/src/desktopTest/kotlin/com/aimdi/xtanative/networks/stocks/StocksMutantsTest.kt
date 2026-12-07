@@ -3,6 +3,7 @@ package com.aimdi.xtanative.networks.stocks
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.mutants.JsonMutants
 import com.aimdi.xtanative.networks.NetworkRequestException
+import com.aimdi.xtanative.store.backup.StockSubscriptionRow
 import java.time.Duration
 import kotlin.test.Test
 import kotlinx.coroutines.runBlocking
@@ -50,5 +51,24 @@ class StocksMutantsTest {
             runBlocking { CryptoClient(http, PriceSourceHealth()).fetch(asset) }
         }
         parsed("geckoterminal_pools.json") { GeckoTerminal.market(it, asset) }
+    }
+
+    /**
+     * The watchlist as kept (its backup's rows) and a token as a row keeps it
+     * (`crypto:v1:{…}`): whatever is left of either reads, never a throw.
+     */
+    @Test
+    fun theKeptWatchlistReshapedNeverCrashes() {
+        val token = asset.withCashtag(true).encode()
+        val rows = WatchlistRows.encode(listOf(StockSubscriptionRow("aapl", "AAPL", createdAt = "2026-11-01 10:00:00"), StockSubscriptionRow(asset.id, token)))
+        JsonMutants.assertReads(rows, { false }) { text ->
+            val kept = WatchlistRows.decode(text)
+            val entries = Watchlist.read(WatchlistRows.symbols(kept), kept.map { it.id })
+            entries.ids.forEach(entries::label)
+            entries.assetForCashtag("SAME")
+        }
+        JsonMutants.assertReads(token.removePrefix(CryptoAsset.PREFIX), { false }) { json ->
+            CryptoAsset.decode(CryptoAsset.PREFIX + json)?.let { Watchlist.row(it.encode()) }
+        }
     }
 }
