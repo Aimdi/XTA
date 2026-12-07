@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.data
 
+import com.aimdi.xtanative.core.feed.ReadTimeoutException
 import com.aimdi.xtanative.core.x.XAnswerException
 import com.aimdi.xtanative.core.x.XEndpointRefusedException
 import com.aimdi.xtanative.core.x.XNoAccountException
@@ -51,8 +52,11 @@ sealed interface Problem {
             is XEndpointRefusedException -> EndpointRefused
             is XRequestException -> Refused(error.code)
             is SigningUnavailableException -> Signing
-            is XAnswerException -> error.errorCode?.takeIf { it in XAnswers.EXPLAINED }?.let(::Answer) ?: Other
-            is InterruptedIOException -> TimedOut
+            is XAnswerException -> when {
+                XAnswers.isTimeout(error) -> TimedOut
+                else -> error.errorCode?.takeIf { it in XAnswers.EXPLAINED }?.let(::Answer) ?: Other
+            }
+            is InterruptedIOException, is ReadTimeoutException -> TimedOut
             is IOException -> Offline
             else -> Other
         }
@@ -90,6 +94,13 @@ object XAnswers {
 
     /** Codes a retry cannot change: private, missing, suspended, forbidden. A thrown-away guest token (239) is tried again. */
     val DEFINITIVE = setOf(-1, 22, 34, 50, 63, 200)
+
+    /** X's code for a read its own servers gave up on ("Timeout: Unspecified"). */
+    const val TIMEOUT = 29
+
+    /** Whether X says in [error] that its own servers took too long: by its code, or by its words when it sent none. */
+    fun isTimeout(error: XAnswerException): Boolean =
+        error.errorCode == TIMEOUT || (error.errorCode == null && error.message.orEmpty().startsWith("Timeout", ignoreCase = true))
 
     /** The mark XTA draws beside [code], or null for a code it does not explain. */
     fun emoji(code: Int): String? = when (code) {

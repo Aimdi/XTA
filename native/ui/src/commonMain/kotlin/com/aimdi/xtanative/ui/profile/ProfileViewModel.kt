@@ -4,6 +4,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.aimdi.xtanative.core.feed.MergedTimeline
 import com.aimdi.xtanative.core.feed.TimelineSource
+import com.aimdi.xtanative.core.feed.moreAfterFailure
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.session.ProfileRefresh
 import com.aimdi.xtanative.core.session.Session
@@ -11,7 +12,6 @@ import com.aimdi.xtanative.core.x.model.XThread
 import com.aimdi.xtanative.core.x.model.XTimelinePage
 import com.aimdi.xtanative.core.x.model.XUser
 import com.aimdi.xtanative.data.AppGraph
-import com.aimdi.xtanative.ui.history.HistoryRecorder
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.store.follows.RememberedFollows
 import com.aimdi.xtanative.store.offline.KeptProfile
@@ -21,6 +21,7 @@ import com.aimdi.xtanative.store.saved.XtaTweetJson
 import com.aimdi.xtanative.store.saved.profileArchive
 import com.aimdi.xtanative.store.settings.GeneralPrefs
 import com.aimdi.xtanative.store.settings.ProfileTab as StoredTab
+import com.aimdi.xtanative.ui.history.HistoryRecorder
 import com.aimdi.xtanative.ui.media.MediaGridItem
 import com.aimdi.xtanative.ui.media.MediaGridItems
 import com.aimdi.xtanative.ui.post.cached
@@ -415,12 +416,7 @@ internal class ProfileViewModel(
 
     /** The next page of Posts (All): retries failed sources when asked, and surfaces failures instead of silently ending the tab. */
     private suspend fun moreAll(timeline: MergedTimeline, retry: Boolean): Pair<List<XThread>, Boolean> {
-        val page = if (retry && timeline.progress.value.failed > 0) {
-            val retried = timeline.retryFailed()
-            if (retried.threads.isEmpty() && retried.failures.isEmpty() && retried.hasMore) timeline.more() else retried
-        } else {
-            timeline.more()
-        }
+        val page = if (retry) timeline.moreAfterFailure() else timeline.more()
         if (page.threads.isEmpty()) Problem.of(page.failures)?.let { throw Failed(it) }
         return page.threads to page.hasMore
     }

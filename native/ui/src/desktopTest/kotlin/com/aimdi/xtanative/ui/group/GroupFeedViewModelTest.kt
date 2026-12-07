@@ -8,11 +8,13 @@ import com.aimdi.xtanative.core.feed.GroupFeed
 import com.aimdi.xtanative.core.feed.ReadPosition
 import com.aimdi.xtanative.core.feed.SavedFeed
 import com.aimdi.xtanative.core.session.Session
+import com.aimdi.xtanative.core.x.XAnswerException
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.core.x.model.XThread
 import com.aimdi.xtanative.core.x.model.XTimelinePage
 import com.aimdi.xtanative.core.x.model.XUser
 import com.aimdi.xtanative.data.AppGraph
+import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.store.settings.PostsPrefs
 import java.io.File
 import java.nio.file.Files
@@ -69,10 +71,18 @@ class GroupFeedViewModelTest {
             gate?.await()
             if (silent.any { query.contains(it) }) awaitCancellation()
             if (cursor != null && cursor in failingCursors) throw java.io.IOException("transient")
+            cursor?.let(failures::get)?.let { throw it }
             return pages.entries.firstOrNull { (key, _) -> query.contains(key.first) && key.second == cursor }?.value ?: XTimelinePage(emptyList(), null, null)
         }
 
-        override suspend fun userPosts(userId: String, includeReplies: Boolean) = XTimelinePage(emptyList(), null, null)
+        /** What X fails a cursor's search with. */
+        val failures = java.util.concurrent.ConcurrentHashMap<String, Throwable>()
+
+        /** What an account's own timeline answers, when a failed search falls back to it. */
+        @Volatile
+        var profile = XTimelinePage(emptyList(), null, null)
+
+        override suspend fun userPosts(userId: String, includeReplies: Boolean) = profile
 
         fun cursors() = searches.map { it.second }
     }
@@ -274,6 +284,65 @@ class GroupFeedViewModelTest {
         val recovered = vm.until { it.run.shown.threads.size == 4 && !it.run.loadingMore }
         assertEquals(listOf(130L, 120, 110, 100), ids(recovered))
         assertTrue(recovered.run.shown.canLoadMore)
+        assertEquals(null, recovered.run.moreProblem)
+        vm.close()
+    }
+
+    @Test
+    fun aLaterPageXTimesOutOnSaysSoAndTryAgainAsksForTheSamePageUntilItComes() = withGraph {
+        val reads = Reads(
+            mapOf(
+                ("from:nasa" to null) to page(130, 120, next = "n2"),
+                ("from:nasa" to "n2") to page(110, 100, next = "n3"),
+            ),
+        )
+        reads.failures["n2"] = XAnswerException(29, "Timeout: Unspecified")
+        val vm = open(reads)
+        vm.until { it.run.answered }
+
+        vm.onMain { loadMore() }
+        val failed = vm.until { it.run.moreProblem != null && !it.run.loadingMore }
+        assertEquals(Problem.TimedOut, failed.run.moreProblem, "X's own time-out is said, not an unknown failure")
+        assertEquals(listOf(130L, 120), ids(failed), "the list is kept")
+
+        vm.onMain { retryMore() }
+        waitFor { reads.cursors().count { it == "n2" } == 2 }
+        val again = vm.until { it.run.moreProblem != null && !it.run.loadingMore }
+        assertEquals(Problem.TimedOut, again.run.moreProblem)
+        assertEquals(listOf(130L, 120), ids(again))
+
+        reads.failures.clear()
+        vm.onMain { retryMore() }
+        val recovered = vm.until { it.run.shown.threads.size == 4 && !it.run.loadingMore }
+        assertEquals(listOf(130L, 120, 110, 100), ids(recovered))
+        assertEquals(3, reads.cursors().count { it == "n2" }, "each try asked for the page that failed, never the top again")
+        assertEquals(null, recovered.run.moreProblem)
+        assertTrue(recovered.run.shown.canLoadMore)
+        vm.close()
+    }
+
+    @Test
+    fun aLaterPageTheProfilesStoodInForStillOffersToTryItsSearchAgain() = withGraph {
+        val reads = Reads(
+            mapOf(
+                ("from:nasa" to null) to page(130, 120, next = "n2"),
+                ("from:nasa" to "n2") to page(110, 100, next = null),
+            ),
+        )
+        reads.failures["n2"] = XAnswerException(29, "Timeout: Unspecified")
+        reads.profile = page(130, 90)
+        val vm = open(reads)
+        vm.until { it.run.answered }
+
+        vm.onMain { loadMore() }
+        val partial = vm.until { it.run.shown.threads.size == 3 && !it.run.loadingMore }
+        assertEquals(listOf(130L, 120, 90), ids(partial), "what the account's own timeline brought is shown")
+        assertEquals(Problem.TimedOut, partial.run.moreProblem, "and the feed does not end there as if it had run out")
+
+        reads.failures.clear()
+        vm.onMain { retryMore() }
+        val recovered = vm.until { it.run.shown.threads.size == 5 && !it.run.loadingMore }
+        assertEquals(setOf(130L, 120, 110, 100, 90), ids(recovered).toSet())
         assertEquals(null, recovered.run.moreProblem)
         vm.close()
     }

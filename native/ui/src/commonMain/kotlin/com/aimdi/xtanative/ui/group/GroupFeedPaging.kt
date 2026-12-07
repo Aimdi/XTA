@@ -8,6 +8,7 @@ import com.aimdi.xtanative.core.feed.FeedShaping
 import com.aimdi.xtanative.core.feed.FeedStops
 import com.aimdi.xtanative.core.feed.ReadPosition
 import com.aimdi.xtanative.core.x.model.XThread
+import com.aimdi.xtanative.data.Problem
 import java.time.Instant
 
 /**
@@ -75,6 +76,14 @@ object GroupFeedPaging {
             incomplete = shown.incomplete || page.failures.isNotEmpty(),
         )
     }
+
+    /**
+     * Why the next page is not all there, for the foot of the feed: it brought
+     * nothing, or the feed can read no further only because sources failed.
+     * The end of what could be read is not shown as the feed's end; null when
+     * the page came, or the feed reads on.
+     */
+    fun moreProblem(page: FeedPage): Problem? = if (page.threads.isEmpty() || !page.hasMore) Problem.of(page.failures) else null
 
     /** Reading on past a stop: what it held back goes on screen, then paging goes on. */
     fun resumed(shown: FeedShown): FeedShown {

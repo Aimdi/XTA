@@ -8,9 +8,12 @@ import com.aimdi.xtanative.core.feed.FeedShaping
 import com.aimdi.xtanative.core.feed.KeywordAction
 import com.aimdi.xtanative.core.feed.MutedKeyword
 import com.aimdi.xtanative.core.feed.ReadPosition
+import com.aimdi.xtanative.core.feed.ReadTimeoutException
+import com.aimdi.xtanative.core.x.XAnswerException
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.core.x.model.XThread
 import com.aimdi.xtanative.core.x.model.XUser
+import com.aimdi.xtanative.data.Problem
 import java.io.IOException
 import java.time.Instant
 import kotlin.test.Test
@@ -149,5 +152,23 @@ class GroupFeedPagingTest {
         assertEquals(listOf(9L, 5L, 7L), ids(scrolled), "then what arrives goes under what is on screen")
         val final = GroupFeedPaging.inPreviewOrder(scrolled.threads, listOf(thread(9), thread(8), thread(7), thread(5)))
         assertEquals(listOf(9L, 5L, 7L, 8L), final.map { it.id.toLong() })
+    }
+
+    @Test
+    fun aNextPageThatBroughtNothingOrEndsTheFeedForWantOfASourceSaysWhy() {
+        val timeout = XAnswerException(29, "Timeout: Unspecified")
+        assertEquals(Problem.TimedOut, GroupFeedPaging.moreProblem(page(failures = listOf(timeout))))
+        assertEquals(Problem.TimedOut, GroupFeedPaging.moreProblem(page(7, hasMore = false, failures = listOf(timeout))), "posts came, but the feed ends there only because a chunk failed")
+        assertNull(GroupFeedPaging.moreProblem(page(7, failures = listOf(timeout))), "the others read on: the retry pill's, not the foot's")
+        assertNull(GroupFeedPaging.moreProblem(page(hasMore = false)), "a feed that ran out has no problem")
+    }
+
+    @Test
+    fun aReadXOrTheAppGaveUpWaitingForIsATimeOutNotAnUnknownFailure() {
+        assertEquals(Problem.TimedOut, Problem.of(XAnswerException(29, "Timeout: Unspecified")))
+        assertEquals(Problem.TimedOut, Problem.of(XAnswerException(null, "Timeout: Unspecified")), "by its words when X sent no code")
+        assertEquals(Problem.TimedOut, Problem.of(ReadTimeoutException("0 gave no answer within 35000ms")))
+        assertEquals(Problem.Other, Problem.of(XAnswerException(131, "Dependency: Unspecified")))
+        assertEquals(Problem.Answer(63), Problem.of(XAnswerException(63, "User has been suspended.")))
     }
 }

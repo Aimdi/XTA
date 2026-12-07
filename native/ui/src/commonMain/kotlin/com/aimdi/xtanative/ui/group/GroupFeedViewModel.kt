@@ -9,6 +9,7 @@ import com.aimdi.xtanative.core.feed.FeedKeys
 import com.aimdi.xtanative.core.feed.FeedPage
 import com.aimdi.xtanative.core.feed.FeedProgress
 import com.aimdi.xtanative.core.feed.FeedReads
+import com.aimdi.xtanative.core.feed.moreAfterFailure
 import com.aimdi.xtanative.core.feed.FeedSettings
 import com.aimdi.xtanative.core.feed.FirstPageAction
 import com.aimdi.xtanative.core.feed.GroupFeed
@@ -497,7 +498,11 @@ class GroupFeedViewModel(
      */
     fun loadMoreUnseen() = loadMore(retry = false, unseen = true)
 
-    /** Retries loading the next page after a failure, re-reading failed chunks that pagination marked exhausted. */
+    /**
+     * The next page after one that failed: the chunks that failed are read
+     * again from where they were, and the others read on when those bring
+     * nothing ([moreAfterFailure]).
+     */
     fun retryMore() = loadMore(retry = true)
 
     private fun loadMore(retry: Boolean, unseen: Boolean = false) {
@@ -513,14 +518,7 @@ class GroupFeedViewModel(
         moreJob = viewModelScope.launch {
             run.update { it.copy(loadingMore = true, moreProblem = null) }
             val page = try {
-                withContext(Dispatchers.Default) {
-                    if (retry && feed.progress.value.failed > 0) {
-                        val retried = feed.retryFailed()
-                        if (retried.threads.isEmpty() && retried.failures.isEmpty() && retried.hasMore) feed.more() else retried
-                    } else {
-                        feed.more()
-                    }
-                }
+                withContext(Dispatchers.Default) { if (retrying) feed.moreAfterFailure() else feed.more() }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Throwable) {
@@ -537,7 +535,7 @@ class GroupFeedViewModel(
                 it.copy(
                     shown = GroupFeedPaging.more(it.shown, page, isSeen()),
                     loadingMore = false,
-                    moreProblem = if (page.threads.isEmpty()) Problem.of(page.failures) else null,
+                    moreProblem = GroupFeedPaging.moreProblem(page),
                     partial = it.partial.afterMore(page.failures),
                 )
             }
