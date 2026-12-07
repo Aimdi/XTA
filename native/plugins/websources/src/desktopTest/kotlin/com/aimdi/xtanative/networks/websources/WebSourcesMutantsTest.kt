@@ -4,6 +4,7 @@ import com.aimdi.xtanative.core.mutants.JsonMutants
 import com.aimdi.xtanative.networks.mutants.assertReads
 import com.aimdi.xtanative.networks.websources.WebSourceFixtures.source
 import com.aimdi.xtanative.networks.websources.WebSourceFixtures.text
+import java.time.Instant
 import kotlin.test.Test
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
@@ -33,6 +34,26 @@ class WebSourcesMutantsTest {
     @Test
     fun aSourceFileReshapedIsReadOrRefusedNeverACrash() {
         files.forEach { name -> JsonMutants.assertReads(text(name)) { WebSources.read(it) } }
+    }
+
+    @Test
+    fun theInstalledSourcesAndFollowedListsReshapedNeverCrash() {
+        val lemmy = source(WebSourceFixtures.posts())
+        val installed = WebSourcesInstalled.installed(emptyList(), lemmy, "https://raw.githubusercontent.com/Aimdi/XTA/HEAD/sources/lemmy-world.json")
+        JsonMutants.assertReads(WebSourcesInstalled.encode(installed), { false }) { text ->
+            WebSourcesInstalled.decode(text).forEach { WebSourcesInstalled.agreed(listOf(it), it.source.id) }
+        }
+        val follows = WebSourceFollows.followed(emptyList(), lemmy, lemmy.feeds.first(), Instant.parse("2026-11-01T10:00:00Z"))
+        JsonMutants.assertReads(WebSourceFollows.encode(follows), { false }) { text ->
+            WebSourceFollows.decode(text).forEach { listOf(it.sourceId, it.listId, it.listName, it.iconUrl, it.createdAt, it.subscriptionId) }
+        }
+    }
+
+    @Test
+    fun aJsonArticleReshapedNeverCrashes() {
+        val article = source(WebSourceFixtures.posts()).article!!
+        val answer = """{"post_view": {"post": {"id": 7, "name": "A post", "body": "<p>Full</p>", "url": null}, "counts": {"comments": 3}}}"""
+        JsonMutants.assertReads(answer) { WebSourcePages.articleHtml(article, it) }
     }
 
     @Test
