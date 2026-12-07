@@ -55,6 +55,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
@@ -844,9 +846,13 @@ internal fun SyncSettings(title: String, vm: SettingsViewModel, onBack: () -> Un
     }
 }
 
-/** Compact live sync indicator shown on Settings › Data and the main Settings list once WebDAV is configured. */
+/**
+ * Compact live sync indicator shown on Settings › Data and the main Settings list once WebDAV is configured.
+ * [spoken] where no line beside it says the same ([syncSummaryText]): a screen reader then hears that line from the mark.
+ */
 @Composable
-internal fun SyncStatusBadge(vm: SettingsViewModel, size: Dp = 18.dp) {
+internal fun SyncStatusBadge(vm: SettingsViewModel, size: Dp = 18.dp, spoken: Boolean = false) {
+    val said = if (spoken) syncSummaryText(vm) else null
     val settings by vm.settings.collectAsStateWithLifecycle()
     val syncState by vm.graph.webDavSyncState.state.collectAsStateWithLifecycle()
     val syncing by vm.graph.webDavSync.syncing.collectAsStateWithLifecycle()
@@ -860,9 +866,9 @@ internal fun SyncStatusBadge(vm: SettingsViewModel, size: Dp = 18.dp) {
     val last = XtaTime.parse(settings[DataPrefs.webDavLastSyncAt]) ?: XtaTime.parse(syncState.lastSuccessAt)
     val failed = !syncing && syncState.lastAction == WebDavSyncAction.FAILED && syncState.lastError != null
     when {
-        syncing -> CircularProgressIndicator(Modifier.size(size), strokeWidth = 2.dp)
-        failed -> Icon(Icons.Outlined.Warning, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(size))
-        last != null -> Icon(Icons.Outlined.CheckCircle, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(size))
+        syncing -> CircularProgressIndicator(Modifier.size(size).semantics { said?.let { contentDescription = it } }, strokeWidth = 2.dp)
+        failed -> Icon(Icons.Outlined.Warning, said, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(size))
+        last != null -> Icon(Icons.Outlined.CheckCircle, said, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(size))
     }
 }
 

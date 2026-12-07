@@ -81,6 +81,7 @@ import com.aimdi.xtanative.ui.generated.resources.groups_none_description_deskto
 import com.aimdi.xtanative.ui.generated.resources.groups_none_yet
 import com.aimdi.xtanative.ui.generated.resources.groups_pin
 import com.aimdi.xtanative.ui.generated.resources.groups_unpin
+import com.aimdi.xtanative.ui.generated.resources.pinned
 import com.aimdi.xtanative.ui.generated.resources.plugin_open
 import com.aimdi.xtanative.ui.group.RankWithAiButton
 import com.aimdi.xtanative.ui.home.opensMenuByKey
@@ -231,7 +232,13 @@ private fun GroupTileView(tile: GroupTile, compact: Boolean, fixedHeight: Float?
     val chosen = group.color?.let(::groupColor)
     val shape = RoundedCornerShape(16.dp)
     val count = pluralStringResource(Res.plurals.groups_member_count, tile.memberCount, tile.memberCount)
-    val label = listOfNotNull(group.name, count, stringResource(Res.string.groups_has_unread).takeIf { tile.unread }).joinToString(", ")
+    val label = listOfNotNull(
+        group.name,
+        count,
+        stringResource(Res.string.groups_has_unread).takeIf { tile.unread },
+        stringResource(Res.string.pinned).takeIf { group.pinned },
+        stringResource(Res.string.groups_censored).takeIf { group.nsfw },
+    ).joinToString(", ")
     Box(
         Modifier
             .fillMaxWidth()
@@ -443,13 +450,16 @@ private fun GroupListRow(tile: GroupTile, actions: GroupMenuActions, onDiscover:
     ) {
         Box {
             ListMark(tile)
-            if (tile.unread) UnreadDot(Modifier.align(Alignment.TopEnd))
+            if (tile.unread) {
+                val unread = stringResource(Res.string.groups_has_unread)
+                UnreadDot(Modifier.align(Alignment.TopEnd).semantics { contentDescription = unread })
+            }
         }
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (group.nsfw) {
-                    Icon(GroupIcons.VisibilityOffOutlined, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
+                    Icon(GroupIcons.VisibilityOffOutlined, contentDescription = stringResource(Res.string.groups_censored), tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(16.dp))
                     Spacer(Modifier.width(6.dp))
                 }
                 TipText(group.name, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)

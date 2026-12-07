@@ -74,9 +74,12 @@ import com.aimdi.xtanative.ui.common.mediaShown
 import com.aimdi.xtanative.ui.common.rememberPicture
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.home_filter_count
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_comma_value
+import com.aimdi.xtanative.ui.generated.resources.reader_gif
 import com.aimdi.xtanative.ui.generated.resources.reader_media
 import com.aimdi.xtanative.ui.generated.resources.reader_media_next
 import com.aimdi.xtanative.ui.generated.resources.reader_media_previous
+import com.aimdi.xtanative.ui.generated.resources.reader_video
 import com.aimdi.xtanative.ui.media.GridTile
 import com.aimdi.xtanative.ui.media.MediaGridItem
 import com.aimdi.xtanative.ui.media.MediaGridItems
@@ -345,7 +348,7 @@ private fun PluginWallCard(post: NetworkPost, actions: NetworkPostActions) {
                     Box(Modifier.fillMaxSize()) {
                         AsyncImage(
                             model = rememberPicture(shownMedia.tileUrl),
-                            contentDescription = shownMedia.alt?.takeIf { it.isNotBlank() } ?: stringResource(Res.string.reader_media),
+                            contentDescription = wallMediaSaid(shownMedia),
                             contentScale = ContentScale.Crop,
                             modifier = Modifier.fillMaxSize().clickable(role = Role.Button) { actions.openMedia(post, page) },
                         )
@@ -454,4 +457,23 @@ private fun WallCount(text: String, modifier: Modifier) {
             .background(Color.Black.copy(alpha = 0.54f))
             .padding(horizontal = 8.dp, vertical = 2.dp),
     )
+}
+
+/**
+ * What a screen reader hears of a wall's picture: its description, or
+ * "Media"; a video or a GIF says so first, as the play sign over it shows.
+ */
+@Composable
+private fun wallMediaSaid(media: MediaItem): String {
+    val described = media.alt?.takeIf { it.isNotBlank() }
+    val kind = when (media.kind) {
+        MediaItem.Kind.PHOTO -> null
+        MediaItem.Kind.VIDEO -> stringResource(Res.string.reader_video)
+        MediaItem.Kind.GIF -> stringResource(Res.string.reader_gif)
+    }
+    return when {
+        kind == null -> described ?: stringResource(Res.string.reader_media)
+        described == null -> kind
+        else -> stringResource(Res.string.pattern_label_comma_value, kind, described)
+    }
 }

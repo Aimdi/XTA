@@ -124,6 +124,7 @@ import com.aimdi.xtanative.ui.generated.resources.posts_sort_relevant
 import com.aimdi.xtanative.ui.generated.resources.posts_unable_to_load_the_next_page_of_replies
 import com.aimdi.xtanative.ui.generated.resources.posts_unable_to_load_the_tweet
 import com.aimdi.xtanative.ui.generated.resources.posts_unavailable
+import com.aimdi.xtanative.ui.generated.resources.posts_verified_account
 import com.aimdi.xtanative.ui.generated.resources.posts_views_count
 import com.aimdi.xtanative.ui.generated.resources.posts_zen_replies
 import com.aimdi.xtanative.ui.generated.resources.posts_zen_replies_desktop
@@ -543,7 +544,7 @@ private fun FocalPost(post: XPost, actions: PostActions, startMedia: Int, order:
                                 }
                             }
                             if (shown.author.verified) {
-                                Icon(rememberBadge(BADGE_BLUE), null, tint = Color.Unspecified, modifier = Modifier.padding(start = 2.dp).size(18.dp))
+                                Icon(rememberBadge(BADGE_BLUE), stringResource(Res.string.posts_verified_account), tint = Color.Unspecified, modifier = Modifier.padding(start = 2.dp).size(18.dp))
                             }
                         }
                         Text("@" + shown.author.screenName, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)

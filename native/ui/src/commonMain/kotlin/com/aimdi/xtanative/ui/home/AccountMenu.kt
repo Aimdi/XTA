@@ -72,6 +72,7 @@ import com.aimdi.xtanative.ui.generated.resources.home_no_results
 import com.aimdi.xtanative.ui.generated.resources.home_plugin_store
 import com.aimdi.xtanative.ui.generated.resources.home_saved
 import com.aimdi.xtanative.ui.generated.resources.home_subscriptions
+import com.aimdi.xtanative.ui.generated.resources.pinned
 import com.aimdi.xtanative.ui.generated.resources.search
 import com.aimdi.xtanative.ui.generated.resources.settings
 import com.aimdi.xtanative.ui.generated.resources.settings_avatar_title
@@ -274,7 +275,7 @@ private fun RowScope.GroupRowText(group: FollowGroup) {
         )
     }
     if (group.pinned) {
-        Icon(XIcons.Pin, contentDescription = null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
+        Icon(XIcons.Pin, contentDescription = stringResource(Res.string.pinned), tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(18.dp))
     } else {
         Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
     }

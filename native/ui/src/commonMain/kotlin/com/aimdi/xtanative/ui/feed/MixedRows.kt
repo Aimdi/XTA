@@ -59,6 +59,8 @@ import com.aimdi.xtanative.ui.common.rememberReadRecovery
 import com.aimdi.xtanative.ui.common.rememberSheetState
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.problem_cached_content
+import com.aimdi.xtanative.ui.generated.resources.problem_oops
+import com.aimdi.xtanative.ui.generated.resources.problem_saved_earlier
 import com.aimdi.xtanative.ui.generated.resources.problem_source_loading
 import com.aimdi.xtanative.ui.links.LocalLinks
 import com.aimdi.xtanative.ui.plugins.LocalPostNetwork
@@ -232,7 +234,8 @@ private fun SourceChip(id: String, read: SourceRead, plugin: XtaPlugin?, onRetry
                 seconds > 0 -> GroupIcons.ScheduleOutlined
                 else -> GroupIcons.ErrorOutline
             }
-            Icon(icon, contentDescription = null, modifier = Modifier.size(16.dp))
+            // The mark is all that tells a failed read from a kept copy, so it is said.
+            Icon(icon, contentDescription = stringResource(if (problem == null) Res.string.problem_saved_earlier else Res.string.problem_oops), modifier = Modifier.size(16.dp))
         },
         modifier = Modifier.padding(horizontal = 4.dp),
     )

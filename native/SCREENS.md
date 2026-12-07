@@ -187,6 +187,14 @@ Give each part the role it has, so TalkBack says what a tap does:
   wrong. What changes in it by itself (a rate limit's minutes counting
   down) goes in a line under the title, outside the live region, or it is
   read out again at every change.
+- A mark that alone tells a state (verified, pinned, censored, unread, a
+  failed sync, a failed source's chip) is said: its own `contentDescription`
+  from the string the app already has for it, or the row's merged label
+  naming it. A mark beside text that says the same stays `null`, and so does
+  a picture whose name is the next line.
+- Two things drawn apart that do the same (a link card's title and its
+  site) are one button to a screen reader: its label says both
+  (`pattern_label_comma_value`), the second is `clearAndSetSemantics {}`.
 - A list reordered by dragging is reordered without one too. Each row takes
   `Modifier.rowMovedByKeys(moves, key)` (Alt+↑ and Alt+↓) and, on the row's
   own spoken node, `Modifier.rowMovedBySpokenActions(moves, key, ways)`: Move

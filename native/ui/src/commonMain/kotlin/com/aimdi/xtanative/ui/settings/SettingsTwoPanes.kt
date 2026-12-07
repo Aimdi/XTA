@@ -240,7 +240,7 @@ private fun SectionList(vm: SettingsViewModel, marked: String, rows: Map<String,
                 title,
                 icon,
                 marked = id == marked,
-                trailing = if (id == SettingsSection.DATA.id) ({ SyncStatusBadge(vm, size = 16.dp) }) else null,
+                trailing = if (id == SettingsSection.DATA.id) ({ SyncStatusBadge(vm, size = 16.dp, spoken = true) }) else null,
                 modifier = Modifier.focusRequester(rows.getValue(id)).onPreviewKeyEvent { keys(id, it) },
             ) { pick(id) }
         }
