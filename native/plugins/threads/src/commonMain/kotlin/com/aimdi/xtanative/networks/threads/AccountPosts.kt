@@ -5,6 +5,8 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 /**
@@ -34,6 +36,7 @@ internal class AccountPosts<T>(
     private val entries = HashMap<String, Entry<T>>()
     private val attemptedAt = HashMap<String, Long>()
     private val failures = HashMap<String, Failure>()
+    private val inFlight = HashMap<String, CompletableDeferred<List<T>>>()
 
     /** Forgets everything, for when the answers would now come from elsewhere. */
     fun clear() {
@@ -41,6 +44,7 @@ internal class AccountPosts<T>(
             entries.clear()
             attemptedAt.clear()
             failures.clear()
+            inFlight.clear()
         }
     }
 
@@ -126,8 +130,34 @@ internal class AccountPosts<T>(
     private suspend fun answer(key: String, fetch: suspend (String) -> List<T>, force: Boolean, budget: AtomicInteger, run: MergeRun): List<T> {
         if (!force) fresh(key)?.let { return run.answer(key, it) }
         if (!force && settled(key)) return run.answer(key, held(key))
+        if (run.stopped.isCompleted) return run.answer(key, held(key))
+
+        // Join an already in-flight request for the same handle without spending budget or duplicating network calls.
+        val joined = synchronized(this) { inFlight[key] }
+        if (joined != null) {
+            run.showHeld()
+            return awaitInFlight(key, joined, budget, run)
+        }
+
         // Past the budget, what the cache holds, stale or not, beats nothing.
-        if (run.stopped.isCompleted || budget.getAndDecrement() <= 0) return run.answer(key, held(key))
+        if (budget.getAndDecrement() <= 0) return run.answer(key, held(key))
+
+        val (existing, mine) = synchronized(this) {
+            val current = inFlight[key]
+            if (current != null) {
+                current to null
+            } else {
+                val created = CompletableDeferred<List<T>>()
+                inFlight[key] = created
+                null to created
+            }
+        }
+        if (existing != null) {
+            budget.incrementAndGet()
+            run.showHeld()
+            return awaitInFlight(key, existing, budget, run)
+        }
+        val deferred = mine!!
         val previousAttempt = synchronized(this) { attemptedAt.put(key, clock()) }
         run.showHeld()
         return try {
@@ -135,18 +165,48 @@ internal class AccountPosts<T>(
             synchronized(this) {
                 entries[key] = Entry(clock(), posts)
                 failures.remove(key)
+                if (inFlight[key] === deferred) inFlight.remove(key)
             }
+            deferred.complete(posts)
             run.answer(key, posts)
         } catch (e: CancellationException) {
+            synchronized(this) { if (inFlight[key] === deferred) inFlight.remove(key) }
+            deferred.completeExceptionally(e)
             throw e
-        } catch (_: StoppedLoad) {
+        } catch (e: StoppedLoad) {
             synchronized(this) {
                 if (previousAttempt == null) attemptedAt.remove(key) else attemptedAt[key] = previousAttempt
+                if (inFlight[key] === deferred) inFlight.remove(key)
             }
+            deferred.completeExceptionally(e)
             run.answer(key, held(key), read = false)
-        } catch (_: Exception) {
+        } catch (e: Exception) {
+            synchronized(this) { if (inFlight[key] === deferred) inFlight.remove(key) }
+            deferred.completeExceptionally(e)
             run.answer(key, held(key), read = false)
         }
+    }
+
+    private suspend fun awaitInFlight(
+        key: String,
+        deferred: CompletableDeferred<List<T>>,
+        budget: AtomicInteger,
+        run: MergeRun,
+    ): List<T> = try {
+        val posts = unlessStopped(run) { deferred.await() }
+        run.answer(key, posts)
+    } catch (e: CancellationException) {
+        currentCoroutineContext().ensureActive()
+        run.answer(key, held(key), read = false)
+    } catch (_: StoppedLoad) {
+        run.answer(key, held(key), read = false)
+    } catch (e: Exception) {
+        run.failed(e)
+        if (stopsLoad(e)) {
+            budget.set(0)
+            run.stopped.complete(Unit)
+        }
+        run.answer(key, held(key), read = false)
     }
 
     /** [key]'s read, its failure noted the moment it fails: a throttle stops the reads beside it before any of them asks on. */

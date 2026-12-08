@@ -1,8 +1,10 @@
 package com.aimdi.xtanative.networks.reddit
 
 import com.aimdi.xtanative.networks.NetworkFailure
+import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.Page
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
@@ -12,6 +14,7 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.launch
 
 /** One cached listing: a community read in one order and window. The page size is not part of it: every surface asks for the same page. */
 data class RedditListingKey(val subreddit: String, val sort: RedditSort, val timeFilter: RedditTimeFilter?)
@@ -35,7 +38,7 @@ class RedditListingCache(
      * whoever sees the fetch done sees when it settled too: a completion
      * handler runs after an `await` can already have returned.
      */
-    private inner class Entry(read: suspend () -> Page<RedditPost>) {
+    private inner class Entry(val fetch: Deferred<Page<RedditPost>>) {
         @Volatile var settledAt: Long? = null
 
         /** Kept only briefly: a failure, or an empty first page, which is what a passing refusal can look like. */
@@ -44,16 +47,7 @@ class RedditListingCache(
         /** Settled with a listing: what a forced read that fails can still answer with. */
         val answered: Boolean get() = settledAt != null && !failed
 
-        val fetch: Deferred<Page<RedditPost>> = scope.async(start = CoroutineStart.LAZY) {
-            try {
-                read().also { settle(failed = it.items.isEmpty()) }
-            } catch (e: Throwable) {
-                settle(failed = true)
-                throw e
-            }
-        }
-
-        private fun settle(failed: Boolean) {
+        fun settle(failed: Boolean) {
             this.failed = failed
             settledAt = clock()
         }
@@ -91,6 +85,97 @@ class RedditListingCache(
     }
 
     /**
+     * Fetches any of [keys] not already cached or in flight through [fetchBatch]
+     * while caching and coalescing each key individually. On [forceRefresh], any
+     * key whose refresh fails falls back to its previously held listing.
+     */
+    internal suspend fun listings(
+        keys: List<RedditListingKey>,
+        forceRefresh: Boolean = false,
+        fetchBatch: suspend (List<RedditListingKey>) -> Map<RedditListingKey, Result<Page<RedditPost>>>,
+    ): Map<RedditListingKey, Result<Page<RedditPost>>> {
+        if (keys.isEmpty()) return emptyMap()
+        val ready = LinkedHashMap<RedditListingKey, Entry>(keys.size)
+        val claimed = ArrayList<Triple<RedditListingKey, Entry, CompletableDeferred<Page<RedditPost>>>>()
+        val held = HashMap<RedditListingKey, Entry>()
+        synchronized(entries) {
+            prune()
+            for (key in keys) {
+                val known = entries[key]
+                if (!forceRefresh && known != null) {
+                    ready[key] = known
+                } else {
+                    if (forceRefresh) known?.takeIf { it.answered }?.let { held[key] = it }
+                    val deferred = CompletableDeferred<Page<RedditPost>>()
+                    val entry = Entry(deferred)
+                    putEntry(key, entry)
+                    ready[key] = entry
+                    claimed += Triple(key, entry, deferred)
+                }
+            }
+        }
+        if (claimed.isNotEmpty()) {
+            scope.launch {
+                try {
+                    val fetched = fetchBatch(claimed.map { it.first })
+                    for ((key, entry, deferred) in claimed) {
+                        val result = fetched[key] ?: Result.failure(unreadable("No listing for r/${key.subreddit}"))
+                        completeClaimed(key, entry, deferred, held[key], result)
+                    }
+                } catch (e: Throwable) {
+                    for ((key, entry, deferred) in claimed) {
+                        completeClaimed(key, entry, deferred, held[key], Result.failure(e))
+                    }
+                }
+            }
+        }
+        return coroutineScope {
+            keys.map { key ->
+                async {
+                    key to try {
+                        Result.success(ready.getValue(key).fetch.await())
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        Result.failure(e)
+                    }
+                }
+            }.awaitAll().toMap()
+        }
+    }
+
+    private suspend fun completeClaimed(
+        key: RedditListingKey,
+        entry: Entry,
+        deferred: CompletableDeferred<Page<RedditPost>>,
+        kept: Entry?,
+        result: Result<Page<RedditPost>>,
+    ) {
+        val page = result.getOrNull()
+        if (page != null) {
+            entry.settle(failed = page.items.isEmpty())
+            deferred.complete(page)
+            return
+        }
+        val failure = result.exceptionOrNull()!!
+        if (failure !is CancellationException && kept != null) {
+            synchronized(entries) { if (entries[key] === entry) entries[key] = kept }
+            try {
+                val keptPage = kept.fetch.await()
+                entry.settle(failed = keptPage.items.isEmpty())
+                deferred.complete(keptPage)
+                return
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // Fall through to report the refresh failure if the kept entry cannot be read.
+            }
+        }
+        entry.settle(failed = true)
+        deferred.completeExceptionally(failure)
+    }
+
+    /**
      * Forgets the failures remembered for [keys], so the next read asks
      * again: when a whole read failed, the reader's retry must not be handed
      * the same failure back.
@@ -100,11 +185,25 @@ class RedditListingCache(
     }
 
     private fun start(key: RedditListingKey, fetch: suspend () -> Page<RedditPost>): Entry {
-        val entry = Entry(fetch)
+        val deferred = CompletableDeferred<Page<RedditPost>>()
+        val entry = Entry(deferred)
+        putEntry(key, entry)
+        scope.launch {
+            try {
+                val page = fetch()
+                entry.settle(failed = page.items.isEmpty())
+                deferred.complete(page)
+            } catch (e: Throwable) {
+                entry.settle(failed = true)
+                deferred.completeExceptionally(e)
+            }
+        }
+        return entry
+    }
+
+    private fun putEntry(key: RedditListingKey, entry: Entry) {
         entries[key] = entry
         while (entries.size > maxEntries) entries.remove(entries.keys.first())
-        entry.fetch.start()
-        return entry
     }
 
     /** A fetch in flight is never stale: joining it is the point. */
@@ -126,7 +225,7 @@ class RedditListingCache(
         /** How long a community that just failed is left alone. */
         const val FAILURE_TTL_MILLIS = 30 * 1000L
 
-        const val MAX_ENTRIES = 24
+        const val MAX_ENTRIES = 128
     }
 }
 
@@ -174,10 +273,12 @@ class RedditFollowingFeed(
         forgetOnSessionChange(session)
         val window = timeFilter.takeIf { sort.usesTimeFilter }
         val keys = names.map { RedditListingKey(it, sort, window) }
-        val pages = coroutineScope {
-            keys.map { key ->
-                async { postsOf(key, forceRefresh, hideNsfw, limit) { client.listing(key.subreddit, sort, timeFilter, session = session) } }
-            }.awaitAll()
+        val fetched = cache.listings(keys, forceRefresh) { uncached ->
+            fetchUncached(uncached, sort, timeFilter, session)
+        }
+        val pages = keys.map { key ->
+            val raw = fetched.getValue(key)
+            raw.map { page -> filterRedditPosts(page.items.filterNot { it.stickied }, hideNsfw).take(limit) }
         }
         // None of them could be read (offline, refused): that is a failed read to say so, not a feed with nothing new.
         if (pages.all { it.isFailure }) {
@@ -188,28 +289,110 @@ class RedditFollowingFeed(
         return RedditFeedRead(newestFirst(pages.flatMap { it.getOrDefault(emptyList()) }), failures)
     }
 
+    private suspend fun fetchUncached(
+        keys: List<RedditListingKey>,
+        sort: RedditSort,
+        timeFilter: RedditTimeFilter,
+        session: RedditSession,
+    ): Map<RedditListingKey, Result<Page<RedditPost>>> {
+        val chunks = chunkSubreddits(keys)
+        val results = coroutineScope {
+            chunks.map { chunk -> async { fetchChunk(chunk, sort, timeFilter, session) } }.awaitAll()
+        }
+        return buildMap { results.forEach(::putAll) }
+    }
+
+    private suspend fun fetchChunk(
+        chunk: List<RedditListingKey>,
+        sort: RedditSort,
+        timeFilter: RedditTimeFilter,
+        session: RedditSession,
+    ): Map<RedditListingKey, Result<Page<RedditPost>>> {
+        if (chunk.size < 2 || !client.canMultiList(session)) {
+            return fetchIndividually(chunk, sort, timeFilter, session)
+        }
+        return try {
+            val page = client.multiListing(chunk.map { it.subreddit }, sort, timeFilter, session = session)
+            val bySub = page.items.groupBy { it.subreddit.lowercase() }
+            chunk.associateWith { key ->
+                val canonical = (normaliseSubreddit(key.subreddit) ?: key.subreddit).lowercase()
+                Result.success(Page(bySub[canonical].orEmpty(), null))
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: NetworkRequestException) {
+            // Do not fan a 429 out into N individual requests; only fall back when a batch itself is rejected (e.g. one private/banned sub or unsupported public route).
+            if (e.code == 429) chunk.associateWith { Result.failure(e) } else fetchIndividually(chunk, sort, timeFilter, session)
+        } catch (e: Exception) {
+            chunk.associateWith { Result.failure(e) }
+        }
+    }
+
+    private suspend fun fetchIndividually(
+        chunk: List<RedditListingKey>,
+        sort: RedditSort,
+        timeFilter: RedditTimeFilter,
+        session: RedditSession,
+    ): Map<RedditListingKey, Result<Page<RedditPost>>> = coroutineScope {
+        chunk.map { key ->
+            async {
+                key to try {
+                    Result.success(client.listing(key.subreddit, sort, timeFilter, session = session))
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Result.failure(e)
+                }
+            }
+        }.awaitAll().toMap()
+    }
+
     /** The failure to report for all of [failures]: one that says when to come back, else the first. */
     private fun mostTelling(failures: List<Throwable>): Throwable =
         failures.firstOrNull { (it as? NetworkFailure)?.retryAt != null } ?: failures.first()
-
-    private suspend fun postsOf(
-        key: RedditListingKey,
-        forceRefresh: Boolean,
-        hideNsfw: Boolean,
-        limit: Int,
-        fetch: suspend () -> Page<RedditPost>,
-    ): Result<List<RedditPost>> = try {
-        Result.success(filterRedditPosts(cache.listing(key, forceRefresh, fetch).items.filterNot { it.stickied }, hideNsfw).take(limit))
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        Result.failure(e)
-    }
 
     /** Signing in or out and choosing the account-free route change which Reddit answers, so what was cached is not the answer. */
     private fun forgetOnSessionChange(session: RedditSession) {
         if (lastSession != session) cache.clear()
         lastSession = session
+    }
+
+    companion object {
+        /** Max communities combined into one `r/sub1+sub2+...` listing call. */
+        const val MAX_MULTI_BATCH = 20
+
+        /** Max length of the joined `sub1+sub2+...` path segment, keeping URLs well within host limits. */
+        const val MAX_MULTI_LENGTH = 200
+
+        /** Splits [keys] into multi-subreddit chunks obeying [MAX_MULTI_BATCH] and [MAX_MULTI_LENGTH]; invalid names stay solo. */
+        internal fun chunkSubreddits(keys: List<RedditListingKey>): List<List<RedditListingKey>> {
+            val chunks = ArrayList<List<RedditListingKey>>()
+            val current = ArrayList<RedditListingKey>()
+            var currentLength = 0
+            fun flush() {
+                if (current.isNotEmpty()) {
+                    chunks += current.toList()
+                    current.clear()
+                    currentLength = 0
+                }
+            }
+            for (key in keys) {
+                val normalised = normaliseSubreddit(key.subreddit)
+                if (normalised == null) {
+                    flush()
+                    chunks += listOf(key)
+                    continue
+                }
+                val added = if (current.isEmpty()) normalised.length else normalised.length + 1
+                if (current.size >= MAX_MULTI_BATCH || (current.isNotEmpty() && currentLength + added > MAX_MULTI_LENGTH)) {
+                    flush()
+                }
+                currentLength += if (current.isEmpty()) normalised.length else normalised.length + 1
+                current += key
+            }
+            flush()
+            return chunks
+        }
     }
 }
 

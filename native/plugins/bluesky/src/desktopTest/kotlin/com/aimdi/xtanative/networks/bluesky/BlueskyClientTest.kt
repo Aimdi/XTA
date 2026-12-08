@@ -44,7 +44,7 @@ class BlueskyClientTest {
 
         bluesky.authorFeed("alice.bsky.social", cursor = "", filter = "")
         assertEquals(listOf("actor", "limit"), http.asked.last().queryParameterNames.toList(), "an empty cursor or filter is not sent")
-        assertEquals("20", http.asked.last().queryParameter("limit"))
+        assertEquals("50", http.asked.last().queryParameter("limit"))
     }
 
     @Test
@@ -121,7 +121,7 @@ class BlueskyClientTest {
     fun postSearchAlsoMovesOffApiBskyAppWrittenAsABareHost() = runBlocking {
         val (bluesky, http) = client("api.bsky.app") { ok("""{"posts":[${postView("last")}]}""") }
         assertNull(bluesky.searchPosts("bluesky").next, "no cursor, no next page")
-        assertEquals("https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=bluesky&limit=20&sort=latest", http.asked.single().toString())
+        assertEquals("https://api.bsky.app/xrpc/app.bsky.feed.searchPosts?q=bluesky&limit=50&sort=latest", http.asked.single().toString())
     }
 
     @Test
@@ -197,18 +197,18 @@ class BlueskyClientTest {
             http.methods,
         )
         val query = http.asked.map { url -> url.queryParameterNames.associateWith { url.queryParameter(it) } }
-        assertEquals(mapOf("feed" to Bluesky.DISCOVER_FEED_URI, "limit" to "30"), query[0])
-        assertEquals(mapOf("list" to "at://did:plc:a/app.bsky.graph.list/1", "limit" to "30", "cursor" to "c"), query[1])
+        assertEquals(mapOf("feed" to Bluesky.DISCOVER_FEED_URI, "limit" to "50"), query[0])
+        assertEquals(mapOf("list" to "at://did:plc:a/app.bsky.graph.list/1", "limit" to "50", "cursor" to "c"), query[1])
         assertEquals(mapOf("actor" to "alice.bsky.social", "limit" to "100"), query[2])
         assertEquals(mapOf("actor" to "alice.bsky.social", "limit" to "100", "cursor" to "f2"), query[3])
-        assertEquals(mapOf("actor" to "alice.bsky.social", "limit" to "50"), query[4])
+        assertEquals(mapOf("actor" to "alice.bsky.social", "limit" to "100"), query[4])
         assertEquals(mapOf("list" to "at://did:plc:alice/app.bsky.graph.list/3abc", "limit" to "100"), query[5])
         assertEquals(mapOf("actor" to "alice.bsky.social", "limit" to "50"), query[6])
         assertEquals(mapOf("limit" to "20", "cursor" to "p2", "query" to "cats"), query[7])
         assertEquals(mapOf("limit" to "5"), query[8])
         assertEquals(mapOf("actor" to "alice.bsky.social"), query[9])
-        assertEquals(mapOf("uri" to "at://did:plc:alice/app.bsky.feed.post/x", "limit" to "50"), query[10])
-        assertEquals(mapOf("uri" to "at://did:plc:alice/app.bsky.feed.post/x", "limit" to "50", "cursor" to "q2"), query[11])
+        assertEquals(mapOf("uri" to "at://did:plc:alice/app.bsky.feed.post/x", "limit" to "100"), query[10])
+        assertEquals(mapOf("uri" to "at://did:plc:alice/app.bsky.feed.post/x", "limit" to "100", "cursor" to "q2"), query[11])
         assertEquals(mapOf("q" to "blue sky", "limit" to "25", "cursor" to "second/page="), query[12])
         assertEquals(mapOf("q" to "one", "limit" to "10"), query[13])
     }
@@ -291,7 +291,7 @@ class BlueskyClientTest {
 
         val searched = bluesky.searchPeople(" maya ", cursor = "c1")
         assertEquals("next", searched.next)
-        assertEquals(mapOf("q" to "maya", "limit" to "25", "cursor" to "c1"), http.asked.last().let { url -> url.queryParameterNames.associateWith { url.queryParameter(it) } })
+        assertEquals(mapOf("q" to "maya", "limit" to "50", "cursor" to "c1"), http.asked.last().let { url -> url.queryParameterNames.associateWith { url.queryParameter(it) } })
     }
 
     @Test
@@ -325,7 +325,7 @@ class BlueskyClientTest {
         val tagged = http.asked.last()
         assertEquals("", tagged.queryParameter("q"))
         assertEquals(listOf("art"), tagged.queryParameterValues("tag"))
-        assertEquals("25", tagged.queryParameter("limit"))
+        assertEquals("50", tagged.queryParameter("limit"))
 
         bluesky.searchPostsFor("sketches", cursor = "until:2026-09-20T10:00:00.000Z", sort = "top", author = "maya.bsky.social", tag = "art")
         val filtered = http.asked.last()
@@ -343,7 +343,7 @@ class BlueskyClientTest {
         val replies = bluesky.profileTab(profile, BlueskyProfileTab.REPLIES, cursor = "r2")
         assertEquals(listOf("answer"), replies.items.map { it.uri.substringAfterLast('/') })
         assertEquals("2026-07-29T08:00:00.000Z", replies.next)
-        assertEquals(mapOf("actor" to "did:plc:alice", "limit" to "20", "cursor" to "r2", "filter" to "posts_with_replies"), http.asked.last().let { url -> url.queryParameterNames.associateWith { url.queryParameter(it) } })
+        assertEquals(mapOf("actor" to "did:plc:alice", "limit" to "50", "cursor" to "r2", "filter" to "posts_with_replies"), http.asked.last().let { url -> url.queryParameterNames.associateWith { url.queryParameter(it) } })
 
         val media = bluesky.profileTab(profile, BlueskyProfileTab.MEDIA)
         assertEquals(listOf("pics", "clip", "both"), media.items.map { it.uri.substringAfterLast('/') })

@@ -64,7 +64,7 @@ internal class RssTimelineModel(
         asked = ids
         job = scope.launch {
             restore(ids)
-            if (force || !settled(ids)) read(followed)
+            if (force || !settled(ids)) read(followed, force)
         }
     }
 
@@ -80,10 +80,10 @@ internal class RssTimelineModel(
         mutable.value = RssTimelineState(items = items, loaded = true, fetchedAt = copy.fetchedAt, readFrom = copy.readFrom)
     }
 
-    private suspend fun read(followed: List<RssFeed>) {
+    private suspend fun read(followed: List<RssFeed>, force: Boolean) {
         mutable.update { it.copy(loading = true, error = null) }
         try {
-            val timeline = client.timeline(followed)
+            val timeline = client.timeline(followed, force = force)
             val shown = state.value.items
             // No feed answered (offline, a limit, the budget spent): what is shown and kept stays, to be
             // read again; with nothing shown, why the read failed is, as a failed read of one feed says it.

@@ -30,12 +30,12 @@ class MastodonSharedTest {
     )
 
     @Test
-    fun aMixedFeedTakesTenInAllOfTheKindsItTakesWithADate() {
-        val posts = (1..12).map { post("$it") }
-        assertEquals((1..10).map { "$it" }, MastodonShared.mixed(posts, FeedKinds.ALL).map { it.id })
+    fun aMixedFeedTakesThirtyInAllOfTheKindsItTakesWithADate() {
+        val posts = (1..35).map { post("$it") }
+        assertEquals((1..30).map { "$it" }, MastodonShared.mixed(posts, FeedKinds.ALL).map { it.id })
         val kinds = FeedKinds(replies = false, reposts = false)
         val mixed = MastodonShared.mixed(listOf(post("r", reply = true), post("b", boosted = true), post("own"), post("undated", at = null)), kinds)
-        assertEquals(listOf("own"), mixed.map { it.id }, "a boost is a repost, and hidden kinds use none of the ten")
+        assertEquals(listOf("own"), mixed.map { it.id }, "a boost is a repost, and hidden kinds use none of the thirty")
     }
 
     @Test

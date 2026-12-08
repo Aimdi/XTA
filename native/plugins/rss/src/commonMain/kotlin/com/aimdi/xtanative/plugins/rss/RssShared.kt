@@ -3,6 +3,7 @@ package com.aimdi.xtanative.plugins.rss
 import androidx.compose.runtime.Composable
 import com.aimdi.xtanative.networks.RssItem
 import com.aimdi.xtanative.networks.rss.Rss
+import com.aimdi.xtanative.networks.rss.RssClient
 import com.aimdi.xtanative.networks.rss.RssFeed
 import com.aimdi.xtanative.ui.plugins.DrawnPosts
 import com.aimdi.xtanative.ui.plugins.FeedKinds
@@ -32,7 +33,9 @@ internal class RssShared(private val app: RssApp) : PluginFeed() {
     /** One feed that cannot be read leaves the others' items; only when none answers does this fail. */
     override suspend fun posts(accounts: List<String>, kinds: FeedKinds, force: Boolean): List<NetworkPost> {
         val wanted = app.loadedFeeds().filter { it.id in accounts }
-        return FeedReads.each(wanted) { feed -> app.client.items(feed).items.take(PER_FEED) }.filter { it.publishedAt != null }.map(::shown)
+        return FeedReads.each(wanted, atOnce = RssClient.AT_ONCE) { feed ->
+            app.client.items(feed, force = force).items.take(PER_FEED)
+        }.filter { it.publishedAt != null }.map(::shown)
     }
 
     /** [item] as the app's timelines hold it, and as the shared row draws it where [card] has no row for it: its feed over its title and excerpt, its picture. */
@@ -83,7 +86,7 @@ internal class RssShared(private val app: RssApp) : PluginFeed() {
         /** What the app's timelines know [item] by: XTA's interleaved item id. */
         fun idOf(item: RssItem): String = "${Rss.NETWORK}:${item.feedId}:${item.id}"
 
-        /** How many items of each feed join a timeline, as XTA's kRssInterleavedPageSize. */
-        const val PER_FEED = 8
+        /** How many items of each feed join a timeline. */
+        const val PER_FEED = 15
     }
 }

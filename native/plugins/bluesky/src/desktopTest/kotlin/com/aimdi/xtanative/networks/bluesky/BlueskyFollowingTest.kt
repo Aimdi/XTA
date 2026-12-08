@@ -1,13 +1,19 @@
 package com.aimdi.xtanative.networks.bluesky
 
+import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.networks.NetworkRequestException
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl
 
@@ -48,7 +54,7 @@ class BlueskyFollowingTest {
         assertNull(result.error)
         assertEquals(listOf("alice.test", "bob.test"), asked, "each account once")
         val url = http.asked.first()
-        assertEquals(mapOf("actor" to "alice.test", "limit" to "20"), url.queryParameterNames.associateWith { url.queryParameter(it) })
+        assertEquals(mapOf("actor" to "alice.test", "limit" to "40"), url.queryParameterNames.associateWith { url.queryParameter(it) })
     }
 
     @Test
@@ -209,5 +215,29 @@ class BlueskyFollowingTest {
         assertEquals(now.plusSeconds(45), at("Retry-After" to "45"))
         assertNull(at())
         assertNull(at("ratelimit-reset" to "1700000300", code = 503))
+    }
+
+    @Test
+    fun concurrentReadsForTheSameActorShareOneInFlightRequest() = runBlocking {
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val calls = AtomicInteger(0)
+        val slowHttp = XHttp { url, _, _ ->
+            calls.incrementAndGet()
+            started.complete(Unit)
+            release.await()
+            answer(url)
+        }
+        val feed = BlueskyFollowing(BlueskyClient(slowHttp, clock = { now }), clock = { now })
+        val first = async(Dispatchers.Default) { feed.read(listOf("alice.test")) }
+        started.await()
+        val second = async(Dispatchers.Default) { feed.read(listOf("alice.test")) }
+        delay(50)
+        release.complete(Unit)
+        val r1 = first.await()
+        val r2 = second.await()
+        assertEquals(1, calls.get(), "concurrent reads for the same actor should share one HTTP call")
+        assertEquals(listOf("alice"), r1.posts.map { it.text })
+        assertEquals(listOf("alice"), r2.posts.map { it.text })
     }
 }

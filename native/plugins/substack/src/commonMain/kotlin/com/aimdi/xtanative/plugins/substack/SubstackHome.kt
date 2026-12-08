@@ -26,7 +26,7 @@ import com.aimdi.xtanative.networks.substack.SubstackLibrarySection
 import com.aimdi.xtanative.networks.substack.SubstackLoadedOptions
 import com.aimdi.xtanative.networks.substack.SubstackNotes
 import com.aimdi.xtanative.networks.substack.SubstackNotesFeed
-import com.aimdi.xtanative.networks.substack.postReads
+import com.aimdi.xtanative.networks.substack.SubstackPostReads
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.swipeTabs
@@ -85,7 +85,16 @@ internal class HomeControls {
 
 /** The home tab's state, kept while Home is on the back stack: the feed, the notes, and the controls. */
 internal class HomeState(app: SubstackApp, scope: CoroutineScope) {
-    val feed = SubstackHomeFeed(app.client.postReads(), scope, recall = app::recallFeed, remember = app::rememberFeed)
+    val feed = SubstackHomeFeed(
+        SubstackPostReads { publication, limit, offset ->
+            app.client.posts(publication, limit, offset).items.also { posts ->
+                if (offset == 0) app.sharedPages.put(publication, posts)
+            }
+        },
+        scope,
+        recall = app::recallFeed,
+        remember = app::rememberFeed,
+    )
     val notes = SubstackNotesFeed(SubstackNotes.of(app.client) { app.publications.value.orEmpty() }, scope, { app.publications.value.orEmpty() })
     val controls = HomeControls()
 }

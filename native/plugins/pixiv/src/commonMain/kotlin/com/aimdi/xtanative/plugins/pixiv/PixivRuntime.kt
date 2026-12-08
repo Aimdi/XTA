@@ -16,7 +16,6 @@ import com.aimdi.xtanative.store.settings.PostsPrefs
 import com.aimdi.xtanative.store.settings.PixivPrefs
 import com.aimdi.xtanative.ui.plugins.DrawnPosts
 import com.aimdi.xtanative.ui.plugins.FeedKinds
-import com.aimdi.xtanative.ui.plugins.FeedReads
 import com.aimdi.xtanative.ui.plugins.NetworkPost
 import com.aimdi.xtanative.ui.plugins.NetworkPostActions
 import com.aimdi.xtanative.ui.plugins.PluginFeed
@@ -102,6 +101,9 @@ internal class PixivRuntime(val host: PluginHost) {
     /** The first pages every surface shows alike, kept a while for all of them. */
     val firstPages = PixivFirstPages()
 
+    /** Shared per-creator works cache with single-flight deduplication and rotation for Home/Groups/Deck and Followed Here. */
+    val creatorWorks = PixivCreatorWorksCache()
+
     /** [name]'s key among [firstPages] for the account and choices in use now, so one account's pages never show under another. */
     fun firstPageKey(name: String): String = name + "|" + PixivSessionKey.of(settings.now)
 
@@ -162,6 +164,7 @@ internal class PixivRuntime(val host: PluginHost) {
     fun accountChanged() {
         bookmarking.clear()
         following.marks.clear()
+        creatorWorks.clear()
     }
 
     /** Whether [id] is among the creators kept for the app's groups (XTA's Pixiv group subscriptions). */
@@ -226,9 +229,16 @@ internal class PixivRuntime(val host: PluginHost) {
         override suspend fun followed(): List<String> = PixivFollows.of(settings.load()).map { "${it.id}" }
 
         override suspend fun posts(accounts: List<String>, kinds: FeedKinds, force: Boolean): List<NetworkPost> {
-            val mutes = PixivMutes.of(settings.load())
-            val creators = accounts.filter { it.toLongOrNull()?.let { id -> id > 0 } == true }
-            return mutes.filter(FeedReads.each(creators, FeedReads.ACCOUNTS_AT_ONCE) { client.userIllusts(it.toLong()).items }).filter { it.createdAt != null }.map(::shown)
+            val current = settings.load()
+            val mutes = PixivMutes.of(current)
+            val creators = accounts.mapNotNull { it.toLongOrNull()?.takeIf { id -> id > 0 } }
+            if (creators.isEmpty()) return emptyList()
+            val works = creatorWorks.read(
+                creators = creators,
+                force = force,
+                scopeKey = PixivSessionKey.of(current).toString(),
+            ) { id -> client.userIllusts(id).items }
+            return mutes.filter(works).filter { it.createdAt != null }.map(::shown)
         }
     }
 

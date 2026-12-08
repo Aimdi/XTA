@@ -42,7 +42,7 @@ class SubstackClientTest {
         val http = FakeHttp { ok(fixture("archive.json")) }
         val page = clientOf(http).posts(fieldNotes)
         val asked = http.asked.single()
-        assertEquals("https://fieldnotes.substack.com/api/v1/posts?limit=12&offset=0", asked.url.toString())
+        assertEquals("https://fieldnotes.substack.com/api/v1/posts?limit=25&offset=0", asked.url.toString())
         assertEquals("application/json", asked.headers["Accept"])
         assertEquals(SubstackClient.USER_AGENT, asked.headers["User-Agent"])
         assertEquals(listOf("hello", "members-only", "episode-12", "a-clip"), page.items.map { it.slug })

@@ -7,7 +7,10 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 
 class TikTokFollowingTest {
     private var now = 1_000_000L
@@ -16,7 +19,7 @@ class TikTokFollowingTest {
     private fun post(id: String, account: String, second: Long) =
         TikTokPost(id = id, desc = "", createdAt = Instant.ofEpochSecond(second), author = TikTokAuthor(account, account))
 
-    private fun following(failing: Set<String> = emptySet(), maxFetches: Int = 20, perAccount: Int = 15) = TikTokFollowing(
+    private fun following(failing: Set<String> = emptySet(), maxFetches: Int = 20, perAccount: Int = TikTokFollowing.PER_ACCOUNT) = TikTokFollowing(
         read = { secUid ->
             asked += secUid
             if (secUid in failing) throw IOException("offline")
@@ -120,5 +123,28 @@ class TikTokFollowingTest {
         }
         assertEquals(TikTokClient.RATE_LIMITED, thrown.code)
         assertEquals(listOf("a"), asked, "remaining accounts must be skipped after a 429")
+    }
+
+    @Test
+    fun concurrentReadsForTheSameAccountShareOneInFlightRequest(): Unit = runBlocking {
+        val started = CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
+        val following = TikTokFollowing(
+            read = { secUid ->
+                asked += secUid
+                started.complete(Unit)
+                gate.await()
+                listOf(post("$secUid-new", secUid, 200))
+            },
+            clock = { now },
+        )
+        val first = async { following.timeline(listOf("a")) }
+        started.await()
+        val second = async { following.timeline(listOf("a")) }
+        repeat(5) { yield() }
+        gate.complete(Unit)
+        assertEquals(listOf("a-new"), first.await().map { it.id })
+        assertEquals(listOf("a-new"), second.await().map { it.id })
+        assertEquals(listOf("a"), asked, "concurrent reads for the same handle share one fetch")
     }
 }

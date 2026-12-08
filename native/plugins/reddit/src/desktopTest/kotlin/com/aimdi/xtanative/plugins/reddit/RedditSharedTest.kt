@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.plugins.reddit
 
 import com.aimdi.xtanative.networks.reddit.RedditPost
+import com.aimdi.xtanative.store.StoreFile
 import com.aimdi.xtanative.store.saved.SavedContent
 import com.aimdi.xtanative.store.settings.RedditNsfwMode
 import com.aimdi.xtanative.store.settings.RedditSort
@@ -8,7 +9,14 @@ import com.aimdi.xtanative.store.settings.RedditTimeFilter
 import com.aimdi.xtanative.ui.plugins.MediaItem
 import com.aimdi.xtanative.ui.plugins.PluginPostArchive
 import com.aimdi.xtanative.ui.plugins.TextRun
+import java.io.File
+import java.nio.file.Files
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.JsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -39,8 +47,8 @@ class RedditSharedTest {
         assertEquals(few, RedditShared.share(few), "two communities' fifteen each all fit")
         val many = List(RedditShared.PER_COMMUNITY * 10) { post("p$it") }
         assertEquals(many.take(RedditShared.IN_ALL), RedditShared.share(many), "the newest, as the merged feed orders them")
-        assertEquals(60, RedditShared.IN_ALL)
-        assertEquals(15, RedditShared.PER_COMMUNITY)
+        assertEquals(120, RedditShared.IN_ALL)
+        assertEquals(25, RedditShared.PER_COMMUNITY)
     }
 
     @Test
@@ -110,5 +118,23 @@ class RedditSharedTest {
         assertEquals(listOf("a"), RedditSaved.mirrored(listOf(a), a, filed = true).map { it.id }, "already there: once")
         assertTrue(RedditSaved.mirrored(listOf(a), a, filed = false).isEmpty())
         assertTrue(RedditSaved.mirrored(emptyList(), a, filed = false).isEmpty())
+    }
+
+    @Test
+    fun cachedIconLookupNeverTriggersNetworkCalls() = runBlocking {
+        val file = StoreFile(File(Files.createTempDirectory("reddit-shared-icons").toFile(), "icons.json"))
+        val cache = RedditIconCache(file)
+        val lookups = AtomicInteger()
+        val icons = RedditIcons(cache, CoroutineScope(SupervisorJob() + Dispatchers.Default)) {
+            lookups.incrementAndGet()
+            "https://styles.redditmedia.com/$it.png"
+        }
+
+        assertNull(icons.cached("kotlin"))
+        assertEquals(0, lookups.get(), "uncached icon must not trigger a network lookup")
+
+        cache.put("kotlin", "https://styles.redditmedia.com/kotlin.png")
+        assertEquals("https://styles.redditmedia.com/kotlin.png", icons.cached("Kotlin"))
+        assertEquals(0, lookups.get(), "cached icon is returned from disk without network calls")
     }
 }

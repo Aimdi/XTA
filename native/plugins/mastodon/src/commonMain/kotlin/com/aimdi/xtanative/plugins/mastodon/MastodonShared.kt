@@ -12,8 +12,8 @@ import com.aimdi.xtanative.ui.plugins.PluginPostArchive
  * mixed feed takes, and each as the shared row draws it.
  */
 internal object MastodonShared {
-    /** XTA's kMastodonInterleavedPageSize: ten posts of the accounts asked, in all. */
-    const val SHARED = 10
+    /** How many posts one read gives a shared timeline. */
+    const val SHARED = 30
 
     /** [post] in Saved, the likes and a backup: under its address (status ids are each instance's own), by its author, as XTA's record. */
     fun archive(post: MastodonPost): PluginPostArchive = PluginPostArchive(MastodonSnapshot.archiveId(post), post.acct, MastodonSnapshot.archive(post))

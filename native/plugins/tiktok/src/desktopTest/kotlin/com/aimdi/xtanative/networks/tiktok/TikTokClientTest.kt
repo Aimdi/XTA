@@ -99,7 +99,7 @@ class TikTokClientTest {
             "history_len" to "2", "is_fullscreen" to "false", "is_page_visible" to "true", "language" to "en",
             "os" to "windows", "priority_region" to "", "referer" to "", "region" to "US", "screen_height" to "1080",
             "screen_width" to "1920", "tz_name" to "UTC", "webcast_language" to "en",
-            "count" to "15", "cursor" to "0", "secUid" to secUid, "type" to "1",
+            "count" to "30", "cursor" to "0", "secUid" to secUid, "type" to "1",
         )
         assertEquals(expected.keys.toList(), url.queryParameterNames.toList(), "the names, in a browser's order")
         expected.forEach { (name, value) -> assertEquals(value, url.queryParameter(name), name) }

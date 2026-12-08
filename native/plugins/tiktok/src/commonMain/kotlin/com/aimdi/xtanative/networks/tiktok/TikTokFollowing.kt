@@ -10,9 +10,12 @@ import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicReference
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -46,6 +49,12 @@ class TikTokFollowing(
 ) {
     private class Held(val at: Long, val posts: List<TikTokPost>)
 
+    private sealed interface Outcome {
+        class Loaded(val posts: List<TikTokPost>) : Outcome
+        class Failed(val error: Exception) : Outcome
+        data object Cancelled : Outcome
+    }
+
     /** One read: the requests it may still make, whether anything was read, the first failure. */
     private class Run(budget: Int) {
         val budget = AtomicInteger(budget)
@@ -58,6 +67,8 @@ class TikTokFollowing(
     private val held = ConcurrentHashMap<String, Held>()
     private val attempted = ConcurrentHashMap<String, Long>()
     private val failing: MutableSet<String> = ConcurrentHashMap.newKeySet()
+    private val inFlight = ConcurrentHashMap<String, CompletableDeferred<Outcome>>()
+    private val asks = ConcurrentHashMap<String, Int>()
 
     /**
      * The timeline of the accounts [secUids] names; [force] asks again even
@@ -105,6 +116,8 @@ class TikTokFollowing(
         held.clear()
         attempted.clear()
         failing.clear()
+        inFlight.clear()
+        asks.clear()
     }
 
     /** [secUids] once each, those never asked first, then those asked longest ago; ties keep their order. */
@@ -114,38 +127,86 @@ class TikTokFollowing(
             .map { it.value }
 
     private suspend fun answer(key: String, force: Boolean, run: Run, budget: Long): List<TikTokPost> {
-        val kept = held[key]
-        if (!force && kept != null && clock() - kept.at <= ttlMillis) return kept.posts.also { if (it.isNotEmpty()) run.readAnything.set(true) }
-        // Past the budget or rate-limited, what is held, stale or not, beats nothing.
-        if (run.limited.get() || run.budget.getAndDecrement() <= 0) return kept?.posts.orEmpty()
-        attempted[key] = clock()
-        return try {
-            withRequestBudget(budget, "TikTok account $key") { read(key) }.also { posts ->
-                held[key] = Held(clock(), posts)
-                failing.remove(key)
-                if (posts.isNotEmpty()) run.readAnything.set(true)
+        while (true) {
+            val kept = held[key]
+            if (!force && kept != null && clock() - kept.at <= ttlMillis) {
+                return kept.posts.also { if (it.isNotEmpty()) run.readAnything.set(true) }
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            if ((e as? NetworkFailure)?.code == TikTokClient.RATE_LIMITED) {
-                run.limited.set(true)
-                run.failure.set(e)
+            // Past the budget or rate-limited, what is held, stale or not, beats nothing.
+            if (run.limited.get()) return kept?.posts.orEmpty()
+            if (!force) {
+                val existing = inFlight[key]
+                if (existing != null) {
+                    when (val outcome = existing.await()) {
+                        is Outcome.Loaded -> return outcome.posts.also { if (it.isNotEmpty()) run.readAnything.set(true) }
+                        is Outcome.Failed -> {
+                            recordFailure(key, outcome.error, run)
+                            return kept?.posts.orEmpty()
+                        }
+                        Outcome.Cancelled -> {
+                            coroutineContext.ensureActive()
+                            continue
+                        }
+                    }
+                }
+            }
+            val mine = CompletableDeferred<Outcome>()
+            if (force) {
+                if (run.budget.getAndDecrement() <= 0) return kept?.posts.orEmpty()
+                inFlight[key] = mine
             } else {
-                run.failure.compareAndSet(null, e)
+                if (inFlight.putIfAbsent(key, mine) != null) continue
+                if (run.budget.getAndDecrement() <= 0) {
+                    inFlight.remove(key, mine)
+                    mine.complete(Outcome.Cancelled)
+                    return kept?.posts.orEmpty()
+                }
             }
-            run.failed.incrementAndGet()
-            failing.add(key)
-            kept?.posts.orEmpty()
+            val ask = asks.merge(key, 1) { old, one -> old + one }
+            attempted[key] = clock()
+            return try {
+                val posts = withRequestBudget(budget, "TikTok account $key") { read(key) }
+                if (asks[key] == ask) {
+                    held[key] = Held(clock(), posts)
+                    failing.remove(key)
+                }
+                if (posts.isNotEmpty()) run.readAnything.set(true)
+                inFlight.remove(key, mine)
+                mine.complete(Outcome.Loaded(posts))
+                posts
+            } catch (e: CancellationException) {
+                inFlight.remove(key, mine)
+                mine.complete(Outcome.Cancelled)
+                throw e
+            } catch (e: Exception) {
+                recordFailure(key, e, run)
+                inFlight.remove(key, mine)
+                mine.complete(Outcome.Failed(e))
+                kept?.posts.orEmpty()
+            } finally {
+                inFlight.remove(key, mine)
+                if (!mine.isCompleted) mine.complete(Outcome.Cancelled)
+            }
         }
+    }
+
+    private fun recordFailure(key: String, e: Exception, run: Run) {
+        if ((e as? NetworkFailure)?.code == TikTokClient.RATE_LIMITED) {
+            run.limited.set(true)
+            run.failure.set(e)
+        } else {
+            run.failure.compareAndSet(null, e)
+        }
+        run.failed.incrementAndGet()
+        failing.add(key)
     }
 
     private fun merged(pages: List<List<TikTokPost>>): List<TikTokPost> =
         pages.flatMap { it.take(perAccount) }.distinctBy { it.id }.sortedByDescending { it.createdAt ?: Instant.MIN }
 
     companion object {
-        /** XTA's AccountPostCache for TikTok: fifteen videos an account, two accounts at a time, twenty asked a read, kept ten minutes. */
-        const val PER_ACCOUNT = 15
+        /** Thirty videos an account, two accounts at a time, twenty asked a read, kept ten minutes. */
+        const val PER_ACCOUNT = 30
         const val CONCURRENCY = 2
         const val MAX_FETCHES = 20
         const val TTL_MILLIS = 10 * 60 * 1000L

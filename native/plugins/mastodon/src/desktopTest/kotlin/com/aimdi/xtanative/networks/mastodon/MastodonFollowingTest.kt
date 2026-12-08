@@ -98,16 +98,16 @@ class MastodonFollowingTest {
     }
 
     @Test
-    fun aLoadAsksAtMostTwelveAccountsAndTheNextLoadTheRest() = runBlocking {
+    fun aLoadAsksAtMostTwentyAccountsAndTheNextLoadTheRest() = runBlocking {
         val world = World()
-        val users = (1..14).map { "user$it" }
+        val users = (1..22).map { "user$it" }
         users.forEachIndexed { index, user -> world.statuses[user] = listOf(status(user, "$user-post", index % 24)) }
         val first = world.following.posts(users.map { "$it@origin.example" })
-        assertEquals(12, users.count { world.statusReads(it) == 1 })
-        assertEquals(12, first.size)
+        assertEquals(20, users.count { world.statusReads(it) == 1 })
+        assertEquals(20, first.size)
 
         val second = world.following.posts(users.map { "$it@origin.example" })
-        assertEquals(14, second.size, "the accounts read before are still fresh, the other two are read now")
+        assertEquals(22, second.size, "the accounts read before are still fresh, the other two are read now")
         assertTrue(users.all { world.statusReads(it) == 1 })
     }
 
@@ -202,16 +202,16 @@ class MastodonFollowingTest {
     }
 
     @Test
-    fun followsPastTheTwelfthAreReadOnTheNextLoadsOnceTheFirstGoStale() = runBlocking {
+    fun followsPastTheTwentiethAreReadOnTheNextLoadsOnceTheFirstGoStale() = runBlocking {
         val world = World()
-        val users = (1..14).map { "user$it" }
+        val users = (1..22).map { "user$it" }
         users.forEachIndexed { index, user -> world.statuses[user] = listOf(status(user, "$user-post", index % 24)) }
         val all = users.map { "$it@origin.example" }
         world.following.posts(all)
         world.now += 10 * 60 * 1000 + 1
         world.following.posts(all)
-        assertEquals(listOf(1, 1), listOf(world.statusReads("user13"), world.statusReads("user14")), "the two never asked go first")
-        assertEquals(10, users.take(12).count { world.statusReads(it) == 2 }, "then the ten asked longest ago")
+        assertEquals(listOf(1, 1), listOf(world.statusReads("user21"), world.statusReads("user22")), "the two never asked go first")
+        assertEquals(18, users.take(20).count { world.statusReads(it) == 2 }, "then the eighteen asked longest ago")
     }
 
     @Test
@@ -250,5 +250,21 @@ class MastodonFollowingTest {
         val world = World()
         assertTrue(world.following.posts(emptyList()).isEmpty())
         assertTrue(world.fake.asked.isEmpty())
+    }
+
+    @Test
+    fun concurrentReadsForTheSameAccountShareOneInFlightRequest() = runBlocking {
+        val world = World()
+        world.statuses["alice"] = listOf(status("alice", "a1", 8))
+        val gate = CompletableDeferred<Unit>()
+        world.held["alice"] = gate
+        val first = async { world.following.posts(accts("alice")) }
+        world.waitForRead("alice")
+        val second = async { world.following.posts(accts("alice")) }
+        yield()
+        gate.complete(Unit)
+        assertEquals(listOf("a1"), first.await().map { it.id })
+        assertEquals(listOf("a1"), second.await().map { it.id })
+        assertEquals(1, world.statusReads("alice"), "concurrent surfaces share one in-flight fetch")
     }
 }

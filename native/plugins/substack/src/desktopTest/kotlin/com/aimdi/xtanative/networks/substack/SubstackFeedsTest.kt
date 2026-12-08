@@ -73,14 +73,14 @@ class SubstackFeedsTest {
         val feed = SubstackFeed(reads, listOf(alpha, beta))
         feed.refresh()
         val partial = feed.more()
-        assertEquals(17, partial.posts.size)
+        assertEquals(2 * size + 1, partial.posts.size)
         assertEquals(1, partial.failedCount)
         assertTrue(partial.canLoadMore)
         failing = false
         val recovered = feed.more()
         assertEquals(listOf(0, size, size), reads.calls.filter { it.first == alpha.baseUrl }.map { it.second })
         assertEquals(listOf(0, size), reads.calls.filter { it.first == beta.baseUrl }.map { it.second })
-        assertEquals(18, recovered.posts.size)
+        assertEquals(2 * size + 2, recovered.posts.size)
         assertEquals(0, recovered.failedCount)
         assertFalse(recovered.canLoadMore)
     }
@@ -501,5 +501,46 @@ class SubstackFeedsTest {
         search.more()
         assertEquals(listOf("/api/v1/category/public/2/all" to "0", "/api/v1/category/public/2/all" to "1"), http.urls.map { it.encodedPath to it.queryParameter("page") })
         assertEquals(listOf("p0", "p1"), search.state.publications.map { it.id })
+    }
+
+    @Test
+    fun firstPageCacheReusesWithinTtlRespectsForceAndCoalescesConcurrentReads() = runBlocking {
+        var now = 1_000_000L
+        val alpha = publication("alpha")
+        val calls = AtomicInteger()
+        val started = CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
+        var block = true
+        val cache = SubstackFirstPageCache(
+            read = { pub, _ ->
+                val n = calls.incrementAndGet()
+                if (block) {
+                    started.complete(Unit)
+                    gate.await()
+                }
+                listOf(post(pub, "p$n"))
+            },
+            clock = { now },
+        )
+
+        val first = async { cache.firstPage(alpha, force = false) }
+        started.await()
+        val second = async { cache.firstPage(alpha, force = false) }
+        repeat(5) { yield() }
+        gate.complete(Unit)
+        assertEquals(listOf("p1"), first.await().map { it.id })
+        assertEquals(listOf("p1"), second.await().map { it.id })
+        assertEquals(1, calls.get(), "concurrent reads share one in-flight fetch")
+
+        block = false
+        assertEquals(listOf("p1"), cache.firstPage(alpha, force = false).map { it.id })
+        assertEquals(1, calls.get(), "cached page reused within TTL")
+
+        assertEquals(listOf("p2"), cache.firstPage(alpha, force = true).map { it.id })
+        assertEquals(2, calls.get(), "force=true bypasses TTL cache")
+
+        now += SubstackFeed.FRESH_MS
+        assertEquals(listOf("p3"), cache.firstPage(alpha, force = false).map { it.id })
+        assertEquals(3, calls.get(), "expired page is fetched again")
     }
 }

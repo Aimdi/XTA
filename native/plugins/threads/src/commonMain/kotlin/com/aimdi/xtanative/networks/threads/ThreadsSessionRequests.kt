@@ -11,6 +11,7 @@ import com.aimdi.xtanative.networks.threads.ThreadsFailure.UNAUTHORIZED
 import com.aimdi.xtanative.networks.threads.ThreadsFailure.UNREACHABLE
 import java.net.SocketTimeoutException
 import java.security.SecureRandom
+import java.time.Instant
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -85,7 +86,7 @@ internal class ThreadsSessionRequests(
         val response = send(url, paging = false) { pageFollowed(url, headers, followSafeRedirects) }
         return when (response.code) {
             200 -> response.body
-            429 -> throw ThreadsException(THROTTLED, "$url: rate limited", 429, retryAt = guard.warned(retryAfter(response)))
+            429 -> throw throttled(url, response)
             404 -> throw ThreadsException(NO_SUCH_FEED, "$url: 404", 404, manual = true)
             else -> throw ThreadsException(UNREACHABLE, "$url: ${response.code}", response.code, manual = true)
         }
@@ -179,8 +180,7 @@ internal class ThreadsSessionRequests(
     private fun checked(response: XResponse, url: HttpUrl) {
         val signal = ThreadsAccountSignals.ofAnswer(response.code, response.body)
         when {
-            response.code == 429 || signal == ThreadsSignal.THROTTLE ->
-                throw ThreadsException(THROTTLED, "$url: rate limited", response.code, retryAt = guard.warned(retryAfter(response)))
+            response.code == 429 || signal == ThreadsSignal.THROTTLE -> throw throttled(url, response)
             signal == ThreadsSignal.CHALLENGE -> throw parked(url, response)
             signal == ThreadsSignal.LOGIN_REQUIRED -> {
                 guard.warned(retryAfter(response))
@@ -191,6 +191,21 @@ internal class ThreadsSessionRequests(
             response.code == 404 -> throw ThreadsException(NO_SUCH_FEED, "$url: 404", 404, manual = true)
             response.code != 200 -> throw ThreadsException(UNREACHABLE, "$url: ${response.code}", response.code, manual = true)
         }
+    }
+
+    /**
+     * A 429 or throttle signal. A synthetic 429 from `PluginHttpGuard` carrying
+     * [RESTING_HEADER] means the host was locally parked (for instance by a
+     * guest read), not a warning against the signed-in account, so it surfaces
+     * the wait without calling [ThreadsAccountGuard.warned].
+     */
+    private fun throttled(url: HttpUrl, response: XResponse): ThreadsException {
+        val retryAfterMillis = retryAfter(response)
+        if (response.header(RESTING_HEADER) != null) {
+            val until = Instant.ofEpochMilli(clock() + (retryAfterMillis ?: DEFAULT_RESTING_MILLIS))
+            return ThreadsException(THROTTLED, "$url: host resting", response.code, retryAt = until)
+        }
+        return ThreadsException(THROTTLED, "$url: rate limited", response.code, retryAt = guard.warned(retryAfterMillis))
     }
 
     /** Meta wants the person to prove who they are, or suspended the account: the session rests at once, as after any warning. */
@@ -210,6 +225,8 @@ internal class ThreadsSessionRequests(
 
     private companion object {
         const val TIMEOUT_MILLIS = 25_000L
+        const val RESTING_HEADER = "X-XTA-Resting"
+        const val DEFAULT_RESTING_MILLIS = 60_000L
 
         fun newDeviceId(): String {
             val random = SecureRandom()

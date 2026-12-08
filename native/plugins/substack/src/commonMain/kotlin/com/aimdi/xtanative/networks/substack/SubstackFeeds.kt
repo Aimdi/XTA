@@ -3,10 +3,14 @@ package com.aimdi.xtanative.networks.substack
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.networks.Page
 import java.time.Instant
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
@@ -243,8 +247,8 @@ class SubstackFeed(
         publications.associateBy { it.sourceKey() }.values.toList()
 
     companion object {
-        /** Posts read per publication and page, as XTA's feed reads them. */
-        const val PAGE_SIZE = 8
+        /** Posts read per publication and page. */
+        const val PAGE_SIZE = 20
         const val CONCURRENCY = 3
 
         /** Publications read per load-more pass; a refresh reads every one. */
@@ -542,5 +546,80 @@ class SubstackPublicationSearch(private val read: suspend (page: Int) -> Page<Su
         /** A category's leaderboard. */
         fun category(client: SubstackClient, categoryId: Long, tier: String = "all") =
             SubstackPublicationSearch { page -> client.categoryPublications(categoryId, tier, page) }
+    }
+}
+
+/**
+ * Per-publication first-page TTL cache with in-flight single-flight
+ * deduplication, shared by Home, Groups, Deck and Wall so mounting surfaces
+ * do not re-fetch the same publication within [ttlMillis] unless [force] is true.
+ */
+class SubstackFirstPageCache(
+    private val read: suspend (SubstackPublication, Int) -> List<SubstackPost>,
+    private val pageSize: Int = SubstackFeed.PAGE_SIZE,
+    private val ttlMillis: Long = SubstackFeed.FRESH_MS,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    private class Entry(val at: Long, val posts: List<SubstackPost>)
+
+    private sealed interface Outcome {
+        class Loaded(val posts: List<SubstackPost>) : Outcome
+        class Failed(val error: Exception) : Outcome
+        data object Cancelled : Outcome
+    }
+
+    private val entries = ConcurrentHashMap<String, Entry>()
+    private val asks = ConcurrentHashMap<String, Int>()
+    private val inFlight = ConcurrentHashMap<String, CompletableDeferred<Outcome>>()
+
+    /** Records [posts] as a fresh first page for [publication]. */
+    fun put(publication: SubstackPublication, posts: List<SubstackPost>) {
+        entries[publication.sourceKey()] = Entry(clock(), posts)
+    }
+
+    /** [publication]'s first page: reused within [ttlMillis] unless [force], coalescing concurrent reads. */
+    suspend fun firstPage(publication: SubstackPublication, force: Boolean = false): List<SubstackPost> {
+        val key = publication.sourceKey()
+        while (true) {
+            if (!force) {
+                entries[key]?.takeIf { clock() - it.at < ttlMillis }?.let { return it.posts }
+                val existing = inFlight[key]
+                if (existing != null) {
+                    when (val outcome = existing.await()) {
+                        is Outcome.Loaded -> return outcome.posts
+                        is Outcome.Failed -> throw outcome.error
+                        Outcome.Cancelled -> {
+                            coroutineContext.ensureActive()
+                            continue
+                        }
+                    }
+                }
+            }
+            val mine = CompletableDeferred<Outcome>()
+            if (force) {
+                inFlight[key] = mine
+            } else if (inFlight.putIfAbsent(key, mine) != null) {
+                continue
+            }
+            val ask = asks.merge(key, 1) { old, one -> old + one }
+            return try {
+                val posts = read(publication, pageSize)
+                if (asks[key] == ask) entries[key] = Entry(clock(), posts)
+                inFlight.remove(key, mine)
+                mine.complete(Outcome.Loaded(posts))
+                posts
+            } catch (e: CancellationException) {
+                inFlight.remove(key, mine)
+                mine.complete(Outcome.Cancelled)
+                throw e
+            } catch (e: Exception) {
+                inFlight.remove(key, mine)
+                mine.complete(Outcome.Failed(e))
+                throw e
+            } finally {
+                inFlight.remove(key, mine)
+                if (!mine.isCompleted) mine.complete(Outcome.Cancelled)
+            }
+        }
     }
 }

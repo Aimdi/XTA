@@ -44,14 +44,13 @@ internal object RedditShared {
     /**
      * How many of each community's posts a shared timeline is given. The
      * plugin API has no way to ask for older ones as the reader scrolls on,
-     * so one read is all of Reddit a timeline gets: XTA's ten
-     * (kRedditInterleavedPageSize) ran out long before X's pages did. The
-     * listing already read holds more, so fifteen cost no request.
+     * so one read is all of Reddit a timeline gets: the listing already read
+     * holds up to 100 posts, so twenty-five per community cost no extra request.
      */
-    const val PER_COMMUNITY = 15
+    const val PER_COMMUNITY = 25
 
     /** How many posts one read gives a timeline in all, so many communities do not bury the other networks. */
-    const val IN_ALL = 60
+    const val IN_ALL = 120
 
     /** What a timeline is given of [posts], the communities' posts merged newest first: the newest [IN_ALL]. */
     fun share(posts: List<RedditPost>): List<RedditPost> = posts.take(IN_ALL)

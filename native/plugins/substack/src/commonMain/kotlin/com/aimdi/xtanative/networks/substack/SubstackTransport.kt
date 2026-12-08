@@ -78,6 +78,10 @@ class SubstackTransport(
             waitOut(url, bucket)
             val response = withTimeoutOrNull(REQUEST_TIMEOUT_MS) { http.get(url, headers, followRedirects) }
                 ?: throw SocketTimeoutException("${url.host} did not answer in ${REQUEST_TIMEOUT_MS / 1000} s")
+            if (response.header("X-XTA-Resting") != null) {
+                val wait = min(retryAfter(response.header("retry-after"), clock.now()) ?: 0L, LONGEST_BLOCK_MS)
+                throw Substack.rateLimited(url.host, wait, clock.now())
+            }
             val limit = limitOf(response, bucket)
             if (limit != null) {
                 block(bucket, limit)

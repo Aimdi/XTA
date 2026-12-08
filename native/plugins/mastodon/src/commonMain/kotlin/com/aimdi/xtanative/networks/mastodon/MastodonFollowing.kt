@@ -7,9 +7,12 @@ import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
@@ -100,10 +103,10 @@ class MastodonFollowing(
         fun problemOf(result: Result): Throwable? = result.error?.let { MastodonPartialFailure(result.failed, it) }
 
         /** How many statuses each account gives the merged feed. */
-        const val PER_ACCOUNT = 20
+        const val PER_ACCOUNT = 30
 
         /** How many accounts one load asks; the cache fills the rest on the next loads. */
-        const val MAX_FETCHES = 12
+        const val MAX_FETCHES = 20
 
         private const val CONCURRENCY = 2
         private const val TTL_MILLIS = 10 * 60 * 1000L
@@ -127,8 +130,15 @@ internal class AccountPostCache<T>(
 
     private class Entry<T>(val at: Long, val posts: List<T>)
 
+    private sealed interface Outcome<out T> {
+        class Loaded<T>(val posts: List<T>) : Outcome<T>
+        class Failed(val error: Exception) : Outcome<Nothing>
+        data object Cancelled : Outcome<Nothing>
+    }
+
     private val entries = ConcurrentHashMap<String, Entry<T>>()
     private val attemptedAt = ConcurrentHashMap<String, Long>()
+    private val inFlight = ConcurrentHashMap<String, CompletableDeferred<Outcome<T>>>()
 
     /** How many times each key was asked: an answer to an ask overtaken by a later one is not kept. */
     private val asks = ConcurrentHashMap<String, Int>()
@@ -159,19 +169,60 @@ internal class AccountPostCache<T>(
     }
 
     private suspend fun read(key: String, forceRefresh: Boolean, run: Run, fetch: suspend (String) -> List<T>): List<T> {
-        if (!forceRefresh) fresh(key)?.let { return run.answer(key, it, counts = true) }
-        if (!run.takeFetch()) return run.answer(key, entries[key]?.posts.orEmpty(), counts = true)
-        run.showHeld()
-        val ask = asks.merge(key, 1) { old, one -> old + one }
-        attemptedAt[key] = clock()
-        return try {
-            val posts = fetch(key)
-            if (asks[key] == ask) entries[key] = Entry(clock(), posts)
-            run.answer(key, posts, counts = true)
-        } catch (failure: Exception) {
-            if (failure is CancellationException) throw failure
-            run.failed[key] = failure
-            run.answer(key, entries[key]?.posts.orEmpty(), counts = false)
+        while (true) {
+            if (!forceRefresh) {
+                fresh(key)?.let { return run.answer(key, it, counts = true) }
+                val existing = inFlight[key]
+                if (existing != null) {
+                    run.showHeld()
+                    when (val outcome = existing.await()) {
+                        is Outcome.Loaded -> return run.answer(key, outcome.posts, counts = true)
+                        is Outcome.Failed -> {
+                            run.failed[key] = outcome.error
+                            return run.answer(key, entries[key]?.posts.orEmpty(), counts = false)
+                        }
+                        Outcome.Cancelled -> {
+                            coroutineContext.ensureActive()
+                            continue
+                        }
+                    }
+                }
+            }
+            val mine = CompletableDeferred<Outcome<T>>()
+            if (forceRefresh) {
+                if (!run.takeFetch()) return run.answer(key, entries[key]?.posts.orEmpty(), counts = true)
+                inFlight[key] = mine
+            } else {
+                if (inFlight.putIfAbsent(key, mine) != null) continue
+                if (!run.takeFetch()) {
+                    inFlight.remove(key, mine)
+                    mine.complete(Outcome.Cancelled)
+                    return run.answer(key, entries[key]?.posts.orEmpty(), counts = true)
+                }
+            }
+            run.showHeld()
+            val ask = asks.merge(key, 1) { old, one -> old + one }
+            attemptedAt[key] = clock()
+            return try {
+                val posts = fetch(key)
+                if (asks[key] == ask) entries[key] = Entry(clock(), posts)
+                inFlight.remove(key, mine)
+                mine.complete(Outcome.Loaded(posts))
+                run.answer(key, posts, counts = true)
+            } catch (failure: Exception) {
+                if (failure is CancellationException) {
+                    inFlight.remove(key, mine)
+                    mine.complete(Outcome.Cancelled)
+                    throw failure
+                }
+                inFlight.remove(key, mine)
+                mine.complete(Outcome.Failed(failure))
+                run.failed[key] = failure
+                run.answer(key, entries[key]?.posts.orEmpty(), counts = false)
+            } finally {
+                inFlight.remove(key, mine)
+                if (!mine.isCompleted) mine.complete(Outcome.Cancelled)
+            }
         }
     }
 

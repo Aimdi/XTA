@@ -9,7 +9,6 @@ import com.aimdi.xtanative.store.settings.HackerNewsPrefs
 import com.aimdi.xtanative.store.settings.Settings
 import com.aimdi.xtanative.ui.plugins.DrawnPosts
 import com.aimdi.xtanative.ui.plugins.FeedKinds
-import com.aimdi.xtanative.ui.plugins.FeedReads
 import com.aimdi.xtanative.ui.plugins.NetworkPost
 import com.aimdi.xtanative.ui.plugins.NetworkPostActions
 import com.aimdi.xtanative.ui.plugins.PluginFeed
@@ -182,7 +181,7 @@ internal class HnApp(val host: PluginHost) {
         override suspend fun followed(): List<String> = kept.value.follows
 
         override suspend fun posts(accounts: List<String>, kinds: FeedKinds, force: Boolean): List<NetworkPost> =
-            FeedReads.each(accounts, FeedReads.ACCOUNTS_AT_ONCE) { client.submissions(it).items }.filter { it.createdAt != null }.map { shown(it) }
+            client.submissionsOf(accounts, force = force).filter { it.createdAt != null }.map { shown(it) }
     }
 
     /** The network's name where a problem names it. */

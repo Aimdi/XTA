@@ -22,6 +22,9 @@ internal class RedditIcons(
         return asked.computeIfAbsent(key) { scope.async { find(key) } }.await()
     }
 
+    /** [subreddit]'s picture if already kept on disk; never triggers a network lookup. */
+    suspend fun cached(subreddit: String): String? = cache.get(subreddit.lowercase())
+
     private suspend fun find(key: String): String? {
         cache.get(key)?.let { return it }
         val found = attempt { lookup(key) }.getOrNull()?.takeIf { it.isNotEmpty() } ?: return null

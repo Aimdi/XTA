@@ -9,6 +9,9 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl
 
@@ -430,7 +433,7 @@ class InstagramClientTest {
         assertEquals("3141592653589793005_25025320", page.next)
 
         val (url, headers) = instagram.requests.single()
-        assertEquals("https://i.instagram.com/api/v1/feed/user/25025320/?count=12&max_id=abc", url.toString())
+        assertEquals("https://i.instagram.com/api/v1/feed/user/25025320/?count=33&max_id=abc", url.toString())
         assertEquals("https://www.instagram.com/", headers["Referer"])
     }
 
@@ -503,5 +506,101 @@ class InstagramClientTest {
         inForce = InstagramRepairs()
         client.profile("instagram")
         assertEquals("936619743392459", instagram.requests.last().second["X-IG-App-ID"], "a withdrawn repair is the shipped id again")
+    }
+
+    @Test
+    fun syntheticResting429DoesNotEscalateGuardCooldown() {
+        var now = 1_000_000L
+        val resting = XResponse(429, "", mapOf("Retry-After" to listOf("45"), "X-XTA-Resting" to listOf("1")))
+        val instagram = FakeInstagram { resting }
+        val guard = InstagramReadGuard(clock = { now })
+        val client = InstagramClient(instagram, cookies = session, guard = guard, clock = { now })
+
+        val first = refusal { client.profile("instagram") }
+        assertEquals(InstagramClient.RATE_LIMITED, first.code)
+        assertEquals(now + 45_000L, first.retryAt?.toEpochMilli())
+        assertEquals(0, guard.kept.rung, "synthetic X-XTA-Resting must not escalate the guard ladder")
+        assertNull(guard.kept.sessionRestUntil, "synthetic X-XTA-Resting must not park the session guard")
+        assertNull(guard.kept.restEnd)
+
+        // A second synthetic 429 still does not escalate the guard.
+        now += 1_000L
+        val second = refusal { client.profile("nasa") }
+        assertEquals(now + 45_000L, second.retryAt?.toEpochMilli())
+        assertEquals(0, guard.kept.rung)
+        assertNull(guard.kept.sessionRestUntil)
+    }
+
+    @Test
+    fun profileFollowedByProfilePostsReusesFirstPageWithZeroExtraRequests() = runBlocking<Unit> {
+        var now = 1_000_000L
+        val instagram = FakeInstagram { guestSite(it) }
+        val client = InstagramClient(instagram, cookies = session, clock = { now })
+
+        val profile = client.profile("instagram")
+        assertEquals(1, instagram.urls.count { isWebProfile(it) })
+
+        val firstPage = client.profilePosts("instagram", cursor = null, pk = profile.id)
+        assertEquals(listOf("ABCinstagram"), firstPage.items.map { it.shortcode })
+        assertEquals("QWE", firstPage.next)
+        assertEquals(1, instagram.urls.count { isWebProfile(it) }, "reused cached first page with 0 extra HTTP requests")
+
+        // A subsequent refresh fetches fresh data.
+        val refreshed = client.profilePosts("instagram", cursor = null, pk = profile.id)
+        assertEquals(listOf("ABCinstagram"), refreshed.items.map { it.shortcode })
+        assertEquals(2, instagram.urls.count { isWebProfile(it) })
+
+        // Expired cache after TTL does not reuse stale first page.
+        client.profile("nasa")
+        now += InstagramClient.FIRST_PAGE_TTL_MILLIS + 1_000L
+        client.profilePosts("nasa", cursor = null)
+        assertEquals(2, instagram.urls.count { isWebProfile(it) && it.queryParameter("username") == "nasa" })
+    }
+
+    @Test
+    fun apiWallFailoverSticksToWwwForCooldownThenRetriesApi() = runBlocking<Unit> {
+        var now = 1_000_000L
+        var apiWalled = true
+        val instagram = FakeInstagram { url ->
+            when {
+                url.encodedPath == "/" -> home
+                url.host == "i.instagram.com" && apiWalled -> XResponse(401, "")
+                isWebProfile(url) -> ok(profileJson(url.queryParameter("username")!!))
+                else -> missing
+            }
+        }
+        val client = InstagramClient(instagram, cookies = session, clock = { now })
+
+        client.profile("instagram")
+        assertEquals(listOf("i.instagram.com", "www.instagram.com"), instagram.urls.map { it.host })
+
+        // Within cooldown, subsequent calls go straight to www.instagram.com (1 request, not 2).
+        now += 60_000L
+        client.profile("nasa")
+        assertEquals(listOf("i.instagram.com", "www.instagram.com", "www.instagram.com"), instagram.urls.map { it.host })
+
+        // After 15-minute cooldown expires, i.instagram.com is tried again.
+        apiWalled = false
+        now += InstagramClient.API_WALL_COOLDOWN_MILLIS
+        client.profile("natgeo")
+        assertEquals("i.instagram.com", instagram.urls.last().host)
+    }
+
+    @Test
+    fun concurrentWarmGuestCallsCoalesceIntoOneHomepageFetch() = runBlocking<Unit> {
+        val slow = object : XHttp {
+            val hits = java.util.concurrent.atomic.AtomicInteger()
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse {
+                if (url.encodedPath == "/") {
+                    hits.incrementAndGet()
+                    delay(50)
+                    return home
+                }
+                return guestSite(url)
+            }
+        }
+        val client = InstagramClient(slow)
+        (1..5).map { async { client.warmGuest() } }.awaitAll()
+        assertEquals(1, slow.hits.get(), "concurrent warmGuest callers must share one homepage request")
     }
 }

@@ -130,6 +130,44 @@ class RedditClient(
     }
 
     /**
+     * Whether a multi-subreddit combined listing (`r/a+b+...`) can be attempted
+     * for [session]: always with an API credential, and anonymously whenever at
+     * least one multi-capable public route (old.reddit HTML or `.json`) is not
+     * cooling down.
+     */
+    internal fun canMultiList(session: RedditSession): Boolean =
+        !session.anonymous || routes.inOrder().any { it != PublicRoute.WWW }
+
+    /**
+     * One combined listing across multiple [subreddits] (`r/sub1+sub2+...`),
+     * cutting N per-community requests down to one on endpoints that support
+     * multi-subreddit paths (OAuth, old.reddit HTML, and public `.json`).
+     */
+    suspend fun multiListing(
+        subreddits: Collection<String>,
+        sort: RedditSort = RedditSort.HOT,
+        timeFilter: RedditTimeFilter = RedditTimeFilter.DAY,
+        limit: Int = PAGE_SIZE,
+        session: RedditSession = RedditSession.ANONYMOUS,
+    ): Page<RedditPost> = reading {
+        val names = subreddits.map { normaliseSubreddit(it) ?: throw notFound("Not a subreddit name: $it") }
+        if (names.isEmpty()) return@reading Page(emptyList(), null)
+        val combined = names.joinToString("+")
+        val query = buildMap {
+            put("limit", "$limit")
+            put("raw_json", "1")
+            if (sort.usesTimeFilter) put("t", timeFilter.query)
+        }
+        if (session.anonymous) {
+            budgeted { publicListing(combined, sort, query, multi = true) }
+        } else {
+            orElse({ listingOf(transport.read(redditUrl("$OAUTH/r/$combined/${sort.path}", query), transport.token(session))) }) { failure ->
+                if (failure is NetworkRequestException && failure.code == 401) budgeted { publicListing(combined, sort, query, multi = true) } else throw failure
+            }
+        }
+    }
+
+    /**
      * Routes are tried most likely first, and the first that answers ends the
      * search, so the common case costs one request. A verdict (private,
      * banned, quarantined, missing) ends it too: no other host will disagree.
@@ -138,8 +176,8 @@ class RedditClient(
      * community or in place of one it would not serve: the other routes are
      * asked, and only when none of them answers is the community empty.
      */
-    private suspend fun publicListing(name: String, sort: RedditSort, query: Map<String, String>): Page<RedditPost> {
-        val toTry = routes.inOrder()
+    private suspend fun publicListing(name: String, sort: RedditSort, query: Map<String, String>, multi: Boolean = false): Page<RedditPost> {
+        val toTry = routes.inOrder().let { if (multi) it.filter { r -> r != PublicRoute.WWW } else it }
         if (toTry.isEmpty()) throw publicFailure(routes.earliestRefusal(), name)
         var worst: Exception? = null
         var empty: Page<RedditPost>? = null
@@ -149,13 +187,18 @@ class RedditClient(
                 is RouteAttempt.Empty -> empty = empty ?: attempt.page
                 is RouteAttempt.Verdict -> throw attempt.failure.also { routes.remember(route) }
                 is RouteAttempt.Miss -> {
-                    cooldownOf(attempt.failure)?.let { routes.refuse(route, it, attempt.failure as? NetworkRequestException) }
+                    notePublicFailure(route, attempt.failure)
                     worst = moreTelling(worst, attempt.failure)
                 }
             }
         }
         empty?.let { return it }
         throw publicFailure(worst, name)
+    }
+
+    /** Notes a refusal from [route] so subsequent calls skip it during its cooldown. */
+    private fun notePublicFailure(route: PublicRoute, failure: Exception) {
+        cooldownOf(failure)?.let { routes.refuse(route, it, failure as? NetworkRequestException) }
     }
 
     /**
@@ -217,7 +260,7 @@ class RedditClient(
         } else {
             first to firstPage
         }
-        rememberIcon(name, page.icon)
+        if ('+' !in name) rememberIcon(name, page.icon)
         pageVerdict(page.kind, name)?.let { return it }
         return if (response.code == 200 && page.kind == OldPageKind.LISTING) {
             RouteAttempt.Hit(Page(page.posts, page.after))
@@ -296,26 +339,53 @@ class RedditClient(
     private fun aboutOf(data: J, name: String) = RedditJson.about(data, name).also { rememberIcon(name, it.iconUrl) }
 
     private suspend fun aboutFromWww(name: String): RedditSubredditAbout? {
-        val found = recovering { wwwSearch(wwwSearchUrl(name, "communities"), RedditWwwSearch::communities) } ?: return null
+        if (!routes.isFresh(PublicRoute.WWW)) return null
+        val found = orElse({ wwwSearch(wwwSearchUrl(name, "communities"), RedditWwwSearch::communities) }) { failure ->
+            notePublicFailure(PublicRoute.WWW, failure)
+            null
+        } ?: return null
         val match = found.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: return null
         rememberIcon(name, match.iconUrl)
         return RedditSubredditAbout(name = match.name, description = match.description, iconUrl = match.iconUrl)
     }
 
     /** The account-free `about.json`; www is often refused, and old.reddit is a second door onto the same JSON. */
-    private suspend fun aboutFromPublicJson(name: String): RedditSubredditAbout? = listOf(WWW, OLD).firstNotNullOfOrNull { base ->
-        recovering {
-            val response = transport.read(redditUrl("$base/r/$name/about.json", RAW_JSON))
-            if (response.code != 200) null else transport.objectOf(response)["data"].takeIf { it.exists }?.let { aboutOf(it, name) }
+    private suspend fun aboutFromPublicJson(name: String): RedditSubredditAbout? =
+        listOf(WWW to PublicRoute.WWW_JSON, OLD to PublicRoute.OLD_JSON).firstNotNullOfOrNull { (base, route) ->
+            if (!routes.isFresh(route)) return@firstNotNullOfOrNull null
+            orElse({
+                val url = redditUrl("$base/r/$name/about.json", RAW_JSON)
+                val response = transport.read(url)
+                if (response.code != 200) {
+                    notePublicFailure(route, transport.failureOf(response, url))
+                    null
+                } else {
+                    transport.objectOf(response)["data"].takeIf { it.exists }?.let { aboutOf(it, name) }
+                }
+            }) { failure ->
+                notePublicFailure(route, failure)
+                null
+            }
         }
-    }
 
     private suspend fun aboutFromSidebar(name: String): RedditSubredditAbout {
-        val body = scrape(redditUrl("$OLD/r/$name/", mapOf("limit" to "1"))) ?: throw unreadable("No sidebar for r/$name")
+        if (!routes.isFresh(PublicRoute.HTML)) {
+            throw routes.refusalOf(PublicRoute.HTML) ?: routes.earliestRefusal() ?: unreadable("No sidebar for r/$name")
+        }
+        val body = orElse({ scrape(redditUrl("$OLD/r/$name/", mapOf("limit" to "1"))) }) { failure ->
+            notePublicFailure(PublicRoute.HTML, failure)
+            throw failure
+        } ?: throw unreadable("No sidebar for r/$name")
         val side = RedditOldListing.sidebar(body)
         val icon = RedditOldListing.subredditIcon(body)
         rememberIcon(name, icon)
         return RedditSubredditAbout(name, side.title, side.description, side.subscribers, side.activeUsers, iconUrl = icon)
+    }
+
+    /** [subreddit]'s picture if already noticed in memory; makes no network request. */
+    fun cachedIcon(subreddit: String): String? {
+        val name = normaliseSubreddit(subreddit) ?: return null
+        return icons[name.lowercase()]?.ifEmpty { null }
     }
 
     /**
@@ -439,19 +509,40 @@ class RedditClient(
         return publicSearch(routes)
     }
 
-    /** www's search, then the public `.json`, then old.reddit's page; www's failure is the one reported. */
+    /** www's search, then the public `.json`, then old.reddit's page; cooled-down routes are skipped, and www's failure is the one reported. */
     private suspend fun <T> publicSearch(routes: SearchRoutes<T>): List<T> {
-        val wwwFailure = orElse({ return wwwSearch(routes.wwwUrl, routes.fromWww) }) { it }
-        for (base in listOf(WWW, OLD)) {
-            recovering {
-                val response = transport.read(redditUrl("$base${routes.path}.json", routes.params))
-                if (response.code == 200) routes.fromJson(searchListingOf(response)) else null
+        val wwwFailure: Exception? = if (this.routes.isFresh(PublicRoute.WWW)) {
+            orElse({ return wwwSearch(routes.wwwUrl, routes.fromWww) }) { failure ->
+                notePublicFailure(PublicRoute.WWW, failure)
+                failure
+            }
+        } else {
+            this.routes.refusalOf(PublicRoute.WWW)
+        }
+        for ((base, route) in listOf(WWW to PublicRoute.WWW_JSON, OLD to PublicRoute.OLD_JSON)) {
+            if (!this.routes.isFresh(route)) continue
+            orElse({
+                val url = redditUrl("$base${routes.path}.json", routes.params)
+                val response = transport.read(url)
+                if (response.code == 200) {
+                    routes.fromJson(searchListingOf(response))
+                } else {
+                    notePublicFailure(route, transport.failureOf(response, url))
+                    null
+                }
+            }) { failure ->
+                notePublicFailure(route, failure)
+                null
             }?.let { return it }
         }
         // old.reddit's login page has no results on it either.
-        recovering { scrape(redditUrl("$OLD${routes.htmlPath}", routes.htmlParams))?.let(routes.fromHtml).orEmpty() }
-            ?.takeIf { it.isNotEmpty() }?.let { return it }
-        throw wwwFailure
+        if (this.routes.isFresh(PublicRoute.HTML)) {
+            orElse({ scrape(redditUrl("$OLD${routes.htmlPath}", routes.htmlParams))?.let(routes.fromHtml).orEmpty() }) { failure ->
+                notePublicFailure(PublicRoute.HTML, failure)
+                null
+            }?.takeIf { it.isNotEmpty() }?.let { return it }
+        }
+        throw wwwFailure ?: this.routes.earliestRefusal() ?: unreadable("No public route served search")
     }
 
     private suspend fun <T> wwwSearch(url: HttpUrl, read: (String) -> List<T>): List<T> {
@@ -468,9 +559,21 @@ class RedditClient(
      */
     suspend fun userPosts(user: String, after: String? = null, limit: Int = PAGE_SIZE): Page<RedditPost> = budgetedRead {
         val name = user.replace(userPrefix, "").trim().ifEmpty { throw notFound("Not a username: $user") }
-        orElse({ userPostsFromWww(name, after) }) { www ->
-            recovering { userPostsFromOldReddit(name, after, limit) }?.takeIf { it.items.isNotEmpty() } ?: throw www
+        val wwwFailure: Exception? = if (routes.isFresh(PublicRoute.WWW)) {
+            orElse({ return@budgetedRead userPostsFromWww(name, after) }) { failure ->
+                notePublicFailure(PublicRoute.WWW, failure)
+                failure
+            }
+        } else {
+            routes.refusalOf(PublicRoute.WWW)
         }
+        if (routes.isFresh(PublicRoute.HTML)) {
+            orElse({ userPostsFromOldReddit(name, after, limit) }) { failure ->
+                notePublicFailure(PublicRoute.HTML, failure)
+                null
+            }?.takeIf { it.items.isNotEmpty() }?.let { return@budgetedRead it }
+        }
+        throw wwwFailure ?: routes.refusalOf(PublicRoute.HTML) ?: routes.earliestRefusal() ?: unreadable("No public route served u/$name")
     }
 
     private suspend fun userPostsFromWww(name: String, after: String?): Page<RedditPost> {
@@ -512,11 +615,27 @@ class RedditClient(
     }
 
     /** old.reddit answers a reader it will not serve with its login page, which holds no comments: then www's failure is the one to report. */
-    private suspend fun threadWithoutAccount(permalink: String, sort: RedditCommentSort): RedditThread =
-        orElse({ threadFromWww(permalink, sort) }) { www ->
-            if (www is NetworkRequestException && www.code == 404) throw www
-            recovering { threadFromOldReddit(permalink, sort) }?.takeIf { it.comments.isNotEmpty() || it.selfText != null } ?: throw www
+    private suspend fun threadWithoutAccount(permalink: String, sort: RedditCommentSort): RedditThread {
+        val wwwFailure: Exception? = if (routes.isFresh(PublicRoute.WWW)) {
+            orElse({ return threadFromWww(permalink, sort) }) { www ->
+                if (www is NetworkRequestException && www.code == 404) throw www
+                notePublicFailure(PublicRoute.WWW, www)
+                www
+            }
+        } else {
+            routes.refusalOf(PublicRoute.WWW)
         }
+        if (routes.isFresh(PublicRoute.HTML)) {
+            orElse({ threadFromOldReddit(permalink, sort) }) { failure ->
+                notePublicFailure(PublicRoute.HTML, failure)
+                null
+            }?.takeIf { it.comments.isNotEmpty() || it.selfText != null }?.let { return it }
+        } else {
+            recovering { threadFromPublicJson(permalink, sort) }
+                ?.takeIf { it.comments.isNotEmpty() || it.selfText != null }?.let { return it }
+        }
+        throw wwwFailure ?: routes.refusalOf(PublicRoute.HTML) ?: routes.earliestRefusal() ?: unreadable("No comments: $permalink")
+    }
 
     /** It names the post rather than the page and carries no post, so the post's words and media are what the listing had. */
     private suspend fun threadFromWww(permalink: String, sort: RedditCommentSort): RedditThread {
@@ -582,13 +701,20 @@ class RedditClient(
 
     private suspend fun threadFromPublicJson(permalink: String, sort: RedditCommentSort): RedditThread {
         var last: Exception? = null
-        for (base in listOf(WWW, OLD)) {
+        for ((base, route) in listOf(WWW to PublicRoute.WWW_JSON, OLD to PublicRoute.OLD_JSON)) {
+            if (!routes.isFresh(route)) {
+                last = last ?: routes.refusalOf(route)
+                continue
+            }
             val url = redditUrl("$base${RedditLinks.commentsJsonPath(permalink)}", threadQuery(sort))
             try {
                 val response = transport.read(url)
                 if (response.code == 200) return RedditJson.thread(transport.arrayOf(response), permalink)
-                last = transport.failureOf(response, url)
+                val failure = transport.failureOf(response, url)
+                notePublicFailure(route, failure)
+                last = failure
             } catch (e: NetworkRequestException) {
+                notePublicFailure(route, e)
                 last = e
             } catch (e: IOException) {
                 last = e
@@ -684,10 +810,9 @@ class RedditClient(
         /**
          * How many posts a listing page asks for: one number for every
          * surface, since a page fetched for one is handed to the next. Reddit
-         * allows 100; 50 fills a timeline without starving the account-free
-         * rate budget when several communities load at once.
+         * allows 100 per listing call, getting twice as many posts per request.
          */
-        const val PAGE_SIZE = 50
+        const val PAGE_SIZE = 100
 
         /**
          * How long a reader waits for one listing, thread or search before
@@ -782,6 +907,22 @@ internal class PublicRoutes(private val clock: () -> Long) {
         val good = lastGood
         val ordered = listOfNotNull(good) + PublicRoute.entries.filter { it != good }
         return ordered.filter { (refused[it]?.until ?: 0L) <= now }
+    }
+
+    /** Whether [route] is not currently cooling down from a refusal. */
+    fun isFresh(route: PublicRoute): Boolean = (refused[route]?.until ?: 0L) <= clock()
+
+    /** The recorded refusal for [route] with its cooldown deadline as `retryAt`, or null if fresh. */
+    fun refusalOf(route: PublicRoute): NetworkRequestException? {
+        val cooldown = refused[route] ?: return null
+        if (cooldown.until <= clock()) return null
+        val retryAt = Instant.ofEpochMilli(cooldown.until)
+        val recorded = cooldown.failure
+        return if (recorded != null) {
+            NetworkRequestException(recorded.network, recorded.code, recorded.message ?: "HTTP ${recorded.code}", retryAt = retryAt)
+        } else {
+            refused(429, "HTTP 429 from $route", retryAt = retryAt)
+        }
     }
 
     /** The earliest-expiring refusal among cooled-down routes, with its cooldown deadline as `retryAt`. */

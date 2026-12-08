@@ -213,9 +213,9 @@ internal class BlueskyApp(val host: PluginHost) {
          * no way to ask for older ones as the reader scrolls on, so this is
          * all of Bluesky a timeline gets: XTA's ten
          * (kBlueskyInterleavedPageSize) ran out long before X's pages did.
-         * The accounts' pages are read either way, so thirty cost no request.
+         * The accounts' pages are read either way, so sixty cost no extra request.
          */
-        const val SHARED = 30
+        const val SHARED = 60
 
         fun now(): Long = System.currentTimeMillis()
     }

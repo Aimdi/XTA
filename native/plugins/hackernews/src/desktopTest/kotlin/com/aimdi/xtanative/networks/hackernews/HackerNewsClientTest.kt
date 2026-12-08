@@ -11,10 +11,13 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.yield
 import okhttp3.HttpUrl
 
 class HackerNewsClientTest {
@@ -45,7 +48,7 @@ class HackerNewsClientTest {
         assertEquals("/api/v1/search", url.encodedPath)
         assertEquals("front_page", url.queryParameter("tags"))
         assertEquals("0", url.queryParameter("page"))
-        assertEquals("30", url.queryParameter("hitsPerPage"))
+        assertEquals("50", url.queryParameter("hitsPerPage"))
         assertNull(url.queryParameter("query"))
         assertEquals("XTA Hacker News plugin", hn.headers.single()["User-Agent"])
         assertEquals("application/json", hn.headers.single()["Accept"])
@@ -148,8 +151,8 @@ class HackerNewsClientTest {
     }
 
     @Test
-    fun bestPagesThirtyIdsAtATime() = runBlocking {
-        val ids = (1..45).joinToString(prefix = "[", postfix = "]")
+    fun bestPagesFiftyIdsAtATime() = runBlocking {
+        val ids = (1..75).joinToString(prefix = "[", postfix = "]")
         val hn = FakeHn { url ->
             when (url.encodedPath) {
                 "/v0/beststories.json" -> XResponse(200, ids)
@@ -162,9 +165,9 @@ class HackerNewsClientTest {
         val second = client.feed(HnFeed.BEST, cursor = first.next)
         val past = client.feed(HnFeed.BEST, cursor = "2")
 
-        assertEquals((1L..30L).toList(), first.items.map { it.id })
+        assertEquals((1L..50L).toList(), first.items.map { it.id })
         assertEquals("1", first.next)
-        assertEquals((31L..45L).toList(), second.items.map { it.id })
+        assertEquals((51L..75L).toList(), second.items.map { it.id })
         assertNull(second.next)
         assertTrue(past.items.isEmpty())
         assertNull(past.next)
@@ -195,14 +198,14 @@ class HackerNewsClientTest {
         val most = AtomicInteger()
         val hn = object : XHttp {
             override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse {
-                if (url.encodedPath == "/v0/beststories.json") return XResponse(200, (1..30).joinToString(prefix = "[", postfix = "]"))
+                if (url.encodedPath == "/v0/beststories.json") return XResponse(200, (1..50).joinToString(prefix = "[", postfix = "]"))
                 most.accumulateAndGet(open.incrementAndGet(), ::maxOf)
                 delay(5)
                 open.decrementAndGet()
                 return XResponse(200, """{"id": ${url.pathSegments.last().removeSuffix(".json")}, "type": "story", "title": "t"}""")
             }
         }
-        assertEquals(30, withContext(Dispatchers.Default) { HackerNewsClient(hn).feed(HnFeed.BEST) }.items.size)
+        assertEquals(50, withContext(Dispatchers.Default) { HackerNewsClient(hn).feed(HnFeed.BEST) }.items.size)
         assertEquals(HackerNewsClient.ITEMS_AT_ONCE, most.get())
     }
 
@@ -308,7 +311,7 @@ class HackerNewsClientTest {
     @Test
     fun bestSnapshotsIdsOnPageZeroAndReusesThemForSubsequentPagesWithinTtl() = runBlocking {
         var now = 1_700_000_000_000L
-        val ids = (1..45).joinToString(prefix = "[", postfix = "]")
+        val ids = (1..75).joinToString(prefix = "[", postfix = "]")
         val hn = FakeHn { url ->
             when (url.encodedPath) {
                 "/v0/beststories.json" -> XResponse(200, ids)
@@ -321,8 +324,8 @@ class HackerNewsClientTest {
         now += 30_000L
         val page1 = client.feed(HnFeed.BEST, cursor = page0.next)
 
-        assertEquals((1L..30L).toList(), page0.items.map { it.id })
-        assertEquals((31L..45L).toList(), page1.items.map { it.id })
+        assertEquals((1L..50L).toList(), page0.items.map { it.id })
+        assertEquals((51L..75L).toList(), page1.items.map { it.id })
         assertEquals(1, hn.asked.count { it.encodedPath == "/v0/beststories.json" }, "beststories.json fetched once across page 0 and page 1")
 
         now += HackerNewsClient.BEST_IDS_TTL_MILLIS
@@ -374,5 +377,76 @@ class HackerNewsClientTest {
 
         val huge = HackerNewsClient(FakeHn { XResponse(429, "", mapOf("Retry-After" to listOf("99999"))) }, clock = { now })
         assertEquals(now + HackerNewsClient.MAX_RETRY_MILLIS, assertFailsWith<NetworkRequestException> { huge.feed(HnFeed.TOP) }.retryAt?.toEpochMilli())
+    }
+
+    @Test
+    fun submissionsOfBatchesAuthorsIntoAlgoliaOrTagsAndChunksLargeLists() = runBlocking {
+        val hn = FakeHn { url ->
+            val tags = url.queryParameter("tags").orEmpty()
+            val id = if ("author_u21" in tags) 200 else 100
+            XResponse(200, """{"nbPages":1,"hits":[{"objectID":"$id","title":"Story $id","author":"pg","created_at_i":$id}]}""")
+        }
+        val client = HackerNewsClient(hn)
+
+        assertTrue(client.submissionsOf(emptyList()).isEmpty())
+        assertTrue(hn.asked.isEmpty())
+
+        val two = client.submissionsOf(listOf(" pg ", "dang", "pg"))
+        assertEquals(1, hn.asked.size, "multiple authors batched into one Algolia request")
+        assertEquals("/api/v1/search_by_date", hn.asked.single().encodedPath)
+        assertEquals("story,(author_pg,author_dang)", hn.asked.single().queryParameter("tags"))
+        assertEquals(listOf(100L), two.map { it.id })
+
+        hn.asked.clear()
+        val many = (1..25).map { "u$it" }
+        val batched = client.submissionsOf(many)
+        assertEquals(2, hn.asked.size, "25 authors split into chunks of 20 and 5")
+        assertEquals(listOf(200L, 100L), batched.map { it.id }, "newest first across batches")
+
+        // Very long author names split to stay under maxTagsLength.
+        val longNames = (1..5).map { "a".repeat(200) + it }
+        val longChunks = HackerNewsClient.chunkAuthors(longNames, maxPerChunk = 20, maxTagsLength = 500)
+        assertTrue(longChunks.size > 1, "long author tags split by URL length bound")
+    }
+
+    @Test
+    fun submissionsOfCachesWithinTtlRespectsForceAndCoalescesConcurrentReads() = runBlocking {
+        var now = 1_700_000_000_000L
+        val calls = AtomicInteger()
+        val started = CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
+        var block = true
+        val hn = object : XHttp {
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse {
+                val n = calls.incrementAndGet()
+                if (block) {
+                    started.complete(Unit)
+                    gate.await()
+                }
+                return XResponse(200, """{"nbPages":1,"hits":[{"objectID":"$n","title":"Story $n","author":"pg","created_at_i":$n}]}""")
+            }
+        }
+        val client = HackerNewsClient(hn, clock = { now })
+
+        val first = async { client.submissionsOf(listOf("pg", "dang")) }
+        started.await()
+        val second = async { client.submissionsOf(listOf("dang", "pg")) }
+        repeat(5) { yield() }
+        gate.complete(Unit)
+
+        assertEquals(listOf(1L), first.await().map { it.id })
+        assertEquals(listOf(1L), second.await().map { it.id })
+        assertEquals(1, calls.get(), "concurrent reads for the same author set share one request")
+
+        block = false
+        assertEquals(listOf(1L), client.submissionsOf(listOf("pg", "dang")).map { it.id })
+        assertEquals(1, calls.get(), "cached within TTL")
+
+        assertEquals(listOf(2L), client.submissionsOf(listOf("pg", "dang"), force = true).map { it.id })
+        assertEquals(2, calls.get(), "force=true bypasses TTL cache")
+
+        now += HackerNewsClient.AUTHORS_TTL_MILLIS
+        assertEquals(listOf(3L), client.submissionsOf(listOf("pg", "dang")).map { it.id })
+        assertEquals(3, calls.get(), "expired cache re-fetches")
     }
 }

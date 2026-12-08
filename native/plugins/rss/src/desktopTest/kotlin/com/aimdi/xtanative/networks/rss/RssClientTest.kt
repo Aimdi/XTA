@@ -5,12 +5,16 @@ import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.networks.NetworkRequestException
 import java.io.IOException
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import okhttp3.HttpUrl
 
 class RssClientTest {
@@ -277,5 +281,86 @@ class RssClientTest {
         val timeline = RssClient(web).timeline(feeds, budgetMillis = 200)
         assertEquals(20, timeline.failed)
         assertTrue(asked.get() < 20, "only the first wave was asked: ${asked.get()}")
+    }
+
+    @Test
+    fun channelCacheReusesWithinTtlAndSendsConditionalGetOnForceAndExpiry() = runBlocking {
+        var now = 1_000_000L
+        val receivedHeaders = ArrayList<Map<String, String>>()
+        val calls = AtomicInteger()
+        val body = fixture("slow_boring.xml")
+        val web = object : XHttp {
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse {
+                receivedHeaders += headers
+                val n = calls.incrementAndGet()
+                return if (n == 1) {
+                    XResponse(
+                        200,
+                        body,
+                        mapOf(
+                            "ETag" to listOf("\"v1\""),
+                            "Last-Modified" to listOf("Thu, 29 Oct 2026 08:00:00 GMT"),
+                        ),
+                    )
+                } else {
+                    XResponse(304, "")
+                }
+            }
+        }
+        val client = RssClient(web, clock = { now })
+
+        val first = client.channel("https://www.slowboring.com/feed")
+        assertEquals("Slow Boring", first.title)
+        assertEquals(1, calls.get())
+
+        // Within TTL, no HTTP request is made.
+        val cached = client.channel("https://www.slowboring.com/feed")
+        assertEquals("Slow Boring", cached.title)
+        assertEquals(1, calls.get())
+
+        // force=true bypasses TTL, sends conditional headers, and reuses cached channel on 304.
+        val forced = client.channel("https://www.slowboring.com/feed", force = true)
+        assertEquals("Slow Boring", forced.title)
+        assertEquals(2, calls.get())
+        assertEquals("\"v1\"", receivedHeaders.last()["If-None-Match"])
+        assertEquals("Thu, 29 Oct 2026 08:00:00 GMT", receivedHeaders.last()["If-Modified-Since"])
+
+        // 304 refreshed fetchedAt, so another non-forced read inside TTL hits cache again.
+        assertEquals("Slow Boring", client.channel("https://www.slowboring.com/feed").title)
+        assertEquals(2, calls.get())
+
+        // After TTL expires, sends conditional headers again and reuses on 304.
+        now += RssClient.TTL_MILLIS
+        val expired = client.channel("https://www.slowboring.com/feed")
+        assertEquals("Slow Boring", expired.title)
+        assertEquals(3, calls.get())
+        assertEquals("\"v1\"", receivedHeaders.last()["If-None-Match"])
+    }
+
+    @Test
+    fun concurrentChannelReadsForTheSameFeedShareOneInFlightRequest() = runBlocking {
+        val started = CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
+        val calls = AtomicInteger()
+        val body = fixture("slow_boring.xml")
+        val web = object : XHttp {
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse {
+                calls.incrementAndGet()
+                started.complete(Unit)
+                gate.await()
+                return XResponse(200, body)
+            }
+        }
+        val client = RssClient(web)
+
+        val first = async { client.channel("https://www.slowboring.com/feed") }
+        started.await()
+        val second = async { client.channel("https://www.slowboring.com/feed") }
+        repeat(5) { yield() }
+        gate.complete(Unit)
+
+        assertEquals("Slow Boring", first.await().title)
+        assertEquals("Slow Boring", second.await().title)
+        assertEquals(1, calls.get(), "concurrent reads for the same feed share one HTTP call")
     }
 }

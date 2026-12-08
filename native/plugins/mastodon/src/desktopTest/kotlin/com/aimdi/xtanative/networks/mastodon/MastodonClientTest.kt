@@ -89,8 +89,8 @@ class MastodonClientTest {
         reader.statuses("https://mastodon.social", "1", pinned = true)
 
         val (media, pinned) = fake.asked
-        assertEquals("limit=20&exclude_replies=true&only_media=true&max_id=9", media.url.encodedQuery)
-        assertEquals("limit=20&exclude_replies=true&pinned=true", pinned.url.encodedQuery)
+        assertEquals("limit=40&exclude_replies=true&only_media=true&max_id=9", media.url.encodedQuery)
+        assertEquals("limit=40&exclude_replies=true&pinned=true", pinned.url.encodedQuery)
     }
 
     @Test
@@ -150,7 +150,7 @@ class MastodonClientTest {
         val fake = FakeMastodon { ok(list(statusJson("3", "https://mastodon.social/@a/3", "local"))) }
         val page = client(fake).publicTimeline("https://mastodon.social", local = true)
         assertEquals("/api/v1/timelines/public", fake.asked.single().path)
-        assertEquals("limit=30&local=true", fake.asked.single().url.encodedQuery)
+        assertEquals("limit=40&local=true", fake.asked.single().url.encodedQuery)
         assertEquals("local", page.items.single().text)
     }
 
@@ -158,7 +158,7 @@ class MastodonClientTest {
     fun theFederatedTimelinePagesWithMaxId() = runBlocking {
         val fake = FakeMastodon { ok(list(statusJson("2", "https://mastodon.social/@a/2", "older"))) }
         val page = client(fake).publicTimeline("https://mastodon.social", maxId = "3")
-        assertEquals("limit=30&max_id=3", fake.asked.single().url.encodedQuery)
+        assertEquals("limit=40&max_id=3", fake.asked.single().url.encodedQuery)
         assertEquals("2", page.items.single().id)
     }
 
@@ -171,7 +171,7 @@ class MastodonClientTest {
 
         assertEquals(listOf("GET /api/v1/timelines/public", "POST /api/notes/featured"), fake.asked.map { "${it.method} ${it.path}" })
         val featured = fake.asked.last()
-        assertEquals("""{"limit":30}""", featured.body)
+        assertEquals("""{"limit":40}""", featured.body)
         assertEquals("application/json", featured.contentType)
         assertEquals("XTA Mastodon plugin", featured.headers["User-Agent"])
         assertEquals("from misskey", page.items.single().text)
@@ -185,7 +185,7 @@ class MastodonClientTest {
         }
         val page = client(fake).publicTimeline("https://misskey.io", local = true, maxId = "mk1")
         assertEquals("/api/notes/local-timeline", fake.asked.last().path)
-        assertEquals("""{"limit":30,"untilId":"mk1"}""", fake.asked.last().body)
+        assertEquals("""{"limit":40,"untilId":"mk1"}""", fake.asked.last().body)
         assertEquals("older note", page.items.single().text)
     }
 
@@ -241,7 +241,7 @@ class MastodonClientTest {
         val page = client(fake).search("https://mastodon.social", " flutter ")
         assertEquals("/api/v2/search", fake.asked.single().path)
         assertEquals("flutter", fake.asked.single().query("q"))
-        assertEquals("20", fake.asked.single().query("limit"))
+        assertEquals("40", fake.asked.single().query("limit"))
         assertEquals("about flutter", page.posts.single().text)
         assertEquals("flutter", page.tags.single().name)
     }
@@ -258,7 +258,7 @@ class MastodonClientTest {
         val fake = FakeMastodon { ok(list()) }
         client(fake).tagTimeline("https://mastodon.social", "#Photography", maxId = "5")
         assertEquals("/api/v1/timelines/tag/Photography", fake.asked.single().path)
-        assertEquals("limit=30&max_id=5", fake.asked.single().url.encodedQuery)
+        assertEquals("limit=40&max_id=5", fake.asked.single().url.encodedQuery)
     }
 
     @Test
@@ -273,42 +273,42 @@ class MastodonClientTest {
 
     @Test
     fun aTimelinePagesBelowABoostsOwnIdAfterBoostsCollapse() = runBlocking {
-        val fake = FakeMastodon { if (it.query("max_id") == null) ok(pageJson(30, "boost", wrapped = true)) else ok(list()) }
+        val fake = FakeMastodon { if (it.query("max_id") == null) ok(pageJson(40, "boost", wrapped = true)) else ok(list()) }
         val reader = client(fake)
         val first = reader.publicTimeline("https://mastodon.social", local = true)
-        assertEquals("boost-29", first.next)
+        assertEquals("boost-39", first.next)
 
         val second = reader.publicTimeline("https://mastodon.social", local = true, maxId = first.next)
-        assertEquals("boost-29", fake.asked.last().query("max_id"))
+        assertEquals("boost-39", fake.asked.last().query("max_id"))
         assertNull(second.next, "an empty page is the last")
     }
 
     @Test
     fun aPageThatRepeatsItsCursorEndsPaging() = runBlocking {
-        val fake = FakeMastodon { ok(pageJson(30, "seed")) }
-        val page = client(fake).tagTimeline("https://studio.example", "art", maxId = "seed-29")
-        assertEquals(30, page.items.size)
+        val fake = FakeMastodon { ok(pageJson(40, "seed")) }
+        val page = client(fake).tagTimeline("https://studio.example", "art", maxId = "seed-39")
+        assertEquals(40, page.items.size)
         assertNull(page.next)
     }
 
     @Test
     fun aPageThinnedByTheParserStillPagesOnWhereXtaStopped() = runBlocking {
-        val statuses = pageJson(20).toMutableList()
+        val statuses = pageJson(40).toMutableList()
         statuses[7] = obj("id" to "p-7", "url" to "https://example.social/@b/p-7", "content" to "", "account" to accountJson("2", "b"))
         val fake = FakeMastodon { ok(JsonArray(statuses)) }
         val page = client(fake).statuses("https://example.social", "2")
-        assertEquals(19, page.items.size, "the status with nothing to show is dropped")
-        assertEquals("p-19", page.next, "XTA counted the 19 it kept against a limit of 20 and ended the timeline here")
+        assertEquals(39, page.items.size, "the status with nothing to show is dropped")
+        assertEquals("p-39", page.next, "XTA counted the 39 it kept against a limit of 40 and ended the timeline here")
     }
 
     @Test
     fun aProfileOpensOnItsPinsThenItsTimeline() = runBlocking {
-        val raw = pageJson(20, "post").toMutableList()
-        raw[19] = statusJson("post-19", "https://example.social/@b/post-19", "pinned and recent", timelineId = "wrapper-19")
+        val raw = pageJson(40, "post").toMutableList()
+        raw[39] = statusJson("post-39", "https://example.social/@b/post-39", "pinned and recent", timelineId = "wrapper-39")
         val fake = FakeMastodon {
             when {
                 it.path == "/api/v1/accounts/lookup" -> ok(accountJson("7", "maya", "maya"))
-                it.query("pinned") == "true" -> ok(list(statusJson("post-19", "https://example.social/@b/post-19", "pinned and recent")))
+                it.query("pinned") == "true" -> ok(list(statusJson("post-39", "https://example.social/@b/post-39", "pinned and recent")))
                 else -> ok(JsonArray(raw))
             }
         }
@@ -316,10 +316,10 @@ class MastodonClientTest {
 
         assertEquals("maya@studio.example", page.profile.acct)
         assertEquals("https://studio.example", page.instance)
-        assertEquals("post-19", page.posts.first().id, "the pin leads")
-        assertEquals(20, page.posts.size, "and is not repeated in the timeline")
-        assertEquals(setOf("post-19"), page.pinnedIds)
-        assertEquals("wrapper-19", page.next, "pins do not move the timeline's cursor")
+        assertEquals("post-39", page.posts.first().id, "the pin leads")
+        assertEquals(40, page.posts.size, "and is not repeated in the timeline")
+        assertEquals(setOf("post-39"), page.pinnedIds)
+        assertEquals("wrapper-39", page.next, "pins do not move the timeline's cursor")
     }
 
     @Test
@@ -410,11 +410,11 @@ class MastodonClientTest {
 
     @Test
     fun publicAndTagTimelinesSayWhichInstanceAnswered() = runBlocking {
-        val fake = FakeMastodon { if (it.host == "closed.social") answer(401) else ok(pageJson(30)) }
+        val fake = FakeMastodon { if (it.host == "closed.social") answer(401) else ok(pageJson(40)) }
         val reader = client(fake)
         val public = reader.publicTimelineAnywhere(listOf("https://closed.social", "https://open.social"), local = true)
         assertEquals("https://open.social", public.instance)
-        assertEquals("p-29", public.value.next)
+        assertEquals("p-39", public.value.next)
         val tag = reader.tagTimelineAnywhere(listOf("https://open.social"), "art")
         assertEquals(FromInstance("https://open.social", tag.value), tag)
     }

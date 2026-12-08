@@ -6,10 +6,13 @@ import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.Page
 import java.io.IOException
+import java.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -49,6 +52,15 @@ class InstagramClient(
     @Volatile
     private var jar: Map<String, String> = pastedCookies(cookies)
 
+    private val warmMutex = Mutex()
+
+    @Volatile
+    private var apiWalledUntil: Long = 0L
+
+    private data class CachedFirstPage(val page: Page<InstagramPost>, val cachedAt: Long)
+
+    private val firstPages = LinkedHashMap<String, CachedFirstPage>(16, 0.75f, true)
+
     /** The cookies held, as a Cookie header. */
     val cookieHeader: String get() = headerOf(jar)
 
@@ -57,25 +69,38 @@ class InstagramClient(
 
     /** Reads from now on with a pasted Cookie header: a browser's, or the Threads session XTA already holds. */
     fun setCookies(raw: String) {
+        apiWalledUntil = 0L
+        clearFirstPages()
         keep { pastedCookies(raw) }
     }
 
     /** Forgets every cookie: the next read starts as a new guest. */
     fun clearSession() {
+        apiWalledUntil = 0L
+        clearFirstPages()
         keep { emptyMap() }
     }
 
     /** The account [handle] names ("@name", "name" or a profile link). A private account is returned too, for its lock. */
     suspend fun profile(handle: String): InstagramProfile {
         val key = keyOf(handle)
-        return webProfile(key, InstagramParser::profile) ?: throw refusal(NOT_FOUND, "No Instagram account @$key")
+        val (found, firstPage) = webProfile(key) { json ->
+            val p = InstagramParser.profile(json)
+            p to if (p != null) InstagramParser.profileMedia(json) else null
+        }
+        val profile = found ?: throw refusal(NOT_FOUND, "No Instagram account @$key")
+        if (firstPage != null) {
+            cacheFirstPage(key, firstPage)
+            cacheFirstPage(profile.username.lowercase(), firstPage)
+        }
+        return profile
     }
 
     /** The newest posts that `web_profile_info` carries beside [handle]'s profile, and the cursor after them. */
     suspend fun profileMedia(handle: String): Page<InstagramPost> = webProfile(keyOf(handle), InstagramParser::profileMedia)
 
     /** The account [pk]'s posts after [cursor] from the API feed (`feed/user`), which wants a session. */
-    suspend fun userFeed(pk: String, cursor: String? = null, count: Int = 12): Page<InstagramPost> {
+    suspend fun userFeed(pk: String, cursor: String? = null, count: Int = DEFAULT_FEED_COUNT): Page<InstagramPost> {
         val url = API.newBuilder().addPathSegments("api/v1/feed/user").addPathSegment(pk).addPathSegment("")
             .addQueryParameter("count", "$count")
             .maxId(cursor)
@@ -85,12 +110,17 @@ class InstagramClient(
 
     /**
      * A profile's posts page by page, as XTA's profile screen reads them: the
-     * first page from [profileMedia], the next ones from [userFeed]. Only a
+     * first page from [profileMedia] (reusing the page already carried by a
+     * recent [profile] read when fresh), the next ones from [userFeed]. Only a
      * session pages on; a guest gets the first page alone. [pk] spares a
      * second profile read when the screen already has the profile.
      */
     suspend fun profilePosts(handle: String, cursor: String? = null, pk: String? = null): Page<InstagramPost> = when {
-        cursor == null -> profileMedia(handle).let { first -> if (hasSession) first else Page(first.items, null) }
+        cursor == null -> {
+            val key = keyOf(handle)
+            val first = takeCachedFirstPage(key) ?: profileMedia(handle)
+            if (hasSession) first else Page(first.items, null)
+        }
         !hasSession -> Page(emptyList(), null)
         else -> userFeed(pk ?: profile(handle).id, cursor)
     }
@@ -149,20 +179,51 @@ class InstagramClient(
         return json(get(url, referer = "$WEB/"), url, holding("users", InstagramParser::topSearch))
     }
 
-    /** Visits the homepage for the `csrftoken` and `mid` cookies a guest reads with, unless they are held already. */
+    /** Visits the homepage for the `csrftoken` and `mid` cookies a guest reads with, coalescing concurrent callers. */
     suspend fun warmGuest() {
-        if ("csrftoken" in jar && "mid" in jar) return
-        get(WEB_URL, html = true)
+        if (hasGuestCookies()) return
+        warmMutex.withLock {
+            if (hasGuestCookies()) return
+            get(WEB_URL, html = true)
+        }
     }
 
-    /** `web_profile_info` from the API host, or from www when the API host wants a login or hides the account; a 429 is not asked again. */
+    private fun hasGuestCookies(): Boolean {
+        val held = jar
+        return "csrftoken" in held && "mid" in held
+    }
+
+    private fun cacheFirstPage(key: String, page: Page<InstagramPost>) = synchronized(firstPages) {
+        val now = clock()
+        firstPages.values.removeAll { now - it.cachedAt >= FIRST_PAGE_TTL_MILLIS }
+        firstPages[key.lowercase()] = CachedFirstPage(page, now)
+        while (firstPages.size > MAX_FIRST_PAGES) firstPages.remove(firstPages.keys.first())
+    }
+
+    private fun takeCachedFirstPage(key: String): Page<InstagramPost>? = synchronized(firstPages) {
+        val cached = firstPages.remove(key.lowercase()) ?: return null
+        cached.page.takeIf { clock() - cached.cachedAt < FIRST_PAGE_TTL_MILLIS }
+    }
+
+    private fun clearFirstPages() = synchronized(firstPages) { firstPages.clear() }
+
+    /**
+     * `web_profile_info` from the API host, or from www when the API host wants a login or hides the account.
+     * When `i.instagram.com` is walled and `www.instagram.com` succeeds, the failover sticks for
+     * [API_WALL_COOLDOWN_MILLIS] so subsequent calls do not burn two budget units each.
+     */
     private suspend fun <T> webProfile(username: String, parse: (J) -> T): T {
         warmGuest()
+        if (clock() < apiWalledUntil) {
+            return webProfileAt(WEB_URL, username, parse)
+        }
         return try {
             webProfileAt(API, username, parse)
         } catch (refused: NetworkRequestException) {
             if (!isWall(refused.code)) throw refused
-            webProfileAt(WEB_URL, username, parse)
+            val answer = webProfileAt(WEB_URL, username, parse)
+            apiWalledUntil = clock() + API_WALL_COOLDOWN_MILLIS
+            answer
         }
     }
 
@@ -205,7 +266,12 @@ class InstagramClient(
         // Every Set-Cookie line, not only the first: OkHttp keeps them apart.
         remember(response.headers("set-cookie").joinToString(",").ifEmpty { null })
         if (isLimit(response)) {
-            val until = guard.limited(session, InstagramReadGuard.retryAfter(response.header("Retry-After"), clock()))
+            val retryAfterMillis = InstagramReadGuard.retryAfter(response.header("Retry-After"), clock())
+            if (response.header(RESTING_HEADER) != null) {
+                val until = Instant.ofEpochMilli(clock() + (retryAfterMillis ?: DEFAULT_RESTING_MILLIS))
+                throw NetworkRequestException(NETWORK, RATE_LIMITED, "Instagram host resting for ${url.encodedPath} until $until", retryAt = until)
+            }
+            val until = guard.limited(session, retryAfterMillis)
             throw NetworkRequestException(NETWORK, RATE_LIMITED, "Instagram limited ${url.encodedPath}; resting until $until", retryAt = until)
         }
         refusalOf(response, url, html)?.let { throw it }
@@ -294,6 +360,19 @@ class InstagramClient(
 
         /** An answer that is not the JSON asked for. */
         const val UNREADABLE = 502
+
+        /** Default page size for `api/v1/feed/user/{pk}/`. */
+        const val DEFAULT_FEED_COUNT = 33
+
+        /** How long a first page parsed from `web_profile_info` is reused by `profilePosts`. */
+        const val FIRST_PAGE_TTL_MILLIS = 2 * 60_000L
+
+        /** How long `webProfile` skips `i.instagram.com` after it is walled and `www.instagram.com` answers. */
+        const val API_WALL_COOLDOWN_MILLIS = 15 * 60_000L
+
+        private const val MAX_FIRST_PAGES = 64
+        private const val RESTING_HEADER = "X-XTA-Resting"
+        private const val DEFAULT_RESTING_MILLIS = 60_000L
 
         private const val WEB = "https://www.instagram.com"
         private val WEB_URL = "$WEB/".toHttpUrl()

@@ -28,20 +28,20 @@ class ThreadsSharedTest {
         ThreadsPost(id = id, handle = handle, authorName = handle, text = "post $id", publishedAt = at?.let(Instant::ofEpochSecond), isReply = reply)
 
     @Test
-    fun aMixedFeedTakesTenOfEachAccountARepostCountingForItsReposter() {
-        val zuck = (1..12).map { post("z$it") }
-        val reposts = (1..11).map { post("r$it", handle = "meta").repostedBy("rp$it", "mosseri", "Adam") }
+    fun aMixedFeedTakesTwentyOfEachAccountARepostCountingForItsReposter() {
+        val zuck = (1..22).map { post("z$it") }
+        val reposts = (1..21).map { post("r$it", handle = "meta").repostedBy("rp$it", "mosseri", "Adam") }
         val mixed = ThreadsShared.mixed(zuck + reposts + post("m1", handle = "mosseri"), FeedKinds.ALL)
-        assertEquals((1..10).map { "z$it" }, mixed.filter { it.handle == "zuck" }.map { it.id })
-        assertEquals((1..10).map { "rp$it" }, mixed.filter { it.sourceHandle == "mosseri" }.map { it.id }, "mosseri's own post is past the ten")
+        assertEquals((1..20).map { "z$it" }, mixed.filter { it.handle == "zuck" }.map { it.id })
+        assertEquals((1..20).map { "rp$it" }, mixed.filter { it.sourceHandle == "mosseri" }.map { it.id }, "mosseri's own post is past the twenty")
     }
 
     @Test
-    fun hiddenRepliesUseNoneOfTheTenAndAPostWithoutADateIsLeftOut() {
-        val posts = (1..10).map { post("reply$it", reply = true) } + post("own") + post("undated", at = null)
+    fun hiddenRepliesUseNoneOfTheTwentyAndAPostWithoutADateIsLeftOut() {
+        val posts = (1..20).map { post("reply$it", reply = true) } + post("own") + post("undated", at = null)
         val mixed = ThreadsShared.mixed(posts, FeedKinds(replies = false))
         assertEquals(listOf("own"), mixed.map { it.id })
-        assertEquals(10, ThreadsShared.mixed((1..15).map { post("$it") }, FeedKinds.ALL).size)
+        assertEquals(20, ThreadsShared.mixed((1..25).map { post("$it") }, FeedKinds.ALL).size)
     }
 
     @Test

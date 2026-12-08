@@ -51,7 +51,7 @@ class BlueskyClient(
      * [Bluesky.AUTHOR_FEED_POSTS], [Bluesky.AUTHOR_FEED_REPLIES] (the
      * default), [Bluesky.AUTHOR_FEED_MEDIA], [Bluesky.AUTHOR_FEED_NO_REPLIES].
      */
-    suspend fun authorFeed(actor: String, limit: Int = 20, cursor: String? = null, filter: String? = null): Page<BlueskyPost> {
+    suspend fun authorFeed(actor: String, limit: Int = 50, cursor: String? = null, filter: String? = null): Page<BlueskyPost> {
         val body = read(
             "app.bsky.feed.getAuthorFeed",
             "actor" to actor, "limit" to "$limit", "cursor" to cursor?.ifEmpty { null }, "filter" to filter?.ifEmpty { null },
@@ -60,13 +60,13 @@ class BlueskyClient(
     }
 
     /** A custom feed's posts, in the feed's own order. */
-    suspend fun feed(feed: String, limit: Int = 30, cursor: String? = null): Page<BlueskyPost> {
+    suspend fun feed(feed: String, limit: Int = 50, cursor: String? = null): Page<BlueskyPost> {
         val body = read("app.bsky.feed.getFeed", "feed" to feed, "limit" to "$limit", "cursor" to cursor?.ifEmpty { null })
         return Page(BlueskyParser.feed(body.holding("feed")), body["cursor"].string)
     }
 
     /** The posts of a public list's members. */
-    suspend fun listFeed(list: String, limit: Int = 30, cursor: String? = null): Page<BlueskyPost> {
+    suspend fun listFeed(list: String, limit: Int = 50, cursor: String? = null): Page<BlueskyPost> {
         val body = read("app.bsky.feed.getListFeed", "list" to list, "limit" to "$limit", "cursor" to cursor?.ifEmpty { null })
         return Page(BlueskyParser.feed(body.holding("feed")), body["cursor"].string)
     }
@@ -83,15 +83,15 @@ class BlueskyClient(
             BlueskyParser.posts(read("app.bsky.feed.getPosts", *batch.map { "uris" to it }.toTypedArray()).holding("posts"))
         }
 
-    /** The posts quoting [uri], 50 a page. */
+    /** The posts quoting [uri], 100 a page. */
     suspend fun quotes(uri: String, cursor: String? = null): Page<BlueskyPost> {
-        val body = read("app.bsky.feed.getQuotes", "uri" to uri, "limit" to "50", "cursor" to cursor)
+        val body = read("app.bsky.feed.getQuotes", "uri" to uri, "limit" to "100", "cursor" to cursor)
         return Page(BlueskyParser.posts(body.holding("posts")), body["cursor"].string)
     }
 
-    /** The people who reposted [uri], 50 a page. */
+    /** The people who reposted [uri], 100 a page. */
     suspend fun repostedBy(uri: String, cursor: String? = null): Page<BlueskyProfile> {
-        val body = read("app.bsky.feed.getRepostedBy", "uri" to uri, "limit" to "50", "cursor" to cursor)
+        val body = read("app.bsky.feed.getRepostedBy", "uri" to uri, "limit" to "100", "cursor" to cursor)
         return Page(BlueskyParser.people(body.holding("repostedBy")["repostedBy"].list), body["cursor"].string)
     }
 
@@ -120,7 +120,7 @@ class BlueskyClient(
      */
     suspend fun searchPosts(
         query: String,
-        limit: Int = 20,
+        limit: Int = 50,
         cursor: String? = null,
         sort: String = "latest",
         author: String? = null,
@@ -164,7 +164,7 @@ class BlueskyClient(
     }
 
     /** The lists [actor] made. */
-    suspend fun lists(actor: String, limit: Int = 50, cursor: String? = null): Page<BlueskyListInfo> =
+    suspend fun lists(actor: String, limit: Int = 100, cursor: String? = null): Page<BlueskyListInfo> =
         BlueskyParser.lists(read("app.bsky.graph.getLists", "actor" to actor, "limit" to "$limit", "cursor" to cursor?.ifEmpty { null }).holding("lists"))
 
     /** A public list and a page of its members, the list named by its `at://` URI. */
@@ -218,18 +218,18 @@ class BlueskyClient(
 
     /**
      * People for a search: the account a query names (a handle, a DID, a
-     * profile link) is read directly; anything else is searched, 25 a page.
+     * profile link) is read directly; anything else is searched, 50 a page.
      */
     suspend fun searchPeople(query: String, cursor: String? = null): Page<BlueskyProfile> {
         val text = query.trim()
-        val named = BlueskyUrls.searchActor(text) ?: return searchActorsPage(text, limit = 25, cursor = cursor)
+        val named = BlueskyUrls.searchActor(text) ?: return searchActorsPage(text, limit = 50, cursor = cursor)
         return Page(listOf(profile(named)), null)
     }
 
     /**
      * Posts for a search, as XTA's search sheet asks for them: a post link or
      * `at://` URI reads that one post; a lone `#tag` searches that exact tag;
-     * anything else is searched, 25 a page, narrowed by [author] and [tag].
+     * anything else is searched, 50 a page, narrowed by [author] and [tag].
      */
     suspend fun searchPostsFor(
         query: String,
@@ -243,7 +243,7 @@ class BlueskyClient(
         val hashtag = text.takeIf { BlueskySearchRules.hashtag.matches(it) }?.substring(1)
         val tags = listOfNotNull(tag?.ifEmpty { null }, hashtag).distinct()
         val words = if (hashtag == null) text else ""
-        return searchPosts(words, limit = 25, cursor = cursor, sort = sort, author = author?.ifEmpty { null }, tags = tags)
+        return searchPosts(words, limit = 50, cursor = cursor, sort = sort, author = author?.ifEmpty { null }, tags = tags)
     }
 
     private suspend fun targetPost(target: BlueskyPostTarget): BlueskyPost {

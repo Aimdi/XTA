@@ -1,8 +1,12 @@
 package com.aimdi.xtanative.networks.threads
 
 import java.time.Instant
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 
 /** One load of many accounts. */
@@ -85,5 +89,34 @@ class AccountPostsTest {
         assertEquals(false, "d" in started || "e" in started, "nothing is asked after the throttle")
         assertEquals(listOf("b@2026-01-03T00:00:00Z"), merged, "the slow read beside the throttle is given up; the feed stays newest first")
         assertEquals(listOf("c"), parallel.failures(listOf("a", "b", "c", "d", "e")).map { it.first }, "an account given up for the throttle is not named as failed")
+    }
+
+    @Test
+    fun concurrentMergesForTheSameHandleShareOneInFlightRequest(): Unit = runBlocking {
+        val parallel = AccountPosts<String>(dateOf = { Instant.EPOCH }, perAccount = 5, concurrency = 3, ttlMillis = 60_000, clock = { 1_000 })
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val calls = AtomicInteger()
+
+        val first = async {
+            parallel.merge(listOf("zuck"), { key ->
+                calls.incrementAndGet()
+                started.complete(Unit)
+                release.await()
+                listOf("post-$key")
+            })
+        }
+        started.await()
+        val second = async {
+            parallel.merge(listOf("zuck"), { key ->
+                calls.incrementAndGet()
+                listOf("duplicate-$key")
+            })
+        }
+        release.complete(Unit)
+
+        val results = listOf(first, second).awaitAll()
+        assertEquals(1, calls.get(), "concurrent merges for the same handle must share one request")
+        assertEquals(listOf(listOf("post-zuck"), listOf("post-zuck")), results)
     }
 }

@@ -11,10 +11,13 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -28,7 +31,7 @@ import okhttp3.HttpUrl
  * for the lists, search, submissions and threads; Firebase for Best and for
  * users. No login, vote, comment or submission.
  *
- * Lists come 30 stories a page; a page's `next` is the next page's number,
+ * Lists come 50 stories a page; a page's `next` is the next page's number,
  * to pass back as `cursor`.
  */
 class HackerNewsClient(
@@ -37,11 +40,22 @@ class HackerNewsClient(
 ) {
     private data class BestSnapshot(val ids: List<Long>, val fetchedAt: Long)
 
+    private data class CachedStories(val stories: List<HnStory>, val fetchedAt: Long)
+
+    private sealed interface StoriesOutcome {
+        class Loaded(val stories: List<HnStory>) : StoriesOutcome
+        class Failed(val error: Exception) : StoriesOutcome
+        data object Cancelled : StoriesOutcome
+    }
+
     @Volatile
     private var bestSnapshot: BestSnapshot? = null
 
     /** Per-host 429 cooldown deadlines (epoch millis), keeping Algolia and Firebase limits separate. */
     private val hostLimitedUntil = ConcurrentHashMap<String, Long>()
+    private val authorCache = LinkedHashMap<String, CachedStories>(16, 0.75f, true)
+    private val inFlightAuthors = ConcurrentHashMap<String, CompletableDeferred<StoriesOutcome>>()
+    private val authorAsks = ConcurrentHashMap<String, Int>()
     /** One page of [feed]: the first when [cursor] is null. */
     suspend fun feed(feed: HnFeed, cursor: String? = null): Page<HnStory> {
         val page = pageOf(cursor)
@@ -62,6 +76,91 @@ class HackerNewsClient(
     /** The stories [author] submitted, newest first: what following an HN account reads. */
     suspend fun submissions(author: String, cursor: String? = null): Page<HnStory> =
         algolia(SEARCH_BY_DATE, "story,author_${author.trim()}", pageOf(cursor))
+
+    /**
+     * The latest stories submitted by any of [authors], batched into Algolia
+     * OR-tag queries (`tags=story,(author_a,author_b,...)`), cached for
+     * [AUTHORS_TTL_MILLIS] with in-flight deduplication unless [force] is true.
+     */
+    suspend fun submissionsOf(authors: List<String>, force: Boolean = false): List<HnStory> {
+        val cleaned = authors.map { it.trim() }.filter { it.isNotEmpty() }.distinct()
+        if (cleaned.isEmpty()) return emptyList()
+        val key = cleaned.sorted().joinToString("\n")
+        while (true) {
+            if (!force) {
+                cachedAuthors(key)?.takeIf { clock() - it.fetchedAt < AUTHORS_TTL_MILLIS }?.let { return it.stories }
+                val existing = inFlightAuthors[key]
+                if (existing != null) {
+                    when (val outcome = existing.await()) {
+                        is StoriesOutcome.Loaded -> return outcome.stories
+                        is StoriesOutcome.Failed -> throw outcome.error
+                        StoriesOutcome.Cancelled -> {
+                            coroutineContext.ensureActive()
+                            continue
+                        }
+                    }
+                }
+            }
+            val mine = CompletableDeferred<StoriesOutcome>()
+            if (force) {
+                inFlightAuthors[key] = mine
+            } else if (inFlightAuthors.putIfAbsent(key, mine) != null) {
+                continue
+            }
+            val ask = authorAsks.merge(key, 1) { old, one -> old + one }
+            return try {
+                val stories = fetchAuthorsBatched(cleaned)
+                if (authorAsks[key] == ask) rememberAuthors(key, stories)
+                inFlightAuthors.remove(key, mine)
+                mine.complete(StoriesOutcome.Loaded(stories))
+                stories
+            } catch (e: CancellationException) {
+                inFlightAuthors.remove(key, mine)
+                mine.complete(StoriesOutcome.Cancelled)
+                throw e
+            } catch (e: Exception) {
+                inFlightAuthors.remove(key, mine)
+                mine.complete(StoriesOutcome.Failed(e))
+                throw e
+            } finally {
+                inFlightAuthors.remove(key, mine)
+                if (!mine.isCompleted) mine.complete(StoriesOutcome.Cancelled)
+            }
+        }
+    }
+
+    private suspend fun fetchAuthorsBatched(authors: List<String>): List<HnStory> {
+        val chunks = chunkAuthors(authors)
+        val gate = Semaphore(ITEMS_AT_ONCE)
+        val results = coroutineScope {
+            chunks.map { chunk ->
+                async {
+                    gate.withPermit {
+                        val tags = if (chunk.size == 1) {
+                            "story,author_${chunk.single()}"
+                        } else {
+                            chunk.joinToString(prefix = "story,(", separator = ",", postfix = ")") { "author_$it" }
+                        }
+                        attempt { algolia(SEARCH_BY_DATE, tags, page = 0).items }
+                    }
+                }
+            }.awaitAll()
+        }
+        if (results.none { it.isSuccess }) {
+            results.firstNotNullOfOrNull { it.exceptionOrNull() }?.let { throw it }
+        }
+        val seen = HashSet<Long>()
+        return results.flatMap { it.getOrNull().orEmpty() }
+            .filter { seen.add(it.id) }
+            .sortedByDescending { it.createdAt ?: Instant.MIN }
+    }
+
+    private fun cachedAuthors(key: String): CachedStories? = synchronized(authorCache) { authorCache[key] }
+
+    private fun rememberAuthors(key: String, stories: List<HnStory>) = synchronized(authorCache) {
+        authorCache[key] = CachedStories(stories, clock())
+        while (authorCache.size > MAX_AUTHOR_CACHE) authorCache.remove(authorCache.keys.first())
+    }
 
     /**
      * Story [id] with its comment tree. An object without an item's `id`, as Algolia's
@@ -189,10 +288,21 @@ class HackerNewsClient(
         const val NETWORK = "hackernews"
         const val ALGOLIA = "hn.algolia.com"
         const val FIREBASE = "hacker-news.firebaseio.com"
-        const val PAGE_SIZE = 30
+        const val PAGE_SIZE = 50
 
-        /** How many Firebase items, or followed authors, are asked at once. */
+        /** How many Firebase items, or followed author batches, are asked at once. */
         const val ITEMS_AT_ONCE = 6
+
+        /** How many followed authors fit in one Algolia OR-tag request. */
+        const val AUTHOR_BATCH_SIZE = 20
+
+        /** Maximum length of an Algolia `tags=` query value to stay safely within URL limits. */
+        const val MAX_TAGS_LENGTH = 1_000
+
+        /** How long a batched author-submissions result is reused unless forced. */
+        const val AUTHORS_TTL_MILLIS = 5 * 60_000L
+
+        private const val MAX_AUTHOR_CACHE = 32
 
         /** How long a Best page may take in all, and one of its stories. */
         const val BEST_MILLIS = 20_000L
@@ -210,6 +320,29 @@ class HackerNewsClient(
         private const val SEARCH = "api/v1/search"
         private const val SEARCH_BY_DATE = "api/v1/search_by_date"
         private val HEADERS = mapOf("User-Agent" to USER_AGENT, "Accept" to "application/json")
+
+        /** Splits [authors] into chunks bounded by both [maxPerChunk] and [maxTagsLength]. */
+        internal fun chunkAuthors(
+            authors: List<String>,
+            maxPerChunk: Int = AUTHOR_BATCH_SIZE,
+            maxTagsLength: Int = MAX_TAGS_LENGTH,
+        ): List<List<String>> {
+            val chunks = ArrayList<List<String>>()
+            var current = ArrayList<String>()
+            var length = "story,()".length
+            for (author in authors) {
+                val added = "author_".length + author.length + if (current.isEmpty()) 0 else 1
+                if (current.isNotEmpty() && (current.size >= maxPerChunk || length + added > maxTagsLength)) {
+                    chunks += current
+                    current = ArrayList()
+                    length = "story,()".length
+                }
+                current += author
+                length += "author_".length + author.length + if (current.size == 1) 0 else 1
+            }
+            if (current.isNotEmpty()) chunks += current
+            return chunks
+        }
     }
 }
 

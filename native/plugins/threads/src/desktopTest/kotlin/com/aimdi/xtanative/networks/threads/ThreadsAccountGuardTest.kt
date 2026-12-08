@@ -602,4 +602,25 @@ class ThreadsAccountGuardTest {
         assertEquals(ThreadsFailure.UNREACHABLE, err.failure)
         assertEquals(ThreadsRetry.MANUAL, err.retry)
     }
+
+    @Test
+    fun syntheticResting429DoesNotWarnOrLockOutSessionGuard() = runBlocking {
+        val resting = XResponse(429, "", mapOf("Retry-After" to listOf("45"), "X-XTA-Resting" to listOf("1")))
+        val meta = FakeMeta { resting }
+        val client = direct(meta, cookies, time = time)
+        val start = time.now
+
+        val first = assertFailsWith<ThreadsException> { client.currentUser() }
+        assertEquals(ThreadsFailure.THROTTLED, first.failure)
+        assertEquals(Instant.ofEpochMilli(start + 45_000L), first.retryAt)
+        assertEquals(ThreadsAccountState.READY, client.guard.refresh().state, "synthetic X-XTA-Resting must not park the signed-in session")
+        assertNull(client.guard.refresh().until)
+
+        // A second synthetic 429 still does not escalate to the 30m/6h/24h lockout ladder.
+        time.now += 1_000L
+        val second = assertFailsWith<ThreadsException> { client.currentUser() }
+        assertEquals(ThreadsFailure.THROTTLED, second.failure)
+        assertEquals(Instant.ofEpochMilli(time.now + 45_000L), second.retryAt)
+        assertEquals(ThreadsAccountState.READY, client.guard.refresh().state)
+    }
 }

@@ -117,7 +117,7 @@ class MastodonClient(
         firstInstanceThat(preferAnswered(acct, instances)) { instance -> lookup(instance, acct).also { remember(acct, instance) } }
 
     /** [accountPosts] the same way: the lookup and the statuses stay on one instance, an id being meaningless on the next. */
-    suspend fun accountPostsAnywhere(instances: List<String>, acct: String, limit: Int = 20): List<MastodonPost> =
+    suspend fun accountPostsAnywhere(instances: List<String>, acct: String, limit: Int = 40): List<MastodonPost> =
         firstInstanceThat(preferAnswered(acct, instances)) { instance -> accountPosts(instance, acct, limit).also { remember(acct, instance) } }
 
     /**
@@ -141,18 +141,18 @@ class MastodonClient(
     suspend fun trendingTagsAnywhere(instances: List<String>, limit: Int = 20): List<MastodonTag> =
         firstInstanceThat(instances) { trendingTags(it, limit) }
 
-    suspend fun searchAnywhere(instances: List<String>, q: String, limit: Int = 20): MastodonSearchPage =
+    suspend fun searchAnywhere(instances: List<String>, q: String, limit: Int = 40): MastodonSearchPage =
         firstInstanceThat(instances) { search(it, q, limit) }
 
-    suspend fun searchAccountsAnywhere(instances: List<String>, q: String, limit: Int = 20): List<MastodonProfile> =
+    suspend fun searchAccountsAnywhere(instances: List<String>, q: String, limit: Int = 40): List<MastodonProfile> =
         searchAnywhere(instances, q, limit).accounts
 
     /** A hashtag's first page from the first instance that answers, which its later pages must be read from. */
-    suspend fun tagTimelineAnywhere(instances: List<String>, tag: String, limit: Int = 30): FromInstance<Page<MastodonPost>> =
+    suspend fun tagTimelineAnywhere(instances: List<String>, tag: String, limit: Int = 40): FromInstance<Page<MastodonPost>> =
         firstInstanceThat(instances) { FromInstance(it, tagTimeline(it, tag, limit)) }
 
     /** The local or federated timeline's first page from the first instance that answers, which its later pages must be read from. */
-    suspend fun publicTimelineAnywhere(instances: List<String>, local: Boolean = false, limit: Int = 30): FromInstance<Page<MastodonPost>> =
+    suspend fun publicTimelineAnywhere(instances: List<String>, local: Boolean = false, limit: Int = 40): FromInstance<Page<MastodonPost>> =
         firstInstanceThat(instances) { FromInstance(it, publicTimeline(it, local, limit)) }
 
     suspend fun trendingStatusesAnywhere(instances: List<String>, limit: Int = 20): List<MastodonPost> =
@@ -222,7 +222,7 @@ class MastodonClient(
     suspend fun statuses(
         instance: String,
         accountId: String,
-        limit: Int = 20,
+        limit: Int = 40,
         excludeReplies: Boolean = true,
         onlyMedia: Boolean = false,
         pinned: Boolean = false,
@@ -247,7 +247,7 @@ class MastodonClient(
         statuses(instance, accountId, excludeReplies = tab == MastodonProfileTab.POSTS, onlyMedia = tab == MastodonProfileTab.MEDIA, maxId = maxId)
 
     /** The first page of [acct]'s statuses on [instance], its id there looked up once: what the Following feed reads per account. */
-    suspend fun accountPosts(instance: String, acct: String, limit: Int = 20): List<MastodonPost> {
+    suspend fun accountPosts(instance: String, acct: String, limit: Int = 40): List<MastodonPost> {
         val key = idKey(instance, acct)
         val id = idByAcct[key] ?: lookup(instance, acct).id.also { idByAcct[key] = it }
         return statuses(instance, id, limit).items
@@ -279,16 +279,16 @@ class MastodonClient(
         MastodonParser.tags(get(url(instance, "api/v1/trends/tags", "limit" to "$limit")).json)
 
     /** A guest search for accounts, statuses and hashtags in one call; nothing typed asks nothing. */
-    suspend fun search(instance: String, q: String, limit: Int = 20): MastodonSearchPage {
+    suspend fun search(instance: String, q: String, limit: Int = 40): MastodonSearchPage {
         val query = q.trim()
         if (query.isEmpty()) return MastodonSearchPage()
         return MastodonParser.search(get(url(instance, "api/v2/search", "q" to query, "limit" to "$limit")).json, homeDomain(instance))
     }
 
-    suspend fun searchAccounts(instance: String, q: String, limit: Int = 20): List<MastodonProfile> = search(instance, q, limit).accounts
+    suspend fun searchAccounts(instance: String, q: String, limit: Int = 40): List<MastodonProfile> = search(instance, q, limit).accounts
 
     /** A page of a hashtag's public timeline; a leading `#` is dropped, and an empty tag reads nothing. */
-    suspend fun tagTimeline(instance: String, tag: String, limit: Int = 30, maxId: String? = null): Page<MastodonPost> {
+    suspend fun tagTimeline(instance: String, tag: String, limit: Int = 40, maxId: String? = null): Page<MastodonPost> {
         val name = tag.replaceFirst(Regex("^#"), "").trim()
         if (name.isEmpty()) return Page(emptyList(), null)
         val answer = get(url(instance, "api/v1/timelines/tag/$name", "limit" to "$limit", "max_id" to maxId))
@@ -300,7 +300,7 @@ class MastodonClient(
      * Mastodon's API (a Misskey-family one) is read through Misskey's notes
      * API instead; one that keeps its timelines to signed-in readers says so.
      */
-    suspend fun publicTimeline(instance: String, local: Boolean = false, limit: Int = 30, maxId: String? = null): Page<MastodonPost> {
+    suspend fun publicTimeline(instance: String, local: Boolean = false, limit: Int = 40, maxId: String? = null): Page<MastodonPost> {
         val answer = whereMastodonApi {
             get(url(instance, "api/v1/timelines/public", "limit" to "$limit", "local" to "true".takeIf { local }, "max_id" to maxId))
         } ?: return misskeyPublic(instance, local, limit, maxId)

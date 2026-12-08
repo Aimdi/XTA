@@ -61,7 +61,7 @@ class BlueskyPeopleFixturesTest {
         val page = bluesky.repostedBy("at://did:plc:alice/app.bsky.feed.post/3l6oveex3ii2l")
 
         assertEquals("/xrpc/app.bsky.feed.getRepostedBy", http.asked.single().encodedPath)
-        assertEquals("50", http.asked.single().queryParameter("limit"))
+        assertEquals("100", http.asked.single().queryParameter("limit"))
         assertEquals(listOf("Erin", "frank.bsky.social"), page.items.map { it.displayName })
         assertNull(page.next)
     }

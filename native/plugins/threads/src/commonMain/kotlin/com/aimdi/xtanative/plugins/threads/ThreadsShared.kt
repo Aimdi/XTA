@@ -42,8 +42,8 @@ internal object ThreadsArchive {
  * posts a mixed feed takes, and each as the shared row draws it.
  */
 internal object ThreadsShared {
-    /** XTA's kThreadsInterleavedPageSize: an account dropping its whole page in would own the top of the feed. */
-    const val PER_ACCOUNT = 10
+    /** How many posts of each account a mixed timeline takes. */
+    const val PER_ACCOUNT = 20
 
     /**
      * What a feed taking [kinds] mixes in of [posts], in their order: the

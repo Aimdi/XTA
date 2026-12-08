@@ -124,7 +124,7 @@ class MastodonReadersTest {
                 asked.path == "/api/v1/accounts/lookup" -> ok(accountJson("7", "alice"))
                 asked.query("pinned") == "true" -> ok(list(statusJson("pin", "https://one.example/@alice/pin", "pinned", "alice")))
                 asked.query("exclude_replies") == "false" -> ok(pageJson(2, "r"))
-                else -> ok(pageJson(20, "p"))
+                else -> ok(pageJson(40, "p"))
             }
         }
         val reader = MastodonProfileReader(MastodonClient(fake), { listOf("https://one.example") }, "alice@one.example", scope)

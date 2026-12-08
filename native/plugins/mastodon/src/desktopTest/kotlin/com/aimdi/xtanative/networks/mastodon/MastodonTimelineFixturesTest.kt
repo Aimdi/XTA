@@ -33,7 +33,7 @@ class MastodonTimelineFixturesTest {
         val fake = FakeMastodon { page(fixture("public_timeline.json"), nextLink) }
         val timeline = client(fake).publicTimeline("https://mastodon.social")
 
-        assertEquals("limit=30", fake.asked.single().url.encodedQuery)
+        assertEquals("limit=40", fake.asked.single().url.encodedQuery)
         assertEquals(listOf("113500000000000300", "113400000000000111"), timeline.items.map { it.id }, "the status with nothing to show is left out")
         assertEquals("113500000000000200", timeline.next)
 

@@ -136,4 +136,26 @@ class SubstackTransportTest {
         assertEquals("application/json", run.http.asked[0].headers["Accept"])
         assertEquals(listOf(true, false), run.http.asked.map { it.followRedirects })
     }
+
+    @Test
+    fun syntheticResting429DoesNotBumpStrikesOrBlockBucket() = runBlocking {
+        var resting = true
+        val run = run { _, _ ->
+            if (resting) answer(429, headers = mapOf("Retry-After" to "30", "X-XTA-Resting" to "1"))
+            else answer(429)
+        }
+        repeat(3) {
+            val failure = assertFailsWith<NetworkRequestException> { run.transport.get(feed, emptyMap()) }
+            assertEquals(429, failure.code)
+            assertEquals(run.clock.now + 30_000L, failure.retryAt?.toEpochMilli())
+        }
+        assertEquals(3, run.http.asked.size, "synthetic resting 429s fail immediately without retrying")
+        assertEquals(0L, run.transport.blockedFor(feed.host), "synthetic resting 429 must not block the Substack bucket")
+        assertTrue(run.clock.sleeps.isEmpty())
+
+        // A real 429 afterwards starts at strike 1 (500ms at low jitter), not an escalated strike.
+        resting = false
+        assertFailsWith<NetworkRequestException> { run.transport.get(feed, emptyMap()) }
+        assertEquals(listOf(500L, 1_000L), run.clock.sleeps, "strikes were not bumped by synthetic resting 429s")
+    }
 }

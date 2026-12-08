@@ -113,7 +113,7 @@ class TikTokClient(
      * that says there is more is TikTok refusing the device id, so the list
      * is asked once more with a new one.
      */
-    suspend fun creatorItems(secUid: String, cursor: String? = null, count: Int = 15): Page<TikTokPost> {
+    suspend fun creatorItems(secUid: String, cursor: String? = null, count: Int = 30): Page<TikTokPost> {
         val first = itemList(secUid, cursor, count)
         if (first.statusCode == NO_SUCH_ACCOUNT) throw refusal(NOT_FOUND, "No TikTok account $secUid")
         val list = if (first.posts.isEmpty() && first.hasMore) {

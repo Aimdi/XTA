@@ -4,6 +4,7 @@ import com.aimdi.xtanative.networks.substack.SubstackArticleCache
 import com.aimdi.xtanative.networks.substack.SubstackClient
 import com.aimdi.xtanative.networks.substack.SubstackFeed
 import com.aimdi.xtanative.networks.substack.SubstackFeedMemory
+import com.aimdi.xtanative.networks.substack.SubstackFirstPageCache
 import com.aimdi.xtanative.networks.substack.SubstackFollow
 import com.aimdi.xtanative.networks.substack.SubstackFollowing
 import com.aimdi.xtanative.networks.substack.SubstackFollows
@@ -65,6 +66,7 @@ internal class SubstackApp(val host: PluginHost) {
     private val settings = host.settings
 
     val client = SubstackClient(host.http) { SubstackClient.USER_AGENT_SLOT.valueIn(host.repairs.value) }
+    internal val sharedPages = SubstackFirstPageCache({ publication, limit -> client.posts(publication, limit = limit).items })
 
     /** The pane last chosen, kept while the plugin runs as XTA keeps it for the session ('substack/view'). */
     val pane = MutableStateFlow(HomePane.HOME)
@@ -295,7 +297,7 @@ internal class SubstackApp(val host: PluginHost) {
             val publications = follows.load().map { it.publication }.filter { it.id in accounts }.associateBy { it.id }
             return FeedReads.each(publications.keys.toList(), atOnce = SubstackFeed.CONCURRENCY) { id ->
                 val publication = publications.getValue(id)
-                client.posts(publication, limit = SubstackFeed.PAGE_SIZE).items.filter { it.publishedAt != null }.map { shown(it, publication.logoUrl) }
+                sharedPages.firstPage(publication, force = force).filter { it.publishedAt != null }.map { shown(it, publication.logoUrl) }
             }
         }
     }

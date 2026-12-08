@@ -35,10 +35,7 @@ import java.time.Instant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -315,9 +312,10 @@ internal class RedditApp(val host: PluginHost) {
         }
     }
 
-    /** The communities' pictures, as far as they come quickly: a row without one shows the plain circle. */
-    private suspend fun iconsOf(names: List<String>): Map<String, String?> = coroutineScope {
-        names.map { name -> async { name to withTimeoutOrNull(ICON_WAIT_MILLIS) { attempt { icons.icon(name) }.getOrNull() } } }.awaitAll().toMap()
+    /** The communities' pictures already cached in memory or on disk; never triggers network lookups during shared feed loads. */
+    private suspend fun iconsOf(names: List<String>): Map<String, String?> {
+        val client = reading().client
+        return names.associateWith { name -> client.cachedIcon(name) ?: attempt { icons.cached(name) }.getOrNull() }
     }
 
     fun selectMode(mode: RedditFeedMode) = launch { prefs.update { RedditHomeSource.selectingMode(it, mode) } }
@@ -397,7 +395,6 @@ internal class RedditApp(val host: PluginHost) {
     private companion object {
         /** The posts of the app's timelines kept to be drawn as cards: several reads' worth ([RedditShared.IN_ALL] each). */
         const val SHARED_KEPT = 400
-        const val ICON_WAIT_MILLIS = 3_000L
 
         /** How long a save sheet opened for a post waits to see it filed before the plugin's saved list stops following it. */
         const val FILING_WAIT_MILLIS = 10 * 60 * 1000L

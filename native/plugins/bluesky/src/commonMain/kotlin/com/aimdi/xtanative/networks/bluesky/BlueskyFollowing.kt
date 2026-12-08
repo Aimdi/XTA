@@ -7,9 +7,12 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.coroutines.cancellation.CancellationException
+import kotlin.coroutines.coroutineContext
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 
@@ -50,6 +53,14 @@ class BlueskyFollowing(
 
     private class Held(val posts: List<BlueskyPost>, val at: Long)
 
+    private sealed interface Outcome {
+        class Loaded(val posts: List<BlueskyPost>) : Outcome
+        class Failed(val error: Exception) : Outcome
+        data object Cancelled : Outcome
+    }
+
+    private class InFlight(val era: Int, val deferred: CompletableDeferred<Outcome>)
+
     /** One read: the AppView it reads, whether fresh pages are read again, how many requests it may still make and until when, what failed. */
     private class Run(val server: String, val era: Int, val refresh: Boolean, val budget: AtomicInteger, val until: Long, val errors: ConcurrentLinkedQueue<Throwable>)
 
@@ -57,6 +68,7 @@ class BlueskyFollowing(
     private val attemptedAt = ConcurrentHashMap<String, Long>()
     private val failures = ConcurrentHashMap<String, Throwable>()
     private val requests = ConcurrentHashMap<String, Int>()
+    private val inFlight = ConcurrentHashMap<String, InFlight>()
 
     @Volatile
     private var appView: String? = null
@@ -109,6 +121,7 @@ class BlueskyFollowing(
             attemptedAt.clear()
             failures.clear()
             requests.clear()
+            inFlight.clear()
             rest = null
             era++
             appView = current
@@ -133,6 +146,7 @@ class BlueskyFollowing(
         return when {
             !run.refresh && kept != null && !failures.containsKey(actor) && clock() - kept.at <= ttlMillis -> kept.posts
             resting() != null || clock() >= run.until -> kept?.posts.orEmpty()
+            !run.refresh && inFlight[actor]?.era == run.era -> fetch(actor, run) ?: kept?.posts.orEmpty()
             run.budget.getAndDecrement() <= 0 -> kept?.posts.orEmpty()
             else -> fetch(actor, run) ?: kept?.posts.orEmpty()
         }
@@ -149,27 +163,65 @@ class BlueskyFollowing(
         rest = rest?.takeIf { it.first > until } ?: (until to error)
     }
 
-    /** The account's page, or null when it failed (recorded, so the next read asks again). */
+    /** The account's page, coalescing concurrent reads for the same actor, or null when it failed (recorded, so the next read asks again). */
     private suspend fun fetch(actor: String, run: Run): List<BlueskyPost>? {
-        val request = requests.merge(actor, 1) { old, one -> old + one }
-        attemptedAt[actor] = clock()
-        return try {
-            check(client.baseUrl == run.server) { "Bluesky AppView changed" }
-            val posts = withRequestBudget(memberMillis, "Bluesky $actor") {
-                client.authorFeed(actor, limit = Bluesky.POSTS_PER_ACCOUNT, filter = filter).items
+        while (true) {
+            val existing = inFlight[actor]
+            if (!run.refresh && existing != null && existing.era == run.era) {
+                return when (val outcome = existing.deferred.await()) {
+                    is Outcome.Loaded -> outcome.posts
+                    is Outcome.Failed -> {
+                        run.errors += outcome.error
+                        null
+                    }
+                    Outcome.Cancelled -> {
+                        coroutineContext.ensureActive()
+                        continue
+                    }
+                }
             }
-            if (era != run.era) return posts
-            if (requests[actor] != request) return held[actor]?.posts ?: posts
-            held[actor] = Held(posts, clock())
-            failures.remove(actor)
-            posts
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: Exception) {
-            if (era == run.era && requests[actor] == request) failures[actor] = error
-            if (era == run.era && BlueskyErrorKind.of(error) == BlueskyErrorKind.RATE_LIMITED) restAfter(error)
-            run.errors += error
-            null
+            val mine = InFlight(run.era, CompletableDeferred())
+            if (run.refresh) {
+                inFlight[actor] = mine
+            } else {
+                val claimed = if (existing != null) inFlight.replace(actor, existing, mine) else inFlight.putIfAbsent(actor, mine) == null
+                if (!claimed) continue
+            }
+
+            val request = requests.merge(actor, 1) { old, one -> old + one }
+            attemptedAt[actor] = clock()
+            try {
+                check(client.baseUrl == run.server) { "Bluesky AppView changed" }
+                val posts = withRequestBudget(memberMillis, "Bluesky $actor") {
+                    client.authorFeed(actor, limit = Bluesky.POSTS_PER_ACCOUNT, filter = filter).items
+                }
+                val result = when {
+                    era != run.era -> posts
+                    requests[actor] != request -> held[actor]?.posts ?: posts
+                    else -> {
+                        held[actor] = Held(posts, clock())
+                        failures.remove(actor)
+                        posts
+                    }
+                }
+                inFlight.remove(actor, mine)
+                mine.deferred.complete(Outcome.Loaded(result))
+                return result
+            } catch (cancelled: CancellationException) {
+                inFlight.remove(actor, mine)
+                mine.deferred.complete(Outcome.Cancelled)
+                throw cancelled
+            } catch (error: Exception) {
+                if (era == run.era && requests[actor] == request) failures[actor] = error
+                if (era == run.era && BlueskyErrorKind.of(error) == BlueskyErrorKind.RATE_LIMITED) restAfter(error)
+                run.errors += error
+                inFlight.remove(actor, mine)
+                mine.deferred.complete(Outcome.Failed(error))
+                return null
+            } finally {
+                inFlight.remove(actor, mine)
+                if (!mine.deferred.isCompleted) mine.deferred.complete(Outcome.Cancelled)
+            }
         }
     }
 

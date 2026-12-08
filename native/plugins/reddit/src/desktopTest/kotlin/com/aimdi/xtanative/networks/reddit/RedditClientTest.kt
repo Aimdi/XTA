@@ -310,12 +310,12 @@ class RedditClientTest {
     }
 
     @Test
-    fun aPageAsksForFiftyPostsByDefault() = runBlocking {
+    fun aPageAsksForOneHundredPostsByDefault() = runBlocking {
         val fake = apiReddit()
         RedditClient(fake).listing("dartlang", session = app)
 
-        assertEquals(50, RedditClient.PAGE_SIZE)
-        assertEquals("50", fake.urls.last().queryParameter("limit"))
+        assertEquals(100, RedditClient.PAGE_SIZE)
+        assertEquals("100", fake.urls.last().queryParameter("limit"))
     }
 
     @Test
@@ -977,5 +977,38 @@ class RedditClientTest {
 
         val huge = RedditClient(reddit { page("", 429, mapOf("Retry-After" to listOf("99999"))) }, clock = { now })
         assertEquals(now + PublicRoutes.MAX_COOLDOWN_MILLIS, refusal { huge.listing("dartlang", session = RedditSession(userToken = "tok")) }.retryAt?.toEpochMilli())
+    }
+
+    @Test
+    fun publicRouteCooldownsAreRespectedByAboutSearchUserPostsAndThread() = runBlocking {
+        var now = 1_700_000_000_000L
+        val fake = reddit { page("""{"error":429}""", 429, mapOf("Retry-After" to listOf("120"))) }
+        val client = RedditClient(fake, clock = { now })
+
+        // First listing parks all 4 public routes.
+        assertEquals(429, refusal { client.listing("dartlang") }.code)
+        val afterListing = fake.asked.size
+        assertEquals(4, afterListing)
+
+        // While all routes are cooling down, about/search/userPosts/thread send zero HTTP requests.
+        now += 10_000L
+        assertEquals(429, refusal { client.about("flutterdev") }.code)
+        assertEquals(429, refusal { client.searchPosts("kotlin") }.code)
+        assertEquals(429, refusal { client.userPosts("spez") }.code)
+        assertEquals(429, refusal { client.thread(flutterThread) }.code)
+        assertEquals(afterListing, fake.asked.size, "cooled-down public routes must not be retried by about/search/userPosts/thread")
+    }
+
+    @Test
+    fun cachedIconReturnsOnlyInMemoryIconsWithoutNetworkRequests() = runBlocking {
+        val fake = reddit { page(fixture("search_communities.html")) }
+        val client = RedditClient(fake)
+
+        assertNull(client.cachedIcon("flutterdev"))
+        assertTrue(fake.asked.isEmpty(), "cachedIcon must make zero HTTP requests")
+
+        val about = client.about("flutterdev")
+        assertEquals(about.iconUrl, client.cachedIcon("FlutterDev"))
+        assertEquals(1, fake.asked.size)
     }
 }

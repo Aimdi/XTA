@@ -37,7 +37,7 @@ class SubstackClient(
 ) {
     constructor(http: XHttp, userAgent: () -> String = { USER_AGENT }) : this(SubstackTransport(http), userAgent)
 
-    private val rssPages = LinkedHashMap<String, List<SubstackPost>>()
+    private val rssPages = LinkedHashMap<String, List<SubstackPost>>(16, 0.75f, true)
 
     // ---- publications ----
 
@@ -124,7 +124,7 @@ class SubstackClient(
      * JSON fails and the RSS feed answers, later pages are cut from that feed
      * without asking again. [Page.next] is the next offset when the page was full.
      */
-    suspend fun posts(publication: SubstackPublication, limit: Int = 12, offset: Int = 0): Page<SubstackPost> = reaching {
+    suspend fun posts(publication: SubstackPublication, limit: Int = 25, offset: Int = 0): Page<SubstackPost> = reaching {
         val items = postsAt(publication, limit, offset)
         Page(items, if (items.size >= limit) "${offset + limit}" else null)
     }
@@ -519,9 +519,8 @@ class SubstackClient(
 
     /** The posts of an RSS feed, kept without bodies (at most 120, for 64 publications) so later pages need no request. */
     private fun rememberRss(key: String, posts: List<SubstackPost>) = synchronized(rssPages) {
-        rssPages.remove(key)
         rssPages[key] = posts.take(120).map { it.copy(bodyHtml = null) }
-        while (rssPages.size > 64) rssPages.remove(rssPages.keys.first())
+        while (rssPages.size > MAX_RSS_PAGES) rssPages.remove(rssPages.keys.first())
     }
 
     private fun forgetRss(key: String) {
@@ -734,6 +733,7 @@ class SubstackClient(
         private const val RSS = "application/rss+xml, application/xml, text/xml, */*"
         private const val BEEHIIV_JSON = "application/json, text/javascript, */*;q=0.1"
         private const val MAX_REDIRECTS = 5
+        private const val MAX_RSS_PAGES = 64
         private val REDIRECTS = setOf(301, 302, 303, 307, 308)
         private val RSS_PATHS = listOf("feed", "rss", "feed.xml")
         private val handleLike = Regex("^@?[A-Za-z0-9_-]+$")

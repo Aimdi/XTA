@@ -37,15 +37,16 @@ class BlueskyImportTest {
     }
 
     @Test
-    fun homeTakesThirtyDatedPostsAndLeavesRepliesOutWhereTheyAreOff() = runBlocking {
-        val alice = (1..18).map { view("a$it", "2026-08-%02dT00:00:00Z".format(it)) } + view("undated", null) + view("reply", "2026-08-20T00:00:00Z", reply = true)
-        val bob = (1..18).map { view("b$it", "2026-09-%02dT00:00:00Z".format(it)) }
+    fun homeTakesSixtyDatedPostsAndLeavesRepliesOutWhereTheyAreOff() = runBlocking {
+        val alice = (1..35).map { view("a$it", "2026-08-%02dT%02d:00:00Z".format((it - 1) / 24 + 1, (it - 1) % 24)) } +
+            view("undated", null) + view("reply", "2026-08-20T00:00:00Z", reply = true)
+        val bob = (1..35).map { view("b$it", "2026-09-%02dT%02d:00:00Z".format((it - 1) / 24 + 1, (it - 1) % 24)) }
         val host = FakeHost { url -> ok("""{"feed":[${(if (url.queryParameter("actor") == "did:plc:b") bob else alice).joinToString(",")}]}""") }
         val app = BlueskyApp(host)
         val both = listOf("did:plc:a", "did:plc:b")
         val all = app.feed.posts(both, FeedKinds.ALL, force = false)
-        assertEquals(30, all.size, "of the 37 dated ones the two accounts gave")
-        assertTrue(all.take(18).all { it.id.contains("/b") }, "the newest first")
+        assertEquals(60, all.size, "of the 71 dated ones the two accounts gave")
+        assertTrue(all.take(35).all { it.id.contains("/b") }, "the newest first")
         assertTrue(all.none { it.text.joinToString { run -> run.text }.contains("undated") }, "a post without a date has no place among the others")
         assertTrue(all.any { it.replyingTo != null || it.id.endsWith("/reply") })
         val noReplies = app.feed.posts(both, FeedKinds(replies = false), force = false)

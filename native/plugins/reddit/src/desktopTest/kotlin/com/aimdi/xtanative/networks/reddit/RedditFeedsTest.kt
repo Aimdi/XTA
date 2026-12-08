@@ -131,11 +131,15 @@ class RedditFeedsTest {
         assertEquals(0, subject.size)
     }
 
-    /** Followed communities over the API, each answering with [posts]; one in [failing] is private. */
+    /** Followed communities over the API, each answering with [posts]; one in [failing] is private (breaking any batch containing it). */
     private class Communities(val posts: Map<String, List<String>>, val failing: Set<String> = emptySet()) {
         val http = FakeReddit { asked ->
-            val name = asked.url.pathSegments[1]
-            if (name in failing) page("", 404) else page(listingBody(children = posts[name].orEmpty().joinToString(",")))
+            val names = asked.url.pathSegments[1].split('+')
+            if (names.any { it in failing }) {
+                page("", 404)
+            } else {
+                page(listingBody(children = names.flatMap { posts[it].orEmpty() }.joinToString(",")))
+            }
         }
         val requests: List<String> get() = http.urls.map { it.pathSegments.drop(1).joinToString("/") }
         val feed = RedditFollowingFeed(RedditClient(http))
@@ -154,7 +158,8 @@ class RedditFeedsTest {
         reddit.feed.posts(listOf("dartlang", "flutterdev"), limit = 10, session = signedIn)
         reddit.feed.posts(listOf("dartlang", "flutterdev"), session = signedIn)
 
-        assertEquals(2, reddit.requests.size, "two communities, not two per surface")
+        assertEquals(1, reddit.requests.size, "one batched request across all surfaces")
+        assertEquals(listOf("dartlang+flutterdev/hot"), reddit.requests)
     }
 
     @Test
@@ -218,7 +223,12 @@ class RedditFeedsTest {
     fun aPullThatRedditThrottlesKeepsThePostsOfTheReadBefore() = runBlocking {
         var throttled = false
         val http = FakeReddit { asked ->
-            if (throttled) page("", 429) else page(listingBody(children = post(asked.url.pathSegments[1], "a")))
+            if (throttled) {
+                page("", 429)
+            } else {
+                val children = asked.url.pathSegments[1].split('+').joinToString(",") { post(it, "a") }
+                page(listingBody(children = children))
+            }
         }
         val feed = RedditFollowingFeed(RedditClient(http))
         feed.posts(listOf("dartlang", "flutterdev"), session = signedIn)
@@ -226,7 +236,7 @@ class RedditFeedsTest {
 
         val pulled = feed.posts(listOf("dartlang", "flutterdev"), forceRefresh = true, session = signedIn)
         assertEquals(setOf("dartlang", "flutterdev"), pulled.mapTo(HashSet()) { it.subreddit }, "stale posts, not an error")
-        assertTrue(http.urls.size in 3..4, "the pull did ask Reddit before parking OAuth on 429 (got ${http.urls.size})")
+        assertEquals(2, http.urls.size, "one initial batch and one throttled refresh batch (no 429 fan-out)")
     }
 
     @Test
@@ -235,7 +245,7 @@ class RedditFeedsTest {
         assertFailsWith<NetworkRequestException> { none.feed.posts(listOf("gone", "private"), session = signedIn) }
         assertFailsWith<NetworkRequestException> { none.feed.posts(listOf("gone", "private"), session = signedIn) }
 
-        assertEquals(4, none.requests.size, "the retry was not handed the remembered failure")
+        assertEquals(6, none.requests.size, "each failed read tried batch + fallback and forgot failures for the retry")
     }
 
     @Test
@@ -259,7 +269,7 @@ class RedditFeedsTest {
 
         assertEquals(listOf("a"), first.map { it.id })
         assertEquals(listOf("a"), second.map { it.id })
-        assertEquals(2, reddit.requests.size, "one try each, the failure remembered as well as the success")
+        assertEquals(3, reddit.requests.size, "batch failed then fell back to one try each; both failure and success remembered")
     }
 
     @Test
@@ -410,5 +420,51 @@ class RedditFeedsTest {
         assertEquals(listOf(two, two), answers)
         assertSame(answers[0], answers[1])
         assertEquals(1, fetches.get())
+    }
+
+    @Test
+    fun multiSubredditBatchingChunksLargeListsAndCachesPerCommunity() = runBlocking {
+        assertEquals(128, RedditListingCache.MAX_ENTRIES)
+        val subs = (1..25).map { "sub$it" }
+        val reddit = Communities(subs.associateWith { listOf(post(it, "p_$it")) })
+        val first = reddit.feed.posts(subs, session = signedIn)
+
+        assertEquals(25, first.size)
+        assertEquals(2, reddit.requests.size, "25 communities batched into 20 + 5")
+        assertEquals(listOf(20, 5), reddit.requests.map { it.substringBefore('/').split('+').size }.sortedDescending())
+
+        // Reading a subset hits the per-community cache with zero additional requests.
+        val subset = reddit.feed.posts(listOf("sub1", "sub25"), session = signedIn)
+        assertEquals(setOf("p_sub1", "p_sub25"), subset.mapTo(HashSet()) { it.id })
+        assertEquals(2, reddit.requests.size)
+
+        // Very long names are split to stay within MAX_MULTI_LENGTH.
+        val longKeys = (1..15).map { RedditListingKey("long_subreddit_${it.toString().padStart(2, '0')}", RedditSort.HOT, null) }
+        val chunks = RedditFollowingFeed.chunkSubreddits(longKeys)
+        assertTrue(chunks.size >= 2)
+        assertTrue(chunks.all { chunk -> chunk.joinToString("+") { it.subreddit }.length <= RedditFollowingFeed.MAX_MULTI_LENGTH })
+    }
+
+    @Test
+    fun multiSubredditBatchFallsBackOn400And403And404ButNeverFansOutOn429() = runBlocking {
+        for (status in listOf(400, 403, 404)) {
+            val fake = FakeReddit { asked ->
+                val path = asked.url.pathSegments[1]
+                when {
+                    '+' in path || path == "bad" -> page("", status)
+                    else -> page(listingBody(children = post("good", "ok")))
+                }
+            }
+            val read = RedditFollowingFeed(RedditClient(fake)).read(listOf("good", "bad"), session = signedIn)
+            assertEquals(listOf("ok"), read.posts.map { it.id }, "HTTP $status fallback")
+            assertEquals(setOf("bad"), read.failures.keys, "HTTP $status failure reported")
+            assertEquals(3, fake.urls.size, "1 failed batch + 2 individual fallbacks for HTTP $status")
+        }
+
+        val limited = FakeReddit { page("", 429, mapOf("Retry-After" to listOf("60"))) }
+        assertFailsWith<NetworkRequestException> {
+            RedditFollowingFeed(RedditClient(limited)).read(listOf("sub1", "sub2", "sub3"), session = signedIn)
+        }
+        assertEquals(1, limited.urls.size, "429 on multi-sub batch must not fan out into individual requests")
     }
 }

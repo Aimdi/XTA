@@ -32,7 +32,7 @@ object Bluesky {
     const val AUTHOR_FEED_NO_REPLIES = "posts_no_replies"
 
     /** How many posts one followed account adds to the Following timeline. */
-    const val POSTS_PER_ACCOUNT = 20
+    const val POSTS_PER_ACCOUNT = 40
 
     /**
      * How many followed accounts one Following read asks for. There is no
