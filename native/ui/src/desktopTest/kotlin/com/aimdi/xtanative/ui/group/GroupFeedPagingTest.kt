@@ -14,6 +14,9 @@ import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.core.x.model.XThread
 import com.aimdi.xtanative.core.x.model.XUser
 import com.aimdi.xtanative.data.Problem
+import com.aimdi.xtanative.ui.common.ReadRetries
+import com.aimdi.xtanative.ui.common.ReadRetry
+import com.aimdi.xtanative.ui.common.ReadRetryBudget
 import java.io.IOException
 import java.time.Instant
 import kotlin.test.Test
@@ -170,5 +173,15 @@ class GroupFeedPagingTest {
         assertEquals(Problem.TimedOut, Problem.of(ReadTimeoutException("0 gave no answer within 35000ms")))
         assertEquals(Problem.Other, Problem.of(XAnswerException(131, "Dependency: Unspecified")))
         assertEquals(Problem.Answer(63), Problem.of(XAnswerException(63, "User has been suspended.")))
+    }
+
+    @Test
+    fun aRateLimitXSaysInAnAnswerIsARateLimitAndIsNotTriedAgainOnABackoff() {
+        val limit = Problem.of(XAnswerException(88, "Rate limit exceeded"))
+        assertEquals(Problem.RateLimited, limit)
+        assertEquals(Problem.RateLimited, Problem.of(XAnswerException(344, "daily limit")))
+        assertEquals(ReadRetry.AT_RESET, ReadRetries.of(limit), "no reset is known, so nothing retries it unasked")
+        assertNull(ReadRetryBudget().waitFor(ReadRetries.of(limit), resetsAt = null, now = 0))
+        assertEquals(Problem.RateLimited, GroupFeedPaging.moreProblem(page(failures = listOf(XAnswerException(88, "Rate limit exceeded")))))
     }
 }

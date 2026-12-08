@@ -39,7 +39,8 @@ class ProblemLookTest {
         assertEquals(Problem.Other, Problem.of(IllegalStateException()))
         assertEquals(Problem.Answer(200), Problem.of(XAnswerException(200, "Forbidden")))
         assertEquals(Problem.Answer(239), Problem.of(XAnswerException(239, "Bad guest token")))
-        assertEquals(Problem.Other, Problem.of(XAnswerException(88, "Rate limit")), "a code XTA does not explain stays the generic failure")
+        assertEquals(Problem.Other, Problem.of(XAnswerException(131, "Internal error")), "a code XTA does not explain stays the generic failure")
+        assertEquals(Problem.RateLimited, Problem.of(XAnswerException(88, "Rate limit exceeded")), "X's rate limit in an answer is said as one")
         assertEquals("⛔", XAnswers.emoji(200))
         assertEquals("💩", XAnswers.emoji(239))
     }

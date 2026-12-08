@@ -20,7 +20,10 @@ import okhttp3.HttpUrl
  * the stored accounts in turn, healthy ones first, a guest's when there is no
  * account. A 429 sets the account aside on that endpoint until X says it
  * resets and asks one more; one X refused with a dated 429 is not asked
- * there again before that reset. Accounts the reader
+ * there again before that reset, and a feed's reads ([XFeedRead]) leave an
+ * account's last [XAccountPolicy.FEED_RESERVE] requests there to what the reader asks for
+ * by hand. A read no account answered because those that work are limited
+ * says when the first of them is back. Accounts the reader
  * turned off for the feeds stand in once every other one is limited, except
  * for the feeds' own reads ([XFeedRead]). A refusal (401, 403, 404) is tried on one more
  * account, and is only held against the account that gave it once another
@@ -77,8 +80,8 @@ internal class XTransport(
     /** What an answer says of the account that asked: [code] is X's relevant error code, when it sent any. */
     private class Verdict(val kind: Kind, val code: Int?)
 
-    /** A refusal held against [account] once another account is answered. */
-    private class Refusal(val account: XAccount, val status: Int, val code: Int?)
+    /** A refusal held against [account] once another account is answered; [own] when it plainly is the account's ([isAccountsOwn]). */
+    private class Refusal(val account: XAccount, val status: Int, val code: Int?, val own: Boolean)
 
     private sealed interface Outcome {
         class Answer(val body: J) : Outcome
@@ -222,9 +225,9 @@ internal class XTransport(
         // A flagged, locked or paused account gets no request while that lasts.
         val resting = pool.filter { health.read(it.id).resting(now) }
         if (resting.size == pool.size) throw restingError(resting, now)
-        // X dated these refusals itself: another request before then is only refused again.
-        val askable = (pool - resting.toSet()).filterNot { limits.isRefused(it.id, path, now) }
-        if (askable.isEmpty()) throw XRateLimitedException(earliestReset(pool, path))
+        // X dated these refusals itself: another request before then is only refused again. A feed keeps off an account's last requests.
+        val askable = (pool - resting.toSet()).filter { heldUntil(it, path, now, feedRead) == null }
+        if (askable.isEmpty()) throw XRateLimitedException(earliestReset(pool, path, feedRead))
         val (probing, regular) = askable.partition { health.read(it.id).needsProbe(now) }
         var probe = probing.firstOrNull { probes.claim(it.id, now) }
         val sticky = if (feedRead) null else current
@@ -297,8 +300,9 @@ internal class XTransport(
                     rateLimits++
                 }
                 Kind.REFUSED -> {
-                    refused += Refusal(account, response.code, verdict.code)
-                    if (isAccountsOwn(account, response.code, verdict.code)) rateLimits++ else refusals++
+                    val own = isAccountsOwn(account, response.code, verdict.code)
+                    refused += Refusal(account, response.code, verdict.code, own)
+                    if (own) rateLimits++ else refusals++
                 }
                 Kind.OTHER -> throw XRequestException(response.code, "X answered $what with ${response.code}")
                 Kind.ANSWER -> Unit
@@ -307,22 +311,56 @@ internal class XTransport(
             lastStatus = response.code
         }
         return when {
-            last == Kind.LIMITED || last == Kind.DAILY_LIMITED -> throw XRateLimitedException(earliestReset(pool, path))
+            last == Kind.LIMITED || last == Kind.DAILY_LIMITED -> throw XRateLimitedException(earliestReset(pool, path, feedRead))
             last == Kind.LOCKED -> {
                 if (pool.any { !health.read(it.id).resting(clock()) && limits.isLimited(it.id, path, clock()) }) {
-                    throw XRateLimitedException(earliestReset(pool, path))
+                    throw XRateLimitedException(earliestReset(pool, path, feedRead))
                 }
                 throw XNoWorkingAccountException()
             }
             last == null -> when (probeKind) {
-                Kind.LIMITED, Kind.DAILY_LIMITED -> throw XRateLimitedException(earliestReset(pool, path))
+                Kind.LIMITED, Kind.DAILY_LIMITED -> throw XRateLimitedException(earliestReset(pool, path, feedRead))
                 Kind.OTHER -> throw XRequestException(probeStatus, "X answered $what with $probeStatus")
-                else -> throw XNoWorkingAccountException()
+                else -> throw waitingOut(pool, tried, refused, path, feedRead) ?: XNoWorkingAccountException()
             }
-            lastStatus == 404 -> Outcome.Refused(refused.map { it.account })
-            else -> throw XRequestException(lastStatus, "X refused $what ($lastStatus)")
+            else -> {
+                waitingOut(pool, tried, refused, path, feedRead)?.let { throw it }
+                if (lastStatus == 404) Outcome.Refused(refused.map { it.account }) else throw XRequestException(lastStatus, "X refused $what ($lastStatus)")
+            }
         }
     }
+
+    /**
+     * The rate limit a read no account answered is really waiting out: the
+     * accounts that could serve it (not resting, not due a probe, not among
+     * those [tried]) were all left alone because X limited them here, and
+     * only signed-out or probed ones were asked. The reader is then told
+     * when the first of them is back, not to add an account or that X
+     * refused. Null when no account is waiting, or one of them could still
+     * be asked. A [refused] account whose refusal is plainly its own is held
+     * to it, so it is flagged and left alone after a few such reads: the
+     * limited accounts worked a moment ago, so it is not the endpoint that
+     * turned it away.
+     */
+    private fun waitingOut(pool: List<XAccount>, tried: Set<String>, refused: List<Refusal>, path: String, feedRead: Boolean): XRateLimitedException? {
+        val now = clock()
+        val waiting = pool.filter { it.id !in tried && health.read(it.id).let { state -> !state.resting(now) && !state.needsProbe(now) } }
+        val resets = waiting.map { heldUntil(it, path, now, feedRead) }
+        if (resets.isEmpty() || resets.any { it == null }) return null
+        refused.filter { it.own }.forEach { r -> health.update(r.account.id) { it.afterRefusal(now, r.status, r.code) } }
+        return XRateLimitedException(resets.filterNotNull().min())
+    }
+
+    /**
+     * Until when [account] gets no request on [path]: the reset X dated its
+     * 429 with, or, for a feed's read ([feedRead]), the end of a window X
+     * reported down to its last [XAccountPolicy.FEED_RESERVE] requests. A feed sends a
+     * search per chunk and page by itself; what the reader asks for by hand
+     * (a search, a profile, a post) still finds a request there. Null while
+     * the account may be asked.
+     */
+    private fun heldUntil(account: XAccount, path: String, now: Long, feedRead: Boolean): Long? =
+        limits.refusedUntil(account.id, path, now) ?: if (feedRead) limits.reservedUntil(account.id, path, now, XAccountPolicy.FEED_RESERVE) else null
 
     /**
      * Whether a refusal with [status] and X's [code] says more of [account]
@@ -449,12 +487,18 @@ internal class XTransport(
         limits.flag(account.id, path, dated ?: (clock() + XAccountPolicy.DAILY_LIMIT_FALLBACK_MILLIS), refused = true)
     }
 
-    /** When the first non-resting account frees up here; null while one of them is not limited at all. */
-    private fun earliestReset(pool: List<XAccount>, path: String): Long? {
+    /**
+     * When the first non-resting account frees up here; null while one of
+     * them is not limited at all. An account whose sign-in looks broken (a
+     * refusal proven its own, or due a probe) has no reset to wait for and
+     * does not blank the others' out, unless no other is left.
+     */
+    private fun earliestReset(pool: List<XAccount>, path: String, feedRead: Boolean = false): Long? {
         val now = clock()
         val active = pool.filterNot { health.read(it.id).resting(now) }
-        if (active.isEmpty()) return null
-        val resets = active.map { limits.resetAt(it.id, path, now) }
+        val serving = active.filterNot { health.read(it.id).let { state -> state.needsProbe(now) || state.consecutiveNotFound > 0 } }.ifEmpty { active }
+        if (serving.isEmpty()) return null
+        val resets = serving.map { heldUntil(it, path, now, feedRead) ?: limits.resetAt(it.id, path, now) }
         return if (resets.any { it == null }) null else resets.filterNotNull().minOrNull()
     }
 

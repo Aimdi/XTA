@@ -3,6 +3,7 @@ package com.aimdi.xtanative.data
 import com.aimdi.xtanative.core.feed.ReadTimeoutException
 import com.aimdi.xtanative.core.x.XAnswerException
 import com.aimdi.xtanative.core.x.XEndpointRefusedException
+import com.aimdi.xtanative.core.x.XErrorCodes
 import com.aimdi.xtanative.core.x.XNoAccountException
 import com.aimdi.xtanative.core.x.XNoWorkingAccountException
 import com.aimdi.xtanative.core.x.XRateLimitedException
@@ -54,6 +55,8 @@ sealed interface Problem {
             is SigningUnavailableException -> Signing
             is XAnswerException -> when {
                 XAnswers.isTimeout(error) -> TimedOut
+                // X's "Rate limit exceeded" beside a part of an answer: a limit, not an unknown failure to try again in a moment.
+                error.errorCode in XAnswers.RATE_LIMITS -> RateLimited
                 else -> error.errorCode?.takeIf { it in XAnswers.EXPLAINED }?.let(::Answer) ?: Other
             }
             is InterruptedIOException, is ReadTimeoutException -> TimedOut
@@ -94,6 +97,9 @@ object XAnswers {
 
     /** Codes a retry cannot change: private, missing, suspended, forbidden. A thrown-away guest token (239) is tried again. */
     val DEFINITIVE = setOf(-1, 22, 34, 50, 63, 200)
+
+    /** X's codes for a rate limit ("Rate limit exceeded", the daily read limit), when they come in an answer and not as the transport's 429. */
+    val RATE_LIMITS = setOf(XErrorCodes.RATE_LIMITED, XErrorCodes.DAILY_LIMIT)
 
     /** X's code for a read its own servers gave up on ("Timeout: Unspecified"). */
     const val TIMEOUT = 29
