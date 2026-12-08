@@ -449,4 +449,106 @@ class HackerNewsClientTest {
         assertEquals(listOf(3L), client.submissionsOf(listOf("pg", "dang")).map { it.id })
         assertEquals(3, calls.get(), "expired cache re-fetches")
     }
+
+    @Test
+    fun bestCachesFirebaseItemsWithinTtlAndEvictsLru() = runBlocking {
+        var now = 1_700_000_000_000L
+        var bestIds = "[1, 2, 3]"
+        var failThree = true
+        val itemCalls = AtomicInteger()
+        val hn = FakeHn { url ->
+            when (url.encodedPath) {
+                "/v0/beststories.json" -> XResponse(200, bestIds)
+                "/v0/item/2.json" -> {
+                    itemCalls.incrementAndGet()
+                    XResponse(200, "null")
+                }
+                "/v0/item/3.json" -> {
+                    itemCalls.incrementAndGet()
+                    if (failThree) XResponse(503, "") else XResponse(200, """{"id": 3, "type": "story", "title": "s3"}""")
+                }
+                else -> {
+                    itemCalls.incrementAndGet()
+                    val id = url.pathSegments.last().removeSuffix(".json")
+                    XResponse(200, """{"id": $id, "type": "story", "title": "s$id"}""")
+                }
+            }
+        }
+        val client = HackerNewsClient(hn, clock = { now })
+
+        // First visit fetches 1 (story), 2 (null/deleted), 3 (503 failure).
+        assertEquals(listOf(1L), client.feed(HnFeed.BEST).items.map { it.id })
+        assertEquals(3, itemCalls.get())
+
+        // Revisit with overlapping IDs: 1 and 2 hit cache (0 calls), 3 was a failure so it retries, 4 is new.
+        failThree = false
+        bestIds = "[1, 2, 3, 4]"
+        assertEquals(listOf(1L, 3L, 4L), client.feed(HnFeed.BEST).items.map { it.id })
+        assertEquals(5, itemCalls.get(), "cached story and null item reuse cache; failed item and new item fetch")
+
+        // Another revisit within TTL makes 0 item requests.
+        assertEquals(listOf(1L, 3L, 4L), client.feed(HnFeed.BEST).items.map { it.id })
+        assertEquals(5, itemCalls.get(), "revisit within TTL makes zero item HTTP calls")
+
+        // Past ITEM_TTL_MILLIS, cached items expire and are re-fetched.
+        now += HackerNewsClient.ITEM_TTL_MILLIS
+        assertEquals(listOf(1L, 3L, 4L), client.feed(HnFeed.BEST).items.map { it.id })
+        assertEquals(9, itemCalls.get(), "expired items re-fetch")
+
+        // Fill to MAX_ITEM_CACHE (512) with 100 and 101 inserted singly first so their LRU positions are deterministic.
+        bestIds = "[100]"
+        client.feed(HnFeed.BEST)
+        bestIds = "[101]"
+        client.feed(HnFeed.BEST)
+        val remaining = (102L until 100L + HackerNewsClient.MAX_ITEM_CACHE).toList()
+        for (chunk in remaining.chunked(HackerNewsClient.PAGE_SIZE)) {
+            bestIds = chunk.joinToString(prefix = "[", postfix = "]")
+            client.feed(HnFeed.BEST)
+        }
+        val afterFill = itemCalls.get()
+        // Touch item 100 (oldest) before inserting one more so item 101 becomes the LRU victim.
+        bestIds = "[100]"
+        client.feed(HnFeed.BEST)
+        assertEquals(afterFill, itemCalls.get(), "item 100 still cached before eviction")
+
+        bestIds = "[9999]"
+        client.feed(HnFeed.BEST)
+        assertEquals(afterFill + 1, itemCalls.get(), "inserting 513th item evicts LRU (101)")
+
+        bestIds = "[100]"
+        client.feed(HnFeed.BEST)
+        assertEquals(afterFill + 1, itemCalls.get(), "recently touched item 100 survived eviction")
+
+        bestIds = "[101]"
+        client.feed(HnFeed.BEST)
+        assertEquals(afterFill + 2, itemCalls.get(), "LRU item 101 was evicted and re-fetched")
+    }
+
+    @Test
+    fun bestCoalescesConcurrentFirebaseItemReads() = runBlocking {
+        val itemCalls = AtomicInteger()
+        val started = CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
+        val hn = object : XHttp {
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse {
+                if (url.encodedPath == "/v0/beststories.json") return XResponse(200, "[10, 20]")
+                itemCalls.incrementAndGet()
+                started.complete(Unit)
+                gate.await()
+                val id = url.pathSegments.last().removeSuffix(".json")
+                return XResponse(200, """{"id": $id, "type": "story", "title": "Story $id"}""")
+            }
+        }
+        val client = HackerNewsClient(hn)
+
+        val first = async { client.feed(HnFeed.BEST) }
+        started.await()
+        val second = async { client.feed(HnFeed.BEST) }
+        repeat(10) { yield() }
+        gate.complete(Unit)
+
+        assertEquals(listOf(10L, 20L), first.await().items.map { it.id })
+        assertEquals(listOf(10L, 20L), second.await().items.map { it.id })
+        assertEquals(2, itemCalls.get(), "concurrent BEST reads share one Firebase item fetch per id")
+    }
 }

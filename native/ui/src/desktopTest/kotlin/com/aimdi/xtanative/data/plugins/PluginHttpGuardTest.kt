@@ -214,4 +214,15 @@ class PluginHttpGuardTest {
         assertEquals("1", http.read("https://busy.example/again").header(PluginHttpGuard.GUARD_HEADER))
         assertEquals(before, sent.size)
     }
+
+    @Test
+    fun substackSubdomainsShareOneGuardBucket() {
+        val guard = guard { host -> if (host == "one.substack.com") XResponse(429, "", mapOf("Retry-After" to listOf("60"))) else XResponse(200, "") }
+        val http = guard.of("substack")
+        assertEquals(429, http.read("https://one.substack.com/api/v1/posts").code)
+        val other = http.read("https://two.substack.com/api/v1/posts")
+        assertEquals(429, other.code)
+        assertEquals("1", other.header(PluginHttpGuard.GUARD_HEADER), "other Substack subdomains rest with the shared substack.com bucket")
+        assertEquals(listOf("https://one.substack.com/api/v1/posts"), sent)
+    }
 }

@@ -69,4 +69,19 @@ class FeedQueriesTest {
             }
         }
     }
+
+    @Test
+    fun mediaOnlyQueriesIncludeFilterMediaAndStayWithinLimit() {
+        assertEquals("(from:a OR from:b) filter:media include:nativeretweets", FeedQueries.query(listOf("from:a", "from:b"), includeReplies = true, includeReposts = true, mediaOnly = true))
+        assertEquals("(from:a) filter:media -filter:replies -filter:retweets", FeedQueries.query(listOf("from:a"), includeReplies = false, includeReposts = false, mediaOnly = true))
+        val chunks = FeedQueries.pack(terms, { it }, includeReplies = false, includeReposts = true, mediaOnly = true)
+        assertEquals(terms, chunks.flatten())
+        chunks.forEachIndexed { index, chunk ->
+            val q = FeedQueries.query(chunk, includeReplies = false, includeReposts = true, mediaOnly = true)
+            assertTrue(q.length <= FeedQueries.LIMIT)
+            if (index < chunks.lastIndex) {
+                assertTrue(FeedQueries.query(chunk + chunks[index + 1].first(), includeReplies = false, includeReposts = true, mediaOnly = true).length > FeedQueries.LIMIT)
+            }
+        }
+    }
 }

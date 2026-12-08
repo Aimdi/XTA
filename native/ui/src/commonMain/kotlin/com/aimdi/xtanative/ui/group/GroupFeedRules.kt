@@ -75,7 +75,14 @@ object GroupFeedRules {
      * filter, zen mode and the reposts and replies the reader hid on profiles
      * ([hidden]) added, and the rules reading what X says of each post.
      */
-    fun plan(session: Session, prefs: FeedPrefs, groupId: String?, alsoRead: Set<String>, hidden: ProfileFilters = ProfileFilters()): GroupFeedPlan {
+    fun plan(
+        session: Session,
+        prefs: FeedPrefs,
+        groupId: String?,
+        alsoRead: Set<String>,
+        hidden: ProfileFilters = ProfileFilters(),
+        mediaOnly: Boolean = false,
+    ): GroupFeedPlan {
         val base = session.feedPlan(groupId, groupId?.let { alsoRead - it }.orEmpty())
         val plan = if (groupId == null && prefs.disabledAccountIds.isNotEmpty()) {
             base.copy(members = visibleFollowingMembers(session, prefs.disabledAccountIds))
@@ -83,7 +90,7 @@ object GroupFeedRules {
             base
         }
         val language = LanguageFilter(LanguageFilter.parseLanguages(prefs.languages), prefs.languageAction)
-        return plan.copy(shaping = HiddenPosts.shaping(hidden, plan.shaping.copy(language = language, zen = prefs.zen, facts = XPostFacts)))
+        return plan.copy(mediaOnly = mediaOnly, shaping = HiddenPosts.shaping(hidden, plan.shaping.copy(language = language, zen = prefs.zen, facts = XPostFacts)))
     }
 
     /** What the rules read of a post, as XTA reads a tweet: whether X marks it sensitive, and its language; a repost's are the reposted post's. */

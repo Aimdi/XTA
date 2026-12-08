@@ -737,4 +737,117 @@ class MastodonClientTest {
         }
         assertNull(client(repeatLink).statuses("https://mastodon.social", "1", limit = 20, maxId = "same-id").next)
     }
+
+    // ---- persisted account IDs & stale 404 self-healing ----
+
+    @Test
+    fun persistedAccountIdsSurviveRestartAndCutColdStartRequestsInHalf() = runBlocking {
+        var disk: String? = null
+        val firstFake = FakeMastodon { asked ->
+            when (asked.path) {
+                "/api/v1/accounts/lookup" -> {
+                    val user = asked.query("acct")!!.substringBefore('@')
+                    ok(accountJson("id-$user", user, "$user@example.social"))
+                }
+                else -> ok(list(statusJson("1", "https://example.social/@u/1", "hello")))
+            }
+        }
+        val firstIds = MastodonAccountIds(read = { disk }, write = { disk = it }, writeDelayMillis = 0L)
+        val firstClient = MastodonClient(firstFake, accountIds = firstIds)
+
+        firstClient.accountPosts("https://example.social", "alice@example.social")
+        firstClient.accountPosts("https://example.social", "bob@example.social")
+        firstIds.flush()
+
+        assertEquals(2, firstFake.paths.count { it.endsWith("/api/v1/accounts/lookup") })
+        assertEquals(2, firstFake.paths.count { it.endsWith("/statuses") })
+
+        // Cold restart with a brand new MastodonClient + MastodonAccountIds reading from the persisted JSON.
+        val secondFake = FakeMastodon { asked ->
+            when (asked.path) {
+                "/api/v1/accounts/lookup" -> error("cold start should not re-lookup persisted account ids")
+                else -> ok(list(statusJson("2", "https://example.social/@u/2", "after restart")))
+            }
+        }
+        val secondIds = MastodonAccountIds(read = { disk }, write = { disk = it }, writeDelayMillis = 0L)
+        val secondClient = MastodonClient(secondFake, accountIds = secondIds)
+
+        assertEquals("2", secondClient.accountPosts("https://example.social", "alice@example.social").single().id)
+        assertEquals("2", secondClient.accountPosts("https://example.social", "bob@example.social").single().id)
+        assertEquals(0, secondFake.paths.count { it.endsWith("/api/v1/accounts/lookup") }, "persisted IDs must eliminate cold-start lookups")
+        assertEquals(
+            listOf("example.social/api/v1/accounts/id-alice/statuses", "example.social/api/v1/accounts/id-bob/statuses"),
+            secondFake.paths,
+        )
+
+        // Bounded LRU eviction persists at most maxEntries entries, dropping the least recently used.
+        var lruDisk: String? = null
+        val lru = MastodonAccountIds(read = { lruDisk }, write = { lruDisk = it }, maxEntries = 2, writeDelayMillis = 0L)
+        lru.put("https://example.social\u0000a@example.social", "1")
+        lru.put("https://example.social\u0000b@example.social", "2")
+        // Touch 'a' so 'b' becomes least recently used.
+        assertEquals("1", lru.get("https://example.social\u0000a@example.social"))
+        lru.put("https://example.social\u0000c@example.social", "3")
+        lru.flush()
+
+        val reloaded = MastodonAccountIds(read = { lruDisk }, writeDelayMillis = 0L)
+        assertEquals("1", reloaded.get("https://example.social\u0000a@example.social"))
+        assertNull(reloaded.get("https://example.social\u0000b@example.social"), "LRU entry must be evicted past maxEntries")
+        assertEquals("3", reloaded.get("https://example.social\u0000c@example.social"))
+    }
+
+    @Test
+    fun stalePersistedAccountIdReturning404EvictsAndSelfHealsOnce() = runBlocking {
+        var disk: String? = MastodonAccountIdCodec.encode(
+            mapOf("https://example.social\u0000alice@example.social" to "stale-42"),
+        )
+        val fake = FakeMastodon { asked ->
+            when (asked.path) {
+                "/api/v1/accounts/stale-42/statuses" -> answer(404)
+                "/api/v1/accounts/lookup" -> ok(accountJson("fresh-99", "alice", "alice@example.social"))
+                "/api/v1/accounts/fresh-99/statuses" -> ok(list(statusJson("9", "https://example.social/@alice/9", "healed")))
+                else -> answer(404)
+            }
+        }
+        val firstIds = MastodonAccountIds(read = { disk }, write = { disk = it }, writeDelayMillis = 0L)
+        val posts = MastodonClient(fake, accountIds = firstIds).accountPosts("https://example.social", "alice@example.social")
+        firstIds.flush()
+
+        assertEquals(listOf("healed"), posts.map { it.text })
+        assertEquals(
+            listOf(
+                "example.social/api/v1/accounts/stale-42/statuses",
+                "example.social/api/v1/accounts/lookup",
+                "example.social/api/v1/accounts/fresh-99/statuses",
+            ),
+            fake.paths,
+        )
+
+        // After restart, the healed ID is persisted and used directly with 0 lookups.
+        val afterHealFake = FakeMastodon { asked ->
+            if (asked.path == "/api/v1/accounts/fresh-99/statuses") ok(list(statusJson("10", "https://example.social/@alice/10", "still healed"))) else answer(404)
+        }
+        val afterHealIds = MastodonAccountIds(read = { disk }, write = { disk = it }, writeDelayMillis = 0L)
+        val again = MastodonClient(afterHealFake, accountIds = afterHealIds).accountPosts("https://example.social", "alice@example.social")
+        assertEquals(listOf("still healed"), again.map { it.text })
+        assertEquals(listOf("example.social/api/v1/accounts/fresh-99/statuses"), afterHealFake.paths)
+
+        // Non-404 errors (e.g. 500) must NOT evict the cached ID or trigger an extra lookup.
+        val flakyFake = FakeMastodon { answer(500) }
+        val flakyIds = MastodonAccountIds(read = { disk }, write = { disk = it }, writeDelayMillis = 0L)
+        assertEquals(MastodonFailure.BAD_RESPONSE, failureOf { MastodonClient(flakyFake, accountIds = flakyIds).accountPosts("https://example.social", "alice@example.social") })
+        assertEquals(listOf("example.social/api/v1/accounts/fresh-99/statuses"), flakyFake.paths)
+        assertEquals("fresh-99", flakyIds.get("https://example.social\u0000alice@example.social"))
+
+        // If the account is truly deleted (404 on statuses AND 404 on re-lookup), it evicts once and surfaces 404.
+        val goneFake = FakeMastodon { answer(404) }
+        val goneIds = MastodonAccountIds(read = { disk }, write = { disk = it }, writeDelayMillis = 0L)
+        assertEquals(MastodonFailure.NOT_FOUND, failureOf { MastodonClient(goneFake, accountIds = goneIds).accountPosts("https://example.social", "alice@example.social") })
+        goneIds.flush()
+        assertEquals(
+            listOf("example.social/api/v1/accounts/fresh-99/statuses", "example.social/api/v1/accounts/lookup"),
+            goneFake.paths,
+        )
+        assertNull(goneIds.get("https://example.social\u0000alice@example.social"))
+    }
 }

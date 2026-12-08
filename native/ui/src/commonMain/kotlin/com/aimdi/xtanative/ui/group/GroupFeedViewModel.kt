@@ -163,10 +163,13 @@ class GroupFeedViewModel(
     private val reads: FeedReads = graph.feedReads,
     private val sessions: FeedSessionCache = FeedSessions.feeds,
     private val skipPlugins: Boolean = false,
+    private val mediaOnly: Boolean = false,
 ) : ViewModel() {
     /** The feed's key: its group's id, or the Following feed's. */
     private val key = groupId ?: FeedKeys.FOLLOWING
-    private val cache: FeedCache = graph.feedCache(groupId)
+    /** Separate session/cache key for dedicated `filter:media` views (Media Wall / media-only Deck columns). */
+    private val sessionKey = if (mediaOnly) "media:$key" else key
+    private val cache: FeedCache = graph.feedCache(if (mediaOnly) "media-${groupId ?: "following"}" else groupId)
     private val marks = ReadMarks(graph.feedCache(ReadMarks.key(key)))
     private val run = MutableStateFlow(FeedRun())
     private val current = MutableStateFlow<GroupFeed?>(null)
@@ -190,7 +193,7 @@ class GroupFeedViewModel(
     private val held = HeldRefresh()
     private var atTop = true
     private var evaluated = false
-    private val place: KeptPlace? = sessions.place(key)
+    private val place: KeptPlace? = sessions.place(sessionKey)
     private var jumps = 0
     private var resets = 0
 
@@ -229,8 +232,8 @@ class GroupFeedViewModel(
 
     private val mixed = MixedSources(
         viewModelScope,
-        if (skipPlugins) PluginFeeds.None else feeds,
-        if (skipPlugins) {
+        if (skipPlugins || mediaOnly) PluginFeeds.None else feeds,
+        if (skipPlugins || mediaOnly) {
             flowOf(emptyMap())
         } else {
             combine(feeds.ids, graph.sessions.state.filterNotNull(), Combinations.state, graph.settings.settings) { ids, session, combined, settings ->
@@ -256,7 +259,7 @@ class GroupFeedViewModel(
                 HiddenPosts.of(graph.profileFilters),
             ) { session, settings, combined, hidden ->
                 val prefs = FeedPrefs.of(settings)
-                Inputs(GroupFeedRules.plan(session, prefs, groupId, alsoReadOf(combined), hidden), prefs)
+                Inputs(GroupFeedRules.plan(session, prefs, groupId, alsoReadOf(combined), hidden, mediaOnly = mediaOnly), prefs)
             }.distinctUntilChanged().collect(::read)
         }
     }
@@ -325,7 +328,7 @@ class GroupFeedViewModel(
         if (first) {
             val feed = GroupFeed(inputs.plan, reads, concurrency())
             current.value = feed
-            val kept = sessions.feed(key)?.takeIf { it.readKey == readsAs }
+            val kept = sessions.feed(sessionKey)?.takeIf { it.readKey == readsAs }
             if (kept != null && feed.restore(kept.state, (kept.shown.threads + kept.shown.stops.held).map { it.id })) return reuse(kept)
             showCached(inputs.plan)
             refresh(byReader = false)
@@ -622,7 +625,7 @@ class GroupFeedViewModel(
         val feed = current.value ?: return
         val keyNow = readKey ?: return
         if (nextFeed != null || !now.answered || feed.plan.readKey != keyNow) return
-        sessions.keepFeed(key, KeptFeed(keyNow, feed.state(), now.shown, now.savedAt, now.partial))
+        sessions.keepFeed(sessionKey, KeptFeed(keyNow, feed.state(), now.shown, now.savedAt, now.partial))
     }
 
     private fun persist() {
@@ -647,7 +650,7 @@ class GroupFeedViewModel(
     fun keepPlace(threadIndex: Int, offset: Int) {
         val now = run.value
         now.shown.threads.getOrNull(threadIndex)?.let { thread ->
-            sessions.keepPlace(key, KeptPlace(thread.id, offset, atTop = threadIndex == 0 && offset == 0))
+            sessions.keepPlace(sessionKey, KeptPlace(thread.id, offset, atTop = threadIndex == 0 && offset == 0))
         }
         keepFeed()
     }
@@ -663,10 +666,10 @@ class GroupFeedViewModel(
         val readKey = readKey
         if (feed != null && readKey != null && nextFeed == null && now.answered && !now.refreshing && !now.loadingMore && feed.plan.readKey == readKey) {
             // Kept to its end even as the screen goes: the place is kept as it closes.
-            graph.keep { sessions.keepFeed(key, KeptFeed(readKey, feed.state(), now.shown, now.savedAt, now.partial)) }
+            graph.keep { sessions.keepFeed(sessionKey, KeptFeed(readKey, feed.state(), now.shown, now.savedAt, now.partial)) }
         } else if (now.answered) {
             // Only drop an existing session cache if a completed feed was invalidated, not mid-load.
-            sessions.dropFeed(key)
+            sessions.dropFeed(sessionKey)
         }
     }
 

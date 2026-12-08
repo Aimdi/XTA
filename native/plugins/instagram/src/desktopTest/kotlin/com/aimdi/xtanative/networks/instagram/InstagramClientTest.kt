@@ -3,12 +3,15 @@ package com.aimdi.xtanative.networks.instagram
 import com.aimdi.xtanative.core.x.http.XHttp
 import com.aimdi.xtanative.core.x.http.XResponse
 import com.aimdi.xtanative.networks.NetworkRequestException
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
@@ -602,5 +605,59 @@ class InstagramClientTest {
         val client = InstagramClient(slow)
         (1..5).map { async { client.warmGuest() } }.awaitAll()
         assertEquals(1, slow.hits.get(), "concurrent warmGuest callers must share one homepage request")
+    }
+
+    @Test
+    fun guestDiscoverBoundsConcurrencyAndCachesAndCoalescesCalls() = runBlocking<Unit> {
+        var now = 1_000_000L
+        val firstProfileStarted = CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
+        val inFlight = AtomicInteger()
+        val maxInFlight = AtomicInteger()
+        val profileRequests = AtomicInteger()
+        val slow = object : XHttp {
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse {
+                if (isWebProfile(url)) {
+                    profileRequests.incrementAndGet()
+                    val active = inFlight.incrementAndGet()
+                    maxInFlight.accumulateAndGet(active, ::maxOf)
+                    try {
+                        if (firstProfileStarted.complete(Unit)) gate.await()
+                        delay(50)
+                        return guestSite(url)
+                    } finally {
+                        inFlight.decrementAndGet()
+                    }
+                }
+                return guestSite(url)
+            }
+        }
+        val client = InstagramClient(slow, clock = { now })
+
+        // Launch one caller, wait until its first profile request is in flight, then fan out 4 more callers.
+        val first = async { client.guestDiscover() }
+        firstProfileStarted.await()
+        val coalesced = List(4) { async(start = CoroutineStart.UNDISPATCHED) { client.guestDiscover() } }
+        gate.complete(Unit)
+        val pages = listOf(first.await()) + coalesced.awaitAll()
+
+        assertTrue(maxInFlight.get() <= InstagramClient.GUEST_DISCOVER_CONCURRENCY, "concurrency must stay <= ${InstagramClient.GUEST_DISCOVER_CONCURRENCY}, was ${maxInFlight.get()}")
+        assertEquals(InstagramDiscovery.HANDLES.size, profileRequests.get(), "concurrent guestDiscover calls must coalesce into one batch")
+        assertTrue(pages.all { it.items.map { p -> p.author.username } == listOf("instagram", "natgeo", "nasa") })
+
+        // Repeated call within TTL hits the cache with zero extra profile requests.
+        now += InstagramClient.GUEST_DISCOVER_TTL_MILLIS - 1_000L
+        val cached = client.guestDiscover()
+        assertEquals(listOf("instagram", "natgeo", "nasa"), cached.items.map { it.author.username })
+        assertEquals(InstagramDiscovery.HANDLES.size, profileRequests.get(), "cached guestDiscover must make zero HTTP requests within TTL")
+
+        // force = true bypasses the cache.
+        client.guestDiscover(force = true)
+        assertEquals(InstagramDiscovery.HANDLES.size * 2, profileRequests.get(), "force = true must bypass cached guestDiscover")
+
+        // After TTL expires, normal guestDiscover refreshes again.
+        now += InstagramClient.GUEST_DISCOVER_TTL_MILLIS
+        client.guestDiscover()
+        assertEquals(InstagramDiscovery.HANDLES.size * 3, profileRequests.get(), "expired guestDiscover cache must refresh")
     }
 }

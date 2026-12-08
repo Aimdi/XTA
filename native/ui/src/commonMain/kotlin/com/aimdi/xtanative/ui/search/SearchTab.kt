@@ -33,7 +33,7 @@ object SearchTiming {
     const val DEBOUNCE_MILLIS = 750L
 
     /** Discover's bar settles on what was typed after this pause. */
-    const val DISCOVER_DEBOUNCE_MILLIS = 350L
+    const val DISCOVER_DEBOUNCE_MILLIS = 750L
 }
 
 /** The recent searches of X's own search, beside the other networks' (`mastodon`, `reddit`…). */

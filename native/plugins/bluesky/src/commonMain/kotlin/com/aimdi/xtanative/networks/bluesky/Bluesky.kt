@@ -39,7 +39,7 @@ object Bluesky {
      * "my following feed" to ask a public AppView for, so a timeline is one
      * request per account; past this many, the rest wait for the next read.
      */
-    const val MAX_ACCOUNTS_PER_LOAD = 30
+    const val MAX_ACCOUNTS_PER_LOAD = 40
 }
 
 /** Why a Bluesky read failed, in the terms XTA's screens explain it. */

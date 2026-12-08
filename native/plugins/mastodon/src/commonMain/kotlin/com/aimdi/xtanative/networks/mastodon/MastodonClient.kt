@@ -83,9 +83,9 @@ class MastodonClient(
     private val timeoutMillis: Long = 8_000,
     private val fallbackTimeoutMillis: Long = 4_000,
     private val clock: () -> Long = System::currentTimeMillis,
+    private val accountIds: MastodonAccountIds = MastodonAccountIds(),
 ) {
     private val instanceByAcct = ConcurrentHashMap<String, String>()
-    private val idByAcct = ConcurrentHashMap<String, String>()
     private val parkedUntil = ConcurrentHashMap<String, Long>()
     private val calls = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
 
@@ -128,8 +128,8 @@ class MastodonClient(
     suspend fun profileAnywhere(instances: List<String>, acct: String): MastodonProfilePage =
         firstInstanceThat(preferAnswered(acct, instances)) { instance ->
             val profile = lookup(instance, acct)
-            idByAcct[idKey(instance, acct)] = profile.id
             val timeline = statuses(instance, profile.id)
+            accountIds.put(idKey(instance, acct), profile.id)
             remember(acct, instance)
             val pinned = optional { statuses(instance, profile.id, pinned = true).items }.orEmpty()
             MastodonProfilePage(profile, instance, MastodonFeeds.withPinned(pinned, timeline.items), pinned.map { it.id }.toSet(), timeline.next)
@@ -246,11 +246,27 @@ class MastodonClient(
     suspend fun profileTab(instance: String, accountId: String, tab: MastodonProfileTab, maxId: String? = null): Page<MastodonPost> =
         statuses(instance, accountId, excludeReplies = tab == MastodonProfileTab.POSTS, onlyMedia = tab == MastodonProfileTab.MEDIA, maxId = maxId)
 
-    /** The first page of [acct]'s statuses on [instance], its id there looked up once: what the Following feed reads per account. */
+    /**
+     * The first page of [acct]'s statuses on [instance], its id there looked up
+     * once (and persisted across restarts): what the Following feed reads per
+     * account. If a cached id answers 404, the stale id is evicted and
+     * re-looked-up cleanly once.
+     */
     suspend fun accountPosts(instance: String, acct: String, limit: Int = 40): List<MastodonPost> {
         val key = idKey(instance, acct)
-        val id = idByAcct[key] ?: lookup(instance, acct).id.also { idByAcct[key] = it }
-        return statuses(instance, id, limit).items
+        val cachedId = accountIds.get(key)
+        if (cachedId != null) {
+            try {
+                return statuses(instance, cachedId, limit).items
+            } catch (failure: NetworkRequestException) {
+                if (failure.network != NETWORK || failure.code != 404) throw failure
+                accountIds.remove(key, cachedId)
+            }
+        }
+        val freshId = lookup(instance, acct).id
+        val items = statuses(instance, freshId, limit).items
+        accountIds.put(key, freshId)
+        return items
     }
 
     /** The status [id] is on [instance]. */
@@ -546,7 +562,8 @@ class MastodonClient(
 
     private fun acctKey(acct: String): String = (MastodonAcct.normalise(acct) ?: acct.trim()).lowercase()
 
-    private fun idKey(instance: String, acct: String): String = "${MastodonInstances.normalise(instance) ?: instance}\u0000${acctKey(acct)}"
+    private fun idKey(instance: String, acct: String): String =
+        "${MastodonInstances.normalise(instance) ?: instance}${MastodonAccountIdCodec.KEY_SEP}${acctKey(acct)}"
 
     /** The time limit of the walk a read is part of, kept with the read rather than on the client shared by all of them. */
     private class WalkTimeout(val millis: Long) : AbstractCoroutineContextElement(Key) {

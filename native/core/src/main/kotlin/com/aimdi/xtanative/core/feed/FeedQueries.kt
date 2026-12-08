@@ -21,14 +21,15 @@ object FeedQueries {
      */
     fun savedSearchTerm(query: String) = "($query)"
 
-    fun filters(includeReplies: Boolean, includeReposts: Boolean): List<String> = listOfNotNull(
+    fun filters(includeReplies: Boolean, includeReposts: Boolean, mediaOnly: Boolean = false): List<String> = listOfNotNull(
+        "filter:media".takeIf { mediaOnly },
         "-filter:replies".takeIf { !includeReplies },
         if (includeReposts) "include:nativeretweets" else "-filter:retweets",
     )
 
     /** One chunk's query. With [within] the chunk narrows that search: `$NVDA (from:a OR from:b) …`. */
-    fun query(terms: List<String>, includeReplies: Boolean, includeReposts: Boolean, within: String? = null): String =
-        (listOfNotNull(within, terms.takeIf { it.isNotEmpty() }?.joinToString(SEPARATOR, "(", ")")) + filters(includeReplies, includeReposts))
+    fun query(terms: List<String>, includeReplies: Boolean, includeReposts: Boolean, within: String? = null, mediaOnly: Boolean = false): String =
+        (listOfNotNull(within, terms.takeIf { it.isNotEmpty() }?.joinToString(SEPARATOR, "(", ")")) + filters(includeReplies, includeReposts, mediaOnly))
             .joinToString(" ")
 
     /**
@@ -43,9 +44,10 @@ object FeedQueries {
         includeReplies: Boolean,
         includeReposts: Boolean,
         within: String? = null,
+        mediaOnly: Boolean = false,
     ): List<List<T>> {
         // The brackets and the space before the filters, and the search narrowed.
-        val overhead = filters(includeReplies, includeReposts).joinToString(" ").length + 3 + (within?.let { it.length + 1 } ?: 0)
+        val overhead = filters(includeReplies, includeReposts, mediaOnly).joinToString(" ").length + 3 + (within?.let { it.length + 1 } ?: 0)
         val chunks = ArrayList<MutableList<T>>()
         var termsLength = 0
         for (member in members) {

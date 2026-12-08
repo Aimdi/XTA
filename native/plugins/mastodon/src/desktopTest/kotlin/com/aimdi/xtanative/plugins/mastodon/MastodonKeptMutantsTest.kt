@@ -2,6 +2,8 @@ package com.aimdi.xtanative.plugins.mastodon
 
 import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.mutants.JsonMutants
+import com.aimdi.xtanative.networks.mastodon.MastodonAccountIdCodec
+import com.aimdi.xtanative.networks.mastodon.MastodonAccountIds
 import com.aimdi.xtanative.networks.mastodon.MastodonFollow
 import com.aimdi.xtanative.networks.mastodon.MastodonLinkCard
 import com.aimdi.xtanative.networks.mastodon.MastodonMedia
@@ -118,6 +120,28 @@ class MastodonKeptMutantsTest {
                 file.write(text)
                 MastodonFollowsStore(file).apply { load() }.apply { follows("@Alice@example.social") }.unfollow("bob@other.social")
                 MastodonFollowsStore(file).importRows(text)
+            }
+        }
+    }
+
+    @Test
+    fun persistedAccountIdsReshapedNeverCrash() {
+        val file = StoreFile(Files.createTempDirectory("mastodon-account-ids-mutants").resolve("account-ids.json").toFile())
+        val encoded = MastodonAccountIdCodec.encode(
+            linkedMapOf(
+                "https://mastodon.social\u0000alice@example.social" to "101",
+                "https://other.social\u0000bob@other.social" to "202",
+            ),
+        )
+        JsonMutants.assertReads(encoded, never) { text ->
+            val decoded = MastodonAccountIdCodec.decode(text)
+            MastodonAccountIdCodec.encode(decoded)
+            runBlocking {
+                file.write(text)
+                MastodonAccountIds(read = file::read, write = file::write, writeDelayMillis = 0L).apply {
+                    load()
+                    get("https://mastodon.social\u0000alice@example.social")
+                }
             }
         }
     }

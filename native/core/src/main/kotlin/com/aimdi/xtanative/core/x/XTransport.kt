@@ -360,7 +360,8 @@ internal class XTransport(
      * the account may be asked.
      */
     private fun heldUntil(account: XAccount, path: String, now: Long, feedRead: Boolean): Long? =
-        limits.refusedUntil(account.id, path, now) ?: if (feedRead) limits.reservedUntil(account.id, path, now, XAccountPolicy.FEED_RESERVE) else null
+        limits.refusedUntil(account.id, path, now)
+            ?: if (feedRead) limits.resetAt(account.id, path, now) ?: limits.reservedUntil(account.id, path, now, XAccountPolicy.FEED_RESERVE) else null
 
     /**
      * Whether a refusal with [status] and X's [code] says more of [account]

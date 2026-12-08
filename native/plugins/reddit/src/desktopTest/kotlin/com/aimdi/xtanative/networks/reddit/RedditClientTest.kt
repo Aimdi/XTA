@@ -11,6 +11,10 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.runBlocking
 
 /**
@@ -1010,5 +1014,52 @@ class RedditClientTest {
         val about = client.about("flutterdev")
         assertEquals(about.iconUrl, client.cachedIcon("FlutterDev"))
         assertEquals(1, fake.asked.size)
+    }
+
+    @Test
+    fun galleryImagesCachesWithinTtlCoalescesConcurrentCallsAndRespectsLruCap() = runBlocking {
+        var now = 1_700_000_000_000L
+        val started = CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
+        val embedHtml = fixture("embed_gallery.html")
+        val fake = reddit {
+            if (started.complete(Unit)) gate.await()
+            page(embedHtml)
+        }
+        val client = RedditClient(fake, clock = { now })
+        val permalink = "/r/pics/comments/1xb4rqw/i_painted_an_ocean_front_tennis_court_scene_set/"
+
+        // Concurrent calls for the same post coalesce onto one in-flight fetch.
+        val first = async { client.galleryImages(permalink) }
+        started.await()
+        val coalesced = List(4) { async(start = CoroutineStart.UNDISPATCHED) { client.galleryImages(permalink) } }
+        gate.complete(Unit)
+        val results = listOf(first.await()) + coalesced.awaitAll()
+        assertEquals(1, fake.asked.size, "concurrent galleryImages calls must share one HTTP request")
+        assertTrue(results.all { it.size == 9 })
+
+        // Revisiting within TTL (even with a different slug for the same post id) hits the cache.
+        now += RedditClient.GALLERY_TTL_MILLIS - 1_000L
+        assertEquals(9, client.galleryImages("/r/pics/comments/1xb4rqw/other_slug/").size)
+        assertEquals(1, fake.asked.size, "cached gallery must be served with zero HTTP requests within TTL")
+
+        // After TTL expires, the gallery is fetched again.
+        now += 1_000L
+        assertEquals(9, client.galleryImages(permalink).size)
+        assertEquals(2, fake.asked.size, "expired gallery entry must refetch")
+
+        // Bounded LRU cache evicts oldest entries past GALLERY_CACHE_CAP.
+        val lruFake = reddit { page(embedHtml) }
+        val lruClient = RedditClient(lruFake, clock = { now })
+        for (i in 0..RedditClient.GALLERY_CACHE_CAP) {
+            lruClient.galleryImages("/r/pics/comments/p$i/slug/")
+        }
+        val afterFill = lruFake.asked.size
+        assertEquals(RedditClient.GALLERY_CACHE_CAP + 1, afterFill)
+        // Most recent entry is still cached (0 extra requests); oldest entry p0 was evicted (+1 request).
+        lruClient.galleryImages("/r/pics/comments/p${RedditClient.GALLERY_CACHE_CAP}/slug/")
+        assertEquals(afterFill, lruFake.asked.size)
+        lruClient.galleryImages("/r/pics/comments/p0/slug/")
+        assertEquals(afterFill + 1, lruFake.asked.size, "oldest gallery entry beyond LRU cap must be evicted")
     }
 }

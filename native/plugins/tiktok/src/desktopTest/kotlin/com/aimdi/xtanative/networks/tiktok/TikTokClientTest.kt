@@ -12,10 +12,12 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
 import okhttp3.HttpUrl
 
 class TikTokClientTest {
@@ -409,5 +411,100 @@ class TikTokClientTest {
             (1..8).map { async { reader.suggestQueries("q$it") } }.forEach { it.await() }
         }
         assertTrue(peak.get() in 1..3, "expected at most 3 concurrent requests, saw ${peak.get()}")
+    }
+
+    @Test
+    fun searchCachesByNormalizedQueryWithinTtlAndEvictsLru() = runBlocking<Unit> {
+        var now = 1_700_000_000_000L
+        var failAll = false
+        val tiktok = FakeTikTok { url ->
+            if (failAll) return@FakeTikTok XResponse(500, "")
+            when (url.encodedPath) {
+                "/api/search/general/preview/" -> ok("""{"sug_list":[{"content":"${url.queryParameter("keyword")}"}]}""")
+                "/node/share/discover" -> ok("""{"statusCode":0,"body":[]}""")
+                else -> missing
+            }
+        }
+        val reader = TikTokClient(tiktok, session = TikTokSession(deviceId = device), clock = { now })
+
+        val first = reader.search("Charli D'Amelio")
+        val afterFirst = tiktok.urls.size
+        assertTrue(afterFirst > 0)
+        assertEquals(listOf("Charli D'Amelio"), first.suggestions)
+
+        // Same normalized query (case + extra whitespace) hits cache with 0 HTTP requests.
+        val cached = reader.search("  charli   d'amelio ")
+        assertEquals(first, cached)
+        assertEquals(afterFirst, tiktok.urls.size, "normalized repeat within TTL makes zero HTTP calls")
+
+        // Past SEARCH_TTL_MILLIS, cache expires and re-fetches.
+        now += TikTokClient.SEARCH_TTL_MILLIS
+        reader.search("charli d'amelio")
+        assertTrue(tiktok.urls.size > afterFirst, "expired search re-fetches")
+
+        // All-empty failed search is not cached so a retry succeeds immediately.
+        failAll = true
+        assertTrue(reader.search("transient").suggestions.isEmpty())
+        failAll = false
+        assertEquals(listOf("transient"), reader.search("transient").suggestions)
+
+        // LRU eviction past MAX_SEARCH_CACHE (32): insert q0..q31, touch q0, insert q32 -> q1 evicted, q0 kept.
+        for (i in 0 until TikTokClient.MAX_SEARCH_CACHE) {
+            reader.search("q$i")
+        }
+        val afterFill = tiktok.urls.size
+        reader.search("Q0")
+        assertEquals(afterFill, tiktok.urls.size, "q0 still cached before eviction")
+
+        reader.search("q_overflow")
+        val afterOverflow = tiktok.urls.size
+        assertTrue(afterOverflow > afterFill)
+
+        reader.search("q0")
+        assertEquals(afterOverflow, tiktok.urls.size, "recently touched q0 survived LRU eviction")
+
+        reader.search("q1")
+        assertTrue(tiktok.urls.size > afterOverflow, "LRU q1 was evicted and re-fetched")
+    }
+
+    @Test
+    fun concurrentSearchesForSameNormalizedQueryCoalesceIntoOneBurst() = runBlocking<Unit> {
+        val started = CompletableDeferred<Unit>()
+        val gate = CompletableDeferred<Unit>()
+        val previewCalls = AtomicInteger()
+        val profileCalls = AtomicInteger()
+        val http = object : XHttp {
+            override suspend fun get(url: HttpUrl, headers: Map<String, String>, followRedirects: Boolean): XResponse {
+                return when (url.encodedPath) {
+                    "/api/search/general/preview/" -> {
+                        previewCalls.incrementAndGet()
+                        started.complete(Unit)
+                        gate.await()
+                        ok("""{"sug_list":[{"content":"charli"}]}""")
+                    }
+                    "/node/share/discover" -> ok("""{"statusCode":0,"body":[]}""")
+                    "/@charli" -> {
+                        profileCalls.incrementAndGet()
+                        ok(profileHtml("charli", nickname = "Charli"))
+                    }
+                    "/api/creator/item_list/" -> ok("""{"statusCode":0,"hasMore":false,"itemList":[]}""")
+                    else -> missing
+                }
+            }
+        }
+        val reader = TikTokClient(http, session = TikTokSession(deviceId = device))
+
+        val first = async { reader.search("Charli") }
+        started.await()
+        val second = async { reader.search("  charli  ") }
+        repeat(10) { yield() }
+        gate.complete(Unit)
+
+        val p1 = first.await()
+        val p2 = second.await()
+        assertEquals(p1, p2)
+        assertEquals(listOf("charli"), p1.users.map { it.uniqueId })
+        assertEquals(1, previewCalls.get(), "concurrent normalized searches fire preview once")
+        assertEquals(1, profileCalls.get(), "concurrent normalized searches scrape profile once")
     }
 }

@@ -37,12 +37,65 @@ class SubstackFeedsTest {
     // ---- the home feed ----
 
     @Test
-    fun aRefreshReadsAllThirtyFollowedPublications() = runBlocking {
+    fun aRefreshCapsAtBatchAndRotatesAcrossThirtyFollowedPublications() = runBlocking {
         val publications = (0 until 30).map { publication("p$it") }
         val reads = Reads { publication, offset -> page(publication, offset).map { it.copy(id = "${publication.id}-${it.id}") } }
-        val snapshot = SubstackFeed(reads, publications).refresh()
-        assertEquals(30, reads.calls.map { it.first }.toSet().size, "BUG-05: 24 before the fix")
-        assertEquals(0, snapshot.pending)
+        val feed = SubstackFeed(reads, publications)
+        val first = feed.refresh(force = false)
+        assertEquals(SubstackFeed.BATCH, reads.calls.size, "first refresh caps uncached reads at BATCH")
+        assertEquals(6, first.pending)
+        assertTrue(first.canLoadMore)
+        val second = feed.refresh(force = false)
+        assertEquals(30, reads.calls.map { it.first }.toSet().size, "second refresh rotates in the remaining six")
+        assertEquals(30, reads.calls.size, "cached first 24 are reused for free")
+        assertEquals(0, second.pending)
+    }
+
+    @Test
+    fun largePublicationListCapsUncachedRefreshesAndRotatesAcrossRefreshes() = runBlocking {
+        var now = 1_000_000L
+        val publications = (0 until 55).map { publication("p$it") }
+        val reads = Reads { publication, offset -> listOf(post(publication, "${publication.id}-$offset")) }
+        val feed = SubstackFeed(reads, publications, clock = { now })
+
+        // Pre-restore the first 5 as fresh: they stay free and do not consume the BATCH cap.
+        val cached = publications.take(5).associate { pub ->
+            "${pub.id}\n${pub.baseUrl}" to SubstackRememberedPage(now - 1_000L, listOf(post(pub, "${pub.id}-cached")))
+        }
+        assertTrue(feed.restore(cached))
+
+        val pass1 = feed.refresh(force = false)
+        assertEquals(SubstackFeed.BATCH, reads.calls.size, "pass 1 caps uncached fetches at 24")
+        assertEquals((5 until 29).map { "https://p$it.substack.com" }, reads.calls.map { it.first })
+        assertEquals(29, pass1.posts.size, "5 cached + 24 newly fetched")
+        assertEquals(26, pass1.pending)
+
+        val pass2 = feed.refresh(force = false)
+        assertEquals(48, reads.calls.size, "pass 2 fetches the next 24 uncached")
+        assertEquals((29 until 53).map { "https://p$it.substack.com" }, reads.calls.drop(24).map { it.first })
+        assertEquals(53, pass2.posts.size)
+        assertEquals(2, pass2.pending)
+
+        val pass3 = feed.refresh(force = false)
+        assertEquals(50, reads.calls.size, "pass 3 finishes the remaining 2 uncached")
+        assertEquals(listOf("https://p53.substack.com", "https://p54.substack.com"), reads.calls.drop(48).map { it.first })
+        assertEquals(55, pass3.posts.size)
+        assertEquals(0, pass3.pending)
+
+        feed.refresh(force = false)
+        assertEquals(50, reads.calls.size, "all 55 are fresh: zero extra requests")
+
+        // Forced refreshes still cap at BATCH and rotate round-robin across all 55 publications.
+        reads.calls.clear()
+        val seenForced = LinkedHashSet<String>()
+        repeat(3) {
+            val before = reads.calls.size
+            feed.refresh(force = true)
+            val batchCalls = reads.calls.drop(before).map { it.first }
+            assertEquals(SubstackFeed.BATCH, batchCalls.size, "forced refresh stays capped at BATCH")
+            seenForced += batchCalls
+        }
+        assertEquals(55, seenForced.size, "three forced refreshes rotate through all 55 publications")
     }
 
     @Test
@@ -122,12 +175,14 @@ class SubstackFeedsTest {
         gate.complete(Unit)
         val refreshed = refreshing.await()
         assertEquals(SubstackFeed.CONCURRENCY, most)
-        assertEquals(27, reads.calls.map { it.first }.toSet().size)
-        assertEquals(3 * size, refreshed.posts.size)
-        assertEquals(24, refreshed.pending)
-        feed.more()
-        assertEquals(27 + SubstackFeed.BATCH, reads.calls.size)
-        assertTrue(reads.calls.drop(27).all { it.second == 0 }, "failed pages are retried first")
+        assertEquals(SubstackFeed.BATCH, reads.calls.map { it.first }.toSet().size)
+        assertEquals(0, refreshed.posts.size)
+        assertEquals(27, refreshed.pending)
+        val paged = feed.more()
+        assertEquals(2 * SubstackFeed.BATCH, reads.calls.size)
+        assertEquals(3 * size, paged.posts.size)
+        assertEquals(24, paged.pending)
+        assertTrue(reads.calls.drop(SubstackFeed.BATCH).all { it.second == 0 }, "untried and failed pages are asked at offset 0")
         feed.more()
         assertEquals(3, reads.calls.count { it.second == size })
     }

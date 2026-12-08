@@ -7,12 +7,20 @@ import com.aimdi.xtanative.networks.NetworkRequestException
 import com.aimdi.xtanative.networks.Page
 import java.io.IOException
 import java.time.Instant
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -59,7 +67,16 @@ class InstagramClient(
 
     private data class CachedFirstPage(val page: Page<InstagramPost>, val cachedAt: Long)
 
+    private data class CachedGuestDiscover(val perAccount: Int, val page: Page<InstagramPost>, val cachedAt: Long)
+
     private val firstPages = LinkedHashMap<String, CachedFirstPage>(16, 0.75f, true)
+
+    private val discoverLock = Any()
+    private val discoverPermits = Semaphore(GUEST_DISCOVER_CONCURRENCY)
+    private val discoverScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private var cachedDiscover: CachedGuestDiscover? = null
+    private var inFlightDiscover: Pair<Int, Deferred<Page<InstagramPost>>>? = null
+    private var discoverGeneration: Long = 0L
 
     /** The cookies held, as a Cookie header. */
     val cookieHeader: String get() = headerOf(jar)
@@ -71,6 +88,7 @@ class InstagramClient(
     fun setCookies(raw: String) {
         apiWalledUntil = 0L
         clearFirstPages()
+        clearGuestDiscover()
         keep { pastedCookies(raw) }
     }
 
@@ -78,6 +96,7 @@ class InstagramClient(
     fun clearSession() {
         apiWalledUntil = 0L
         clearFirstPages()
+        clearGuestDiscover()
         keep { emptyMap() }
     }
 
@@ -129,11 +148,11 @@ class InstagramClient(
      * For you: Instagram's own Explore when a session reads it, else the
      * guest mix of public accounts ([guestDiscover]), which is one page.
      */
-    suspend fun forYou(cursor: String? = null): Page<InstagramPost> {
+    suspend fun forYou(cursor: String? = null, force: Boolean = false): Page<InstagramPost> {
         val explore = if (hasSession) exploreUnlessRefused(cursor) else null
         return when {
             explore != null && explore.items.isNotEmpty() -> explore
-            cursor.isNullOrEmpty() -> guestDiscover()
+            cursor.isNullOrEmpty() -> guestDiscover(force = force)
             else -> Page(emptyList(), null)
         }
     }
@@ -151,13 +170,58 @@ class InstagramClient(
 
     /**
      * The guest For you: the newest [perAccount] posts of each of
-     * [InstagramDiscovery.HANDLES], read side by side and interleaved. It
-     * fails only when every account failed, with a rate limit first if any.
+     * [InstagramDiscovery.HANDLES], read at most [GUEST_DISCOVER_CONCURRENCY]
+     * at a time with pacing and interleaved. Non-empty results are cached for
+     * [GUEST_DISCOVER_TTL_MILLIS] unless [force] is set, and concurrent
+     * callers coalesce onto one in-flight fetch. Fails only when every account
+     * failed, with a rate limit first if any.
      */
-    suspend fun guestDiscover(perAccount: Int = 4): Page<InstagramPost> {
+    suspend fun guestDiscover(perAccount: Int = 4, force: Boolean = false): Page<InstagramPost> {
+        val deferred = synchronized(discoverLock) {
+            if (!force) {
+                val cached = cachedDiscover
+                if (cached != null && cached.perAccount == perAccount && clock() - cached.cachedAt < GUEST_DISCOVER_TTL_MILLIS) {
+                    return cached.page
+                }
+                inFlightDiscover?.takeIf { it.first == perAccount }?.second?.let { return@synchronized it }
+            }
+            val gen = discoverGeneration
+            val job = discoverScope.async(start = CoroutineStart.LAZY) {
+                try {
+                    fetchGuestDiscover(perAccount).also { page ->
+                        if (page.items.isNotEmpty()) {
+                            synchronized(discoverLock) {
+                                if (discoverGeneration == gen) {
+                                    cachedDiscover = CachedGuestDiscover(perAccount, page, clock())
+                                }
+                            }
+                        }
+                    }
+                } finally {
+                    val self = coroutineContext[Job]
+                    synchronized(discoverLock) {
+                        if (inFlightDiscover?.second === self) inFlightDiscover = null
+                    }
+                }
+            }
+            inFlightDiscover = perAccount to job
+            job
+        }
+        deferred.start()
+        return deferred.await()
+    }
+
+    private suspend fun fetchGuestDiscover(perAccount: Int): Page<InstagramPost> {
         warmGuest()
         val reads = coroutineScope {
-            InstagramDiscovery.HANDLES.map { handle -> async { attempt { profileMedia(handle).items.take(perAccount) } } }.awaitAll()
+            InstagramDiscovery.HANDLES.mapIndexed { index, handle ->
+                async {
+                    discoverPermits.withPermit {
+                        if (index >= GUEST_DISCOVER_CONCURRENCY) delay(GUEST_DISCOVER_PACE_MILLIS)
+                        attempt { profileMedia(handle).items.take(perAccount) }
+                    }
+                }
+            }.awaitAll()
         }
         val posts = InstagramDiscovery.interleave(reads.map { it.getOrDefault(emptyList()) })
         val failures = reads.mapNotNull { it.exceptionOrNull() }
@@ -206,6 +270,12 @@ class InstagramClient(
     }
 
     private fun clearFirstPages() = synchronized(firstPages) { firstPages.clear() }
+
+    private fun clearGuestDiscover() = synchronized(discoverLock) {
+        discoverGeneration++
+        cachedDiscover = null
+        inFlightDiscover = null
+    }
 
     /**
      * `web_profile_info` from the API host, or from www when the API host wants a login or hides the account.
@@ -369,6 +439,15 @@ class InstagramClient(
 
         /** How long `webProfile` skips `i.instagram.com` after it is walled and `www.instagram.com` answers. */
         const val API_WALL_COOLDOWN_MILLIS = 15 * 60_000L
+
+        /** Maximum concurrent profile reads during [guestDiscover]. */
+        const val GUEST_DISCOVER_CONCURRENCY = 2
+
+        /** How long a [guestDiscover] result is reused before refreshing. */
+        const val GUEST_DISCOVER_TTL_MILLIS = 10 * 60_000L
+
+        /** Brief pacing pause before queued handles beyond [GUEST_DISCOVER_CONCURRENCY]. */
+        const val GUEST_DISCOVER_PACE_MILLIS = 150L
 
         private const val MAX_FIRST_PAGES = 64
         private const val RESTING_HEADER = "X-XTA-Resting"

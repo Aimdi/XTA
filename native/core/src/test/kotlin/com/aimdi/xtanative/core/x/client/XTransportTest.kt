@@ -893,4 +893,15 @@ class XTransportTest {
         release.complete(Unit)
         inFlight.forEach { it.join() }
     }
+
+    @Test
+    fun aFeedReadDoesNotHammerAnUndated429AccountWhileResting() {
+        val x = FakeX { _, _ -> XResponse(429, "") }
+        val reader = client(x, listOf(account("a")))
+        val first = assertFailsWith<XRateLimitedException> { feedSearch(reader, "u1") }
+        assertEquals(now + XAccountPolicy.RATE_LIMIT_FALLBACK_MILLIS, first.resetsAt)
+        val second = assertFailsWith<XRateLimitedException> { feedSearch(reader, "u2") }
+        assertEquals(now + XAccountPolicy.RATE_LIMIT_FALLBACK_MILLIS, second.resetsAt)
+        assertEquals(listOf("a"), x.asked, "second bulk feed read waits out the fallback cooldown instead of hammering the 429'd account")
+    }
 }

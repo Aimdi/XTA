@@ -88,13 +88,14 @@ private inline fun <T> attempt(read: () -> T): Result<T> = try {
 
 /**
  * The home feed: every followed publication's posts merged, newest first, as
- * XTA's SubstackFeedStore reads them (BUG-05 and BUG-02 fixed). A refresh reads
- * the first page of every publication, [concurrency] at a time; loading more
- * reads the next page of at most [batch] publications, those never tried or
- * tried longest ago first, so one that keeps failing cannot starve the rest. A
- * failed page keeps what its publication showed and is asked again at the same
- * offset. A publication stops paging when a page is short or brings no post
- * it had not shown.
+ * XTA's SubstackFeedStore reads them (BUG-02 fixed). A refresh reads the first
+ * page of at most [batch] uncached publications, [concurrency] at a time,
+ * keeping already-cached publications and rotating across refreshes when more
+ * than [batch] are followed; loading more reads the next page of at most
+ * [batch] publications, those never tried or tried longest ago first, so one
+ * that keeps failing cannot starve the rest. A failed page keeps what its
+ * publication showed and is asked again at the same offset. A publication
+ * stops paging when a page is short or brings no post it had not shown.
  */
 class SubstackFeed(
     private val reads: SubstackPostReads,
@@ -131,17 +132,19 @@ class SubstackFeed(
     private var generation = 0
     private var loading = false
     private var attempts = 0
+    private var refreshCursor = 0
 
     /** Follows [publications] from now on: what they already showed stays, results for the old set are dropped. */
     suspend fun follow(publications: List<SubstackPublication>) = lock.withLock {
         followed = unique(publications)
         val keys = followed.map { it.sourceKey() }.toSet()
         sources.keys.retainAll(keys)
+        refreshCursor = if (followed.isEmpty()) 0 else refreshCursor % followed.size
         generation++
         loading = false
     }
 
-    /** The first page of every publication again; unless [force], one answered within [freshMillis] is skipped. */
+    /** The first page of up to [batch] uncached publications, rotating across refreshes; unless [force], one answered within [freshMillis] is skipped. */
     suspend fun refresh(force: Boolean = true): Snapshot = load(more = false, force = force)
 
     /** The next page of the publications that have more, or whose last page failed. A call while another load runs does nothing. */
@@ -181,8 +184,8 @@ class SubstackFeed(
         val (request, candidates) = lock.withLock {
             if (more && (loading || !snapshotLocked().canLoadMore)) return@withLock null
             loading = true
-            val chosen = candidates(more).filter { more || force || !fresh(it.sourceKey()) }
-            ++generation to if (more) chosen.take(batch) else chosen
+            val chosen = if (more) moreCandidates().take(batch) else refreshCandidates(force)
+            ++generation to chosen
         } ?: return snapshot()
         val permits = Semaphore(concurrency)
         coroutineScope { candidates.map { publication -> async { permits.withPermit { read(publication, request, more) } } }.awaitAll() }
@@ -192,10 +195,30 @@ class SubstackFeed(
         }
     }
 
-    private fun candidates(more: Boolean): List<SubstackPublication> = followed
+    private fun refreshCandidates(force: Boolean): List<SubstackPublication> {
+        val total = followed.size
+        if (total == 0) return emptyList()
+        val start = refreshCursor % total
+        val picked = ArrayList<SubstackPublication>(minOf(batch, total))
+        var lastIndex = -1
+        for (step in 0 until total) {
+            val index = (start + step) % total
+            val publication = followed[index]
+            if (!force && fresh(publication.sourceKey())) continue
+            picked += publication
+            lastIndex = index
+            if (picked.size >= batch) break
+        }
+        if (lastIndex >= 0 && total > batch) {
+            refreshCursor = (lastIndex + 1) % total
+        }
+        return picked
+    }
+
+    private fun moreCandidates(): List<SubstackPublication> = followed
         .filter { publication ->
             val source = sources[publication.sourceKey()]
-            !more || source == null || source.error != null || source.hasMore
+            source == null || source.error != null || source.hasMore
         }
         .sortedWith(compareBy({ if ((sources[it.sourceKey()]?.attempt ?: 0) == 0) 0 else 1 }, { sources[it.sourceKey()]?.attempt ?: 0 }))
 
@@ -251,7 +274,7 @@ class SubstackFeed(
         const val PAGE_SIZE = 20
         const val CONCURRENCY = 3
 
-        /** Publications read per load-more pass; a refresh reads every one. */
+        /** Publications read per refresh or load-more pass. */
         const val BATCH = 24
         const val FRESH_MS = 10 * 60_000L
     }

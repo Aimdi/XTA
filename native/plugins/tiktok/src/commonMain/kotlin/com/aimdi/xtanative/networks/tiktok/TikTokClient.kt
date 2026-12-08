@@ -9,12 +9,17 @@ import java.io.IOException
 import java.time.Instant
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
+import java.util.concurrent.ConcurrentHashMap
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.coroutines.coroutineContext
 import kotlin.math.roundToLong
 import kotlin.random.Random
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -60,8 +65,20 @@ class TikTokClient(
     @Volatile
     private var discovered: Pair<Long, List<TikTokSearchUser>>? = null
 
+    private data class CachedSearch(val page: TikTokSearchPage, val fetchedAt: Long)
+
+    private sealed interface SearchOutcome {
+        class Loaded(val page: TikTokSearchPage) : SearchOutcome
+        class Failed(val error: Exception) : SearchOutcome
+        data object Cancelled : SearchOutcome
+    }
+
     /** Caps concurrent guest requests to TikTok so search fan-out does not burst. */
     private val gate = Semaphore(MAX_CONCURRENCY)
+
+    /** Short-TTL LRU cache + in-flight coalescing for guest searches, keyed by normalized query. */
+    private val searchCache = LinkedHashMap<String, CachedSearch>(16, 0.75f, true)
+    private val inFlightSearches = ConcurrentHashMap<String, CompletableDeferred<SearchOutcome>>()
 
     /** Epoch milliseconds until which requests fail fast after a 429. */
     @Volatile
@@ -163,14 +180,63 @@ class TikTokClient(
      * A guest search for [query]: people found by guessing their usernames
      * from the words and TikTok's suggestions, plus discover's people who
      * match; then the newest videos of the first two. A part that fails is
-     * left empty; the search itself does not fail.
+     * left empty; the search itself does not fail. Non-empty results are cached
+     * for [SEARCH_TTL_MILLIS] and concurrent searches for the same normalized
+     * query share one burst of requests.
      */
     suspend fun search(query: String): TikTokSearchPage {
         val q = query.trim()
         if (q.isEmpty()) return TikTokSearchPage()
+        val key = normalizeSearchKey(q)
+        while (true) {
+            cachedSearch(key)?.takeIf { clock() - it.fetchedAt < SEARCH_TTL_MILLIS }?.let { return it.page }
+            val existing = inFlightSearches[key]
+            if (existing != null) {
+                when (val outcome = existing.await()) {
+                    is SearchOutcome.Loaded -> return outcome.page
+                    is SearchOutcome.Failed -> throw outcome.error
+                    SearchOutcome.Cancelled -> {
+                        coroutineContext.ensureActive()
+                        continue
+                    }
+                }
+            }
+            val mine = CompletableDeferred<SearchOutcome>()
+            if (inFlightSearches.putIfAbsent(key, mine) != null) continue
+            return try {
+                val page = runSearch(q)
+                if (page.users.isNotEmpty() || page.posts.isNotEmpty() || page.suggestions.isNotEmpty()) {
+                    rememberSearch(key, page)
+                }
+                inFlightSearches.remove(key, mine)
+                mine.complete(SearchOutcome.Loaded(page))
+                page
+            } catch (e: CancellationException) {
+                inFlightSearches.remove(key, mine)
+                mine.complete(SearchOutcome.Cancelled)
+                throw e
+            } catch (e: Exception) {
+                inFlightSearches.remove(key, mine)
+                mine.complete(SearchOutcome.Failed(e))
+                throw e
+            } finally {
+                inFlightSearches.remove(key, mine)
+                if (!mine.isCompleted) mine.complete(SearchOutcome.Cancelled)
+            }
+        }
+    }
+
+    private suspend fun runSearch(q: String): TikTokSearchPage {
         val suggestions = orNull { suggestQueries(q) }.orEmpty()
         val users = people(q, suggestions)
         return TikTokSearchPage(users = users, posts = videosOf(users), suggestions = suggestions)
+    }
+
+    private fun cachedSearch(key: String): CachedSearch? = synchronized(searchCache) { searchCache[key] }
+
+    private fun rememberSearch(key: String, page: TikTokSearchPage) = synchronized(searchCache) {
+        searchCache[key] = CachedSearch(page, clock())
+        while (searchCache.size > MAX_SEARCH_CACHE) searchCache.remove(searchCache.keys.first())
     }
 
     private suspend fun people(query: String, suggestions: List<String>): List<TikTokSearchUser> {
@@ -342,6 +408,12 @@ class TikTokClient(
         /** How long discover's people are kept before being read again. */
         const val DISCOVER_KEPT_MILLIS = 10 * 60 * 1000L
 
+        /** How long a guest search result is cached in memory. */
+        const val SEARCH_TTL_MILLIS = 3 * 60 * 1000L
+
+        /** Maximum number of normalized search queries retained in the in-memory LRU cache. */
+        const val MAX_SEARCH_CACHE = 32
+
         /** How long a 429 without Retry-After parks requests. */
         const val DEFAULT_REST_MILLIS = 5 * 60 * 1000L
         private const val MIN_REST_MILLIS = 10_000L
@@ -362,6 +434,9 @@ class TikTokClient(
 
         /** Set-Cookie values joined into one are split where the next cookie's name begins, not at an expiry date's comma. */
         private val SET_COOKIE_SPLIT = Regex(",(?=[^;]+=)")
+        private val WHITESPACE = Regex("\\s+")
+
+        private fun normalizeSearchKey(query: String): String = query.trim().lowercase().replace(WHITESPACE, " ")
 
         /** A device id in the range TikTok's unsigned web list accepts. */
         fun randomDeviceId(random: Random = Random.Default): String {

@@ -46,7 +46,7 @@ class PluginHttpGuard(
     }
 
     private suspend fun send(id: String, url: HttpUrl, call: suspend () -> XResponse): XResponse {
-        val host = url.host.lowercase()
+        val host = bucketOf(url.host.lowercase())
         resting(host)?.let { return it }
         if (gates.size > MAX_HOSTS || restingUntil.size > MAX_HOSTS) forgetIdle()
         return gates.getOrPut(host) { Semaphore(perHost) }.withPermit {
@@ -104,6 +104,12 @@ class PluginHttpGuard(
 
         /** More hosts than plugins ask at once, past which the idle ones are forgotten. */
         const val MAX_HOSTS = 256
+
+        /** Shared rate-limit buckets for subdomain-hosted platforms so N newsletters cannot multiply concurrency into one backend. */
+        internal fun bucketOf(host: String): String = when {
+            host == "substack.com" || host.endsWith(".substack.com") -> "substack.com"
+            else -> host
+        }
 
         /** The header that marks a 429 as the guard's own, not the host's. */
         const val GUARD_HEADER = "X-XTA-Resting"

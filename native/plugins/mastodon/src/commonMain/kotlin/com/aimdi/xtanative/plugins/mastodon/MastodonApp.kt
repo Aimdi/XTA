@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.plugins.mastodon
 
+import com.aimdi.xtanative.networks.mastodon.MastodonAccountIds
 import com.aimdi.xtanative.networks.mastodon.MastodonAcct
 import com.aimdi.xtanative.networks.mastodon.MastodonClient
 import com.aimdi.xtanative.networks.mastodon.MastodonExploreReader
@@ -58,9 +59,15 @@ import kotlinx.coroutines.launch
  * and read again where they are shown.
  */
 internal class MastodonApp(val host: PluginHost) {
-    val client = MastodonClient(host.http)
-    val follows = MastodonFollowsStore(host.store.file("follows.json"))
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val accountIdsFile = host.store.file("account-ids.json")
+    private val accountIds = MastodonAccountIds(
+        read = accountIdsFile::read,
+        write = accountIdsFile::write,
+        scope = scope,
+    )
+    val client = MastodonClient(host.http, accountIds = accountIds)
+    val follows = MastodonFollowsStore(host.store.file("follows.json"))
 
     /** The plugin's settings as they change; the app reads them in before its screens show. */
     val prefs: StateFlow<MastodonPrefsView> =
@@ -109,6 +116,7 @@ internal class MastodonApp(val host: PluginHost) {
     var reposterOrder: MastodonOrder = MastodonOrder.RECENT
 
     init {
+        launch { accountIds.load() }
         scope.launch {
             prefs.map { it.configured }.distinctUntilChanged().drop(1).collect { MastodonTimeline.entries.forEach { reader(it).forget() } }
         }

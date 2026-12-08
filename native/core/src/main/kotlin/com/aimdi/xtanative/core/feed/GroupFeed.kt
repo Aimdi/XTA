@@ -35,12 +35,14 @@ data class GroupFeedPlan(
     val shaping: FeedShaping = FeedShaping(),
     /** Catch-up mode: the feed stops at the reader's last read post. */
     val catchUp: Boolean = false,
+    /** Dedicated media feed (Media Wall / media-only Deck column): asks X for `filter:media` directly so every page is rich in media. */
+    val mediaOnly: Boolean = false,
 ) {
     /** The members packed into as few searches as fit, oldest follow first. */
     val chunks: List<List<FeedMember>>
-        get() = FeedQueries.pack(members.sortedWith(FeedMember.ORDER), FeedMember::term, includeReplies, includeReposts)
+        get() = FeedQueries.pack(members.sortedWith(FeedMember.ORDER), FeedMember::term, includeReplies, includeReposts, mediaOnly = mediaOnly)
 
-    fun queryOf(chunk: List<FeedMember>): String = FeedQueries.query(chunk.map(FeedMember::term), includeReplies, includeReposts)
+    fun queryOf(chunk: List<FeedMember>): String = FeedQueries.query(chunk.map(FeedMember::term), includeReplies, includeReposts, mediaOnly = mediaOnly)
 
     val popular: Boolean get() = shaping.sort == FeedSort.POPULAR
 

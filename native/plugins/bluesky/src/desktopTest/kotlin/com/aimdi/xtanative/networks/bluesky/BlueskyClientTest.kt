@@ -159,6 +159,24 @@ class BlueskyClientTest {
     }
 
     @Test
+    fun profilesAreAskedInDeduplicatedBatchesOf25() = runBlocking {
+        val (bluesky, http) = client { url ->
+            val items = url.queryParameterValues("actors").mapIndexed { index, actor ->
+                """{"did":"did:plc:u$index","handle":"$actor","displayName":"$actor"}"""
+            } + """{}"""
+            ok("""{"profiles":[${items.joinToString(",")}]}""")
+        }
+        val actors = (0 until 27).map { "user$it.bsky.social" }
+        val profiles = bluesky.profiles(listOf(" ${actors.first()} ", "", "   ") + actors + actors.last())
+        assertEquals(listOf("app.bsky.actor.getProfiles", "app.bsky.actor.getProfiles"), http.methods)
+        assertEquals(listOf(25, 2), http.asked.map { it.queryParameterValues("actors").size })
+        assertEquals(actors, http.asked.flatMap { it.queryParameterValues("actors") })
+        assertEquals(actors, profiles.map { it.handle }, "nameless entries dropped; all 27 returned")
+        assertTrue(bluesky.profiles(listOf("", "  ")).isEmpty())
+        assertEquals(2, http.asked.size, "blank or empty actors make no request")
+    }
+
+    @Test
     fun feedsListsAndTheGraphAreReadAtTheirOwnEndpoints() = runBlocking {
         val (bluesky, http) = client { url ->
             ok(

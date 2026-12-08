@@ -46,6 +46,14 @@ class BlueskyClient(
         return profile
     }
 
+    /** The profiles of [actors] (handles or DIDs, each once), asked [PROFILES_BATCH] at a time as the lexicon allows. */
+    suspend fun profiles(actors: List<String>): List<BlueskyProfile> =
+        actors.map { it.trim() }.filter { it.isNotEmpty() }.distinct().chunked(PROFILES_BATCH).flatMap { batch ->
+            BlueskyParser.people(
+                read("app.bsky.actor.getProfiles", *batch.map { "actors" to it }.toTypedArray()).holding("profiles")["profiles"].list,
+            )
+        }
+
     /**
      * Posts by [actor], newest first. [filter] is one of the AppView's:
      * [Bluesky.AUTHOR_FEED_POSTS], [Bluesky.AUTHOR_FEED_REPLIES] (the
@@ -334,6 +342,9 @@ class BlueskyClient(
     companion object {
         /** XTA's own request headers: it names itself and asks for JSON. */
         val HEADERS = mapOf("User-Agent" to "XTA Bluesky plugin", "Accept" to "application/json")
+
+        /** Maximum number of actors per `app.bsky.actor.getProfiles` request. */
+        const val PROFILES_BATCH = 25
 
         const val DEFAULT_REST_MILLIS = 5 * 60 * 1000L
         private const val MIN_REST_MILLIS = 10_000L

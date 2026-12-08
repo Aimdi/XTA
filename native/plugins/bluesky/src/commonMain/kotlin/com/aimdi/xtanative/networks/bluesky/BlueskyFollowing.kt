@@ -6,6 +6,7 @@ import com.aimdi.xtanative.networks.NetworkFailure
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.ConcurrentLinkedQueue
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicLong
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CompletableDeferred
@@ -64,11 +65,15 @@ class BlueskyFollowing(
     /** One read: the AppView it reads, whether fresh pages are read again, how many requests it may still make and until when, what failed. */
     private class Run(val server: String, val era: Int, val refresh: Boolean, val budget: AtomicInteger, val until: Long, val errors: ConcurrentLinkedQueue<Throwable>)
 
+    private data class Priority(val actor: String, val attempted: Boolean, val failed: Boolean, val at: Long, val order: Long)
+
     private val held = ConcurrentHashMap<String, Held>()
     private val attemptedAt = ConcurrentHashMap<String, Long>()
+    private val attemptedOrder = ConcurrentHashMap<String, Long>()
     private val failures = ConcurrentHashMap<String, Throwable>()
     private val requests = ConcurrentHashMap<String, Int>()
     private val inFlight = ConcurrentHashMap<String, InFlight>()
+    private val fetchOrder = AtomicLong(0)
 
     @Volatile
     private var appView: String? = null
@@ -119,9 +124,11 @@ class BlueskyFollowing(
         if (appView != current) {
             held.clear()
             attemptedAt.clear()
+            attemptedOrder.clear()
             failures.clear()
             requests.clear()
             inFlight.clear()
+            fetchOrder.set(0)
             rest = null
             era++
             appView = current
@@ -129,12 +136,25 @@ class BlueskyFollowing(
         return current
     }
 
-    /** Never asked first, then failed ones, then by how long ago each was read (failed: asked). */
-    private fun prioritized(actors: List<String>): List<String> = actors.distinct().sortedWith(
-        compareBy<String> { attemptedAt.containsKey(it) }
-            .thenBy { !failures.containsKey(it) }
-            .thenBy { (if (failures.containsKey(it)) attemptedAt[it] else held[it]?.at) ?: 0L },
-    )
+    /** Never asked first, then failed ones, then by how long ago each was read (failed: asked), with monotonic tie-breaking. */
+    private fun prioritized(actors: List<String>): List<String> = actors.distinct()
+        .map { actor ->
+            val failed = failures.containsKey(actor)
+            Priority(
+                actor = actor,
+                attempted = attemptedAt.containsKey(actor),
+                failed = failed,
+                at = (if (failed) attemptedAt[actor] else held[actor]?.at) ?: 0L,
+                order = attemptedOrder[actor] ?: 0L,
+            )
+        }
+        .sortedWith(
+            compareBy<Priority> { it.attempted }
+                .thenBy { !it.failed }
+                .thenBy { it.at }
+                .thenBy { it.order },
+        )
+        .map { it.actor }
 
     /**
      * What [actor] adds to the timeline: its fresh page (one that failed since
@@ -190,6 +210,7 @@ class BlueskyFollowing(
 
             val request = requests.merge(actor, 1) { old, one -> old + one }
             attemptedAt[actor] = clock()
+            attemptedOrder[actor] = fetchOrder.incrementAndGet()
             try {
                 check(client.baseUrl == run.server) { "Bluesky AppView changed" }
                 val posts = withRequestBudget(memberMillis, "Bluesky $actor") {

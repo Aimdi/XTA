@@ -142,14 +142,17 @@ import org.jetbrains.compose.resources.stringResource
 private const val UNRELATED_INFO = "https://github.com/Teskann/QuaX/issues/26"
 
 /** The key a group feed's view model is kept under: the group's id, or the Following feed's for null. */
-fun groupFeedKey(groupId: String?): String = if (groupId == null) "following-feed" else "group-feed-$groupId"
+fun groupFeedKey(groupId: String?, mediaOnly: Boolean = false): String {
+    val base = if (groupId == null) "following-feed" else "group-feed-$groupId"
+    return if (mediaOnly) "media-$base" else base
+}
 
 /** The view model of [groupId]'s feed, the Following feed's for null, with the plugins' posts it mixes in. */
 @Composable
-fun groupFeedViewModel(groupId: String?, skipPlugins: Boolean = false): GroupFeedViewModel {
+fun groupFeedViewModel(groupId: String?, skipPlugins: Boolean = false, mediaOnly: Boolean = false): GroupFeedViewModel {
     val graph = LocalGraph.current
     val feeds = LocalPlugins.current.feeds
-    return viewModel(key = groupFeedKey(groupId)) { GroupFeedViewModel(graph, groupId, feeds, skipPlugins = skipPlugins) }
+    return viewModel(key = groupFeedKey(groupId, mediaOnly)) { GroupFeedViewModel(graph, groupId, feeds, skipPlugins = skipPlugins || mediaOnly, mediaOnly = mediaOnly) }
 }
 
 /**

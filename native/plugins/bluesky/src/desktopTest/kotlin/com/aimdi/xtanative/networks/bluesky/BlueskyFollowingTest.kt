@@ -125,15 +125,44 @@ class BlueskyFollowingTest {
 
     @Test
     fun aBoundedReadProgressesPastTheFirstAccounts() = runBlocking {
-        val actors = (0 until Bluesky.MAX_ACCOUNTS_PER_LOAD + 5).map { "actor$it.test" }
+        val cap = Bluesky.MAX_ACCOUNTS_PER_LOAD
+        val actors = (0 until cap + 5).map { "actor$it.test" }
         val feed = following()
-        assertEquals(30, feed.read(actors).posts.size)
-        assertEquals(actors.take(30), asked)
+        assertEquals(cap, feed.read(actors).posts.size)
+        assertEquals(actors.take(cap), asked)
         assertEquals(5, feed.pending(actors))
         feed.read(actors, force = true)
-        assertEquals(actors.drop(30), asked.drop(30).take(5), "the accounts never asked come first")
+        assertEquals(actors.drop(cap), asked.drop(cap).take(5), "the accounts never asked come first")
         assertTrue(asked.toSet().containsAll(actors))
         assertEquals(0, feed.pending(actors))
+    }
+
+    @Test
+    fun rotationCyclesThroughAllAccountsEvenWithinTheSameMillisecond() = runBlocking {
+        val cap = Bluesky.MAX_ACCOUNTS_PER_LOAD
+        val actors = (0 until cap + 5).map { "actor$it.test" }
+        val feed = following()
+
+        // First read loads cap (40) accounts; non-forced second read loads only the remaining 5 while reusing the 40 cached.
+        assertEquals(cap, feed.read(actors).posts.size)
+        assertEquals(cap, asked.size)
+        val second = feed.read(actors, force = false)
+        assertEquals(cap + 5, second.posts.size, "cached 40 + newly fetched 5")
+        assertEquals(cap + 5, asked.size, "only the 5 uncached accounts are fetched")
+        assertEquals(actors.drop(cap), asked.drop(cap))
+
+        // Forced reads with frozen clock still rotate deterministically by fetch order across all accounts.
+        val beforeThird = asked.size
+        feed.read(actors, force = true)
+        val thirdBatch = asked.drop(beforeThird)
+        assertEquals(cap, thirdBatch.size)
+        assertEquals(actors.take(cap), thirdBatch, "oldest-fetched 40 refresh first")
+
+        val beforeFourth = asked.size
+        feed.read(actors, force = true)
+        val fourthBatch = asked.drop(beforeFourth)
+        assertEquals(cap, fourthBatch.size)
+        assertEquals(actors.drop(cap), fourthBatch.take(5), "remaining 5 rotate to the front on next forced read")
     }
 
     @Test

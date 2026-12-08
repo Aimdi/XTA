@@ -202,6 +202,9 @@ private const val FIELD_FOCUS_TRIES = 3
 /** How long a column asked for from elsewhere stays lit. */
 private const val LIT_MS = 1500L
 
+/** Pause between columns during periodic auto-refresh so multi-column decks do not burst simultaneously. */
+private const val AUTO_REFRESH_STAGGER_MILLIS = 2_000L
+
 /** The narrowest the detail column gets: a post's conversation needs a page's width. */
 private const val DETAIL_MIN_WIDTH = 420
 
@@ -253,19 +256,27 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
     val detail = remember { DeckDetail() }
     val columnActions = remember(actions, detail) { detail.actionsOver(actions) }
     val toTop = remember { mutableStateMapOf<String, Int>() }
+    val autoRefreshes = remember { mutableStateMapOf<String, Int>() }
     var refreshedAll by rememberSaveable { mutableIntStateOf(0) }
     var adding by remember { mutableStateOf(false) }
     var asking by remember { mutableStateOf<DeckAsk?>(null) }
     val onlineFlow = LocalOnline.current
     val online by produceState(true, onlineFlow) { onlineFlow.collect { value = it } }
     val onlineState = rememberUpdatedState(online)
+    val columnIdsState = rememberUpdatedState(columnIds)
     val lifecycleOwner = LocalLifecycleOwner.current
     LaunchedEffect(autoRefreshMinutes, columns.isNotEmpty(), lifecycleOwner) {
         if (autoRefreshMinutes <= 0 || columns.isEmpty()) return@LaunchedEffect
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
                 delay(autoRefreshMinutes * 60_000L)
-                if (onlineState.value) refreshedAll++
+                if (!onlineState.value) continue
+                // Stagger column auto-refreshes so multi-column decks do not fire every network in one burst.
+                val ids = columnIdsState.value
+                ids.forEachIndexed { index, id ->
+                    if (index > 0) delay(AUTO_REFRESH_STAGGER_MILLIS)
+                    if (onlineState.value) autoRefreshes[id] = (autoRefreshes[id] ?: 0) + 1
+                }
             }
         }
     }
@@ -463,7 +474,7 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
                                     }
                                     DeckSlot(
                                         column, labelOf(column, names), ColumnPlace(first = index == 0, last = index == columns.lastIndex), calls,
-                                        widths[index].dp, toTop, refreshedAll, marked, columnActions, slots, spans,
+                                        widths[index].dp, toTop, refreshedAll + (autoRefreshes[column.id] ?: 0), marked, columnActions, slots, spans,
                                     )
                                 }
                             }
@@ -669,9 +680,9 @@ internal fun DeckColumnView(
     Column(modifier) {
         when (column) {
             is DeckColumn.Group, DeckColumn.Following -> {
-                val vm = groupFeedViewModel((column as? DeckColumn.Group)?.groupId)
-                val state by vm.ui.collectAsStateWithLifecycle()
                 val options = calls.options
+                val vm = groupFeedViewModel((column as? DeckColumn.Group)?.groupId, skipPlugins = options.mediaOnly, mediaOnly = options.mediaOnly)
+                val state by vm.ui.collectAsStateWithLifecycle()
                 val keep = remember(options) { options.takeIf { it.filters }?.let { chosen -> chosen::keeps } }
                 // The posts the column shows, as a tap opens them: none in a column of media, whose grid opens the viewer.
                 val trail = remember(vm, keep) { FeedTrail.of(vm.ui, { ui -> ShapedFeed.of(ui, keep).state.run.shown.threads }, vm::loadMoreUnseen, vm::showOnReturn) }

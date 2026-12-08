@@ -15,7 +15,13 @@ import java.io.IOException
 import java.time.Instant
 import java.util.concurrent.ConcurrentHashMap
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
@@ -79,6 +85,13 @@ class RedditClient(
 
     /** Community pictures noticed on pages fetched for another reason, so a feed rarely pays for its icons. */
     private val icons = ConcurrentHashMap<String, String>()
+
+    private data class CachedGallery(val images: List<String>, val cachedAt: Long)
+
+    private val galleryLock = Any()
+    private val galleryCache = LinkedHashMap<String, CachedGallery>(16, 0.75f, true)
+    private val galleryInFlight = HashMap<String, Deferred<List<String>>>()
+    private val galleryScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
 
     /** Whether an app-only token is cached and still good. */
     val hasToken: Boolean get() = transport.hasToken
@@ -753,19 +766,60 @@ class RedditClient(
      * The pictures of a gallery post, for a gallery a listing carried as a
      * link and a thumbnail: the API's `by_id` with an account, else the
      * post's www embed card, which still carries its gallery; the public
-     * JSON, mostly shut down, only when neither had them. Never throws: a
-     * refusal costs that card its pictures, not the feed its posts.
+     * JSON, mostly shut down, only when neither had them. Non-empty results
+     * are cached in a bounded LRU for [GALLERY_TTL_MILLIS], and concurrent
+     * calls for the same post coalesce onto one in-flight fetch. Never
+     * throws: a refusal costs that card its pictures, not the feed its posts.
      */
-    suspend fun galleryImages(permalink: String, session: RedditSession = RedditSession.ANONYMOUS): List<String> = budgetedRead {
+    suspend fun galleryImages(permalink: String, session: RedditSession = RedditSession.ANONYMOUS): List<String> {
+        val key = galleryKey(permalink)
+        val deferred = synchronized(galleryLock) {
+            val cached = galleryCache[key]
+            if (cached != null) {
+                if (clock() - cached.cachedAt < GALLERY_TTL_MILLIS) return cached.images
+                galleryCache.remove(key)
+            }
+            galleryInFlight[key] ?: galleryScope.async(start = CoroutineStart.LAZY) {
+                try {
+                    fetchGalleryImages(permalink, session).also { images ->
+                        if (images.isNotEmpty()) rememberGallery(key, images)
+                    }
+                } finally {
+                    val self = coroutineContext[Job]
+                    synchronized(galleryLock) { if (galleryInFlight[key] === self) galleryInFlight.remove(key) }
+                }
+            }.also { galleryInFlight[key] = it }
+        }
+        deferred.start()
+        return deferred.await()
+    }
+
+    private suspend fun fetchGalleryImages(permalink: String, session: RedditSession): List<String> = budgetedRead {
         val fromApi = if (session.anonymous) null else quietly { postFromApi(permalink, transport.token(session))?.galleryImages }
         fromApi?.takeIf { it.isNotEmpty() }
             ?: quietly { postFromEmbed(permalink)?.galleryImages }?.takeIf { it.isNotEmpty() }
             ?: quietly { galleryFromPublicJson(permalink) }.orEmpty()
     }
 
+    private fun galleryKey(permalink: String): String =
+        RedditLinks.postPageOf(permalink)?.post ?: RedditLinks.commentsJsonPath(permalink)
+
+    private fun rememberGallery(key: String, images: List<String>) = synchronized(galleryLock) {
+        val now = clock()
+        galleryCache.values.removeAll { now - it.cachedAt >= GALLERY_TTL_MILLIS }
+        galleryCache[key] = CachedGallery(images, now)
+        while (galleryCache.size > GALLERY_CACHE_CAP) galleryCache.remove(galleryCache.keys.first())
+    }
+
     private suspend fun galleryFromPublicJson(permalink: String): List<String> {
-        val response = transport.read(redditUrl("$WWW${RedditLinks.commentsJsonPath(permalink)}", RAW_JSON))
-        return if (response.code != 200) emptyList() else RedditJson.thread(transport.arrayOf(response)).postImages
+        if (!routes.isFresh(PublicRoute.WWW_JSON)) return emptyList()
+        val url = redditUrl("$WWW${RedditLinks.commentsJsonPath(permalink)}", RAW_JSON)
+        val response = transport.read(url)
+        if (response.code != 200) {
+            notePublicFailure(PublicRoute.WWW_JSON, transport.failureOf(response, url))
+            return emptyList()
+        }
+        return RedditJson.thread(transport.arrayOf(response)).postImages
     }
 
     /** One page of old.reddit with the over-18 gate answered, or null when even the answered gate is all it shows. */
@@ -850,6 +904,12 @@ class RedditClient(
 
         /** Reddit's documented value for "do not associate this with a device". */
         const val DEVICE_ID = "DO_NOT_TRACK_THIS_DEVICE"
+
+        /** How many posts' gallery image lists are kept in memory, least recently used evicted first. */
+        const val GALLERY_CACHE_CAP = 256
+
+        /** How long a post's gallery images stay cached: galleries on a post rarely change. */
+        const val GALLERY_TTL_MILLIS = 30 * 60_000L
 
         private val RAW_JSON = mapOf("raw_json" to "1")
         private val OVER18 = mapOf("over18" to "1")

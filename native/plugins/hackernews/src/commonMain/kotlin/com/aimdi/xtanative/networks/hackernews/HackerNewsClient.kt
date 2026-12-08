@@ -42,10 +42,18 @@ class HackerNewsClient(
 
     private data class CachedStories(val stories: List<HnStory>, val fetchedAt: Long)
 
+    private data class CachedItem(val story: HnStory?, val fetchedAt: Long)
+
     private sealed interface StoriesOutcome {
         class Loaded(val stories: List<HnStory>) : StoriesOutcome
         class Failed(val error: Exception) : StoriesOutcome
         data object Cancelled : StoriesOutcome
+    }
+
+    private sealed interface ItemOutcome {
+        class Loaded(val story: HnStory?) : ItemOutcome
+        class Failed(val error: Exception) : ItemOutcome
+        data object Cancelled : ItemOutcome
     }
 
     @Volatile
@@ -56,6 +64,8 @@ class HackerNewsClient(
     private val authorCache = LinkedHashMap<String, CachedStories>(16, 0.75f, true)
     private val inFlightAuthors = ConcurrentHashMap<String, CompletableDeferred<StoriesOutcome>>()
     private val authorAsks = ConcurrentHashMap<String, Int>()
+    private val itemCache = LinkedHashMap<Long, CachedItem>(64, 0.75f, true)
+    private val inFlightItems = ConcurrentHashMap<Long, CompletableDeferred<ItemOutcome>>()
     /** One page of [feed]: the first when [cursor] is null. */
     suspend fun feed(feed: HnFeed, cursor: String? = null): Page<HnStory> {
         val page = pageOf(cursor)
@@ -212,9 +222,49 @@ class HackerNewsClient(
     }
 
     private suspend fun firebaseStory(id: Long): HnStory? {
-        val address = url(FIREBASE).addPathSegments("v0/item").addPathSegment("$id.json").build()
-        val body = read(address)
-        return parsing { HnParser.firebaseStory(answer(body, address, ::objectOrNull), id) }
+        while (true) {
+            cachedItem(id)?.takeIf { clock() - it.fetchedAt < ITEM_TTL_MILLIS }?.let { return it.story }
+            val existing = inFlightItems[id]
+            if (existing != null) {
+                when (val outcome = existing.await()) {
+                    is ItemOutcome.Loaded -> return outcome.story
+                    is ItemOutcome.Failed -> throw outcome.error
+                    ItemOutcome.Cancelled -> {
+                        coroutineContext.ensureActive()
+                        continue
+                    }
+                }
+            }
+            val mine = CompletableDeferred<ItemOutcome>()
+            if (inFlightItems.putIfAbsent(id, mine) != null) continue
+            return try {
+                val address = url(FIREBASE).addPathSegments("v0/item").addPathSegment("$id.json").build()
+                val body = read(address)
+                val story = parsing { HnParser.firebaseStory(answer(body, address, ::objectOrNull), id) }
+                rememberItem(id, story)
+                inFlightItems.remove(id, mine)
+                mine.complete(ItemOutcome.Loaded(story))
+                story
+            } catch (e: CancellationException) {
+                inFlightItems.remove(id, mine)
+                mine.complete(ItemOutcome.Cancelled)
+                throw e
+            } catch (e: Exception) {
+                inFlightItems.remove(id, mine)
+                mine.complete(ItemOutcome.Failed(e))
+                throw e
+            } finally {
+                inFlightItems.remove(id, mine)
+                if (!mine.isCompleted) mine.complete(ItemOutcome.Cancelled)
+            }
+        }
+    }
+
+    private fun cachedItem(id: Long): CachedItem? = synchronized(itemCache) { itemCache[id] }
+
+    private fun rememberItem(id: Long, story: HnStory?) = synchronized(itemCache) {
+        itemCache[id] = CachedItem(story, clock())
+        while (itemCache.size > MAX_ITEM_CACHE) itemCache.remove(itemCache.keys.first())
     }
 
     private suspend fun algolia(path: String, tags: String, page: Int, query: String? = null): Page<HnStory> {
@@ -310,6 +360,12 @@ class HackerNewsClient(
 
         /** How long a page-0 `beststories.json` snapshot is reused for subsequent pages. */
         const val BEST_IDS_TTL_MILLIS = 2 * 60_000L
+
+        /** How long a Firebase item is cached in memory across Best revisits and overlapping pages. */
+        const val ITEM_TTL_MILLIS = 10 * 60_000L
+
+        /** Maximum number of Firebase items kept in the in-memory LRU cache. */
+        const val MAX_ITEM_CACHE = 512
 
         /** Bounds and fallback for per-host 429 parking. */
         const val MIN_RETRY_MILLIS = 10_000L

@@ -262,7 +262,7 @@ private fun WallBody(source: DeckColumn, actions: PostActions, reads: Int) {
     val graph = LocalGraph.current
     when (source) {
         is DeckColumn.Group, DeckColumn.Following -> {
-            val vm = groupFeedViewModel((source as? DeckColumn.Group)?.groupId, skipPlugins = true)
+            val vm = groupFeedViewModel((source as? DeckColumn.Group)?.groupId, skipPlugins = true, mediaOnly = true)
             val state by vm.ui.collectAsStateWithLifecycle()
             RefreshesOn(reads) { vm.refresh() }
             // Its list is never on view here: Home's place in the feed is left as Home kept it.
