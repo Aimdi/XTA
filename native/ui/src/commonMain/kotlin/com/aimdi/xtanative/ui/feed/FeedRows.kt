@@ -96,21 +96,35 @@ data class MediaFoot(
  * How a media grid reads on by itself. A page of posts may bring no photo or
  * video, and then nothing the grid watches would change: so each read's end
  * is looked at, and the next asked for while the grid's end is in sight.
- * After [RESTS_AFTER] reads in a row that brought no media it rests, with a
- * button to go on, so a feed of words is not read to its end unasked.
+ * Each read is a search for every chunk of the feed, of the fifty X allows
+ * an account in a quarter of an hour, so the grid reads on only so far
+ * unasked. It rests, with a button to go on, after [restsAfter] reads in a
+ * row that brought no media (a feed of words is not read to its end), and
+ * after [unaskedReads] reads in a row the reader did nothing for (a feed
+ * with a picture every few pages is not read page after page to fill the
+ * screen). The reader scrolling the grid starts the second count again;
+ * the button starts both.
  */
-internal class MediaReads {
+internal class MediaReads(private val restsAfter: Int = RESTS_AFTER, private val unaskedReads: Int = UNASKED_READS) {
     private var askedAt = -1
 
     /** Reads in a row that brought nothing to show. */
     var empty by mutableIntStateOf(0)
         private set
 
-    val rests: Boolean get() = empty >= RESTS_AFTER
+    /** Reads in a row the grid asked for by itself, since the reader last scrolled it or asked to go on. */
+    var unasked by mutableIntStateOf(0)
+        private set
 
-    /** A read was asked for with [tiles] in the grid. */
-    fun asked(tiles: Int) {
+    val rests: Boolean get() = empty >= restsAfter || unasked >= unaskedReads
+
+    /** Whether the grid asks for the next read by itself now: its end is in sight ([nearEnd]), the feed has more, and it does not rest. */
+    fun readsOn(nearEnd: Boolean, canLoadMore: Boolean): Boolean = nearEnd && canLoadMore && !rests
+
+    /** A read was asked for with [tiles] in the grid: by the grid itself, unless [byReader]. */
+    fun asked(tiles: Int, byReader: Boolean = false) {
         askedAt = tiles
+        if (!byReader) unasked++
     }
 
     /** No read is under way: the one asked for, if any, ended with [tiles] in the grid. */
@@ -120,13 +134,23 @@ internal class MediaReads {
         askedAt = -1
     }
 
+    /** The reader scrolled the grid: it reads on for them again, unless pages without media made it rest. */
+    fun moved() {
+        unasked = 0
+    }
+
     /** The reader asked to go on. */
     fun goOn() {
         empty = 0
+        unasked = 0
     }
 
     companion object {
-        const val RESTS_AFTER = 4
+        /** A page without media and one more, as XTA's media page looked one page ahead. */
+        const val RESTS_AFTER = 2
+
+        /** The reads a grid makes by itself before the reader scrolls on or asks for more. */
+        const val UNASKED_READS = 3
     }
 }
 
@@ -134,14 +158,16 @@ internal class MediaReads {
  * A media grid's [MediaReads], reading on by itself: each time the grid
  * stops loading it looks at how the read ended, and asks [onMore] for the
  * next while its end is in sight ([nearEnd]) and it does not rest.
+ * [scrolling] is the grid being scrolled, which is the reader going on.
  */
 @Composable
-internal fun rememberMediaReads(nearEnd: Boolean, threads: Int, tiles: Int, canLoadMore: Boolean, foot: MediaFoot, onMore: () -> Unit): MediaReads {
+internal fun rememberMediaReads(nearEnd: Boolean, threads: Int, tiles: Int, canLoadMore: Boolean, foot: MediaFoot, scrolling: Boolean, onMore: () -> Unit): MediaReads {
     val reads = remember { MediaReads() }
-    LaunchedEffect(nearEnd, threads, canLoadMore, foot.loading) {
+    LaunchedEffect(scrolling) { if (scrolling) reads.moved() }
+    LaunchedEffect(nearEnd, threads, canLoadMore, foot.loading, reads.rests) {
         if (foot.loading) return@LaunchedEffect
         reads.idle(tiles)
-        if (nearEnd && canLoadMore && !reads.rests) {
+        if (reads.readsOn(nearEnd, canLoadMore)) {
             reads.asked(tiles)
             onMore()
         }
@@ -162,7 +188,7 @@ internal fun MediaFootRow(foot: MediaFoot, canLoadMore: Boolean, reads: MediaRea
         problem != null -> ProblemRow(problem, foot.onRetry)
         canLoadMore && reads.rests -> MoreMediaButton {
             reads.goOn()
-            reads.asked(tiles)
+            reads.asked(tiles, byReader = true)
             onMore()
         }
         !canLoadMore && foot.onContinue != null -> MoreMediaButton(foot.onContinue)
@@ -203,7 +229,7 @@ internal fun FeedMediaGrid(
             info.totalItemsCount > 0 && (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 4
         }
     }
-    val reads = rememberMediaReads(nearEnd, threads.size, tiles.size, canLoadMore, foot, onMore)
+    val reads = rememberMediaReads(nearEnd, threads.size, tiles.size, canLoadMore, foot, list.isScrollInProgress, onMore)
     LazyColumn(state = list, contentPadding = contentPadding, modifier = Modifier.fillMaxSize()) {
         mediaGrid(grid)
         // Resting after pages without media, or paused by the feed itself: a way on, as the list's own pause has.
