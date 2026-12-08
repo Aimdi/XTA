@@ -65,7 +65,8 @@ class XClient(
     rateLimitStore: XRateLimitStore? = null,
 ) {
     private val health = health as? XObservedHealthStore ?: XObservedHealthStore(health)
-    private val transport = XTransport(http, accounts, signers, endpoints, clock, guest, this.health, disabledAccounts, requestTimeoutMillis, XPacer(requestGapMillis), rateLimitStore)
+    private val transport =
+        XTransport(XReadLog.watching(http, accounts), accounts, signers, endpoints, clock, guest, this.health, disabledAccounts, requestTimeoutMillis, XPacer(requestGapMillis), rateLimitStore)
 
     /** Counts the reads' changes to the accounts' health: a notice of signed-out accounts reads it again on each. */
     val accountHealthChanges: kotlinx.coroutines.flow.StateFlow<Int> get() = health.changes
@@ -562,11 +563,14 @@ class XClient(
         }
     }
 
-    /** X's answers are parsed away from the caller's thread, which may be the UI's. */
     /** A GraphQL read that answers with a timeline: X's errors in place of one are thrown ([XParser.timelineOrError]). */
     private suspend fun timelineGraphql(endpoint: String, params: Map<String, String>): J = XParser.timelineOrError(transport.graphql(endpoint, params))
 
-    private suspend fun <T> parsing(block: suspend () -> T): T = withContext(Dispatchers.Default) { block() }
+    /**
+     * X's answers are parsed away from the caller's thread, which may be the
+     * UI's; an answer that could not be used fails the read in [reads] too.
+     */
+    private suspend fun <T> parsing(block: suspend () -> T): T = withContext(Dispatchers.Default) { reads.answering(block) }
 
     companion object {
         /** What every signed-in request carries before the account's own headers (XTA's headers.dart). */
