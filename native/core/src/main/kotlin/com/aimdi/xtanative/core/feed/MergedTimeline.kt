@@ -222,12 +222,13 @@ class MergedTimeline(
     }
 
     override suspend fun more(): FeedPage = mutex.withLock {
-        val threads = ArrayList<XThread>()
+        val threads = ArrayList<XThread>(drain())
         val failures = ArrayList<Throwable>()
         var rounds = 0
         try {
             while (threads.size < pageSize && hasMore() && rounds < MAX_ROUNDS) {
-                val limiting = readings.filter { !it.exhausted }.sortedByDescending { it.oldest ?: Long.MAX_VALUE }.take(concurrency)
+                val limiting = limitingSources(pageSize - threads.size)
+                if (limiting.isEmpty()) break
                 failures += read(limiting)
                 threads += drain()
                 rounds++
@@ -240,6 +241,42 @@ class MergedTimeline(
         if (!hasMore()) threads += drain()
         // At its end, every source still failed is said: the feed stops there for want of them, not because it ran out.
         FeedPage(threads, if (hasMore()) failures else stillFailed(failures), hasMore())
+    }
+
+    /**
+     * The non-exhausted sources to advance next, at most [concurrency].
+     * When at least [need] distinct unseen posts are already buffered across
+     * the sources, only the sources whose watermark sits above the [need]-th
+     * newest buffered post are holding those posts back — advancing slower
+     * sources already below that watermark wastes requests without releasing
+     * anything. When fewer than [need] posts are buffered, up to [concurrency]
+     * newest-watermark sources are read so both posts and watermarks advance.
+     */
+    private fun limitingSources(need: Int): List<Reading> {
+        val open = readings.filter { !it.exhausted }
+        if (open.isEmpty()) return emptyList()
+        val byOldest = open.sortedByDescending { it.oldest ?: Long.MAX_VALUE }
+        if (need > 0) {
+            val seenT = HashSet(shownThreads)
+            val seenP = HashSet(shownPosts)
+            val buffered = ArrayList<Long>()
+            for (reading in readings) {
+                for (thread in reading.unread) {
+                    val lead = thread.posts.firstOrNull()?.id
+                    if (thread.id in seenT || (lead != null && lead in seenP)) continue
+                    seenT += thread.id
+                    lead?.let(seenP::add)
+                    buffered += FeedOrder.timeOf(thread)
+                }
+            }
+            if (buffered.size >= need) {
+                buffered.sortDescending()
+                val target = buffered[need - 1]
+                val blocking = byOldest.filter { (it.oldest ?: Long.MAX_VALUE) > target }
+                if (blocking.isNotEmpty()) return blocking.take(concurrency)
+            }
+        }
+        return byOldest.take(concurrency)
     }
 
     /** [failures], and why each source that failed in an earlier load and was not read since still is. */
@@ -286,7 +323,11 @@ class MergedTimeline(
                 val gate = Semaphore(concurrency)
                 targets.map { reading ->
                     async {
-                        gate.withPermit { newerIn(reading.source, than, pages) }.also { result ->
+                        gate.withPermit {
+                            // A source whose very first page failed before has no posts in the kept timeline: recover its page 1 without clipping at another chunk's max timestamp.
+                            val recoverFirst = reading.failure != null && reading.oldest == null && reading.cursor == null
+                            if (recoverFirst) recoverFirstIn(reading) else newerIn(reading.source, than, pages)
+                        }.also { result ->
                             if (result.failure != null) failed.incrementAndGet()
                             loading.value = FeedProgress(answered.incrementAndGet(), targets.size, failed.get(), loading = true)
                         }
@@ -302,6 +343,21 @@ class MergedTimeline(
         val failedNow = readings.count { it.failure != null || it.index in newerFailed }
         loading.value = FeedProgress(targets.size, targets.size, failedNow, loading = false)
         return results
+    }
+
+    /** Recovers a source whose initial page failed in an earlier session, keeping its cursor/watermark for subsequent pagination. */
+    private suspend fun recoverFirstIn(reading: Reading): SourceNewer {
+        val failure = readOne(reading)
+        val recovered = synchronized(readings) {
+            val items = reading.unread.toList()
+            reading.unread.clear()
+            if (failure != null) {
+                reading.exhausted = true
+                reading.failure = failure
+            }
+            items
+        }
+        return SourceNewer(recovered, bridged = true, failure = failure)
     }
 
     private fun forgetNewer() {
@@ -486,21 +542,26 @@ class MergedTimeline(
                 return error.cause
             }
             val nextCursor = page.bottomCursor?.takeIf { it.isNotEmpty() && it != cursor }
+            val kept = page.threads.filter(wanted)
+            val oldest = pageOldest(page)
             attempts++
-            // A page emptied by filtering (e.g. replies stripped or pinned-only) with a fresh cursor is stepped past, not treated as the end.
-            if (page.threads.isEmpty() && nextCursor != null && attempts < MAX_EMPTY_PAGES) {
-                synchronized(readings) { reading.cursor = nextCursor }
+            // A page emptied by filtering (or holding only pinned posts, which set no watermark) with a fresh cursor is stepped past, not treated as the end.
+            if ((page.threads.isEmpty() || oldest == null) && nextCursor != null && attempts < MAX_EMPTY_PAGES) {
+                synchronized(readings) {
+                    reading.unread += kept
+                    reading.cursor = nextCursor
+                }
                 cursor = nextCursor
                 continue
             }
-            val kept = page.threads.filter(wanted)
             synchronized(readings) {
                 reading.failure = null
                 reading.unread += kept
                 reading.cursor = nextCursor
-                reading.exhausted = page.threads.isEmpty() || nextCursor == null
                 // From every non-pinned post read, filtered or not: the source has been read down to it.
-                pageOldest(page)?.let { oldest -> reading.oldest = minOf(reading.oldest ?: oldest, oldest) }
+                oldest?.let { reading.oldest = minOf(reading.oldest ?: it, it) }
+                // Exhaust if empty, no cursor, or repeated pages still yielded no watermark (prevents drain() deadlock at Long.MAX_VALUE).
+                reading.exhausted = page.threads.isEmpty() || nextCursor == null || (oldest == null && reading.oldest == null)
             }
             return null
         }

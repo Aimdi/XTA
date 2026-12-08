@@ -864,4 +864,33 @@ class XTransportTest {
         assertEquals(listOf("a"), single.asked, "single refused account sends 0 requests on second translate")
         assertEquals((now + 300_000) / 1000 * 1000, limited.resetsAt)
     }
+
+    @Test
+    fun cancellingARequestQueuedOnTheGateDoesNotLeakAccountQuota() = runBlocking {
+        val gateFilled = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val release = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val active = java.util.concurrent.atomic.AtomicInteger()
+        val x = XHttp { _, _, _ ->
+            if (active.incrementAndGet() == 4) gateFilled.complete(Unit)
+            release.await()
+            XResponse(200, profile, quota(40, limit = 50))
+        }
+        val accounts = listOf(account("a"), account("b"), account("c"), account("d"), account("e"))
+        val reader = client(x, accounts)
+        // Seed known quota for every account before the burst.
+        accounts.forEach { acc ->
+            reader.rateLimits.record(acc.id, profilePath, { key -> quota(45, limit = 50)[key]?.firstOrNull() }, now)
+        }
+        val inFlight = (1..4).map { launch(kotlinx.coroutines.Dispatchers.Default) { reader.profile("quax_tests") } }
+        gateFilled.await()
+        // A 5th request blocks on gate.withPermit; cancelling it must not consume quota on any account.
+        val queued = launch(kotlinx.coroutines.Dispatchers.Default) { reader.profile("quax_tests") }
+        kotlinx.coroutines.delay(50)
+        queued.cancel()
+        queued.join()
+        val totalRemaining = accounts.sumOf { reader.rateLimits.remaining(it.id, profilePath, now)!! }
+        assertEquals(5 * 45 - 4, totalRemaining, "only the 4 active HTTP calls consumed quota; cancelled queued read leaked 0")
+        release.complete(Unit)
+        inFlight.forEach { it.join() }
+    }
 }

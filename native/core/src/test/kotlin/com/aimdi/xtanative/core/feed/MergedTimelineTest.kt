@@ -286,11 +286,93 @@ class MergedTimelineTest {
         val timeline = MergedTimeline(listOf(a.timeline, b.timeline), pageSize = 1)
         timeline.first()
         val next = timeline.more()
-        assertEquals(listOf("95", "80"), ids(next.threads))
+        assertEquals(listOf("95"), ids(next.threads), "reads only blocking source a, unlocking b's buffered 95 without wasting a read on b")
         assertTrue(next.hasMore)
+        val second = timeline.more()
+        assertEquals(listOf("80"), ids(second.threads))
+        assertTrue(second.hasMore)
         val last = timeline.more()
         assertEquals(listOf("70"), ids(last.threads))
         assertFalse(last.hasMore)
         assertIs<IOException>(last.failures.single(), "the feed stops for want of a, not because it ran out")
+    }
+
+    @Test
+    fun moreReadsOnlySourcesBlockingBufferedPostsInsteadOfWastingFullConcurrency() = runBlocking {
+        // Source a is hyperactive (oldest=1000); b, c, d already reached 500 with plenty of buffered posts between 990 and 900.
+        val a = Source("a") { cursor ->
+            when (cursor) {
+                null -> page(thread(1010, by = "a"), thread(1000, by = "a"), next = "a2")
+                "a2" -> page(thread(960, by = "a"), thread(900, by = "a"), next = "a3")
+                else -> page()
+            }
+        }
+        val b = Source("b") { cursor ->
+            when (cursor) {
+                null -> page(thread(995, by = "b"), thread(980, by = "b"), thread(500, by = "b"), next = "b2")
+                else -> page(thread(400, by = "b"), next = null)
+            }
+        }
+        val c = Source("c") { cursor ->
+            when (cursor) {
+                null -> page(thread(990, by = "c"), thread(975, by = "c"), thread(500, by = "c"), next = "c2")
+                else -> page(thread(400, by = "c"), next = null)
+            }
+        }
+        val d = Source("d") { cursor ->
+            when (cursor) {
+                null -> page(thread(985, by = "d"), thread(970, by = "d"), thread(500, by = "d"), next = "d2")
+                else -> page(thread(400, by = "d"), next = null)
+            }
+        }
+        val timeline = MergedTimeline(listOf(a.timeline, b.timeline, c.timeline, d.timeline), concurrency = 4, pageSize = 4)
+        assertEquals(listOf("1010", "1000"), ids(timeline.first().threads))
+
+        val more = timeline.more()
+        assertEquals(listOf("995", "990", "985", "980", "975", "970", "960", "900"), ids(more.threads))
+        assertEquals(listOf(null, "a2"), a.reads, "only the blocking busy source a was advanced")
+        assertEquals(listOf<String?>(null), b.reads, "slower source b was not wasted")
+        assertEquals(listOf<String?>(null), c.reads, "slower source c was not wasted")
+        assertEquals(listOf<String?>(null), d.reads, "slower source d was not wasted")
+    }
+
+    @Test
+    fun aPinnedOnlyFirstPageDoesNotDeadlockDrain() = runBlocking {
+        val a = Source("a") { cursor ->
+            when (cursor) {
+                null -> XTimelinePage(listOf(thread(5, by = "a")), bottomCursor = "a2", topCursor = null, pinnedIds = setOf("5"))
+                "a2" -> page(thread(90, by = "a"), next = "a3")
+                else -> page()
+            }
+        }
+        val b = Source("b") { page(thread(100, by = "b"), next = "b2") }
+        val timeline = MergedTimeline(listOf(a.timeline, b.timeline), pageSize = 2)
+        val first = timeline.first()
+        assertEquals(listOf("100"), ids(first.threads), "stepping past the pinned-only page sets a's watermark and unblocks b")
+        assertEquals(90L, timeline.state().chunks[0].oldest)
+        assertEquals(listOf(null, "a2"), a.reads)
+    }
+
+    @Test
+    fun newerRecoversASourceWhoseInitialPageFailedWithoutClippingAtAnotherSourcesMax() = runBlocking {
+        val a = Source("a") { page(thread(200, by = "a"), next = "a2") }
+        var bFails = true
+        val b = Source("b") {
+            if (bFails) throw IOException("offline")
+            page(thread(150, by = "b"), next = "b2")
+        }
+        val firstTimeline = MergedTimeline(listOf(a.timeline, b.timeline))
+        val first = firstTimeline.first()
+        assertEquals(listOf("200"), ids(first.threads))
+        val savedState = firstTimeline.state()
+
+        bFails = false
+        val reopened = MergedTimeline(listOf(a.timeline, b.timeline))
+        assertTrue(reopened.restore(savedState, ids(first.threads)))
+        val fresh = reopened.newer(than = 200, pagesPerChunk = 1)
+        assertEquals(listOf("150"), ids(fresh.threads), "failed chunk b's post 150 is recovered instead of clipped at a's 200")
+        assertTrue(fresh.failures.isEmpty())
+        assertFalse(reopened.state().chunks[1].failed)
+        assertEquals("b2", reopened.state().chunks[1].cursor)
     }
 }

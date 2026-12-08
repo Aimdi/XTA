@@ -126,7 +126,6 @@ internal class XTransport(
         // X dated this refusal itself: another request before then is only refused again.
         if (limits.isRefused(account.id, path, now)) throw XRateLimitedException(limits.resetAt(account.id, path, now))
         if (state.needsProbe(now) && !probes.claim(account.id, now)) throw XNoWorkingAccountException()
-        limits.consume(account.id, path, now)
         val response = send(account, url, path)
         val verdict = verdictOf(response)
         if (state.needsProbe(now) && verdict.kind == Kind.REFUSED) refusedAgain(account, response.code, verdict.code)
@@ -194,11 +193,13 @@ internal class XTransport(
         val headers = (BASE_HEADERS - "content-type") + POST_HEADERS + account?.headers.orEmpty() +
             ("x-client-transaction-id" to signer.transactionId("POST", path))
         val response = if (account != null) {
-            limits.consume(account.id, path, now)
             load.begin(account.id, path)
             try {
                 pacer.await(account.id)
-                gate.withPermit { http.post(url, headers, body, contentType) }
+                gate.withPermit {
+                    limits.consume(account.id, path, clock())
+                    http.post(url, headers, body, contentType)
+                }
             } finally {
                 load.end(account.id, path)
             }
@@ -260,7 +261,6 @@ internal class XTransport(
             probe = null
             val account = probed ?: selector.pick(tried, first) ?: break
             tried += account.id
-            limits.consume(account.id, path, now)
             val response = sendAgainOnServerError(account, url, path)
             val verdict = verdictOf(response)
             if (verdict.kind == Kind.ANSWER) {
@@ -395,7 +395,10 @@ internal class XTransport(
         load.begin(account.id, path)
         try {
             pacer.await(account.id)
-            return gate.withPermit { http.get(url, headers, followRedirects = true) }
+            return gate.withPermit {
+                limits.consume(account.id, path, clock())
+                http.get(url, headers, followRedirects = true)
+            }
         } finally {
             load.end(account.id, path)
         }
