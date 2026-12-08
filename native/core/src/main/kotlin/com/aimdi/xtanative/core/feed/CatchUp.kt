@@ -136,6 +136,22 @@ object GapFill {
     /** The most extra pages one chunk reads to close it, so a week away cannot cost dozens of requests. */
     const val MAX_FILLS = 4
 
+    /**
+     * The searches a feed of many chunks may spend closing its hole, all
+     * chunks together: X allows an account fifty in a quarter of an hour,
+     * and five pages for each of eight chunks would be forty of them at one
+     * opening of the app.
+     */
+    const val MAX_SEARCHES = 20
+
+    /**
+     * The pages each of a feed's [chunks] reads to close the hole: the first
+     * and up to [MAX_FILLS] more, fewer where the chunks are many, so the
+     * feed stays within [MAX_SEARCHES] or one page a chunk. What is left
+     * unread is said as a gap ([FeedPage.gap]).
+     */
+    fun pagesAChunk(chunks: Int): Int = (MAX_SEARCHES / chunks.coerceAtLeast(1)).coerceIn(1, 1 + MAX_FILLS)
+
     /** Whether to read another page: everything just read is still newer than [storedNewestId]. */
     fun shouldContinue(
         storedNewestId: Long?,

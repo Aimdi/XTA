@@ -140,7 +140,7 @@ class GroupFeed(
      * The first page of a feed opened again from [saved], as XTA's first page
      * shows each chunk's stored posts under its fresh ones: every chunk reads
      * on from where it was left, the posts written since are read down to the
-     * newest one kept (at most [GapFill.MAX_FILLS] pages more a chunk), and the
+     * newest one kept (at most [GapFill.pagesAChunk] pages a chunk), and the
      * kept ones follow under them, read again under the rules as they are now.
      * [FeedPage.gap] says the posts written since were not all read. Null when
      * [saved] cannot be read on from: no state, nothing kept, or another
@@ -152,7 +152,7 @@ class GroupFeed(
         return mutex.withLock {
             if (!timeline.restore(state, saved.threads.map { it.id })) return@withLock null
             unrelated.set(false)
-            val newer = timeline.newer(saved.threads.maxOf(FeedOrder::timeOf), 1 + GapFill.MAX_FILLS)
+            val newer = timeline.newer(saved.threads.maxOf(FeedOrder::timeOf), GapFill.pagesAChunk(chunks.size))
             val now = clock()
             val fresh = plan.shaping.page(newer.threads, now)
             val kept = plan.shaping.again(saved.threads, now)

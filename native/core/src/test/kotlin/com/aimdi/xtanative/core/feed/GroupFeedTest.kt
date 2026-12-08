@@ -446,6 +446,49 @@ class GroupFeedTest {
         assertEquals(FirstPageAction.DoNothing, FirstPageAction.of(first.threads, elsewhere, true, null, true, reachesLastSeen = false))
     }
 
+    /** X with ever more pages of one post for every search, newest first from [newest]; it counts the searches. */
+    private class Endless(var newest: Long) : FeedReads {
+        val searches = java.util.concurrent.atomic.AtomicInteger()
+
+        override suspend fun search(query: String, cursor: String?, includeReplies: Boolean): XTimelinePage {
+            searches.incrementAndGet()
+            val page = cursor?.toInt() ?: 0
+            val by = query.substringAfter("from:").take(1)
+            return page(thread(newest - page * 100 - (by[0] - 'a'), by = by), next = "${page + 1}")
+        }
+
+        override suspend fun userPosts(userId: String, includeReplies: Boolean) = page()
+    }
+
+    private suspend fun searchesToReopenAfterALongAbsence(chunks: Int): Pair<Int, FeedPage> {
+        val plan = GroupFeedPlan("g", ('a' until 'a' + chunks).mapIndexed { index, name -> member(name.toString(), index.toLong()) })
+        assertEquals(chunks, plan.chunks.size)
+        val reads = Endless(newest = 1_000)
+        val before = GroupFeed(plan, reads)
+        val saved = keep(before, before.first().threads)
+        assertEquals(chunks, reads.searches.get(), "a first page is one search a chunk")
+        reads.newest = 100_000
+        reads.searches.set(0)
+        val first = GroupFeed(plan, reads).reopen(saved)!!
+        return reads.searches.get() to first
+    }
+
+    @Test
+    fun aFeedOfManyChunksOpenedAfterALongAbsenceDoesNotSpendAnAccountsSearchesOnItsHole() = runBlocking {
+        val (few, bridged) = searchesToReopenAfterALongAbsence(chunks = 2)
+        assertEquals(2 * (1 + GapFill.MAX_FILLS), few, "a small feed reads its five pages a chunk, as before")
+        assertTrue(bridged.gap)
+
+        val (many, first) = searchesToReopenAfterALongAbsence(chunks = 8)
+        assertEquals(16, many, "eight chunks read two pages each, where five each were forty of the fifty searches an account has")
+        assertTrue(many <= GapFill.MAX_SEARCHES)
+        assertTrue(first.gap, "the hole left is said")
+        assertTrue(first.threads.isNotEmpty())
+
+        val (most, _) = searchesToReopenAfterALongAbsence(chunks = 26)
+        assertEquals(26, most, "never less than the newest page of each chunk")
+    }
+
     @Test
     fun aKeptFeedOfOtherSearchesOrRulesIsNotReadOnFrom() = runBlocking {
         val plan = GroupFeedPlan("g", listOf(a))
