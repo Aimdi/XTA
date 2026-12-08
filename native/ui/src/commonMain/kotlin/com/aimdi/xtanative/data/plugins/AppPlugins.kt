@@ -27,6 +27,7 @@ import com.aimdi.xtanative.ui.downloads.PluginBatches
 import com.aimdi.xtanative.ui.downloads.PluginDownloads
 import com.aimdi.xtanative.ui.feed.PluginFeeds
 import com.aimdi.xtanative.ui.feed.SourceAsk
+import com.aimdi.xtanative.ui.feed.SourceFailures
 import com.aimdi.xtanative.ui.group.DiscoveryPlan
 import com.aimdi.xtanative.ui.group.DiscoveryPlugins
 import com.aimdi.xtanative.ui.home.StripNetwork
@@ -465,14 +466,18 @@ class AppPlugins(
 
         /** Off the screen's thread: a plugin parses what it reads where it is called. */
         override suspend fun posts(id: String, ask: SourceAsk, force: Boolean): List<NetworkPost> = withContext(Dispatchers.Default) {
-            val feed = runningOf(id)?.plugin?.feed ?: return@withContext emptyList()
-            try {
-                val following = if (ask.followed) feed.followed() else emptyList()
-                val accounts = ask.accounts(following)
-                if (accounts.isEmpty()) emptyList() else feed.posts(accounts, ask.kinds, force)
-            } catch (e: LinkageError) {
-                // Built against an API this app does not have after all: its posts do not come, and the others do.
-                throw IllegalStateException(e)
+            val plugin = runningOf(id)?.plugin ?: return@withContext emptyList()
+            val feed = plugin.feed ?: return@withContext emptyList()
+            // A read that fails is kept for Diagnostics, by the plugin's name as the report's other words are written.
+            SourceFailures.noting(graph.client.reads, { guardedNow { plugin.title(REPORT_LANGUAGE) } ?: id }) {
+                try {
+                    val following = if (ask.followed) feed.followed() else emptyList()
+                    val accounts = ask.accounts(following)
+                    if (accounts.isEmpty()) emptyList() else feed.posts(accounts, ask.kinds, force)
+                } catch (e: LinkageError) {
+                    // Built against an API this app does not have after all: its posts do not come, and the others do.
+                    throw IllegalStateException(e)
+                }
             }
         }
     }
@@ -781,5 +786,8 @@ class AppPlugins(
 
         /** How long a plugin is given to say what it follows, for an export or a restore: one that cannot is left as it is. */
         const val ASKED_MILLIS = 5_000L
+
+        /** The language a plugin is named in for the diagnostics report, which is not translated. */
+        const val REPORT_LANGUAGE = "en"
     }
 }

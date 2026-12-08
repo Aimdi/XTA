@@ -38,7 +38,8 @@ data class EndpointDiagnostics(val name: String, val host: String, val queryId: 
  * accounts, the endpoints and their query ids, the endpoint list, the crash
  * reports kept, what Android's main-thread watchdog wrote down
  * ([mainThreadStalls], [MainThreadStalls.summary]; null leaves the local
- * checks out), and the reads asked of X lately ([operations], one line each).
+ * checks out), and the reads asked of X lately ([operations], one line each;
+ * a failed one, X's or a plugin's for a timeline, with what tells why).
  */
 data class DiagnosticsReport(
     val appVersion: String,
@@ -88,11 +89,19 @@ data class DiagnosticsReport(
             add("  android main thread: $mainThreadStalls")
         }
         add("")
-        add("recent reads (local timing, no request content):")
+        add(READS_HEADING)
         addAll(operations)
     }.joinToString("\n")
 
     companion object {
+        /**
+         * What heads the reads in the copied report, and says what a line
+         * may hold ([com.aimdi.xtanative.core.x.XReadLog]): whoever pastes it
+         * reads there that it names no session.
+         */
+        const val READS_HEADING =
+            "recent reads (local timing; a failed one with the accounts asked, X's status and error; no cookies, tokens, query text or answers):"
+
         fun of(
             appVersion: String,
             accounts: List<XAccount>,

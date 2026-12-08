@@ -191,7 +191,7 @@ class DiagnosticsHealthTest {
         assertTrue("@reader: auth broken until ${broken.signInBrokenUntil}" in text, text)
         assertTrue("@paused: paused (automation) until ${paused.pausedUntil}; last refusal HTTP 403, X code 226" in text, text)
         assertTrue("@locked: locked until ${locked.lockedUntil}; last refusal HTTP 403, X code 326" in text, text)
-        assertTrue(text.endsWith("recent reads (local timing, no request content):\n2026-11-03T09:59:00Z UserTweets failed (unavailable 404) 120ms"), text)
+        assertTrue(text.endsWith("${DiagnosticsReport.READS_HEADING}\n2026-11-03T09:59:00Z UserTweets failed (unavailable 404) 120ms"), text)
         assertFalse("made-up-ct0" in text)
     }
 
