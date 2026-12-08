@@ -365,7 +365,7 @@ class GroupFeedTest {
     }
 
     @Test
-    fun aGroupOfManyMembersReadsOnPastAChunkXKeepsFailing() = runBlocking {
+    fun aGroupOfManyMembersReadsOnPastAChunkXKeepsFailing() = runBlocking<Unit> {
         val members = (1..6).map { member("m$it", it.toLong()) }
         val pages = members.withIndex().flatMap { (index, member) ->
             val top = 1000L - index
@@ -378,10 +378,9 @@ class GroupFeedTest {
         val reads = Reads(pages)
         val feed = GroupFeed(GroupFeedPlan("g", members), reads, concurrency = 3)
         assertEquals(6, feed.chunkCount)
-        assertEquals(6, feed.first().threads.size)
+        val seen = ArrayList(ids(feed.first().threads))
         reads.failing["from:${members[2].screenName}"] = XRequestException(404, "X refused this search")
 
-        val seen = ArrayList<String>()
         var page = feed.more()
         seen += ids(page.threads)
         var loads = 1
@@ -389,8 +388,9 @@ class GroupFeedTest {
             page = if (page.threads.isEmpty() && page.failures.isNotEmpty()) feed.moreAfterFailure() else feed.more()
             seen += ids(page.threads)
         }
-        val expected = members.indices.filter { it != 2 }.flatMap { listOf(900L - it, 800L - it) }.map(Long::toString)
-        assertEquals(expected.sortedDescending(), seen, "the five chunks that answer are read to their end, in time order")
+        val later = members.indices.filter { it != 2 }.flatMap { listOf(900L - it, 800L - it) }
+        val expected = (members.indices.map { 1000L - it } + later).sortedDescending().map(Long::toString)
+        assertEquals(expected, seen, "the five chunks that answer are read to their end, in time order")
         assertIs<XRequestException>(page.failures.single(), "and the end says which chunk it lacks")
     }
 

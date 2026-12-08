@@ -274,7 +274,7 @@ class MergedTimelineTest {
     }
 
     @Test
-    fun aFeedThatEndsWhileASourceIsStillFailedSaysSo() = runBlocking {
+    fun aFeedThatEndsWhileASourceIsStillFailedSaysSo() = runBlocking<Unit> {
         val a = Source("a") { cursor -> if (cursor == null) page(thread(100), thread(96), next = "a2") else throw IOException("offline") }
         val b = Source("b") { cursor ->
             when (cursor) {
