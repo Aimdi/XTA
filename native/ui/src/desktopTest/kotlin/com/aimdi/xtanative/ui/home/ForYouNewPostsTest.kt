@@ -164,4 +164,40 @@ class ForYouNewPostsTest {
             dir.deleteRecursively()
         }
     }
+
+    @Test
+    fun aSecondForYouViewModelReusesTheSessionCacheWithoutRefetching() = runBlocking {
+        val dir = Files.createTempDirectory("for-you-session").toFile()
+        val calls = AtomicInteger()
+        val countedReads = HomeReads { _, _, _ ->
+            val n = calls.incrementAndGet()
+            XTimelinePage(listOf(thread(100L + n)), "next-$n", null)
+        }
+        try {
+            val graph = AppGraph(dir, flowOf(true), "test")
+            graph.sessions.update { Session(accounts = listOf(XAccount("a", "alice", emptyMap()))) }
+            val first = withContext(Dispatchers.Main) { ForYouViewModel(graph, countedReads) }
+            try {
+                val loaded = first.until { it.threads.isNotEmpty() && !it.refreshing }
+                assertEquals(listOf("101"), loaded.threads.map { it.id })
+                assertEquals(1, calls.get())
+            } finally {
+                first.viewModelScope.cancel()
+            }
+            val second = withContext(Dispatchers.Main) { ForYouViewModel(graph, countedReads) }
+            try {
+                val reused = second.until { it.threads.isNotEmpty() && it.answered && !it.refreshing }
+                assertEquals(listOf("101"), reused.threads.map { it.id })
+                assertEquals(1, calls.get(), "Deck or reopened Home reuses cached For you without asking X again")
+                second.onMain { refresh(byReader = true) }
+                val refreshed = second.until { it.threads.firstOrNull()?.id == "102" && !it.refreshing }
+                assertEquals(listOf("102"), refreshed.threads.map { it.id })
+                assertEquals(2, calls.get(), "explicit pull-to-refresh bypasses the session cache")
+            } finally {
+                second.viewModelScope.cancel()
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
 }

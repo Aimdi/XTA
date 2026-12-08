@@ -97,7 +97,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.aimdi.xtanative.core.session.DeckColumn
@@ -256,11 +259,14 @@ fun DeckScreen(actions: PostActions, onBack: () -> Unit) {
     val onlineFlow = LocalOnline.current
     val online by produceState(true, onlineFlow) { onlineFlow.collect { value = it } }
     val onlineState = rememberUpdatedState(online)
-    LaunchedEffect(autoRefreshMinutes, columns.isNotEmpty()) {
+    val lifecycleOwner = LocalLifecycleOwner.current
+    LaunchedEffect(autoRefreshMinutes, columns.isNotEmpty(), lifecycleOwner) {
         if (autoRefreshMinutes <= 0 || columns.isEmpty()) return@LaunchedEffect
-        while (true) {
-            delay(autoRefreshMinutes * 60_000L)
-            if (onlineState.value) refreshedAll++
+        lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+            while (true) {
+                delay(autoRefreshMinutes * 60_000L)
+                if (onlineState.value) refreshedAll++
+            }
         }
     }
     // The desktop's Add column drops down under the + (or the empty deck's button) that opened it, as Home's switcher does.

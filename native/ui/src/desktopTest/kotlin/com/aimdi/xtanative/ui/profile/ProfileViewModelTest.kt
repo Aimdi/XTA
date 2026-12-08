@@ -234,4 +234,39 @@ class ProfileViewModelTest {
         assertFalse(more.of(ProfileTab.MEDIA).hasMore)
         vm.viewModelScope.cancel()
     }
+
+    @Test
+    fun togglingMediaFiltersReusesCachedUserMediaPageWithoutRefetching() = withGraph { graph, _ ->
+        val photo = XThread(
+            "1",
+            listOf(XPost("1", maya, at, "photo", media = listOf(XMedia(XMedia.Kind.PHOTO, "https://pbs.twimg.com/media/1.jpg", 800, 600)))),
+        )
+        val video = XThread(
+            "2",
+            listOf(XPost("2", maya, at, "video", media = listOf(XMedia(XMedia.Kind.VIDEO, "https://pbs.twimg.com/media/2.jpg", 800, 600)))),
+        )
+        val mediaCalls = AtomicInteger()
+        val reads = Reads().apply {
+            profileAnswer = { maya to emptyList() }
+            mediaAnswer = { _, _ ->
+                mediaCalls.incrementAndGet()
+                XTimelinePage(listOf(photo, video), bottomCursor = null, topCursor = null)
+            }
+        }
+        val vm = ProfileViewModel(graph, "maya", openingTab = ProfileTab.MEDIA, reads = reads)
+        val all = withTimeout(10_000) { vm.ui.first { it.of(ProfileTab.MEDIA).loaded } }
+        assertEquals(2, all.of(ProfileTab.MEDIA).tiles.size)
+        assertEquals(1, mediaCalls.get())
+
+        vm.selectMedia(MediaFilter.PHOTOS)
+        val photos = withTimeout(10_000) { vm.ui.first { it.mediaFilter == MediaFilter.PHOTOS && it.of(ProfileTab.MEDIA).loaded } }
+        assertEquals(listOf("1"), photos.of(ProfileTab.MEDIA).tiles.map { it.post.id })
+        assertEquals(1, mediaCalls.get(), "switching to Photos reuses the cached media timeline")
+
+        vm.selectMedia(MediaFilter.VIDEOS)
+        val videos = withTimeout(10_000) { vm.ui.first { it.mediaFilter == MediaFilter.VIDEOS && it.of(ProfileTab.MEDIA).loaded } }
+        assertEquals(listOf("2"), videos.of(ProfileTab.MEDIA).tiles.map { it.post.id })
+        assertEquals(1, mediaCalls.get(), "switching to Videos reuses the cached media timeline")
+        vm.viewModelScope.cancel()
+    }
 }

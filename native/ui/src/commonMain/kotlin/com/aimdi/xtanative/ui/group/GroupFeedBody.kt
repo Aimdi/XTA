@@ -146,10 +146,10 @@ fun groupFeedKey(groupId: String?): String = if (groupId == null) "following-fee
 
 /** The view model of [groupId]'s feed, the Following feed's for null, with the plugins' posts it mixes in. */
 @Composable
-fun groupFeedViewModel(groupId: String?): GroupFeedViewModel {
+fun groupFeedViewModel(groupId: String?, skipPlugins: Boolean = false): GroupFeedViewModel {
     val graph = LocalGraph.current
     val feeds = LocalPlugins.current.feeds
-    return viewModel(key = groupFeedKey(groupId)) { GroupFeedViewModel(graph, groupId, feeds) }
+    return viewModel(key = groupFeedKey(groupId)) { GroupFeedViewModel(graph, groupId, feeds, skipPlugins = skipPlugins) }
 }
 
 /**
@@ -208,8 +208,8 @@ fun GroupFeedBody(
         vm.keepPlace(shaped.original(thread), offset)
     }
     val keeps by rememberUpdatedState(keepsPlace)
-    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (keeps) keepPlace() }
-    DisposableEffect(Unit) { onDispose { if (keeps) keepPlace() } }
+    LifecycleEventEffect(Lifecycle.Event.ON_STOP) { if (keeps) keepPlace() else vm.keepFeed() }
+    DisposableEffect(Unit) { onDispose { if (keeps) keepPlace() else vm.keepFeed() } }
     val inline = rememberInlinePlayer()
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { inline?.pause() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { inline?.resume() }
@@ -293,7 +293,7 @@ private fun FeedList(state: GroupFeedUi, vm: GroupFeedViewModel, actions: PostAc
     val run = state.run
     val threads = run.shown.threads
     val nearEnd by rememberNearEnd(list)
-    LaunchedEffect(nearEnd, threads.size, run.shown.canLoadMore, run.refreshing, run.fromCache) {
+    LaunchedEffect(nearEnd, threads.size, run.shown.canLoadMore, run.refreshing, run.loadingMore, run.fromCache) {
         if (nearEnd && run.moreProblem == null) vm.loadMore()
     }
     val layout = rememberFeedLayout(threads, mixed.shown)

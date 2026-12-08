@@ -459,7 +459,11 @@ internal class ProfileViewModel(
         var tiles = emptyList<MediaGridItem>()
         var looked = 0
         do {
-            val page = if (filter.readsPosts) reads.userPosts(user.id, next) else reads.userMedia(user.id, next)
+            val page = if (filter.readsPosts) {
+                firstOrNext(ProfileCache.Timeline.POSTS, user.id, next) { reads.userPosts(user.id, it) }
+            } else {
+                firstOrNext(ProfileCache.Timeline.MEDIA, user.id, next) { reads.userMedia(user.id, it) }
+            }
             if (!isCurrentRun(ProfileTab.MEDIA, run)) return emptyList<MediaGridItem>() to false
             graph.posts.remember(page.threads)
             tiles = MediaGridItems.unseen(MediaGridItems.of(page.threads).filter(filter::accepts), seenTiles)

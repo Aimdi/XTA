@@ -83,5 +83,5 @@ class FeedSessionCache(private val maxEntries: Int = 8) {
 
 /** The app's [FeedSessionCache], gone with the app. */
 object FeedSessions {
-    val feeds = FeedSessionCache()
+    val feeds = FeedSessionCache(maxEntries = 24)
 }

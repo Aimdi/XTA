@@ -17,6 +17,7 @@ import com.aimdi.xtanative.core.feed.GroupFeedPlan
 import com.aimdi.xtanative.core.feed.HeldRefresh
 import com.aimdi.xtanative.core.feed.ReadPosition
 import com.aimdi.xtanative.core.feed.SavedFeed
+import com.aimdi.xtanative.core.feed.withFreshFeedRead
 import com.aimdi.xtanative.core.session.CombinedGroups
 import com.aimdi.xtanative.core.session.ProfileRefresh
 import com.aimdi.xtanative.core.session.Session
@@ -161,6 +162,7 @@ class GroupFeedViewModel(
     private val feeds: PluginFeeds = PluginFeeds.None,
     private val reads: FeedReads = graph.feedReads,
     private val sessions: FeedSessionCache = FeedSessions.feeds,
+    private val skipPlugins: Boolean = false,
 ) : ViewModel() {
     /** The feed's key: its group's id, or the Following feed's. */
     private val key = groupId ?: FeedKeys.FOLLOWING
@@ -227,9 +229,13 @@ class GroupFeedViewModel(
 
     private val mixed = MixedSources(
         viewModelScope,
-        feeds,
-        combine(feeds.ids, graph.sessions.state.filterNotNull(), Combinations.state, graph.settings.settings) { ids, session, combined, settings ->
-            asksOf(ids, session, alsoReadOf(combined), settings)
+        if (skipPlugins) PluginFeeds.None else feeds,
+        if (skipPlugins) {
+            flowOf(emptyMap())
+        } else {
+            combine(feeds.ids, graph.sessions.state.filterNotNull(), Combinations.state, graph.settings.settings) { ids, session, combined, settings ->
+                asksOf(ids, session, alsoReadOf(combined), settings)
+            }
         },
         ::sourceProblemOf,
         StoredSnapshots(graph.feedSnapshots),
@@ -404,7 +410,10 @@ class GroupFeedViewModel(
                 val preview: ((FeedPage) -> Unit)? = if (previewing) ({ page -> viewModelScope.launch { arrived(page) } }) else null
                 // A first page the feed's hiding stopped reads only the searches that had not answered.
                 val resumed: suspend () -> FeedPage? = { if (byReader) null else feed.resumeFirst(preview) }
-                withContext(Dispatchers.Default) { saved?.let { feed.reopen(it) } ?: resumed() ?: feed.first(preview) }
+                withContext(Dispatchers.Default) {
+                    val load: suspend () -> FeedPage = { saved?.let { feed.reopen(it) } ?: resumed() ?: feed.first(preview) }
+                    if (byReader) withFreshFeedRead(load) else load()
+                }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Throwable) {
@@ -464,6 +473,7 @@ class GroupFeedViewModel(
         }
         if (action is FirstPageAction.RecordPosition) marks.record(action.thread, System.currentTimeMillis())
         page.threads.firstOrNull()?.let { marks.noteNewest(it) }
+        rememberSession()
         persist()
     }
 
@@ -539,6 +549,7 @@ class GroupFeedViewModel(
                     partial = it.partial.afterMore(page.failures),
                 )
             }
+            rememberSession()
             persist()
         }
     }
@@ -559,6 +570,7 @@ class GroupFeedViewModel(
             graph.posts.remember(page.threads)
             val isSeen = isSeen()
             run.update { it.copy(shown = GroupFeedPaging.retried(it.shown, page, popular, isSeen), stale = null, partial = PartialRead.after(page.failures)) }
+            rememberSession()
             persist()
         }
     }
@@ -605,6 +617,14 @@ class GroupFeedViewModel(
      * its chunks' reading stands, for the next launch to read on from: the
      * reading only while every post shown is kept, so no hole opens below them.
      */
+    private suspend fun rememberSession() {
+        val now = run.value
+        val feed = current.value ?: return
+        val keyNow = readKey ?: return
+        if (nextFeed != null || !now.answered || feed.plan.readKey != keyNow) return
+        sessions.keepFeed(key, KeptFeed(keyNow, feed.state(), now.shown, now.savedAt, now.partial))
+    }
+
     private fun persist() {
         // A feed read page after page is written once, a moment after the last page, not whole after each.
         persisting?.cancel()
@@ -629,12 +649,23 @@ class GroupFeedViewModel(
         now.shown.threads.getOrNull(threadIndex)?.let { thread ->
             sessions.keepPlace(key, KeptPlace(thread.id, offset, atTop = threadIndex == 0 && offset == 0))
         }
+        keepFeed()
+    }
+
+    /**
+     * Keeps the feed's loaded pages and cursors in [sessions] without
+     * overwriting the scroll place (used by Wall / media-only views so their
+     * loaded pages are reused instead of re-fetched).
+     */
+    fun keepFeed() {
+        val now = run.value
         val feed = current.value
         val readKey = readKey
         if (feed != null && readKey != null && nextFeed == null && now.answered && !now.refreshing && !now.loadingMore && feed.plan.readKey == readKey) {
             // Kept to its end even as the screen goes: the place is kept as it closes.
             graph.keep { sessions.keepFeed(key, KeptFeed(readKey, feed.state(), now.shown, now.savedAt, now.partial)) }
-        } else {
+        } else if (now.answered) {
+            // Only drop an existing session cache if a completed feed was invalidated, not mid-load.
             sessions.dropFeed(key)
         }
     }

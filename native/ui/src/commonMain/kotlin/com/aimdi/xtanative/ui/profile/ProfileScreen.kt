@@ -209,7 +209,7 @@ fun ProfileScreen(
             info.totalItemsCount > 0 && (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 5
         }
     }
-    LaunchedEffect(nearEnd, tab.loaded, tab.loading, tab.hasMore, tab.threads.size, tab.tiles.size, state.tab) {
+    LaunchedEffect(nearEnd, tab.loaded, tab.loading, tab.loadingMore, tab.hasMore, tab.threads.size, tab.tiles.size, state.tab) {
         if (nearEnd && tab.moreProblem == null) vm.loadMore()
     }
     val scrolled by remember(list) { derivedStateOf { list.firstVisibleItemIndex > 3 } }

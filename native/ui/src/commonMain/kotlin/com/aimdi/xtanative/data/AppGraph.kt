@@ -1,5 +1,6 @@
 package com.aimdi.xtanative.data
 
+import com.aimdi.xtanative.core.feed.CachedFeedReads
 import com.aimdi.xtanative.core.feed.EarlyReads
 import com.aimdi.xtanative.core.feed.feedReads
 import com.aimdi.xtanative.core.session.Session
@@ -53,6 +54,7 @@ import com.aimdi.xtanative.store.settings.SettingsStore
 import com.aimdi.xtanative.ui.downloads.Downloading
 import com.aimdi.xtanative.ui.downloads.MadeFiles
 import com.aimdi.xtanative.ui.downloads.PlatformFiles
+import com.aimdi.xtanative.ui.home.ForYouSessionCache
 import com.aimdi.xtanative.ui.home.UnreadTally
 import com.aimdi.xtanative.ui.media.VideoPlaces
 import com.aimdi.xtanative.ui.saved.Keeper
@@ -239,8 +241,12 @@ class AppGraph(
         rateLimitStore = FileRateLimitStore(File(files, "rate-limits.json")),
     )
 
-    /** X's reads for the feeds, with those of the feed the app opens on made ahead as it starts ([EarlyReads]). */
-    val feedReads = EarlyReads(client.feedReads(), scope)
+    /** X's reads for the feeds, deduplicated in-flight and cached briefly across Home, Groups, Deck and Wall ([CachedFeedReads]), with startup prefetch ([EarlyReads]). */
+    val cachedFeedReads: CachedFeedReads = CachedFeedReads(client.feedReads(), scope)
+    val feedReads: EarlyReads = EarlyReads(cachedFeedReads, scope)
+
+    /** In-memory session cache for For you, shared across Home and Deck in this run. */
+    val forYouSession: ForYouSessionCache = ForYouSessionCache()
 
     private val readsReady = CompletableDeferred<Unit>()
 
@@ -256,6 +262,8 @@ class AppGraph(
 
     /** Every feed's cache: after an import the follows they showed may be gone. */
     suspend fun clearFeedCaches() {
+        cachedFeedReads.clear()
+        forYouSession.clear()
         feedSnapshots.clear()
         withContext(Dispatchers.IO) {
             files.listFiles { file -> file.name.startsWith("feed") && file.name.endsWith(".json") }?.forEach { it.delete() }

@@ -30,6 +30,42 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Cached For you state shared across Home and Deck within one run of the app so switching surfaces does not re-fetch every account's HomeTimeline. */
+class ForYouSessionCache(
+    private val ttlMillis: Long = TTL_MILLIS,
+    private val clock: () -> Long = System::currentTimeMillis,
+) {
+    data class Kept(
+        val key: String,
+        val threads: List<XThread>,
+        val cursor: String?,
+        val stops: FeedStops,
+        val at: Long,
+    )
+
+    @Volatile
+    private var kept: Kept? = null
+
+    fun read(key: String): Kept? {
+        val current = kept ?: return null
+        if (current.key != key) return null
+        if (clock() - current.at !in 0 until ttlMillis) return null
+        return current
+    }
+
+    fun keep(key: String, threads: List<XThread>, cursor: String?, stops: FeedStops) {
+        kept = Kept(key, threads, cursor, stops, clock())
+    }
+
+    fun clear() {
+        kept = null
+    }
+
+    companion object {
+        const val TTL_MILLIS = 2 * 60_000L
+    }
+}
+
 data class ForYouUi(
     val threads: List<XThread> = emptyList(),
     val refreshing: Boolean = false,
@@ -78,7 +114,15 @@ class ForYouViewModel(
     private val state = MutableStateFlow(ForYouUi())
     val ui: StateFlow<ForYouUi> = state.asStateFlow()
 
-    private data class Shape(val accounts: List<XAccount>, val off: Set<String>, val excluded: Set<String>, val pageCap: Int?, val tracks: Boolean)
+    private data class Shape(val accounts: List<XAccount>, val off: Set<String>, val excluded: Set<String>, val pageCap: Int?, val tracks: Boolean) {
+        val cacheKey: String
+            get() = listOf(
+                accounts.map { it.id }.sorted().joinToString(","),
+                off.sorted().joinToString(","),
+                excluded.sorted().joinToString(","),
+                pageCap?.toString().orEmpty(),
+            ).joinToString("|")
+    }
 
     private val marks = ReadMarks(graph.feedCache(ReadMarks.key(FeedKeys.FOR_YOU)))
     private var shape: Shape? = null
@@ -113,7 +157,12 @@ class ForYouViewModel(
                 state.update { it.copy(tracks = next.tracks) }
                 // A burst of toggles (disabling/enabling several accounts) makes one reload, never held.
                 if (first) {
-                    reload(byReader = false, mayHold = false)
+                    val kept = graph.forYouSession.read(next.cacheKey)
+                    if (kept != null) {
+                        reuse(kept, next)
+                    } else {
+                        reload(byReader = false, mayHold = false)
+                    }
                 } else {
                     pending?.cancel()
                     pending = viewModelScope.launch {
@@ -143,13 +192,30 @@ class ForYouViewModel(
      */
     fun refresh(byReader: Boolean = true) = reload(byReader, mayHold = !byReader)
 
-    /**
-     * [refresh]; [mayHold] lets a page read while the reader is down the
+    private fun reuse(kept: ForYouSessionCache.Kept, shape: Shape) {
+        stops = kept.stops
+        cursor = kept.cursor
+        placed = true
+        graph.posts.remember(kept.threads)
+        state.update {
+            it.copy(
+                threads = kept.threads,
+                refreshing = false,
+                answered = true,
+                hasMore = kept.cursor != null && kept.stops.pause == null,
+                paused = kept.stops.pause != null,
+                tracks = shape.tracks,
+            )
+        }
+    }
+
+    /** [refresh]; [mayHold] lets a page read while the reader is down the
      * list wait for them. Until a page is shown ([show]), the next pages
      * under what is shown still load and are kept.
      */
     private fun reload(byReader: Boolean, mayHold: Boolean) {
         val shape = shape ?: return
+        if (byReader) graph.forYouSession.clear()
         pending?.cancel()
         refreshJob?.cancel()
         held = null
@@ -187,6 +253,7 @@ class ForYouViewModel(
         stops = step.stops
         cursor = page.next
         graph.posts.remember(step.shown)
+        graph.forYouSession.keep(shape.cacheKey, step.shown, page.next, stops)
         val action = firstPageAction(step.shown, shape.tracks)
         state.update {
             it.copy(
@@ -273,6 +340,7 @@ class ForYouViewModel(
                     paused = stops.pause != null,
                 )
             }
+            graph.forYouSession.keep(shape.cacheKey, state.value.threads, next, stops)
         }
     }
 

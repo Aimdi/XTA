@@ -102,9 +102,9 @@ class PostViewModel(private val graph: AppGraph, private val id: String) : ViewM
      * nothing. Re-opening a post is the commonest thing a reader does.
      */
     private suspend fun firstPage(sort: ReplySort, bypassCache: Boolean): XConversation {
-        if (!ThreadCache.keeps(sort)) return XConversation.of(graph.client.conversation(id, ranking = Sorts.ranking(sort)), id)
+        val effective = Sorts.effective(sort, Sorts.X_REPLIES)
         val cache = graph.timelineCache
-        val key = TimelineCache.threadKey(id)
+        val key = if (effective == ReplySort.RELEVANT) TimelineCache.threadKey(id) else "${TimelineCache.threadKey(id)}:${effective.name.lowercase()}"
         if (bypassCache) cache.remove(key) else cache.read(key, ThreadCache.MAX_AGE_MS)?.let { return XConversation.of(it.page(), id) }
         return try {
             val page = graph.client.conversation(id, ranking = Sorts.ranking(sort))

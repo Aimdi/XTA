@@ -227,12 +227,13 @@ data class FollowedBy(val followers: List<FollowedAccount> = emptyList(), val ch
 object ProfileCache {
     const val MAX_AGE_MS = 15 * 60 * 1000L
 
-    enum class Timeline { POSTS, REPOSTS, REPLIES }
+    enum class Timeline { POSTS, REPOSTS, REPLIES, MEDIA }
 
-    /** The key of [userId]'s own posts, its reposts, or its posts with its replies; XTA's keys, so the two never mix. */
+    /** The key of [userId]'s own posts, its reposts, its posts with its replies, or its media timeline; XTA's keys, so they never mix. */
     fun key(userId: String, timeline: Timeline): String = when (timeline) {
         Timeline.POSTS -> TimelineCache.profileKey(userId, "profile", includeReplies = false)
         Timeline.REPOSTS -> TimelineCache.profileKey(userId, "reposts", includeReplies = false)
         Timeline.REPLIES -> TimelineCache.profileKey(userId, "profile", includeReplies = true)
+        Timeline.MEDIA -> TimelineCache.profileKey(userId, "media", includeReplies = false)
     }
 }

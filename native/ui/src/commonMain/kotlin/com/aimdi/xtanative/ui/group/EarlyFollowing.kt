@@ -5,6 +5,7 @@ import com.aimdi.xtanative.core.session.Session
 import com.aimdi.xtanative.data.AppGraph
 import com.aimdi.xtanative.store.settings.GeneralPrefs
 import com.aimdi.xtanative.store.settings.Settings
+import com.aimdi.xtanative.store.settings.WallPrefs
 import com.aimdi.xtanative.ui.feed.HiddenPosts
 import com.aimdi.xtanative.ui.feed.feedConcurrency
 import com.aimdi.xtanative.ui.intro.IntroFlow
@@ -23,6 +24,7 @@ object EarlyFollowing {
     /** Whether a start with [settings] and [session] opens on the Following feed: Home, on its default feed, past the intro. */
     fun opensOn(settings: Settings, session: Session): Boolean =
         settings[GeneralPrefs.initialTab].trim() == "feed" && settings[GeneralPrefs.defaultFeedTab] == "following" &&
+            !settings[WallPrefs.atStart] &&
             !IntroFlow.opensOn(settings, hasAccounts = session.accounts.isNotEmpty())
 
     /** Starts the reads ahead, once X can be read as the reader set it up. */
