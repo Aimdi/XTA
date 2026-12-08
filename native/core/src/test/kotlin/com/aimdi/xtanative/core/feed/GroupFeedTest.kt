@@ -340,18 +340,58 @@ class GroupFeedTest {
     }
 
     @Test
-    fun aLaterPageWhoseSearchFailsFallsBackToo() = runBlocking {
+    fun aLaterPageWhoseSearchFailsShowsWhatTheProfilesBringAndStaysToBeReadAgain() = runBlocking {
         val reads = Reads(
-            mapOf(("from:a" to null) to page(thread(100, by = "a"), thread(90, by = "a"), next = "a2")),
+            mapOf(
+                ("from:a" to null) to page(thread(100, by = "a"), thread(90, by = "a"), next = "a2"),
+                ("from:a" to "a2") to page(thread(60, by = "a"), next = null),
+            ),
             profiles = mapOf("a" to page(thread(100, by = "a"), thread(70, by = "a"))),
         )
         val feed = GroupFeed(GroupFeedPlan("g", listOf(a)), reads)
         assertEquals(listOf("100", "90"), ids(feed.first().threads))
-        reads.failing["from:a"] = XRequestException(500, "X failed")
+        val failure = XAnswerException(29, "Timeout: Unspecified")
+        reads.failing["from:a"] = failure
         val more = feed.more()
         assertEquals(listOf("70"), ids(more.threads), "what is already shown is not shown again")
-        assertTrue(more.failures.isEmpty())
-        assertFalse(more.hasMore, "a profile's page has no search cursor to read on from")
+        assertSame(failure, more.failures.single(), "a profile's newest posts are not the page the cursor asked for")
+        assertFalse(more.hasMore)
+
+        reads.failing.clear()
+        val again = feed.moreAfterFailure()
+        assertEquals(listOf("60"), ids(again.threads))
+        assertEquals("a2", reads.searches.last().second, "the search reads on from where it failed")
+        assertTrue(again.failures.isEmpty())
+    }
+
+    @Test
+    fun aGroupOfManyMembersReadsOnPastAChunkXKeepsFailing() = runBlocking<Unit> {
+        val members = (1..6).map { member("m$it", it.toLong()) }
+        val pages = members.withIndex().flatMap { (index, member) ->
+            val top = 1000L - index
+            listOf(
+                ("from:${member.screenName}" to null) to page(thread(top, by = member.id), next = "${member.id}-2"),
+                ("from:${member.screenName}" to "${member.id}-2") to page(thread(top - 100, by = member.id), next = "${member.id}-3"),
+                ("from:${member.screenName}" to "${member.id}-3") to page(thread(top - 200, by = member.id), next = null),
+            )
+        }.toMap()
+        val reads = Reads(pages)
+        val feed = GroupFeed(GroupFeedPlan("g", members), reads, concurrency = 3)
+        assertEquals(6, feed.chunkCount)
+        val seen = ArrayList(ids(feed.first().threads))
+        reads.failing["from:${members[2].screenName}"] = XRequestException(404, "X refused this search")
+
+        var page = feed.more()
+        seen += ids(page.threads)
+        var loads = 1
+        while (page.hasMore && loads++ < 10) {
+            page = if (page.threads.isEmpty() && page.failures.isNotEmpty()) feed.moreAfterFailure() else feed.more()
+            seen += ids(page.threads)
+        }
+        val later = members.indices.filter { it != 2 }.flatMap { listOf(900L - it, 800L - it) }
+        val expected = (members.indices.map { 1000L - it } + later).sortedDescending().map(Long::toString)
+        assertEquals(expected, seen, "the five chunks that answer are read to their end, in time order")
+        assertIs<XRequestException>(page.failures.single(), "and the end says which chunk it lacks")
     }
 
     // ---- the first page over the kept one (_feed.dart's stored chunk rows and gap fill) ----
@@ -404,6 +444,49 @@ class GroupFeedTest {
         val elsewhere = ReadPosition("50", Instant.EPOCH)
         assertFalse(FirstPageAction.reaches(first.threads, elsewhere, first.hasMore, first.gap))
         assertEquals(FirstPageAction.DoNothing, FirstPageAction.of(first.threads, elsewhere, true, null, true, reachesLastSeen = false))
+    }
+
+    /** X with ever more pages of one post for every search, newest first from [newest]; it counts the searches. */
+    private class Endless(var newest: Long) : FeedReads {
+        val searches = java.util.concurrent.atomic.AtomicInteger()
+
+        override suspend fun search(query: String, cursor: String?, includeReplies: Boolean): XTimelinePage {
+            searches.incrementAndGet()
+            val page = cursor?.toInt() ?: 0
+            val by = query.substringAfter("from:").take(1)
+            return page(thread(newest - page * 100 - (by[0] - 'a'), by = by), next = "${page + 1}")
+        }
+
+        override suspend fun userPosts(userId: String, includeReplies: Boolean) = page()
+    }
+
+    private suspend fun searchesToReopenAfterALongAbsence(chunks: Int): Pair<Int, FeedPage> {
+        val plan = GroupFeedPlan("g", ('a' until 'a' + chunks).mapIndexed { index, name -> member(name.toString(), index.toLong()) })
+        assertEquals(chunks, plan.chunks.size)
+        val reads = Endless(newest = 1_000)
+        val before = GroupFeed(plan, reads)
+        val saved = keep(before, before.first().threads)
+        assertEquals(chunks, reads.searches.get(), "a first page is one search a chunk")
+        reads.newest = 100_000
+        reads.searches.set(0)
+        val first = GroupFeed(plan, reads).reopen(saved)!!
+        return reads.searches.get() to first
+    }
+
+    @Test
+    fun aFeedOfManyChunksOpenedAfterALongAbsenceDoesNotSpendAnAccountsSearchesOnItsHole() = runBlocking {
+        val (few, bridged) = searchesToReopenAfterALongAbsence(chunks = 2)
+        assertEquals(2 * (1 + GapFill.MAX_FILLS), few, "a small feed reads its five pages a chunk, as before")
+        assertTrue(bridged.gap)
+
+        val (many, first) = searchesToReopenAfterALongAbsence(chunks = 8)
+        assertEquals(16, many, "eight chunks read two pages each, where five each were forty of the fifty searches an account has")
+        assertTrue(many <= GapFill.MAX_SEARCHES)
+        assertTrue(first.gap, "the hole left is said")
+        assertTrue(first.threads.isNotEmpty())
+
+        val (most, _) = searchesToReopenAfterALongAbsence(chunks = 26)
+        assertEquals(26, most, "never less than the newest page of each chunk")
     }
 
     @Test

@@ -10,6 +10,7 @@
     <string name="communities">مجتمعاتك</string>
     <string name="empty">أضف سبريديت لتبدأ القراءة</string>
     <string name="error_blocked">رفض Reddit الطلب. غالبًا يعني ذلك أنه يحجب الشبكة التي تستخدمها.</string>
+    <string name="error_blocked_account">من دون حساب، يرفض Reddit اتصالات VPN وبعض شبكات الجوّال والاستضافة. تسجيل الدخول أو إضافة معرّف العميل الخاص بك في إعدادات Reddit يحلّ المشكلة غالبًا.</string>
     <string name="error_client_id">رفض Reddit مُعرِّف العميل</string>
     <string name="not_configured">أضف أولًا مُعرِّف عميل Reddit</string>
     <string name="error_network">تعذّر الوصول إلى Reddit</string>

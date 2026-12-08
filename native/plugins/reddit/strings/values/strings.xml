@@ -10,6 +10,7 @@
     <string name="communities">Your communities</string>
     <string name="empty">Add a subreddit to start reading</string>
     <string name="error_blocked">Reddit refused the request. This often means it is blocking the network you are on.</string>
+    <string name="error_blocked_account">Without an account, Reddit turns away VPNs and some mobile and hosting networks. Signing in or adding your own client ID in Reddit settings often gets through.</string>
     <string name="error_client_id">Reddit rejected the client ID</string>
     <string name="not_configured">Add your Reddit client ID first</string>
     <string name="error_network">Could not reach Reddit</string>

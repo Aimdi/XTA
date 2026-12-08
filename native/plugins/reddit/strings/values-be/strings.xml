@@ -10,6 +10,7 @@
     <string name="communities">Вашы суполкі</string>
     <string name="empty">Дадайце сабрэдыт, каб пачаць чытаць</string>
     <string name="error_blocked">Reddit адмовіў у запросе. Звычайна гэта значыць, што ён блакуе вашу сетку.</string>
+    <string name="error_blocked_account">Без уліковага запісу Reddit не прымае VPN і некаторыя мабільныя ды хостынгавыя сеткі. Уваход або ўласны ID кліента ў наладах Reddit часта дапамагае.</string>
     <string name="error_client_id">Reddit адмовіў client ID</string>
     <string name="not_configured">Спачатку дадайце свой client ID Reddit</string>
     <string name="error_network">Не ўдалося звязацца з Reddit</string>

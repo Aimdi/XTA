@@ -10,6 +10,7 @@
     <string name="communities">내 커뮤니티</string>
     <string name="empty">읽기를 시작하려면 서브레딧을 추가하세요</string>
     <string name="error_blocked">Reddit이 요청을 거부했습니다. 보통 사용 중인 네트워크를 차단한다는 뜻입니다.</string>
+    <string name="error_blocked_account">계정 없이 읽으면 Reddit은 VPN과 일부 모바일·호스팅 네트워크를 거부합니다. Reddit 설정에서 로그인하거나 내 클라이언트 ID를 추가하면 대개 해결됩니다.</string>
     <string name="error_client_id">Reddit이 client ID를 거부했습니다</string>
     <string name="not_configured">먼저 Reddit client ID를 입력하세요</string>
     <string name="error_network">Reddit에 연결할 수 없습니다</string>

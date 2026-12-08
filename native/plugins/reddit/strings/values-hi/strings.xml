@@ -10,6 +10,7 @@
     <string name="communities">आपके समुदाय</string>
     <string name="empty">पढ़ना शुरू करने के लिए एक सबरेडिट जोड़ें</string>
     <string name="error_blocked">Reddit ने अनुरोध अस्वीकार किया। आमतौर पर इसका अर्थ है कि वह आपके नेटवर्क को रोक रहा है।</string>
+    <string name="error_blocked_account">बिना खाते के Reddit VPN और कुछ मोबाइल व होस्टिंग नेटवर्क को रोक देता है। Reddit सेटिंग में साइन इन करने या अपना क्लाइंट ID जोड़ने से अक्सर काम बन जाता है।</string>
     <string name="error_client_id">Reddit ने client ID अस्वीकार कर दी</string>
     <string name="not_configured">पहले अपना Reddit client ID जोड़ें</string>
     <string name="error_network">Reddit तक पहुँच नहीं हो सकी</string>

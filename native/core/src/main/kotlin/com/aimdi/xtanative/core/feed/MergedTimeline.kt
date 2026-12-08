@@ -135,6 +135,23 @@ interface FeedTimeline {
 }
 
 /**
+ * The next page after one that failed, as the reader's "Try again" asks for
+ * it: the sources that failed are read again, and when they bring nothing to
+ * show while others can read on, those read on. A source X keeps failing does
+ * not hold the rest of the feed back; its failure is still said with the page.
+ */
+suspend fun FeedTimeline.moreAfterFailure(): FeedPage {
+    val retried = retryFailed()
+    if (retried.threads.isNotEmpty() || !retried.hasMore) return retried
+    val next = more()
+    return next.copy(
+        failures = (retried.failures + next.failures).distinct(),
+        foldReasons = retried.foldReasons + next.foldReasons,
+        unrelated = retried.unrelated || next.unrelated,
+    )
+}
+
+/**
  * Several newest-first timelines read as one, in time order: a post is shown
  * only once every source has been read past it, so loading more never puts a
  * newer post under an older one. A source that fails is set aside and its
@@ -221,8 +238,13 @@ class MergedTimeline(
             throw cancelled
         }
         if (!hasMore()) threads += drain()
-        FeedPage(threads, failures, hasMore())
+        // At its end, every source still failed is said: the feed stops there for want of them, not because it ran out.
+        FeedPage(threads, if (hasMore()) failures else stillFailed(failures), hasMore())
     }
+
+    /** [failures], and why each source that failed in an earlier load and was not read since still is. */
+    private fun stillFailed(failures: List<Throwable>): List<Throwable> =
+        (failures + readings.mapNotNull { it.failure }).distinct()
 
     override suspend fun retryFailed(): FeedPage = mutex.withLock {
         val failed = readings.filter { it.failure != null }
@@ -276,7 +298,9 @@ class MergedTimeline(
             throw cancelled
         }
         targets.zip(results).forEach { (reading, result) -> if (result.failure != null) newerFailed += reading.index else newerFailed -= reading.index }
-        loading.value = FeedProgress(targets.size, targets.size, results.count { it.failure != null }, loading = false)
+        // A source whose page further down failed is still to retry, whatever its read of the top brought.
+        val failedNow = readings.count { it.failure != null || it.index in newerFailed }
+        loading.value = FeedProgress(targets.size, targets.size, failedNow, loading = false)
         return results
     }
 

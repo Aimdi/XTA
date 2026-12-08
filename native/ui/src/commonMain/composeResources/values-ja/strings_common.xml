@@ -19,6 +19,9 @@
     <string name="problem_service_unavailable_text">X がサーバーエラーを返しました。キャッシュ済みの投稿を読み続けて、後で再試行できます。</string>
     <string name="problem_request_unavailable_title">このリクエストは利用できません</string>
     <string name="problem_request_unavailable_text">X はこのリクエストを拒否しました。一時的に利用できないか、サービスのこの部分が変わった可能性があります。</string>
+    <string name="problem_source_request_unavailable_text">%1$s はこのリクエストを拒否しました。一時的に利用できないか、サービスのこの部分が変わった可能性があります。</string>
+    <string name="problem_source_service_unavailable_text">%1$s がサーバーエラーを返しました。キャッシュ済みの投稿を読み続けて、後で再試行できます。</string>
+    <string name="problem_source_refused_text">%1$s がこのリクエストを拒否しました。VPN や一部のモバイル回線・ホスティング回線からの接続を拒否したり、アカウントを求めたりするネットワークがあります。再試行してもほとんど解決しません。設定で、自分のアカウントなど別の読み込み方法がないか確認してください。</string>
     <string name="problem_oops">読み込めませんでした</string>
     <string name="problem_http_text">X が HTTP %1$d を返しました。</string>
     <string name="problem_retry_in">%1$s 後に再試行</string>

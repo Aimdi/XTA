@@ -19,6 +19,9 @@
     <string name="problem_service_unavailable_text">X gaf een serverfout. Je kunt de berichten in de cache blijven lezen en het later opnieuw proberen.</string>
     <string name="problem_request_unavailable_title">Dit verzoek is niet beschikbaar</string>
     <string name="problem_request_unavailable_text">X heeft dit verzoek afgewezen. Het is mogelijk tijdelijk niet beschikbaar, of dit deel van de dienst is veranderd.</string>
+    <string name="problem_source_request_unavailable_text">%1$s heeft dit verzoek afgewezen. Het is mogelijk tijdelijk niet beschikbaar, of dit deel van de dienst is veranderd.</string>
+    <string name="problem_source_service_unavailable_text">%1$s gaf een serverfout. Je kunt de berichten in de cache blijven lezen en het later opnieuw proberen.</string>
+    <string name="problem_source_refused_text">%1$s heeft dit verzoek geweigerd. Sommige netwerken weigeren VPN's en bepaalde mobiele of hostingverbindingen, of vragen om een account. Opnieuw proberen helpt zelden: kijk in de instellingen of er een andere manier is om te lezen, bijvoorbeeld met je eigen account.</string>
     <string name="problem_oops">Kon dit niet laden</string>
     <string name="problem_http_text">X gaf HTTP %1$d terug.</string>
     <string name="problem_retry_in">Opnieuw proberen over %1$s</string>

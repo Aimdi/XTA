@@ -10,6 +10,7 @@
     <string name="communities">Zure komunitateak</string>
     <string name="empty">Gehitu subreddit bat irakurtzen hasteko</string>
     <string name="error_blocked">Redditek eskaera ukatu du. Askotan erabiltzen duzun sarea blokeatzen duela esan nahi du.</string>
+    <string name="error_blocked_account">Konturik gabe, Redditek VPNak eta sare mugikor eta ostatatze-sare batzuk baztertzen ditu. Saioa hasteak edo zure bezeroaren IDa Reddit ezarpenetan gehitzeak askotan konpontzen du.</string>
     <string name="error_client_id">Redditek client ID-a ez du onartu</string>
     <string name="not_configured">Gehitu lehenik zure Reddit client ID-a</string>
     <string name="error_network">Ezin izan da Reddit-era iritsi</string>

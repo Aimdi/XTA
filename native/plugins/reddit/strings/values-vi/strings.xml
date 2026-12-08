@@ -10,6 +10,7 @@
     <string name="communities">Cộng đồng của bạn</string>
     <string name="empty">Thêm một subreddit để bắt đầu đọc</string>
     <string name="error_blocked">Reddit đã từ chối yêu cầu. Thường là do nó chặn mạng bạn đang dùng.</string>
+    <string name="error_blocked_account">Khi không có tài khoản, Reddit từ chối VPN và một số mạng di động, mạng máy chủ lưu trữ. Đăng nhập hoặc thêm ID ứng dụng khách của riêng bạn trong Cài đặt Reddit thường sẽ đọc được.</string>
     <string name="error_client_id">Reddit đã từ chối client ID</string>
     <string name="not_configured">Hãy nhập client ID Reddit của bạn trước</string>
     <string name="error_network">Không thể kết nối tới Reddit</string>

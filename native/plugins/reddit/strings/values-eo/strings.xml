@@ -10,6 +10,7 @@
     <string name="communities">Viaj komunumoj</string>
     <string name="empty">Aldonu subredditon por komenci legi</string>
     <string name="error_blocked">Reddit rifuzis la peton. Ofte tio signifas ke ĝi blokas vian reton.</string>
+    <string name="error_blocked_account">Sen konto Reddit forpuŝas VPN-ojn kaj kelkajn poŝtelefonajn kaj gastigajn retojn. Ensaluto aŭ via propra klienta identigilo en la agordoj de Reddit ofte helpas.</string>
     <string name="error_client_id">Reddit malakceptis la client ID</string>
     <string name="not_configured">Unue aldonu vian Reddit-client ID</string>
     <string name="error_network">Ne eblis atingi Reddit</string>

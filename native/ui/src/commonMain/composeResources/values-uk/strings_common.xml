@@ -19,6 +19,9 @@
     <string name="problem_service_unavailable_text">X повернув помилку сервера. Можна читати дописи з кешу й повторити спробу пізніше.</string>
     <string name="problem_request_unavailable_title">Цей запит недоступний</string>
     <string name="problem_request_unavailable_text">X відхилив цей запит. Можливо, він тимчасово недоступний або ця частина сервісу змінилася.</string>
+    <string name="problem_source_request_unavailable_text">%1$s відхилив цей запит. Можливо, він тимчасово недоступний або ця частина сервісу змінилася.</string>
+    <string name="problem_source_service_unavailable_text">%1$s повернув помилку сервера. Можна читати дописи з кешу й повторити спробу пізніше.</string>
+    <string name="problem_source_refused_text">%1$s відхилив цей запит. Деякі мережі не приймають VPN і окремі мобільні чи хостингові з'єднання або вимагають обліковий запис. Повторна спроба рідко допомагає: перевірте в налаштуваннях, чи є інший спосіб читання, наприклад власний обліковий запис.</string>
     <string name="problem_oops">Не вдалося завантажити</string>
     <string name="problem_http_text">X повернув HTTP %1$d.</string>
     <string name="problem_retry_in">Повторити через %1$s</string>

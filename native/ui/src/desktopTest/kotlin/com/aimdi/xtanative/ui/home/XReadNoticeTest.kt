@@ -13,6 +13,14 @@ class XReadNoticeTest {
     private val accounts = listOf(XAccount("a", "amy", emptyMap()), XAccount("b", "bo", emptyMap()), XAccount("c", null, emptyMap()))
 
     @Test
+    fun itStandsOverThePagesThatReadX() {
+        assertEquals(
+            listOf(true, true, true, true, false, false),
+            listOf(BarPage.Feed, BarPage.Subscriptions, BarPage.Trending, BarPage.Group("g"), BarPage.Saved, BarPage.Network("reddit")).map(XReadNotice::shownOver),
+        )
+    }
+
+    @Test
     fun nothingToSayWhileEveryAccountReads() {
         assertNull(XReadNotice.of(accounts, { XAccountHealth(2) }, null, now))
         assertNull(XReadNotice.of(accounts, { XAccountHealth() }, now - 1, now), "a pause that ended says nothing")

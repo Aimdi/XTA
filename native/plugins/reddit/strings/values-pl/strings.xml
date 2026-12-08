@@ -10,6 +10,7 @@
     <string name="communities">Twoje społeczności</string>
     <string name="empty">Dodaj subreddit, aby zacząć czytać</string>
     <string name="error_blocked">Reddit odrzucił żądanie. Zwykle oznacza to, że blokuje używaną sieć.</string>
+    <string name="error_blocked_account">Bez konta Reddit odrzuca połączenia przez VPN oraz niektóre sieci komórkowe i hostingowe. Zalogowanie się lub dodanie własnego identyfikatora klienta w ustawieniach Reddita często pomaga.</string>
     <string name="error_client_id">Reddit odrzucił client ID</string>
     <string name="not_configured">Najpierw podaj client ID Reddita</string>
     <string name="error_network">Nie udało się połączyć z Redditem</string>

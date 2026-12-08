@@ -19,6 +19,9 @@
     <string name="problem_service_unavailable_text">X returned a server error. You can keep reading cached posts and retry later.</string>
     <string name="problem_request_unavailable_title">This request is unavailable</string>
     <string name="problem_request_unavailable_text">X rejected this request. It may be temporarily unavailable or this part of the service may have changed.</string>
+    <string name="problem_source_request_unavailable_text">%1$s rejected this request. It may be temporarily unavailable or this part of the service may have changed.</string>
+    <string name="problem_source_service_unavailable_text">%1$s returned a server error. You can keep reading cached posts and retry later.</string>
+    <string name="problem_source_refused_text">%1$s refused this request. Some networks turn away VPNs and certain mobile or hosting connections, or ask for an account. Trying again rarely helps: check the settings for another way to read it, such as an account of your own.</string>
     <string name="problem_oops">Couldn't load this</string>
     <string name="problem_http_text">X returned HTTP %1$d.</string>
     <string name="problem_retry_in">Retry in %1$s</string>

@@ -166,7 +166,7 @@ internal fun WallGrid(
             info.totalItemsCount > 0 && (info.visibleItemsInfo.maxOfOrNull { it.index } ?: 0) >= info.totalItemsCount - 6
         }
     }
-    val reads = rememberMediaReads(nearEnd, threads.size, tiles.size, canLoadMore, foot, onMore)
+    val reads = rememberMediaReads(nearEnd, threads.size, tiles.size, canLoadMore, foot, state.isScrollInProgress, onMore)
     Box(Modifier.fillMaxSize().padding(contentPadding)) {
         LazyVerticalStaggeredGrid(
             columns = StaggeredGridCells.Adaptive(wallTile()),

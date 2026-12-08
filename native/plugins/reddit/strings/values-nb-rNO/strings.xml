@@ -10,6 +10,7 @@
     <string name="communities">Dine fellesskap</string>
     <string name="empty">Legg til en subreddit for å begynne å lese</string>
     <string name="error_blocked">Reddit avviste forespørselen. Ofte betyr det at det blokkerer nettverket du er på.</string>
+    <string name="error_blocked_account">Uten konto avviser Reddit VPN og enkelte mobil- og vertsnettverk. Å logge inn eller legge til din egen klient-ID i Reddit-innstillingene hjelper ofte.</string>
     <string name="error_client_id">Reddit avviste client ID-en</string>
     <string name="not_configured">Legg inn Reddit-client ID-en først</string>
     <string name="error_network">Kunne ikke nå Reddit</string>

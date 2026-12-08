@@ -19,6 +19,9 @@
     <string name="problem_service_unavailable_text">أعاد X خطأً في الخادم. يمكنك متابعة قراءة المنشورات المحفوظة مؤقتًا وإعادة المحاولة لاحقًا.</string>
     <string name="problem_request_unavailable_title">هذا الطلب غير متاح</string>
     <string name="problem_request_unavailable_text">رفض X هذا الطلب. قد يكون غير متاح مؤقتًا أو ربما تغيّر هذا الجزء من الخدمة.</string>
+    <string name="problem_source_request_unavailable_text">رفض %1$s هذا الطلب. قد يكون غير متاح مؤقتًا أو ربما تغيّر هذا الجزء من الخدمة.</string>
+    <string name="problem_source_service_unavailable_text">أعاد %1$s خطأً في الخادم. يمكنك متابعة قراءة المنشورات المحفوظة مؤقتًا وإعادة المحاولة لاحقًا.</string>
+    <string name="problem_source_refused_text">رفض %1$s هذا الطلب. بعض الشبكات ترفض اتصالات VPN وبعض اتصالات الجوّال أو مراكز الاستضافة، أو تطلب حسابًا. قلّما تنفع إعادة المحاولة: ابحث في الإعدادات عن طريقة أخرى للقراءة، مثل حسابك الخاص.</string>
     <string name="problem_oops">تعذّر تحميل هذا</string>
     <string name="problem_http_text">أعاد X رمز HTTP %1$d.</string>
     <string name="problem_retry_in">إعادة المحاولة بعد %1$s</string>

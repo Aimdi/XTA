@@ -9,6 +9,7 @@ import com.aimdi.xtanative.core.x.model.XTimelinePage
 import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -218,5 +219,78 @@ class MergedTimelineTest {
         assertTrue(fresh.bridged)
         assertEquals(listOf("180"), ids(fresh.threads))
         assertEquals(listOf(null, "c2"), a.reads)
+    }
+
+    @Test
+    fun tryingAgainReadsOnInTheOtherSourcesWhenTheFailedOneFailsAgain() = runBlocking {
+        val a = Source("a") { cursor -> if (cursor == null) page(thread(100), thread(96), next = "a2") else throw IllegalStateException("X keeps failing this page") }
+        // b's next five pages hold nothing the feed wants; the sixth does.
+        val b = Source("b") { cursor ->
+            when (cursor) {
+                null -> page(thread(105, by = "b"), thread(95, by = "x"), next = "b2")
+                "b7" -> page(thread(60, by = "b"), next = null)
+                else -> cursor.removePrefix("b").toInt().let { page(thread(90L - it, by = "x"), next = "b${it + 1}") }
+            }
+        }
+        val timeline = MergedTimeline(listOf(a.timeline, b.timeline), wanted = { it.posts.first().author.id != "x" })
+        assertEquals(listOf("105", "100", "96"), ids(timeline.first().threads))
+
+        val failed = timeline.more()
+        assertTrue(failed.threads.isEmpty())
+        assertEquals(1, failed.failures.size)
+        assertTrue(failed.hasMore, "b can still read on")
+
+        val again = timeline.moreAfterFailure()
+        assertEquals(listOf("60"), ids(again.threads), "a failing again does not hold b back")
+        assertTrue(again.failures.isNotEmpty(), "a's failure is still said")
+        assertEquals(listOf(null, "a2", "a2"), a.reads, "a was read again from where it failed")
+    }
+
+    @Test
+    fun tryingAgainSaysTheFailureWhenNothingElseCanReadOn() = runBlocking {
+        val a = Source("a") { cursor -> if (cursor == null) page(thread(100), next = "a2") else throw IOException("offline") }
+        val timeline = MergedTimeline(listOf(a.timeline))
+        timeline.first()
+        assertTrue(timeline.more().threads.isEmpty())
+        val again = timeline.moreAfterFailure()
+        assertTrue(again.threads.isEmpty())
+        assertIs<IOException>(again.failures.single())
+        assertEquals(listOf(null, "a2", "a2"), a.reads)
+
+        a.answer = { page(thread(80), next = null) }
+        assertEquals(listOf("80"), ids(timeline.moreAfterFailure().threads), "once X answers, the page it failed on is read")
+        assertEquals("a2", a.reads.last())
+    }
+
+    @Test
+    fun aReadOfTheNewerPostsKeepsTheCountOfSourcesThatFailedFurtherDown() = runBlocking {
+        val a = Source("a") { cursor -> if (cursor == null) page(thread(100), next = "a2") else throw IOException("offline") }
+        val timeline = MergedTimeline(listOf(a.timeline))
+        timeline.first()
+        timeline.more()
+        assertEquals(1, timeline.progress.value.failed)
+        assertTrue(timeline.newer(than = 100).failures.isEmpty())
+        assertEquals(1, timeline.progress.value.failed, "a's page further down is still to retry")
+    }
+
+    @Test
+    fun aFeedThatEndsWhileASourceIsStillFailedSaysSo() = runBlocking<Unit> {
+        val a = Source("a") { cursor -> if (cursor == null) page(thread(100), thread(96), next = "a2") else throw IOException("offline") }
+        val b = Source("b") { cursor ->
+            when (cursor) {
+                null -> page(thread(105, by = "b"), thread(95, by = "b"), next = "b2")
+                "b2" -> page(thread(80, by = "b"), next = "b3")
+                else -> page(thread(70, by = "b"), next = null)
+            }
+        }
+        val timeline = MergedTimeline(listOf(a.timeline, b.timeline), pageSize = 1)
+        timeline.first()
+        val next = timeline.more()
+        assertEquals(listOf("95", "80"), ids(next.threads))
+        assertTrue(next.hasMore)
+        val last = timeline.more()
+        assertEquals(listOf("70"), ids(last.threads))
+        assertFalse(last.hasMore)
+        assertIs<IOException>(last.failures.single(), "the feed stops for want of a, not because it ran out")
     }
 }

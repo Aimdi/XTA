@@ -140,7 +140,7 @@ class GroupFeed(
      * The first page of a feed opened again from [saved], as XTA's first page
      * shows each chunk's stored posts under its fresh ones: every chunk reads
      * on from where it was left, the posts written since are read down to the
-     * newest one kept (at most [GapFill.MAX_FILLS] pages more a chunk), and the
+     * newest one kept (at most [GapFill.pagesAChunk] pages a chunk), and the
      * kept ones follow under them, read again under the rules as they are now.
      * [FeedPage.gap] says the posts written since were not all read. Null when
      * [saved] cannot be read on from: no state, nothing kept, or another
@@ -152,7 +152,7 @@ class GroupFeed(
         return mutex.withLock {
             if (!timeline.restore(state, saved.threads.map { it.id })) return@withLock null
             unrelated.set(false)
-            val newer = timeline.newer(saved.threads.maxOf(FeedOrder::timeOf), 1 + GapFill.MAX_FILLS)
+            val newer = timeline.newer(saved.threads.maxOf(FeedOrder::timeOf), GapFill.pagesAChunk(chunks.size))
             val now = clock()
             val fresh = plan.shaping.page(newer.threads, now)
             val kept = plan.shaping.again(saved.threads, now)
@@ -197,9 +197,10 @@ class GroupFeed(
      * on its side ([fallsBack]), on any page, the own posts of at most
      * [FALLBACK_MEMBERS] of its accounts, two at a time, within
      * [fallbackMillis], as XTA's fetchChunkWithFallback. Only every member
-     * answering stands for the chunk's last page; otherwise what answered
-     * comes as a [PartialReadException], so the chunk stays failed and a
-     * retry reads its search again.
+     * answering stands for the chunk's page, and only for its first: the
+     * profiles' newest posts are not the page a [cursor] asked for. Otherwise
+     * what answered comes as a [PartialReadException], so the chunk stays
+     * failed and a retry reads its search again, from where it was.
      */
     private suspend fun readChunk(chunk: List<FeedMember>, query: String, cursor: String?): XTimelinePage {
         val page = try {
@@ -209,7 +210,7 @@ class GroupFeed(
             val asked = chunk.filterNot(FeedMember::search).take(FALLBACK_MEMBERS)
             val (own, answered) = ownPosts(asked)
             if (own.isEmpty()) throw error
-            if (answered < chunk.size) throw PartialReadException(own, error)
+            if (cursor != null || answered < chunk.size) throw PartialReadException(own, error)
             return XTimelinePage(own, bottomCursor = null, topCursor = null)
         }
         if (UnrelatedPosts.found(page.threads, chunk)) unrelated.set(true)

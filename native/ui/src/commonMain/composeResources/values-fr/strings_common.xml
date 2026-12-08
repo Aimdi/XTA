@@ -19,6 +19,9 @@
     <string name="problem_service_unavailable_text">X a renvoyé une erreur serveur. Vous pouvez continuer à lire les publications en cache et réessayer plus tard.</string>
     <string name="problem_request_unavailable_title">Cette requête est indisponible</string>
     <string name="problem_request_unavailable_text">X a rejeté cette requête. Elle est peut-être temporairement indisponible, ou cette partie du service a changé.</string>
+    <string name="problem_source_request_unavailable_text">%1$s a rejeté cette requête. Elle est peut-être temporairement indisponible, ou cette partie du service a changé.</string>
+    <string name="problem_source_service_unavailable_text">%1$s a renvoyé une erreur serveur. Vous pouvez continuer à lire les publications en cache et réessayer plus tard.</string>
+    <string name="problem_source_refused_text">%1$s a refusé cette requête. Certains réseaux refusent les VPN et certaines connexions mobiles ou d'hébergement, ou exigent un compte. Réessayer aide rarement : voyez dans les paramètres s'il existe une autre façon de lire, par exemple votre propre compte.</string>
     <string name="problem_oops">Impossible de charger ce contenu</string>
     <string name="problem_http_text">X a renvoyé HTTP %1$d.</string>
     <string name="problem_retry_in">Réessayer dans %1$s</string>

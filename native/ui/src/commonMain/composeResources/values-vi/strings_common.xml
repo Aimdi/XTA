@@ -19,6 +19,9 @@
     <string name="problem_service_unavailable_text">X trả về lỗi máy chủ. Bạn vẫn có thể đọc các bài đã lưu trong bộ nhớ đệm và thử lại sau.</string>
     <string name="problem_request_unavailable_title">Yêu cầu này không khả dụng</string>
     <string name="problem_request_unavailable_text">X đã từ chối yêu cầu này. Có thể nó tạm thời không khả dụng hoặc phần này của dịch vụ đã thay đổi.</string>
+    <string name="problem_source_request_unavailable_text">%1$s đã từ chối yêu cầu này. Có thể nó tạm thời không khả dụng hoặc phần này của dịch vụ đã thay đổi.</string>
+    <string name="problem_source_service_unavailable_text">%1$s trả về lỗi máy chủ. Bạn vẫn có thể đọc các bài đã lưu trong bộ nhớ đệm và thử lại sau.</string>
+    <string name="problem_source_refused_text">%1$s đã từ chối yêu cầu này. Một số mạng từ chối VPN và một số kết nối di động hoặc máy chủ lưu trữ, hoặc yêu cầu tài khoản. Thử lại hiếm khi có ích: hãy xem trong cài đặt có cách đọc nào khác không, chẳng hạn tài khoản của riêng bạn.</string>
     <string name="problem_oops">Không thể tải</string>
     <string name="problem_http_text">X trả về HTTP %1$d.</string>
     <string name="problem_retry_in">Thử lại sau %1$s</string>

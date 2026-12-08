@@ -157,8 +157,10 @@ object GroupFeedRules {
     /**
      * Whether the pill offering to read the failed sources again shows: not
      * while the whole first page failed, as its notice (or the error in the
-     * posts' place) has the one retry, nor once that notice was closed.
+     * posts' place) has the one retry, nor once that notice was closed. It
+     * floats over the first post, so only while the reader is at the top
+     * ([atTop]) and has not had it yet ([PartialRead.dismissed]).
      */
-    fun offersRetryPill(progress: FeedProgress, run: FeedRun): Boolean =
-        progress.canRetry && progress.failed < progress.total && run.problem == null && run.stale == null
+    fun offersRetryPill(progress: FeedProgress, run: FeedRun, atTop: Boolean = true): Boolean =
+        progress.canRetry && progress.failed < progress.total && run.problem == null && run.stale == null && atTop && !run.partial.dismissed
 }

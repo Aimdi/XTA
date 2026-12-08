@@ -1,9 +1,13 @@
 package com.aimdi.xtanative.ui.home
 
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.outlined.Warning
@@ -98,19 +102,20 @@ sealed interface XReadNotice {
             }
         }
 
+        /** Whether [page] of Home's bar reads X, so that the notice stands over it: not a plugin's page, nor the saved posts. */
+        fun shownOver(page: BarPage): Boolean = page !is BarPage.Network && page != BarPage.Saved
+
         /** When [notice] changes on its own, with nothing read: a pause ends. */
         fun endsAt(notice: XReadNotice?): Long? = (notice as? Paused)?.until
     }
 }
 
 /**
- * A thin row over Home's X pages while X pauses the reads or an account looks
- * signed out: what happened, Accounts for the latter, and Close, which
- * remembers the dismissal across navigation, restarts and repeated probes
- * until the account recovers or another incident happens.
+ * What Home's X pages are told now ([XReadNotice.of]), read again as the
+ * accounts' health changes and once a pause ends; null while there is nothing.
  */
 @Composable
-internal fun XReadNoticeBar(onAccounts: (() -> Unit)?) {
+internal fun rememberXReadNotice(): XReadNotice? {
     val graph = LocalGraph.current
     val session by graph.sessions.state.collectAsStateWithLifecycle()
     val paused by graph.client.readsPausedUntil.collectAsStateWithLifecycle()
@@ -125,14 +130,27 @@ internal fun XReadNoticeBar(onAccounts: (() -> Unit)?) {
         delay((ends - System.currentTimeMillis()).coerceAtLeast(0) + 1_000)
         tick = System.currentTimeMillis()
     }
-    if (notice == null) return
+    return notice
+}
+
+/**
+ * A thin row over Home's X pages while X pauses the reads or an account looks
+ * signed out: what happened, Accounts for the latter, and Close, which
+ * remembers the dismissal across navigation, restarts and repeated probes
+ * until the account recovers or another incident happens. On a phone it
+ * stands under the status bar, whose room it takes over from the page below
+ * while it shows ([belowXReadNotice]), as the offline bar does.
+ */
+@Composable
+internal fun XReadNoticeBar(notice: XReadNotice, onAccounts: (() -> Unit)?) {
+    val graph = LocalGraph.current
     val text = when (notice) {
         is XReadNotice.Paused -> stringResource(Res.string.home_notice_reads_paused, shortDateTime(Instant.ofEpochMilli(notice.until), currentLocale()))
         is XReadNotice.SignedOut -> stringResource(Res.string.home_notice_signed_out, notice.names.joinToString(", "))
         is XReadNotice.Locked -> stringResource(Res.string.home_notice_locked, notice.names.joinToString(", "))
     }
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
-        Row(Modifier.padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.statusBarsPadding().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.Warning, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
             Text(text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 8.dp))
             if ((notice is XReadNotice.SignedOut || notice is XReadNotice.Locked) && onAccounts != null) TextButton(onClick = onAccounts) { Text(stringResource(Res.string.settings_account)) }
@@ -148,3 +166,11 @@ internal fun XReadNoticeBar(onAccounts: (() -> Unit)?) {
         }
     }
 }
+
+/**
+ * The page under [XReadNoticeBar]: while the bar shows ([shown]) it has taken
+ * the status bar's room, so the page's own top bar does not leave it again.
+ */
+@Composable
+internal fun Modifier.belowXReadNotice(shown: Boolean): Modifier =
+    if (shown) consumeWindowInsets(WindowInsets.statusBars) else this

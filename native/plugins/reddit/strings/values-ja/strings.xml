@@ -10,6 +10,7 @@
     <string name="communities">参加中のコミュニティ</string>
     <string name="empty">読み始めるにはサブレディットを追加してください</string>
     <string name="error_blocked">Reddit がリクエストを拒否しました。多くの場合、利用中のネットワークを遮断しています。</string>
+    <string name="error_blocked_account">アカウントなしの場合、Reddit は VPN や一部のモバイル回線・ホスティング回線を拒否します。Redditの設定でログインするか、自分のクライアント ID を追加すると、多くの場合読めるようになります。</string>
     <string name="error_client_id">Reddit が client ID を拒否しました</string>
     <string name="not_configured">先に Reddit の client ID を設定してください</string>
     <string name="error_network">Reddit に接続できません</string>

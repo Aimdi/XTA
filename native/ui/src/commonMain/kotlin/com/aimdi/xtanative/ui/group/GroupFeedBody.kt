@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -19,6 +20,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -34,6 +37,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,7 +50,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
@@ -62,12 +69,16 @@ import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.ui.common.FeedSkeleton
 import com.aimdi.xtanative.ui.common.IconTip
+import com.aimdi.xtanative.ui.common.LocalProblemActions
 import com.aimdi.xtanative.ui.common.LocalReducedMotion
 import com.aimdi.xtanative.ui.common.Motion
 import com.aimdi.xtanative.ui.common.PostSkeleton
 import com.aimdi.xtanative.ui.common.ProblemRow
 import com.aimdi.xtanative.ui.common.ProblemView
 import com.aimdi.xtanative.ui.common.ReadFailureNotice
+import com.aimdi.xtanative.ui.common.ReadFailureSheet
+import com.aimdi.xtanative.ui.common.ReadRetryButton
+import com.aimdi.xtanative.ui.common.ReadSource
 import com.aimdi.xtanative.ui.common.WithReadingColumn
 import com.aimdi.xtanative.ui.common.dialogDefault
 import com.aimdi.xtanative.ui.common.itemMotion
@@ -109,7 +120,10 @@ import com.aimdi.xtanative.ui.generated.resources.groups_retry
 import com.aimdi.xtanative.ui.generated.resources.groups_some_not_loaded
 import com.aimdi.xtanative.ui.generated.resources.groups_zen_end
 import com.aimdi.xtanative.ui.generated.resources.groups_zen_load_more
+import com.aimdi.xtanative.ui.generated.resources.pattern_label_value
+import com.aimdi.xtanative.ui.generated.resources.problem_more_info
 import com.aimdi.xtanative.ui.generated.resources.problem_unable_to_load_the_next_page_of_tweets
+import com.aimdi.xtanative.ui.generated.resources.signin_add_account
 import com.aimdi.xtanative.ui.generated.resources.unable_to_load_the_group
 import com.aimdi.xtanative.ui.media.LocalInlinePlayer
 import com.aimdi.xtanative.ui.media.rememberInlinePlayer
@@ -200,6 +214,11 @@ fun GroupFeedBody(
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { inline?.pause() }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { inline?.resume() }
 
+    // The list the reader scrolls: what floats over its first post shows only while they are at it.
+    val scrolledList = if (mediaOnly) media else list
+    val atTop by remember(scrolledList) { derivedStateOf { scrolledList.firstVisibleItemIndex == 0 && scrolledList.firstVisibleItemScrollOffset <= 8 } }
+    LaunchedEffect(atTop) { if (!atTop) vm.leftTop() }
+
     val buckets = remember(run.shown.threads, plugin.shown) { FeedMix.place(run.shown.threads, plugin.shown) }
     val problem = run.problem
     val threads = run.shown.threads
@@ -249,8 +268,8 @@ fun GroupFeedBody(
         SourceLoadingHairline(plugin.loading, Modifier.align(Alignment.TopCenter))
         Column(Modifier.align(Alignment.TopCenter).padding(top = 12.dp), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             AnimatedVisibility(state.unrelatedNotice, enter = Motion.popEnter(reduced), exit = Motion.popExit(reduced)) { UnrelatedPill(vm) }
-            AnimatedVisibility(GroupFeedRules.offersRetryPill(progress, run), enter = Motion.popEnter(reduced), exit = Motion.popExit(reduced)) {
-                RetryPill(vm::retryFailed)
+            AnimatedVisibility(GroupFeedRules.offersRetryPill(progress, run, atTop), enter = Motion.popEnter(reduced), exit = Motion.popExit(reduced)) {
+                PartialPill(run.partial.problem, vm::retryFailed, vm::dismissPartial)
             }
             // The count the pill said, while it goes once the posts are shown.
             val held = remember { intArrayOf(0) }
@@ -381,19 +400,45 @@ private fun SkeletonPage(contentPadding: PaddingValues) {
 
 /** A pill floating over the posts. */
 @Composable
-private fun Pill(content: @Composable () -> Unit) {
-    Surface(shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp) {
+private fun Pill(modifier: Modifier = Modifier, content: @Composable RowScope.() -> Unit) {
+    Surface(modifier, shape = RoundedCornerShape(50), color = MaterialTheme.colorScheme.surfaceContainerHigh, shadowElevation = 3.dp) {
         Row(Modifier.padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) { content() }
     }
 }
 
-/** Some sources could not be read, said plainly, and a retry of those. */
+/**
+ * Some of X's sources could not be read while the others were (XTA's batch
+ * retry row): said plainly with whose they are and why ([problem], where a
+ * load told), and what helps ([PartialAction]): a retry of those, which
+ * waits for a rate limit's end; signing in again where X no longer takes the
+ * sign-in; or why, where X would only refuse again. Close takes it off the
+ * posts, as scrolling on does.
+ */
 @Composable
-private fun RetryPill(onRetry: () -> Unit) {
-    Pill {
-        Text(stringResource(Res.string.groups_some_not_loaded), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(start = 8.dp))
-        TextButton(onClick = onRetry) { Text(stringResource(Res.string.groups_retry)) }
+private fun PartialPill(problem: Problem?, onRetry: () -> Unit, onClose: () -> Unit) {
+    val actions = LocalProblemActions.current
+    var explaining by remember { mutableStateOf(false) }
+    val source = ReadSource.X
+    Pill(Modifier.padding(horizontal = 16.dp)) {
+        // Read out once as it appears; the buttons beside it stay their own.
+        Column(Modifier.weight(1f, fill = false).padding(start = 8.dp, top = 6.dp, bottom = 6.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+            Text(stringResource(Res.string.groups_some_not_loaded), style = MaterialTheme.typography.bodyMedium)
+            Text(
+                if (problem == null) source.name else stringResource(Res.string.pattern_label_value, source.name, readFailureText(problem)),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+        when (PartialAction.of(problem, canSignIn = actions != null)) {
+            PartialAction.RETRY -> if (problem != null) ReadRetryButton(problem, onRetry, seconds = 0) else TextButton(onClick = onRetry) { Text(stringResource(Res.string.groups_retry)) }
+            PartialAction.SIGN_IN -> TextButton(onClick = { actions?.addAccount?.invoke() }) { Text(stringResource(Res.string.signin_add_account)) }
+            PartialAction.EXPLAIN -> IconTip(stringResource(Res.string.problem_more_info)) {
+                IconButton(onClick = { explaining = true }) { Icon(GroupIcons.InfoOutline, stringResource(Res.string.problem_more_info)) }
+            }
+        }
+        IconTip(stringResource(Res.string.close)) { IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(Res.string.close), modifier = Modifier.size(18.dp)) } }
     }
+    if (explaining) ReadFailureSheet(source, problem, onRetry) { explaining = false }
 }
 
 /** X answered with posts from outside the group (unrelated_posts.dart): a pill over them, and why. */

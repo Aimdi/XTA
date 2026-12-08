@@ -10,6 +10,7 @@
     <string name="communities">Ваші спільноти</string>
     <string name="empty">Додайте сабредит, щоб почати читати</string>
     <string name="error_blocked">Reddit відхилив запит. Зазвичай це означає, що він блокує вашу мережу.</string>
+    <string name="error_blocked_account">Без облікового запису Reddit не приймає VPN і деякі мобільні та хостингові мережі. Вхід або власний ID клієнта в налаштуваннях Reddit часто допомагає.</string>
     <string name="error_client_id">Reddit відхилив client ID</string>
     <string name="not_configured">Спочатку вкажіть client ID Reddit</string>
     <string name="error_network">Не вдалося зв’язатися з Reddit</string>

@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,6 +50,7 @@ import coil3.compose.AsyncImage
 import com.aimdi.xtanative.data.Problem
 import com.aimdi.xtanative.networks.reddit.redditTextParts
 import com.aimdi.xtanative.ui.plugins.LinkedText
+import com.aimdi.xtanative.ui.plugins.LocalPluginSurface
 import com.aimdi.xtanative.ui.plugins.TextRun
 import com.aimdi.xtanative.ui.plugins.pluginString
 import com.aimdi.xtanative.ui.plugins.rememberShareText
@@ -77,7 +80,13 @@ internal fun troubleOf(problem: Problem): RedditTrouble = when (problem) {
 /** What happened underneath, so a refusal, a timeout and a reshaped page do not all read the same. */
 internal fun detailOf(problem: Problem): String? = (problem as? Problem.Refused)?.let { "HTTP ${it.code}" }
 
-/** A read that brought nothing: why, what happened underneath, and a way to try again; [compact] as one row under what is shown. */
+/**
+ * A read that brought nothing: why, what happened underneath, and a way to
+ * try again; [compact] as one row under what is shown. A refusal says what
+ * gets past it, and what the settings can mend ([RedditTrouble.mendedInSettings])
+ * offers them beside Retry, where the app says the screen has them.
+ */
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun RedditProblemView(trouble: RedditTrouble, detail: String?, onRetry: () -> Unit, compact: Boolean = false) {
     Column(
@@ -87,8 +96,13 @@ internal fun RedditProblemView(trouble: RedditTrouble, detail: String?, onRetry:
     ) {
         val muted = MaterialTheme.colorScheme.onSurfaceVariant
         Text(troubleText(trouble), style = if (compact) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyLarge, color = muted, textAlign = TextAlign.Center)
+        if (trouble == RedditTrouble.BLOCKED) Text(pluginString(Strings.error_blocked_account), style = MaterialTheme.typography.bodySmall, color = muted, textAlign = TextAlign.Center)
         if (!detail.isNullOrBlank()) Text(detail, style = MaterialTheme.typography.bodySmall, color = muted, textAlign = TextAlign.Center)
-        TextButton(onClick = onRetry) { Text(pluginString(Strings.retry)) }
+        val openSettings = LocalPluginSurface.current?.openSettings?.takeIf { trouble.mendedInSettings }
+        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally)) {
+            TextButton(onClick = onRetry) { Text(pluginString(Strings.retry)) }
+            if (openSettings != null) TextButton(onClick = openSettings) { Text(pluginString(Strings.menu_settings)) }
+        }
     }
 }
 

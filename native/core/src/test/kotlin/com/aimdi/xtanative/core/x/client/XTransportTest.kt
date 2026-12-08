@@ -117,6 +117,47 @@ class XTransportTest {
         assertTrue(listOf("id-a", "id-b", "id-c").all { health.read(it).isClean })
     }
 
+    private val signedOut = XResponse(401, """{"errors":[{"message":"Could not authenticate you","code":32}]}""")
+
+    @Test
+    fun twoSignedOutAccountsAskedFirstDoNotFailAReadAHealthyOneServes() {
+        val x = FakeX { _, account -> if (account in setOf("a", "b")) signedOut else ok() }
+        val reader = client(x, listOf(account("a"), account("b"), account("c"), account("d")))
+        read(reader)
+        assertEquals(listOf("a", "b", "c"), x.asked, "the read goes on past both to an account that works")
+        assertEquals(listOf(1, 1, 0), listOf("id-a", "id-b", "id-c").map { health.read(it).consecutiveNotFound }, "the answer proves both refusals were the accounts' own")
+    }
+
+    @Test
+    fun aFeedsReadsFlagTwoSignedOutAccountsAndThenLeaveThemAlone() {
+        val x = FakeX { _, account -> if (account in setOf("a", "b")) signedOut else XResponse(200, noQuotes) }
+        val reader = client(x, listOf(account("a"), account("b"), account("c")))
+        // The feed's reads take turns over the accounts: none of them fails, whichever comes first.
+        runBlocking { repeat(9) { reader.feedReads().search("from:user$it", null, includeReplies = true) } }
+        assertTrue(health.read("id-a").flagged(now) && health.read("id-b").flagged(now), "each was proven signed out by the account that answered")
+        assertTrue(health.read("id-c").isClean)
+        val asked = x.asked.size
+        runBlocking { repeat(4) { reader.feedReads().search("from:later$it", null, includeReplies = true) } }
+        assertEquals(listOf("c", "c", "c", "c"), x.asked.drop(asked), "a signed-out account is not asked again while its cooldown runs")
+    }
+
+    @Test
+    fun anAccountAlreadyProvenBrokenDoesNotUseUpTheOneMoreTry() {
+        listOf("id-a", "id-b").forEach { health.write(it, XAccountHealth(consecutiveNotFound = 1)) }
+        val x = FakeX { _, account -> if (account in setOf("a", "b")) XResponse(403, "") else ok() }
+        read(client(x, listOf(account("a"), account("b"), account("c"))))
+        assertEquals(listOf("a", "b", "c"), x.asked)
+        assertEquals(2, health.read("id-a").consecutiveNotFound)
+    }
+
+    @Test
+    fun signedOutAccountsAreRotatedPastFourAtMost() {
+        val x = FakeX { _, _ -> signedOut }
+        val error = assertFailsWith<XRequestException> { read(client(x, listOf("a", "b", "c", "d", "e", "f").map(::account))) }
+        assertEquals(401, error.code)
+        assertEquals(4, x.asked.size, "an answer every account gets is not asked of all of them")
+    }
+
     @Test
     fun a404FromEveryAccountIsTheEndpointsRefusalNotTheAccounts() {
         val x = FakeX { _, _ -> XResponse(404, "") }
@@ -567,6 +608,87 @@ class XTransportTest {
         assertFailsWith<XRateLimitedException> { quotes(reader) }
         quotes(reader)
         assertEquals(listOf("a", "a"), x.asked, "a guessed fifteen minutes only orders the account")
+    }
+
+    private val profilePath = "/i/api/graphql/AMIBMjtxEEATh4z8V9GtRg/UserByScreenName"
+
+    @Test
+    fun withTheWorkingAccountsLimitedAProbedAccountsRefusalStillSaysWhenTheLimitEnds() {
+        health.write("id-a", XAccountHealth(3, now - cooldown))
+        val x = FakeX { _, _ -> signedOut }
+        val reader = client(x, listOf(account("a"), account("b")))
+        reader.rateLimits.flag("id-b", profilePath, now + 300_000, refused = true)
+        val error = assertFailsWith<XRateLimitedException> { read(reader) }
+        assertEquals(now + 300_000, error.resetsAt, "the reader waits for b, and is not told to add an account")
+        assertEquals(listOf("a"), x.asked, "the probe alone was sent: b is left alone until X's reset")
+        assertEquals(now + 300_000, assertFailsWith<XRateLimitedException> { read(reader) }.resetsAt)
+        assertEquals(listOf("a"), x.asked, "and a rests again, so the next read sends nothing")
+    }
+
+    @Test
+    fun withTheWorkingAccountsLimitedAProbeAlreadyUnderWayStillSaysWhenTheLimitEnds() {
+        health.write("id-a", XAccountHealth(3, now - cooldown))
+        val x = FakeX { _, _ -> XResponse(429, "") }
+        val reader = client(x, listOf(account("a"), account("b")))
+        reader.rateLimits.flag("id-b", profilePath, now + 300_000, refused = true)
+        assertFailsWith<XRateLimitedException> { read(reader) }
+        val error = assertFailsWith<XRateLimitedException> { read(reader) }
+        assertEquals(now + 300_000, error.resetsAt)
+        assertEquals(listOf("a"), x.asked, "the probe that settled nothing is not sent again, and the read still says when b is back")
+    }
+
+    @Test
+    fun signedOutAccountsBesideLimitedOnesAreARateLimitAndAreLeftAloneAfterAFewReads() {
+        val x = FakeX { _, account -> if (account == "c") ok() else signedOut }
+        val reader = client(x, listOf(account("a"), account("b"), account("c")))
+        reader.rateLimits.flag("id-c", profilePath, now + 300_000, refused = true)
+        val error = assertFailsWith<XRateLimitedException> { read(reader) }
+        assertEquals(now + 300_000, error.resetsAt, "not a refusal: the account that works is back at X's reset")
+        assertEquals(setOf("a", "b"), x.asked.toSet())
+        repeat(2) { assertFailsWith<XRateLimitedException> { read(reader) } }
+        assertEquals(6, x.asked.size)
+        assertTrue(health.read("id-a").flagged(now) && health.read("id-b").flagged(now), "c worked a moment ago: the 401s are the accounts' own")
+        repeat(5) { assertEquals(now + 300_000, assertFailsWith<XRateLimitedException> { read(reader) }.resetsAt) }
+        assertEquals(6, x.asked.size, "three requests each, then none until the limit ends")
+        now += 301_000
+        read(reader)
+        assertEquals("c", x.asked.last())
+    }
+
+    @Test
+    fun aRefusalBesideALimitedAccountIsARateLimitToo() {
+        val x = FakeX { _, _ -> XResponse(403, "") }
+        val reader = client(x, listOf(account("a"), account("b")))
+        reader.rateLimits.flag("id-b", profilePath, now + 300_000, refused = true)
+        assertEquals(now + 300_000, assertFailsWith<XRateLimitedException> { read(reader) }.resetsAt)
+        assertTrue(health.read("id-a").isClean, "a 403 nobody proved its own is not held against the account")
+    }
+
+    private fun feedSearch(client: XClient, name: String = "user") = runBlocking { client.feedReads().search("from:$name", null, includeReplies = true) }
+
+    @Test
+    fun aFeedLeavesAnAccountsLastSearchesToTheReader() {
+        var left = XAccountPolicy.FEED_RESERVE + 2
+        val x = FakeX { _, _ -> XResponse(200, noQuotes, quota(--left, limit = 50)) }
+        val reader = client(x, listOf(account("a")))
+        feedSearch(reader)
+        feedSearch(reader)
+        assertEquals(2, x.asked.size)
+        val error = assertFailsWith<XRateLimitedException> { feedSearch(reader) }
+        assertEquals((now + 900_000) / 1000 * 1000, error.resetsAt, "the feed waits for the window X reported")
+        assertEquals(2, x.asked.size, "the last ${XAccountPolicy.FEED_RESERVE} searches are not the feed's to spend")
+        repeat(XAccountPolicy.FEED_RESERVE) { quotes(reader) }
+        assertEquals(2 + XAccountPolicy.FEED_RESERVE, x.asked.size, "what the reader asks for by hand still gets them")
+    }
+
+    @Test
+    fun aFeedMovesToTheAccountWithSearchesLeftBeforeItStops() {
+        val left = mutableMapOf("a" to 2, "b" to 20)
+        val x = FakeX { _, account -> XResponse(200, noQuotes, quota(left.getValue(account).also { left[account] = it - 1 }, limit = 50)) }
+        val reader = client(x, listOf(account("a"), account("b")))
+        repeat(8) { feedSearch(reader, "user$it") }
+        assertTrue(x.asked.count { it == "a" } <= 1, "a was asked once, said it has two left, and is left alone: ${x.asked}")
+        assertEquals(8, x.asked.size)
     }
 
     @Test

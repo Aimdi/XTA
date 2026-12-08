@@ -19,6 +19,9 @@
     <string name="problem_service_unavailable_text">X redonis servilan eraron. Vi povas plu legi kaŝmemorigitajn afiŝojn kaj reprovi poste.</string>
     <string name="problem_request_unavailable_title">Ĉi tiu peto ne disponeblas</string>
     <string name="problem_request_unavailable_text">X rifuzis ĉi tiun peton. Eble ĝi provizore ne disponeblas, aŭ ĉi tiu parto de la servo ŝanĝiĝis.</string>
+    <string name="problem_source_request_unavailable_text">%1$s rifuzis ĉi tiun peton. Eble ĝi provizore ne disponeblas, aŭ ĉi tiu parto de la servo ŝanĝiĝis.</string>
+    <string name="problem_source_service_unavailable_text">%1$s redonis servilan eraron. Vi povas plu legi kaŝmemorigitajn afiŝojn kaj reprovi poste.</string>
+    <string name="problem_source_refused_text">%1$s rifuzis ĉi tiun peton. Iuj retoj forpuŝas VPN-ojn kaj certajn poŝtelefonajn aŭ gastigajn konektojn, aŭ postulas konton. Reprovo malofte helpas: kontrolu en la agordoj, ĉu estas alia maniero legi, ekzemple propra konto.</string>
     <string name="problem_oops">Ne eblis ŝargi tion</string>
     <string name="problem_http_text">X redonis HTTP %1$d.</string>
     <string name="problem_retry_in">Reprovi post %1$s</string>

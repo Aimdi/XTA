@@ -1465,6 +1465,8 @@ covered | group_media_page_test › a cold open with no cache fetches one page, 
 covered | group_media_page_test › loaded text-only tweets page from the feed cursor, not page 0 | GroupFeedTest
 covered | group_media_page_test › concurrent first-page loads share one fetch | GroupFeedTest
 covered | group_media_page_test › a later load after the first finishes is a new fetch | GroupFeedTest
+native only | the media grid reads on by itself only so far, as XTA's `mediaPageWithLookahead(maxLookahead: 1)` looked one page ahead: it rests with "Show more" after two reads in a row without media, and after three reads in a row the reader did nothing for (scrolling the grid or the button starts again), so a group with a picture every few pages is not searched page after page to fill the screen | ui/feed MediaReads, rememberMediaReads | MediaReadsTest, GroupMediaRequestsTest (searches counted for a group of forty)
+native only | X's searches are spent with care: a feed's reads leave an account's last three requests of a window to what the reader asks for by hand (`XAccountPolicy.FEED_RESERVE`); a read no account answered because the working ones are limited says when the first is back, though a signed-out or probed account was the one asked; a feed of many chunks opened after a long absence closes its hole within twenty searches (`GapFill.pagesAChunk`) | core/x XTransport (heldUntil, waitingOut), core/feed GapFill | XTransportTest, GroupFeedTest.aFeedOfManyChunksOpenedAfterALongAbsence…
 
 ## test/floating_notice_test.dart
 untested | floating_notice_test › the content does not move when a notice comes or goes | Compose (notice) | Compose only

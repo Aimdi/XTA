@@ -40,6 +40,14 @@ object XAccountPolicy {
     /** ...for this long. */
     const val GLOBAL_PAUSE_MILLIS = 30 * 60 * 1000L
 
+    /**
+     * The requests of an account's window on an endpoint that a feed's reads
+     * leave alone: X allows fifty searches a quarter of an hour, and a feed's
+     * chunks and pages would spend the last of them before the reader's own
+     * search or profile.
+     */
+    const val FEED_RESERVE = 3
+
     /** The latest reset X's headers may name, in seconds: beyond it a header is junk. */
     internal const val LATEST_RESET_SECONDS = 8_640_000_000_000L
 }
@@ -302,10 +310,24 @@ class XRateLimits(
 
     /** Whether X refused [account] on [endpoint] with a 429 whose dated reset is still ahead. */
     @Synchronized
-    fun isRefused(account: String, endpoint: String, now: Long): Boolean {
+    fun isRefused(account: String, endpoint: String, now: Long): Boolean = refusedUntil(account, endpoint, now) != null
+
+    /** The reset X dated its 429 of [account] on [endpoint] with, while it is still ahead. */
+    @Synchronized
+    fun refusedUntil(account: String, endpoint: String, now: Long): Long? {
         ensureLoaded(account, now)
-        return (refusals[account to endpoint] ?: 0) > now
+        return refusals[account to endpoint]?.takeIf { it > now }
     }
+
+    /**
+     * When the window X reported for [account] on [endpoint] ends, while no
+     * more than [reserve] of its requests are left in it: what a read that
+     * keeps those for others waits for. Null while more are left, or the
+     * quota is not known.
+     */
+    @Synchronized
+    fun reservedUntil(account: String, endpoint: String, now: Long, reserve: Int): Long? =
+        active(account, endpoint, now)?.takeIf { it.remaining <= reserve }?.resetAt
 
     /** Requests left in the running window, or null when X reported none that still runs. */
     @Synchronized

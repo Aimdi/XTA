@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -67,10 +68,14 @@ private fun Hint(text: String) {
     Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 12.dp))
 }
 
-/** XTA's ErrorLayout: centred while it fits, scrolling once larger text makes it taller than the screen. */
+/**
+ * XTA's ErrorLayout: centred while it fits, scrolling once larger text makes
+ * it taller than the screen, and clear of the status bar and the edges' bars,
+ * as it has no bar of its own over it.
+ */
 @Composable
 private fun ErrorColumn(content: @Composable () -> Unit) {
-    BoxWithConstraints(Modifier.fillMaxSize()) {
+    BoxWithConstraints(Modifier.fillMaxSize().safeDrawingPadding()) {
         val height = maxHeight
         Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
             Column(

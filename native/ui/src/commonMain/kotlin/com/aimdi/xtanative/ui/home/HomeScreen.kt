@@ -411,10 +411,11 @@ private fun HomeBody(parts: HomeParts, shell: HomeShellState, page: BarPage, fol
         val bottom = rememberLiveEdges(padding).second
         CompositionLocalProvider(LocalNetworkBarTakeover provides takeover) {
         Column(Modifier.fillMaxSize().padding(bottom).consumeWindowInsets(bottom)) {
-        if (page !is BarPage.Network && page != BarPage.Saved) {
-            XReadNoticeBar(onAccounts = { if (parts.routes.exists(HomeDestination.SETTINGS.route)) parts.routes.open(SettingsRoutes.of(SettingsSection.ACCOUNT)) })
+        val notice = if (XReadNotice.shownOver(page)) rememberXReadNotice() else null
+        if (notice != null) {
+            XReadNoticeBar(notice, onAccounts = { if (parts.routes.exists(HomeDestination.SETTINGS.route)) parts.routes.open(SettingsRoutes.of(SettingsSection.ACCOUNT)) })
         }
-        Box(Modifier.weight(1f).fillMaxWidth().nestedScroll(shell.bars.connection)) {
+        Box(Modifier.weight(1f).fillMaxWidth().belowXReadNotice(notice != null).nestedScroll(shell.bars.connection)) {
             BarPageHost(page, shell.retaps) { shown ->
                 when (shown) {
                     BarPage.Feed -> HomeFeedPage(

@@ -10,6 +10,7 @@
     <string name="communities">Toplulukların</string>
     <string name="empty">Okumaya başlamak için bir subreddit ekleyin</string>
     <string name="error_blocked">Reddit isteği reddetti. Bu genelde kullandığınız ağı engellediği anlamına gelir.</string>
+    <string name="error_blocked_account">Hesapsız okumada Reddit, VPN\'leri ve bazı mobil ve barındırma ağlarını geri çevirir. Reddit ayarlarında giriş yapmak veya kendi istemci kimliğinizi eklemek çoğu zaman işe yarar.</string>
     <string name="error_client_id">Reddit client ID’yi reddetti</string>
     <string name="not_configured">Önce Reddit client ID’nizi girin</string>
     <string name="error_network">Reddit’e ulaşılamadı</string>

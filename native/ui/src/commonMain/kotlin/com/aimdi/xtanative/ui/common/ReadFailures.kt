@@ -61,6 +61,9 @@ import com.aimdi.xtanative.ui.generated.resources.problem_service_unavailable_te
 import com.aimdi.xtanative.ui.generated.resources.problem_service_unavailable_title
 import com.aimdi.xtanative.ui.generated.resources.problem_sign_in_needed
 import com.aimdi.xtanative.ui.generated.resources.problem_signing_text
+import com.aimdi.xtanative.ui.generated.resources.problem_source_refused_text
+import com.aimdi.xtanative.ui.generated.resources.problem_source_request_unavailable_text
+import com.aimdi.xtanative.ui.generated.resources.problem_source_service_unavailable_text
 import com.aimdi.xtanative.ui.generated.resources.problem_signing_title
 import com.aimdi.xtanative.ui.generated.resources.problem_timed_out_title
 import com.aimdi.xtanative.ui.generated.resources.retry
@@ -161,6 +164,35 @@ private fun hintOf(kind: ReadFailureKind): StringResource? = when (kind) {
 }
 
 /**
+ * What a failure's sheet says of it: the [title] after the source's name and
+ * the [hint] under it, which takes the source's name where [named]. X's own
+ * words (its rate limits, its accounts, its request signing, "X rejected
+ * this request") are for X alone: a plugin's failure is said without a
+ * network's name, or with the plugin's.
+ */
+internal data class ReadFailureWords(val title: StringResource, val hint: StringResource? = null, val named: Boolean = false) {
+    companion object {
+        /** [problem]'s words for X ([isX]) or a plugin, whose refusal points at its settings where it has them ([hasSettings]). */
+        fun of(problem: Problem, isX: Boolean, hasSettings: Boolean = false): ReadFailureWords {
+            val kind = ReadFailureKind.of(problem, isX)
+            return when {
+                isX -> ReadFailureWords(titleOf(kind), hintOf(kind))
+                kind == ReadFailureKind.RATE_LIMITED -> ReadFailureWords(Res.string.problem_oops, Res.string.problem_rate_limit_hint)
+                kind == ReadFailureKind.SERVICE_UNAVAILABLE -> ReadFailureWords(Res.string.problem_oops, Res.string.problem_source_service_unavailable_text, named = true)
+                kind == ReadFailureKind.UNAVAILABLE -> ReadFailureWords(titleOf(kind), turnedAwayHint(problem, hasSettings), named = true)
+                else -> ReadFailureWords(titleOf(kind))
+            }
+        }
+
+        /** A 403 is most often a network refusing where the reader connects from, or wanting an account, which its settings may mend. */
+        private fun turnedAwayHint(problem: Problem, hasSettings: Boolean): StringResource =
+            if (hasSettings && (problem as? Problem.Refused)?.code == FORBIDDEN) Res.string.problem_source_refused_text else Res.string.problem_source_request_unavailable_text
+
+        private const val FORBIDDEN = 403
+    }
+}
+
+/**
  * A failed read in one row (XTA's ReaderFailureNotice): Retry, carrying the
  * countdown while it will retry on its own ([recover]), an ⓘ that opens
  * [ReadFailureSheet] with [contextMessage], and Close where [onDismiss] is given.
@@ -177,7 +209,7 @@ fun ReadFailureNotice(
     loading: Boolean = false,
     onDismiss: (() -> Unit)? = null,
 ) {
-    val seconds = if (recover) rememberReadRecovery(ReadRetries.recoverable(problem), loading, onRetry) else 0
+    val seconds = if (recover) rememberReadRecovery(ReadRetries.recoverable(problem, source.isX), loading, onRetry) else 0
     var explaining by remember { mutableStateOf(false) }
     FlowRow(modifier.padding(horizontal = 8.dp), verticalArrangement = Arrangement.Center, itemVerticalAlignment = Alignment.CenterVertically) {
         ReadRetryButton(problem, onRetry, seconds)
@@ -201,12 +233,13 @@ fun ReadFailureNotice(
 @Composable
 fun ReadFailureSheet(source: ReadSource, problem: Problem?, onRetry: () -> Unit, contextMessage: String? = null, onDismiss: () -> Unit) {
     val actions = LocalProblemActions.current
-    val kind = problem?.let(ReadFailureKind::of)
+    val kind = problem?.let { ReadFailureKind.of(it, source.isX) }
+    val words = problem?.let { ReadFailureWords.of(it, source.isX, hasSettings = source.openSettings != null) }
     KeyedSheet(onDismissRequest = onDismiss, sheetState = rememberSheetState(alwaysFull = true)) {
         Column(Modifier.fillMaxWidth().verticalScrollByKeys(rememberScrollState()).padding(start = 16.dp, end = 16.dp, bottom = 16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    "${source.name} · ${problem?.let { readFailureText(it) } ?: stringResource(Res.string.problem_oops)}",
+                    "${source.name} · ${stringResource(words?.title ?: Res.string.problem_oops)}",
                     // The network's name starts the line where the app's words do, though they read the other way.
                     style = MaterialTheme.typography.titleSmall.copy(textDirection = layoutTextDirection()),
                     modifier = Modifier.weight(1f),
@@ -214,7 +247,7 @@ fun ReadFailureSheet(source: ReadSource, problem: Problem?, onRetry: () -> Unit,
                 IconTip(stringResource(Res.string.close)) { IconButton(onClick = onDismiss) { Icon(Icons.Filled.Close, stringResource(Res.string.close)) } }
             }
             contextMessage?.let { Text(it) }
-            kind?.let(::hintOf)?.let { Text(stringResource(it)) }
+            words?.hint?.let { Text(if (words.named) stringResource(it, source.name) else stringResource(it)) }
             FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), itemVerticalAlignment = Alignment.CenterVertically) {
                 val retry = {
                     onDismiss()
@@ -263,7 +296,7 @@ private fun PlainRetry(onRetry: () -> Unit) {
  * limit with a known end counts down to it; else Retry.
  */
 @Composable
-private fun ReadRetryButton(problem: Problem, onRetry: () -> Unit, seconds: Int) {
+internal fun ReadRetryButton(problem: Problem, onRetry: () -> Unit, seconds: Int) {
     when {
         seconds > 0 && problem.isRateLimit -> ReadRetryCountdown(seconds)
         seconds > 0 -> ReadRetryCountdown(seconds, onRetry)
