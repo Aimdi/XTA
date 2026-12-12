@@ -1,51 +1,36 @@
 # Contributing to XTA
 
-Contributions are welcomed and encouraged! Whether you want to fix a bug, add a
-feature, improve documentation, or translate the app, every contribution helps.
+Contributions are welcome — bug reports, fixes, improvements, documentation, and translations all help.
 
-The app is XTA Native, in [`native/`](native): Kotlin and Compose
-Multiplatform, for Android and the Linux desktop.
+All app code lives under [`native/`](native) (Kotlin & Compose Multiplatform for Android and Linux).
 
-## Bug Reports
+## Reporting Bugs
 
-Before opening a bug report, please verify the following:
+Before opening an issue:
 
-1. **Reproduce on the website first**: check whether the same issue occurs on
-   [x.com](https://x.com) (or the network's own site) in a browser. If the site
-   itself has the issue, it is outside the scope of XTA.
-2. **Search existing issues**: the bug may already be reported at
-   [github.com/Aimdi/XTA/issues](https://github.com/Aimdi/XTA/issues).
+1. Check if the same issue happens on [x.com](https://x.com) (or the relevant network's website) in a browser — upstream outages aren't app bugs.
+2. Search [existing issues](https://github.com/Aimdi/XTA/issues) to avoid duplicates.
 
-If the bug is specific to XTA, open an issue and include:
+When filing an issue, please include:
 
-- A clear description of the issue
-- Steps to reproduce it
-- Expected vs. actual behavior
-- The XTA version (Settings shows it), and your Android version or Linux
-  distribution
-- The network or plugin involved, and its version from the plugin store
-- Relevant screenshots, or the report from Settings → Diagnostics
+- Steps to reproduce and what happened vs. what you expected
+- XTA version (from **Settings**), platform (Android version or Linux distro), and the plugin name/version if applicable
+- Relevant screenshots or output from **Settings → Diagnostics**
 
 ## Feature Requests
 
-Open an issue describing the feature and why it would be useful. XTA is a
-privacy-focused, read-only client: features that post or write to a network,
-or that compromise privacy, will not be accepted.
+Open an issue describing what you want and why. XTA is strictly **read-only** and privacy-focused — features that post, like, or follow back on external networks (or add tracking) won't be accepted.
 
 ## Pull Requests
 
-1. Fork the repository and create a branch from the default branch.
-2. Make your changes, keeping commits focused and readable. Read
-   [CLAUDE.md](CLAUDE.md) first: it lists the rules (read-only, pinned
-   dependencies, the plugin API, translations in every language).
-3. Run the tests from `native/`:
-   `./gradlew :core:test :networks:test :store:test :services:test :plugin-host:test :plugins:test :ui:desktopTest`.
-   Without Gradle's network, see [`native/tool/README.md`](native/tool/README.md).
-4. Test your changes on a real device or emulator, or on the Linux desktop.
-5. Open a pull request with a clear description of what you changed and why.
-   CI builds the APK and the Linux app, and walks every screen on an emulator.
+1. Fork the repo and branch from the default branch.
+2. Read [`CLAUDE.md`](CLAUDE.md) first for project rules (read-only contract, pinned dependencies, plugin API compatibility, and 29-language string resources).
+3. Keep commits focused and run the test suite from `native/`:
+   ```bash
+   ./gradlew :core:test :networks:test :store:test :services:test :plugin-host:test :plugins:test :ui:desktopTest
+   ```
+4. Test your change on a device/emulator or the Linux desktop, then open a PR explaining what changed and why.
 
 ## License
 
-By contributing, you agree that your contributions will be licensed under
-the [MIT License](/LICENSE).
+By contributing, you agree to license your contributions under the [MIT License](LICENSE).
