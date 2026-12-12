@@ -1,8 +1,8 @@
 ### Highlights
 
-- **X & rate-limit resilience:** Failed reads on multi-account setups no longer fail when healthy accounts remain; clearer top-of-list notices; smarter catch-up and per-account request reserves; cleaner handling of temporary account locks and rate limits.
-- **Reddit & plugins:** Fixed spurious loading errors on anonymous Reddit feeds, threads, pagination, and icon lookups; improved multi-source caching, batching, and rate-limit isolation across plugins.
-- **App icon:** Restored the classic XTA orbital app icon across Android, Linux desktop, packaging, and system tray.
+- **X & rate-limit resilience:** Fixed intermittent generic "Something went wrong reading X" errors by retrying empty transient GraphQL server errors, rotating past broken sessions, and reading nested error codes; added smarter request pacing, feed caching/coalescing, and cleaner handling of temporary account locks and rate limits.
+- **Reddit & plugins:** Fixed spurious loading errors on anonymous Reddit feeds, threads, pagination, and icon lookups; added `filter:media` support for Media Wall and Deck columns; improved multi-source caching, batching, and rate-limit isolation across plugins.
+- **App icon & theme:** Restored the classic XTA orbital app icon across Android, Linux desktop, packaging, and system tray; redesigned the top-left network switcher and switcher sheet headers as flat outlined frames matching your corner setting with brand-colored marks.
 
 ### Install
 
