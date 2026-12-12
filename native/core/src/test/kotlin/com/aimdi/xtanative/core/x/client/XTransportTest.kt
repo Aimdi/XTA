@@ -904,4 +904,52 @@ class XTransportTest {
         assertEquals(now + XAccountPolicy.RATE_LIMIT_FALLBACK_MILLIS, second.resetsAt)
         assertEquals(listOf("a"), x.asked, "second bulk feed read waits out the fallback cooldown instead of hammering the 429'd account")
     }
+
+    @Test
+    fun aBounced326BesideProfileDataAndGraphQlPathLocksAccountAndRotates() {
+        // Real X GraphQL answer for a locked caller on UserByScreenName / UserByRestId:
+        // HTTP 200 with full user data PLUS bounce 326 errors carrying a GraphQL path.
+        val bouncedProfile = profile.trimEnd().removeSuffix("}") +
+            ""","errors":[{"bounce":{"bounce_location":"https://twitter.com/account/access","sub_error_code":0},"code":326,"extensions":{"bounce":{"bounce_location":"https://twitter.com/account/access","sub_error_code":0},"code":326},"message":"Authorization: Denied by access control: this account is temporarily locked.","path":["user","result","highlights_info"]}]}"""
+        val x = FakeX { _, account -> if (account == "a") XResponse(200, bouncedProfile) else ok() }
+        val reader = client(x, listOf(account("a"), account("b")))
+
+        repeat(3) {
+            val (user, _) = runBlocking { reader.profile("quax_tests") }
+            assertEquals("quax_tests", user.screenName)
+        }
+        assertTrue(health.read("id-a").locked(now), "bounced 326 must park the locked account instead of pinning it as sticky")
+        assertEquals(1, x.asked.count { it == "a" }, "subsequent profile loads never reuse the locked account")
+        assertEquals(3, x.asked.count { it == "b" })
+        assertEquals(null, reader.readsPausedUntil.value)
+    }
+
+    @Test
+    fun aBounced326OnUserTimelineShellLocksAccountAndRotates() {
+        // Real X GraphQL answer for a locked caller on UserOriginalsTimeline / UserRepostsTimeline / UserMedia:
+        // HTTP 200 with a __typename-only user shell and a pathed bounce 326 error.
+        val bouncedTimeline =
+            """{"data":{"user":{"result":{"__typename":"User"}}},"errors":[{"extensions":{"bounce":{"bounce_location":"https://twitter.com/account/access","sub_error_code":0},"code":326},"message":"Authorization: Denied by access control: this account is temporarily locked.","path":["user","result","timeline"]}]}"""
+        val emptyTimeline = """{"data":{"user":{"result":{"__typename":"User","timeline":{"timeline":{"instructions":[]}}}}}}"""
+        val x = FakeX { _, account -> if (account == "a") XResponse(200, bouncedTimeline) else XResponse(200, emptyTimeline) }
+        val reader = client(x, listOf(account("a"), account("b")))
+
+        runBlocking { reader.userPosts("1") }
+        assertTrue(health.read("id-a").locked(now))
+        assertEquals(listOf("a", "b"), x.asked)
+    }
+
+    @Test
+    fun aTypenameOnlyShellWithAccountCodeOrPathedCallerQuotaErrorRotates() {
+        val shellLocked = """{"data":{"user":{"result":{"__typename":"User"}}},"errors":[{"code":326}]}"""
+        val x1 = FakeX { _, account -> if (account == "a") XResponse(200, shellLocked) else ok() }
+        read(client(x1, listOf(account("a"), account("b"))))
+        assertTrue(health.read("id-a").locked(now), "__typename-only shell carries no real data")
+
+        val pathedRateLimit = """{"data":{"user":{"result":{"__typename":"User"}}},"errors":[{"code":88,"path":["user","result","timeline"]}]}"""
+        val x2 = FakeX { _, account -> if (account == "c") XResponse(200, pathedRateLimit) else ok() }
+        val r2 = client(x2, listOf(account("c"), account("d")))
+        read(r2)
+        assertTrue(r2.rateLimits.isLimited("id-c", profilePath, now), "pathed 88 on empty shell still rate-limits the caller")
+    }
 }

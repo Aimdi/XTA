@@ -61,11 +61,13 @@ class XClient(
     requestTimeoutMillis: Long = XRequestBudget.READ_MILLIS,
     /** The random gap between two requests of one account ([XPacer]); none unless the app asks for one. */
     requestGapMillis: LongRange = 0L..0L,
+    /** The random stagger between any two X requests across all accounts ([XPacer]); none unless the app asks for one. */
+    globalRequestGapMillis: LongRange = 0L..0L,
     /** Persists dated 429 refusals across restarts when provided. */
     rateLimitStore: XRateLimitStore? = null,
 ) {
     private val health = health as? XObservedHealthStore ?: XObservedHealthStore(health)
-    private val transport = XTransport(http, accounts, signers, endpoints, clock, guest, this.health, disabledAccounts, requestTimeoutMillis, XPacer(requestGapMillis), rateLimitStore)
+    private val transport = XTransport(http, accounts, signers, endpoints, clock, guest, this.health, disabledAccounts, requestTimeoutMillis, XPacer(requestGapMillis, globalRequestGapMillis), rateLimitStore)
 
     /** Counts the reads' changes to the accounts' health: a notice of signed-out accounts reads it again on each. */
     val accountHealthChanges: kotlinx.coroutines.flow.StateFlow<Int> get() = health.changes

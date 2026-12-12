@@ -238,6 +238,7 @@ class AppGraph(
         // Accounts hidden from feeds (accountsOff) still contribute all of their requests equally.
         disabledAccounts = { emptySet() },
         requestGapMillis = XPacer.PEOPLE_PACE,
+        globalRequestGapMillis = XPacer.GLOBAL_PACE,
         rateLimitStore = FileRateLimitStore(File(files, "rate-limits.json")),
     )
 

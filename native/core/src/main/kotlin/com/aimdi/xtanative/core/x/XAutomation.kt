@@ -9,6 +9,8 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 
 /** X's own error codes that change how the transport treats an account, whatever the HTTP status they came with. */
 object XErrorCodes {
@@ -30,34 +32,63 @@ object XErrorCodes {
     /** Codes that signal X flagged the request as automated (226). */
     val AUTOMATION = setOf(AUTOMATION_SUSPECTED)
 
+    /** Codes that can only ever describe the caller's own session or quota, even when X attaches a GraphQL path. */
+    private val ALWAYS_CALLER_CODES = setOf(RATE_LIMITED, DAILY_LIMIT, CSRF_MISMATCH)
+
     /** The codes in X's `errors` list, empty when the body carries none. */
     fun of(response: XResponse): Set<Int> {
         if (!response.body.contains("\"errors\"")) return emptySet()
         val parsed = runCatching { J.parse(response.body) }.getOrNull() ?: return emptySet()
-        return parsed["errors"].list.mapNotNull { it["code"].int }.toSet()
+        return parsed["errors"].list.mapNotNull(::errorCode).toSet()
     }
 
     /**
-     * The codes that speak of the account that asked: root-level errors (no
-     * GraphQL `path`) on a failed answer or one that carries no `data`; none on
-     * a successful answer with data, and never errors carrying a GraphQL `path`
-     * (which describe a target post or author inside the response, such as a
-     * quoted post or profile whose author is locked with 326).
+     * The codes that speak of the account that asked:
+     * - any error carrying X's Bouncer redirect (`bounce.bounce_location`), which
+     *   always targets the caller's own locked session even when X attaches a
+     *   GraphQL `path` or partial profile `data` alongside it (e.g.
+     *   UserByScreenName, UserByRestId, UserOriginalsTimeline, SearchTimeline);
+     * - root-level errors (no GraphQL `path`) on a failed answer or one whose
+     *   `data` carries no real content (empty wrappers or `__typename`-only shells);
+     * - caller-only quota/session codes (88, 344, 353) with a GraphQL `path` on a
+     *   failed answer or empty/shell `data`.
+     * Partial content errors beside real data without a `bounce` (such as a quoted
+     * post's locked author) are ignored so they never blame the caller's account.
      */
     fun ofAccount(response: XResponse): Set<Int> {
         if (!response.body.contains("\"errors\"")) return emptySet()
         val parsed = runCatching { J.parse(response.body) }.getOrNull() ?: return emptySet()
-        val codes = parsed["errors"].list
-            .filter { it["path"].list.isEmpty() }
-            .mapNotNull { it["code"].int }
+        val errors = parsed["errors"].list
+        val bounced = errors
+            .filter(::hasBounce)
+            .map { errorCode(it) ?: ACCOUNT_LOCKED }
+            .toSet()
+        if (bounced.isNotEmpty()) return bounced
+        val emptyData = isEmptyData(parsed["data"].raw)
+        val callerScoped = !response.isSuccessful || emptyData
+        val codes = errors
+            .filter { error ->
+                error["path"].list.isEmpty() ||
+                    (callerScoped && errorCode(error) in ALWAYS_CALLER_CODES)
+            }
+            .mapNotNull(::errorCode)
             .toSet()
         if (codes.isEmpty() || !response.isSuccessful) return codes
-        return if (isEmptyData(parsed["data"].raw)) codes else emptySet()
+        return if (emptyData) codes else emptySet()
     }
+
+    private fun hasBounce(error: J): Boolean =
+        !error["bounce"]["bounce_location"].string.isNullOrBlank() ||
+            !error["extensions"]["bounce"]["bounce_location"].string.isNullOrBlank()
+
+    private fun errorCode(error: J): Int? =
+        error["code"].int ?: error["extensions"]["code"].int
 
     private fun isEmptyData(element: JsonElement?): Boolean = when (element) {
         null, is JsonNull -> true
-        is JsonObject -> element.values.all(::isEmptyData)
+        is JsonObject -> element.entries.all { (key, value) ->
+            (key == "__typename" && (value as? JsonPrimitive)?.contentOrNull != "UserUnavailable") || isEmptyData(value)
+        }
         is JsonArray -> element.all(::isEmptyData)
         else -> false
     }

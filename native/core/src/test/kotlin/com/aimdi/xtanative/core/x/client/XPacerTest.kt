@@ -24,4 +24,18 @@ class XPacerTest {
         val pacer = XPacer()
         assertTrue(millis { repeat(50) { pacer.await("a") } } < 50)
     }
+
+    @Test
+    fun globalGapStaggersDifferentAccountsToo() {
+        val pacer = XPacer(gapMillis = 200L..200L, globalGapMillis = 80L..80L)
+        // Three distinct accounts still stagger by globalGapMillis (2 gaps >= 150ms),
+        // without waiting the full per-account gap (2 * 200ms = 400ms).
+        val elapsed = millis {
+            pacer.await("a")
+            pacer.await("b")
+            pacer.await("c")
+        }
+        assertTrue(elapsed >= 150, "expected >= 150ms global stagger, got ${elapsed}ms")
+        assertTrue(elapsed < 350, "expected < 350ms (global stagger, not per-account), got ${elapsed}ms")
+    }
 }
