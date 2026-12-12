@@ -41,7 +41,7 @@ internal object RedditWww {
         content.containsMatchIn(body) -> WwwPageKind.READ
         "blocked by network security" in body.lowercase() -> WwwPageKind.BLOCKED
         "name=\"solution\"" in body -> WwwPageKind.BROWSER_CHECK
-        "<shreddit-app" in body && "Page not found" !in body -> WwwPageKind.READ
+        ("<shreddit-app" in body || "<shreddit-feed" in body || "<shreddit-comment-tree" in body) && "Page not found" !in body -> WwwPageKind.READ
         else -> WwwPageKind.UNREADABLE
     }
 

@@ -7,6 +7,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
@@ -14,6 +15,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 
 /** The shared listing cache, the merged following feed and the gallery loader, as XTA's reddit_listing_cache_test and reddit_gallery_loader_test hold them. */
@@ -466,5 +468,80 @@ class RedditFeedsTest {
             RedditFollowingFeed(RedditClient(limited)).read(listOf("sub1", "sub2", "sub3"), session = signedIn)
         }
         assertEquals(1, limited.urls.size, "429 on multi-sub batch must not fan out into individual requests")
+    }
+
+    @Test
+    fun anonymousFollowingUsesWwwDirectlyInsteadOfDeadMultiRoutes() = runBlocking {
+        val fake = FakeReddit { asked ->
+            when {
+                asked.isWww -> page(WWW_LISTING.replace("dartlang", asked.url.queryParameter("name")!!))
+                else -> page("", 429, mapOf("Retry-After" to listOf("60")))
+            }
+        }
+        val read = RedditFollowingFeed(RedditClient(fake)).read(listOf("charts", "europe", "MapPorn"))
+
+        assertEquals(3, read.posts.size)
+        assertTrue(read.failures.isEmpty())
+        assertTrue(fake.asked.all { it.isWww }, "anonymous Following must use working WWW instead of dead old.reddit/.json multi routes: ${fake.urls}")
+    }
+
+    @Test
+    fun anonymousFollowingBatchesWhenMultiRouteIsPreferredAndFallsBackToWwwOn429() = runBlocking {
+        var now = 1_700_000_000_000L
+        var wwwBlocked = true
+        var htmlLimited = false
+        val fake = FakeReddit { asked ->
+            when {
+                asked.isWww && wwwBlocked -> page("", 403)
+                asked.isWww -> page(WWW_LISTING.replace("dartlang", asked.url.queryParameter("name")!!))
+                asked.url.host == "old.reddit.com" && !asked.url.encodedPath.endsWith(".json") ->
+                    if (htmlLimited) page("", 429, mapOf("Retry-After" to listOf("60"))) else page(LISTING_HTML)
+                else -> page("", 429, mapOf("Retry-After" to listOf("60")))
+            }
+        }
+        val client = RedditClient(fake, clock = { now })
+        val feed = RedditFollowingFeed(client)
+
+        // First read sees WWW 403, so old.reddit HTML becomes the preferred route.
+        assertEquals(listOf("abc123"), client.listing("seed").items.map { it.id })
+        assertTrue(client.canMultiList(RedditSession.ANONYMOUS))
+        assertFalse(client.hasFreshWww())
+
+        // While WWW is cooling down and HTML is preferred, anonymous Following batches into one multi-sub request.
+        val beforeBatch = fake.urls.size
+        val batched = feed.read(listOf("dartlang", "flutterdev"))
+        assertEquals(listOf("abc123"), batched.posts.map { it.id })
+        assertEquals(1, fake.urls.drop(beforeBatch).size, "should batch when a multi-capable route is preferred")
+        assertEquals("/r/dartlang+flutterdev/hot", fake.urls.last().encodedPath)
+
+        // Once WWW cooldown expires, HTML is still lastGood so batching runs first; if HTML/JSON 429, it falls back to fresh WWW.
+        now += PublicRoutes.COOLDOWN_MILLIS + 1
+        wwwBlocked = false
+        htmlLimited = true
+        val beforeFallback = fake.urls.size
+        val recovered = feed.read(listOf("charts", "europe"))
+        assertEquals(setOf("charts", "europe"), recovered.posts.mapTo(HashSet()) { it.subreddit })
+        assertTrue(recovered.failures.isEmpty())
+        assertTrue(fake.asked.drop(beforeFallback).any { it.isWww }, "must fall back to fresh WWW when multi-sub route returns 429")
+    }
+
+    @Test
+    fun multiSubredditFeedBudgetStaysUnderHomeTimeoutAndReturnsFastCommunities() = runBlocking {
+        assertTrue(RedditFollowingFeed.FEED_BUDGET_MILLIS < 30_000L, "must finish under Home's 30 s plugin timeout")
+        val fake = FakeReddit { asked ->
+            if (asked.url.queryParameter("name") == "stalled") {
+                delay(5_000)
+                page(WWW_LISTING)
+            } else {
+                page(WWW_LISTING.replace("dartlang", asked.url.queryParameter("name")!!))
+            }
+        }
+        val feed = RedditFollowingFeed(RedditClient(fake, readBudgetMillis = 5_000, timeoutMillis = 5_000), feedBudgetMillis = 350)
+        val started = System.currentTimeMillis()
+        val read = feed.read(listOf("fast", "stalled"))
+
+        assertTrue(System.currentTimeMillis() - started < 2_000, "multi-subreddit read must honor its feed budget")
+        assertEquals(listOf("fast"), read.posts.map { it.subreddit })
+        assertEquals(setOf("stalled"), read.failures.keys)
     }
 }

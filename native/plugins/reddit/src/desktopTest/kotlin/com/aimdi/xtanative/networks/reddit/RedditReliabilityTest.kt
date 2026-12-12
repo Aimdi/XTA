@@ -124,6 +124,24 @@ class RedditReliabilityTest {
         assertEquals(null, transport.failureOf(page("", 403), url).retryAt)
         val dated = transport.failureOf(page("", 503, mapOf("Retry-After" to listOf("Thu, 01 Jan 1970 00:00:11 GMT"))), url)
         assertEquals(11_000L, dated.retryAt?.toEpochMilli())
+        assertEquals(null, transport.failureOf(page("", 403, mapOf("retry-after" to listOf("0"))), url).retryAt, "CDN retry-after: 0 means no wait was named")
+    }
+
+    @Test
+    fun zeroRetryAfterHeaderDoesNotShortenRouteCooldown() = runBlocking {
+        var now = 1_000_000L
+        val fake = FakeReddit { page("", 403, mapOf("retry-after" to listOf("0"))) }
+        val client = RedditClient(fake, clock = { now })
+
+        assertFailsWith<NetworkRequestException> { client.listing("dartlang") }
+        val afterFirst = fake.asked.size
+        assertEquals(4, afterFirst)
+
+        // Past MIN_COOLDOWN_MILLIS (10 s), routes must still be parked for the full 5-minute COOLDOWN_MILLIS.
+        now += PublicRoutes.MIN_COOLDOWN_MILLIS + 1_000L
+        val second = assertFailsWith<NetworkRequestException> { client.listing("flutterdev") }
+        assertEquals(afterFirst, fake.asked.size, "retry-after: 0 must not shorten cooldown to 10 s")
+        assertEquals(1_000_000L + PublicRoutes.COOLDOWN_MILLIS, second.retryAt?.toEpochMilli())
     }
 
     @Test

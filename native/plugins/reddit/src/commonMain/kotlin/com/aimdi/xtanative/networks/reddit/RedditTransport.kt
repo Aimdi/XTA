@@ -207,7 +207,8 @@ internal class RedditTransport(
                 ?: runCatching { ZonedDateTime.parse(value, DateTimeFormatter.RFC_1123_DATE_TIME).toInstant().toEpochMilli() - clock() }.getOrNull()
         }
         val reset = response.header("x-ratelimit-reset")?.trim()?.toDoubleOrNull()?.takeIf { response.code == 429 }?.let { (it * 1000).toLong() }
-        val waitMillis = (retryAfter ?: reset)?.takeIf { it >= 0 } ?: return null
+        // Reddit's CDN attaches `retry-after: 0` even on 403/200 answers; zero means no wait was named.
+        val waitMillis = (retryAfter ?: reset)?.takeIf { it > 0 } ?: return null
         return Instant.ofEpochMilli(clock() + waitMillis)
     }
 

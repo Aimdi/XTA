@@ -126,6 +126,16 @@ internal object RedditOldListing {
     private fun isGate(document: Document) =
         document.selectFirst("form[action*=over18]") != null || document.selectFirst(".content [name=over18]") != null
 
+    /** Whether [body] is a login wall served in place of an old.reddit page or `.json` answer (never true when real page chrome is present). */
+    fun isLoginPageHtml(body: String): Boolean {
+        if ("id=\"siteTable\"" in body || "class=\"commentarea\"" in body || "class=\"titlebox\"" in body || "search-result-" in body) return false
+        val text = body.lowercase()
+        return "<auth-flow-manager" in text ||
+            "id=\"login_login-main\"" in text ||
+            "/post/login" in text ||
+            "you must be logged in" in text
+    }
+
     /**
      * What a page with nothing readable on it is. Order matters: an empty
      * community still renders the sidebar's login form, so the listing is
@@ -142,7 +152,7 @@ internal object RedditOldListing {
             hasThings -> OldPageKind.UNREADABLE
             document.selectFirst("#siteTable") != null || nothingHere.containsMatchIn(text) -> OldPageKind.LISTING
             document.selectFirst("#login_login-main") != null || document.selectFirst("form[action*=\"/post/login\"]") != null ||
-                "you must be logged in" in text -> OldPageKind.LOGIN_WALL
+                document.selectFirst("auth-flow-manager") != null || "you must be logged in" in text -> OldPageKind.LOGIN_WALL
             else -> OldPageKind.UNREADABLE
         }
     }

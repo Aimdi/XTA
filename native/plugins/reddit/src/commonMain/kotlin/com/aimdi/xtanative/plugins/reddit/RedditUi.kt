@@ -71,8 +71,8 @@ internal fun troubleText(trouble: RedditTrouble): String = pluginString(
 
 /** A failed read as the shared paged lists keep it. */
 internal fun troubleOf(problem: Problem): RedditTrouble = when (problem) {
-    Problem.RateLimited -> RedditTrouble.RATE_LIMITED
-    Problem.Offline -> RedditTrouble.NETWORK
+    Problem.RateLimited, is Problem.RateLimitedUntil -> RedditTrouble.RATE_LIMITED
+    Problem.Offline, Problem.TimedOut -> RedditTrouble.NETWORK
     is Problem.Refused -> RedditTrouble.ofStatus(problem.code)
     else -> RedditTrouble.RESPONSE
 }

@@ -168,6 +168,14 @@ class RedditWwwTest {
     }
 
     @Test
+    fun emptyShredditFeedAndCommentTreePartialsAreReadable() {
+        assertEquals(WwwPageKind.READ, RedditWww.pageKind("""<!doctype html><html><body><shreddit-feed></shreddit-feed></body></html>"""))
+        assertEquals(WwwPageKind.READ, RedditWww.pageKind("""<!doctype html><html><body><shreddit-comment-tree totalcomments="0"></shreddit-comment-tree></body></html>"""))
+        assertEquals(WwwPageKind.UNREADABLE, RedditWww.pageKind("<shreddit-feed>Page not found</shreddit-feed>"))
+        assertEquals(WwwPageKind.UNREADABLE, RedditWww.pageKind("<shreddit-comment-tree>Page not found</shreddit-comment-tree>"))
+    }
+
+    @Test
     fun pagingCursorsAreBase64OfTheFullnameWithOrWithoutPadding() {
         assertEquals("t3_1x79qot", RedditWww.cursorName("dDNfMXg3OXFvdA=="))
         assertEquals("t3_3cxedn", RedditWww.cursorName("dDNfM2N4ZWRu"))

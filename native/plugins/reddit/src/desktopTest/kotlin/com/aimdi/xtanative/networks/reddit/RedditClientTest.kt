@@ -1062,4 +1062,80 @@ class RedditClientTest {
         lruClient.galleryImages("/r/pics/comments/p0/slug/")
         assertEquals(afterFill + 1, lruFake.asked.size, "oldest gallery entry beyond LRU cap must be evicted")
     }
+
+    @Test
+    fun shredditAuthFlowLoginPageParksOldRedditHtmlAndJsonRoutes() = runBlocking {
+        var now = 1_700_000_000_000L
+        val authFlowHtml = """<!doctype html><html><body><shreddit-app><auth-flow-manager name="login"></auth-flow-manager></shreddit-app></body></html>"""
+        val fake = reddit { asked ->
+            when {
+                asked.isWww -> page("", 403)
+                asked.url.host == "www.reddit.com" && asked.url.encodedPath.endsWith(".json") -> page("", 403)
+                else -> page(authFlowHtml, 200)
+            }
+        }
+        val client = RedditClient(fake, clock = { now })
+
+        val first = refusal { client.listing("dartlang") }
+        assertEquals(403, first.code)
+        assertEquals(4, fake.asked.size)
+
+        now += 10_000L
+        val beforeSecond = fake.asked.size
+        val second = refusal { client.listing("flutterdev") }
+        assertEquals(403, second.code)
+        assertEquals(beforeSecond, fake.asked.size, "auth-flow-manager login redirects must park HTML and OLD_JSON")
+    }
+
+    @Test
+    fun blankPaginatedWwwResponseEndsListingAndProfileCleanly() = runBlocking {
+        val fake = reddit { asked ->
+            when {
+                asked.isWww && !asked.url.queryParameter("after").isNullOrEmpty() -> page("   ", 200)
+                asked.isWww -> page(WWW_LISTING)
+                else -> page("", 403)
+            }
+        }
+        val client = RedditClient(fake)
+
+        val listingEnd = client.listing("dartlang", after = "t3_abc123")
+        assertTrue(listingEnd.items.isEmpty())
+        assertNull(listingEnd.next)
+
+        val profileEnd = client.userPosts("spez", after = "t3_3cxedn")
+        assertTrue(profileEnd.items.isEmpty())
+        assertNull(profileEnd.next)
+        assertTrue(fake.asked.all { it.isWww }, "blank paginated 200 must end cleanly without falling back to dead routes")
+    }
+
+    @Test
+    fun zeroCommentWwwThreadReadsAsEmptyWithoutFallingBack() = runBlocking {
+        val emptyTree = """<!doctype html><html><body><shreddit-comment-tree id="comment-tree" totalcomments="0"></shreddit-comment-tree></body></html>"""
+        val fake = reddit { if (it.isWww) page(emptyTree) else page("", 403) }
+        val thread = RedditClient(fake).thread(flutterThread)
+
+        assertTrue(thread.comments.isEmpty())
+        assertEquals(1, fake.asked.size)
+    }
+
+    @Test
+    fun iconFailureOnWwwSearchDoesNotParkWwwForListings() = runBlocking {
+        val fake = reddit { asked ->
+            when {
+                asked.url.encodedPath.startsWith("/svc/shreddit/search/") -> page("", 403)
+                asked.url.encodedPath.startsWith("/svc/shreddit/community-more-posts/") -> page(WWW_LISTING)
+                else -> page("", 403)
+            }
+        }
+        val client = RedditClient(fake)
+
+        assertNull(client.icon("charts"))
+        assertTrue(client.hasFreshWww(), "decorative icon search refusal must never park WWW for feed listings")
+
+        val before = fake.asked.size
+        val listing = client.listing("charts")
+        assertEquals("abc123", listing.items.single().id)
+        assertEquals(1, fake.asked.drop(before).size)
+        assertTrue(fake.asked.last().isWww)
+    }
 }

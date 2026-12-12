@@ -282,4 +282,17 @@ class RedditOldRedditTest {
         assertTrue(RedditOldSearch.users(html("")).isEmpty())
         assertTrue(RedditOldSearch.users("junk").isEmpty())
     }
+
+    @Test
+    fun shredditAuthFlowLoginPageIsRecognisedAndRealPageChromeIsNot() {
+        val authFlow = """<!doctype html><html><body><shreddit-app><auth-flow-manager name="login"></auth-flow-manager></shreddit-app></body></html>"""
+        assertEquals(OldPageKind.LOGIN_WALL, RedditOldListing.page(authFlow).kind)
+        assertTrue(RedditOldListing.isLoginPageHtml(authFlow))
+        assertTrue(RedditOldListing.isLoginPageHtml(LOGIN_PAGE))
+
+        val listingWithSidebarLogin = LISTING_HTML.replace("</body>", """<form action="//old.reddit.com/post/login"></form></body>""")
+        assertFalse(RedditOldListing.isLoginPageHtml(listingWithSidebarLogin), "real old.reddit listing chrome must never false-positive")
+        val sidebarWithLogin = sidebarPage.replace("</body>", """<form id="login_login-main" action="/post/login"></form></body>""")
+        assertFalse(RedditOldListing.isLoginPageHtml(sidebarWithLogin), "real old.reddit sidebar chrome must never false-positive")
+    }
 }

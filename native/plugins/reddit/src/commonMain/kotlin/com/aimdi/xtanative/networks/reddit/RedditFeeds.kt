@@ -238,6 +238,7 @@ class RedditListingCache(
 class RedditFollowingFeed(
     private val client: RedditClient,
     private val cache: RedditListingCache = RedditListingCache(),
+    private val feedBudgetMillis: Long = FEED_BUDGET_MILLIS,
 ) {
     @Volatile private var lastSession: RedditSession? = null
 
@@ -295,11 +296,15 @@ class RedditFollowingFeed(
         timeFilter: RedditTimeFilter,
         session: RedditSession,
     ): Map<RedditListingKey, Result<Page<RedditPost>>> {
-        val chunks = chunkSubreddits(keys)
-        val results = coroutineScope {
-            chunks.map { chunk -> async { fetchChunk(chunk, sort, timeFilter, session) } }.awaitAll()
+        val run: suspend () -> Map<RedditListingKey, Result<Page<RedditPost>>> = {
+            val chunks = chunkSubreddits(keys)
+            val results = coroutineScope {
+                chunks.map { chunk -> async { fetchChunk(chunk, sort, timeFilter, session) } }.awaitAll()
+            }
+            buildMap { results.forEach(::putAll) }
         }
-        return buildMap { results.forEach(::putAll) }
+        // Keep multi-subreddit reads well within Home's 30 s plugin timeout so one stalled community never fails the whole timeline.
+        return if (keys.size > 1) withinBudget(feedBudgetMillis, run) else run()
     }
 
     private suspend fun fetchChunk(
@@ -321,10 +326,19 @@ class RedditFollowingFeed(
         } catch (e: CancellationException) {
             throw e
         } catch (e: NetworkRequestException) {
-            // Do not fan a 429 out into N individual requests; only fall back when a batch itself is rejected (e.g. one private/banned sub or unsupported public route).
-            if (e.code == 429) chunk.associateWith { Result.failure(e) } else fetchIndividually(chunk, sort, timeFilter, session)
+            // Do not fan an OAuth 429 (or a 429 with no WWW route left) out into N individual requests;
+            // fall back when a batch itself is rejected or when anonymous WWW has not yet been tried.
+            if (e.code == 429 && (!session.anonymous || !client.hasFreshWww())) {
+                chunk.associateWith { Result.failure(e) }
+            } else {
+                fetchIndividually(chunk, sort, timeFilter, session)
+            }
         } catch (e: Exception) {
-            chunk.associateWith { Result.failure(e) }
+            if (session.anonymous && client.hasFreshWww()) {
+                fetchIndividually(chunk, sort, timeFilter, session)
+            } else {
+                chunk.associateWith { Result.failure(e) }
+            }
         }
     }
 
@@ -358,6 +372,9 @@ class RedditFollowingFeed(
     }
 
     companion object {
+        /** Max time a multi-subreddit read may spend in all, safely under Home's 30 s plugin feed timeout. */
+        const val FEED_BUDGET_MILLIS = 22_000L
+
         /** Max communities combined into one `r/sub1+sub2+...` listing call. */
         const val MAX_MULTI_BATCH = 20
 

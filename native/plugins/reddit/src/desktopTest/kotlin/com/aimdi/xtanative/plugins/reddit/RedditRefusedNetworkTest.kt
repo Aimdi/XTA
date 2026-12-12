@@ -106,4 +106,10 @@ class RedditRefusedNetworkTest {
             RedditTrouble.entries.filter { it.mendedInSettings }.toSet(),
         )
     }
+
+    @Test
+    fun timedOutAndRateLimitedUntilMapToNetworkAndRateLimitedTrouble() {
+        assertEquals(RedditTrouble.NETWORK, troubleOf(Problem.TimedOut))
+        assertEquals(RedditTrouble.RATE_LIMITED, troubleOf(Problem.RateLimitedUntil(1_700_000_000_000L)))
+    }
 }

@@ -144,12 +144,15 @@ class RedditClient(
 
     /**
      * Whether a multi-subreddit combined listing (`r/a+b+...`) can be attempted
-     * for [session]: always with an API credential, and anonymously whenever at
-     * least one multi-capable public route (old.reddit HTML or `.json`) is not
-     * cooling down.
+     * for [session]: always with an API credential, and anonymously only when
+     * the preferred public route is a multi-capable one (old.reddit HTML or
+     * `.json`), never bypassing a working `www.reddit.com` partial route.
      */
     internal fun canMultiList(session: RedditSession): Boolean =
-        !session.anonymous || routes.inOrder().any { it != PublicRoute.WWW }
+        !session.anonymous || routes.inOrder().firstOrNull().let { it != null && it != PublicRoute.WWW }
+
+    /** Whether `www.reddit.com` is not currently cooling down from a refusal. */
+    internal fun hasFreshWww(): Boolean = routes.isFresh(PublicRoute.WWW)
 
     /**
      * One combined listing across multiple [subreddits] (`r/sub1+sub2+...`),
@@ -243,6 +246,8 @@ class RedditClient(
         val url = redditUrl("$WWW_PIECES/community-more-posts/${sort.path}/", wwwFeedQuery(name, query["t"], query["after"]))
         val response = transport.read(url)
         if (response.code != 200) return RouteAttempt.Miss(transport.failureOf(response, url))
+        // Past the last post, the partial endpoint answers 200 with an empty body: the list has ended cleanly.
+        if (response.body.isBlank() && !query["after"].isNullOrEmpty()) return RouteAttempt.Hit(Page(emptyList(), null))
         val page = wwwParse(response.body, RedditWww::listing)
         return when {
             page.kind != WwwPageKind.READ -> RouteAttempt.Miss(wwwRefusal(page.kind, url))
@@ -288,7 +293,19 @@ class RedditClient(
         val response = transport.read(url)
         statusVerdict(response, name, url)?.let { return it }
         if (response.code != 200) return RouteAttempt.Miss(transport.failureOf(response, url))
+        publicJsonRefusal(response, url)?.let { return RouteAttempt.Miss(it) }
         return RouteAttempt.Hit(listingOf(response))
+    }
+
+    /** A 200 answer on a `.json` endpoint that actually served an HTML login or block page after a redirect. */
+    private fun publicJsonRefusal(response: XResponse, url: HttpUrl): NetworkRequestException? {
+        val trimmed = response.body.trimStart()
+        if (trimmed.isEmpty() || trimmed.startsWith('{') || trimmed.startsWith('[')) return null
+        return when {
+            "blocked by network security" in trimmed.lowercase() -> blocked("${url.host} blocked the request by network security")
+            RedditOldListing.isLoginPageHtml(trimmed) -> blocked("${url.host} answered with a login page")
+            else -> null
+        }
     }
 
     /**
@@ -336,10 +353,13 @@ class RedditClient(
      * community search says, then the public `about.json`, then the
      * old.reddit sidebar. The search shows no subscriber count.
      */
-    suspend fun about(subreddit: String, session: RedditSession = RedditSession.ANONYMOUS): RedditSubredditAbout = budgetedRead {
+    suspend fun about(subreddit: String, session: RedditSession = RedditSession.ANONYMOUS): RedditSubredditAbout =
+        about(subreddit, session, parkWww = true)
+
+    private suspend fun about(subreddit: String, session: RedditSession, parkWww: Boolean): RedditSubredditAbout = budgetedRead {
         val name = normaliseSubreddit(subreddit) ?: throw notFound("Not a subreddit name: $subreddit")
         if (session.anonymous) {
-            aboutFromWww(name) ?: aboutFromPublicJson(name) ?: aboutFromSidebar(name)
+            aboutFromWww(name, parkWww) ?: aboutFromPublicJson(name) ?: aboutFromSidebar(name)
         } else {
             val token = transport.token(session)
             val response = transport.read(redditUrl("$OAUTH/r/$name/about.json", RAW_JSON), token)
@@ -351,10 +371,10 @@ class RedditClient(
 
     private fun aboutOf(data: J, name: String) = RedditJson.about(data, name).also { rememberIcon(name, it.iconUrl) }
 
-    private suspend fun aboutFromWww(name: String): RedditSubredditAbout? {
+    private suspend fun aboutFromWww(name: String, parkOnFailure: Boolean = true): RedditSubredditAbout? {
         if (!routes.isFresh(PublicRoute.WWW)) return null
         val found = orElse({ wwwSearch(wwwSearchUrl(name, "communities"), RedditWwwSearch::communities) }) { failure ->
-            notePublicFailure(PublicRoute.WWW, failure)
+            if (parkOnFailure) notePublicFailure(PublicRoute.WWW, failure)
             null
         } ?: return null
         val match = found.firstOrNull { it.name.equals(name, ignoreCase = true) } ?: return null
@@ -373,6 +393,10 @@ class RedditClient(
                     notePublicFailure(route, transport.failureOf(response, url))
                     null
                 } else {
+                    publicJsonRefusal(response, url)?.let {
+                        notePublicFailure(route, it)
+                        return@orElse null
+                    }
                     transport.objectOf(response)["data"].takeIf { it.exists }?.let { aboutOf(it, name) }
                 }
             }) { failure ->
@@ -411,7 +435,8 @@ class RedditClient(
     suspend fun icon(subreddit: String, session: RedditSession = RedditSession.ANONYMOUS): String? = budgetedRead {
         val name = normaliseSubreddit(subreddit) ?: return@budgetedRead null
         icons[name.lowercase()]?.let { return@budgetedRead it.ifEmpty { null } }
-        quietly { about(name, session).iconUrl }?.let { return@budgetedRead it }
+        // A decorative icon lookup must never park www.reddit.com for actual feed listings.
+        quietly { about(name, session, parkWww = false).iconUrl }?.let { return@budgetedRead it }
         if (session.anonymous) return@budgetedRead icons[name.lowercase()]
         quietly {
             rememberIcon(name, scrape(redditUrl("$OLD/r/$name/", mapOf("limit" to "1")))?.let(RedditOldListing::subredditIcon))
@@ -538,6 +563,10 @@ class RedditClient(
                 val url = redditUrl("$base${routes.path}.json", routes.params)
                 val response = transport.read(url)
                 if (response.code == 200) {
+                    publicJsonRefusal(response, url)?.let {
+                        notePublicFailure(route, it)
+                        return@orElse null
+                    }
                     routes.fromJson(searchListingOf(response))
                 } else {
                     notePublicFailure(route, transport.failureOf(response, url))
@@ -593,6 +622,7 @@ class RedditClient(
         val url = redditUrl("$WWW_PIECES/profiles/profile_posts-more-posts/new/", wwwFeedQuery(name, null, after))
         val response = transport.read(url)
         if (response.code != 200) throw transport.failureOf(response, url)
+        if (response.body.isBlank() && !after.isNullOrEmpty()) return Page(emptyList(), null)
         val page = wwwParse(response.body, RedditWww::listing)
         if (page.kind != WwwPageKind.READ) throw wwwRefusal(page.kind, url)
         return Page(page.posts, page.after)
@@ -701,6 +731,7 @@ class RedditClient(
         val response = if (first.code == 200 && RedditOldListing.isOver18Gate(first.body)) transport.read(url, consent = OVER18) else first
         if (response.code == 404) throw notFound("No such post: $permalink")
         if (response.code != 200) throw transport.failureOf(response, url)
+        if (RedditOldListing.isLoginPageHtml(response.body)) throw blocked("${url.host} answered with a login page")
         val media = RedditOldComments.postMedia(response.body)
         val scraped = RedditThread(
             comments = RedditOldComments.comments(response.body, permalink),
@@ -722,10 +753,16 @@ class RedditClient(
             val url = redditUrl("$base${RedditLinks.commentsJsonPath(permalink)}", threadQuery(sort))
             try {
                 val response = transport.read(url)
-                if (response.code == 200) return RedditJson.thread(transport.arrayOf(response), permalink)
-                val failure = transport.failureOf(response, url)
-                notePublicFailure(route, failure)
-                last = failure
+                if (response.code == 200) {
+                    publicJsonRefusal(response, url)?.let {
+                        notePublicFailure(route, it)
+                        last = it
+                    } ?: return RedditJson.thread(transport.arrayOf(response), permalink)
+                } else {
+                    val failure = transport.failureOf(response, url)
+                    notePublicFailure(route, failure)
+                    last = failure
+                }
             } catch (e: NetworkRequestException) {
                 notePublicFailure(route, e)
                 last = e
@@ -819,6 +856,10 @@ class RedditClient(
             notePublicFailure(PublicRoute.WWW_JSON, transport.failureOf(response, url))
             return emptyList()
         }
+        publicJsonRefusal(response, url)?.let {
+            notePublicFailure(PublicRoute.WWW_JSON, it)
+            return emptyList()
+        }
         return RedditJson.thread(transport.arrayOf(response)).postImages
     }
 
@@ -827,6 +868,7 @@ class RedditClient(
         val first = transport.read(url)
         val response = if (first.code == 200 && RedditOldListing.isOver18Gate(first.body)) transport.read(url, consent = OVER18) else first
         if (response.code != 200) throw transport.failureOf(response, url)
+        if (RedditOldListing.isLoginPageHtml(response.body)) throw blocked("${url.host} answered with a login page")
         return response.body.takeUnless(RedditOldListing::isOver18Gate)
     }
 
