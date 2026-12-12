@@ -52,6 +52,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -222,10 +223,10 @@ private fun ModeTab(label: String, selected: Boolean, padding: Dp, onClick: () -
 private fun PickerButton(unread: Boolean, titled: Boolean, onPicker: () -> Unit) {
     val source = stringResource(Res.string.following)
     if (titled) return TitledPicker(source, unread, onPicker)
-    val label = listOfNotNull(source, stringResource(Res.string.home_unread).takeIf { unread }, stringResource(Res.string.home_networks)).joinToString(", ")
+    val unreadText = stringResource(Res.string.home_unread)
     val opener = switcherButton("following", onPicker)
     val interactions = remember { MutableInteractionSource() }
-    HoverTip(label) {
+    HoverTip(source) {
         Box(
             Modifier
                 .size(FollowingBar.TOUCH_TARGET.dp)
@@ -233,7 +234,8 @@ private fun PickerButton(unread: Boolean, titled: Boolean, onPicker: () -> Unit)
                 .clickable(interactionSource = interactions, indication = null, role = Role.Button, onClick = opener.onClick)
                 .clearAndSetSemantics {
                     role = Role.Button
-                    contentDescription = label
+                    contentDescription = source
+                    if (unread) stateDescription = unreadText
                 },
             contentAlignment = Alignment.Center,
         ) {

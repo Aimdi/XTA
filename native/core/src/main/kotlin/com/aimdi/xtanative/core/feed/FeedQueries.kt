@@ -21,14 +21,22 @@ object FeedQueries {
      */
     fun savedSearchTerm(query: String) = "($query)"
 
-    fun filters(includeReplies: Boolean, includeReposts: Boolean, mediaOnly: Boolean = false): List<String> = listOfNotNull(
+    /** Reply and repost filters (2-arg overload kept for published plugin ABI compatibility). */
+    fun filters(includeReplies: Boolean, includeReposts: Boolean): List<String> =
+        filters(includeReplies, includeReposts, mediaOnly = false)
+
+    fun filters(includeReplies: Boolean, includeReposts: Boolean, mediaOnly: Boolean): List<String> = listOfNotNull(
         "filter:media".takeIf { mediaOnly },
         "-filter:replies".takeIf { !includeReplies },
         if (includeReposts) "include:nativeretweets" else "-filter:retweets",
     )
 
     /** One chunk's query. With [within] the chunk narrows that search: `$NVDA (from:a OR from:b) …`. */
-    fun query(terms: List<String>, includeReplies: Boolean, includeReposts: Boolean, within: String? = null, mediaOnly: Boolean = false): String =
+    fun query(terms: List<String>, includeReplies: Boolean, includeReposts: Boolean, within: String? = null): String =
+        query(terms, includeReplies, includeReposts, within, mediaOnly = false)
+
+    /** One chunk's query, optionally restricted to media posts (`filter:media`). */
+    fun query(terms: List<String>, includeReplies: Boolean, includeReposts: Boolean, within: String? = null, mediaOnly: Boolean): String =
         (listOfNotNull(within, terms.takeIf { it.isNotEmpty() }?.joinToString(SEPARATOR, "(", ")")) + filters(includeReplies, includeReposts, mediaOnly))
             .joinToString(" ")
 
@@ -44,7 +52,16 @@ object FeedQueries {
         includeReplies: Boolean,
         includeReposts: Boolean,
         within: String? = null,
-        mediaOnly: Boolean = false,
+    ): List<List<T>> = pack(members, termOf, includeReplies, includeReposts, within, mediaOnly = false)
+
+    /** Splits [members] into chunks sized for [LIMIT], optionally reserving room for `filter:media`. */
+    fun <T> pack(
+        members: List<T>,
+        termOf: (T) -> String,
+        includeReplies: Boolean,
+        includeReposts: Boolean,
+        within: String? = null,
+        mediaOnly: Boolean,
     ): List<List<T>> {
         // The brackets and the space before the filters, and the search narrowed.
         val overhead = filters(includeReplies, includeReposts, mediaOnly).joinToString(" ").length + 3 + (within?.let { it.length + 1 } ?: 0)
