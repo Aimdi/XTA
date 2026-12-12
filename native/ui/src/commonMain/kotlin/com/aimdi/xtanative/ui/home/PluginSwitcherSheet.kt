@@ -3,7 +3,6 @@ package com.aimdi.xtanative.ui.home
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -85,6 +84,7 @@ import com.aimdi.xtanative.ui.group.ReadMarks
 import com.aimdi.xtanative.ui.plugins.ShellSubtitleContent
 import com.aimdi.xtanative.ui.settings.isDesktop
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
+import com.aimdi.xtanative.ui.theme.LocalDesignStyle
 import org.jetbrains.compose.resources.stringResource
 
 /** What the switcher sheet offers, decided apart from its sheet. */
@@ -269,15 +269,12 @@ private fun SwitcherBody(ui: HomeUi, networks: HomeNetworks, shown: HomeTab?, un
     }
 }
 
-/** The drop-down's head: the mark in a small ringed disc, the name and subtitle beside it, the plugin's settings and account switch at its end. */
+/** The drop-down's head: the mark in the flat outlined frame, the name and subtitle beside it, the plugin's settings and account switch at its end. */
 @Composable
 private fun CompactHead(shown: HomeTab?, ui: HomeUi, networks: HomeNetworks, plugin: SheetPlugin?) {
     Row(Modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 12.dp, end = 4.dp, top = 6.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(36.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (shown != null) TimelineMark(shown, networks, 20.dp)
+        SwitcherMarkFrame {
+            if (shown != null) TimelineMark(shown, networks, SwitcherFrameLook.MARK_SIZE.dp)
         }
         Column(Modifier.weight(1f).padding(start = 12.dp, end = 4.dp)) {
             TipText(shown?.let { tabLabel(it, ui) }.orEmpty(), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -304,15 +301,15 @@ private fun HeadActions(plugin: SheetPlugin?, compact: Boolean = false) {
     }
 }
 
-/** The head, as a profile's: the mark in a ringed disc, the plugin's settings and account switch across from it, then the name and subtitle. */
+/** The head, as a profile's: the mark in the flat outlined frame, the plugin's settings and account switch across from it, then the name and subtitle. */
 @Composable
 private fun SheetHead(shown: HomeTab?, ui: HomeUi, networks: HomeNetworks, plugin: SheetPlugin?) {
     Row(Modifier.fillMaxWidth().padding(start = 16.dp, end = 8.dp, top = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-        Box(
-            Modifier.size(64.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
-            contentAlignment = Alignment.Center,
+        SwitcherMarkFrame(
+            size = SwitcherFrameLook.SHEET_HEAD_SIZE.dp,
+            cornerRadius = SwitcherFrameLook.sheetHeadCornerRadius(LocalDesignStyle.current.corners),
         ) {
-            if (shown != null) TimelineMark(shown, networks, 30.dp)
+            if (shown != null) TimelineMark(shown, networks, SwitcherFrameLook.SHEET_HEAD_MARK.dp)
         }
         Spacer(Modifier.weight(1f))
         HeadActions(plugin)

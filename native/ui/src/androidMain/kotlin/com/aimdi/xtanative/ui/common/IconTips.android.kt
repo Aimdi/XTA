@@ -8,6 +8,9 @@ import androidx.compose.ui.unit.Dp
 actual fun IconTip(label: String, content: @Composable () -> Unit) = content()
 
 @Composable
+internal actual fun HoverTip(label: String, content: @Composable () -> Unit) = content()
+
+@Composable
 internal actual fun RingedFocus(content: @Composable () -> Unit) = content()
 
 @Composable

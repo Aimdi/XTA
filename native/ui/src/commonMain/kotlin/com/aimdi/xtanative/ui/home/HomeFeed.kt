@@ -2,6 +2,7 @@ package com.aimdi.xtanative.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,6 +48,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
@@ -56,6 +58,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -69,6 +72,7 @@ import com.aimdi.xtanative.data.LocalGraph
 import com.aimdi.xtanative.store.settings.HomePrefs
 import com.aimdi.xtanative.ui.common.BarFirstScaffold
 import com.aimdi.xtanative.ui.common.BoxWithConstraints
+import com.aimdi.xtanative.ui.common.HoverTip
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.LocalParentTurnsPages
 import com.aimdi.xtanative.ui.common.MirroredIcons
@@ -427,10 +431,25 @@ private fun PickerMark(tab: HomeTab, ui: HomeUi, networks: HomeNetworks, unread:
     val names = ui.tabs.map { tabLabel(it, ui) }
     val others = ui.tabs.indices.filter { ui.tabs[it] != tab }.map { index -> CustomAccessibilityAction(names[index]) { onTab(index); true } }
     val opener = switcherButton("timeline", onClick)
-    IconTip(label) { IconButton(onClick = opener.onClick, modifier = opener.modifier.semantics { contentDescription = label; customActions = others }) {
-        // The label says the dot already.
-        Box(Modifier.clearAndSetSemantics {}) { UnreadDot(unread) { TimelineMark(tab, networks, 24.dp) } }
-    } }
+    val interactions = remember { MutableInteractionSource() }
+    HoverTip(label) {
+        Box(
+            Modifier
+                .size(FollowingBar.TOUCH_TARGET.dp)
+                .then(opener.modifier)
+                .clickable(interactionSource = interactions, indication = null, role = Role.Button, onClick = opener.onClick)
+                .clearAndSetSemantics {
+                    role = Role.Button
+                    contentDescription = label
+                    customActions = others
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            SwitcherBadgedMark(interactions = interactions, dot = unread) {
+                TimelineMark(tab, networks, SwitcherFrameLook.MARK_SIZE.dp)
+            }
+        }
+    }
 }
 
 /** A timeline's mark: Following's stacked posts, X's own mark, a network's. */

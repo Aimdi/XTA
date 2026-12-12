@@ -14,6 +14,15 @@ import androidx.compose.ui.unit.Dp
 expect fun IconTip(label: String, content: @Composable () -> Unit)
 
 /**
+ * [content] with [label] shown beside the pointer while it rests on it,
+ * without adding [IconTip]'s circular keyboard focus ring — for controls
+ * that draw their own focus ring (e.g. [RowIndication.framed]). Nothing
+ * more on Android.
+ */
+@Composable
+internal expect fun HoverTip(label: String, content: @Composable () -> Unit)
+
+/**
  * The ring [IconTip] draws round an icon button the keyboard moved to, for
  * a control drawn without one (a round play button, a toggle): on the
  * desktop only, and never for a focus a click gave. Nothing on Android.

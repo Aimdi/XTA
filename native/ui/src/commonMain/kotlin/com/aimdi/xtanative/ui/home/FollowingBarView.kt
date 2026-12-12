@@ -1,12 +1,13 @@
 package com.aimdi.xtanative.ui.home
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import com.aimdi.xtanative.ui.common.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -60,8 +61,10 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aimdi.xtanative.ui.common.FilterIcons
 import com.aimdi.xtanative.core.feed.FeedSort
+import com.aimdi.xtanative.ui.common.HoverTip
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.menuChoice
+import com.aimdi.xtanative.ui.theme.LocalDesignStyle
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.following
 import com.aimdi.xtanative.ui.generated.resources.groups_filters
@@ -219,10 +222,26 @@ private fun ModeTab(label: String, selected: Boolean, padding: Dp, onClick: () -
 private fun PickerButton(unread: Boolean, titled: Boolean, onPicker: () -> Unit) {
     val source = stringResource(Res.string.following)
     if (titled) return TitledPicker(source, unread, onPicker)
+    val label = listOfNotNull(source, stringResource(Res.string.home_unread).takeIf { unread }, stringResource(Res.string.home_networks)).joinToString(", ")
     val opener = switcherButton("following", onPicker)
-    IconTip(source) { IconButton(onClick = opener.onClick, modifier = opener.modifier.semantics { contentDescription = source }) {
-        UnreadDot(unread) { Icon(HomeIcons.DynamicFeed, contentDescription = null) }
-    } }
+    val interactions = remember { MutableInteractionSource() }
+    HoverTip(label) {
+        Box(
+            Modifier
+                .size(FollowingBar.TOUCH_TARGET.dp)
+                .then(opener.modifier)
+                .clickable(interactionSource = interactions, indication = null, role = Role.Button, onClick = opener.onClick)
+                .clearAndSetSemantics {
+                    role = Role.Button
+                    contentDescription = label
+                },
+            contentAlignment = Alignment.Center,
+        ) {
+            SwitcherBadgedMark(interactions = interactions, dot = unread) {
+                Icon(HomeIcons.DynamicFeed, contentDescription = null, tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(SwitcherFrameLook.MARK_SIZE.dp))
+            }
+        }
+    }
 }
 
 /** The order and filters, the search of the loaded posts, Home feed accounts and the desktop's refresh. */
@@ -327,7 +346,7 @@ private fun TitledPicker(name: String, unread: Boolean, onPicker: () -> Unit) {
     Row(
         Modifier
             .heightIn(min = FollowingBar.TOUCH_TARGET.dp)
-            .clip(RoundedCornerShape(8.dp))
+            .clip(RoundedCornerShape(SwitcherFrameLook.cornerRadius(LocalDesignStyle.current.corners).dp))
             .then(opener.modifier)
             .clickable(onClick = opener.onClick)
             .clearAndSetSemantics {

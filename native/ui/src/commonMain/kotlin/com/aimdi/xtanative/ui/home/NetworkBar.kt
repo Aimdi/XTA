@@ -2,15 +2,14 @@ package com.aimdi.xtanative.ui.home
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -21,10 +20,10 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.TopAppBarScrollBehavior
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -40,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.aimdi.xtanative.ui.common.CollapsingBar
 import com.aimdi.xtanative.ui.common.Hairline
+import com.aimdi.xtanative.ui.common.HoverTip
 import com.aimdi.xtanative.ui.common.TipText
 import com.aimdi.xtanative.ui.common.onSecondaryClick
 import com.aimdi.xtanative.ui.generated.resources.Res
@@ -57,22 +57,19 @@ import com.aimdi.xtanative.ui.plugins.pluginAccent
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The shell's first row: the plugin's avatar, its name and subtitle, its search. */
+/** The shell's first row: the plugin's switcher mark, its name and subtitle, its search. */
 private val TITLE_ROW = 52.dp
 
-/** How much of the accent the plugin's avatar is filled with. */
-private const val DISC_ALPHA = 0.16f
-
-/** What the network's bar does: open the plugin sheet (its avatar) and go back to the top (its title). */
+/** What the network's bar does: open the plugin sheet (its switcher mark) and go back to the top (its title). */
 internal class NetworkBarCalls(val onAvatar: () -> Unit, val onTitle: () -> Unit)
 
 /**
  * A network's timeline's header on Home (the unified plugin shell, option
  * A): two rows that hide together as the posts scroll up and come back on
- * any scroll down. The first, 52 dp: the plugin's avatar (its mark on a
- * tinted disc, a dot while it has unread posts), which opens the plugin
- * sheet; its name centred over its subtitle ([ShellSubtitle]), which goes
- * back to the top; then its search ([actions], the plugin's and the
+ * any scroll down. The first, 52 dp: the plugin's mark in a flat outlined
+ * frame (with a dot or count while it has unread posts), which opens the
+ * plugin sheet; its name centred over its subtitle ([ShellSubtitle]), which
+ * goes back to the top; then its search ([actions], the plugin's and the
  * app's). The second, 44 dp: the plugin's feeds ([ShellFeeds]) with its
  * filter, or, where it hands none, its sections when they are not on the
  * bottom bar ([sectionsBelow]); a hairline under it.
@@ -153,10 +150,11 @@ internal class AvatarMark(val unread: Boolean, val count: Int?) {
 }
 
 /**
- * The plugin's avatar: its mark on a disc tinted with the accent, ringed
- * with the outline, with its unread count ([AvatarMark]) at its corner; a
- * tap opens the plugin sheet ([PluginSwitcherSheet]), a long press the
- * plugin's account switcher where it has one ([onAccounts]).
+ * The plugin's top-left switcher button: its brand mark inside the app's flat
+ * outlined frame ([SwitcherMarkFrame]), with its unread count or dot
+ * ([AvatarMark]) at its corner; a tap opens the plugin sheet
+ * ([PluginSwitcherSheet]), a long press (or right click) the plugin's account
+ * switcher where it has one ([onAccounts]).
  */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -166,43 +164,33 @@ private fun Avatar(id: String, name: String, networks: HomeNetworks, mark: Avata
     val label = listOfNotNull(name, count ?: stringResource(Res.string.home_unread).takeIf { mark.dot }, stringResource(Res.string.home_switcher_title)).joinToString(", ")
     val switchLabel = stringResource(Res.string.home_switch_account)
     val opener = switcherButton("network:$id", onClick)
-    Box(
-        modifier
-            .size(44.dp)
-            .clip(CircleShape)
-            .then(opener.modifier)
-            // A right-click switches the account, as a long press does.
-            .then(onAccounts?.let { Modifier.onSecondaryClick(it).opensMenuByKey(it) } ?: Modifier)
-            .combinedClickable(onClick = opener.onClick, onLongClick = onAccounts, onLongClickLabel = switchLabel.takeIf { onAccounts != null })
-            .clearAndSetSemantics {
-                role = Role.Button
-                contentDescription = label
-                if (onAccounts != null) customActions = listOf(CustomAccessibilityAction(switchLabel) { onAccounts(); true })
-            },
-        contentAlignment = Alignment.Center,
-    ) {
-        Box(
-            Modifier.size(32.dp).background(accent.copy(alpha = DISC_ALPHA), CircleShape).border(1.dp, MaterialTheme.colorScheme.outlineVariant, CircleShape),
-            contentAlignment = Alignment.Center,
-        ) {
-            networks.Mark(id, 17.dp)
-        }
-        val badge = mark.badge
-        when {
-            badge != null -> Text(
-                badge,
-                fontSize = 10.5.sp,
-                fontWeight = FontWeight.Bold,
-                color = MaterialTheme.colorScheme.onPrimary,
-                maxLines = 1,
-                modifier = Modifier
-                    .align(Alignment.TopEnd)
-                    .border(2.dp, MaterialTheme.colorScheme.background, CircleShape)
-                    .background(accent, CircleShape)
-                    .defaultMinSize(minWidth = 16.dp)
-                    .padding(horizontal = 4.dp),
-            )
-            mark.dot -> Box(Modifier.align(Alignment.TopEnd).padding(top = 4.dp, end = 3.dp).size(10.dp).background(MaterialTheme.colorScheme.background, CircleShape).padding(2.dp).background(accent, CircleShape))
+    val interactions = remember { MutableInteractionSource() }
+    Box(modifier) {
+        HoverTip(label) {
+            Box(
+                Modifier
+                    .size(SwitcherFrameLook.BADGE_BOX_SIZE.dp)
+                    .then(opener.modifier)
+                    // A right-click switches the account, as a long press does.
+                    .then(onAccounts?.let { Modifier.onSecondaryClick(it).opensMenuByKey(it) } ?: Modifier)
+                    .combinedClickable(
+                        interactionSource = interactions,
+                        indication = null,
+                        onClick = opener.onClick,
+                        onLongClick = onAccounts,
+                        onLongClickLabel = switchLabel.takeIf { onAccounts != null },
+                    )
+                    .clearAndSetSemantics {
+                        role = Role.Button
+                        contentDescription = label
+                        if (onAccounts != null) customActions = listOf(CustomAccessibilityAction(switchLabel) { onAccounts(); true })
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                SwitcherBadgedMark(interactions = interactions, badge = mark.badge, dot = mark.dot, dotColor = accent) {
+                    networks.Mark(id, SwitcherFrameLook.MARK_SIZE.dp)
+                }
+            }
         }
     }
 }

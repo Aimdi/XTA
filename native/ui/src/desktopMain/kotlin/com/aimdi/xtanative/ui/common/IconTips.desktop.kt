@@ -47,6 +47,18 @@ actual fun IconTip(label: String, content: @Composable () -> Unit) {
     ) { RingedFocus(content) }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal actual fun HoverTip(label: String, content: @Composable () -> Unit) {
+    if (label.isBlank()) return content()
+    TooltipArea(
+        tooltip = { TipBubble(label) },
+        delayMillis = TIP_DELAY_MS,
+        tooltipPlacement = TipPlacement,
+        content = content,
+    )
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal actual fun RingedFocus(content: @Composable () -> Unit) {
