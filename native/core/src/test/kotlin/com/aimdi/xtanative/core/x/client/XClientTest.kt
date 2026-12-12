@@ -243,4 +243,12 @@ class XClientTest {
         assertEquals("/i/api/graphql/abcdefghijklmnop1234/UserByScreenName", endpoints.url(XEndpoints.USER_BY_SCREEN_NAME, emptyMap()).encodedPath)
         assertEquals(XEndpoints.shipped.getValue(XEndpoints.TWEET_DETAIL).queryId, endpoints.queryId(XEndpoints.TWEET_DETAIL))
     }
+
+    @Test
+    fun anErrorNestedUnderExtensionsCodeKeepsItsErrorCode() = runBlocking {
+        val nested = """{"errors":[{"message":"Timeout: Unspecified","extensions":{"code":29,"name":"TimeoutError"}}]}"""
+        val reader = client(FakeX { _, _ -> XResponse(200, nested) }, listOf(account("a")))
+        val error = assertFailsWith<XAnswerException> { reader.search("from:nasa") }
+        assertEquals(29, error.errorCode)
+    }
 }

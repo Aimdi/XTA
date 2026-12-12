@@ -126,7 +126,7 @@ internal class XTransport(
         // X dated this refusal itself: another request before then is only refused again.
         if (limits.isRefused(account.id, path, now)) throw XRateLimitedException(limits.resetAt(account.id, path, now))
         if (state.needsProbe(now) && !probes.claim(account.id, now)) throw XNoWorkingAccountException()
-        val response = send(account, url, path)
+        val response = sendAgainOnServerError(account, url, path)
         val verdict = verdictOf(response)
         if (state.needsProbe(now) && verdict.kind == Kind.REFUSED) refusedAgain(account, response.code, verdict.code)
         return when (verdict.kind) {
@@ -152,7 +152,11 @@ internal class XTransport(
                 flagLimited(account, path, response)
                 throw XRateLimitedException(limits.resetAt(account.id, path, clock()))
             }
-            Kind.REFUSED, Kind.OTHER -> {
+            Kind.REFUSED -> {
+                val status = if (response.isSuccessful) 401 else response.code
+                throw XRequestException(status, "X answered $what for @${account.screenName} with $status")
+            }
+            Kind.OTHER -> {
                 throw XRequestException(response.code, "X answered $what for @${account.screenName} with ${response.code}")
             }
         }
@@ -325,7 +329,8 @@ internal class XTransport(
             }
             else -> {
                 waitingOut(pool, tried, refused, path, feedRead)?.let { throw it }
-                if (lastStatus == 404) Outcome.Refused(refused.map { it.account }) else throw XRequestException(lastStatus, "X refused $what ($lastStatus)")
+                val status = if (lastStatus in 200..299) 401 else lastStatus
+                if (status == 404) Outcome.Refused(refused.map { it.account }) else throw XRequestException(status, "X refused $what ($status)")
             }
         }
     }
@@ -372,18 +377,19 @@ internal class XTransport(
      * accounts after them serve.
      */
     private fun isAccountsOwn(account: XAccount, status: Int, code: Int?): Boolean =
-        status == 401 || code == XErrorCodes.CSRF_MISMATCH || health.read(account.id).consecutiveNotFound > 0
+        status == 401 || code == XErrorCodes.CSRF_MISMATCH || code in XErrorCodes.SESSION_ERRORS || health.read(account.id).consecutiveNotFound > 0
 
     /**
      * [send], and once more with the same account after [SERVER_RETRY_MILLIS]
      * when X failed on its side with a status [XHttp] did not already try
-     * again (500, 505 and up), if the read has the time. Never another
-     * account: X's failure is no account's, and spreading it would only
-     * spend more of them.
+     * again (500, 505 and up) or an empty HTTP 200 transient server error
+     * (130 Over capacity, 131 Internal error / Dependency: Unspecified), if
+     * the read has the time. Never another account: X's failure is no
+     * account's, and spreading it would only spend more of them.
      */
     private suspend fun sendAgainOnServerError(account: XAccount, url: HttpUrl, path: String): XResponse {
         val first = send(account, url, path)
-        if (!triedAgainHere(first.code)) return first
+        if (!triedAgainHere(first.code) && !XErrorCodes.isTransientServerError(first)) return first
         val left = currentCoroutineContext()[XRequestBudget]?.remainingMillis
         if (left != null && left < 2 * SERVER_RETRY_MILLIS) return first
         delay(SERVER_RETRY_MILLIS)
@@ -443,7 +449,7 @@ internal class XTransport(
             XErrorCodes.ACCOUNT_LOCKED in codes -> Kind.LOCKED
             XErrorCodes.DAILY_LIMIT in codes -> Kind.DAILY_LIMITED
             XErrorCodes.RATE_LIMITED in codes || response.code == 429 -> Kind.LIMITED
-            XErrorCodes.CSRF_MISMATCH in codes || response.code in REFUSALS -> Kind.REFUSED
+            codes.any { it in XErrorCodes.SESSION_ERRORS } || XErrorCodes.CSRF_MISMATCH in codes || response.code in REFUSALS -> Kind.REFUSED
             response.isSuccessful -> Kind.ANSWER
             else -> Kind.OTHER
         }
@@ -452,7 +458,7 @@ internal class XTransport(
             Kind.LOCKED -> XErrorCodes.ACCOUNT_LOCKED
             Kind.DAILY_LIMITED -> XErrorCodes.DAILY_LIMIT
             Kind.LIMITED -> XErrorCodes.RATE_LIMITED.takeIf { it in codes } ?: codes.firstOrNull()
-            Kind.REFUSED -> XErrorCodes.CSRF_MISMATCH.takeIf { it in codes } ?: codes.firstOrNull()
+            Kind.REFUSED -> codes.firstOrNull { it in XErrorCodes.SESSION_ERRORS } ?: XErrorCodes.CSRF_MISMATCH.takeIf { it in codes } ?: codes.firstOrNull()
             else -> codes.firstOrNull()
         }
         return Verdict(kind, code)

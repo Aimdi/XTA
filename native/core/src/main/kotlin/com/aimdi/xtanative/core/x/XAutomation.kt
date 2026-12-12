@@ -29,11 +29,26 @@ object XErrorCodes {
     /** The session's csrf cookie and header do not match: its sign-in is broken, like a 401. */
     const val CSRF_MISMATCH = 353
 
+    /** X's own codes for a sign-in it no longer takes ("Could not authenticate you", "Invalid or expired token", "Bad Authentication data"). */
+    const val AUTH_FAILED = 32
+    const val INVALID_TOKEN = 89
+    const val BAD_AUTH = 215
+
+    /** X's server-side transient GraphQL codes ("Over capacity", "Internal error" / "Dependency: Unspecified"). */
+    const val OVER_CAPACITY = 130
+    const val INTERNAL_ERROR = 131
+
     /** Codes that signal X flagged the request as automated (226). */
     val AUTOMATION = setOf(AUTOMATION_SUSPECTED)
 
+    /** Codes that mean X no longer takes the caller's session, even when served with HTTP 200. */
+    val SESSION_ERRORS = setOf(AUTH_FAILED, INVALID_TOKEN, BAD_AUTH)
+
+    /** Transient server-side GraphQL errors safe to retry once on the same account when no data arrived. */
+    val TRANSIENT_SERVER_ERRORS = setOf(OVER_CAPACITY, INTERNAL_ERROR)
+
     /** Codes that can only ever describe the caller's own session or quota, even when X attaches a GraphQL path. */
-    private val ALWAYS_CALLER_CODES = setOf(RATE_LIMITED, DAILY_LIMIT, CSRF_MISMATCH)
+    private val ALWAYS_CALLER_CODES = setOf(RATE_LIMITED, DAILY_LIMIT, CSRF_MISMATCH) + SESSION_ERRORS
 
     /** The codes in X's `errors` list, empty when the body carries none. */
     fun of(response: XResponse): Set<Int> {
@@ -75,6 +90,30 @@ object XErrorCodes {
             .toSet()
         if (codes.isEmpty() || !response.isSuccessful) return codes
         return if (emptyData) codes else emptySet()
+    }
+
+    /**
+     * Whether [response] is an HTTP 200 GraphQL answer with no real data and a
+     * transient server-side error (code 130/131, Dependency: Unspecified,
+     * Internal error, Over capacity), safe to retry once on the same account
+     * just like an HTTP 500.
+     */
+    fun isTransientServerError(response: XResponse): Boolean {
+        if (!response.isSuccessful || !response.body.contains("\"errors\"")) return false
+        val parsed = runCatching { J.parse(response.body) }.getOrNull() ?: return false
+        if (!isEmptyData(parsed["data"].raw)) return false
+        val errors = parsed["errors"].list
+        if (errors.isEmpty() || ofAccount(response).isNotEmpty()) return false
+        return errors.any { error ->
+            val code = errorCode(error)
+            val message = error["message"].string.orEmpty()
+            code in TRANSIENT_SERVER_ERRORS ||
+                (code == null && (
+                    message.startsWith("Dependency:", ignoreCase = true) ||
+                        message.equals("Internal error", ignoreCase = true) ||
+                        message.equals("Over capacity", ignoreCase = true)
+                    ))
+        }
     }
 
     private fun hasBounce(error: J): Boolean =

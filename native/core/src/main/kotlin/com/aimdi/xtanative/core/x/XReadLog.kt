@@ -98,6 +98,6 @@ class XReadLog(private val capacity: Int = 60, private val clock: () -> Long = S
         private fun unknown(error: Throwable) = "unknown ${error::class.simpleName}"
 
         /** X's own codes for a sign-in it no longer takes (XTA's read_failure_kind.dart). */
-        private val SESSION_ERRORS = setOf(32, 89, 215)
+        private val SESSION_ERRORS = XErrorCodes.SESSION_ERRORS
     }
 }

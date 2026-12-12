@@ -8,6 +8,7 @@ import com.aimdi.xtanative.core.feed.feedReads
 import com.aimdi.xtanative.core.x.XClient
 import com.aimdi.xtanative.core.x.XAutomationSuspectedException
 import com.aimdi.xtanative.core.x.XEndpointRefusedException
+import com.aimdi.xtanative.core.x.XErrorCodes
 import com.aimdi.xtanative.core.x.XNoWorkingAccountException
 import com.aimdi.xtanative.core.x.XQuoteOrder
 import com.aimdi.xtanative.core.x.XRateLimitedException
@@ -951,5 +952,38 @@ class XTransportTest {
         val r2 = client(x2, listOf(account("c"), account("d")))
         read(r2)
         assertTrue(r2.rateLimits.isLimited("id-c", profilePath, now), "pathed 88 on empty shell still rate-limits the caller")
+    }
+
+    @Test
+    fun a200SessionErrorRotatesToAHealthyAccountAndFlagsTheBrokenOne() {
+        val deadSession = """{"data":{},"errors":[{"extensions":{"code":32},"message":"Could not authenticate you.","path":["search_by_raw_query"]}]}"""
+        val x = FakeX { _, account -> if (account == "a") XResponse(200, deadSession) else ok() }
+        val reader = client(x, listOf(account("a"), account("b")))
+
+        read(reader)
+        assertEquals(listOf("a", "b"), x.asked, "code 32 on HTTP 200 rotates past the broken session to healthy b")
+        assertEquals(1, health.read("id-a").consecutiveNotFound)
+        assertEquals(32, health.read("id-a").lastCode)
+
+        val allDead = FakeX { _, _ -> XResponse(200, """{"errors":[{"code":89,"message":"Invalid or expired token."}]}""") }
+        val error = assertFailsWith<XRequestException> { read(client(allDead, listOf(account("c"), account("d")))) }
+        assertEquals(401, error.code, "session error on HTTP 200 surfaces as 401 rather than HTTP 200")
+    }
+
+    @Test
+    fun aTransient200ServerErrorRetriesOnceOnTheSameAccount() {
+        val depError = """{"data":{"search_by_raw_query":null},"errors":[{"extensions":{"code":131},"message":"Dependency: Unspecified","path":["search_by_raw_query"]}]}"""
+        val x = FakeX { call, _ -> if (call == 1) XResponse(200, depError) else ok() }
+        val reader = client(x, listOf(account("a"), account("b")))
+
+        read(reader)
+        assertEquals(2, x.asked.size, "empty HTTP 200 Dependency/131 retries once")
+        assertEquals(1, x.asked.toSet().size, "retried on the same account, not spread across the pool")
+
+        val partialWithData = profile.trimEnd().removeSuffix("}") + ""","errors":[{"code":131,"message":"Internal error"}]}"""
+        val x2 = FakeX { _, _ -> XResponse(200, partialWithData) }
+        assertFalse(XErrorCodes.isTransientServerError(XResponse(200, partialWithData)), "partial error beside real data must not retry")
+        runCatching { read(client(x2, listOf(account("c")))) }
+        assertEquals(1, x2.asked.size)
     }
 }

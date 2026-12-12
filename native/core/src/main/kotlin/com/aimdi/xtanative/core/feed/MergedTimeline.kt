@@ -280,8 +280,11 @@ class MergedTimeline(
     }
 
     /** [failures], and why each source that failed in an earlier load and was not read since still is. */
-    private fun stillFailed(failures: List<Throwable>): List<Throwable> =
-        (failures + readings.mapNotNull { it.failure }).distinct()
+    private fun stillFailed(failures: List<Throwable>): List<Throwable> {
+        val carried = readings.mapNotNull { it.failure }
+        val real = (failures + carried.filterNot { it is NotReadYet }).distinct()
+        return real.ifEmpty { carried.distinct() }
+    }
 
     override suspend fun retryFailed(): FeedPage = mutex.withLock {
         val failed = readings.filter { it.failure != null }

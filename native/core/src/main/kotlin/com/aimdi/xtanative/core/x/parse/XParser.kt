@@ -412,7 +412,8 @@ object XParser {
     fun error(body: J): XAnswerException? {
         val first = body["errors"][0]
         if (!first.exists) return null
-        return XAnswerException(first["code"].int, first["message"].string ?: "X answered with an error")
+        val code = first["code"].int ?: first["extensions"]["code"].int
+        return XAnswerException(code, first["message"].string ?: "X answered with an error")
     }
 
     // ---- timelines ----

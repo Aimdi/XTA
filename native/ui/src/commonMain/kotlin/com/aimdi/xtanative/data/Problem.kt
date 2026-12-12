@@ -12,6 +12,7 @@ import com.aimdi.xtanative.core.x.XRequestException
 import com.aimdi.xtanative.core.x.signing.SigningUnavailableException
 import java.io.IOException
 import java.io.InterruptedIOException
+import kotlinx.coroutines.TimeoutCancellationException
 
 /** Why a read brought nothing, in the terms a screen explains (XTA's read failure kinds). */
 sealed interface Problem {
@@ -56,10 +57,11 @@ sealed interface Problem {
             is XAnswerException -> when {
                 XAnswers.isTimeout(error) -> TimedOut
                 // X's "Rate limit exceeded" beside a part of an answer: a limit, not an unknown failure to try again in a moment.
-                error.errorCode in XAnswers.RATE_LIMITS -> RateLimited
+                error.errorCode in XAnswers.RATE_LIMITS || error.errorCode == XErrorCodes.AUTOMATION_SUSPECTED -> RateLimited
+                error.errorCode in XErrorCodes.SESSION_ERRORS || error.errorCode == XErrorCodes.ACCOUNT_LOCKED || error.errorCode == XErrorCodes.CSRF_MISMATCH -> NoWorkingAccount
                 else -> error.errorCode?.takeIf { it in XAnswers.EXPLAINED }?.let(::Answer) ?: Other
             }
-            is InterruptedIOException, is ReadTimeoutException -> TimedOut
+            is InterruptedIOException, is ReadTimeoutException, is TimeoutCancellationException -> TimedOut
             is IOException -> Offline
             else -> Other
         }

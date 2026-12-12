@@ -264,7 +264,7 @@ class GroupFeed(
             XErrorCodes.ACCOUNT_LOCKED,
             XErrorCodes.DAILY_LIMIT,
             XErrorCodes.CSRF_MISMATCH,
-        )
+        ) + XErrorCodes.SESSION_ERRORS
     }
 }
 

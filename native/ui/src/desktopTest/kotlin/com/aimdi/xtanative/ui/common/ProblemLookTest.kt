@@ -16,6 +16,8 @@ import com.aimdi.xtanative.data.isRateLimit
 import java.io.IOException
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeout
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -41,6 +43,12 @@ class ProblemLookTest {
         assertEquals(Problem.Answer(239), Problem.of(XAnswerException(239, "Bad guest token")))
         assertEquals(Problem.Other, Problem.of(XAnswerException(131, "Internal error")), "a code XTA does not explain stays the generic failure")
         assertEquals(Problem.RateLimited, Problem.of(XAnswerException(88, "Rate limit exceeded")), "X's rate limit in an answer is said as one")
+        assertEquals(Problem.RateLimited, Problem.of(XAnswerException(226, "Automated")))
+        listOf(32, 89, 215, 326, 353).forEach { code ->
+            assertEquals(Problem.NoWorkingAccount, Problem.of(XAnswerException(code, "session $code")), "code $code is an account problem, not generic Other")
+        }
+        val timeout = runCatching { runBlocking { withTimeout(1) { kotlinx.coroutines.delay(1_000) } } }.exceptionOrNull()!!
+        assertEquals(Problem.TimedOut, Problem.of(timeout), "TimeoutCancellationException maps to TimedOut, not Other")
         assertEquals("⛔", XAnswers.emoji(200))
         assertEquals("💩", XAnswers.emoji(239))
     }

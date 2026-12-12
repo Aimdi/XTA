@@ -391,8 +391,8 @@ class GroupFeedViewModel(
      * launch reads what was written since down to its kept posts
      * ([GroupFeed.reopen]), and a first load shows the chunks as they answer.
      */
-    fun refresh(byReader: Boolean = true) {
-        if (byReader) mixed.refresh(force = true)
+    fun refresh(byReader: Boolean = true, plugins: Boolean = byReader) {
+        if (plugins) mixed.refresh(force = true)
         if (!visible) {
             refreshWhenVisible = true
             return

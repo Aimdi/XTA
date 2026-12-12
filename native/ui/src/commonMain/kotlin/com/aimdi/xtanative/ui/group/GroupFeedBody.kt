@@ -243,7 +243,7 @@ fun GroupFeedBody(
         when (shows) {
             FeedShows.MISSING -> ProblemView(Problem.Other, { vm.refresh() }, context = stringResource(Res.string.unable_to_load_the_group))
             FeedShows.NO_MEMBERS -> Whole { Message(stringResource(Res.string.groups_no_members)) }
-            FeedShows.PLUGIN_POSTS -> PluginPostsOnly(plugin.shown, plugins, list, contentPadding, problem) { vm.refresh() }
+            FeedShows.PLUGIN_POSTS -> PluginPostsOnly(plugin.shown, plugins, list, contentPadding, problem) { vm.refresh(plugins = false) }
             FeedShows.PROBLEM -> ProblemView(problem ?: Problem.Other, { vm.refresh() })
             FeedShows.BONES -> SkeletonPage(contentPadding)
             FeedShows.CAUGHT_UP -> Whole { CaughtUpCard(run.shown.catchUpMessage, run, vm) }
