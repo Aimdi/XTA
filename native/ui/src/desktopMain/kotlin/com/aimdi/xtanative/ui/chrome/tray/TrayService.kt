@@ -7,7 +7,7 @@ import com.aimdi.xtanative.ui.media.mpris.Variant
 import java.awt.Color
 import java.awt.RenderingHints
 import java.awt.geom.Ellipse2D
-import java.awt.geom.Path2D
+import java.awt.BasicStroke
 import java.awt.geom.RoundRectangle2D
 import java.awt.image.BufferedImage
 import java.io.File
@@ -195,7 +195,7 @@ class TrayService(
     }
 }
 
-/** The launcher icon (an X of two strokes on black, as AppIcon.kt draws it) as the tray's ARGB32 pixmaps. */
+/** The launcher icon (XTA's white orbital mark on black, as AppIcon.kt draws it) as the tray's ARGB32 pixmaps. */
 object TrayIcon {
     private val SIZES = listOf(16, 22, 24, 32, 48, 64)
 
@@ -215,9 +215,14 @@ object TrayIcon {
             g.color = Color.BLACK
             g.fill(RoundRectangle2D.Double(0.0, 0.0, 72.0, 72.0, 32.0, 32.0))
             g.color = Color.WHITE
-            g.fill(stroke(20.0, 18.0, 28.0, 18.0, 52.0, 54.0, 44.0, 54.0))
-            g.color = Color(0x1D, 0x9B, 0xF0)
-            g.fill(stroke(44.0, 18.0, 52.0, 18.0, 28.0, 54.0, 20.0, 54.0))
+            g.stroke = BasicStroke(5.34f)
+            val oval = Ellipse2D.Double(36.0 - 36.48, 36.0 - 13.74, 72.96, 27.48)
+            for (degrees in doubleArrayOf(45.0, -45.0)) {
+                val saved = g.transform
+                g.rotate(Math.toRadians(degrees), 36.0, 36.0)
+                g.draw(oval)
+                g.transform = saved
+            }
             if (attention) {
                 g.color = Color.BLACK
                 g.fill(Ellipse2D.Double(40.0, 0.0, 32.0, 32.0))
@@ -228,12 +233,6 @@ object TrayIcon {
             g.dispose()
         }
         return image
-    }
-
-    private fun stroke(vararg points: Double) = Path2D.Double().apply {
-        moveTo(points[0], points[1])
-        for (at in 2 until points.size step 2) lineTo(points[at], points[at + 1])
-        closePath()
     }
 
     fun argb(image: BufferedImage): ByteArray {

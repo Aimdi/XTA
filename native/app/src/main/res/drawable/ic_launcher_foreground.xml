@@ -4,11 +4,23 @@
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-    <!-- An X of two strokes, white on black. -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M38,36 L46,36 L70,72 L62,72 Z" />
-    <path
-        android:fillColor="#1D9BF0"
-        android:pathData="M62,36 L70,36 L46,72 L38,72 Z" />
+    <!-- XTA's white orbital mark on black: two congruent ellipses crossed at ±45°, sized inside Android's 66 dp safe circle. -->
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="45">
+        <path
+            android:pathData="M24.18,54 A29.82,11.23 0 1,0 83.82,54 A29.82,11.23 0 1,0 24.18,54 Z"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="4.36" />
+    </group>
+    <group
+        android:pivotX="54"
+        android:pivotY="54"
+        android:rotation="-45">
+        <path
+            android:pathData="M24.18,54 A29.82,11.23 0 1,0 83.82,54 A29.82,11.23 0 1,0 24.18,54 Z"
+            android:strokeColor="#FFFFFF"
+            android:strokeWidth="4.36" />
+    </group>
 </vector>
