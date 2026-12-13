@@ -27,6 +27,8 @@ import com.aimdi.xtanative.networks.substack.SubstackLoadedOptions
 import com.aimdi.xtanative.networks.substack.SubstackNotes
 import com.aimdi.xtanative.networks.substack.SubstackNotesFeed
 import com.aimdi.xtanative.networks.substack.SubstackPostReads
+import com.aimdi.xtanative.networks.substack.SubstackPost
+import com.aimdi.xtanative.networks.substack.SubstackPublication
 import com.aimdi.xtanative.ui.common.Hairline
 import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.swipeTabs
@@ -59,6 +61,8 @@ internal class HomeControls {
     var home by mutableStateOf(SubstackLoadedOptions())
     var inbox by mutableStateOf(SubstackLoadedOptions())
     var filter by mutableStateOf(SubstackFeedFilter.ALL)
+    var inboxFilter by mutableStateOf(SubstackFeedFilter.ALL)
+    var inboxPublication by mutableStateOf<String?>(null)
 
     /** The publication Home's feed is narrowed to from the shell's feed row; null for all followed. */
     var publication by mutableStateOf<String?>(null)
@@ -66,6 +70,14 @@ internal class HomeControls {
     var libraryQuery by mutableStateOf("")
 
     fun options(pane: HomePane): SubstackLoadedOptions = if (pane == HomePane.INBOX) inbox else home
+
+    /** Bulk actions and the list must agree on exactly which posts are in view. */
+    fun visible(pane: HomePane, posts: List<SubstackPost>, followed: List<SubstackPublication>, marks: PostMarks, shell: Boolean): List<SubstackPost> =
+        when (pane) {
+            HomePane.INBOX -> SubstackHomeRules.inbox(posts, followed, marks.readIds, inbox, inboxPublication, inboxFilter, marks::saved)
+            HomePane.HOME -> SubstackHomeRules.home(posts, followed, filter, marks.readIds, marks::saved, home, publication.takeIf { shell })
+            else -> emptyList()
+        }
 
     fun configure(pane: HomePane, options: SubstackLoadedOptions) {
         if (pane == HomePane.INBOX) inbox = options else home = options
@@ -80,6 +92,10 @@ internal class HomeControls {
     fun reset(pane: HomePane) {
         configure(pane, SubstackLoadedOptions())
         if (pane == HomePane.HOME) filter = SubstackFeedFilter.ALL
+        if (pane == HomePane.INBOX) {
+            inboxFilter = SubstackFeedFilter.ALL
+            inboxPublication = null
+        }
     }
 }
 
@@ -112,7 +128,12 @@ internal fun SubstackHome(app: SubstackApp, frame: PluginFrame) {
     val selected by app.pane.collectAsState()
     val publications by app.publications.collectAsState()
     // A change of follows reads what it changed; a pane coming into view refreshes what is stale.
-    LaunchedEffect(publications) { publications?.let(state.feed::follow) }
+    LaunchedEffect(publications) {
+        publications?.let {
+            state.controls.inboxPublication = SubstackHomeRules.narrowedTo(state.controls.inboxPublication, it)
+            state.feed.follow(it)
+        }
+    }
     LaunchedEffect(selected) {
         when (selected) {
             HomePane.HOME, HomePane.INBOX -> state.feed.refresh(force = false)
@@ -133,7 +154,7 @@ internal fun SubstackHome(app: SubstackApp, frame: PluginFrame) {
                 HomePane.HOME -> HomeFeedPane(app, state, frame)
                 HomePane.INBOX -> InboxPane(app, state, frame)
                 HomePane.NOTES -> NotesPane(app, state.notes, frame)
-                HomePane.LIBRARY -> LibraryPane(app, state.controls, frame)
+                HomePane.LIBRARY -> LibraryPane(app, state, frame)
             }
         }
     }
@@ -156,7 +177,8 @@ private fun HomeHeader(app: SubstackApp, state: HomeState, selected: HomePane, o
 @Composable
 private fun HomeMenu(app: SubstackApp, state: HomeState, selected: HomePane) {
     val feed by state.feed.state.collectAsState()
-    val read by app.read.state.collectAsState()
+    val marks = rememberMarks(app)
+    val followed by app.publications.collectAsState()
     val shell = LocalPluginClientBar.current != null
     // On Home's Feed these entries are in the plugin sheet, which has Settings already (a gear by the name, a row
     // that pins it); opened on its own or in a deck column this menu is the only way to them.
@@ -164,10 +186,12 @@ private fun HomeMenu(app: SubstackApp, state: HomeState, selected: HomePane) {
     ShellMenuButton { close ->
         DropdownMenuItem(text = { Text(pluginString(Strings.discover)) }, onClick = { close(); app.openDiscover() })
         DropdownMenuItem(text = { Text(pluginString(Strings.add)) }, onClick = { close(); app.openAdd() })
-        // On Home narrowed to one publication, only its posts.
-        val posts = SubstackHomeRules.within(feed.posts, state.controls.publication.takeIf { selected == HomePane.HOME && shell })
-        if (selected.ordinal < 2 && SubstackHomeRules.anyUnread(posts, read)) {
-            DropdownMenuItem(text = { Text(pluginString(Strings.mark_all_read)) }, onClick = { close(); app.launch { app.read.markRead(posts) } })
+        val posts = state.controls.visible(selected, feed.posts, followed.orEmpty(), marks, shell).filter(marks::unread)
+        if (posts.isNotEmpty()) {
+            DropdownMenuItem(
+                text = { Text(pluginString(Strings.mark_all_read)) },
+                onClick = { close(); app.launch { app.read.markRead(posts) } },
+            )
         }
         if (ownSettings) DropdownMenuItem(text = { Text(pluginString(Strings.settings)) }, onClick = { close(); app.host.openSettings() })
     }

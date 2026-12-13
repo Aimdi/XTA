@@ -97,6 +97,45 @@ class SubstackHomeTest {
     }
 
     @Test
+    fun openingAPaneDuringRestoreDoesNotFetchOverFreshPages(): Unit = runBlocking {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        val asked = mutableListOf<String>()
+        val home = SubstackHomeFeed(SubstackPostReads { publication, _, _ ->
+            asked += publication.id
+            emptyList()
+        }, this, recall = {
+            gate.await()
+            mapOf("alpha\nhttps://alpha.substack.com" to SubstackRememberedPage(now, listOf(post(alpha, 1))))
+        }, clock = { now })
+        home.follow(listOf(alpha))
+        settle()
+        home.refresh(force = false)
+        settle()
+        gate.complete(Unit)
+        settle()
+        assertTrue(asked.isEmpty())
+        assertEquals(listOf(post(alpha, 1)), home.state.value.posts)
+    }
+
+    @Test
+    fun refreshWhileTheFirstPageIsLoadingSharesTheRequest(): Unit = runBlocking {
+        val gate = kotlinx.coroutines.CompletableDeferred<Unit>()
+        var requests = 0
+        val home = SubstackHomeFeed(SubstackPostReads { publication, _, _ ->
+            requests++
+            gate.await()
+            listOf(post(publication, 1))
+        }, this)
+        home.follow(listOf(alpha))
+        settle()
+        repeat(3) { home.refresh(); settle() }
+        gate.complete(Unit)
+        settle()
+        assertEquals(1, requests)
+        assertEquals(listOf(post(alpha, 1)), home.state.value.posts)
+    }
+
+    @Test
     fun followingNobodyIsALoadedEmptyFeed(): Unit = runBlocking {
         val home = SubstackHomeFeed({ _, _, _ -> error("nothing to read") }, this, clock = { now })
         home.follow(emptyList())

@@ -75,7 +75,7 @@ internal class SubstackApp(val host: PluginHost) {
     val read = SubstackReadMarks(PrefKept(settings, SubstackPrefs.readIds))
     val likes = SubstackPostShelf(PrefKept(settings, SubstackPrefs.likedPosts), SubstackPostShelf.LIKES)
     val saves = SubstackPostShelf(PrefKept(settings, SubstackPrefs.savedPosts), SubstackPostShelf.SAVES)
-    val highlights = SubstackHighlights(PrefKept(settings, SubstackPrefs.highlights))
+    val highlights = SubstackHighlights(PrefKept(settings, SubstackPrefs.highlights), FileKept(host.store.file("highlight-sources.json")))
     val articles = SubstackArticleCache(PluginFiles(host.store))
     val podcast = SubstackPodcast(settings, scope)
     val opml = OpmlImports()

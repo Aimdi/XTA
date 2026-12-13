@@ -245,7 +245,7 @@ private fun Hero(app: SubstackApp, model: PublicationModel, state: PublicationMo
 /** Its logo beside its name and site, or above them on a narrow screen or at large text, as XTA's _identity. */
 @Composable
 private fun Identity(publication: SubstackPublication) {
-    val logo = @Composable { PublicationLogo(publication.logoUrl, 64.dp, shape = RoundedCornerShape(12.dp)) }
+    val logo = @Composable { PublicationLogo(publication.logoUrl, 64.dp, shape = RoundedCornerShape(12.dp), name = publication.displayName) }
     val title = @Composable {
         Column {
             Text(publication.displayName, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.ExtraBold)
@@ -378,7 +378,7 @@ private fun SimilarRow(app: SubstackApp, recommendation: SubstackRecommendation,
     val subtitle = recommendation.blurb?.takeIf { it.isNotBlank() } ?: publication.description ?: publication.subdomain
     Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
         Row(Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(vertical = 4.dp)) {
-            PublicationLogo(publication.logoUrl, 40.dp, shape = CircleShape)
+            PublicationLogo(publication.logoUrl, 40.dp, shape = CircleShape, name = publication.displayName)
             Spacer(Modifier.width(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(publication.displayName, style = MaterialTheme.typography.titleMedium)

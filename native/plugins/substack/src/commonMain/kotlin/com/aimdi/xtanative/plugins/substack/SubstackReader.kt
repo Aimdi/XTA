@@ -281,11 +281,12 @@ private fun ReaderMenu(app: SubstackApp, model: ReaderModel, state: ReaderModel.
     val post = state.post
     val liked = likes.any { SubstackPosts.same(it, post) }
     val article = state.content is ReaderContent.Article
+    val highlights by app.highlights.state.collectAsState()
     fun item(icon: ImageVector, label: String, action: () -> Unit): @Composable () -> Unit = {
         DropdownMenuItem(text = { Text(label) }, leadingIcon = { Icon(icon, null) }, onClick = { open = false; action() })
     }
     val items = buildList {
-        if (article && !web) add(item(SubstackIcons.Quote, pluginString(Strings.highlights)) { onSheet(ReaderSheet.Highlights) })
+        if (article && (!web || post.key in highlights)) add(item(SubstackIcons.Quote, pluginString(Strings.highlights)) { onSheet(ReaderSheet.Highlights) })
         if (article) add(item(SubstackIcons.Contents, pluginString(Strings.contents)) { onSheet(ReaderSheet.Contents(find = false)) })
         if (article) add(item(SubstackIcons.Find, pluginString(Strings.find)) { onSheet(ReaderSheet.Contents(find = true)) })
         if (state.content !is ReaderContent.Loading && !state.refreshing) add(item(Icons.Default.Refresh, pluginString(Strings.refresh)) { model.load(force = true) })

@@ -30,7 +30,7 @@ internal fun SubstackShell(state: HomeState, followed: List<SubstackPublication>
     val publications = followed.map { publication ->
         PluginHomeTab(SubstackIcons.Newspaper, publication.name, controls.publication == publication.baseUrl) { controls.publication = publication.baseUrl }
     }
-    ShellFeeds(listOf(all) + publications, ShellFilter(SubstackHomeRules.filtered(controls.home, controls.filter)) { options = true })
+    ShellFeeds(listOf(all) + publications, ShellFilter(controls.home.searching || SubstackHomeRules.filtered(controls.home, controls.filter)) { options = true })
     if (options) ReadingOptions(state, HomePane.HOME, autofocus = false) { options = false }
 }
 

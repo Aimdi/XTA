@@ -273,7 +273,7 @@ internal fun PublicationTile(app: SubstackApp, publication: SubstackPublication,
     val followed = follows?.let { app.followOf(publication) } != null
     val followedText = pluginString(Strings.followed, publication.displayName)
     Row(Modifier.fillMaxWidth().clickable { app.openPublication(publication) }.padding(horizontal = 16.dp, vertical = 10.dp)) {
-        PublicationLogo(publication.logoUrl, 40.dp, shape = CircleShape)
+        PublicationLogo(publication.logoUrl, 40.dp, shape = CircleShape, name = publication.displayName)
         Spacer(Modifier.width(16.dp))
         Column(Modifier.weight(1f)) {
             Text(publication.displayName, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)

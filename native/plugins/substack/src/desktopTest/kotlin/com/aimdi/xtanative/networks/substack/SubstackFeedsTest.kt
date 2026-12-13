@@ -37,6 +37,22 @@ class SubstackFeedsTest {
     // ---- the home feed ----
 
     @Test
+    fun pagingOneNewsletterLeavesOthersAtTheirOwnOffset() = runBlocking {
+        val a = publication("a")
+        val b = publication("b")
+        val reads = Reads { pub, offset -> if (offset == 0) page(pub, 0) else listOf(post(pub, "last")) }
+        val feed = SubstackFeed(reads, listOf(a, b))
+        feed.refresh()
+        reads.calls.clear()
+        assertEquals(setOf(b.baseUrl), feed.more(a.baseUrl).moreUrls)
+        assertEquals(listOf(a.baseUrl to size), reads.calls)
+        feed.more(a.baseUrl)
+        assertEquals(1, reads.calls.size)
+        assertFalse(feed.more().canLoadMore)
+        assertEquals(b.baseUrl to size, reads.calls.last())
+    }
+
+    @Test
     fun aRefreshCapsAtBatchAndRotatesAcrossThirtyFollowedPublications() = runBlocking {
         val publications = (0 until 30).map { publication("p$it") }
         val reads = Reads { publication, offset -> page(publication, offset).map { it.copy(id = "${publication.id}-${it.id}") } }

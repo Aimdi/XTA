@@ -25,7 +25,10 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -70,23 +73,32 @@ internal fun GroupButton(app: SubstackApp, publication: SubstackPublication, out
     }
 }
 
-/** A publication's logo in [shape], or [fallback] (the newspaper mark) where it has none. */
+/** Keep the publication recognizable when the logo is missing or fails to load. */
 @Composable
 internal fun PublicationLogo(
     url: String?,
     size: Dp,
     modifier: Modifier = Modifier,
     shape: Shape = RoundedCornerShape(8.dp),
-    fallback: ImageVector = SubstackIcons.Newspaper,
-    fallbackSize: Dp = size / 2,
+    name: String = "",
 ) {
-    val frame = modifier.size(size).clip(shape).background(MaterialTheme.colorScheme.surfaceContainerHighest)
-    if (url.isNullOrEmpty()) {
-        Box(frame, contentAlignment = Alignment.Center) {
-            Icon(fallback, null, Modifier.size(fallbackSize), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+    val colors = MaterialTheme.colorScheme
+    val (background, ink) = when (name.hashCode().mod(3)) {
+        0 -> colors.primaryContainer to colors.onPrimaryContainer
+        1 -> colors.secondaryContainer to colors.onSecondaryContainer
+        else -> colors.tertiaryContainer to colors.onTertiaryContainer
+    }
+    var failed by remember(url) { mutableStateOf(false) }
+    val showImage = !url.isNullOrEmpty() && !failed
+    Box(modifier.size(size).clip(shape).background(if (showImage) colors.surfaceContainerHighest else background), contentAlignment = Alignment.Center) {
+        if (showImage) {
+            AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, onError = { failed = true }, modifier = Modifier.fillMaxSize())
+        } else if (name.isBlank()) {
+            Icon(SubstackIcons.Newspaper, null, Modifier.size(size / 2), tint = ink)
+        } else {
+            val initial = name.trimStart().codePointAt(0)
+            Text(String(Character.toChars(initial)).uppercase(), style = MaterialTheme.typography.titleLarge, color = ink, maxLines = 1)
         }
-    } else {
-        AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = frame)
     }
 }
 

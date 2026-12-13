@@ -111,7 +111,14 @@ class SubstackFeed(
      * Where the feed stands. [posts] is every loaded post, one copy each, newest
      * first (ties by [feedKey], undated last); [SubstackFilters.matches] filters it.
      */
-    data class Snapshot(val posts: List<SubstackPost>, val canLoadMore: Boolean, val failures: List<Throwable>, val pending: Int) {
+    data class Snapshot(
+        val posts: List<SubstackPost>,
+        val moreUrls: Set<String>,
+        val failuresByUrl: Map<String, Throwable>,
+        val pending: Int,
+    ) {
+        val canLoadMore: Boolean get() = moreUrls.isNotEmpty()
+        val failures: List<Throwable> get() = failuresByUrl.values.toList()
         val failedCount: Int get() = failures.size
     }
 
@@ -148,7 +155,7 @@ class SubstackFeed(
     suspend fun refresh(force: Boolean = true): Snapshot = load(more = false, force = force)
 
     /** The next page of the publications that have more, or whose last page failed. A call while another load runs does nothing. */
-    suspend fun more(): Snapshot = load(more = true, force = true)
+    suspend fun more(publicationUrl: String? = null): Snapshot = load(more = true, force = true, publicationUrl)
 
     /** Where the feed stands now, nothing asked. */
     suspend fun snapshot(): Snapshot = lock.withLock { snapshotLocked() }
@@ -175,16 +182,16 @@ class SubstackFeed(
         for ((key, page) in pages) {
             if (key !in keys || page.posts.isEmpty()) continue
             val fresh = clock() - page.answeredAt < freshMillis
-            sources[key] = Source(posts = page.posts, offset = page.posts.size, loaded = fresh, answeredAt = page.answeredAt.takeIf { fresh })
+            sources[key] = Source(posts = page.posts, offset = page.posts.size, loaded = fresh, hasMore = page.posts.size >= pageSize, answeredAt = page.answeredAt.takeIf { fresh })
         }
         sources.isNotEmpty()
     }
 
-    private suspend fun load(more: Boolean, force: Boolean): Snapshot {
+    private suspend fun load(more: Boolean, force: Boolean, publicationUrl: String? = null): Snapshot {
         val (request, candidates) = lock.withLock {
             if (more && (loading || !snapshotLocked().canLoadMore)) return@withLock null
             loading = true
-            val chosen = if (more) moreCandidates().take(batch) else refreshCandidates(force)
+            val chosen = if (more) moreCandidates().filter { publicationUrl == null || it.baseUrl == publicationUrl }.take(batch) else refreshCandidates(force)
             ++generation to chosen
         } ?: return snapshot()
         val permits = Semaphore(concurrency)
@@ -215,11 +222,13 @@ class SubstackFeed(
         return picked
     }
 
+    private fun hasMore(publication: SubstackPublication): Boolean {
+        val source = sources[publication.sourceKey()] ?: return true
+        return !source.loaded || source.error != null || source.hasMore
+    }
+
     private fun moreCandidates(): List<SubstackPublication> = followed
-        .filter { publication ->
-            val source = sources[publication.sourceKey()]
-            source == null || source.error != null || source.hasMore
-        }
+        .filter(::hasMore)
         .sortedWith(compareBy({ if ((sources[it.sourceKey()]?.attempt ?: 0) == 0) 0 else 1 }, { sources[it.sourceKey()]?.attempt ?: 0 }))
 
     private suspend fun read(publication: SubstackPublication, request: Int, more: Boolean) {
@@ -261,7 +270,9 @@ class SubstackFeed(
         val posts = merged(pages.flatMap { it.posts }).sortedWith(
             compareByDescending<SubstackPost> { it.publishedAt?.toEpochMilli() ?: Long.MIN_VALUE }.thenBy { it.feedKey() },
         )
-        return Snapshot(posts, pending > 0 || pages.any { it.hasMore || it.error != null }, pages.mapNotNull { it.error }, pending)
+        val more = followed.filter(::hasMore).mapTo(HashSet()) { it.baseUrl }
+        val failures = followed.mapNotNull { pub -> sources[pub.sourceKey()]?.error?.let { pub.baseUrl to it } }.toMap()
+        return Snapshot(posts, more, failures, pending)
     }
 
     private fun merged(posts: List<SubstackPost>): List<SubstackPost> = SubstackPosts.mergeCopies(posts.filter { it.id.isNotEmpty() })
