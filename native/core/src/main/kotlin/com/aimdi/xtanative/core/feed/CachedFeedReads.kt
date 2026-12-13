@@ -3,11 +3,12 @@ package com.aimdi.xtanative.core.feed
 import com.aimdi.xtanative.core.x.model.XTimelinePage
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 
 /**
@@ -27,7 +28,7 @@ suspend fun <T> withFreshFeedRead(block: suspend () -> T): T = withContext(Fresh
  * [FeedReads]. Identical chunk searches or fallback profile reads issued
  * across Home, Groups, Deck, Wall, sort/rule changes, or follow edits share
  * one X request instead of burning quota repeatedly. Explicit refreshes
- * ([withFreshFeedRead]) bypass the TTL cache and replace it with fresh answers.
+ * ([withFreshFeedRead]) bypass completed pages but share a matching live read.
  */
 class CachedFeedReads(
     private val reads: FeedReads,
@@ -43,10 +44,8 @@ class CachedFeedReads(
 
     private class Entry(val at: Long, val page: XTimelinePage)
 
-    private class Flight(val fresh: Boolean, val deferred: Deferred<XTimelinePage>)
-
     private val cache = LinkedHashMap<Key, Entry>(64, 0.75f, true)
-    private val inFlight = HashMap<Key, Flight>()
+    private val inFlight = HashMap<Key, Deferred<XTimelinePage>>()
 
     override suspend fun search(query: String, cursor: String?, includeReplies: Boolean): XTimelinePage =
         fetch(Key.Search(query, cursor, includeReplies)) { reads.search(query, cursor, includeReplies) }
@@ -56,7 +55,11 @@ class CachedFeedReads(
 
     /** Drops every cached page (e.g. after a backup import or account change). */
     fun clear() {
-        synchronized(this) { cache.clear() }
+        synchronized(this) {
+            cache.clear()
+            // Previous callers may finish, but their results no longer belong in this cache.
+            inFlight.clear()
+        }
     }
 
     private suspend fun fetch(key: Key, read: suspend () -> XTimelinePage): XTimelinePage {
@@ -69,32 +72,29 @@ class CachedFeedReads(
                     cache.remove(key)
                 }
             }
-            val existing = inFlight[key]
-            if (existing != null && (!fresh || existing.fresh)) {
-                existing.deferred
-            } else {
-                var flight: Flight? = null
-                val started = scope.async {
-                    try {
-                        val page = read()
-                        synchronized(this@CachedFeedReads) {
-                            putLocked(key, Entry(clock(), page))
-                        }
-                        page
-                    } catch (error: CancellationException) {
-                        throw error
-                    } finally {
-                        synchronized(this@CachedFeedReads) {
-                            if (inFlight[key] === flight) inFlight.remove(key)
-                        }
-                    }
-                }
-                flight = Flight(fresh, started)
-                inFlight[key] = flight
-                started
-            }
+            inFlight[key]?.takeUnless { it.isCompleted } ?: startRead(key, read)
         }
         return deferred.await()
+    }
+
+    /** Register before await starts the read, even when the dispatcher can finish it inline. */
+    private fun startRead(key: Key, read: suspend () -> XTimelinePage): Deferred<XTimelinePage> {
+        val pending = scope.async(start = CoroutineStart.LAZY) {
+            val page = read()
+            synchronized(this@CachedFeedReads) {
+                if (inFlight[key] === coroutineContext.job) {
+                    putLocked(key, Entry(clock(), page))
+                }
+            }
+            page
+        }
+        inFlight[key] = pending
+        pending.invokeOnCompletion {
+            synchronized(this) {
+                if (inFlight[key] === pending) inFlight.remove(key)
+            }
+        }
+        return pending
     }
 
     private fun putLocked(key: Key, entry: Entry) {
