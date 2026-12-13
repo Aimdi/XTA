@@ -231,6 +231,66 @@ class GroupFeedViewModelTest {
         vm.close()
     }
 
+    // A full second page, so the timeline does not need another search to fill it.
+    private val nextPage = (119L downTo 100L).toList()
+    private fun galleryReads() = Reads(
+        mapOf(
+            ("from:nasa" to null) to page(130, 120, next = "n2"),
+            ("from:nasa" to "n2") to page(*nextPage.toLongArray(), next = "n3"),
+        ),
+    )
+
+    @Test
+    fun openingTheGalleryDuringAPageReadKeepsThatPageAndDoesNotReadItTwice() = withGraph {
+        val reads = galleryReads()
+        val vm = open(reads)
+        try {
+            vm.until { it.run.answered }
+            val gate = CompletableDeferred<Unit>()
+            reads.gate = gate
+            vm.onMain { loadMore() }
+            waitFor { "n2" in reads.cursors() }
+            vm.onMain {
+                loadMoreUnseen()
+                visible(false)
+            }
+            gate.complete(Unit)
+            val shown = vm.until { !it.run.loadingMore && it.run.shown.threads.size > 2 }
+            assertEquals(listOf(130L, 120) + nextPage, ids(shown))
+            assertTrue(shown.run.shown.canLoadMore)
+            vm.onMain { visible(true) }
+            assertEquals(listOf(null, "n2"), reads.cursors())
+        } finally {
+            vm.close()
+        }
+    }
+
+    @Test
+    fun aGalleryCanTakeOverARequestDeferredUntilTheGridReturns() = withGraph {
+        val reads = galleryReads()
+        val vm = open(reads)
+        try {
+            vm.until { it.run.answered }
+            vm.onMain {
+                visible(false)
+                loadMore()
+                loadMoreUnseen()
+            }
+            assertEquals(listOf(130L, 120) + nextPage, ids(vm.until { it.run.shown.threads.size > 2 }))
+            vm.onMain {
+                visible(true)
+                // Observe a state emitted after the grid returned.
+                dismissUnrelated()
+            }
+            val returned = vm.until { it.run.unrelatedDismissed }
+            assertFalse(returned.run.loadingMore)
+            assertTrue(returned.run.shown.canLoadMore)
+            assertEquals(listOf(null, "n2"), reads.cursors())
+        } finally {
+            vm.close()
+        }
+    }
+
     @Test
     fun onlyAChangeOfWhatTheFeedReadsReadsItAgain() = withGraph {
         val reads = Reads(mapOf(("from:nasa" to null) to page(130, 120), ("from:esa" to null) to page(125, by = esa)))

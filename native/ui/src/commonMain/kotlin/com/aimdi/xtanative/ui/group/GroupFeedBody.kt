@@ -256,6 +256,7 @@ fun GroupFeedBody(
                 list = media,
                 contentPadding = contentPadding,
                 onMore = vm::loadMore,
+                onGalleryMore = vm::loadMoreUnseen,
                 updates = remember(vm) { vm.ui.map { it.run.shown.threads }.distinctUntilChanged() },
             )
             FeedShows.POSTS -> CompositionLocalProvider(LocalInlinePlayer provides inline) {
