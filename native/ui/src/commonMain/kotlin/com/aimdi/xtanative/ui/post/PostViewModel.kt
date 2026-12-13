@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import com.aimdi.xtanative.core.x.model.XConversation
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.core.x.model.XThread
+import com.aimdi.xtanative.core.x.model.XTimelinePage
 import com.aimdi.xtanative.core.x.model.XWithheld
 import com.aimdi.xtanative.data.AppGraph
 import com.aimdi.xtanative.ui.history.HistoryRecorder
@@ -53,7 +54,15 @@ data class PostUi(
  * run, page after page without the replies X sends twice, and X's "Show
  * additional replies" left to the reader.
  */
-class PostViewModel(private val graph: AppGraph, private val id: String) : ViewModel() {
+class PostViewModel internal constructor(
+    private val graph: AppGraph,
+    private val id: String,
+    private val read: suspend (String?, ReplySort) -> XTimelinePage,
+) : ViewModel() {
+    constructor(graph: AppGraph, id: String) : this(graph, id, { cursor, sort ->
+        graph.client.conversation(id, cursor, Sorts.ranking(sort))
+    })
+
     private val paging = ConversationPaging(id)
     private val state = MutableStateFlow(PostUi(focal = graph.posts.post(id), sort = Sorts.state.value.replies))
     val ui: StateFlow<PostUi> = state.asStateFlow()
@@ -65,9 +74,10 @@ class PostViewModel(private val graph: AppGraph, private val id: String) : ViewM
 
     /** Reads the conversation from its top; [bypassCache] asks X again, as a retry for replies it never sent does. */
     fun load(bypassCache: Boolean = false) {
+        if (state.value.loading && job?.isActive == true) return
         job?.cancel()
         job = viewModelScope.launch {
-            state.update { it.copy(loading = true, problem = null, moreProblem = null, repliesMissing = false) }
+            state.update { it.copy(loading = true, loadingMore = false, problem = null, moreProblem = null, repliesMissing = false) }
             try {
                 val conversation = firstPage(state.value.sort, bypassCache)
                 remember(conversation)
@@ -105,16 +115,22 @@ class PostViewModel(private val graph: AppGraph, private val id: String) : ViewM
         val effective = Sorts.effective(sort, Sorts.X_REPLIES)
         val cache = graph.timelineCache
         val key = if (effective == ReplySort.RELEVANT) TimelineCache.threadKey(id) else "${TimelineCache.threadKey(id)}:${effective.name.lowercase()}"
-        if (bypassCache) cache.remove(key) else cache.read(key, ThreadCache.MAX_AGE_MS)?.let { return XConversation.of(it.page(), id) }
+        if (!bypassCache) cache.read(key, ThreadCache.MAX_AGE_MS)?.let { return XConversation.of(it.page(), id) }
         return try {
-            val page = graph.client.conversation(id, ranking = Sorts.ranking(sort))
+            val page = read(null, sort)
             val conversation = XConversation.of(page, id)
             val expected = (conversation.focal ?: state.value.focal)?.replyCount ?: 0
-            if (ThreadCache.worthKeeping(conversation, expected)) cache.write(key, page.cached())
+            if (page.threads.isNotEmpty() && ThreadCache.worthKeeping(conversation, expected)) {
+                cache.write(key, page.cached())
+            } else if (bypassCache) {
+                cache.remove(key)
+            }
             conversation
         } catch (error: CancellationException) {
             throw error
         } catch (error: Throwable) {
+            // A failed pull keeps the entire conversation on screen, including later pages.
+            if (bypassCache) throw error
             cache.readStale(key)?.let { XConversation.of(it.page(), id) } ?: throw error
         }
     }
@@ -131,7 +147,8 @@ class PostViewModel(private val graph: AppGraph, private val id: String) : ViewM
         val now = state.value
         val cursor = now.showMore ?: return
         if (now.loadingMore || now.loading) return
-        state.update { it.copy(showMore = null) }
+        // Once requested, Retry should follow this same cursor like any other page.
+        state.update { it.copy(showMore = null, cursor = cursor) }
         next(cursor)
     }
 
@@ -139,7 +156,7 @@ class PostViewModel(private val graph: AppGraph, private val id: String) : ViewM
         job = viewModelScope.launch {
             state.update { it.copy(loadingMore = true, moreProblem = null) }
             try {
-                val page = XConversation.of(graph.client.conversation(id, cursor, Sorts.ranking(state.value.sort)), id)
+                val page = XConversation.of(read(cursor, state.value.sort), id)
                 remember(page)
                 val step = paging.next(page, cursor)
                 state.update {
@@ -162,6 +179,7 @@ class PostViewModel(private val graph: AppGraph, private val id: String) : ViewM
     /** Replies in another order, kept for the rest of the run, read from the top again. */
     fun select(sort: ReplySort) {
         if (sort == state.value.sort) return
+        job?.cancel()
         Sorts.selectReplies(sort)
         state.update { it.copy(sort = sort, replies = emptyList(), cursor = null, showMore = null) }
         load()
