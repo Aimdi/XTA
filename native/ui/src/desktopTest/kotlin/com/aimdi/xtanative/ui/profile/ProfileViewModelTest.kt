@@ -97,6 +97,29 @@ class ProfileViewModelTest {
     }
 
     @Test
+    fun repeatedPullsWhileAProfileRefreshIsPendingShareOneRead() = withGraph { graph, _ ->
+        val gate = CompletableDeferred<Unit>()
+        val calls = AtomicInteger()
+        val reads = Reads().apply {
+            profileAnswer = {
+                if (calls.incrementAndGet() > 1) gate.await()
+                maya to emptyList()
+            }
+            postsAnswer = { _, _ -> page("7") }
+        }
+        val vm = ProfileViewModel(graph, "maya", reads = reads)
+        try {
+            withTimeout(10_000) { vm.ui.first { it.of(ProfileTab.POSTS).loaded } }
+            repeat(3) { vm.refresh() }
+            gate.complete(Unit)
+            withTimeout(10_000) { vm.ui.first { !it.refreshing && it.of(ProfileTab.POSTS).loaded } }
+            assertEquals(2, calls.get())
+        } finally {
+            vm.viewModelScope.cancel()
+        }
+    }
+
+    @Test
     fun aProfileKeptOnTheDeviceShowsWhenTheNetworkFails() = withGraph { graph, _ ->
         graph.keptProfiles.remember(maya, emptyList())
         val reads = Reads().apply { profileAnswer = { throw IOException("offline") } }

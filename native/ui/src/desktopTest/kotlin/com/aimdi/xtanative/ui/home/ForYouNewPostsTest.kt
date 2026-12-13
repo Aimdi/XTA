@@ -129,6 +129,20 @@ class ForYouNewPostsTest {
     }
 
     @Test
+    fun aSuccessfulPullClearsTheOldPagingSpinnerBeforeThatPageReturns() {
+        next = "older"
+        withModel {
+            onMain { loadMore() }
+            until { it.loadingMore }
+            answer = listOf(4, 3, 2, 1)
+            onMain { refresh() }
+            val shown = until { it.threads.size == 4 && !it.refreshing }
+            assertEquals(false, shown.loadingMore)
+            older.complete(listOf(-1))
+        }
+    }
+
+    @Test
     fun theCountIsOfThePostsNotShownYet() {
         assertEquals(2, ForYouRules.newCount(listOf(thread(2), thread(1)), listOf(thread(4), thread(3), thread(2))))
         assertEquals(0, ForYouRules.newCount(listOf(thread(2)), listOf(thread(2))))
@@ -159,6 +173,43 @@ class ForYouNewPostsTest {
                 assertEquals(1, calls.get() - afterFirst, "four rapid toggles trigger only one reload for the remaining enabled account")
             } finally {
                 vm.viewModelScope.cancel()
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun aFailedRefreshKeepsTheSessionPageAndRepeatedPullsShareTheRead() = runBlocking {
+        val dir = Files.createTempDirectory("for-you-failure").toFile()
+        val calls = AtomicInteger()
+        val release = CompletableDeferred<Unit>()
+        val flaky = HomeReads { _, _, _ ->
+            if (calls.incrementAndGet() > 1) {
+                release.await()
+                throw java.io.IOException("offline")
+            }
+            XTimelinePage(listOf(thread(101)), "next", null)
+        }
+        try {
+            val graph = AppGraph(dir, flowOf(true), "test")
+            graph.sessions.update { Session(accounts = listOf(XAccount("a", "alice", emptyMap()))) }
+            val vm = withContext(Dispatchers.Main) { ForYouViewModel(graph, flaky) }
+            try {
+                vm.until { it.answered }
+                vm.onMain { repeat(3) { refresh() } }
+                release.complete(Unit)
+                assertEquals(listOf(101L), ids(vm.until { !it.refreshing && it.notice != null }))
+                assertEquals(2, calls.get())
+            } finally {
+                vm.viewModelScope.cancel()
+            }
+            val reopened = withContext(Dispatchers.Main) { ForYouViewModel(graph, flaky) }
+            try {
+                assertEquals(listOf(101L), ids(reopened.until { it.answered || it.problem != null }))
+                assertEquals(2, calls.get())
+            } finally {
+                reopened.viewModelScope.cancel()
             }
         } finally {
             dir.deleteRecursively()

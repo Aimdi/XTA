@@ -115,6 +115,23 @@ class GroupFeedViewModelTest {
     private suspend fun Setup.lastRead(): ReadPosition? = ReadMarks(graph.feedCache(ReadMarks.key("g1"))).position()
 
     @Test
+    fun repeatedRefreshWhileTheSameFeedIsLoadingSharesTheRead() = withGraph {
+        val reads = Reads(mapOf(("from:nasa" to null) to page(101)))
+        val gate = CompletableDeferred<Unit>()
+        reads.gate = gate
+        val vm = open(reads)
+        try {
+            waitFor { reads.searches.isNotEmpty() }
+            vm.onMain { repeat(3) { refresh() } }
+            gate.complete(Unit)
+            assertEquals(listOf(101L), ids(vm.until { it.run.answered && !it.run.refreshing }))
+            assertEquals(1, reads.searches.size)
+        } finally {
+            vm.close()
+        }
+    }
+
+    @Test
     fun aColdStartShowsWhatWasWrittenSinceAboveTheKeptPostsAndBringsTheReaderBackToTheLastReadOne() = withGraph {
         val before = Reads(mapOf(("from:nasa" to null) to page(100, 90, 80, next = "a2")))
         val earlier = GroupFeed(session.feedPlan("g1"), before)

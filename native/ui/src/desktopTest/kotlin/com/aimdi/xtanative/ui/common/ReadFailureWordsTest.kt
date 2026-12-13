@@ -114,7 +114,7 @@ class ReadFailureWordsTest {
     }
 
     @Test
-    fun aRequestAPluginsNetworkTurnedAwayIsNeverRetriedOnABackoff() {
+    fun aRequestTheNetworkTurnedAwayIsNeverRetriedOnABackoff() {
         listOf(400, 401, 403, 404, 418).forEach { code ->
             assertEquals(ReadRetry.MANUAL, ReadRetries.of(Problem.Refused(code), isX = false), "HTTP $code")
             assertNull(ReadRetries.recoverable(Problem.Refused(code), isX = false))
@@ -126,10 +126,14 @@ class ReadFailureWordsTest {
         listOf(Problem.Refused(408), Problem.Refused(503), Problem.Offline, Problem.TimedOut, Problem.Other).forEach {
             assertEquals(ReadRetry.BACKOFF, ReadRetries.of(it, isX = false), "$it")
         }
-        // X's refusal of the request itself waits for the reader too; its other 4xx keep the backoff.
-        assertEquals(ReadRetry.MANUAL, ReadRetries.of(Problem.Refused(403)))
-        assertEquals(ReadRetry.MANUAL, ReadRetries.of(Problem.Refused(404), isX = true))
-        assertEquals(ReadRetry.BACKOFF, ReadRetries.of(Problem.Refused(400), isX = true))
+        for (code in 400..499) {
+            val expected = when (code) {
+                408 -> ReadRetry.BACKOFF
+                429 -> ReadRetry.AT_RESET
+                else -> ReadRetry.MANUAL
+            }
+            assertEquals(expected, ReadRetries.of(Problem.Refused(code)), "HTTP $code")
+        }
         assertTrue(everyProblem.all { ReadRetries.of(it) == ReadRetries.of(it, isX = true) })
     }
 }

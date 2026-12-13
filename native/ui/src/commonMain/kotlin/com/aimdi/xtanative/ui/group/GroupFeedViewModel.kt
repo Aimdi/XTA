@@ -188,6 +188,7 @@ class GroupFeedViewModel(
     /** The feed for a changed plan, read from its first page once the refresh it waits for runs. */
     private var nextFeed: GroupFeed? = null
     private var refreshJob: Job? = null
+    private var retryJob: Job? = null
     private var moreJob: Job? = null
     /** A post or gallery needs the current page even after its feed leaves the screen. */
     private var moreForViewer = false
@@ -341,7 +342,7 @@ class GroupFeedViewModel(
         pending?.cancel()
         pending = viewModelScope.launch {
             delay(CHANGE_DEBOUNCE_MILLIS)
-            if (held.request(atTop)) refresh(byReader = false)
+            if (nextFeed != null && held.request(atTop)) refresh(byReader = false)
         }
     }
 
@@ -394,6 +395,7 @@ class GroupFeedViewModel(
      * ([GroupFeed.reopen]), and a first load shows the chunks as they answer.
      */
     fun refresh(byReader: Boolean = true, plugins: Boolean = byReader) {
+        if (nextFeed == null && run.value.refreshing) return
         if (plugins) mixed.refresh(force = true)
         if (!visible) {
             refreshWhenVisible = true
@@ -406,6 +408,7 @@ class GroupFeedViewModel(
         val feed = current.value ?: return
         val saved = stored.takeUnless { byReader }
         val previewing = !run.value.answered && !run.value.catchUp
+        retryJob?.cancel()
         refreshJob?.cancel()
         refreshJob = viewModelScope.launch {
             resets++
@@ -566,9 +569,10 @@ class GroupFeedViewModel(
 
     /** Reads again only the sources that failed. */
     fun retryFailed() {
+        if (run.value.refreshing || retryJob?.isActive == true) return
         val feed = current.value ?: return
         val popular = plan?.popular == true
-        viewModelScope.launch {
+        retryJob = viewModelScope.launch {
             val page = try {
                 withContext(Dispatchers.Default) { feed.retryFailed() }
             } catch (error: CancellationException) {
@@ -613,7 +617,7 @@ class GroupFeedViewModel(
         if (top == atTop) return
         atTop = top
         if (!top) return
-        if (held.returnedToTop()) refresh(byReader = false)
+        if (held.returnedToTop() && nextFeed != null) refresh(byReader = false)
         val now = run.value
         if (now.tracks && !now.catchUp && !now.fromCache) {
             ReadPosition.newestRecordable(now.shown.threads)?.let { viewModelScope.launch { marks.record(it, System.currentTimeMillis()) } }
@@ -693,6 +697,7 @@ class GroupFeedViewModel(
             val now = run.value
             if (now.refreshing) refreshWhenVisible = true
             refreshJob?.cancel()
+            retryJob?.cancel()
             if (now.loadingMore && !moreForViewer) {
                 moreWhenVisible = true
                 moreJob?.cancel()

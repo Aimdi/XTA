@@ -190,7 +190,10 @@ class ForYouViewModel(
      * are down the list, waits for them ([showNew]), so nothing moves under
      * their eyes, as Following holds what its plugins bring.
      */
-    fun refresh(byReader: Boolean = true) = reload(byReader, mayHold = !byReader)
+    fun refresh(byReader: Boolean = true) {
+        if (state.value.refreshing) return
+        reload(byReader, mayHold = !byReader)
+    }
 
     private fun reuse(kept: ForYouSessionCache.Kept, shape: Shape) {
         stops = kept.stops
@@ -215,7 +218,7 @@ class ForYouViewModel(
      */
     private fun reload(byReader: Boolean, mayHold: Boolean) {
         val shape = shape ?: return
-        if (byReader) graph.forYouSession.clear()
+        // A pull always reads the network. Keep the last working page until show() replaces it.
         pending?.cancel()
         refreshJob?.cancel()
         held = null
@@ -259,6 +262,8 @@ class ForYouViewModel(
             it.copy(
                 threads = step.shown,
                 refreshing = false,
+                loadingMore = false,
+                moreProblem = null,
                 answered = true,
                 hasMore = page.next != null && stops.pause == null,
                 paused = stops.pause != null,
@@ -308,10 +313,7 @@ class ForYouViewModel(
             try {
                 do {
                     val page = read(shape, currentCursor)
-                    if (run != resets) {
-                        state.update { it.copy(loadingMore = false) }
-                        return@launch
-                    }
+                    if (run != resets) return@launch
                     lastPage = page
                     fresh = page.threads.filter { it.id !in known }
                     val next = page.next?.takeIf { it.isNotEmpty() && it != currentCursor }
