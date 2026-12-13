@@ -83,6 +83,7 @@ import com.aimdi.xtanative.store.settings.ThemeBackground
 import com.aimdi.xtanative.store.settings.ThemePrefs
 import com.aimdi.xtanative.ui.common.ConfirmDialog
 import com.aimdi.xtanative.ui.common.currentLocale
+import com.aimdi.xtanative.ui.chrome.ManualUpdateRow
 import com.aimdi.xtanative.ui.generated.resources.*
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.posts_muted_reason
@@ -161,6 +162,7 @@ internal fun GeneralSettings(title: String, vm: SettingsViewModel, focus: String
                 terms = { code -> languageSearchTerms(code) },
             ) { vm.set(GeneralPrefs.locale, it) }
             PrefSwitch(settings, GeneralPrefs.checkForUpdates, stringResource(Res.string.settings_update_check), stringResource(Res.string.settings_update_check_description), vm, focus)
+            ManualUpdateRow()
             PrefSwitch(settings, GeneralPrefs.confirmClose, stringResource(Res.string.settings_confirm_close), stringResource(Res.string.settings_confirm_close_description), vm, focus)
             if (isDesktop) {
                 PrefSwitch(settings, DesktopPrefs.notifications, stringResource(Res.string.settings_desktop_notifications), stringResource(Res.string.settings_desktop_notifications_description), vm, focus)

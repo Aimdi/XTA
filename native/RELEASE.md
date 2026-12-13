@@ -1,9 +1,10 @@
 ### Highlights
 
-- **Gallery** keeps loading the next page while you swipe through full-screen media. Photos retain their original format, thumbnails can fall back to a smaller image, and failed photos and GIFs have a Retry button.
-- **Feeds and conversations** keep previously loaded posts and replies visible when a refresh fails. Retry now picks up where “Show additional replies” stopped. Zen mode waits until you reveal replies before loading more.
-- **Fewer duplicate requests** when you refresh a feed, profile, or post that’s already refreshing. XTA also avoids automatic retries after X refuses a request and respects rate-limit pauses.
-- **Quieter Home** keeps temporary account lock details in Accounts and Diagnostics. Home still warns you if you need to sign in or all X reads are paused.
+- **Substack** now lets you open a publication’s unread posts from Library, search newsletters in the Inbox picker, and mark just the selected publication as read. Refreshes keep cached stories in place.
+- **Highlights** in the Substack Library are searchable. Open a saved passage in the reader or share highlights as Markdown. Update Substack in **Settings → Plugin store** to get these changes.
+- **Check now** in **Settings → General** looks for a new XTA release even if startup checks are off or you skipped that version.
+- **Android updates** can now download inside XTA. XTA checks the APK’s size, SHA-256, package, version and signing certificates before offering **Install**. Android asks for confirmation. Install 1.0.35 the usual way to use this for future updates.
+- **Obtainium** users can add XTA with the button in the [README](https://github.com/Aimdi/XTA#xta).
 
 ### Install
 

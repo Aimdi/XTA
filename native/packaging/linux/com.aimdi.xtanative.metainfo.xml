@@ -81,6 +81,7 @@
        a line below of the same version), and the last releases stay listed below it. Add a line here for each release. -->
   <releases>
     <!-- @RELEASE@ -->
+    <release version="1.0.35" date="2026-12-13" type="stable"><url type="details">https://github.com/Aimdi/XTA/releases/tag/v1.0.35</url></release>
     <release version="1.0.34" date="2026-12-13" type="stable"><url type="details">https://github.com/Aimdi/XTA/releases/tag/v1.0.34</url></release>
     <release version="1.0.33" date="2026-12-13" type="stable"><url type="details">https://github.com/Aimdi/XTA/releases/tag/v1.0.33</url></release>
     <release version="1.0.32" date="2026-12-08" type="stable"><url type="details">https://github.com/Aimdi/XTA/releases/tag/v1.0.32</url></release>

@@ -2,7 +2,9 @@ package com.aimdi.xtanative.ui.chrome
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.selection.SelectionContainer
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -12,6 +14,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontFamily
@@ -29,14 +32,21 @@ import com.aimdi.xtanative.ui.generated.resources.chrome_update_copy
 import com.aimdi.xtanative.ui.generated.resources.chrome_update_download
 import com.aimdi.xtanative.ui.generated.resources.chrome_update_install_package
 import com.aimdi.xtanative.ui.generated.resources.chrome_update_install_tarball
+import com.aimdi.xtanative.ui.generated.resources.chrome_update_now
 import com.aimdi.xtanative.ui.generated.resources.chrome_update_skip
 import com.aimdi.xtanative.ui.generated.resources.chrome_update_view
 import com.aimdi.xtanative.ui.generated.resources.chrome_update_view_version
 import com.aimdi.xtanative.ui.generated.resources.dismiss
+import com.aimdi.xtanative.ui.generated.resources.loading
 import com.aimdi.xtanative.ui.generated.resources.posts_copied
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_network_error
+import com.aimdi.xtanative.ui.generated.resources.settings_sync_up_to_date
 import com.aimdi.xtanative.ui.links.LocalLinks
+import com.aimdi.xtanative.ui.settings.NavigationRow
 import com.aimdi.xtanative.ui.speech.VoiceSources
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The check runs once a launch, as XTA's _updateDialogShown keeps it: not again for a screen made anew. */
@@ -46,17 +56,7 @@ private val checked = AtomicBoolean(false)
 @Composable
 internal expect fun updateFile(): UpdateFile
 
-/**
- * XTA's update check: once a launch, once the first-launch cards have been
- * seen, while Settings › General › Check for updates is on (turning it on
- * checks at once), the newest XTA Native release newer than this build
- * (for a prerelease's install, the newest release or prerelease)
- * is offered as XTA offers its own release, its page on GitHub, and with it
- * the file that updates this install (the APK; the tarball or the Arch
- * package), both opened in the browser. On the desktop it says how to
- * install that file (a command to copy), and any offer can be skipped: that
- * version is not offered again, a newer one is.
- */
+/** Once per launch, after onboarding. Only the automatic check respects skipped versions. */
 @Composable
 fun UpdateCheck() {
     val graph = LocalGraph.current
@@ -70,18 +70,54 @@ fun UpdateCheck() {
         val skipped = settings?.get(UpdatePrefs.skippedTag).orEmpty()
         offered = NativeUpdates.check(OkHttpXHttp(), file, installedTag, graph.version)?.takeIf { NativeUpdates.offered(it, skipped) }
     }
-    offered?.let { release ->
-        val command = release.fileNameFor(file)?.let { NativeUpdates.installCommand(file, it) }
-        UpdateOffer(
-            release = release,
-            file = release.fileFor(file),
-            install = command?.let { file to it },
-            onSkip = {
-                offered = null
-                graph.keep { graph.settings.set(UpdatePrefs.skippedTag, release.tag) }
-            },
-        ) { offered = null }
+    offered?.let { ReleaseOffer(it, file) { offered = null } }
+}
+
+/** Explicit checks work with startup checks disabled and can revisit a skipped release. */
+@Composable
+internal fun ManualUpdateRow() {
+    val graph = LocalGraph.current
+    val file = updateFile()
+    val scope = rememberCoroutineScope()
+    var status by remember { mutableStateOf<StringResource?>(null) }
+    var offered by remember { mutableStateOf<NativeRelease?>(null) }
+    NavigationRow(
+        title = stringResource(Res.string.chrome_update_now),
+        description = status?.let { stringResource(it) } ?: graph.version,
+        enabled = status != Res.string.loading,
+        chevron = false,
+    ) {
+        status = Res.string.loading
+        scope.launch {
+            val installed = System.getProperty(VoiceSources.RELEASE_TAG_PROPERTY).orEmpty()
+            val latest = NativeUpdates.latest(OkHttpXHttp(), file, installed)
+            status = when {
+                latest == null -> Res.string.settings_sync_network_error
+                NativeUpdates.isNewer(latest, installed, graph.version) -> {
+                    offered = latest
+                    null
+                }
+                else -> Res.string.settings_sync_up_to_date
+            }
+        }
     }
+    offered?.let { ReleaseOffer(it, file) { offered = null } }
+}
+
+@Composable
+private fun ReleaseOffer(release: NativeRelease, file: UpdateFile, onDismiss: () -> Unit) {
+    val graph = LocalGraph.current
+    val skip = {
+        graph.keep { graph.settings.set(UpdatePrefs.skippedTag, release.tag) }
+        onDismiss()
+    }
+    val asset = release.apk
+    if (file == UpdateFile.APK && asset != null) {
+        ApkOffer(release, asset, skip, onDismiss)
+        return
+    }
+    val command = release.fileNameFor(file)?.let { NativeUpdates.installCommand(file, it) }
+    UpdateOffer(release, release.fileFor(file), command?.let { file to it }, skip, onDismiss)
 }
 
 @Composable
@@ -93,7 +129,7 @@ private fun UpdateOffer(release: NativeRelease, file: String?, install: Pair<Upd
         onDismissRequest = onDismiss,
         title = { Text(stringResource(Res.string.chrome_update_available)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(Res.string.chrome_update_view_version, release.version.joinToString(".")))
                 install?.let { (kind, command) ->
                     Text(stringResource(if (kind == UpdateFile.PACKAGE) Res.string.chrome_update_install_package else Res.string.chrome_update_install_tarball))

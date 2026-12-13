@@ -15,6 +15,8 @@
 [Plugins](#plugins) ·
 [Report a bug](https://github.com/Aimdi/XTA/issues)
 
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://app/%7B%22id%22%3A%22com.aimdi.xtanative%22%2C%22url%22%3A%22https%3A%2F%2Fgithub.com%2FAimdi%2FXTA%22%2C%22author%22%3A%22Aimdi%22%2C%22name%22%3A%22XTA%22%7D"><img src="docs/badge_obtainium.png" width="184" alt="Install XTA with Obtainium"></a>
+
 </div>
 
 ---
@@ -41,7 +43,7 @@ Grab the latest build from **[Releases](https://github.com/Aimdi/XTA/releases/la
 | **Arch Linux** | `xta-native-<version>-1-x86_64.pkg.tar.zst` | `sudo pacman -U xta-native-*-x86_64.pkg.tar.zst` (or build from the attached `PKGBUILD`). |
 
 - **Verification:** Each release includes `SHA256SUMS`; APKs and plugins are signed with the key in [`certificate-fingerprints.txt`](certificate-fingerprints.txt).
-- **Updates:** XTA checks GitHub for newer releases automatically (configurable in **Settings → General**).
+- **Updates:** In **Settings → General**, turn startup checks on or off. Builds after v1.0.34 also let you **Check now**. On Android, choose **Download**, allow installs from XTA if prompted, then tap **Install** and confirm in Android. You can also use [Obtainium](https://github.com/ImranR98/Obtainium) with the button above.
 - **Linux notes:** App data is stored in `~/.local/share/xta-native`. Inline video/audio uses `libmpv` (installed automatically by the Arch package; for the tarball, install `libmpv2` / `libmpv1` on Debian/Ubuntu or `mpv-libs` on Fedora).
 
 ## Plugins

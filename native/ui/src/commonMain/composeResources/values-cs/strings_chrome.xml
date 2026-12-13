@@ -4,6 +4,10 @@
     <string name="chrome_update_available">Je dostupná aktualizace XTA! 🚀</string>
     <string name="chrome_update_view_version">Zobrazit verzi %1$s na GitHubu</string>
     <string name="chrome_update_view">Zobrazit na GitHubu</string>
+    <string name="chrome_update_now">Zkontrolovat nyní</string>
+    <string name="chrome_update_permission">Pokračujte povolením instalací z XTA v nastavení Androidu.</string>
+    <string name="chrome_update_invalid">Aktualizaci se nepodařilo ověřit.</string>
+    <string name="chrome_update_installer_failed">Nepodařilo se otevřít instalátor.</string>
     <string name="chrome_update_download">Stáhnout</string>
     <string name="chrome_update_install_package">Stáhněte balíček a pak spusťte tento příkaz ve složce, kam jste ho uložili:</string>
     <string name="chrome_update_install_tarball">Stáhněte archiv a pak spusťte tento příkaz ve složce, kam jste ho uložili:</string>

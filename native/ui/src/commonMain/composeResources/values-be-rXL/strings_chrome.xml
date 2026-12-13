@@ -4,6 +4,10 @@
     <string name="chrome_update_available">Abnaŭlennie XTA dastupna! 🚀</string>
     <string name="chrome_update_view_version">Pahladzieć versiju %1$s na GitHub</string>
     <string name="chrome_update_view">Pahladzieć na GitHub</string>
+    <string name="chrome_update_now">Pravieryć zaraz</string>
+    <string name="chrome_update_permission">Kab praciahnuć, dazvoĺcie ŭstalavannie z XTA u naladach Android.</string>
+    <string name="chrome_update_invalid">Nie ŭdalosia pravieryć abnaŭlennie.</string>
+    <string name="chrome_update_installer_failed">Nie ŭdalosia adkryć prahramu ŭstalavannia.</string>
     <string name="chrome_update_download">Sćahnuć</string>
     <string name="chrome_update_install_package">Spampujcie pakiet, potym vykanajcie heta ŭ papcy, kudy vy jaho zachavali:</string>
     <string name="chrome_update_install_tarball">Spampujcie archiŭ, potym vykanajcie heta ŭ papcy, kudy vy jaho zachavali:</string>

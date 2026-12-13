@@ -4,6 +4,10 @@
     <string name="chrome_update_available">En oppdatering for XTA er tilgjengelig! 🚀</string>
     <string name="chrome_update_view_version">Se versjon %1$s på GitHub</string>
     <string name="chrome_update_view">Se på GitHub</string>
+    <string name="chrome_update_now">Sjekk nå</string>
+    <string name="chrome_update_permission">Tillat installasjoner fra XTA i Android-innstillingene for å fortsette.</string>
+    <string name="chrome_update_invalid">Kunne ikke bekrefte denne oppdateringen.</string>
+    <string name="chrome_update_installer_failed">Kunne ikke åpne installasjonsprogrammet.</string>
     <string name="chrome_update_download">Last ned</string>
     <string name="chrome_update_install_package">Last ned pakken, og kjør så dette i mappen du lagret den i:</string>
     <string name="chrome_update_install_tarball">Last ned arkivet, og kjør så dette i mappen du lagret det i:</string>
