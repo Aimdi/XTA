@@ -36,7 +36,6 @@ import com.aimdi.xtanative.ui.common.IconTip
 import com.aimdi.xtanative.ui.common.currentLocale
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.close
-import com.aimdi.xtanative.ui.generated.resources.home_notice_locked
 import com.aimdi.xtanative.ui.generated.resources.home_notice_reads_paused
 import com.aimdi.xtanative.ui.generated.resources.home_notice_signed_out
 import com.aimdi.xtanative.ui.generated.resources.settings_account
@@ -53,15 +52,11 @@ sealed interface XReadNotice {
     /** These accounts' sign-ins look broken: their reads were refused again and again. */
     data class SignedOut(val names: List<String>, val accountIds: List<String> = emptyList()) : XReadNotice
 
-    /** X temporarily locked these accounts (code 326): they are resting rather than signed out. */
-    data class Locked(val names: List<String>, val accountIds: List<String> = emptyList()) : XReadNotice
-
     companion object {
         /**
          * The notice for now, or none: [health] is each account's, by id.
-         * Dismissed pauses ([dismissedPausedUntil]) and accounts whose current
-         * signed-out or locked notice was already closed stay hidden until a
-         * new incident happens.
+         * Temporary locks stay in Accounts and Diagnostics, including while
+         * a recheck is pending. Only a global pause or a sign-out warns here.
          */
         fun of(
             accounts: List<XAccount>,
@@ -78,15 +73,8 @@ sealed interface XReadNotice {
                 !state.signedOutNoticeDismissed &&
                     (state.flagged(now) || (state.notFoundAt != null && state.consecutiveNotFound >= XAccountPolicy.NOT_FOUND_THRESHOLD))
             }
-            if (signedOut.isNotEmpty()) {
-                return SignedOut(signedOut.map { "@" + (it.screenName ?: "?") }, signedOut.map { it.id })
-            }
-            val locked = accounts.filter {
-                val state = health(it.id)
-                !state.lockedNoticeDismissed &&
-                    (state.locked(now) || (state.lockedAt != null && state.consecutiveNotFound < XAccountPolicy.NOT_FOUND_THRESHOLD))
-            }
-            return if (locked.isEmpty()) null else Locked(locked.map { "@" + (it.screenName ?: "?") }, locked.map { it.id })
+            if (signedOut.isEmpty()) return null
+            return SignedOut(signedOut.map { "@" + (it.screenName ?: "?") }, signedOut.map { it.id })
         }
 
         /** Persists dismissal of [notice] so it does not reappear on navigation, restarts, or repeated probes. */
@@ -95,9 +83,6 @@ sealed interface XReadNotice {
                 is Paused -> onDismissPause(notice.until)
                 is SignedOut -> notice.accountIds.forEach { id ->
                     health.update(id) { it.withSignedOutNoticeDismissed() }
-                }
-                is Locked -> notice.accountIds.forEach { id ->
-                    health.update(id) { it.withLockedNoticeDismissed() }
                 }
             }
         }
@@ -147,13 +132,12 @@ internal fun XReadNoticeBar(notice: XReadNotice, onAccounts: (() -> Unit)?) {
     val text = when (notice) {
         is XReadNotice.Paused -> stringResource(Res.string.home_notice_reads_paused, shortDateTime(Instant.ofEpochMilli(notice.until), currentLocale()))
         is XReadNotice.SignedOut -> stringResource(Res.string.home_notice_signed_out, notice.names.joinToString(", "))
-        is XReadNotice.Locked -> stringResource(Res.string.home_notice_locked, notice.names.joinToString(", "))
     }
     Surface(color = MaterialTheme.colorScheme.surfaceContainerHigh, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.statusBarsPadding().padding(start = 16.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
             Icon(Icons.Outlined.Warning, null, tint = MaterialTheme.colorScheme.error, modifier = Modifier.size(18.dp))
             Text(text, style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f).padding(horizontal = 12.dp, vertical = 8.dp))
-            if ((notice is XReadNotice.SignedOut || notice is XReadNotice.Locked) && onAccounts != null) TextButton(onClick = onAccounts) { Text(stringResource(Res.string.settings_account)) }
+            if (notice is XReadNotice.SignedOut && onAccounts != null) TextButton(onClick = onAccounts) { Text(stringResource(Res.string.settings_account)) }
             IconTip(stringResource(Res.string.close)) {
                 IconButton(onClick = {
                     if (notice is XReadNotice.Paused) {
