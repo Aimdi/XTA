@@ -70,7 +70,9 @@ object SecretPrefs {
         CrashReportPrefs.githubRepo to listOf(CrashReportPrefs.githubToken),
         // Booru sends its login and key to this host alone.
         BooruPrefs.credentialsHost to listOf(BooruPrefs.apiKey, BooruPrefs.siteCredentials),
-    ).associate { (address, secrets) -> address.key to secrets.map { it.key } }
+    ).associate { (address, secrets) -> address.key to secrets.map { it.key } } + mapOf(
+        "plugin.ente.server_url" to listOf("plugin.ente.api_key"),
+    )
 
     /** Whether [settings] hold a secret sent to [key], an address in [addresses]. */
     fun guards(settings: Settings, key: String): Boolean =

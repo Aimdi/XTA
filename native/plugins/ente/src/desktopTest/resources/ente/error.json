@@ -1,0 +1,4 @@
+{
+  "error": "Unauthorized: valid Bearer token or x-api-key header required",
+  "code": "UNAUTHORIZED"
+}

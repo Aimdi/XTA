@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">Posílání fotek a videí na vlastní server Ente Photos přes MCP_Ente</string>
+    <string name="settings_intro">Zadej adresu svého serveru MCP_Ente a klíč API. Fotky a videa ze složek záložek s touto volbou i z nabídky příspěvku se zašifrují a nahrají na tvůj server Ente Photos.</string>
+    <string name="server_url">Adresa serveru</string>
+    <string name="server_url_hint">Například 192.168.1.10:3080 nebo https://ente-mcp.example.org</string>
+    <string name="api_key">Klíč API</string>
+    <string name="api_key_hint">Hodnota MCP_API_KEY nastavená na serveru MCP_Ente</string>
+    <string name="test">Vyzkoušet připojení</string>
+    <string name="test_ok">Připojeno k serveru Ente</string>
+    <string name="not_configured">Nejdřív zadej adresu a klíč API</string>
+    <string name="error_unauthorized">MCP_Ente odmítl klíč API</string>
+    <string name="error_server_url">Na této adrese neodpovídá žádný server MCP_Ente</string>
+    <string name="error_network">Server MCP_Ente není dosažitelný</string>
+    <string name="error_generic">Server MCP_Ente vrátil chybu</string>
+    <string name="options">Možnosti nahrávání</string>
+    <string name="album_per_folder">Album pro každou složku</string>
+    <string name="album_per_folder_description">Nahrané soubory jdou do alba Ente pojmenovaného podle složky záložek, které se vytvoří, pokud ještě neexistuje</string>
+    <string name="include_videos">Nahrávat i videa</string>
+    <string name="include_videos_description">Videa a GIFy jsou mnohem větší než fotky. Když je tohle vypnuté, posílají se jen fotky.</string>
+    <string name="folder_hint">Nahrávání zapneš při vytvoření nebo úpravě složky v Záložkách, nebo zvol Nahrát do Ente v nabídce příspěvku.</string>
+    <string name="learn_more">O MCP_Ente</string>
+    <string name="auto_upload">Nahrávat média do Ente</string>
+    <string name="auto_upload_description">Posílat fotky a videa z příspěvků v této složce na vlastní server Ente Photos</string>
+    <string name="upload_action">Nahrát do Ente</string>
+    <string name="uploading">Nahrávání do Ente…</string>
+    <string name="upload_done">Odesláno do Ente</string>
+    <string name="upload_failed">Nahrání do Ente se nezdařilo</string>
+    <string name="nothing_to_upload">Žádné fotky ani videa k nahrání</string>
+    <string name="show">Zobrazit</string>
+    <string name="hide">Skrýt</string>
+    <string name="save">Uložit</string>
+    <string name="connection">Připojení</string>
+</resources>

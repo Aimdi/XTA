@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">Fotos und Videos über MCP_Ente an deine eigene Ente-Photos-Instanz senden</string>
+    <string name="settings_intro">Gib die Adresse deines MCP_Ente-Servers und den API-Schlüssel ein. Lesezeichen-Ordner mit aktivierter Option sowie Beiträge aus dem Beitragsmenü werden verschlüsselt an deine eigene Ente-Photos-Instanz hochgeladen.</string>
+    <string name="server_url">Server-Adresse</string>
+    <string name="server_url_hint">Zum Beispiel 192.168.1.10:3080 oder https://ente-mcp.example.org</string>
+    <string name="api_key">API-Schlüssel</string>
+    <string name="api_key_hint">Der auf deinem MCP_Ente-Server konfigurierte MCP_API_KEY</string>
+    <string name="test">Verbindung testen</string>
+    <string name="test_ok">Verbindung zum Ente-Server steht</string>
+    <string name="not_configured">Trage zuerst Adresse und API-Schlüssel ein</string>
+    <string name="error_unauthorized">MCP_Ente hat den API-Schlüssel abgelehnt</string>
+    <string name="error_server_url">Unter dieser Adresse antwortet kein MCP_Ente-Server</string>
+    <string name="error_network">Der MCP_Ente-Server ist nicht erreichbar</string>
+    <string name="error_generic">Der MCP_Ente-Server hat einen Fehler gemeldet</string>
+    <string name="options">Upload-Optionen</string>
+    <string name="album_per_folder">Ein Album pro Ordner</string>
+    <string name="album_per_folder_description">Hochgeladenes landet in einem Ente-Album, das nach dem Lesezeichen-Ordner benannt ist – und angelegt wird, falls es noch fehlt</string>
+    <string name="include_videos">Auch Videos hochladen</string>
+    <string name="include_videos_description">Videos und GIFs sind deutlich größer als Fotos. Ist dies aus, werden nur Fotos gesendet.</string>
+    <string name="folder_hint">Das Hochladen aktivierst du beim Anlegen oder Bearbeiten eines Ordners unter „Lesezeichen“, oder wähle „Zu Ente hochladen“ im Beitragsmenü.</string>
+    <string name="learn_more">Über MCP_Ente</string>
+    <string name="auto_upload">Medien zu Ente hochladen</string>
+    <string name="auto_upload_description">Fotos und Videos von Beiträgen in diesem Ordner an deinen Ente-Photos-Server senden</string>
+    <string name="upload_action">Zu Ente hochladen</string>
+    <string name="uploading">Wird zu Ente hochgeladen …</string>
+    <string name="upload_done">An Ente gesendet</string>
+    <string name="upload_failed">Hochladen zu Ente fehlgeschlagen</string>
+    <string name="nothing_to_upload">Keine Fotos oder Videos zum Hochladen</string>
+    <string name="show">Anzeigen</string>
+    <string name="hide">Ausblenden</string>
+    <string name="save">Speichern</string>
+    <string name="connection">Verbindung</string>
+</resources>

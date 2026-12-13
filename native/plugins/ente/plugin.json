@@ -1,0 +1,7 @@
+{
+  "id": "ente",
+  "version": "1.0.0",
+  "entry": "com.aimdi.xtanative.plugins.ente.EntePlugin",
+  "category": "media",
+  "private": false
+}

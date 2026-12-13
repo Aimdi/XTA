@@ -105,10 +105,10 @@ fun FolderDialog(existing: SavedFolder?, onDismiss: () -> Unit, onDone: (name: S
     var name by rememberSaveable { mutableStateOf(existing?.name.orEmpty()) }
     var autoDownload by rememberSaveable { mutableStateOf(existing?.autoDownload ?: false) }
     var upload by rememberSaveable { mutableStateOf(existing?.autoUpload ?: false) }
-    val option = rememberFolderOption()
+    val options = rememberFolderOptions()
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
-    val submit = { if (name.isNotBlank()) onDone(name.trim(), autoDownload, upload.takeIf { option != null }) }
+    val submit = { if (name.isNotBlank()) onDone(name.trim(), autoDownload, upload.takeIf { options.isNotEmpty() }) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(stringResource(if (existing == null) Res.string.saved_new_folder else Res.string.saved_edit_folder)) },
@@ -124,7 +124,9 @@ fun FolderDialog(existing: SavedFolder?, onDismiss: () -> Unit, onDone: (name: S
                     modifier = Modifier.fillMaxWidth().focusRequester(focus),
                 )
                 FolderSwitch(stringResource(Res.string.saved_auto_download), stringResource(Res.string.saved_auto_download_description), autoDownload) { autoDownload = it }
-                option?.let { FolderSwitch(it.title, it.description, upload) { on -> upload = on } }
+                if (options.isNotEmpty()) {
+                    FolderUploadSwitch(options, upload) { on -> upload = on }
+                }
             }
         },
         confirmButton = {
@@ -136,18 +138,41 @@ fun FolderDialog(existing: SavedFolder?, onDismiss: () -> Unit, onDone: (name: S
     )
 }
 
-/** The folder switch a running plugin adds, in the reader's language; null while none does. */
+/** The folder upload options running plugins add, in the reader's language; empty while none does. */
 @Composable
-private fun rememberFolderOption(): FolderOptionText? {
+private fun rememberFolderOptions(): List<FolderOptionText> {
     val plugins = LocalPlugins.current
     val running by plugins.running.collectAsStateWithLifecycle()
     val language = currentLanguage()
     return remember(running, language) {
-        plugins.folderOption(running)?.let { option -> runCatching { FolderOptionText(option.title(language), option.description(language)) }.getOrNull() }
+        plugins.folderOptions(running).mapNotNull { option ->
+            runCatching { FolderOptionText(option.title(language), option.description(language)) }.getOrNull()
+        }
     }
 }
 
 private class FolderOptionText(val title: String, val description: String)
+
+/** Upload switch covering one or more running folder-upload plugins (such as Immich and Ente) without concatenating localized text. */
+@Composable
+private fun FolderUploadSwitch(options: List<FolderOptionText>, checked: Boolean, onChange: (Boolean) -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().padding(top = 8.dp).toggleable(value = checked, role = Role.Switch, onValueChange = onChange).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            options.forEachIndexed { index, option ->
+                Text(
+                    option.title,
+                    style = MaterialTheme.typography.bodyLarge,
+                    modifier = if (index == 0) Modifier else Modifier.padding(top = 6.dp),
+                )
+                Text(option.description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        }
+        Switch(checked = checked, onCheckedChange = null, colors = xSwitchColors())
+    }
+}
 
 /** A switch of the folder dialog: the whole row turns it, [description] says what it does. */
 @Composable

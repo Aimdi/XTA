@@ -41,9 +41,9 @@ class StoreRowsTest {
 
     @Test
     fun theStoreListsPluginsInXtasOwnOrderWhateverTheCataloguesIs() {
-        val catalogue = listOf("bluesky", "booru", "deepmarks", "ehviewer", "hackernews", "immich", "instagram", "karakeep", "mastodon", "pixiv", "reddit", "rss", "stocks", "substack", "threads", "tiktok", "websources")
+        val catalogue = listOf("bluesky", "booru", "deepmarks", "ehviewer", "ente", "hackernews", "immich", "instagram", "karakeep", "mastodon", "pixiv", "reddit", "rss", "stocks", "substack", "threads", "tiktok", "websources")
         assertEquals(StoreRows.REGISTRY, StoreRows.ordered(catalogue) { it })
-        assertEquals(listOf("threads", "rss", "immich"), StoreRows.ordered(listOf("immich", "rss", "threads")) { it })
+        assertEquals(listOf("threads", "rss", "immich", "ente"), StoreRows.ordered(listOf("ente", "immich", "rss", "threads")) { it })
     }
 
     @Test

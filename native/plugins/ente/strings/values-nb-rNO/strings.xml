@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">Send bilder og videoer til din egen Ente Photos-tjener via MCP_Ente</string>
+    <string name="settings_intro">Skriv inn adressen til MCP_Ente-tjeneren din og API-nøkkelen. Bokmerkemappene du skrur dette på for, og innlegg du sender fra innleggsmenyen, krypteres og lastes opp til din egen Ente Photos-tjener.</string>
+    <string name="server_url">Tjeneradresse</string>
+    <string name="server_url_hint">For eksempel 192.168.1.10:3080 eller https://ente-mcp.example.org</string>
+    <string name="api_key">API-nøkkel</string>
+    <string name="api_key_hint">MCP_API_KEY konfigurert på MCP_Ente-tjeneren din</string>
+    <string name="test">Test tilkoblingen</string>
+    <string name="test_ok">Koblet til Ente-tjeneren din</string>
+    <string name="not_configured">Legg til adresse og API-nøkkel først</string>
+    <string name="error_unauthorized">MCP_Ente avviste API-nøkkelen</string>
+    <string name="error_server_url">Ingen MCP_Ente-tjener svarte på den adressen</string>
+    <string name="error_network">Kunne ikke nå MCP_Ente-tjeneren din</string>
+    <string name="error_generic">MCP_Ente-tjeneren din returnerte en feil</string>
+    <string name="options">Opplastingsvalg</string>
+    <string name="album_per_folder">Ett album per mappe</string>
+    <string name="album_per_folder_description">Opplastinger legges i et Ente-album med samme navn som bokmerkemappen, og opprettes om det ikke finnes ennå</string>
+    <string name="include_videos">Last opp videoer også</string>
+    <string name="include_videos_description">Videoer og GIF-er er mye større enn bilder. Er dette av, sendes bare bilder.</string>
+    <string name="folder_hint">Slå på opplasting når du oppretter eller redigerer en mappe under Bokmerker, eller velg Last opp til Ente i menyen på et innlegg.</string>
+    <string name="learn_more">Om MCP_Ente</string>
+    <string name="auto_upload">Last opp medier til Ente</string>
+    <string name="auto_upload_description">Send bilder og videoer fra innlegg lagret her til Ente Photos-tjeneren din</string>
+    <string name="upload_action">Last opp til Ente</string>
+    <string name="uploading">Laster opp til Ente…</string>
+    <string name="upload_done">Sendt til Ente</string>
+    <string name="upload_failed">Kunne ikke laste opp til Ente</string>
+    <string name="nothing_to_upload">Ingen bilder eller videoer å laste opp</string>
+    <string name="show">Vis</string>
+    <string name="hide">Skjul</string>
+    <string name="save">Lagre</string>
+    <string name="connection">Tilkobling</string>
+</resources>

@@ -24,7 +24,7 @@ the device. There are no trackers; the app talks to reverse-engineered APIs.
   folders, local follows, notes) are fine and must not be wired to a
   network's write endpoints. The only exceptions, as in XTA: Pixiv bookmarks,
   follows and watchlists once the reader signs in with Pixiv, and sending to
-  the reader's own Karakeep, Deepmarks, Immich or WebDAV server.
+  the reader's own Karakeep, Deepmarks, Immich, Ente or WebDAV server.
 - **Never bump pinned dependencies** (`native/gradle/libs.versions.toml`:
   Kotlin 2.1.21, Compose Multiplatform 1.8.2, AGP 8.7.3, lifecycle,
   navigation, Coil; the libraries the plain modules name; the voice engine's

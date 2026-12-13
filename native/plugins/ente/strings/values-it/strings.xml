@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">Invia foto e video alla tua istanza di Ente Photos tramite MCP_Ente</string>
+    <string name="settings_intro">Inserisci l\'indirizzo del tuo server MCP_Ente e la chiave API. Le cartelle dei segnalibri per cui attivi questa opzione e i post inviati dal menu verranno cifrati e caricati sulla tua istanza Ente Photos.</string>
+    <string name="server_url">Indirizzo del server</string>
+    <string name="server_url_hint">Ad esempio 192.168.1.10:3080 oppure https://ente-mcp.example.org</string>
+    <string name="api_key">Chiave API</string>
+    <string name="api_key_hint">La chiave MCP_API_KEY configurata sul tuo server MCP_Ente</string>
+    <string name="test">Prova la connessione</string>
+    <string name="test_ok">Connesso al tuo server Ente</string>
+    <string name="not_configured">Inserisci prima indirizzo e chiave API</string>
+    <string name="error_unauthorized">MCP_Ente ha rifiutato la chiave API</string>
+    <string name="error_server_url">Nessun server MCP_Ente risponde a questo indirizzo</string>
+    <string name="error_network">Impossibile raggiungere il tuo server MCP_Ente</string>
+    <string name="error_generic">Il tuo server MCP_Ente ha restituito un errore</string>
+    <string name="options">Opzioni di caricamento</string>
+    <string name="album_per_folder">Un album per cartella</string>
+    <string name="album_per_folder_description">I caricamenti finiscono in un album Ente con il nome della cartella dei segnalibri, creato se non esiste ancora</string>
+    <string name="include_videos">Carica anche i video</string>
+    <string name="include_videos_description">I video e le GIF sono molto più grandi delle foto. Se disattivato, vengono inviate solo le foto.</string>
+    <string name="folder_hint">Attiva il caricamento quando crei o modifichi una cartella in Segnalibri, oppure scegli Carica su Ente dal menu del post.</string>
+    <string name="learn_more">Informazioni su MCP_Ente</string>
+    <string name="auto_upload">Carica i media su Ente</string>
+    <string name="auto_upload_description">Invia foto e video dei post archiviati qui al tuo server Ente Photos</string>
+    <string name="upload_action">Carica su Ente</string>
+    <string name="uploading">Caricamento su Ente…</string>
+    <string name="upload_done">Inviato a Ente</string>
+    <string name="upload_failed">Impossibile caricare su Ente</string>
+    <string name="nothing_to_upload">Nessuna foto o video da caricare</string>
+    <string name="show">Mostra</string>
+    <string name="hide">Nascondi</string>
+    <string name="save">Salva</string>
+    <string name="connection">Connessione</string>
+</resources>

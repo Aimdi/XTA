@@ -55,7 +55,7 @@ X is built in. Everything else is an optional plugin installed or removed from *
 | **Social & Communities** | Bluesky, Mastodon, Threads, Reddit |
 | **News & Feeds** | Hacker News, Substack, RSS, [Web sources](docs/web-sources.md) |
 | **Art & Markets** | Booru, Stocks |
-| **Self-hosted integrations** | Karakeep, Deepmarks, Immich |
+| **Self-hosted integrations** | Karakeep, Deepmarks, Immich, Ente |
 | **Private plugins** *(enable "Show private plugins" in the store menu)* | Instagram, Pixiv, EhViewer, TikTok |
 
 Plugins are fetched from the [`native-plugins`](https://github.com/Aimdi/XTA/releases/tag/native-plugins) release and verified against the app's signing key before loading. See [`native/PLUGINS.md`](native/PLUGINS.md) for plugin architecture details.

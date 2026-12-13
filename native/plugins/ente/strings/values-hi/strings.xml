@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">MCP_Ente के ज़रिए अपने सेल्फ़-होस्टेड Ente Photos सर्वर पर फ़ोटो और वीडियो भेजें</string>
+    <string name="settings_intro">अपने MCP_Ente सर्वर का पता और API कुंजी दर्ज करें। जिन बुकमार्क फ़ोल्डरों के लिए आप इसे चालू करेंगे और जिन पोस्ट को आप पोस्ट मेनू से भेजेंगे, उनके फ़ोटो और वीडियो एन्क्रिप्ट होकर आपके Ente Photos सर्वर पर अपलोड हो जाएंगे।</string>
+    <string name="server_url">सर्वर का पता</string>
+    <string name="server_url_hint">उदाहरण के लिए 192.168.1.10:3080 या https://ente-mcp.example.org</string>
+    <string name="api_key">API कुंजी</string>
+    <string name="api_key_hint">आपके MCP_Ente सर्वर पर सेट किया गया MCP_API_KEY</string>
+    <string name="test">कनेक्शन जाँचें</string>
+    <string name="test_ok">आपके Ente सर्वर से कनेक्ट हो गया</string>
+    <string name="not_configured">पहले सर्वर का पता और API कुंजी जोड़ें</string>
+    <string name="error_unauthorized">MCP_Ente ने API कुंजी अस्वीकार कर दी</string>
+    <string name="error_server_url">उस पते पर किसी MCP_Ente सर्वर ने जवाब नहीं दिया</string>
+    <string name="error_network">आपके MCP_Ente सर्वर से संपर्क नहीं हो सका</string>
+    <string name="error_generic">आपके MCP_Ente सर्वर ने एक त्रुटि लौटाई</string>
+    <string name="options">अपलोड विकल्प</string>
+    <string name="album_per_folder">हर फ़ोल्डर के लिए एक एल्बम</string>
+    <string name="album_per_folder_description">अपलोड किए गए फ़ोटो और वीडियो बुकमार्क फ़ोल्डर के नाम वाले Ente एल्बम में जाते हैं; न होने पर एल्बम बना दिया जाता है</string>
+    <string name="include_videos">वीडियो भी अपलोड करें</string>
+    <string name="include_videos_description">वीडियो और GIF फ़ोटो से कहीं बड़े होते हैं। यह बंद होने पर सिर्फ़ फ़ोटो भेजी जाती हैं।</string>
+    <string name="folder_hint">बुकमार्क में फ़ोल्डर बनाते या संपादित करते समय अपलोड चालू करें, या पोस्ट मेनू में Ente पर अपलोड करें चुनें।</string>
+    <string name="learn_more">MCP_Ente के बारे में</string>
+    <string name="auto_upload">मीडिया को Ente पर अपलोड करें</string>
+    <string name="auto_upload_description">यहाँ सहेजी गई पोस्ट के फ़ोटो और वीडियो आपके Ente Photos सर्वर पर भेजें</string>
+    <string name="upload_action">Ente पर अपलोड करें</string>
+    <string name="uploading">Ente पर अपलोड हो रहा है…</string>
+    <string name="upload_done">Ente पर भेजा गया</string>
+    <string name="upload_failed">Ente पर अपलोड नहीं हो सका</string>
+    <string name="nothing_to_upload">अपलोड करने के लिए कोई फ़ोटो या वीडियो नहीं है</string>
+    <string name="show">दिखाएँ</string>
+    <string name="hide">छिपाएँ</string>
+    <string name="save">सहेजें</string>
+    <string name="connection">कनेक्शन</string>
+</resources>

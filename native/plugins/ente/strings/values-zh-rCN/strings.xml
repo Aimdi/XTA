@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">通过 MCP_Ente 将照片和视频发送到你自建的 Ente Photos 实例</string>
+    <string name="settings_intro">填写你的 MCP_Ente 服务器地址和 API 密钥。开启此项的书签文件夹，以及从帖子菜单发送的帖子，其中的照片和视频都会加密上传到你的 Ente Photos 实例。</string>
+    <string name="server_url">服务器地址</string>
+    <string name="server_url_hint">例如 192.168.1.10:3080 或 https://ente-mcp.example.org</string>
+    <string name="api_key">API 密钥</string>
+    <string name="api_key_hint">在 MCP_Ente 服务器上配置的 MCP_API_KEY</string>
+    <string name="test">测试连接</string>
+    <string name="test_ok">已连接到你的 Ente 服务器</string>
+    <string name="not_configured">请先填写地址和 API 密钥</string>
+    <string name="error_unauthorized">MCP_Ente 拒绝了该 API 密钥</string>
+    <string name="error_server_url">该地址上没有 MCP_Ente 服务器响应</string>
+    <string name="error_network">无法连接到你的 MCP_Ente 服务器</string>
+    <string name="error_generic">你的 MCP_Ente 服务器返回了错误</string>
+    <string name="options">上传选项</string>
+    <string name="album_per_folder">每个文件夹一个相册</string>
+    <string name="album_per_folder_description">上传的内容会放进与书签文件夹同名的 Ente 相册；相册不存在时会自动创建</string>
+    <string name="include_videos">同时上传视频</string>
+    <string name="include_videos_description">视频和 GIF 比照片大得多。关闭后只发送照片。</string>
+    <string name="folder_hint">在「书签」中新建或编辑文件夹时可开启自动上传，也可以在帖子菜单中选择「上传到 Ente」。</string>
+    <string name="learn_more">关于 MCP_Ente</string>
+    <string name="auto_upload">把媒体上传到 Ente</string>
+    <string name="auto_upload_description">把归入此文件夹的帖子的照片和视频发送到你的 Ente Photos 服务器</string>
+    <string name="upload_action">上传到 Ente</string>
+    <string name="uploading">正在上传到 Ente…</string>
+    <string name="upload_done">已发送到 Ente</string>
+    <string name="upload_failed">无法上传到 Ente</string>
+    <string name="nothing_to_upload">没有可上传的照片或视频</string>
+    <string name="show">显示</string>
+    <string name="hide">隐藏</string>
+    <string name="save">保存</string>
+    <string name="connection">连接</string>
+</resources>

@@ -1,0 +1,11 @@
+{
+  "status": "ok",
+  "service": "mcp-ente",
+  "version": "0.1.0",
+  "ente": {
+    "apiUrl": "https://api.ente.example.org",
+    "email": "reader@example.org",
+    "userId": 42,
+    "authenticated": true
+  }
+}

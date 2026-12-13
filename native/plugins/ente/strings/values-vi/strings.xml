@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">Gửi ảnh và video lên máy chủ Ente Photos tự lưu trữ của bạn qua MCP_Ente</string>
+    <string name="settings_intro">Nhập địa chỉ máy chủ MCP_Ente và khóa API của bạn. Ảnh và video trong các thư mục dấu trang bật tùy chọn này, cũng như bài đăng bạn gửi từ menu bài đăng, sẽ được mã hóa và tải lên máy chủ Ente Photos của bạn.</string>
+    <string name="server_url">Địa chỉ máy chủ</string>
+    <string name="server_url_hint">Ví dụ 192.168.1.10:3080 hoặc https://ente-mcp.example.org</string>
+    <string name="api_key">Khoá API</string>
+    <string name="api_key_hint">Khóa MCP_API_KEY được cấu hình trên máy chủ MCP_Ente của bạn</string>
+    <string name="test">Thử kết nối</string>
+    <string name="test_ok">Đã kết nối với máy chủ Ente của bạn</string>
+    <string name="not_configured">Hãy thêm địa chỉ máy chủ và khóa API trước</string>
+    <string name="error_unauthorized">MCP_Ente đã từ chối khóa API</string>
+    <string name="error_server_url">Không có máy chủ MCP_Ente nào phản hồi tại địa chỉ đó</string>
+    <string name="error_network">Không thể kết nối tới máy chủ MCP_Ente của bạn</string>
+    <string name="error_generic">Máy chủ MCP_Ente của bạn đã trả về lỗi</string>
+    <string name="options">Tùy chọn tải lên</string>
+    <string name="album_per_folder">Mỗi thư mục một album</string>
+    <string name="album_per_folder_description">Nội dung tải lên sẽ vào album Ente trùng tên thư mục dấu trang và tự tạo nếu chưa có</string>
+    <string name="include_videos">Tải lên cả video</string>
+    <string name="include_videos_description">Video và GIF lớn hơn ảnh rất nhiều. Khi tắt mục này, chỉ ảnh được gửi đi.</string>
+    <string name="folder_hint">Bật tải lên khi tạo hoặc sửa thư mục trong Dấu trang, hoặc chọn Tải lên Ente trong menu bài đăng.</string>
+    <string name="learn_more">Giới thiệu MCP_Ente</string>
+    <string name="auto_upload">Tải phương tiện lên Ente</string>
+    <string name="auto_upload_description">Gửi ảnh và video của các bài đăng lưu tại đây lên máy chủ Ente Photos của bạn</string>
+    <string name="upload_action">Tải lên Ente</string>
+    <string name="uploading">Đang tải lên Ente…</string>
+    <string name="upload_done">Đã gửi lên Ente</string>
+    <string name="upload_failed">Không thể tải lên Ente</string>
+    <string name="nothing_to_upload">Không có ảnh hoặc video để tải lên</string>
+    <string name="show">Hiện</string>
+    <string name="hide">Ẩn</string>
+    <string name="save">Lưu</string>
+    <string name="connection">Kết nối</string>
+</resources>

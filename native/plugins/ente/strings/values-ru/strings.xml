@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">Отправка фото и видео на свой сервер Ente Photos через MCP_Ente</string>
+    <string name="settings_intro">Укажите адрес вашего сервера MCP_Ente и ключ API. Фото и видео из выбранных папок закладок, а также из меню постов будут шифроваться и загружаться на ваш сервер Ente Photos.</string>
+    <string name="server_url">Адрес сервера</string>
+    <string name="server_url_hint">Например, 192.168.1.10:3080 или https://ente-mcp.example.org</string>
+    <string name="api_key">Ключ API</string>
+    <string name="api_key_hint">Ключ MCP_API_KEY из настроек вашего сервера MCP_Ente</string>
+    <string name="test">Проверить подключение</string>
+    <string name="test_ok">Подключено к вашему серверу Ente</string>
+    <string name="not_configured">Сначала укажите адрес и ключ API</string>
+    <string name="error_unauthorized">MCP_Ente отклонил ключ API</string>
+    <string name="error_server_url">По этому адресу сервер MCP_Ente не отвечает</string>
+    <string name="error_network">Не удалось связаться с вашим сервером MCP_Ente</string>
+    <string name="error_generic">Ваш сервер MCP_Ente вернул ошибку</string>
+    <string name="options">Параметры отправки</string>
+    <string name="album_per_folder">По альбому на папку</string>
+    <string name="album_per_folder_description">Загруженное попадает в альбом Ente с названием папки закладок — он создаётся, если его ещё нет</string>
+    <string name="include_videos">Загружать и видео</string>
+    <string name="include_videos_description">Видео и GIF намного больше фотографий. Если это выключено, отправляются только фото.</string>
+    <string name="folder_hint">Загрузку включают при создании или редактировании папки в «Закладках», либо выберите «Загрузить в Ente» в меню поста.</string>
+    <string name="learn_more">О MCP_Ente</string>
+    <string name="auto_upload">Загружать медиа в Ente</string>
+    <string name="auto_upload_description">Отправлять фото и видео постов из этой папки на ваш сервер Ente Photos</string>
+    <string name="upload_action">Загрузить в Ente</string>
+    <string name="uploading">Загрузка в Ente…</string>
+    <string name="upload_done">Отправлено в Ente</string>
+    <string name="upload_failed">Не удалось загрузить в Ente</string>
+    <string name="nothing_to_upload">Нет фото или видео для загрузки</string>
+    <string name="show">Показать</string>
+    <string name="hide">Скрыть</string>
+    <string name="save">Сохранить</string>
+    <string name="connection">Подключение</string>
+</resources>

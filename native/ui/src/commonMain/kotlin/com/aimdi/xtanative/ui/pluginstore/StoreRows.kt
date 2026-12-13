@@ -24,7 +24,7 @@ internal object StoreRows {
      */
     val REGISTRY: List<String> = listOf(
         "threads", "bluesky", "mastodon", "tiktok", "instagram", "reddit", "hackernews", "substack", "rss",
-        "websources", "pixiv", "booru", "ehviewer", "stocks", "karakeep", "deepmarks", "immich",
+        "websources", "pixiv", "booru", "ehviewer", "stocks", "karakeep", "deepmarks", "immich", "ente",
     )
 
     /** [plugins] in XTA's order; one XTA never had comes after them, in the order it was given. */

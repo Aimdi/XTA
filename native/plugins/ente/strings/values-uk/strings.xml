@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">Надсилання фото й відео на власний сервер Ente Photos через MCP_Ente</string>
+    <string name="settings_intro">Вкажіть адресу вашого сервера MCP_Ente і ключ API. Фото й відео з вибраних тек закладок, а також із меню дописів шифруватимуться й завантажуватимуться на ваш сервер Ente Photos.</string>
+    <string name="server_url">Адреса сервера</string>
+    <string name="server_url_hint">Наприклад, 192.168.1.10:3080 або https://ente-mcp.example.org</string>
+    <string name="api_key">Ключ API</string>
+    <string name="api_key_hint">Ключ MCP_API_KEY із налаштувань вашого сервера MCP_Ente</string>
+    <string name="test">Перевірити з\'єднання</string>
+    <string name="test_ok">Підключено до вашого сервера Ente</string>
+    <string name="not_configured">Спершу додайте адресу й ключ API</string>
+    <string name="error_unauthorized">MCP_Ente відхилив ключ API</string>
+    <string name="error_server_url">За цією адресою сервер MCP_Ente не відповідає</string>
+    <string name="error_network">Не вдалося зв\'язатися з вашим сервером MCP_Ente</string>
+    <string name="error_generic">Ваш сервер MCP_Ente повернув помилку</string>
+    <string name="options">Параметри надсилання</string>
+    <string name="album_per_folder">По альбому на папку</string>
+    <string name="album_per_folder_description">Завантажене потрапляє в альбом Ente з назвою теки закладок — він створюється, якщо його ще немає</string>
+    <string name="include_videos">Завантажувати й відео</string>
+    <string name="include_videos_description">Відео та GIF значно більші за фотографії. Якщо це вимкнено, надсилаються лише фото.</string>
+    <string name="folder_hint">Завантаження вмикають під час створення або редагування теки в «Закладках» або вибирають «Завантажити в Ente» в меню допису.</string>
+    <string name="learn_more">Про MCP_Ente</string>
+    <string name="auto_upload">Завантажувати медіа в Ente</string>
+    <string name="auto_upload_description">Надсилати фото й відео дописів із цієї теки на ваш сервер Ente Photos</string>
+    <string name="upload_action">Завантажити в Ente</string>
+    <string name="uploading">Завантаження в Ente…</string>
+    <string name="upload_done">Надіслано в Ente</string>
+    <string name="upload_failed">Не вдалося завантажити в Ente</string>
+    <string name="nothing_to_upload">Немає фото чи відео для завантаження</string>
+    <string name="show">Показати</string>
+    <string name="hide">Сховати</string>
+    <string name="save">Зберегти</string>
+    <string name="connection">З’єднання</string>
+</resources>

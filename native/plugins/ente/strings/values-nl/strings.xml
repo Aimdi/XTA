@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">Stuur foto\'s en video\'s via MCP_Ente naar je eigen Ente Photos-server</string>
+    <string name="settings_intro">Vul het adres van je MCP_Ente-server en de API-sleutel in. Bladwijzermappen waarvoor je dit inschakelt en berichten die je via het berichtmenu stuurt, worden versleuteld geüpload naar je eigen Ente Photos-server.</string>
+    <string name="server_url">Serveradres</string>
+    <string name="server_url_hint">Bijvoorbeeld 192.168.1.10:3080 of https://ente-mcp.example.org</string>
+    <string name="api_key">API-sleutel</string>
+    <string name="api_key_hint">De MCP_API_KEY die op je MCP_Ente-server is ingesteld</string>
+    <string name="test">Verbinding testen</string>
+    <string name="test_ok">Verbonden met je Ente-server</string>
+    <string name="not_configured">Vul eerst het adres en de API-sleutel in</string>
+    <string name="error_unauthorized">MCP_Ente weigerde de API-sleutel</string>
+    <string name="error_server_url">Op dat adres antwoordt geen MCP_Ente-server</string>
+    <string name="error_network">Kon je MCP_Ente-server niet bereiken</string>
+    <string name="error_generic">Je MCP_Ente-server gaf een fout terug</string>
+    <string name="options">Uploadopties</string>
+    <string name="album_per_folder">Eén album per map</string>
+    <string name="album_per_folder_description">Uploads gaan naar een Ente-album met de naam van de bladwijzermap, dat wordt aangemaakt als het nog niet bestaat</string>
+    <string name="include_videos">Ook video\'s uploaden</string>
+    <string name="include_videos_description">Video\'s en GIF\'s zijn veel groter dan foto\'s. Staat dit uit, dan worden alleen foto\'s verstuurd.</string>
+    <string name="folder_hint">Zet uploaden aan wanneer je een map maakt of bewerkt onder Bladwijzers, of kies Uploaden naar Ente in het menu van een bericht.</string>
+    <string name="learn_more">Over MCP_Ente</string>
+    <string name="auto_upload">Media naar Ente uploaden</string>
+    <string name="auto_upload_description">Stuur foto\'s en video\'s van berichten in deze map naar je Ente Photos-server</string>
+    <string name="upload_action">Uploaden naar Ente</string>
+    <string name="uploading">Uploaden naar Ente…</string>
+    <string name="upload_done">Verstuurd naar Ente</string>
+    <string name="upload_failed">Uploaden naar Ente mislukt</string>
+    <string name="nothing_to_upload">Geen foto\'s of video\'s om te uploaden</string>
+    <string name="show">Tonen</string>
+    <string name="hide">Verbergen</string>
+    <string name="save">Veilig</string>
+    <string name="connection">Verbinding</string>
+</resources>

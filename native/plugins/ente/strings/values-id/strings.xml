@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">Kirim foto dan video ke server Ente Photos milikmu lewat MCP_Ente</string>
+    <string name="settings_intro">Masukkan alamat server MCP_Ente dan kunci API-mu. Folder markah yang kamu aktifkan opsinya, serta kiriman yang kamu kirim dari menu kiriman, akan dienkripsi dan diunggah ke server Ente Photos milikmu.</string>
+    <string name="server_url">Alamat server</string>
+    <string name="server_url_hint">Misalnya 192.168.1.10:3080 atau https://ente-mcp.example.org</string>
+    <string name="api_key">Kunci API</string>
+    <string name="api_key_hint">MCP_API_KEY yang diatur pada server MCP_Ente milikmu</string>
+    <string name="test">Uji sambungan</string>
+    <string name="test_ok">Terhubung ke server Ente milikmu</string>
+    <string name="not_configured">Tambahkan alamat server dan kunci API dulu</string>
+    <string name="error_unauthorized">MCP_Ente menolak kunci API</string>
+    <string name="error_server_url">Tidak ada server MCP_Ente yang merespons di alamat itu</string>
+    <string name="error_network">Tidak dapat menghubungi server MCP_Ente milikmu</string>
+    <string name="error_generic">Server MCP_Ente milikmu mengembalikan galat</string>
+    <string name="options">Opsi unggahan</string>
+    <string name="album_per_folder">Satu album per folder</string>
+    <string name="album_per_folder_description">Unggahan masuk ke album Ente yang dinamai sesuai folder markah, dibuat otomatis jika belum ada</string>
+    <string name="include_videos">Unggah video juga</string>
+    <string name="include_videos_description">Video dan GIF jauh lebih besar daripada foto. Jika ini mati, hanya foto yang dikirim.</string>
+    <string name="folder_hint">Aktifkan unggah saat membuat atau mengedit folder di Markah, atau pilih Unggah ke Ente di menu kiriman.</string>
+    <string name="learn_more">Tentang MCP_Ente</string>
+    <string name="auto_upload">Unggah media ke Ente</string>
+    <string name="auto_upload_description">Kirim foto dan video dari kiriman yang disimpan di sini ke server Ente Photos milikmu</string>
+    <string name="upload_action">Unggah ke Ente</string>
+    <string name="uploading">Mengunggah ke Ente…</string>
+    <string name="upload_done">Terkirim ke Ente</string>
+    <string name="upload_failed">Gagal mengunggah ke Ente</string>
+    <string name="nothing_to_upload">Tidak ada foto atau video untuk diunggah</string>
+    <string name="show">Tampilkan</string>
+    <string name="hide">Sembunyikan</string>
+    <string name="save">Simpan</string>
+    <string name="connection">Koneksi</string>
+</resources>

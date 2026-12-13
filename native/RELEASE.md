@@ -1,10 +1,8 @@
 ### Highlights
 
-- **Substack** now lets you open a publication’s unread posts from Library, search newsletters in the Inbox picker, and mark just the selected publication as read. Refreshes keep cached stories in place.
-- **Highlights** in the Substack Library are searchable. Open a saved passage in the reader or share highlights as Markdown. Update Substack in **Settings → Plugin store** to get these changes.
-- **Check now** in **Settings → General** looks for a new XTA release even if startup checks are off or you skipped that version.
-- **Android updates** can now download inside XTA. XTA checks the APK’s size, SHA-256, package, version and signing certificates before offering **Install**. Android asks for confirmation. Install 1.0.35 the usual way to use this for future updates.
-- **Obtainium** users can add XTA with the button in the [README](https://github.com/Aimdi/XTA#xta).
+- **Ente Photos plugin** — Install **Ente** from **Settings → Plugin store** to send photos and videos from chosen Bookmark folders (with optional per-folder albums) or directly from any post’s menu to your self-hosted Ente Photos instance through [MCP_Ente](https://github.com/Aimdi/MCP_Ente).
+- **Multiple folder-upload plugins** — Ente and Immich can now be installed and used together on Saved folders without one hiding the other.
+- **Credentials protection** — The Ente plugin keeps its API key out of backups and exports, and restoring a backup from another device cannot move the configured server address while an API key is stored locally.
 
 ### Install
 

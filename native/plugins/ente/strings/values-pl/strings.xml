@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">Wysyłaj zdjęcia i filmy na własny serwer Ente Photos przez MCP_Ente</string>
+    <string name="settings_intro">Podaj adres swojego serwera MCP_Ente oraz klucz API. Zdjęcia i filmy z wybranych folderów zakładek oraz wpisów wysyłanych z menu będą szyfrowane i przesyłane na twój serwer Ente Photos.</string>
+    <string name="server_url">Adres serwera</string>
+    <string name="server_url_hint">Na przykład 192.168.1.10:3080 lub https://ente-mcp.example.org</string>
+    <string name="api_key">Klucz API</string>
+    <string name="api_key_hint">Klucz MCP_API_KEY skonfigurowany na serwerze MCP_Ente</string>
+    <string name="test">Sprawdź połączenie</string>
+    <string name="test_ok">Połączono z serwerem Ente</string>
+    <string name="not_configured">Najpierw podaj adres i klucz API</string>
+    <string name="error_unauthorized">MCP_Ente odrzucił klucz API</string>
+    <string name="error_server_url">Pod tym adresem nie odpowiada żaden serwer MCP_Ente</string>
+    <string name="error_network">Nie udało się połączyć z serwerem MCP_Ente</string>
+    <string name="error_generic">Serwer MCP_Ente zwrócił błąd</string>
+    <string name="options">Opcje przesyłania</string>
+    <string name="album_per_folder">Album dla każdego folderu</string>
+    <string name="album_per_folder_description">Przesłane pliki trafiają do albumu Ente o nazwie folderu zakładek, tworzonego automatycznie, jeśli jeszcze nie istnieje</string>
+    <string name="include_videos">Wysyłaj też filmy</string>
+    <string name="include_videos_description">Filmy i GIF-y są znacznie większe od zdjęć. Gdy to jest wyłączone, wysyłane są tylko zdjęcia.</string>
+    <string name="folder_hint">Włącz przesyłanie podczas tworzenia lub edycji folderu w Zakładkach albo wybierz Prześlij do Ente w menu wpisu.</string>
+    <string name="learn_more">O MCP_Ente</string>
+    <string name="auto_upload">Przesyłaj multimedia do Ente</string>
+    <string name="auto_upload_description">Wysyłaj zdjęcia i filmy z wpisów zapisanych tutaj na swój serwer Ente Photos</string>
+    <string name="upload_action">Prześlij do Ente</string>
+    <string name="uploading">Przesyłanie do Ente…</string>
+    <string name="upload_done">Wysłano do Ente</string>
+    <string name="upload_failed">Nie udało się przesłać do Ente</string>
+    <string name="nothing_to_upload">Brak zdjęć ani filmów do przesłania</string>
+    <string name="show">Pokaż</string>
+    <string name="hide">Ukryj</string>
+    <string name="save">Zapisz</string>
+    <string name="connection">Połączenie</string>
+</resources>

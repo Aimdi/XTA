@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">أرسل الصور والمقاطع إلى خادم Ente Photos الخاص بك عبر MCP_Ente</string>
+    <string name="settings_intro">أدخل عنوان خادم MCP_Ente ومفتاح API. سيتم تشفير صور ومقاطع مجلدات العلامات التي تُشغّل هذا الخيار لها، والمنشورات التي تُرسلها من قائمة المنشور، ورفعها إلى خادم Ente Photos الخاص بك.</string>
+    <string name="server_url">عنوان الخادم</string>
+    <string name="server_url_hint">مثلًا 192.168.1.10:3080 أو https://ente-mcp.example.org</string>
+    <string name="api_key">مفتاح API</string>
+    <string name="api_key_hint">قيمة MCP_API_KEY المضبوطة على خادم MCP_Ente</string>
+    <string name="test">اختبار الاتصال</string>
+    <string name="test_ok">تم الاتصال بخادم Ente الخاص بك</string>
+    <string name="not_configured">أدخل عنوان الخادم ومفتاح API أولًا</string>
+    <string name="error_unauthorized">رفض MCP_Ente مفتاح API</string>
+    <string name="error_server_url">لا يستجيب أي خادم MCP_Ente على هذا العنوان</string>
+    <string name="error_network">تعذّر الوصول إلى خادم MCP_Ente</string>
+    <string name="error_generic">أعاد خادم MCP_Ente خطأً</string>
+    <string name="options">خيارات الرفع</string>
+    <string name="album_per_folder">ألبوم لكل مجلد</string>
+    <string name="album_per_folder_description">يذهب ما تُرسله إلى ألبوم في Ente يحمل اسم مجلد العلامات، ويُنشأ إن لم يكن موجودًا</string>
+    <string name="include_videos">أرسل المقاطع أيضًا</string>
+    <string name="include_videos_description">المقاطع وصور GIF أكبر بكثير من الصور. عند إيقاف هذا تُرسل الصور وحدها.</string>
+    <string name="folder_hint">شغّل الرفع لمجلد عند إنشائه أو تعديله ضمن العلامات، أو اختر «رفع إلى Ente» من قائمة المنشور.</string>
+    <string name="learn_more">عن MCP_Ente</string>
+    <string name="auto_upload">أرسل الوسائط إلى Ente</string>
+    <string name="auto_upload_description">أرسل صور ومقاطع المنشورات المحفوظة هنا إلى خادم Ente Photos الخاص بك</string>
+    <string name="upload_action">رفع إلى Ente</string>
+    <string name="uploading">جارٍ الإرسال إلى Ente…</string>
+    <string name="upload_done">أُرسل إلى Ente</string>
+    <string name="upload_failed">تعذّر الإرسال إلى Ente</string>
+    <string name="nothing_to_upload">لا توجد صور أو مقاطع للرفع</string>
+    <string name="show">إظهار</string>
+    <string name="hide">إخفاء</string>
+    <string name="save">حفظ</string>
+    <string name="connection">الاتصال</string>
+</resources>

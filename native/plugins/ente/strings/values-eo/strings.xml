@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">Sendi fotojn kaj filmetojn al via propra servilo Ente Photos per MCP_Ente</string>
+    <string name="settings_intro">Enigu la adreson de via servilo MCP_Ente kaj la API-ŝlosilon. Fotoj kaj filmetoj de elektitaj legosignaj dosierujoj kaj de afiŝoj senditaj el la menuo estos ĉifritaj kaj alŝutitaj al via servilo Ente Photos.</string>
+    <string name="server_url">Adreso de la servilo</string>
+    <string name="server_url_hint">Ekzemple 192.168.1.10:3080 aŭ https://ente-mcp.example.org</string>
+    <string name="api_key">API-ŝlosilo</string>
+    <string name="api_key_hint">La ŝlosilo MCP_API_KEY agordita en via servilo MCP_Ente</string>
+    <string name="test">Provi la konekton</string>
+    <string name="test_ok">Konektita al via servilo Ente</string>
+    <string name="not_configured">Unue aldonu la adreson kaj API-ŝlosilon</string>
+    <string name="error_unauthorized">MCP_Ente malakceptis la API-ŝlosilon</string>
+    <string name="error_server_url">Neniu servilo MCP_Ente respondis ĉe tiu adreso</string>
+    <string name="error_network">Ne eblis atingi vian servilon MCP_Ente</string>
+    <string name="error_generic">Via servilo MCP_Ente redonis eraron</string>
+    <string name="options">Alŝutaj opcioj</string>
+    <string name="album_per_folder">Unu albumo por ĉiu dosierujo</string>
+    <string name="album_per_folder_description">Alŝutoj iras en albumon de Ente kun la nomo de la legosigna dosierujo, kreitan se ĝi ankoraŭ ne ekzistas</string>
+    <string name="include_videos">Alŝuti ankaŭ videojn</string>
+    <string name="include_videos_description">Videoj kaj GIF-oj estas multe pli grandaj ol fotoj. Se tio estas malŝaltita, nur fotoj estas senditaj.</string>
+    <string name="folder_hint">Ŝaltu alŝutadon por dosierujo kiam vi kreas aŭ redaktas ĝin en Legosignoj, aŭ elektu Alŝuti al Ente en la menuo de afiŝo.</string>
+    <string name="learn_more">Pri MCP_Ente</string>
+    <string name="auto_upload">Alŝuti aŭdvidaĵojn al Ente</string>
+    <string name="auto_upload_description">Sendi fotojn kaj filmetojn de afiŝoj konservitaj ĉi tie al via servilo Ente Photos</string>
+    <string name="upload_action">Alŝuti al Ente</string>
+    <string name="uploading">Alŝutante al Ente…</string>
+    <string name="upload_done">Sendita al Ente</string>
+    <string name="upload_failed">Ne eblis alŝuti al Ente</string>
+    <string name="nothing_to_upload">Neniuj fotoj aŭ filmetoj por alŝuti</string>
+    <string name="show">Montri</string>
+    <string name="hide">Kaŝi</string>
+    <string name="save">Konservi</string>
+    <string name="connection">Konekto</string>
+</resources>

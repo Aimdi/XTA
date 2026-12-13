@@ -445,17 +445,21 @@ class AppPlugins(
         }
 
     /** The switch Saved's folder dialog shows: the folder's upload switch, as the first of [plugins] that offers one names it. */
-    fun folderOption(plugins: List<RunningPlugin> = running.value): PluginFolderOption? = folderOwner(plugins)?.second
+    fun folderOption(plugins: List<RunningPlugin> = running.value): PluginFolderOption? = folderOwners(plugins).firstOrNull()?.second
 
-    /** [item] was filed in [folder]: the plugin that has the folder's switch hears of it while the switch is on. */
+    /** Every upload switch running plugins offer for Saved's folder dialog, in plugin order. */
+    fun folderOptions(plugins: List<RunningPlugin> = running.value): List<PluginFolderOption> = folderOwners(plugins).map { it.second }
+
+    /** [item] was filed in [folder]: every running plugin that offers the folder's upload switch hears of it while the switch is on. */
     private fun filed(folder: SavedFolder, item: Keepable) {
         val post = PluginSaves.filed(folder, item) ?: return
-        val owner = folderOwner(running.value)?.first ?: return
-        scope.launch { guarded { owner.plugin.filed(post) } }
+        folderOwners(running.value).forEach { (owner, _) ->
+            scope.launch { guarded { owner.plugin.filed(post) } }
+        }
     }
 
-    private fun folderOwner(plugins: List<RunningPlugin>): Pair<RunningPlugin, PluginFolderOption>? =
-        plugins.firstNotNullOfOrNull { running -> guardedNow { running.plugin.folderOption }?.let { running to it } }
+    private fun folderOwners(plugins: List<RunningPlugin>): List<Pair<RunningPlugin, PluginFolderOption>> =
+        plugins.mapNotNull { running -> guardedNow { running.plugin.folderOption }?.let { running to it } }
 
     /** The feeds of the running plugins that have one. */
     private inner class RunningFeeds : PluginFeeds {

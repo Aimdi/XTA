@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">Envie fotos e vídeos para sua instância do Ente Photos pelo MCP_Ente</string>
+    <string name="settings_intro">Informe o endereço do seu servidor MCP_Ente e a chave de API. As pastas de favoritos em que você ativar isso e os posts enviados pelo menu serão criptografados e enviados para sua instância do Ente Photos.</string>
+    <string name="server_url">Endereço do servidor</string>
+    <string name="server_url_hint">Por exemplo 192.168.1.10:3080 ou https://ente-mcp.example.org</string>
+    <string name="api_key">Chave de API</string>
+    <string name="api_key_hint">A chave MCP_API_KEY configurada no seu servidor MCP_Ente</string>
+    <string name="test">Testar a conexão</string>
+    <string name="test_ok">Conectado ao seu servidor Ente</string>
+    <string name="not_configured">Adicione primeiro o endereço e a chave de API</string>
+    <string name="error_unauthorized">O MCP_Ente recusou a chave de API</string>
+    <string name="error_server_url">Nenhum servidor MCP_Ente respondeu nesse endereço</string>
+    <string name="error_network">Não foi possível alcançar seu servidor MCP_Ente</string>
+    <string name="error_generic">Seu servidor MCP_Ente retornou um erro</string>
+    <string name="options">Opções de envio</string>
+    <string name="album_per_folder">Um álbum por pasta</string>
+    <string name="album_per_folder_description">Os envios vão para um álbum do Ente com o nome da pasta de favoritos, criado se ainda não existir</string>
+    <string name="include_videos">Enviar os vídeos também</string>
+    <string name="include_videos_description">Vídeos e GIFs são bem maiores que fotos. Com isso desligado, só as fotos são enviadas.</string>
+    <string name="folder_hint">Ative o envio ao criar ou editar uma pasta em Favoritos, ou escolha Enviar para o Ente no menu de um post.</string>
+    <string name="learn_more">Sobre o MCP_Ente</string>
+    <string name="auto_upload">Enviar mídia para o Ente</string>
+    <string name="auto_upload_description">Envie as fotos e vídeos dos posts salvos aqui para seu servidor Ente Photos</string>
+    <string name="upload_action">Enviar para o Ente</string>
+    <string name="uploading">Enviando para o Ente…</string>
+    <string name="upload_done">Enviado para o Ente</string>
+    <string name="upload_failed">Não foi possível enviar para o Ente</string>
+    <string name="nothing_to_upload">Nenhuma foto ou vídeo para enviar</string>
+    <string name="show">Mostrar</string>
+    <string name="hide">Ocultar</string>
+    <string name="save">Salvar</string>
+    <string name="connection">Conexão</string>
+</resources>

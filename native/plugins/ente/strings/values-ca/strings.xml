@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">Envia fotos i vídeos a la teva instància pròpia d\'Ente Photos a través d\'MCP_Ente</string>
+    <string name="settings_intro">Escriu l\'adreça del teu servidor MCP_Ente i la clau d\'API. Les carpetes de marcadors on ho activis i les publicacions que enviïs des del menú es xifraran i es pujaran a la teva instància d\'Ente Photos.</string>
+    <string name="server_url">Adreça del servidor</string>
+    <string name="server_url_hint">Per exemple 192.168.1.10:3080 o https://ente-mcp.example.org</string>
+    <string name="api_key">Clau d\'API</string>
+    <string name="api_key_hint">El valor MCP_API_KEY configurat al servidor MCP_Ente</string>
+    <string name="test">Prova la connexió</string>
+    <string name="test_ok">Connectat al teu servidor Ente</string>
+    <string name="not_configured">Afegeix primer l\'adreça i la clau d\'API</string>
+    <string name="error_unauthorized">MCP_Ente ha rebutjat la clau d\'API</string>
+    <string name="error_server_url">Cap servidor MCP_Ente no respon en aquesta adreça</string>
+    <string name="error_network">No s\'ha pogut connectar amb el teu servidor MCP_Ente</string>
+    <string name="error_generic">El teu servidor MCP_Ente ha retornat un error</string>
+    <string name="options">Opcions de pujada</string>
+    <string name="album_per_folder">Un àlbum per carpeta</string>
+    <string name="album_per_folder_description">El que pugis va a un àlbum d\'Ente amb el nom de la carpeta de marcadors, que es crea si encara no existeix</string>
+    <string name="include_videos">Puja també els vídeos</string>
+    <string name="include_videos_description">Els vídeos i els GIF són molt més grans que les fotos. Si ho desactives, només s\'envien fotos.</string>
+    <string name="folder_hint">Activa la pujada en crear o editar una carpeta a Marcadors, o tria Puja a Ente al menú d\'una publicació.</string>
+    <string name="learn_more">Sobre MCP_Ente</string>
+    <string name="auto_upload">Puja els mitjans a Ente</string>
+    <string name="auto_upload_description">Envia les fotos i vídeos de les publicacions desades aquí al teu servidor Ente Photos</string>
+    <string name="upload_action">Puja a Ente</string>
+    <string name="uploading">S\'està pujant a Ente…</string>
+    <string name="upload_done">Enviat a Ente</string>
+    <string name="upload_failed">No s\'ha pogut pujar a Ente</string>
+    <string name="nothing_to_upload">No hi ha fotos ni vídeos per pujar</string>
+    <string name="show">Mostra</string>
+    <string name="hide">Amaga</string>
+    <string name="save">Desa</string>
+    <string name="connection">Connexió</string>
+</resources>

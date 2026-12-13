@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plugin_name">Ente</string>
+    <string name="plugin_description">MCP_Ente를 통해 자체 호스팅 Ente Photos 서버로 사진과 동영상을 보냅니다</string>
+    <string name="settings_intro">MCP_Ente 서버 주소와 API 키를 입력하세요. 이 옵션을 켠 북마크 폴더와 게시물 메뉴에서 보낸 사진 및 동영상은 암호화되어 내 Ente Photos 서버에 업로드됩니다.</string>
+    <string name="server_url">서버 주소</string>
+    <string name="server_url_hint">예: 192.168.1.10:3080 또는 https://ente-mcp.example.org</string>
+    <string name="api_key">API 키</string>
+    <string name="api_key_hint">MCP_Ente 서버에 설정한 MCP_API_KEY</string>
+    <string name="test">연결 확인</string>
+    <string name="test_ok">Ente 서버에 연결되었습니다</string>
+    <string name="not_configured">먼저 서버 주소와 API 키를 입력하세요</string>
+    <string name="error_unauthorized">MCP_Ente가 API 키를 거부했습니다</string>
+    <string name="error_server_url">해당 주소에서 MCP_Ente 서버가 응답하지 않습니다</string>
+    <string name="error_network">MCP_Ente 서버에 연결할 수 없습니다</string>
+    <string name="error_generic">MCP_Ente 서버가 오류를 반환했습니다</string>
+    <string name="options">업로드 옵션</string>
+    <string name="album_per_folder">폴더마다 앨범 하나</string>
+    <string name="album_per_folder_description">업로드된 파일은 북마크 폴더와 같은 이름의 Ente 앨범에 저장되며, 앨범이 없으면 새로 만듭니다</string>
+    <string name="include_videos">동영상도 업로드</string>
+    <string name="include_videos_description">동영상과 GIF는 사진보다 훨씬 큽니다. 끄면 사진만 보냅니다.</string>
+    <string name="folder_hint">북마크에서 폴더를 만들거나 편집할 때 업로드를 켜거나, 게시물 메뉴에서 Ente에 업로드를 선택하세요.</string>
+    <string name="learn_more">MCP_Ente 정보</string>
+    <string name="auto_upload">Ente에 미디어 업로드</string>
+    <string name="auto_upload_description">여기에 저장한 게시물의 사진과 동영상을 내 Ente Photos 서버로 보냅니다</string>
+    <string name="upload_action">Ente에 업로드</string>
+    <string name="uploading">Ente에 업로드하는 중…</string>
+    <string name="upload_done">Ente에 보냈습니다</string>
+    <string name="upload_failed">Ente에 업로드하지 못했습니다</string>
+    <string name="nothing_to_upload">업로드할 사진이나 동영상이 없습니다</string>
+    <string name="show">표시</string>
+    <string name="hide">숨기기</string>
+    <string name="save">저장</string>
+    <string name="connection">연결</string>
+</resources>
