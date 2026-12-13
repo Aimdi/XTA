@@ -4,6 +4,8 @@ import com.aimdi.xtanative.core.json.J
 import com.aimdi.xtanative.core.x.http.XHttp
 import java.io.IOException
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import okhttp3.HttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrl
 
@@ -33,6 +35,7 @@ data class NativeRelease(
     val page: String,
     val files: Map<String, String>,
     val prerelease: Boolean = true,
+    val apk: ApkAsset? = null,
 ) {
     /** The address of the file that updates an install of [file], or null when this release has none. */
     fun fileFor(file: UpdateFile): String? = files.entries.firstOrNull { file.names(it.key) }?.value
@@ -73,12 +76,15 @@ object NativeUpdates {
         val tag = release["tag_name"].string ?: return@mapNotNull null
         val version = versionOf(tag) ?: return@mapNotNull null
         if (release["draft"].boolean == true) return@mapNotNull null
-        val files = release["assets"].list.mapNotNull { asset ->
+        val assets = release["assets"].list
+        val files = assets.mapNotNull { asset ->
             val name = asset["name"].string ?: return@mapNotNull null
             asset["browser_download_url"].string?.let { name to it }
         }.toMap()
         val page = release["html_url"].string ?: "https://github.com/$REPOSITORY/releases/tag/$tag"
-        NativeRelease(tag, version, page, files, prerelease = release["prerelease"].boolean != false)
+        val apk = assets.singleOrNull { it["name"].string == "xta-native-${version.joinToString(".")}.apk" }
+            ?.let { ApkAsset.from(tag, version.joinToString("."), it) }
+        NativeRelease(tag, version, page, files, prerelease = release["prerelease"].boolean != false, apk = apk)
     }
 
     /** Whether [installedTag] is a release's own tag (`v1.0.0`), not a prerelease's or a local build's. */
@@ -146,7 +152,11 @@ object NativeUpdates {
      * ([installedTag], [installedVersion] as [isNewer] takes them): null when
      * none is newer, or when GitHub does not answer.
      */
-    suspend fun check(http: XHttp, file: UpdateFile, installedTag: String, installedVersion: String): NativeRelease? {
+    suspend fun check(http: XHttp, file: UpdateFile, installedTag: String, installedVersion: String): NativeRelease? =
+        latest(http, file, installedTag)?.takeIf { isNewer(it, installedTag, installedVersion) }
+
+    /** A manual check must distinguish a current installation from a failed lookup. */
+    suspend fun latest(http: XHttp, file: UpdateFile, installedTag: String): NativeRelease? {
         val response = try {
             http.get(RELEASES, mapOf("Accept" to "application/vnd.github+json"), followRedirects = true)
         } catch (e: CancellationException) {
@@ -155,7 +165,7 @@ object NativeUpdates {
             return null
         }
         if (response.code != 200) return null
-        return newest(offerable(releases(response.body), installedTag), file)?.takeIf { isNewer(it, installedTag, installedVersion) }
+        return withContext(Dispatchers.Default) { newest(offerable(releases(response.body), installedTag), file) }
     }
 
     private fun compare(a: List<Int>, b: List<Int>): Int {

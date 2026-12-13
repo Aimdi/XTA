@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- What the file provider may hand out: notes' attachments (LocalPostsStore) and the photo the viewer shares (AndroidFiles.shareFolder). -->
+<!-- Only notes, shared photos and XTA updates handed to the system installer. -->
 <paths>
     <files-path name="notes" path="store/notes-media/" />
     <cache-path name="shared" path="shared/" />
+    <cache-path name="updates" path="updates/" />
 </paths>

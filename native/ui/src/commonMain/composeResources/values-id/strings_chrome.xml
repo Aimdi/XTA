@@ -4,6 +4,10 @@
     <string name="chrome_update_available">Pembaruan untuk XTA tersedia! 🚀</string>
     <string name="chrome_update_view_version">Lihat versi %1$s di GitHub</string>
     <string name="chrome_update_view">Lihat di GitHub</string>
+    <string name="chrome_update_now">Periksa sekarang</string>
+    <string name="chrome_update_permission">Untuk melanjutkan, izinkan instalasi dari XTA di setelan Android.</string>
+    <string name="chrome_update_invalid">Pembaruan ini tidak dapat diverifikasi.</string>
+    <string name="chrome_update_installer_failed">Penginstal tidak dapat dibuka.</string>
     <string name="chrome_update_download">Unduh</string>
     <string name="chrome_update_install_package">Unduh paketnya, lalu jalankan ini di folder tempat Anda menyimpannya:</string>
     <string name="chrome_update_install_tarball">Unduh arsipnya, lalu jalankan ini di folder tempat Anda menyimpannya:</string>

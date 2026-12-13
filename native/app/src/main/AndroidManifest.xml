@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Only for a reader-requested XTA update, confirmed in the system installer. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- To read the feed again when the connection comes back. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <!-- Reading aloud and a podcast go on when the app is left, with their controls on the lock screen, as in XTA. -->

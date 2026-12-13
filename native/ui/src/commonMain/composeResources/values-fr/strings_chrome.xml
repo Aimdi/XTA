@@ -4,6 +4,10 @@
     <string name="chrome_update_available">Une mise à jour de XTA est disponible ! 🚀</string>
     <string name="chrome_update_view_version">Voir la version %1$s sur GitHub</string>
     <string name="chrome_update_view">Voir sur GitHub</string>
+    <string name="chrome_update_now">Vérifier maintenant</string>
+    <string name="chrome_update_permission">Pour continuer, autorisez les installations depuis XTA dans les paramètres Android.</string>
+    <string name="chrome_update_invalid">Impossible de vérifier cette mise à jour.</string>
+    <string name="chrome_update_installer_failed">Impossible d’ouvrir le programme d’installation.</string>
     <string name="chrome_update_download">Télécharger</string>
     <string name="chrome_update_install_package">Téléchargez le paquet, puis lancez ceci dans le dossier où vous l'avez enregistré :</string>
     <string name="chrome_update_install_tarball">Téléchargez l'archive, puis lancez ceci dans le dossier où vous l'avez enregistrée :</string>

@@ -4,6 +4,10 @@
     <string name="chrome_update_available">XTA'i tarkvarauuendus on saadaval! 🚀</string>
     <string name="chrome_update_view_version">Vaata versiooni %1$s GitHubis</string>
     <string name="chrome_update_view">Vaata GitHubis</string>
+    <string name="chrome_update_now">Kontrolli kohe</string>
+    <string name="chrome_update_permission">Jätkamiseks luba Androidi seadetes installimine XTA kaudu.</string>
+    <string name="chrome_update_invalid">Uuenduse kontrollimine ebaõnnestus.</string>
+    <string name="chrome_update_installer_failed">Installeri avamine ebaõnnestus.</string>
     <string name="chrome_update_download">Laadi alla</string>
     <string name="chrome_update_install_package">Laadi pakett alla ja käivita siis see kaustas, kuhu selle salvestasid:</string>
     <string name="chrome_update_install_tarball">Laadi arhiiv alla ja käivita siis see kaustas, kuhu selle salvestasid:</string>

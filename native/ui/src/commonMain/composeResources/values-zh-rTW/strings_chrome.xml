@@ -4,6 +4,10 @@
     <string name="chrome_update_available">XTA 有可用的更新！🚀</string>
     <string name="chrome_update_view_version">在 GitHub 上檢視 %1$s 版本</string>
     <string name="chrome_update_view">在 GitHub 上檢視</string>
+    <string name="chrome_update_now">立即檢查</string>
+    <string name="chrome_update_permission">若要繼續，請在 Android 設定中允許從 XTA 安裝應用程式。</string>
+    <string name="chrome_update_invalid">無法驗證此更新。</string>
+    <string name="chrome_update_installer_failed">無法開啟安裝程式。</string>
     <string name="chrome_update_download">下載</string>
     <string name="chrome_update_install_package">下載套件，然後在儲存它的資料夾中執行：</string>
     <string name="chrome_update_install_tarball">下載壓縮檔，然後在儲存它的資料夾中執行：</string>

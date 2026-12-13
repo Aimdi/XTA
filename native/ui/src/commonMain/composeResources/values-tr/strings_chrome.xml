@@ -4,6 +4,10 @@
     <string name="chrome_update_available">XTA için bir güncelleme mevcut! 🚀</string>
     <string name="chrome_update_view_version">GitHub'da %1$s sürümünü görüntüle</string>
     <string name="chrome_update_view">GitHub'da görüntüle</string>
+    <string name="chrome_update_now">Şimdi kontrol et</string>
+    <string name="chrome_update_permission">Devam etmek için Android ayarlarında XTA üzerinden yüklemeye izin verin.</string>
+    <string name="chrome_update_invalid">Bu güncelleme doğrulanamadı.</string>
+    <string name="chrome_update_installer_failed">Yükleyici açılamadı.</string>
     <string name="chrome_update_download">İndir</string>
     <string name="chrome_update_install_package">Paketi indirin, ardından kaydettiğiniz klasörde şunu çalıştırın:</string>
     <string name="chrome_update_install_tarball">Arşivi indirin, ardından kaydettiğiniz klasörde şunu çalıştırın:</string>
