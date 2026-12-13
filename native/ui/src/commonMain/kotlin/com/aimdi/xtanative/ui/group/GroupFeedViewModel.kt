@@ -188,7 +188,10 @@ class GroupFeedViewModel(
     /** The feed for a changed plan, read from its first page once the refresh it waits for runs. */
     private var nextFeed: GroupFeed? = null
     private var refreshJob: Job? = null
+    private var retryJob: Job? = null
     private var moreJob: Job? = null
+    /** A post or gallery needs the current page even after its feed leaves the screen. */
+    private var moreForViewer = false
     private var pending: Job? = null
     private val held = HeldRefresh()
     private var atTop = true
@@ -339,7 +342,7 @@ class GroupFeedViewModel(
         pending?.cancel()
         pending = viewModelScope.launch {
             delay(CHANGE_DEBOUNCE_MILLIS)
-            if (held.request(atTop)) refresh(byReader = false)
+            if (nextFeed != null && held.request(atTop)) refresh(byReader = false)
         }
     }
 
@@ -392,6 +395,7 @@ class GroupFeedViewModel(
      * ([GroupFeed.reopen]), and a first load shows the chunks as they answer.
      */
     fun refresh(byReader: Boolean = true, plugins: Boolean = byReader) {
+        if (nextFeed == null && run.value.refreshing) return
         if (plugins) mixed.refresh(force = true)
         if (!visible) {
             refreshWhenVisible = true
@@ -404,6 +408,7 @@ class GroupFeedViewModel(
         val feed = current.value ?: return
         val saved = stored.takeUnless { byReader }
         val previewing = !run.value.answered && !run.value.catchUp
+        retryJob?.cancel()
         refreshJob?.cancel()
         refreshJob = viewModelScope.launch {
             resets++
@@ -505,9 +510,8 @@ class GroupFeedViewModel(
     fun loadMore() = loadMore(retry = false)
 
     /**
-     * The next page now, though the feed is out of sight: a post opened from
-     * it walks on to its next one ([com.aimdi.xtanative.ui.feed.FeedTrail]),
-     * which the reader asked for, while the feed's own list waits until seen.
+     * The next page for an open post or gallery. The viewer can ask during
+     * the navigation transition, before the feed has gone out of sight.
      */
     fun loadMoreUnseen() = loadMore(retry = false, unseen = true)
 
@@ -522,11 +526,17 @@ class GroupFeedViewModel(
         val feed = current.value ?: return
         val now = run.value
         val retrying = retry && now.moreProblem != null
-        if ((!now.shown.canLoadMore && !retrying) || now.loadingMore || now.refreshing || now.fromCache) return
+        if (now.loadingMore) {
+            if (unseen) moreForViewer = true
+            return
+        }
+        if ((!retrying && (!now.shown.canLoadMore || now.moreProblem != null)) || now.refreshing || now.fromCache) return
         if (!visible && !unseen) {
             moreWhenVisible = true
             return
         }
+        moreWhenVisible = false
+        moreForViewer = unseen
         val reset = resets
         moreJob = viewModelScope.launch {
             run.update { it.copy(loadingMore = true, moreProblem = null) }
@@ -559,9 +569,10 @@ class GroupFeedViewModel(
 
     /** Reads again only the sources that failed. */
     fun retryFailed() {
+        if (run.value.refreshing || retryJob?.isActive == true) return
         val feed = current.value ?: return
         val popular = plan?.popular == true
-        viewModelScope.launch {
+        retryJob = viewModelScope.launch {
             val page = try {
                 withContext(Dispatchers.Default) { feed.retryFailed() }
             } catch (error: CancellationException) {
@@ -606,7 +617,7 @@ class GroupFeedViewModel(
         if (top == atTop) return
         atTop = top
         if (!top) return
-        if (held.returnedToTop()) refresh(byReader = false)
+        if (held.returnedToTop() && nextFeed != null) refresh(byReader = false)
         val now = run.value
         if (now.tracks && !now.catchUp && !now.fromCache) {
             ReadPosition.newestRecordable(now.shown.threads)?.let { viewModelScope.launch { marks.record(it, System.currentTimeMillis()) } }
@@ -685,10 +696,13 @@ class GroupFeedViewModel(
         if (!seen) {
             val now = run.value
             if (now.refreshing) refreshWhenVisible = true
-            if (now.loadingMore) moreWhenVisible = true
             refreshJob?.cancel()
-            moreJob?.cancel()
-            run.update { it.copy(refreshing = false, loadingMore = false) }
+            retryJob?.cancel()
+            if (now.loadingMore && !moreForViewer) {
+                moreWhenVisible = true
+                moreJob?.cancel()
+            }
+            run.update { it.copy(refreshing = false, loadingMore = it.loadingMore && moreForViewer) }
             return
         }
         when {

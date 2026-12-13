@@ -1,8 +1,9 @@
 ### Highlights
 
-- **X & rate-limit resilience:** Fixed intermittent generic "Something went wrong reading X" errors by retrying empty transient GraphQL server errors, rotating past broken sessions, and reading nested error codes; added smarter request pacing, feed caching/coalescing, and cleaner handling of temporary account locks and rate limits.
-- **Reddit & plugins:** Fixed spurious loading errors on anonymous Reddit feeds, threads, pagination, and icon lookups; added `filter:media` support for Media Wall and Deck columns; improved multi-source caching, batching, and rate-limit isolation across plugins.
-- **App icon & theme:** Restored the classic XTA orbital app icon across Android, Linux desktop, packaging, and system tray; redesigned the top-left network switcher and switcher sheet headers as flat outlined frames matching your corner setting with brand-colored marks.
+- **Gallery** keeps loading the next page while you swipe through full-screen media. Photos retain their original format, thumbnails can fall back to a smaller image, and failed photos and GIFs have a Retry button.
+- **Feeds and conversations** keep previously loaded posts and replies visible when a refresh fails. Retry now picks up where “Show additional replies” stopped. Zen mode waits until you reveal replies before loading more.
+- **Fewer duplicate requests** when you refresh a feed, profile, or post that’s already refreshing. XTA also avoids automatic retries after X refuses a request and respects rate-limit pauses.
+- **Quieter Home** keeps temporary account lock details in Accounts and Diagnostics. Home still warns you if you need to sign in or all X reads are paused.
 
 ### Install
 

@@ -59,8 +59,8 @@ object RetryCountdown {
 
     /** When [problem] can be retried: its reset for a rate limit or global pause X dated, else null (now). */
     fun resetOf(problem: Problem): Long? = when (problem) {
-        is Problem.RateLimitedUntil -> problem.resetsAt
-        is Problem.ReadsPaused -> problem.until
+        is Problem.RateLimitedUntil -> problem.resetsAt.takeIf { it > 0 }
+        is Problem.ReadsPaused -> problem.until.takeIf { it > 0 }
         else -> null
     }
 }

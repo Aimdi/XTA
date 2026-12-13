@@ -67,7 +67,10 @@ internal fun SourceVideoPage(
             val player = players.make(VideoOptions.of(settingsStore.state.value)).apply { open(it) }
             player to KeptPlayer(player::release)
         }
-    } ?: return
+    } ?: return Box(Modifier.fillMaxSize()) {
+        poster()
+        FailedOverlay(null)
+    }
     val (player, kept) = opened
     DisposableEffect(kept) { onDispose(kept::left) }
     LaunchedEffect(player, active) { player.setActive(active) }
@@ -101,6 +104,8 @@ internal fun SourceVideoPage(
         }
         // Over the player: a surface of its own lies behind the window, and would clear a poster drawn under it.
         PosterUntilStarted(state, Modifier.fillMaxSize(), poster = poster)
+        // A looping GIF has no VideoControls to offer a retry.
+        if (gif && state.failed) FailedOverlay(player)
         if (!gif && !isDesktop) MuteCorner(state.muted, onToggle = { toggleMute(player, state.muted) }, Modifier.align(Alignment.BottomEnd))
     }
 }

@@ -213,16 +213,17 @@ internal fun FeedMediaGrid(
     list: LazyListState,
     contentPadding: PaddingValues,
     onMore: () -> Unit,
+    onGalleryMore: () -> Unit,
     updates: Flow<List<XThread>>? = null,
 ) {
     // Under the wall's screen the same feed is drawn as its cards.
     if (LocalMediaWall.current) {
-        WallGrid(threads, canLoadMore, foot, actions, contentPadding, onMore, updates)
+        WallGrid(threads, canLoadMore, foot, actions, contentPadding, onMore, updates, onGalleryMore)
         return
     }
     val tiles = remember(threads) { MediaGridItems.of(threads) }
     val tileUpdates = remember(updates) { updates?.map(MediaGridItems::of) }
-    val grid = rememberMediaGridRows(tiles, actions, tileUpdates, onMore)
+    val grid = rememberMediaGridRows(tiles, actions, tileUpdates, onGalleryMore)
     val nearEnd by remember(list) {
         derivedStateOf {
             val info = list.layoutInfo

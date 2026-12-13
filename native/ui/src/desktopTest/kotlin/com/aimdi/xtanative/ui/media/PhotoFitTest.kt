@@ -4,7 +4,9 @@ import com.aimdi.xtanative.core.x.model.PhotoSize
 import com.aimdi.xtanative.core.x.model.XMedia
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class PhotoFitTest {
     @Test
@@ -59,6 +61,34 @@ class PhotoFitTest {
         assertEquals(listOf(PhotoSize.LARGE, PhotoSize.MEDIUM, PhotoSize.SMALL), PhotoFit.held(PhotoSize.ORIGINAL))
         assertEquals(emptyList(), PhotoFit.held(PhotoSize.SMALL))
         assertEquals(emptyList(), PhotoFit.held(PhotoSize.THUMB), "never the cropped square")
+    }
+
+    @Test
+    fun aFailedPictureTriesOneSmallerSizeAndAnExplicitRetryStartsAtTheRequestedSize() {
+        val load = PhotoLoad("medium")
+        load.onError("small")
+        assertEquals("small", load.url)
+        assertFalse(load.failed)
+        load.onError("thumb")
+        assertTrue(load.failed)
+        assertEquals("small", load.url)
+        load.retry()
+        assertEquals("medium", load.url)
+        assertFalse(load.failed)
+        assertEquals(1, load.attempt)
+    }
+
+    @Test
+    fun aPictureWithNoSmallerRenditionNeverAutomaticallyRepeatsTheRequest() {
+        for (alternate in listOf(null, "", "same")) {
+            val load = PhotoLoad("same")
+            load.onError(alternate)
+            assertTrue(load.failed)
+            assertEquals(0, load.attempt)
+            load.retry()
+            assertEquals(1, load.attempt)
+            assertFalse(load.failed)
+        }
     }
 
     @Test

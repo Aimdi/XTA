@@ -47,7 +47,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
+import com.aimdi.xtanative.core.x.model.PhotoSize
 import com.aimdi.xtanative.core.x.model.XMedia
 import com.aimdi.xtanative.core.x.model.XPost
 import com.aimdi.xtanative.core.x.model.photoUrl
@@ -64,6 +64,7 @@ import com.aimdi.xtanative.ui.media.LocalMediaSaver
 import com.aimdi.xtanative.ui.media.MediaFiles
 import com.aimdi.xtanative.ui.media.MediaIcons
 import com.aimdi.xtanative.ui.media.MediaSaver
+import com.aimdi.xtanative.ui.media.MediaThumbnail
 import com.aimdi.xtanative.ui.media.TileGif
 import com.aimdi.xtanative.ui.media.TileVideo
 import com.aimdi.xtanative.ui.media.rememberPhotoSize
@@ -249,7 +250,8 @@ private fun Modifier.stripCard(strip: StripMeasure, index: Int): Modifier = layo
 private fun ShownMedia(media: XMedia, index: Int, count: Int, scale: ContentScale, backdrop: Color, owner: MediaOwner, onOpen: () -> Unit) {
     var revealed by rememberSaveable(media.url) { mutableStateOf(false) }
     var describing by remember { mutableStateOf(false) }
-    val url = photoUrl(media.url, rememberPhotoSize())
+    val size = rememberPhotoSize()
+    val url = photoUrl(media.url, size)
     val word = stringResource(Res.string.reader_media)
     // Shown at once unless media waits for a tap: only then is there anything to look up.
     val shown = !loadsManually() || mediaShown(url, revealed) { revealed = true }
@@ -271,7 +273,7 @@ private fun ShownMedia(media: XMedia, index: Int, count: Int, scale: ContentScal
         }
         // A long press on a photo shows what it is of, or saves it when it says nothing.
         val onLongPress: (() -> Unit)? = if (media.kind != XMedia.Kind.PHOTO) null else ({ describeOrSave(media, owner, saver) { describing = true } })
-        MediaTile(media, url, scale, owner.post, Modifier.fillMaxSize().background(backdrop).semantics { contentDescription = said }, onLongPress, onOpen)
+        MediaTile(media, url, size, scale, owner.post, Modifier.fillMaxSize().background(backdrop).semantics { contentDescription = said }, onLongPress, onOpen)
         // A video's and a GIF's own label holds the bottom-start corner, and its mute switch the other.
         media.alt?.let { AltBadge(it, Modifier.align(if (media.kind == XMedia.Kind.PHOTO) Alignment.BottomStart else Alignment.TopStart)) }
     }
@@ -289,15 +291,10 @@ private fun describeOrSave(media: XMedia, owner: MediaOwner, saver: MediaSaver?,
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun MediaTile(media: XMedia, url: String, scale: ContentScale, post: XPost?, modifier: Modifier, onLongClick: (() -> Unit)?, onClick: () -> Unit) {
+private fun MediaTile(media: XMedia, url: String, size: PhotoSize, scale: ContentScale, post: XPost?, modifier: Modifier, onLongClick: (() -> Unit)?, onClick: () -> Unit) {
     // No grey wash over the picture under the pointer; a press and the keyboard's focus still show.
     Box(modifier.combinedClickable(interactionSource = null, indication = rememberPictureIndication(), role = Role.Button, onClick = onClick, onLongClick = onLongClick)) {
-        AsyncImage(
-            model = url,
-            contentDescription = null,
-            contentScale = scale,
-            modifier = Modifier.fillMaxSize(),
-        )
+        MediaThumbnail(url, size, scale, media.kind == XMedia.Kind.PHOTO)
         when (media.kind) {
             XMedia.Kind.PHOTO -> Unit
             // Its corners (the time, the mute switch) are the tile's own; a tap opens it full screen.

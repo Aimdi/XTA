@@ -53,7 +53,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import coil3.compose.AsyncImage
 import com.aimdi.xtanative.core.x.model.PhotoSize
 import com.aimdi.xtanative.core.x.model.photoUrl
 import com.aimdi.xtanative.store.settings.MediaGridLayout
@@ -326,7 +325,8 @@ private fun rememberTilePhotoSize(item: MediaGridItem, plan: MediaGridPlan): Pho
 internal fun GridTile(item: MediaGridItem, index: Int, grid: MediaGridRows, modifier: Modifier, read: Boolean) {
     val shape = RoundedCornerShape(grid.plan.look.radius.dp)
     val type = typeLabel(item)
-    val url = item.thumbnailUrl?.let { photoUrl(it, rememberTilePhotoSize(item, grid.plan)) }
+    val size = rememberTilePhotoSize(item, grid.plan)
+    val url = item.thumbnailUrl?.let { photoUrl(it, size) }
     val reveal = { grid.state.revealed[item.key] = true }
     val shown = !loadsManually() || mediaShown(url, grid.state.revealed[item.key] == true, reveal)
     val label = stringResource(Res.string.pattern_label_value, stringResource(Res.string.reader_media), stringResource(Res.string.pattern_label_comma_value, type, "${index + 1}/${grid.plan.items.size}"))
@@ -350,7 +350,7 @@ internal fun GridTile(item: MediaGridItem, index: Int, grid: MediaGridRows, modi
                 .combinedClickable(role = Role.Button, onClick = { grid.onOpen(item) }, onLongClick = long?.let { { it(item) } })
                 .semantics { contentDescription = label },
         ) {
-            url?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+            url?.let { MediaThumbnail(it, size, ContentScale.Crop, item.kind == MediaGridItem.Kind.PHOTO) }
             TileMarks(item, type)
         }
     }

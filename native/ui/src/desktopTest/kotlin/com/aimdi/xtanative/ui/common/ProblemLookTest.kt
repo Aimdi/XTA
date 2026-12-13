@@ -110,6 +110,8 @@ class ProblemLookTest {
         assertEquals("0:05", RetryCountdown.format(5))
         assertEquals("15:00", RetryCountdown.format(900))
         assertEquals(4_000L, RetryCountdown.resetOf(Problem.RateLimitedUntil(4_000)))
+        assertNull(RetryCountdown.resetOf(Problem.ReadsPaused(0)), "an undated pause has no automatic retry time")
+        assertNull(RetryCountdown.resetOf(Problem.RateLimitedUntil(0)))
         assertNull(RetryCountdown.resetOf(Problem.RateLimited))
         assertNull(RetryCountdown.resetOf(Problem.Refused(429)))
     }

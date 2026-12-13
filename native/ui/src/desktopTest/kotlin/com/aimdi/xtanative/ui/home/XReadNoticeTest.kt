@@ -50,18 +50,18 @@ class XReadNoticeTest {
     }
 
     @Test
-    fun aLockedAccountGetsALockedNoticeRatherThanSignedOut() {
+    fun temporaryLocksAndAccountsWaitingForARecheckStayInSettings() {
         val health = mapOf(
             "a" to XAccountHealth(lockedAt = now - 60_000, lastCode = 326),
             "b" to XAccountHealth(),
             "c" to XAccountHealth(lockedAt = now - XAccountPolicy.LOCKED_COOLDOWN_MILLIS - 1, lastCode = 326),
         )
-        assertEquals(XReadNotice.Locked(listOf("@amy", "@?"), listOf("a", "c")), XReadNotice.of(accounts, { health.getValue(it) }, null, now))
-        assertNull(XReadNotice.endsAt(XReadNotice.Locked(listOf("@amy"), listOf("a"))))
+        assertNull(XReadNotice.of(accounts, { health.getValue(it) }, null, now))
+        assertNull(XReadNotice.of(accounts, { XAccountHealth().afterLocked(now, 403) }, null, now))
     }
 
     @Test
-    fun signedOutTakesPriorityOverLocked() {
+    fun aLockDoesNotHideAnotherAccountsSignOut() {
         val health = mapOf(
             "a" to XAccountHealth(lockedAt = now - 60_000, lastCode = 326),
             "b" to XAccountHealth(3, now - 60_000),
@@ -96,24 +96,19 @@ class XReadNoticeTest {
     }
 
     @Test
-    fun dismissedLockedStaysHiddenAcrossProbesAndClearsOnRecovery() {
+    fun repeatedLocksStayQuietEvenAfterRecovery() {
         val store = XAccountHealthStore.inMemory()
         store.write("a", XAccountHealth(lockedAt = now - 60_000, lastCode = 326))
 
-        val initial = XReadNotice.of(accounts, store::read, null, now)
-        assertEquals(XReadNotice.Locked(listOf("@amy"), listOf("a")), initial)
-
-        XReadNotice.dismiss(initial!!, store) {}
         assertNull(XReadNotice.of(accounts, store::read, null, now))
 
-        // A later probe still returning 326 keeps the lock dismissed.
-        store.write("a", store.read("a").afterLocked(now + XAccountPolicy.LOCKED_COOLDOWN_MILLIS, 403))
-        assertNull(XReadNotice.of(accounts, store::read, null, now + XAccountPolicy.LOCKED_COOLDOWN_MILLIS))
+        val later = now + XAccountPolicy.LOCKED_COOLDOWN_MILLIS
+        store.write("a", store.read("a").afterLocked(later, 403))
+        assertNull(XReadNotice.of(accounts, store::read, null, later))
 
-        // After recovery, a fresh lock notifies once again.
         store.write("a", XAccountHealth())
-        store.write("a", XAccountHealth(lockedAt = now + 10_000, lastCode = 326))
-        assertEquals(XReadNotice.Locked(listOf("@amy"), listOf("a")), XReadNotice.of(accounts, store::read, null, now + 10_000))
+        store.write("a", store.read("a").afterLocked(later + 10_000, 403))
+        assertNull(XReadNotice.of(accounts, store::read, null, later + 10_000))
     }
 
     @Test

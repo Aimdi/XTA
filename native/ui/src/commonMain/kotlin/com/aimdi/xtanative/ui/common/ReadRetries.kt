@@ -69,17 +69,11 @@ object ReadRetries {
     /** The growing waits between automatic retries of a transient failure. */
     val DELAYS_MS: List<Long> = listOf(2_000, 5_000, 15_000, 30_000, 60_000)
 
-    /**
-     * How [problem] may be retried. For a source that is not X ([isX]
-     * false), a request it turned away (a 403 to this network, a 404, any
-     * other 4xx but a time-out) waits for the reader: asking again on a
-     * backoff brings the same answer, and is what gets a reader limited or
-     * banned.
-     */
+    /** Client errors wait for the reader on every network, except timeouts and known rate-limit resets. */
     fun of(problem: Problem, isX: Boolean = true): ReadRetry = when {
         problem is Problem.Answer && problem.code in XAnswers.DEFINITIVE -> ReadRetry.MANUAL
-        !isX && turnedAway(problem) -> ReadRetry.MANUAL
-        else -> when (ReadFailureKind.of(problem)) {
+        turnedAway(problem) -> ReadRetry.MANUAL
+        else -> when (ReadFailureKind.of(problem, isX)) {
             // A 403 or 404 is a refusal of the request itself, X's or a plugin's network's: asked again, it is refused again.
             ReadFailureKind.SESSION, ReadFailureKind.ENDPOINT_REFUSED, ReadFailureKind.UNAVAILABLE -> ReadRetry.MANUAL
             ReadFailureKind.RATE_LIMITED -> ReadRetry.AT_RESET

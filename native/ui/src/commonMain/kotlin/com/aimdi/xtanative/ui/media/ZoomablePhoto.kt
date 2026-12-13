@@ -14,9 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,11 +45,13 @@ import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import coil3.compose.LocalPlatformContext
-import coil3.request.ImageRequest
+import com.aimdi.xtanative.store.downloads.downloadRequestHeaders
 import com.aimdi.xtanative.ui.common.Motion
+import com.aimdi.xtanative.ui.common.pictureRequest
 import com.aimdi.xtanative.ui.common.rememberPicture
 import com.aimdi.xtanative.ui.generated.resources.Res
 import com.aimdi.xtanative.ui.generated.resources.reader_media
+import com.aimdi.xtanative.ui.generated.resources.reader_retry
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.launch
@@ -86,8 +91,8 @@ internal fun ZoomablePhoto(
     var area by remember { mutableStateOf(IntSize.Zero) }
     var shift by remember { mutableStateOf(Shift.ZERO) }
     var slide by remember { mutableFloatStateOf(0f) }
-    var loading by remember { mutableStateOf(true) }
-    var failed by remember { mutableStateOf(false) }
+    val load = remember(url) { PhotoLoad(url) }
+    var loading by remember(load.url, load.attempt) { mutableStateOf(true) }
     val scope = rememberCoroutineScope()
     val animation = remember { arrayOfNulls<Job>(1) }
     val close by rememberUpdatedState(onClose)
@@ -229,27 +234,31 @@ internal fun ZoomablePhoto(
             },
         contentAlignment = Alignment.Center,
     ) {
-        AsyncImage(
-            model = rememberPicture(url, held),
-            contentDescription = alt,
-            contentScale = ContentScale.Fit,
-            onState = { state ->
-                loading = state is AsyncImagePainter.State.Loading
-                failed = state is AsyncImagePainter.State.Error
-            },
-            modifier = Modifier
-                .fillMaxSize()
-                .graphicsLayer {
-                    scaleX = scale
-                    scaleY = scale
-                    translationX = shift.x
-                    translationY = shift.y + slide
+        key(load.attempt) {
+            AsyncImage(
+                model = rememberPicture(load.url, held),
+                contentDescription = alt,
+                contentScale = ContentScale.Fit,
+                onState = { state ->
+                    loading = state is AsyncImagePainter.State.Loading
+                    if (state is AsyncImagePainter.State.Error) load.onError(held.firstOrNull())
                 },
-        )
-        if (sharpWanted && sharpUrl != null && !failed) {
+                modifier = Modifier
+                    .fillMaxSize()
+                    .graphicsLayer {
+                        scaleX = scale
+                        scaleY = scale
+                        translationX = shift.x
+                        translationY = shift.y + slide
+                    },
+            )
+        }
+        if (sharpWanted && sharpUrl != null && !load.failed) {
             val context = LocalPlatformContext.current
             AsyncImage(
-                model = remember(sharpUrl, context) { ImageRequest.Builder(context).data(sharpUrl).size(SharpPhoto.PIXELS).build() },
+                model = remember(sharpUrl, context) {
+                    pictureRequest(context, sharpUrl, downloadRequestHeaders(sharpUrl)).newBuilder().size(SharpPhoto.PIXELS).build()
+                },
                 contentDescription = null,
                 contentScale = ContentScale.Fit,
                 onState = { state -> sharpLoaded = state is AsyncImagePainter.State.Success },
@@ -265,7 +274,10 @@ internal fun ZoomablePhoto(
             )
         }
         when {
-            failed -> Icon(ReaderIcons.BrokenImage, stringResource(Res.string.reader_media), tint = Color.White.copy(alpha = 0.7f), modifier = Modifier.size(32.dp))
+            load.failed -> TextButton(onClick = load::retry) {
+                Icon(ReaderIcons.BrokenImage, stringResource(Res.string.reader_media), tint = Color.White, modifier = Modifier.size(24.dp))
+                Text(stringResource(Res.string.reader_retry), color = Color.White, modifier = Modifier.padding(start = 8.dp))
+            }
             loading -> CircularProgressIndicator(Modifier.padding(12.dp).size(24.dp), color = Color.White, strokeWidth = 2.dp)
         }
     }

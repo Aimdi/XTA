@@ -115,6 +115,23 @@ class GroupFeedViewModelTest {
     private suspend fun Setup.lastRead(): ReadPosition? = ReadMarks(graph.feedCache(ReadMarks.key("g1"))).position()
 
     @Test
+    fun repeatedRefreshWhileTheSameFeedIsLoadingSharesTheRead() = withGraph {
+        val reads = Reads(mapOf(("from:nasa" to null) to page(101)))
+        val gate = CompletableDeferred<Unit>()
+        reads.gate = gate
+        val vm = open(reads)
+        try {
+            waitFor { reads.searches.isNotEmpty() }
+            vm.onMain { repeat(3) { refresh() } }
+            gate.complete(Unit)
+            assertEquals(listOf(101L), ids(vm.until { it.run.answered && !it.run.refreshing }))
+            assertEquals(1, reads.searches.size)
+        } finally {
+            vm.close()
+        }
+    }
+
+    @Test
     fun aColdStartShowsWhatWasWrittenSinceAboveTheKeptPostsAndBringsTheReaderBackToTheLastReadOne() = withGraph {
         val before = Reads(mapOf(("from:nasa" to null) to page(100, 90, 80, next = "a2")))
         val earlier = GroupFeed(session.feedPlan("g1"), before)
@@ -229,6 +246,66 @@ class GroupFeedViewModelTest {
         assertEquals(listOf(130L, 120), ids(vm.until { it.run.answered }))
         assertEquals(2, reads.searches.size)
         vm.close()
+    }
+
+    // A full second page, so the timeline does not need another search to fill it.
+    private val nextPage = (119L downTo 100L).toList()
+    private fun galleryReads() = Reads(
+        mapOf(
+            ("from:nasa" to null) to page(130, 120, next = "n2"),
+            ("from:nasa" to "n2") to page(*nextPage.toLongArray(), next = "n3"),
+        ),
+    )
+
+    @Test
+    fun openingTheGalleryDuringAPageReadKeepsThatPageAndDoesNotReadItTwice() = withGraph {
+        val reads = galleryReads()
+        val vm = open(reads)
+        try {
+            vm.until { it.run.answered }
+            val gate = CompletableDeferred<Unit>()
+            reads.gate = gate
+            vm.onMain { loadMore() }
+            waitFor { "n2" in reads.cursors() }
+            vm.onMain {
+                loadMoreUnseen()
+                visible(false)
+            }
+            gate.complete(Unit)
+            val shown = vm.until { !it.run.loadingMore && it.run.shown.threads.size > 2 }
+            assertEquals(listOf(130L, 120) + nextPage, ids(shown))
+            assertTrue(shown.run.shown.canLoadMore)
+            vm.onMain { visible(true) }
+            assertEquals(listOf(null, "n2"), reads.cursors())
+        } finally {
+            vm.close()
+        }
+    }
+
+    @Test
+    fun aGalleryCanTakeOverARequestDeferredUntilTheGridReturns() = withGraph {
+        val reads = galleryReads()
+        val vm = open(reads)
+        try {
+            vm.until { it.run.answered }
+            vm.onMain {
+                visible(false)
+                loadMore()
+                loadMoreUnseen()
+            }
+            assertEquals(listOf(130L, 120) + nextPage, ids(vm.until { it.run.shown.threads.size > 2 }))
+            vm.onMain {
+                visible(true)
+                // Observe a state emitted after the grid returned.
+                dismissUnrelated()
+            }
+            val returned = vm.until { it.run.unrelatedDismissed }
+            assertFalse(returned.run.loadingMore)
+            assertTrue(returned.run.shown.canLoadMore)
+            assertEquals(listOf(null, "n2"), reads.cursors())
+        } finally {
+            vm.close()
+        }
     }
 
     @Test

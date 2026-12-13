@@ -153,10 +153,11 @@ internal fun WallGrid(
     contentPadding: PaddingValues,
     onMore: () -> Unit,
     updates: Flow<List<XThread>>? = null,
+    onGalleryMore: () -> Unit = onMore,
 ) {
     val tiles = remember(threads) { MediaGridItems.of(threads) }
     val tileUpdates = remember(updates) { updates?.map(MediaGridItems::of) }
-    val grid = rememberMediaGridRows(tiles, actions, tileUpdates, onMore)
+    val grid = rememberMediaGridRows(tiles, actions, tileUpdates, onGalleryMore)
     val wall = remember(tiles) { WallTiles.of(tiles) }
     val state = rememberLazyStaggeredGridState()
     WallToTop(state)

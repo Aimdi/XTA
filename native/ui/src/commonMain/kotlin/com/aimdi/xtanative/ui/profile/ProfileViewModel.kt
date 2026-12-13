@@ -168,6 +168,7 @@ internal class ProfileViewModel(
 
     /** The profile and its tab read again from X, as a pull asks. */
     fun refresh() {
+        if (state.value.refreshing) return
         bypassCache = true
         state.update { it.copy(refreshing = true) }
         load()

@@ -6,17 +6,29 @@ enum class PhotoSize(val param: String) { THUMB("thumb"), SMALL("small"), MEDIUM
 /**
  * [url] at [size]: `https://pbs.twimg.com/media/ID.jpg` becomes
  * `https://pbs.twimg.com/media/ID?format=jpg&name=medium`, so a feed row does
- * not download the 4K original.
+ * not download the 4K original. X also sends pictures with the format in
+ * the query and video posters with extra parameters. Replace only the size.
  */
 fun photoUrl(url: String, size: PhotoSize): String {
     if (!url.startsWith("https://pbs.twimg.com/")) return url
-    val path = url.substringBefore('?')
+    val address = url.substringBefore('#')
+    val path = address.substringBefore('?')
     val dot = path.lastIndexOf('.')
-    val slash = path.lastIndexOf('/')
-    return if (dot > slash) {
-        "${path.substring(0, dot)}?format=${path.substring(dot + 1)}&name=${size.param}"
-    } else {
-        "$path?name=${size.param}"
+    val extension = dot > path.lastIndexOf('/')
+    val query = address.substringAfter('?', "")
+    return buildString {
+        append(if (extension) path.substring(0, dot) else path)
+        append('?')
+        // Older addresses end in e.g. ".jpg:large".
+        if (extension) append("format=").append(path.substring(dot + 1).substringBefore(':')).append('&')
+        if (query.isNotEmpty()) {
+            for (part in query.split('&')) {
+                if (part.isEmpty() || part.startsWith("name=") || (extension && part.startsWith("format="))) continue
+                append(part).append('&')
+            }
+        }
+        append("name=").append(size.param)
+        if (address.length < url.length) append(url, address.length, url.length)
     }
 }
 

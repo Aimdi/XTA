@@ -89,6 +89,9 @@ import com.aimdi.xtanative.ui.search.Paged
 import com.aimdi.xtanative.ui.search.SearchTab
 import com.aimdi.xtanative.ui.search.SearchViewModel
 import com.aimdi.xtanative.ui.subscriptions.GroupIcons
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -270,15 +273,13 @@ private fun WallBody(source: DeckColumn, actions: PostActions, reads: Int) {
         }
         is DeckColumn.Search -> {
             val vm: SearchViewModel = viewModel(key = "deck-search:" + source.query) { SearchViewModel(graph, source.query, SearchTab.LATEST) }
-            val posts by vm.latest.state.collectAsStateWithLifecycle()
             RefreshesOn(reads) { vm.retry(SearchTab.LATEST) }
-            PagedWall(posts, actions, onRetry = { vm.retry(SearchTab.LATEST) }, onMore = { vm.more(SearchTab.LATEST) })
+            PagedWall(vm.latest.state, actions, onRetry = { vm.retry(SearchTab.LATEST) }, onMore = { vm.more(SearchTab.LATEST) })
         }
         is DeckColumn.Antenna -> {
             val vm: AntennaFeedViewModel = viewModel(key = "deck-antenna:" + source.antennaId) { AntennaFeedViewModel(graph, source.antennaId) }
-            val posts by vm.posts.state.collectAsStateWithLifecycle()
             RefreshesOn(reads) { vm.retry() }
-            PagedWall(posts, actions, onRetry = vm::retry, onMore = vm::more)
+            PagedWall(vm.posts.state, actions, onRetry = vm::retry, onMore = vm::more)
         }
         is DeckColumn.Network -> PluginWall(source.networkId, reads)
         is DeckColumn.SavedFolder -> SavedFolderWall(source.folderId, actions)
@@ -288,7 +289,9 @@ private fun WallBody(source: DeckColumn, actions: PostActions, reads: Int) {
 
 /** Posts read page by page as a wall: placeholders for the first page, why it failed, else the cards and the next page as the wall nears its end. */
 @Composable
-private fun PagedWall(posts: Paged<XThread>, actions: PostActions, onRetry: () -> Unit, onMore: () -> Unit) {
+private fun PagedWall(source: StateFlow<Paged<XThread>>, actions: PostActions, onRetry: () -> Unit, onMore: () -> Unit) {
+    val posts by source.collectAsStateWithLifecycle()
+    val updates = remember(source) { source.map { it.items }.distinctUntilChanged() }
     val problem = posts.problem
     when {
         posts.items.isEmpty() && problem != null -> ProblemView(problem, onRetry)
@@ -300,6 +303,8 @@ private fun PagedWall(posts: Paged<XThread>, actions: PostActions, onRetry: () -
             actions = actions,
             contentPadding = PaddingValues(),
             onMore = onMore,
+            updates = updates,
+            onGalleryMore = { if (source.value.moreProblem == null) onMore() },
         )
     }
 }

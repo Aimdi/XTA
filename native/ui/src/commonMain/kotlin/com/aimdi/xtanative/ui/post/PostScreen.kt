@@ -175,17 +175,18 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
             info.totalItemsCount > 0 && (info.visibleItemsInfo.lastOrNull()?.index ?: 0) >= info.totalItemsCount - 4
         }
     }
-    LaunchedEffect(nearEnd, state.loading, state.cursor, state.replies.size) {
-        if (nearEnd && state.moreProblem == null) vm.loadMore()
+    val findPrefs = rememberPostPrefs()
+    val zenHidden = findPrefs.zen && !state.repliesRevealed
+    LaunchedEffect(nearEnd, zenHidden, state.loading, state.cursor, state.replies.size) {
+        if (nearEnd && PostLoading.canPage(state, zenHidden)) vm.loadMore()
     }
 
     // Ctrl+F finds in the post, what it answers and its replies (the desktop's find bar); a phone opens the same bar from the top bar.
-    val findPrefs = rememberPostPrefs()
     val phoneFind = rememberPhoneFind()
     // A long thread is worked through for its texts only where a bar reads them: on the desktop, and on a phone while its bar is open.
     val finds = phoneFind?.open ?: true
     val findBlocks = remember(state, findPrefs, finds) {
-        if (finds) ThreadFind.blocks(state, findPrefs.threadedReplies, !findPrefs.zen || state.repliesRevealed) else emptyList()
+        if (finds) ThreadFind.blocks(state, findPrefs.threadedReplies, !zenHidden) else emptyList()
     }
     val titleScope = rememberCoroutineScope()
     val reduced = LocalReducedMotion.current
@@ -238,7 +239,6 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
         CompositionLocalProvider(LocalFocalPollFill provides pollFill) {
         PostScopeProvider(focalId = id, translateAll = true, revealReplies = reveal) {
             val prefs = postScope().prefs
-            val zenHidden = prefs.zen && !state.repliesRevealed
             // The tree is laid out once per page of replies, not on every change to the screen (a translation, a poll).
             val tree = remember(state.replies, prefs.threadedReplies, state.collapsed) { if (prefs.threadedReplies) ThreadTree.rows(ThreadTree.nodes(state.replies), state.collapsed) else null }
             // A pull asks X for the conversation again, past what is remembered of it; so do F5 and Ctrl+R.
@@ -268,7 +268,7 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
                                 else -> FeedSkeleton(count = count)
                             }
                         }
-                        problem != null -> item(key = "problem") { ProblemRow(problem, { vm.load() }, context = stringResource(Res.string.posts_unable_to_load_the_tweet)) }
+                        problem != null -> item(key = "problem") { ProblemRow(problem, { vm.load(bypassCache = true) }, context = stringResource(Res.string.posts_unable_to_load_the_tweet)) }
                     }
                     if (zenHidden) {
                         item(key = "zen") { ZenReplies(vm::revealReplies) }
@@ -289,6 +289,9 @@ fun PostScreen(id: String, actions: PostActions, onBack: () -> Unit, startMedia:
 internal object PostLoading {
     private const val MOST = 3
 
+    fun canPage(state: PostUi, zenHidden: Boolean): Boolean =
+        !zenHidden && !state.loading && !state.loadingMore && state.cursor != null && state.problem == null && state.moreProblem == null
+
     /** For a post not at hand yet ([replyCount] null), it and two replies; otherwise one per reply X counted, up to [MOST], and none when it counted none (a small spinner then, [LoadingRow]). */
     fun placeholders(replyCount: Long?): Int = when (replyCount) {
         null -> MOST
@@ -298,7 +301,7 @@ internal object PostLoading {
     /** X answered with the post and not one reply, nothing more to load, retry or show: "No replies yet" under it. */
     fun noReplies(state: PostUi): Boolean =
         state.answered && !state.loading && !state.loadingMore && state.focal != null && state.replies.isEmpty() &&
-            state.problem == null && state.moreProblem == null && state.showMore == null && !state.repliesMissing
+            state.problem == null && state.moreProblem == null && state.cursor == null && state.showMore == null && !state.repliesMissing
 }
 
 /** The list at the opened post, its item at [index]: slid there, or at once while motion is [reduced] ([topJump]). */
