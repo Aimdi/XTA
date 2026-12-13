@@ -29,7 +29,8 @@ class SubstackHomeFeed(
         /** Every loaded post, one copy each, newest first. */
         val posts: List<SubstackPost> = emptyList(),
         val publications: List<SubstackPublication> = emptyList(),
-        val canLoadMore: Boolean = false,
+        val moreUrls: Set<String> = emptySet(),
+        val failuresByUrl: Map<String, Throwable> = emptyMap(),
         val failedCount: Int = 0,
         val refreshing: Boolean = false,
         val loadingMore: Boolean = false,
@@ -40,6 +41,8 @@ class SubstackHomeFeed(
     ) {
         /** Some publications failed, or the whole refresh did, while posts may stay on screen. */
         val failed: Boolean get() = failedCount > 0 || refreshError != null
+        val canLoadMore: Boolean get() = moreUrls.isNotEmpty()
+        fun hasMore(publication: String?): Boolean = if (publication == null) canLoadMore else publication in moreUrls
     }
 
     private val feed = SubstackFeed(reads, emptyList(), clock = clock)
@@ -50,6 +53,9 @@ class SubstackHomeFeed(
     private var loadedIdentity: Set<String>? = null
     private var fetchedAt: Long? = null
     private var recalled = false
+    private var preparing = false
+    private var forcedWhilePreparing = false
+    private var setup: Job? = null
 
     /** Whether pages past the first are shown, which only a refresh the reader asks for replaces. */
     private var paged = false
@@ -62,25 +68,34 @@ class SubstackHomeFeed(
         identity = next
         // A read under way was for the follows before: its answer is dropped, so it must not go on counting as a refresh.
         job?.cancel()
+        setup?.cancel()
+        preparing = true
+        forcedWhilePreparing = false
         paged = false
         mutable.update { it.copy(publications = publications, refreshing = false, loadingMore = false) }
-        scope.launch {
+        setup = scope.launch {
             feed.follow(publications)
             if (!recalled) {
-                recalled = true
                 if (feed.restore(safely { recall() } ?: emptyMap())) publish(feed.snapshot())
+                recalled = true
             }
+            preparing = false
             if (publications.isEmpty()) {
-                mutable.update { it.copy(posts = emptyList(), canLoadMore = false, failedCount = 0, refreshError = null, loaded = true) }
+                mutable.value = State(loaded = true)
             } else {
-                refresh(force = false)
+                refresh(force = forcedWhilePreparing)
             }
         }
     }
 
     fun refresh(force: Boolean = true) {
+        // The pane can become visible before its saved pages finish loading.
+        if (preparing) {
+            if (force) forcedWhilePreparing = true
+            return
+        }
         val now = state.value
-        if (now.publications.isEmpty() || (!force && now.refreshing)) return
+        if (now.publications.isEmpty() || now.refreshing || (!force && now.loadingMore)) return
         val fresh = fetchedAt?.let { clock() - it < SubstackFeed.FRESH_MS } == true
         if (!force && loadedIdentity == identity && !now.failed && fresh) return
         // Coming back to a feed read further down: a refresh nobody asked for would take the later pages, and the reader's place, away.
@@ -89,20 +104,20 @@ class SubstackHomeFeed(
     }
 
     /** The next page; a refresh instead when the follows changed since the last answer. */
-    fun loadMore() {
+    fun loadMore(publication: String? = null) {
         val now = state.value
-        if (now.refreshing || now.loadingMore || !now.canLoadMore) return
+        if (preparing || now.refreshing || now.loadingMore || !now.hasMore(publication)) return
         if (loadedIdentity != null && loadedIdentity != identity) return refresh()
-        load(more = true, force = true)
+        load(more = true, force = true, publication)
     }
 
-    private fun load(more: Boolean, force: Boolean) {
+    private fun load(more: Boolean, force: Boolean, publication: String? = null) {
         job?.cancel()
         val asked = identity
         mutable.update { it.copy(refreshing = !more, loadingMore = more, loadMoreError = null, refreshError = if (more) it.refreshError else null) }
         job = scope.launch {
             val snapshot = try {
-                if (more) feed.more() else feed.refresh(force)
+                if (more) feed.more(publication) else feed.refresh(force)
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
@@ -133,7 +148,7 @@ class SubstackHomeFeed(
     }
 
     private fun publish(snapshot: SubstackFeed.Snapshot) {
-        mutable.update { it.copy(posts = snapshot.posts, canLoadMore = snapshot.canLoadMore, failedCount = snapshot.failedCount, loaded = true) }
+        mutable.update { it.copy(posts = snapshot.posts, moreUrls = snapshot.moreUrls, failuresByUrl = snapshot.failuresByUrl, failedCount = snapshot.failedCount, loaded = true) }
     }
 
     /** [block], or null when it fails: only a faster next start is lost. */

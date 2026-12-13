@@ -51,6 +51,30 @@ class SubstackHomeControlsTest {
     }
 
     @Test
+    fun inboxAndBulkReadUseTheSameUnreadPublicationSearchAndContentFilters() {
+        val controls = HomeControls()
+        val other = post(4).copy(publicationBaseUrl = "https://other.substack.com", publicationName = "Other")
+        val posts = listOf(post(1), post(2), post(3), other)
+        val followed = listOf(post(1).publication, other.publication)
+        val marks = PostMarks(setOf(post(1).key), emptyList(), listOf(post(1), post(2), other))
+        fun inbox() = controls.visible(HomePane.INBOX, posts, followed, marks, shell = true).map { it.id }
+        controls.inboxPublication = post(1).publicationBaseUrl
+        controls.inboxFilter = SubstackFeedFilter.SAVED
+        assertEquals(listOf("2"), inbox())
+        controls.inbox = SubstackLoadedOptions("Morning 3")
+        assertTrue(inbox().isEmpty())
+        controls.inboxFilter = SubstackFeedFilter.FREE
+        assertEquals(listOf("3"), inbox())
+        controls.filter = SubstackFeedFilter.SAVED
+        controls.home = SubstackLoadedOptions("Morning 4")
+        assertEquals(listOf(other), controls.visible(HomePane.HOME, posts, followed, marks, shell = false))
+        controls.reset(HomePane.INBOX)
+        assertEquals(listOf("2", "3", "4"), inbox())
+        assertEquals(SubstackFeedFilter.SAVED, controls.filter)
+        assertEquals(mapOf(post(1).publicationBaseUrl to 2, other.publicationBaseUrl to 1), SubstackHomeRules.unreadCounts(posts, marks.readIds))
+    }
+
+    @Test
     fun theLibrarysChoiceAndSearchStayWhileTheHomeTabIsKept() {
         val controls = HomeControls()
         controls.librarySection = SubstackLibrarySection.SAVED

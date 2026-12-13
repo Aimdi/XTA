@@ -74,7 +74,9 @@ class SubstackArticle private constructor(
 
         /** Blocks with no block inside; text with no block at all becomes one paragraph. */
         private fun leafBlocks(root: Element): List<Element> {
-            val leaves = root.below(PASSAGES).filter { it.below(PASSAGES).isEmpty() }
+            // Stop at the first nested passage. Collecting every descendant for each list item
+            // repeatedly walked the same subtrees in deeply nested newsletters.
+            val leaves = root.below(PASSAGES).filter { block -> block.children().none { it.selectFirst(PASSAGES) != null } }
             if (leaves.isNotEmpty() || SubstackHtml.textOf(root).isBlank()) return leaves
             val paragraph = Element("p")
             root.childNodes().toList().forEach(paragraph::appendChild)

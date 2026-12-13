@@ -8,12 +8,26 @@ import kotlinx.serialization.json.JsonPrimitive
 /** A run as the reader draws it: [highlighted] where one of the reader's highlights covers it. */
 data class SubstackShownRun(val run: SubstackRun, val highlighted: Boolean = false)
 
+/** Matching quotes from one post, including older backups with no post details. */
+data class HighlightGroup(val key: String, val post: SubstackPost?, val quotes: List<String>)
+
 /**
  * The reader's highlights, by post key, as XTA's substack_highlights.dart
  * keeps them in `plugin.substack.highlights`: quotes of what was selected, at
  * most [LIMIT] in all, the oldest posts' going first.
  */
-class SubstackHighlights(kept: SubstackKept) : SubstackKeptValue<Map<String, List<String>>>(kept, emptyMap(), ::decode, ::encode) {
+class SubstackHighlights(kept: SubstackKept, index: SubstackKept? = null) : SubstackKeptValue<Map<String, List<String>>>(kept, emptyMap(), ::decode, ::encode) {
+    /** A local index lets an article outlive its feed page without storing another copy of its body. */
+    val sources = index?.let { SubstackKeptValue(it, emptyList(), SubstackPostJson::list, SubstackPostJson::listText) }
+
+    private suspend fun index(post: SubstackPost) {
+        sources?.update { previous ->
+            val keys = state.value.keys
+            val rest = previous.filter { it.key in keys && it.key != post.key }
+            if (post.key in keys) rest + post.copy(bodyHtml = null) else rest
+        }
+    }
+
     fun of(post: SubstackPost): List<String> = state.value[post.key].orEmpty()
 
     /** [quotes] added to [post]'s, each once; the post becomes the newest. */
@@ -23,6 +37,7 @@ class SubstackHighlights(kept: SubstackKept) : SubstackKeptValue<Map<String, Lis
             val kept = saved[post.key].orEmpty()
             bounded(saved - post.key + (post.key to kept + quotes.filter { it !in kept }.distinct()))
         }
+        index(post)
     }
 
     suspend fun remove(post: SubstackPost, quote: String) {
@@ -30,10 +45,36 @@ class SubstackHighlights(kept: SubstackKept) : SubstackKeptValue<Map<String, Lis
             val left = saved[post.key].orEmpty().filter { it != quote }
             bounded(if (left.isEmpty()) saved - post.key else saved + (post.key to left))
         }
+        index(post)
     }
 
     companion object {
         const val LIMIT = 2000
+
+        /** Search the original quotes even when the publication is no longer followed. */
+        fun library(
+            saved: Map<String, List<String>>,
+            posts: List<SubstackPost>,
+            query: String,
+            followed: List<SubstackPublication>,
+        ): List<HighlightGroup> {
+            val known = posts.associateBy { it.key }
+            val terms = SubstackText.terms(query)
+            val bases = followed.map { it.baseUrl }
+            return saved.entries.reversed().mapNotNull { (key, quotes) ->
+                val post = known[key] ?: SubstackLinks.postLink("https://$key", bases)?.let { link ->
+                    SubstackLinks.stub(link).copy(title = link.slug.replace('-', ' ')).takeIf { it.key == key }
+                }
+                val label = listOfNotNull(post?.title, post?.authorName, post?.publicationName, key).joinToString(" ").lowercase()
+                val remaining = terms.filterNot { it in label }
+                val matches = if (remaining.isEmpty()) quotes else quotes.filter { quote -> remaining.all { quote.contains(it, ignoreCase = true) } }
+                if (matches.isEmpty()) null else HighlightGroup(key, post, matches)
+            }
+        }
+
+        /** Prefer an exact passage when the phrase appears more than once. */
+        fun passage(quote: String, passages: List<SubstackPassage>): SubstackPassage? =
+            passages.firstOrNull { it.text == quote } ?: passages.firstOrNull { quote in it.text }
         private val spaces = Regex("\\s+")
         private val quoteMarks = Regex("^[#>\\s]+")
 

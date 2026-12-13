@@ -47,6 +47,44 @@ class SubstackHighlightsTest {
     }
 
     @Test
+    fun theLibraryFindsQuotesBySourceAndWordsAfterRestartWithoutKeepingBodies() = runBlocking {
+        val kept = MemoryKept()
+        val sources = MemoryKept()
+        val highlights = SubstackHighlights(kept, sources)
+        highlights.add(post.copy(bodyHtml = "<p>Not stored</p>"), listOf("small plans", "big dreams"))
+        val reopened = SubstackHighlights(kept, sources)
+        val saved = reopened.load()
+        val known = requireNotNull(reopened.sources).load()
+        assertEquals(listOf(post), known)
+        assertTrue(!sources.text.orEmpty().contains("Not stored"))
+        val results = SubstackHighlights.library(saved, known, "JORDAN dreams", emptyList())
+        assertEquals(listOf(HighlightGroup(post.key, post, listOf("big dreams"))), results)
+        assertEquals(2, SubstackHighlights.library(saved, known, "Field", emptyList()).single().quotes.size)
+        reopened.remove(post, "small plans")
+        reopened.remove(post, "big dreams")
+        assertTrue(requireNotNull(reopened.sources).load().isEmpty())
+    }
+
+    @Test
+    fun oldQuotesWithoutMetadataStillAppearAndOnlyKnownLinksReopen() {
+        val old = linkedMapOf(post.key to listOf("first"), "old-id" to listOf("second"))
+        val groups = SubstackHighlights.library(old, emptyList(), "", emptyList())
+        assertEquals(listOf("old-id", post.key), groups.map { it.key })
+        assertNull(groups.first().post)
+        assertEquals(post.key, groups.last().post?.key)
+        assertEquals(listOf("second"), SubstackHighlights.library(old, emptyList(), "second", emptyList()).single().quotes)
+    }
+
+    @Test
+    fun aHighlightCanReturnToItsPassageAndAnEditedOneStaysReadable() {
+        val first = SubstackPassage("a", "small plans and big dreams")
+        val exact = SubstackPassage("b", "big dreams")
+        assertEquals(exact, SubstackHighlights.passage("big dreams", listOf(first, exact)))
+        assertEquals(first, SubstackHighlights.passage("small plans", listOf(first)))
+        assertNull(SubstackHighlights.passage("missing", listOf(first)))
+    }
+
+    @Test
     fun highlightsShareAsMarkdownWithTheirSourceAndQuoteMarksTrimmed() {
         assertEquals(
             "# On plans\n\nField Notes · Jordan\n\nhttps://field.substack.com/p/on-plans\n\n> A quote\n\n> heading",

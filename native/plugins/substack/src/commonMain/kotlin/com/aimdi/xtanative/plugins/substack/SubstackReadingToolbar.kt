@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.plugins.substack
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
@@ -31,6 +33,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.InputChip
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -71,18 +74,22 @@ import com.aimdi.xtanative.ui.plugins.rememberSheetClose
  * failed, and the feed's search and filters, which only narrow what is loaded.
  */
 @Composable
-internal fun ReadingToolbar(app: SubstackApp, state: HomeState, pane: HomePane, followed: List<SubstackPublication>) {
+internal fun ReadingToolbar(app: SubstackApp, state: HomeState, pane: HomePane, followed: List<SubstackPublication>, unread: Int? = null) {
     var sheet by rememberSaveable { mutableStateOf<String?>(null) }
     var failure by rememberSaveable { mutableStateOf(false) }
     val feed by state.feed.state.collectAsState()
     val options = state.controls.options(pane)
-    val filter = state.controls.filter.takeIf { pane == HomePane.HOME }
+    val inbox = pane == HomePane.INBOX
+    val controls = state.controls
+    val filter = if (inbox) controls.inboxFilter else controls.filter
+    val picked = followed.firstOrNull { it.baseUrl == controls.inboxPublication }?.displayName.takeIf { inbox }
     Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp), verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.weight(1f)) {
             TextButton(onClick = { sheet = PICKER }) {
                 Icon(SubstackIcons.Newspaper, null, Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.width(8.dp))
-                Text(pluginString(Strings.library_following), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(if (unread == null) pluginString(Strings.library_following) else pluginPlural(Strings.unread_count, unread, unread),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
         if (feed.failed) {
@@ -91,8 +98,18 @@ internal fun ReadingToolbar(app: SubstackApp, state: HomeState, pane: HomePane, 
         Marked(options.searching) { IconTip(pluginString(Strings.search)) { IconButton(onClick = { sheet = SEARCH }) { Icon(Icons.Default.Search, pluginString(Strings.search)) } } }
         Marked(SubstackHomeRules.filtered(options, filter)) { IconTip(pluginString(Strings.filters)) { IconButton(onClick = { sheet = FILTERS }) { Icon(SubstackIcons.Tune, pluginString(Strings.filters)) } } }
     }
+    if (options.searching || SubstackHomeRules.filtered(options, filter) || picked != null) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (picked != null) ActiveFilter(picked) { controls.inboxPublication = null }
+            if (options.searching) ActiveFilter(options.query) { controls.configure(pane, options.copy(query = "")) }
+            if (filter != SubstackFeedFilter.ALL) ActiveFilter(pluginString(filterLabel(filter))) {
+                if (inbox) controls.inboxFilter = SubstackFeedFilter.ALL else controls.filter = SubstackFeedFilter.ALL
+            }
+            if (options.order != SubstackOrder.NEWEST) ActiveFilter(pluginString(orderLabel(options.order))) { controls.configure(pane, options.copy(order = SubstackOrder.NEWEST)) }
+        }
+    }
     when (sheet) {
-        PICKER -> PublicationPicker(app, followed, feed.posts) { sheet = null }
+        PICKER -> PublicationPicker(app, followed, feed.posts, controls.takeIf { inbox }) { sheet = null }
         SEARCH, FILTERS -> ReadingOptions(state, pane, autofocus = sheet == SEARCH) { sheet = null }
     }
     if (failure) {
@@ -103,6 +120,15 @@ internal fun ReadingToolbar(app: SubstackApp, state: HomeState, pane: HomePane, 
             dismissButton = { TextButton(onClick = { failure = false }) { Text(pluginString(Strings.close)) } },
         )
     }
+}
+
+@Composable
+private fun ActiveFilter(label: String, remove: () -> Unit) {
+    InputChip(
+        selected = true, onClick = remove,
+        label = { Text(label, modifier = Modifier.widthIn(max = 200.dp), maxLines = 1, overflow = TextOverflow.Ellipsis) },
+        trailingIcon = { Icon(Icons.Default.Clear, pluginString(Strings.reset_filters), Modifier.size(16.dp)) },
+    )
 }
 
 /** What failed, in a line: how many publications, else why the refresh did. */
@@ -129,11 +155,13 @@ internal fun ReadingOptions(state: HomeState, pane: HomePane, autofocus: Boolean
         Column(Modifier.verticalScroll(rememberScrollState()).padding(bottom = 16.dp)) {
             SheetHeading(pluginString(Strings.filters), onDismiss)
             LoadedControls(options, autofocus) { controls.configure(pane, it) }
-            if (pane == HomePane.HOME) {
-                FlowRow(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    SubstackFeedFilter.entries.forEach { filter ->
-                        PluginFilterChip(pluginString(filterLabel(filter)), selected = controls.filter == filter, onClick = { controls.filter = filter })
-                    }
+            val inbox = pane == HomePane.INBOX
+            val selected = if (inbox) controls.inboxFilter else controls.filter
+            FlowRow(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                SubstackFeedFilter.entries.filterNot { inbox && it == SubstackFeedFilter.UNREAD }.forEach { filter ->
+                    PluginFilterChip(pluginString(filterLabel(filter)), selected = selected == filter, onClick = {
+                        if (inbox) controls.inboxFilter = filter else controls.filter = filter
+                    })
                 }
             }
             TextButton(onClick = { controls.reset(pane) }, modifier = Modifier.padding(horizontal = 8.dp)) {
@@ -179,27 +207,48 @@ internal fun LoadedControls(options: SubstackLoadedOptions, autofocus: Boolean, 
 /** The followed publications, each marked when it has unread posts loaded; picking one opens its page. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun PublicationPicker(app: SubstackApp, followed: List<SubstackPublication>, posts: List<SubstackPost>, onDismiss: () -> Unit) {
+private fun PublicationPicker(app: SubstackApp, followed: List<SubstackPublication>, posts: List<SubstackPost>, inbox: HomeControls?, onDismiss: () -> Unit) {
     val read by app.read.state.collectAsState()
     val pins by app.pins.state.collectAsState()
-    val unread = remember(posts, read) { SubstackHomeRules.withUnread(posts, read) }
+    val unread = remember(posts, read) { SubstackHomeRules.unreadCounts(posts, read) }
+    var query by rememberSaveable { mutableStateOf("") }
+    val shown = followed.filter { SubstackHomeRules.matches(query, it) }
     PluginSheet(sheetState = rememberPluginSheetState(), onDismissRequest = onDismiss) {
         val closeSheet = rememberSheetClose()
         SheetHeading(pluginString(Strings.library_following), onDismiss)
+        if (followed.size > 5) OutlinedTextField(
+            value = query, onValueChange = { query = it }, singleLine = true,
+            placeholder = { Text(pluginString(Strings.library_search)) },
+            leadingIcon = { Icon(Icons.Default.Search, null) },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
+        )
         LazyColumn(Modifier.fillMaxWidth(), contentPadding = PaddingValues(bottom = 16.dp)) {
-            items(followed, key = { it.id + "\n" + it.baseUrl }) { publication ->
-                val marked = publication.baseUrl.lowercase() in unread
+            if (inbox != null && query.isBlank()) item(key = "all") {
+                TextButton(onClick = { closeSheet { inbox.inboxPublication = null } }, modifier = Modifier.padding(horizontal = 8.dp)) {
+                    if (inbox.inboxPublication == null) Icon(Icons.Default.Check, null, Modifier.padding(end = 8.dp))
+                    Text(pluginString(Strings.filter_all))
+                }
+            }
+            if (shown.isEmpty()) item { EmptyState(pluginString(Strings.library_search_empty)) }
+            items(shown, key = { it.id + "\n" + it.baseUrl }) { publication ->
+                val count = unread[publication.baseUrl.lowercase()] ?: 0
                 Row(
-                    Modifier.fillMaxWidth().clickable { closeSheet { app.openPublication(publication) } }.padding(horizontal = 16.dp, vertical = 10.dp),
+                    Modifier.fillMaxWidth().clickable { closeSheet {
+                        if (inbox == null) app.openPublication(publication) else inbox.inboxPublication = publication.baseUrl
+                    } }.padding(horizontal = 16.dp, vertical = 10.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    BadgedBox(badge = { if (marked) Badge(containerColor = MaterialTheme.colorScheme.primary) }) { PublicationLogo(publication.logoUrl, 36.dp) }
+                    PublicationLogo(publication.logoUrl, 36.dp, name = publication.displayName)
                     Spacer(Modifier.width(16.dp))
                     Column(Modifier.weight(1f)) {
                         Text(publication.displayName, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        if (marked) Text(pluginString(Strings.filter_unread), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        if (count > 0) Text(pluginPlural(Strings.unread_count, count, count), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.primary)
                     }
                     if (publication.id in pins) Icon(SubstackIcons.PushPin, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (inbox?.inboxPublication == publication.baseUrl) Icon(Icons.Default.Check, null, tint = MaterialTheme.colorScheme.primary)
+                    if (inbox != null) IconButton(onClick = { closeSheet { app.openPublication(publication) } }) {
+                        Icon(SubstackIcons.Newspaper, pluginString(Strings.publication))
+                    }
                 }
             }
         }

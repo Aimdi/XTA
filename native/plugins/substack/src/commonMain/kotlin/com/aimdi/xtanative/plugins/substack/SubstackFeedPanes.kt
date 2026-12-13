@@ -1,6 +1,7 @@
 package com.aimdi.xtanative.plugins.substack
 
 import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -60,11 +61,10 @@ internal fun HomeFeedPane(app: SubstackApp, state: HomeState, frame: PluginFrame
     val feed by state.feed.state.collectAsState()
     val marks = rememberMarks(app)
     val controls = state.controls
-    val options = controls.home
     val shell = LocalPluginClientBar.current != null
     // A publication unfollowed since it was picked no longer narrows Home.
     LaunchedEffect(followed) { controls.publication = SubstackHomeRules.narrowedTo(controls.publication, followed) }
-    val visible = SubstackHomeRules.home(feed.posts, followed, controls.filter, marks.readIds, marks::saved, options, controls.publication.takeIf { shell })
+    val visible = controls.visible(HomePane.HOME, feed.posts, followed, marks, shell)
     val list = rememberLazyListState()
     val markOnScroll by app.host.settings.observe(SubstackPrefs.markReadOnScroll).collectAsState(false)
     if (markOnScroll) MarksReadScrolledPast(app, list, visible, rowsBefore = if (shell) 0 else 1)
@@ -79,7 +79,7 @@ internal fun HomeFeedPane(app: SubstackApp, state: HomeState, frame: PluginFrame
                 SubstackPostCard(app, post, marks, SubstackHomeRules.logoOf(followed, post))
             }
         }
-        item(key = "end") { LoadMoreRow(feed.loadingMore, feed.loadMoreError, feed.canLoadMore, state.feed::loadMore, enabled = !feed.refreshing) }
+        item(key = "end") { FeedEnd(state.feed, feed, controls.publication.takeIf { shell }) }
     }
 }
 
@@ -91,11 +91,11 @@ internal fun InboxPane(app: SubstackApp, state: HomeState, frame: PluginFrame) {
     if (followed.isEmpty()) return NoFollows(app, frame, discover = false)
     val feed by state.feed.state.collectAsState()
     val marks = rememberMarks(app)
-    val options = state.controls.inbox
-    val unread = SubstackHomeRules.inbox(feed.posts, followed, marks.readIds, options)
+    val controls = state.controls
+    val unread = controls.visible(HomePane.INBOX, feed.posts, followed, marks, shell = false)
     val list = rememberLazyListState()
     FeedList(state.feed, feed, list, frame) {
-        pinnedToolbar { ReadingToolbar(app, state, HomePane.INBOX, followed) }
+        pinnedToolbar { ReadingToolbar(app, state, HomePane.INBOX, followed, unread.size) }
         if (unread.isEmpty()) {
             item(key = "empty") { EmptyInbox(state) }
         } else {
@@ -103,8 +103,14 @@ internal fun InboxPane(app: SubstackApp, state: HomeState, frame: PluginFrame) {
                 SubstackPostCard(app, post, marks, SubstackHomeRules.logoOf(followed, post))
             }
         }
-        item(key = "end") { LoadMoreRow(feed.loadingMore, feed.loadMoreError, feed.canLoadMore, state.feed::loadMore, enabled = !feed.refreshing) }
+        item(key = "end") { FeedEnd(state.feed, feed, controls.inboxPublication) }
     }
+}
+
+@Composable
+private fun FeedEnd(feed: SubstackHomeFeed, state: SubstackHomeFeed.State, publication: String?) {
+    val error = if (publication == null) state.loadMoreError else state.failuresByUrl[publication]
+    LoadMoreRow(state.loadingMore, error, state.hasMore(publication), { feed.loadMore(publication) }, enabled = !state.refreshing)
 }
 
 /** A feed's list: pulled to read again, its first read or failure in its place, a failed refresh above what stays. */
@@ -137,7 +143,7 @@ private fun FeedList(feed: SubstackHomeFeed, state: SubstackHomeFeed.State, list
 @OptIn(ExperimentalFoundationApi::class)
 private fun LazyListScope.pinnedToolbar(toolbar: @Composable () -> Unit) {
     stickyHeader(key = "toolbar", contentType = "toolbar") {
-        Surface(color = MaterialTheme.colorScheme.background) { toolbar() }
+        Surface(color = MaterialTheme.colorScheme.background) { Column { toolbar() } }
     }
 }
 
@@ -181,7 +187,7 @@ private fun EmptyFeed(state: HomeState, pane: HomePane) {
 
 @Composable
 private fun EmptyInbox(state: HomeState) {
-    val searching = state.controls.inbox.searching
+    val searching = state.controls.run { inbox.searching || inboxPublication != null || inboxFilter != SubstackFeedFilter.ALL }
     EmptyState(pluginString(if (searching) Strings.empty_filter else Strings.inbox_empty)) {
         if (searching) TextButton(onClick = { state.controls.reset(HomePane.INBOX) }) { Text(pluginString(Strings.reset_filters)) }
         Text(

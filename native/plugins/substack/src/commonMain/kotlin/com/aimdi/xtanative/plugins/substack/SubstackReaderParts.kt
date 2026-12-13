@@ -78,7 +78,10 @@ internal fun ReaderSheets(app: SubstackApp, post: SubstackPost, article: ReaderC
             onDismiss()
             onJump(passage)
         }
-        ReaderSheet.Highlights -> HighlightsSheet(app, post, onDismiss)
+        ReaderSheet.Highlights -> HighlightsSheet(app, post, article.article.passages, onDismiss) {
+            onDismiss()
+            onJump(it)
+        }
         is ReaderSheet.Footnote -> FootnoteSheet(app, article, sheet.number, onDismiss)
         null -> Unit
     }
@@ -126,7 +129,7 @@ private fun ContentsSheet(content: ReaderContent.Article, find: Boolean, onDismi
 /** The post's highlights, each to remove, and all shared as Markdown (substack_highlights_sheet.dart). */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun HighlightsSheet(app: SubstackApp, post: SubstackPost, onDismiss: () -> Unit) {
+private fun HighlightsSheet(app: SubstackApp, post: SubstackPost, passages: List<SubstackPassage>, onDismiss: () -> Unit, onJump: (SubstackPassage) -> Unit) {
     val all by app.highlights.state.collectAsState()
     val quotes = all[post.key].orEmpty()
     val share = rememberShareText()
@@ -139,7 +142,9 @@ private fun HighlightsSheet(app: SubstackApp, post: SubstackPost, onDismiss: () 
                 LazyColumn(Modifier.weight(1f, fill = false)) {
                     items(quotes, key = { it }) { quote ->
                         Row(Modifier.fillMaxWidth().padding(start = 20.dp, end = 4.dp, top = 4.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
-                            Text(quote, fontStyle = FontStyle.Italic, modifier = Modifier.weight(1f))
+                            val target = remember(quote, passages) { SubstackHighlights.passage(quote, passages) }
+                            Text(quote, fontStyle = FontStyle.Italic, modifier = Modifier.weight(1f).clickable(enabled = target != null) { target?.let(onJump) }.padding(vertical = 12.dp))
+                            if (target != null) Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null)
                             IconTip(pluginString(Strings.highlight_remove)) { IconButton(onClick = { app.launch { app.highlights.remove(post, quote) } }) { Icon(Icons.Outlined.Delete, pluginString(Strings.highlight_remove)) } }
                         }
                     }

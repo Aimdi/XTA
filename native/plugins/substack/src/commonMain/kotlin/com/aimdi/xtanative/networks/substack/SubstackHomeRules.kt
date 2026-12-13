@@ -5,8 +5,8 @@ data class SubstackLoadedOptions(val query: String = "", val order: SubstackOrde
     val searching: Boolean get() = query.isNotBlank()
 }
 
-/** The Library's sections, in XTA's order. */
-enum class SubstackLibrarySection { FOLLOWING, SAVED, LIKED }
+/** The Library's sections. */
+enum class SubstackLibrarySection { FOLLOWING, SAVED, LIKED, HIGHLIGHTS }
 
 /** What the home tab's panes show, as XTA's substack_screen.dart decides it. */
 object SubstackHomeRules {
@@ -25,9 +25,17 @@ object SubstackHomeRules {
         return SubstackFilters.loaded(shown, options.query, options.order)
     }
 
-    /** Inbox: the unread posts of the publications followed now, through [options]. */
-    fun inbox(posts: List<SubstackPost>, publications: List<SubstackPublication>, readIds: Set<String>, options: SubstackLoadedOptions): List<SubstackPost> =
-        home(posts, publications, SubstackFeedFilter.UNREAD, readIds, { false }, options)
+    /** Inbox filters always apply within the unread posts. */
+    fun inbox(
+        posts: List<SubstackPost>,
+        publications: List<SubstackPublication>,
+        readIds: Set<String>,
+        options: SubstackLoadedOptions,
+        publication: String? = null,
+        filter: SubstackFeedFilter = SubstackFeedFilter.ALL,
+        isSaved: (SubstackPost) -> Boolean = { false },
+    ): List<SubstackPost> =
+        home(posts.filterNot { SubstackPosts.isRead(readIds, it) }, publications, filter, readIds, isSaved, options, publication)
 
     /** Whether a feed's posts are narrowed: a content filter (Home only), an order other than newest. */
     fun filtered(options: SubstackLoadedOptions, filter: SubstackFeedFilter?): Boolean =
@@ -44,10 +52,11 @@ object SubstackHomeRules {
     }
 
     /** The publications with an unread post loaded, by address, for the publication picker's marks. */
-    fun withUnread(posts: List<SubstackPost>, readIds: Set<String>): Set<String> =
-        posts.filterNot { SubstackPosts.isRead(readIds, it) }.mapTo(HashSet()) { it.publicationBaseUrl.lowercase() }
+    fun withUnread(posts: List<SubstackPost>, readIds: Set<String>): Set<String> = unreadCounts(posts, readIds).keys
 
-    /** Whether "Mark all as read" has anything to do. */
+    fun unreadCounts(posts: List<SubstackPost>, readIds: Set<String>): Map<String, Int> =
+        posts.asSequence().filterNot { SubstackPosts.isRead(readIds, it) }.groupingBy { it.publicationBaseUrl.lowercase() }.eachCount()
+
     /** [publication], the one Home is narrowed to, while it is still followed; null for all of them. */
     fun narrowedTo(publication: String?, publications: List<SubstackPublication>): String? =
         publication?.takeIf { url -> publications.any { it.baseUrl == url } }
@@ -67,7 +76,7 @@ object SubstackHomeRules {
     /** A library post matching [query] by its title, publication or excerpt. */
     fun matches(query: String, post: SubstackPost): Boolean {
         val q = query.trim().lowercase()
-        return q.isEmpty() || post.title.lowercase().contains(q) || post.publicationName.lowercase().contains(q) ||
+        return q.isEmpty() || post.title.lowercase().contains(q) || post.publicationName.lowercase().contains(q) || post.authorName.orEmpty().lowercase().contains(q) ||
             post.excerpt?.lowercase()?.contains(q) == true
     }
 

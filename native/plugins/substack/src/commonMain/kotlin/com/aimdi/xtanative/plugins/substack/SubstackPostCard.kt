@@ -5,7 +5,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -38,6 +37,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -82,19 +82,17 @@ internal fun rememberMarks(app: SubstackApp): PostMarks {
 internal fun SubstackPostCard(app: SubstackApp, post: SubstackPost, marks: PostMarks, logoUrl: String? = null, modifier: Modifier = Modifier) {
     val unread = marks.unread(post)
     Column(modifier.fillMaxWidth().onContextClick { app.openMenu(post) }.combinedClickable(onClick = { app.openPost(post) }, onLongClick = { app.openMenu(post) })) {
-        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = 4.dp)) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 16.dp, bottom = 4.dp)) {
             CardHeader(app, post, unread, logoUrl)
-            post.authorName?.takeIf { it.isNotBlank() }?.let {
-                Text(it, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(top = 4.dp))
-            }
             val cover = !post.coverImage.isNullOrEmpty()
             Text(
                 post.title,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = if (unread) FontWeight.ExtraBold else FontWeight.SemiBold,
+                style = MaterialTheme.typography.titleLarge,
+                fontFamily = FontFamily.Serif,
+                fontWeight = if (unread) FontWeight.Bold else FontWeight.Medium,
                 maxLines = if (cover) 4 else 3,
                 overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 8.dp),
+                modifier = Modifier.padding(top = 12.dp),
             )
             post.excerpt?.let {
                 Text(
@@ -116,29 +114,26 @@ internal fun SubstackPostCard(app: SubstackApp, post: SubstackPost, marks: PostM
 @Composable
 private fun CardHeader(app: SubstackApp, post: SubstackPost, unread: Boolean, logoUrl: String?) {
     val minutes = SubstackReading.readMinutes(post)
-    val meta = listOfNotNull(post.publishedAt?.let { agoText(it) }, minutes?.let { pluginPlural(Strings.read_minutes, it, it) }).joinToString(" · ")
+    val author = post.authorName?.takeIf { it.isNotBlank() && it != post.publicationName }
+    val meta = listOfNotNull(author, post.publishedAt?.let { agoText(it) }, minutes?.let { pluginPlural(Strings.read_minutes, it, it) }).joinToString(" · ")
     val largeText = LocalDensity.current.fontScale > 1.4f
     Row(verticalAlignment = Alignment.CenterVertically) {
-        if (unread) Box(Modifier.padding(end = 8.dp).size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
         Row(
             Modifier.weight(1f).clip(RoundedCornerShape(8.dp)).clickable { app.openPublication(SubstackHomeRules.publicationOf(post, logoUrl)) },
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            PublicationLogo(logoUrl, 48.dp, fallback = SubstackIcons.Article, fallbackSize = 20.dp)
+            PublicationLogo(logoUrl, 40.dp, name = post.publicationName)
             Spacer(Modifier.width(10.dp))
             Column(Modifier.weight(1f)) {
                 Text(post.publicationName, style = MaterialTheme.typography.titleSmall, fontWeight = FontWeight.ExtraBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (meta.isNotEmpty() && !largeText) Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (meta.isNotEmpty() && !largeText) Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
+        if (post.isPaywalled) OutlineBadge(pluginString(Strings.paywalled))
+        if (post.isPodcast) Icon(SubstackIcons.Podcast, pluginString(Strings.filter_podcast), Modifier.padding(start = 8.dp).size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+        if (unread) Box(Modifier.padding(start = 12.dp).size(8.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primary))
     }
     if (meta.isNotEmpty() && largeText) Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 6.dp))
-    if (post.isPaywalled || post.isPodcast) {
-        Row(Modifier.padding(top = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (post.isPaywalled) OutlineBadge(pluginString(Strings.paywalled))
-            if (post.isPodcast) Icon(SubstackIcons.Podcast, null, Modifier.size(16.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
-        }
-    }
 }
 
 @Composable
