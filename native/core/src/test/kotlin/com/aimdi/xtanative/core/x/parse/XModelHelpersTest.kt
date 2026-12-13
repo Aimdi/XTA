@@ -36,6 +36,21 @@ class XModelHelpersTest {
     }
 
     @Test
+    fun resizingAnAlreadySizedPhotoOrVideoPosterKeepsItsFormatAndOtherParameters() {
+        val photo = "https://pbs.twimg.com/media/GxYz?format=png&name=orig"
+        val small = "https://pbs.twimg.com/media/GxYz?format=png&name=small"
+        assertEquals(small, photoUrl(photo, PhotoSize.SMALL))
+        assertEquals(small, photoUrl(small, PhotoSize.SMALL))
+        assertEquals(photo, photoUrl(small, PhotoSize.ORIGINAL))
+        val poster = "https://pbs.twimg.com/ext_tw_video_thumb/33/pu/img/poster"
+        assertEquals("$poster?format=jpg&tag=12&name=medium", photoUrl("$poster.jpg?tag=12", PhotoSize.MEDIUM))
+        assertEquals("$poster?format=jpg&name=medium", photoUrl("$poster.jpg:large", PhotoSize.MEDIUM))
+        assertEquals("$poster?format=jpg&name=medium", photoUrl("$poster?name=small&format=jpg", PhotoSize.MEDIUM))
+        val other = "https://example.com/image?format=jpg&name=orig"
+        assertEquals(other, photoUrl(other, PhotoSize.SMALL))
+    }
+
+    @Test
     fun theVideoPlayedIsTheBestAPhoneStreamsWell() {
         val video = XMedia(
             XMedia.Kind.VIDEO, "https://pbs.twimg.com/poster.jpg", 1280, 720,

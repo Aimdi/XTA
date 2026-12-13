@@ -620,9 +620,9 @@ private fun QualityFailed(playback: VideoPlayback, modifier: Modifier) {
     )
 }
 
-/** A video that would not start: why, and a way to start the player again (_video.dart's error poster). */
+/** A video that would not start, with a retry when there is a source to play. */
 @Composable
-private fun FailedOverlay(playback: VideoPlayback) {
+internal fun FailedOverlay(playback: VideoPlayback?) {
     Column(
         Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.54f)).padding(16.dp),
         verticalArrangement = Arrangement.Center,
@@ -630,7 +630,7 @@ private fun FailedOverlay(playback: VideoPlayback) {
     ) {
         Icon(ReaderIcons.ErrorOutline, contentDescription = null, tint = Color.White, modifier = Modifier.size(48.dp))
         Text(stringResource(Res.string.reader_video_failed), color = Color.White, textAlign = TextAlign.Center, modifier = Modifier.padding(vertical = 12.dp))
-        Button(onClick = playback::retry) { Text(stringResource(Res.string.reader_video_restart)) }
+        if (playback != null) Button(onClick = playback::retry) { Text(stringResource(Res.string.reader_video_restart)) }
     }
 }
 
